@@ -145,7 +145,7 @@
 .sp-bs-cat__cover {
   display: block;
   aspect-ratio: 3 / 2;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
 }
 .sp-bs-cat__cover img {
@@ -257,7 +257,7 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-color__swatch {
   height: 88px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 .sp-bs-color__fill {
   position: absolute;
@@ -460,7 +460,7 @@ label.sp-bs-add:focus-within {
 .sp-bs-logo__plate {
   display: block;
   height: 132px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 /* The proof plate: one fixed ground per surface, never inverting. */
 .sp-bs-plate {
@@ -823,7 +823,7 @@ label.sp-bs-add:focus-within {
   display: block;
   height: 132px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 .sp-bs-image__plate::after {
   content: "";

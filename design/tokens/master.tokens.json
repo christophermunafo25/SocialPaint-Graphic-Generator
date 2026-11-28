@@ -1330,19 +1330,19 @@
       "css": "--radius-sm",
       "type": "FLOAT",
       "value": 8,
-      "description": "Buttons, fields, menu items and other controls."
+      "description": "Buttons, fields, menu items and other controls, and previews and wells set 8 inside a 16 card, so their corners stay concentric (premium polish D18, CJ, 2026-11-25)."
     },
     "radius/md": {
       "css": "--radius-md",
       "type": "FLOAT",
-      "value": 10,
-      "description": "Thumbnails and wells inside a card, tooltips and alerts."
+      "value": 8,
+      "description": "Thumbnails and wells inside a card, tooltips and alerts. 8, the curve of radius/sm, since premium polish D18 (CJ, 2026-11-25): radii follow nesting."
     },
     "radius/lg": {
       "css": "--radius-lg",
       "type": "FLOAT",
       "value": 12,
-      "description": "Menus, toasts and message bubbles."
+      "description": "Menus, popovers, toasts and message bubbles, whose 8 items sit 4 in. Previews and wells 8 inside a 16 card are on radius/sm (premium polish D18, CJ, 2026-11-25)."
     },
     "radius/xl": {
       "css": "--radius-xl",
@@ -1551,8 +1551,8 @@
     "radius/chip": {
       "css": "--radius-chip",
       "type": "FLOAT",
-      "value": 10,
-      "description": "Chips, the Large Search Field and option tiles. Platform Chips moved to radius/sm (CJ, 2026-11-25)."
+      "value": 8,
+      "description": "Chips, the Large Search Field and option tiles. 8 since premium polish D18 (CJ, 2026-11-25). Platform Chips are on radius/sm."
     },
     "radius/tile": {
       "css": "--radius-tile",
@@ -1563,8 +1563,8 @@
     "radius/tag": {
       "css": "--radius-tag",
       "type": "FLOAT",
-      "value": 6,
-      "description": "Tags and small labels."
+      "value": 8,
+      "description": "Tags and small labels. 8 since premium polish D18 (CJ, 2026-11-25)."
     },
     "radius/shell": {
       "css": "--radius-shell",

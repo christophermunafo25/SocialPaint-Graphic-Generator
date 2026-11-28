@@ -76,7 +76,7 @@ article.sp-tbcard {
   justify-content: center;
   aspect-ratio: 1;
   padding: var(--space-12);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
   container-type: size;
   cursor: pointer;
