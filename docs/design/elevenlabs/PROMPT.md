@@ -101,21 +101,21 @@ Light and Dark name the primitive each token reads.
 
 ### 3.4 Text styles
 
-Twenty styles, each trimmed to cap height, each a `.t-` class over a `--type-` variable.
+Twenty styles, each trimmed to cap height, each a `.t-` class over a `--type-` variable. Since 2026-11-25 the chrome uses six sizes, 12, 14, 16, 18, 24 and 40, and five styles are copies of the style they now match (CJ, premium polish D16); folding the duplicates is later cleanup.
 
 | Style | Spec | Use |
 |---|---|---|
 | Title/Display | Inter Tight Medium 40 / 110%, -1.5% | Marketing-size moments, like the sign-in headline |
 | Title/Metric | Medium 40 / 110%, -2% | The big number on a metric card |
-| Title/Page | Medium 30 / 120%, -1% | Long-form pages. No app screen sets its page name in it, since the header row names the page in Label/M |
-| Title/Section | Medium 24 / 120%, -0.5% | Sections inside a page |
-| Title/Group | Medium 20 / 130%, -0.5% | Groups and dialog titles |
+| Title/Page | Medium 24 / 120%, -0.5%, a copy of Title/Section (CJ, 2026-11-25) | Long-form pages. No app screen sets its page name in it, since the header row names the page in Label/M |
+| Title/Section | Medium 24 / 120%, -0.5% | Sections inside a page, and Generate Start's greeting (CJ, 2026-11-25) |
+| Title/Group | Medium 18 / 125%, a copy of Title/Card (CJ, 2026-11-25) | Groups and dialog titles |
 | Title/Card | Medium 18 / 125% | Card and panel titles |
-| Body/L, M, S | Regular 16/24, 14/20, 13/18 | Chat and summaries, default body, dense panels |
-| Label/L, M, S, XS | Medium 16/24, 14/20, 13/18, 12/16 +1% | Large buttons, buttons and nav, compact controls, badges and field labels |
-| Caption/M, S | Regular 12/16, 11/14 | Meta lines and errors, the smallest text |
-| Mono/Display, M, S | Geist Mono Regular 32/112% -2%, 14/20 +4%, 12/16 +4% | Data values |
-| Mono/Eyebrow | Regular 11/14 +4%, uppercase | Section labels |
+| Body/L, M, S | Regular 16/24, 14/20, 14/20 (S a copy of M, CJ, 2026-11-25) | Chat and summaries, default body, dense panels |
+| Label/L, M, S, XS | Medium 16/24, 14/20, 14/20 (S a copy of M, CJ, 2026-11-25), 12/16 +1% | Large buttons, buttons and nav, compact controls, badges and field labels |
+| Caption/M, S | Regular 12/16, 12/16 (S a copy of M, CJ, 2026-11-25) | Meta lines and errors, the smallest text |
+| Mono/Display, M, S | Geist Mono Regular 32/112% -2%, 14/20 +4%, 12/16 +4% | Data values. Nothing in the app sets Mono/Display today |
+| Mono/Eyebrow | Regular 12/16 +4%, uppercase (CJ, 2026-11-25; it was 11/14) | Section labels |
 | Mono/Code | Regular 12/18 | Code and token names |
 
 ### 3.5 Effect styles
