@@ -90,7 +90,7 @@
 }
 
 /* A shelf (6010:2084): its header, 28 tall and 8 in from the content's
-   sides, the title in Title/Group (20) on text/primary (darkest in Light,
+   sides, the title in Title/Group (18 since D16) on text/primary (darkest in Light,
    lightest in Dark; CJ, 2026-11-25, from a BYQ reference) with View all at
    its end, 16 above the rail. */
 .sp-lib-shelf {

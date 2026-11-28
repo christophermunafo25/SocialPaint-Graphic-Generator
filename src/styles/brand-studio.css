@@ -593,10 +593,14 @@ label.sp-bs-add:focus-within {
   min-width: 0;
 }
 
+/* The face and its role tag. Where the row is too narrow for both (the
+   overview at 1024, with Body/S at 14), the tag wraps under the face
+   rather than cutting the face short (premium polish P5). */
 .sp-bs-style__face {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
   color: var(--text-secondary);
