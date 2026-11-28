@@ -6,7 +6,8 @@
    ========================================================================== */
 
 /* ── Start (new brand, 13:1453) ──────────────────────────────────────────
-   The greeting in Title/Display 32 over the Composer, Recent 48 under it,
+   The greeting in Title/Section (24; it was Title/Display, CJ,
+   2026-11-25, premium polish D17) over the Composer, Recent 48 under it,
    the column centred in the room above the footer links. */
 .sp-gen-start {
   flex: 1 0 auto;
