@@ -1342,7 +1342,7 @@
       "css": "--radius-lg",
       "type": "FLOAT",
       "value": 12,
-      "description": "Menus, popovers, toasts and message bubbles, whose 8 items sit 4 in. Previews and wells 8 inside a 16 card are on radius/sm (premium polish D18, CJ, 2026-11-25)."
+      "description": "Menus, popovers, toasts and message bubbles, and previews that sit in no card (the size covers, the Publish preview, the Details stage). Previews and wells 8 inside a 16 card are on radius/sm (premium polish D18, CJ, 2026-11-25)."
     },
     "radius/xl": {
       "css": "--radius-xl",

@@ -184,8 +184,8 @@ html {
   --type-composer-size: 16px; /* the Generate brief — one step above body, per Figma 72:27 */
 
   /* Shape — hold the gap between soft containers and crisp controls. */
-  /* --radius-tag now comes from tokens.css (Figma Scale radius/tag, 6 in the
-     ElevenLabs system), so it is no longer declared here. */
+  /* --radius-tag now comes from tokens.css (Figma Scale radius/tag, 8 since
+     premium polish D18), so it is no longer declared here. */
   /* Media cards run a tighter pair than content panels — a small card
      carries a small radius, a large panel a large one. Both values are set
      explicitly and chosen optically: at 12px on an 8px frame the

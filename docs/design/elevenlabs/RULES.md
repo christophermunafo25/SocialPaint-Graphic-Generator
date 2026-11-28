@@ -36,12 +36,12 @@ Radius is a step, and each component names its step. Do not pick a step by neare
 | Token | Value | Use |
 |---|---|---|
 | `--radius-xs` | 6 | Checkboxes and the smallest marks, the Upload thumbnail |
-| `--radius-sm` | 8 | Buttons, Ghost and Outline icon buttons, inputs, selects, search, nav and menu items, table rows, builder rows, the Medium Search Field, and every preview or well set 8 inside a 16 card: the template card's preview, the builder card's well, the Recent and History wells, Brand Studio's covers, swatches and plates, so nested corners stay concentric (CJ, 2026-11-25) |
-| `--radius-md` | 8 | Wells and thumbnails inside a card, tooltips, alerts, Upload. The same curve as `--radius-sm` since 2026-11-25: radii follow nesting (CJ) |
-| `--radius-lg` | 12 | Menus, popovers, toasts and message bubbles, whose 8 items sit 4 in. Card previews moved to `--radius-sm` (CJ, 2026-11-25) |
+| `--radius-sm` | 8 | Buttons, Ghost and Outline icon buttons, inputs, selects, search, nav and menu items, table rows, builder rows, the Medium Search Field, and every preview or well set 8 inside a 16 card: the template card's preview, the builder card's well, the Recent and History wells, Brand Studio's covers, swatches, plates and the Fonts and Type styles lists' Add slot, so nested corners stay concentric (CJ, 2026-11-25) |
+| `--radius-md` | 8 | Wells and thumbnails inside a card, tooltips, alerts, Upload. The same curve as `--radius-sm`: radii follow nesting (CJ, 2026-11-25; it was 10) |
+| `--radius-lg` | 12 | Menus, popovers, toasts and message bubbles, and previews that sit in no card: the size covers and their plates, the Publish preview, the Details stage and the builder's tools column. Card previews moved to `--radius-sm` (CJ, 2026-11-25) |
 | `--radius-xl` | 16 | Cards, dialogs, metrics, panels, the preview stage |
 | `--radius-full` | 999 | Filled icon buttons, Send, avatars, switches, the stepper capsule |
-| `--radius-chip` | 8 | Chips, badges, the Large Search Field. Platform Chips are on `--radius-sm` (CJ, 2026-11-25) |
+| `--radius-chip` | 8 | Chips, badges, the Large Search Field. Platform Chips are on `--radius-sm` (CJ, 2026-11-25; it was 10) |
 | `--radius-tile` | 8 | Icon tiles in option tiles. Platform Chips have no logo tile (CJ, 2026-11-25) |
 | `--radius-tag` | 8 | Tags (CJ, 2026-11-25; it was 6) |
 | `--radius-composer` | 27 | The chat composer, so one line reads as a pill |
@@ -80,7 +80,7 @@ No menu, popover, toast, dialog or thumb loses part of its shadow to a container
 - No inline font sizes, weights or tracking, and no Tailwind text-size utilities in chrome.
 - An `<input>` and a `<textarea>` take no text style class. `primitives.css` sets their type from the style's variables.
 - A trim needs a block, so put the class on the text's own element.
-- Inter Tight Regular sets reading text and Medium sets controls and titles. Geist Mono Regular sets the mono styles. Nothing is set below 12, and chrome uses six sizes: 12, 14, 16, 18, 24 and 40 (CJ, 2026-11-25). Body/S, Label/S and Caption/S match Body/M, Label/M and Caption/M, Title/Group matches Title/Card and Title/Page matches Title/Section; their classes keep their names.
+- Inter Tight Regular sets reading text and Medium sets controls and titles. Geist Mono Regular sets the mono styles. The text styles use six sizes, 12, 14, 16, 18, 24 and 40, and none is below 12 (CJ, 2026-11-25). Mono/Display (32) and Title/Display have no reader in the app. Body/S, Label/S and Caption/S match Body/M, Label/M and Caption/M, Title/Group matches Title/Card and Title/Page matches Title/Section; their classes keep their names.
 - Chrome faces are self-hosted under private " Platform" names, so a tenant's font cannot collide with them.
 - Text and icons use `--text-primary`, supporting text `--text-secondary`, and `--text-disabled` is for disabled controls only. Nav Items (the sidebar and the Settings rail), Menu Items and the builder's Layer and Form Rows rest on `--text-item`, icons included, and lift to `--text-primary` on hover and selected. Metadata, labels, placeholders, header titles and footer links stay on `--text-secondary` (CJ, 2026-11-25).
 

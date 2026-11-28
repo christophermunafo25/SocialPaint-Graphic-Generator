@@ -91,7 +91,7 @@ Light and Dark name the primitive each token reads.
 | Group | Tokens |
 |---|---|
 | Spacing | `space/2`, `4`, `6`, `8`, `12`, `16`, `20`, `24`, `32`, `40`, `48`, `64`, `96` |
-| Radius | `xs` 6, `sm` 8, `md` 10, `lg` 12, `xl` 16, `full` 999, `chip` 10, `tile` 8, `tag` 6, `composer` 27, `shell` 0 |
+| Radius | `xs` 6, `sm` 8, `md` 8, `lg` 12, `xl` 16, `full` 999, `chip` 8, `tile` 8, `tag` 8, `composer` 27, `shell` 0 (`md`, `chip` and `tag` were 10, 10 and 6; CJ, 2026-11-25) |
 | Control heights | `size/control-xs` 24, `-sm` 28, `-md` 36, `-lg` 44 |
 | Icons | `size/icon-sm` 16, `size/icon-md` 18 |
 | Strokes | `stroke/hairline` 1, `stroke/focus` 2, `focus/offset` 2, `stroke/shell-edge` 0 |
@@ -101,11 +101,11 @@ Light and Dark name the primitive each token reads.
 
 ### 3.4 Text styles
 
-Twenty styles, each trimmed to cap height, each a `.t-` class over a `--type-` variable. Since 2026-11-25 the chrome uses six sizes, 12, 14, 16, 18, 24 and 40, and five styles are copies of the style they now match (CJ, premium polish D16); folding the duplicates is later cleanup.
+Twenty styles, each trimmed to cap height, each a `.t-` class over a `--type-` variable. The text styles the chrome sets use six sizes, 12, 14, 16, 18, 24 and 40, and five styles are copies of the style they now match; folding the duplicates is later cleanup (CJ, 2026-11-25). Mono/Display (32) and Title/Display have no reader in the app.
 
 | Style | Spec | Use |
 |---|---|---|
-| Title/Display | Inter Tight Medium 40 / 110%, -1.5% | Marketing-size moments, like the sign-in headline |
+| Title/Display | Inter Tight Medium 40 / 110%, -1.5% | Marketing-size moments. No screen sets it since Generate Start's greeting moved to Title/Section (CJ, 2026-11-25); the sign-in title is Title/Page |
 | Title/Metric | Medium 40 / 110%, -2% | The big number on a metric card |
 | Title/Page | Medium 24 / 120%, -0.5%, a copy of Title/Section (CJ, 2026-11-25) | Long-form pages. No app screen sets its page name in it, since the header row names the page in Label/M |
 | Title/Section | Medium 24 / 120%, -0.5% | Sections inside a page, and Generate Start's greeting (CJ, 2026-11-25) |

@@ -1022,14 +1022,19 @@ async function scanFit(context, url, opts) {
   const page = await context.newPage();
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await settle(page);
+  // A state that never opened would read as clean, so a failed act is a
+  // finding of its own.
+  let actFailed = null;
   if (opts.act) {
     page.setDefaultTimeout(5000);
-    await opts.act(page).catch(() => {});
+    await opts.act(page).catch((e) => {
+      actFailed = { kind: "act-failed", key: String(e?.message ?? e).split("\n")[0] };
+    });
     await settle(page);
   }
-  return page.evaluate(() => {
+  const findings = await page.evaluate(() => {
     const SKIP =
-      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true']";
+      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only";
     const keyOf = (el) => {
       const cls = [...el.classList]
         .filter((c) => !c.startsWith("t-"))
@@ -1051,10 +1056,15 @@ async function scanFit(context, url, opts) {
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (!hasText) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) continue;
+      if (rect.height === 0) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility === "hidden") continue;
       const key = keyOf(el);
+      // Text a flex row squeezed to nothing: there, but unreadable.
+      if (rect.width === 0) {
+        out.push({ kind: "squeezed", key });
+        continue;
+      }
       const wide = el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
       const tall = el.scrollHeight > el.clientHeight + 3 && el.clientHeight > 0;
       const clips = (v) => v === "hidden" || v === "clip";
@@ -1070,6 +1080,7 @@ async function scanFit(context, url, opts) {
     }
     return out;
   });
+  return actFailed ? [actFailed, ...findings] : findings;
 }
 
 async function fitCompare(beforeFile, afterFile) {
@@ -1078,6 +1089,7 @@ async function fitCompare(beforeFile, afterFile) {
   const index = (rows) => new Map(rows.map((r) => [`${r.name}@${r.width}`, r]));
   const b = index(before);
   let added = 0;
+  let removed = 0;
   for (const row of after) {
     const id = `${row.name}@${row.width}`;
     const prev = b.get(id);
@@ -1087,12 +1099,17 @@ async function fitCompare(beforeFile, afterFile) {
       );
       continue;
     }
-    const had = new Set((prev?.findings ?? []).map((f) => `${f.kind}|${f.key}`));
-    const now = row.findings.filter((f) => !had.has(`${f.kind}|${f.key}`));
+    const idOf = (f) => `${f.kind}|${f.key}`;
+    const had = new Set((prev?.findings ?? []).map(idOf));
+    const has = new Set(row.findings.map(idOf));
+    const now = row.findings.filter((f) => !had.has(idOf(f)));
+    const gone = (prev?.findings ?? []).filter((f) => !has.has(idOf(f)));
     for (const f of now) console.log(`${id}  NEW ${f.kind}  ${f.key}`);
+    for (const f of gone) console.log(`${id}  GONE ${f.kind}  ${f.key}`);
     added += now.length;
+    removed += gone.length;
   }
-  console.log(`${added} new finding${added === 1 ? "" : "s"}`);
+  console.log(`${added} new finding${added === 1 ? "" : "s"}, ${removed} gone`);
 }
 
 // ---------------------------------------------------------------- main

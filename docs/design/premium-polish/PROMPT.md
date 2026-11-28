@@ -53,6 +53,8 @@ CJ approved these on 2026-11-25 when he asked for this program. Build each one a
 | D18 | Radii follow nesting. `radius/md` and `radius/chip` go from 10 to 8, and `radius/tag` from 6 to 8. Previews and wells inset 8 inside a 16 card move from `--radius-lg` to `--radius-sm`, so their corners stay concentric. `radius/lg` 12 stays for menus, popovers, toasts and message bubbles, whose 8 items sit 4 in. `radius/xs` stays for checkboxes and marks under 20 | RULES.md section 4, the radius table |
 | D19 | Polish, item by item: (a) one label style for fields in the builder inspector, and no field label that repeats its section; (b) Caption keeps its label row's Copy and drops the copy button inside the field, on the fill page and the public link; (c) the public link page shows the workspace's logo, or its name, at the top, and its two notes about saving on this device become one status line by Download PNG; (d) Ghost "View all" buttons line their text up with the content edge; (e) a History card with no result shows Generate's area icon in its well; (f) Generate's area icon swaps Sparkles for lucide `SquarePen` | RULES.md section 8 for (f), since `SquarePen` joins the Icons board as a Figma follow-up. RULES.md section 9 for (c), since the two notes are helper copy the rules already rule out |
 
+CJ dropped D15 on 2026-11-28, after seeing it built: Brand Studio's overview covers keep the shared art in every state, and its pull request (#234) is left unmerged.
+
 Kept as they are, with no change from this work:
 
 - Terms of Service and Privacy Policy stay at the bottom of every page (new-brand decision 14).
