@@ -162,8 +162,8 @@ function SidebarAccount({
 }
 
 /** App-shell navigation. At 1024 and wider: the Sidebar (2218:679), flush
- * on surface/shell, open at 301 with its edge or collapsed to its 76 rail,
- * the frame's first part. Narrower: no
+ * on surface/shell, open at 280 or collapsed to its 76 rail, floating on
+ * the card's shadow, the frame's first part. Narrower: no
  * rail, a slim top bar with the lockup, the theme toggle and a menu button,
  * the nav dropping down over a scrim (no frame draws it; it keeps its
  * earlier behavior on the new tokens). SocialPaint product UI: tenant

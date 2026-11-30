@@ -46,13 +46,25 @@
       "css": "--alpha-black-3",
       "value": "#00000008"
     },
+    "alpha/black-4": {
+      "css": "--alpha-black-4",
+      "value": "#0000000A"
+    },
     "alpha/black-5": {
       "css": "--alpha-black-5",
       "value": "#0000000D"
     },
+    "alpha/black-6": {
+      "css": "--alpha-black-6",
+      "value": "#00000010"
+    },
     "alpha/black-7": {
       "css": "--alpha-black-7",
       "value": "#00000012"
+    },
+    "alpha/black-9": {
+      "css": "--alpha-black-9",
+      "value": "#00000017"
     },
     "alpha/black-10": {
       "css": "--alpha-black-10",
@@ -258,14 +270,14 @@
   "color": {
     "surface/page": {
       "css": "--surface-page",
-      "light": "gray/50",
+      "light": "gray/100",
       "dark": "gray/950",
       "resolved": {
-        "light": "#FAFAFA",
+        "light": "#F5F5F5",
         "dark": "#0A0A0A"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The app background behind every panel. Off-white in Light, so white cards, panels, fields, menus and the composer lift off it, and the sidebar shares it behind its hairline."
+      "description": "The app background behind every panel. gray/100 in Light, the Brand Templates Options frame's canvas (CJ, 2026-11-30), so white cards, panels, fields, menus, the composer and the sidebar lift off it."
     },
     "surface/raised": {
       "css": "--surface-raised",
@@ -544,25 +556,25 @@
     },
     "action/neutral-hover": {
       "css": "--action-neutral-hover",
-      "light": "gray/100",
+      "light": "alpha/black-4",
       "dark": "gray/850",
       "resolved": {
-        "light": "#F5F5F5",
+        "light": "#0000000A",
         "dark": "#1F1F1F"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Neutral button on hover."
+      "description": "Neutral button on hover. Translucent in Light, so it darkens whatever it sits on by the same step: on white it is the solid it was, and on the gray page it still shows (CJ, 2026-11-30)."
     },
     "action/neutral-pressed": {
       "css": "--action-neutral-pressed",
-      "light": "gray/150",
+      "light": "alpha/black-6",
       "dark": "gray/800",
       "resolved": {
-        "light": "#EFEFEF",
+        "light": "#00000010",
         "dark": "#262626"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Neutral button while pressed."
+      "description": "Neutral button while pressed. Translucent in Light, so it darkens whatever it sits on by the same step: on white it is the solid it was, and on the gray page it still shows (CJ, 2026-11-30)."
     },
     "action/accent": {
       "css": "--action-accent",
@@ -654,47 +666,47 @@
     },
     "action/disabled": {
       "css": "--action-disabled",
-      "light": "gray/100",
+      "light": "alpha/black-4",
       "dark": "gray/870",
       "resolved": {
-        "light": "#F5F5F5",
+        "light": "#0000000A",
         "dark": "#1A1A1A"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Fill of a disabled button."
+      "description": "Fill of a disabled control. Translucent in Light, so it darkens whatever it sits on by the same step: on white it is the solid it was, and on the gray page it still shows (CJ, 2026-11-30)."
     },
     "state/hover": {
       "css": "--state-hover",
-      "light": "gray/100",
+      "light": "alpha/black-4",
       "dark": "gray/870",
       "resolved": {
-        "light": "#F5F5F5",
+        "light": "#0000000A",
         "dark": "#1A1A1A"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Hover on rows, ghost buttons and menu items."
+      "description": "Hover on rows, ghost buttons and menu items. Translucent in Light, so it darkens whatever it sits on by the same step: on white it is the solid it was, and on the gray page it still shows (CJ, 2026-11-30)."
     },
     "state/selected": {
       "css": "--state-selected",
-      "light": "gray/150",
+      "light": "alpha/black-6",
       "dark": "gray/850",
       "resolved": {
-        "light": "#EFEFEF",
+        "light": "#00000010",
         "dark": "#1F1F1F"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The current row, item or nav entry."
+      "description": "The current row, item or nav entry. Translucent in Light, so it darkens whatever it sits on by the same step: on white it is the solid it was, and on the gray page it still shows (CJ, 2026-11-30)."
     },
     "state/pressed": {
       "css": "--state-pressed",
-      "light": "gray/200",
+      "light": "alpha/black-9",
       "dark": "gray/800",
       "resolved": {
-        "light": "#E8E8E8",
+        "light": "#00000017",
         "dark": "#262626"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Rows, ghost buttons and menu items while pressed."
+      "description": "Rows, ghost buttons and menu items while pressed. Translucent in Light, so it darkens whatever it sits on by the same step: on white it is the solid it was, and on the gray page it still shows (CJ, 2026-11-30)."
     },
     "control/track": {
       "css": "--control-track",
@@ -1072,14 +1084,14 @@
     },
     "shadow/card": {
       "css": "--shadow-card",
-      "light": "alpha/black-5",
+      "light": "alpha/black-7",
       "dark": "alpha/black-30",
       "resolved": {
-        "light": "#0000000D",
+        "light": "#00000012",
         "dark": "#0000004D"
       },
       "scopes": ["EFFECT_COLOR"],
-      "description": "Soft shadow under cards on surface/card, which also take a border/raised hairline."
+      "description": "Elevation/Card's shadow, the frame's Card Elevation, under cards on surface/card and the sidebar (CJ, 2026-11-30)."
     },
     "shadow/composer-near": {
       "css": "--shadow-composer-near",
@@ -1102,17 +1114,6 @@
       },
       "scopes": ["EFFECT_COLOR"],
       "description": "The far halo of Elevation/Composer. Transparent in Dark, where the composer lifts by value."
-    },
-    "shadow/shell": {
-      "css": "--shadow-shell",
-      "light": "alpha/black-7",
-      "dark": "alpha/black-30",
-      "resolved": {
-        "light": "#00000012",
-        "dark": "#0000004D"
-      },
-      "scopes": ["EFFECT_COLOR"],
-      "description": "Elevation/Shell, the shadow the sidebar floats on (CJ, 2026-11-30). Dark takes shadow/card's black 30%."
     },
     "shadow/floating": {
       "css": "--shadow-floating",
@@ -1193,14 +1194,14 @@
     },
     "surface/stage": {
       "css": "--surface-stage",
-      "light": "gray/100",
+      "light": "gray/150",
       "dark": "gray/890",
       "resolved": {
-        "light": "#F5F5F5",
+        "light": "#EFEFEF",
         "dark": "#121212"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The stage behind a template preview. One step under the page in Light, so it still reads on it."
+      "description": "The stage behind a template preview. One step under the page in Light, so it still reads on it (gray/150 since the page moved to gray/100, CJ, 2026-11-30)."
     },
     "surface/soft": {
       "css": "--surface-soft",
@@ -1925,21 +1926,11 @@
       {
         "type": "DROP_SHADOW",
         "visible": true,
-        "x": 0,
+        "x": 2,
         "y": 2,
-        "blur": 2,
-        "spread": -1,
-        "color": "#0000000D",
-        "colorVar": "shadow/card"
-      },
-      {
-        "type": "DROP_SHADOW",
-        "visible": true,
-        "x": 0,
-        "y": 1,
-        "blur": 3,
-        "spread": -1,
-        "color": "#0000000D",
+        "blur": 10,
+        "spread": 1,
+        "color": "#00000012",
         "colorVar": "shadow/card"
       }
     ],
@@ -1963,18 +1954,6 @@
         "spread": 2,
         "color": "#00000008",
         "colorVar": "shadow/composer-far"
-      }
-    ],
-    "Elevation/Shell": [
-      {
-        "type": "DROP_SHADOW",
-        "visible": true,
-        "x": 2,
-        "y": 2,
-        "blur": 10,
-        "spread": 1,
-        "color": "#00000012",
-        "colorVar": "shadow/shell"
       }
     ],
     "Elevation/2 Overlay": [
