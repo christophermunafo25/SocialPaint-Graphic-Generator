@@ -238,6 +238,12 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding: 0 var(--space-12);
   gap: var(--space-4);
 }
+/* A text-only Ghost button at a row's end (View all) pulls its label onto
+   the content edge by its own padding, so the hit area keeps its size
+   (premium polish D19, CJ, 2026-11-25). */
+.ui-btn[data-size="sm"][data-flush="end"] {
+  margin-inline-end: calc(-1 * var(--space-12));
+}
 .ui-btn[data-size="md"] {
   height: var(--size-control-md);
   padding: 0 var(--space-16);
