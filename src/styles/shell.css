@@ -574,9 +574,13 @@
   border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
 /* Touch reaches the bar and the drawer, so they hold the 44 floor the menu
-   button keeps: the theme toggle beside it, the nav rows (still 4 apart)
-   and the account row's Settings. The glyphs keep their size (mobile
-   pass, 2026-11-30). */
+   button keeps: the home lockup (18 tall) and the theme toggle beside it,
+   the nav rows (still 4 apart) and the account row's Settings. The glyphs
+   keep their size (mobile pass, 2026-11-30). */
+.sp-mobilebar__row .sp-shell-logo {
+  align-items: center;
+  min-height: var(--size-control-lg);
+}
 .sp-mobilebar__end .ui-iconbtn[data-size],
 .sp-mobilebar__account .ui-iconbtn[data-size] {
   width: var(--size-control-lg);

@@ -2049,7 +2049,11 @@ button.ui-detail-tag__value {
   overflow: hidden;
   border-radius: var(--radius-sm);
 }
-.ui-variation-tile:hover .ui-variation-tile__ring,
+@media (hover: hover) {
+  .ui-variation-tile:hover .ui-variation-tile__ring {
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+}
 .ui-variation-tile[data-demo-state="hover"] .ui-variation-tile__ring {
   box-shadow: 0 0 0 1px var(--border-strong);
 }

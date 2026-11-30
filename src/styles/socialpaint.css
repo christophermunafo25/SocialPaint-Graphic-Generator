@@ -821,12 +821,15 @@ body[data-sp-gesture] * {
   transform: translateY(5px);
 }
 
-/* Hover nudge — subtle width pulse */
-.sp-nav-toggle:hover .sp-nav-toggle__bar--top {
-  width: 12px;
-}
-.sp-nav-toggle:hover .sp-nav-toggle__bar--bot {
-  width: 19px;
+/* Hover nudge, a subtle width pulse, for a pointer that can hover: a tap
+   would leave it nudged after the menu closes (mobile pass, 2026-11-30). */
+@media (hover: hover) {
+  .sp-nav-toggle:hover .sp-nav-toggle__bar--top {
+    width: 12px;
+  }
+  .sp-nav-toggle:hover .sp-nav-toggle__bar--bot {
+    width: 19px;
+  }
 }
 
 /* Open — morph to X */
@@ -1073,8 +1076,10 @@ input[type="radio"] {
     transform var(--motion-duration-fast) var(--motion-easing-standard),
     border-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
-.sp-swatch:hover:not(:disabled) {
-  transform: scale(1.12);
+@media (hover: hover) {
+  .sp-swatch:hover:not(:disabled) {
+    transform: scale(1.12);
+  }
 }
 .sp-swatch:focus-visible {
   outline: none;

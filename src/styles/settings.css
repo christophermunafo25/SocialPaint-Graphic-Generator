@@ -376,8 +376,10 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.sp-st-name__edit:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sp-st-name__edit:hover {
+    color: var(--text-primary);
+  }
 }
 /* Appearance: the track as wide as its three segments (6095:1643). */
 .sp-st-appearance {

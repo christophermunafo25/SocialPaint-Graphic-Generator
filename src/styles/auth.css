@@ -42,8 +42,10 @@
   color: inherit;
   text-decoration: none;
 }
-.sp-auth__legal:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sp-auth__legal:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* The form sits in the middle of the column: the two flexible spacers of

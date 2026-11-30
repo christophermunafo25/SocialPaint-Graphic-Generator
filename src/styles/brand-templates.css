@@ -584,17 +584,25 @@ button.sp-tcard {
     padding-top: 0;
   }
 }
-/* Stacked, Download PNG would sit at the end of a form taller than the
-   screen, so the panel's footer sticks to the screen's foot while the
-   panel is on it and rests in place past the panel's end (mobile pass,
+/* Stacked below 1024, Download PNG would sit at the end of a form taller
+   than the screen, so the panel's footer sticks to the screen's foot while
+   the panel is on it and rests in place past the panel's end (mobile pass,
    2026-11-30). It spans the panel's edges on the panel's own surface, so
    the fields pass under it, with border/raised continuing the panel's edge
    and drawing 12 over the buttons. A focused field keeps clear of it, and
-   the export toast rises over it, keeping its 32. */
+   the export toast rises over it, keeping at least its 32. --_fill-foot is
+   the footer's height: 12, a Large button and 20, and on the public link
+   its status line too (a Caption/M line, under 12) with the 8 under it.
+   The app frame's own stacked column from 1024 (below) does not stick. */
 @media (max-width: 1023px) {
   html:has(.sp-fill__details) {
     --_fill-foot: calc(var(--space-12) + var(--size-control-lg) + var(--space-20));
     scroll-padding-bottom: calc(var(--_fill-foot) + var(--space-32) + var(--dev-banner-h, 0px));
+  }
+  html:has(.sp-fill__details > .sp-details__footer) {
+    --_fill-foot: calc(
+      var(--space-12) + var(--space-12) + var(--space-8) + var(--size-control-lg) + var(--space-20)
+    );
   }
   .sp-fill__details > :is(.sp-details__foot, .sp-details__footer) {
     position: sticky;
