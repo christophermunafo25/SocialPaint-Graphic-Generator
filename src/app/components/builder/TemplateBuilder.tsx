@@ -3614,7 +3614,7 @@ export function TemplateBuilder({
                           />
                         )}
                         <InspectorSection id="canvas-size" title="Size">
-                          <PropertyRow label="Size">
+                          <PropertyRow>
                             <button
                               type="button"
                               className="ui-reset ui-fill ui-ring ui-select"

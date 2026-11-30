@@ -1264,14 +1264,15 @@ article.sp-tbcard {
   padding-bottom: var(--space-4);
 }
 /* Team fills in, Optional (2289:4772): the name, then the switch at the
-   end of a 20 row. */
+   end of a 20 row. The name is a field label: Label/XS on text/secondary
+   (premium polish D19, CJ, 2026-11-25). */
 .sp-insp-switch.ui-switch {
   display: flex;
   flex-direction: row-reverse;
   justify-content: space-between;
   width: 100%;
   min-height: 20px; /* as drawn */
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 /* The Field tab's details under Team fills in, 12 apart. */
 .sp-insp-group {
@@ -1335,14 +1336,21 @@ article.sp-tbcard {
   align-items: center;
   gap: var(--space-2);
 }
-/* A name with its action at the row's end (Gradient and Add). */
+/* A name with its action at the row's end (Gradient and Add). The name is
+   a field label (premium polish D19). */
 .sp-insp-titled {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
   min-height: var(--size-control-sm);
-  color: var(--text-primary);
+  color: var(--text-secondary);
+}
+/* The radial gradient's Center and Size, each before its two fields. */
+.sp-radial-label {
+  flex: none;
+  width: 44px; /* as before */
+  color: var(--text-secondary);
 }
 .sp-insp-row__control > .ui-upload {
   flex: 1 1 0;

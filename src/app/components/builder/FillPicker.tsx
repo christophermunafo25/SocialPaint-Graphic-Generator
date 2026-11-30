@@ -816,11 +816,10 @@ export function RadialFields({
       }}
     />
   );
-  const labelStyle: React.CSSProperties = { ...inspectorLabelStyle, width: 44 };
   return (
     <>
       <div className="flex items-center" style={{ gap: "var(--space-8)" }}>
-        <span style={labelStyle}>Center</span>
+        <span className="t-label-xs sp-radial-label">Center</span>
         {field("X", "Gradient center X", cx, (v) => ({
           ...gradient,
           center: { x: v, y: cy },
@@ -831,7 +830,7 @@ export function RadialFields({
         }))}
       </div>
       <div className="flex items-center" style={{ gap: "var(--space-8)" }}>
-        <span style={labelStyle}>Size</span>
+        <span className="t-label-xs sp-radial-label">Size</span>
         {field(
           "W",
           "Gradient width",

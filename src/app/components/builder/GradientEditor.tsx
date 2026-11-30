@@ -34,7 +34,7 @@ export function GradientEditor({
   return (
     <div className="sp-insp-group">
       <div className="sp-insp-titled">
-        <span className="t-label-s">{label}</span>
+        <span className="t-label-xs">{label}</span>
         {gradient ? (
           <IconButton
             variant="ghost"

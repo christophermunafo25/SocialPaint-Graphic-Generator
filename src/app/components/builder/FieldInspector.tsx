@@ -999,7 +999,7 @@ export function FieldInspector(props: FieldInspectorProps) {
       {isShape && (
         <InspectorSection id="shape" title="Shape">
           <PropertyGrid>
-            <PropertyRow label="Shape">
+            <PropertyRow>
               <Select
                 ariaLabel="Shape"
                 value={field.shape ?? "rect"}
