@@ -77,7 +77,12 @@ export function GradientEditor({
             }
           />
           {gradient.kind === "radial" && (
-            <RadialFields gradient={gradient} disabled={disabled} onChange={onChange} />
+            <RadialFields
+              gradient={gradient}
+              disabled={disabled}
+              onChange={onChange}
+              labelClassName="t-label-xs sp-radial-label"
+            />
           )}
           {gradient.stops.map((stop, i) => (
             <div key={i} className="sp-insp-row__control">

@@ -789,12 +789,20 @@ export function RadialFields({
   gradient,
   disabled = false,
   onChange,
+  labelClassName,
 }: {
   gradient: TextGradient;
   disabled?: boolean;
   onChange(next: TextGradient): void;
+  /** The inspector's label style for Center and Size (premium polish D19).
+   * Without it they keep the fill picker's own look, which waits for that
+   * popover's own pass. */
+  labelClassName?: string;
 }) {
   const { cx, cy, rx, ry } = radialGeometry(gradient);
+  const labelProps = labelClassName
+    ? { className: labelClassName }
+    : { style: { ...inspectorLabelStyle, width: 44 } };
   const pct = (v: number) => Math.round(v * 100);
   const field = (
     label: string,
@@ -819,7 +827,7 @@ export function RadialFields({
   return (
     <>
       <div className="flex items-center" style={{ gap: "var(--space-8)" }}>
-        <span className="t-label-xs sp-radial-label">Center</span>
+        <span {...labelProps}>Center</span>
         {field("X", "Gradient center X", cx, (v) => ({
           ...gradient,
           center: { x: v, y: cy },
@@ -830,7 +838,7 @@ export function RadialFields({
         }))}
       </div>
       <div className="flex items-center" style={{ gap: "var(--space-8)" }}>
-        <span className="t-label-xs sp-radial-label">Size</span>
+        <span {...labelProps}>Size</span>
         {field(
           "W",
           "Gradient width",

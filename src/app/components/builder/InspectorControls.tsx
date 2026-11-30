@@ -11,9 +11,10 @@ import { parseHexInput } from "./inspectorValues";
 // ---------------------------------------------------------------------------
 
 /** The fill picker's own labels (FillPicker), which keeps the earlier look
- * until its own pass. Every label in the inspector itself is Label/XS on
- * text/secondary under its Mono/Eyebrow sections, a switch's name and the
- * radial gradient's Center and Size included (premium polish D19). */
+ * until its own pass, its radial Center and Size included. Every label in
+ * the inspector itself is Label/XS on text/secondary under its Mono/Eyebrow
+ * sections, a switch's name and the canvas gradient's Center and Size
+ * included (premium polish D19). */
 export const inspectorLabelStyle: React.CSSProperties = {
   fontFamily: "var(--font-mono)",
   fontSize: "var(--type-caption-size)",

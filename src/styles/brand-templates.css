@@ -99,13 +99,16 @@
   gap: var(--space-16);
   min-width: 0;
 }
+/* The title sits 8 in, over the cards' previews. The row's end has no
+   inset, so View all, pulled by its own padding, ends on the content edge
+   (premium polish D19, CJ, 2026-11-25). */
 .sp-lib-shelf__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
   min-height: var(--size-control-sm);
-  padding-inline: var(--space-8);
+  padding-inline: var(--space-8) 0;
   color: var(--text-secondary);
 }
 .sp-lib-shelf__header > h2 {
@@ -655,7 +658,7 @@ button.sp-tcard {
 }
 /* Generate's footer: Save to library (and its saved state or error) full
    width above Discard and Download PNG (PHASE-5 §9 D8). The public link
-   page's resume note sits there too. */
+   page's status line sits there too. */
 .sp-details__footer {
   display: flex;
   flex-direction: column;

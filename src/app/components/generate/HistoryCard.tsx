@@ -29,8 +29,8 @@ type HistoryCardProps =
  * Default is one button named "Open <title>", the meta its description.
  * Hover keeps the card's Elevation/1, as the library's cards do (RULES.md
  * section 6). Its graphic's box takes its shape from `preview`, or from `aspect`
- * while the template loads or once it is gone. With neither (a chat that
- * made no drafts) the well shows Generate's area icon at 18 on
+ * while the template loads. With neither (a chat that made no draft, or one
+ * whose template is gone) the well shows Generate's area icon at 18 on
  * text/secondary, centred (premium polish D19, CJ, 2026-11-25).
  *
  * Loading is decoration (aria-hidden; the page announces the load): the

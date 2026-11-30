@@ -50,7 +50,7 @@ describe("HistoryCard", () => {
     expect(screen.getByRole("button", { name: "Open Launch week" })).toBeTruthy();
   });
 
-  it("keeps the draft's box, and no icon, while a template loads or once it is gone", () => {
+  it("keeps the draft's box, and no icon, while its template loads", () => {
     const { container } = card({ aspect: 0.8 });
     expect(container.querySelector(".sp-gen-card__graphic")).toBeTruthy();
     expect(container.querySelector(".sp-gen-card__empty")).toBeNull();

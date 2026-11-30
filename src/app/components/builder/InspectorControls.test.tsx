@@ -1,6 +1,8 @@
 import React from "react";
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import type { LayoutGroup } from "@/lib/types";
+import { GroupInspector } from "./GroupInspector";
 import { InspectorSection, PropertyRow, SwitchRow } from "./InspectorControls";
 
 // One label style for the inspector's fields (D19 a): sections in
@@ -16,7 +18,7 @@ describe("Inspector labels", () => {
       </InspectorSection>,
     );
     const heading = screen.getByRole("heading", { name: "Layout" });
-    expect(heading.className).toBe("t-mono-eyebrow");
+    expect(heading.classList.contains("t-mono-eyebrow")).toBe(true);
     const label = screen.getByText("Rotation");
     expect(label.classList.contains("t-label-xs")).toBe(true);
   });
@@ -29,15 +31,32 @@ describe("Inspector labels", () => {
     expect(screen.getByRole("switch", { name: "Auto layout" })).toBeTruthy();
   });
 
-  it("draws no label for a row that would repeat its section", () => {
-    const { container } = render(
-      <InspectorSection id="canvas-size" title="Size">
-        <PropertyRow>
-          <button type="button">1080 × 1080</button>
-        </PropertyRow>
-      </InspectorSection>,
+  it("names a group's Position once, in its heading, with Size labelled under it", () => {
+    const group: LayoutGroup = {
+      id: "g1",
+      name: "Stack",
+      mode: "stack",
+      direction: "vertical",
+      gap: 16,
+      anchor: "start",
+      align: "start",
+      x: 40,
+      y: 80,
+      crossSize: 400,
+      children: [],
+    };
+    render(
+      <GroupInspector
+        group={group}
+        onChange={vi.fn()}
+        onModeChange={vi.fn()}
+        onUngroup={vi.fn()}
+        onDelete={vi.fn()}
+      />,
     );
-    expect(container.querySelector(".sp-insp-row__label")).toBeNull();
-    expect(screen.getAllByText("Size")).toHaveLength(1);
+    const position = within(screen.getByRole("region", { name: "Position" }));
+    expect(position.getAllByText("Position")).toHaveLength(1);
+    expect(position.getByLabelText("X position")).toBeTruthy();
+    expect(position.getByText("Size").classList.contains("t-label-xs")).toBe(true);
   });
 });
