@@ -91,7 +91,7 @@ Light and Dark name the primitive each token reads.
 | Group | Tokens |
 |---|---|
 | Spacing | `space/2`, `4`, `6`, `8`, `12`, `16`, `20`, `24`, `32`, `40`, `48`, `64`, `96` |
-| Radius | `xs` 6, `sm` 8, `md` 10, `lg` 12, `xl` 16, `full` 999, `chip` 10, `tile` 8, `tag` 6, `composer` 27, `shell` 0 |
+| Radius | `xs` 6, `sm` 8, `md` 8, `lg` 12, `xl` 16, `full` 999, `chip` 8, `tile` 8, `tag` 8, `composer` 27, `shell` 0 (`md`, `chip` and `tag` were 10, 10 and 6; CJ, 2026-11-25) |
 | Control heights | `size/control-xs` 24, `-sm` 28, `-md` 36, `-lg` 44 |
 | Icons | `size/icon-sm` 16, `size/icon-md` 18 |
 | Strokes | `stroke/hairline` 1, `stroke/focus` 2, `focus/offset` 2, `stroke/shell-edge` 0 |
@@ -101,21 +101,21 @@ Light and Dark name the primitive each token reads.
 
 ### 3.4 Text styles
 
-Twenty styles, each trimmed to cap height, each a `.t-` class over a `--type-` variable.
+Twenty styles, each trimmed to cap height, each a `.t-` class over a `--type-` variable. The text styles the chrome sets use six sizes, 12, 14, 16, 18, 24 and 40, and five styles are copies of the style they now match; folding the duplicates is later cleanup (CJ, 2026-11-25). Mono/Display (32) and Title/Display have no reader in the app.
 
 | Style | Spec | Use |
 |---|---|---|
-| Title/Display | Inter Tight Medium 40 / 110%, -1.5% | Marketing-size moments, like the sign-in headline |
+| Title/Display | Inter Tight Medium 40 / 110%, -1.5% | Marketing-size moments. No screen sets it since Generate Start's greeting moved to Title/Section (CJ, 2026-11-25); the sign-in title is Title/Page |
 | Title/Metric | Medium 40 / 110%, -2% | The big number on a metric card |
-| Title/Page | Medium 30 / 120%, -1% | Long-form pages. No app screen sets its page name in it, since the header row names the page in Label/M |
-| Title/Section | Medium 24 / 120%, -0.5% | Sections inside a page |
-| Title/Group | Medium 20 / 130%, -0.5% | Groups and dialog titles |
+| Title/Page | Medium 24 / 120%, -0.5%, a copy of Title/Section (CJ, 2026-11-25) | Long-form pages. No app screen sets its page name in it, since the header row names the page in Label/M |
+| Title/Section | Medium 24 / 120%, -0.5% | Sections inside a page, and Generate Start's greeting (CJ, 2026-11-25) |
+| Title/Group | Medium 18 / 125%, a copy of Title/Card (CJ, 2026-11-25) | Groups and dialog titles |
 | Title/Card | Medium 18 / 125% | Card and panel titles |
-| Body/L, M, S | Regular 16/24, 14/20, 13/18 | Chat and summaries, default body, dense panels |
-| Label/L, M, S, XS | Medium 16/24, 14/20, 13/18, 12/16 +1% | Large buttons, buttons and nav, compact controls, badges and field labels |
-| Caption/M, S | Regular 12/16, 11/14 | Meta lines and errors, the smallest text |
-| Mono/Display, M, S | Geist Mono Regular 32/112% -2%, 14/20 +4%, 12/16 +4% | Data values |
-| Mono/Eyebrow | Regular 11/14 +4%, uppercase | Section labels |
+| Body/L, M, S | Regular 16/24, 14/20, 14/20 (S a copy of M, CJ, 2026-11-25) | Chat and summaries, default body, dense panels |
+| Label/L, M, S, XS | Medium 16/24, 14/20, 14/20 (S a copy of M, CJ, 2026-11-25), 12/16 +1% | Large buttons, buttons and nav, compact controls, badges and field labels |
+| Caption/M, S | Regular 12/16, 12/16 (S a copy of M, CJ, 2026-11-25) | Meta lines and errors, the smallest text |
+| Mono/Display, M, S | Geist Mono Regular 32/112% -2%, 14/20 +4%, 12/16 +4% | Data values. Nothing in the app sets Mono/Display today |
+| Mono/Eyebrow | Regular 12/16 +4%, uppercase (CJ, 2026-11-25; it was 11/14) | Section labels |
 | Mono/Code | Regular 12/18 | Code and token names |
 
 ### 3.5 Effect styles

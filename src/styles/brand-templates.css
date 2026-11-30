@@ -90,7 +90,7 @@
 }
 
 /* A shelf (6010:2084): its header, 28 tall and 8 in from the content's
-   sides, the title in Title/Group (20) on text/primary (darkest in Light,
+   sides, the title in Title/Group (18 since D16) on text/primary (darkest in Light,
    lightest in Dark; CJ, 2026-11-25, from a BYQ reference) with View all at
    its end, 16 above the rail. */
 .sp-lib-shelf {
@@ -242,7 +242,8 @@
   margin-top: var(--space-12);
 }
 
-/* ── Template card (2308:4): 8 around the preview (radius/lg), then the
+/* ── Template card (2308:4): 8 around the preview (radius/sm, concentric
+   with the 16 card, D18), then the
    name in Label/M over its size and variations in Caption/M, 8 apart, on
    surface/card at radius/xl. Nothing sits on the preview and there is no
    go arrow (CJ, 2026-11-25).
@@ -286,7 +287,7 @@ button.sp-tcard {
   justify-content: center;
   aspect-ratio: var(--frame-ratio, 4 / 5);
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
 }
 /* A white template on the white card keeps its canvas edge: a hairline

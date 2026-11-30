@@ -8,6 +8,8 @@
  *   node scripts/new-look/shots.mjs props <file.json> [--names earlier.json] [--base URL]
  *   node scripts/new-look/shots.mjs props-compare <a.json> <b.json>
  *   node scripts/new-look/shots.mjs a11y <report.json> [--only a,b] [--themes light,dark] [--width 1440] [--tabs 60]
+ *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390]
+ *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
  *
  * capture and props start their own Vite dev server on the local backend
  * (Supabase env blanked, so .env is ignored) unless --base points at one,
@@ -967,6 +969,149 @@ async function a11y(file) {
   process.exitCode = serious ? 1 : 0;
 }
 
+// ---------------------------------------------------------------- fit
+/** Text that no longer fits (premium polish P5): on every route, at each
+ * width, in Light (themes don't change layout), it lists text cut short by
+ * an ellipsis, text clipped by its box, text spilling out of its box, and
+ * text on more than one line, each keyed by its element's classes and its
+ * text so two runs can be compared. Graphics (the artboard, previews) are
+ * skipped: they never read platform type.
+ *
+ *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390] [--base URL]
+ *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
+ */
+async function fit(file) {
+  const only = flags.only ? flags.only.split(",") : null;
+  const widths = (flags.widths ?? "1440,1024,390").split(",").map(Number);
+  const report = [];
+  try {
+    await withServer(async (base) => {
+      const browser = await launch();
+      for (const [name, route, opts = {}] of ROUTES) {
+        if (only && !only.includes(name)) continue;
+        const routeWidths = opts.widths ? widths.filter((w) => opts.widths.includes(w)) : widths;
+        for (const width of routeWidths) {
+          const context = await newContext(browser, "light", opts, width);
+          let timer;
+          try {
+            const limit = new Promise((_, reject) => {
+              timer = setTimeout(() => reject(new Error("timed out after 120 s")), 120_000);
+            });
+            const findings = await Promise.race([limit, scanFit(context, base + route, opts)]);
+            report.push({ name, width, route, findings });
+            console.log(
+              `${name}-${width}  ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
+            );
+          } catch (e) {
+            report.push({ name, width, route, error: String(e.message ?? e) });
+            console.log(`${name}-${width}  error ${e.message ?? e}`);
+          } finally {
+            clearTimeout(timer);
+            await context.close();
+          }
+        }
+      }
+      await browser.close();
+    });
+  } finally {
+    await writeFile(file, JSON.stringify(report, null, 2));
+  }
+}
+
+async function scanFit(context, url, opts) {
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await settle(page);
+  // A state that never opened would read as clean, so a failed act is a
+  // finding of its own.
+  let actFailed = null;
+  if (opts.act) {
+    page.setDefaultTimeout(5000);
+    await opts.act(page).catch((e) => {
+      actFailed = { kind: "act-failed", key: String(e?.message ?? e).split("\n")[0] };
+    });
+    await settle(page);
+  }
+  const findings = await page.evaluate(() => {
+    const SKIP =
+      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only";
+    const keyOf = (el) => {
+      const cls = [...el.classList]
+        .filter((c) => !c.startsWith("t-"))
+        .slice(0, 3)
+        .join(".");
+      const text = (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 48);
+      return `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ""}|${text}`;
+    };
+    const linesOf = (el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tops = new Set();
+      for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
+      return tops.size;
+    };
+    const out = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest(SKIP)) continue;
+      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!hasText) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.height === 0) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden") continue;
+      const key = keyOf(el);
+      // Text a flex row squeezed to nothing: there, but unreadable.
+      if (rect.width === 0) {
+        out.push({ kind: "squeezed", key });
+        continue;
+      }
+      const wide = el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+      const tall = el.scrollHeight > el.clientHeight + 3 && el.clientHeight > 0;
+      const clips = (v) => v === "hidden" || v === "clip";
+      if (cs.textOverflow === "ellipsis" && wide) out.push({ kind: "truncated", key });
+      else if (wide && clips(cs.overflowX)) out.push({ kind: "clipped", key });
+      else if (wide && cs.display !== "inline") out.push({ kind: "spills", key });
+      if (tall && clips(cs.overflowY) && cs.textOverflow !== "ellipsis")
+        out.push({ kind: "clipped-tall", key });
+      if ([...el.classList].some((c) => c.startsWith("t-"))) {
+        const lines = linesOf(el);
+        if (lines > 1) out.push({ kind: `lines:${lines}`, key });
+      }
+    }
+    return out;
+  });
+  return actFailed ? [actFailed, ...findings] : findings;
+}
+
+async function fitCompare(beforeFile, afterFile) {
+  const read = async (f) => JSON.parse(await readFile(f, "utf8"));
+  const [before, after] = await Promise.all([read(beforeFile), read(afterFile)]);
+  const index = (rows) => new Map(rows.map((r) => [`${r.name}@${r.width}`, r]));
+  const b = index(before);
+  let added = 0;
+  let removed = 0;
+  for (const row of after) {
+    const id = `${row.name}@${row.width}`;
+    const prev = b.get(id);
+    if (row.error || prev?.error) {
+      console.log(
+        `${id}  ${row.error ? `after: ${row.error}` : ""}${prev?.error ? ` before: ${prev.error}` : ""}`,
+      );
+      continue;
+    }
+    const idOf = (f) => `${f.kind}|${f.key}`;
+    const had = new Set((prev?.findings ?? []).map(idOf));
+    const has = new Set(row.findings.map(idOf));
+    const now = row.findings.filter((f) => !had.has(idOf(f)));
+    const gone = (prev?.findings ?? []).filter((f) => !has.has(idOf(f)));
+    for (const f of now) console.log(`${id}  NEW ${f.kind}  ${f.key}`);
+    for (const f of gone) console.log(`${id}  GONE ${f.kind}  ${f.key}`);
+    added += now.length;
+    removed += gone.length;
+  }
+  console.log(`${added} new finding${added === 1 ? "" : "s"}, ${removed} gone`);
+}
+
 // ---------------------------------------------------------------- main
 if (mode === "capture" && positional[0]) await capture(positional[0]);
 else if (mode === "compare" && positional[1]) await compare(...positional);
@@ -975,4 +1120,6 @@ else if (mode === "boards" && positional[0]) await boards(positional[0]);
 else if (mode === "props" && positional[0]) await props(positional[0]);
 else if (mode === "props-compare" && positional[1]) await propsCompare(...positional);
 else if (mode === "a11y" && positional[0]) await a11y(positional[0]);
+else if (mode === "fit" && positional[0]) await fit(positional[0]);
+else if (mode === "fit-compare" && positional[1]) await fitCompare(...positional);
 else usage();

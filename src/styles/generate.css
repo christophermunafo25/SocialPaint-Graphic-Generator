@@ -6,7 +6,8 @@
    ========================================================================== */
 
 /* ── Start (new brand, 13:1453) ──────────────────────────────────────────
-   The greeting in Title/Display 32 over the Composer, Recent 48 under it,
+   The greeting in Title/Section (24; it was Title/Display, CJ,
+   2026-11-25, premium polish D17) over the Composer, Recent 48 under it,
    the column centred in the room above the footer links. */
 .sp-gen-start {
   flex: 1 0 auto;
@@ -86,7 +87,7 @@
    sp-history-card): one button, 8 around its preview, on surface/card at
    radius/xl under its edge and Elevation/Card, which hover keeps (RULES.md
    section 6, as the library's cards). The preview sits in a sunken well at
-   radius/lg, then the title and meta. ── */
+   radius/sm, concentric with the 16 card (D18), then the title and meta. ── */
 /* Recent Card 4018:183, History Card 4018:1728. Cards on surface/card draw
    the border/raised hairline and Elevation/Card (RULES.md section 4, CJ
    2026-11-24). */
@@ -124,7 +125,7 @@ button.sp-gen-card {
   justify-content: center;
   height: 104px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
 }
 .sp-gen-card__art {
@@ -345,7 +346,7 @@ button.sp-gen-card {
   align-items: center;
   justify-content: center;
   padding: var(--space-16);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
   container-type: size;
 }

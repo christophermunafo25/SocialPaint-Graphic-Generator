@@ -1330,19 +1330,19 @@
       "css": "--radius-sm",
       "type": "FLOAT",
       "value": 8,
-      "description": "Buttons, fields, menu items and other controls."
+      "description": "Buttons, fields, menu items and other controls, and previews and wells set 8 inside a 16 card, so their corners stay concentric (premium polish D18, CJ, 2026-11-25)."
     },
     "radius/md": {
       "css": "--radius-md",
       "type": "FLOAT",
-      "value": 10,
-      "description": "Thumbnails and wells inside a card, tooltips and alerts."
+      "value": 8,
+      "description": "Thumbnails and wells inside a card, tooltips and alerts. 8, the curve of radius/sm, since premium polish D18 (CJ, 2026-11-25): radii follow nesting."
     },
     "radius/lg": {
       "css": "--radius-lg",
       "type": "FLOAT",
       "value": 12,
-      "description": "Menus, toasts and message bubbles."
+      "description": "Menus, popovers, toasts and message bubbles, and previews that sit in no card (the size covers, the Publish preview, the Details stage). Previews and wells 8 inside a 16 card are on radius/sm (premium polish D18, CJ, 2026-11-25)."
     },
     "radius/xl": {
       "css": "--radius-xl",
@@ -1551,8 +1551,8 @@
     "radius/chip": {
       "css": "--radius-chip",
       "type": "FLOAT",
-      "value": 10,
-      "description": "Chips, the Large Search Field and option tiles. Platform Chips moved to radius/sm (CJ, 2026-11-25)."
+      "value": 8,
+      "description": "Chips, the Large Search Field and option tiles. 8 since premium polish D18 (CJ, 2026-11-25). Platform Chips are on radius/sm."
     },
     "radius/tile": {
       "css": "--radius-tile",
@@ -1563,8 +1563,8 @@
     "radius/tag": {
       "css": "--radius-tag",
       "type": "FLOAT",
-      "value": 6,
-      "description": "Tags and small labels."
+      "value": 8,
+      "description": "Tags and small labels. 8 since premium polish D18 (CJ, 2026-11-25)."
     },
     "radius/shell": {
       "css": "--radius-shell",
@@ -1623,13 +1623,13 @@
     "Title/Page": {
       "family": "Inter Tight",
       "style": "Medium",
-      "size": 30,
+      "size": 24,
       "lineHeight": "120%",
-      "letterSpacing": "-1%",
+      "letterSpacing": "-0.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/30",
+        "size": "type/size/24",
         "weight": "type/weight/medium",
         "family": "font/sans"
       }
@@ -1651,13 +1651,13 @@
     "Title/Group": {
       "family": "Inter Tight",
       "style": "Medium",
-      "size": 20,
-      "lineHeight": "130%",
-      "letterSpacing": "-0.5%",
+      "size": 18,
+      "lineHeight": "125%",
+      "letterSpacing": "0%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/20",
+        "size": "type/size/18",
         "weight": "type/weight/medium",
         "family": "font/sans"
       }
@@ -1707,13 +1707,13 @@
     "Body/S": {
       "family": "Inter Tight",
       "style": "Regular",
-      "size": 13,
-      "lineHeight": "18px",
+      "size": 14,
+      "lineHeight": "20px",
       "letterSpacing": "0%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/13",
+        "size": "type/size/14",
         "weight": "type/weight/regular",
         "family": "font/sans"
       }
@@ -1749,13 +1749,13 @@
     "Label/S": {
       "family": "Inter Tight",
       "style": "Medium",
-      "size": 13,
-      "lineHeight": "18px",
+      "size": 14,
+      "lineHeight": "20px",
       "letterSpacing": "0%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/13",
+        "size": "type/size/14",
         "weight": "type/weight/medium",
         "family": "font/sans"
       }
@@ -1791,13 +1791,13 @@
     "Caption/S": {
       "family": "Inter Tight",
       "style": "Regular",
-      "size": 11,
-      "lineHeight": "14px",
+      "size": 12,
+      "lineHeight": "16px",
       "letterSpacing": "0%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/11",
+        "size": "type/size/12",
         "weight": "type/weight/regular",
         "family": "font/sans"
       }
@@ -1847,13 +1847,13 @@
     "Mono/Eyebrow": {
       "family": "Geist Mono",
       "style": "Regular",
-      "size": 11,
-      "lineHeight": "14px",
+      "size": 12,
+      "lineHeight": "16px",
       "letterSpacing": "4%",
       "textCase": "UPPER",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/11",
+        "size": "type/size/12",
         "weight": "type/weight/regular",
         "family": "font/mono"
       }

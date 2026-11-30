@@ -36,14 +36,14 @@ Radius is a step, and each component names its step. Do not pick a step by neare
 | Token | Value | Use |
 |---|---|---|
 | `--radius-xs` | 6 | Checkboxes and the smallest marks, the Upload thumbnail |
-| `--radius-sm` | 8 | Buttons, Ghost and Outline icon buttons, inputs, selects, search, nav and menu items, table rows, builder rows, the Medium Search Field |
-| `--radius-md` | 10 | Wells and thumbnails inside a card, tooltips, alerts, Upload |
-| `--radius-lg` | 12 | Menus, popovers, toasts, message bubbles, card previews |
+| `--radius-sm` | 8 | Buttons, Ghost and Outline icon buttons, inputs, selects, search, nav and menu items, table rows, builder rows, the Medium Search Field, and every preview or well set 8 inside a 16 card: the template card's preview, the builder card's well, the Recent and History wells, Brand Studio's covers, swatches, plates and the Fonts and Type styles lists' Add slot, so nested corners stay concentric (CJ, 2026-11-25) |
+| `--radius-md` | 8 | Wells and thumbnails inside a card, tooltips, alerts, Upload. The same curve as `--radius-sm`: radii follow nesting (CJ, 2026-11-25; it was 10) |
+| `--radius-lg` | 12 | Menus, popovers, toasts and message bubbles, and previews that sit in no card: the size covers and their plates, the Publish preview, the Details stage and the builder's tools column. Card previews moved to `--radius-sm` (CJ, 2026-11-25) |
 | `--radius-xl` | 16 | Cards, dialogs, metrics, panels, the preview stage |
 | `--radius-full` | 999 | Filled icon buttons, Send, avatars, switches, the stepper capsule |
-| `--radius-chip` | 10 | Chips, badges, the Large Search Field. Platform Chips are on `--radius-sm` (CJ, 2026-11-25) |
+| `--radius-chip` | 8 | Chips, badges, the Large Search Field. Platform Chips are on `--radius-sm` (CJ, 2026-11-25; it was 10) |
 | `--radius-tile` | 8 | Icon tiles in option tiles. Platform Chips have no logo tile (CJ, 2026-11-25) |
-| `--radius-tag` | 6 | Tags |
+| `--radius-tag` | 8 | Tags (CJ, 2026-11-25; it was 6) |
 | `--radius-composer` | 27 | The chat composer, so one line reads as a pill |
 | `--radius-shell` | 0 | The sidebar, which runs flush |
 
@@ -80,7 +80,7 @@ No menu, popover, toast, dialog or thumb loses part of its shadow to a container
 - No inline font sizes, weights or tracking, and no Tailwind text-size utilities in chrome.
 - An `<input>` and a `<textarea>` take no text style class. `primitives.css` sets their type from the style's variables.
 - A trim needs a block, so put the class on the text's own element.
-- Inter Tight Regular sets reading text and Medium sets controls and titles. Geist Mono Regular sets the mono styles. Nothing is set below 11.
+- Inter Tight Regular sets reading text and Medium sets controls and titles. Geist Mono Regular sets the mono styles. The text styles use six sizes, 12, 14, 16, 18, 24 and 40, and none is below 12 (CJ, 2026-11-25). Mono/Display (32) and Title/Display have no reader in the app. Body/S, Label/S and Caption/S match Body/M, Label/M and Caption/M, Title/Group matches Title/Card and Title/Page matches Title/Section; their classes keep their names.
 - Chrome faces are self-hosted under private " Platform" names, so a tenant's font cannot collide with them.
 - Text and icons use `--text-primary`, supporting text `--text-secondary`, and `--text-disabled` is for disabled controls only. Nav Items (the sidebar and the Settings rail), Menu Items and the builder's Layer and Form Rows rest on `--text-item`, icons included, and lift to `--text-primary` on hover and selected. Metadata, labels, placeholders, header titles and footer links stay on `--text-secondary` (CJ, 2026-11-25).
 
@@ -146,7 +146,7 @@ Each area keeps the new-brand structure (`docs/design/new-brand/RULES.md` sectio
 
 | Area | What changed |
 |---|---|
-| Brand Templates | The filter bar is 36: the Medium Search Field, then Platform Chips 8 apart, each a 16 mark and its label with no tile (CJ, 2026-11-25). The chips keep their container, `--action-neutral` with a `--border-strong` hairline, and draw no chevron, since they open no menu (CJ, 2026-11-26). Template cards are on `--surface-card` with the thin card edge and `--elevation-card`, 8 padding, the preview inset on `--radius-lg` under a `--border-subtle` hairline ring, then the name over the size line, with no go arrow (CJ, 2026-11-25). Browsing, a library whose every shelf fits in one row shows one grid instead: the Template Builder list's grid in shelf order, with no shelf headers. The shelves return once one overflows (CJ, 2026-11-25). The grid's cards draw their previews in the builder list's square well, the template fitted 12 in, so mixed shapes keep even rows. While the library is empty it shows no search; an admin gets one primary button, Open Template Builder, and a member gets "No templates yet" (CJ, 2026-11-25) |
+| Brand Templates | The filter bar is 36: the Medium Search Field, then Platform Chips 8 apart, each a 16 mark and its label with no tile (CJ, 2026-11-25). The chips keep their container, `--action-neutral` with a `--border-strong` hairline, and draw no chevron, since they open no menu (CJ, 2026-11-26). Template cards are on `--surface-card` with the thin card edge and `--elevation-card`, 8 padding, the preview inset on `--radius-sm` (CJ, 2026-11-25) under a `--border-subtle` hairline ring, then the name over the size line, with no go arrow (CJ, 2026-11-25). Browsing, a library whose every shelf fits in one row shows one grid instead: the Template Builder list's grid in shelf order, with no shelf headers. The shelves return once one overflows (CJ, 2026-11-25). The grid's cards draw their previews in the builder list's square well, the template fitted 12 in, so mixed shapes keep even rows. While the library is empty it shows no search; an admin gets one primary button, Open Template Builder, and a member gets "No templates yet" (CJ, 2026-11-25) |
 | Fill page | The preview stage on `--surface-stage` at `--radius-xl` with 40 padding. The Details panel is 380 on `--surface-raised` with a `--border-raised` hairline, 20 padding, the Variation picker first, fields 24 apart with each label 12 above its control, Download PNG pinned to the bottom, drawn as the enabled primary in every state but exporting, when it is `aria-disabled`. Pressed before a required value is in, it shows the field's error and takes the person there (CJ, 2026-11-25) |
 | Generate | Start has a header row with the Generate title, and its column is one 720 column. The composer is one line on `--radius-composer` between the plus and Send, with the stepper beside Send, and attachments and details stack above the line. Recent cards are on `--surface-card` with the thin card edge and `--elevation-card`. The Result Card's stage is `--surface-stage` |
 | Template Builder | The editor's bar is the 64 header row now, with no hairline under it (CJ, 2026-11-25), with the breadcrumb, the save status, the mode switch and Publish, where the earlier editor drew its own 44 bar. Rail and inspector are flat panels with `--border-raised` edges. The stage is `--surface-stage`, with the variations bar floating under its top edge. The inspector is 320. In the list, a card shows a status Badge only for Draft (CJ, 2026-11-25) |

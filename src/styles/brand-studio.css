@@ -145,7 +145,7 @@
 .sp-bs-cat__cover {
   display: block;
   aspect-ratio: 3 / 2;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
 }
 .sp-bs-cat__cover img {
@@ -257,7 +257,7 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-color__swatch {
   height: 88px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 .sp-bs-color__fill {
   position: absolute;
@@ -460,7 +460,7 @@ label.sp-bs-add:focus-within {
 .sp-bs-logo__plate {
   display: block;
   height: 132px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 /* The proof plate: one fixed ground per surface, never inverting. */
 .sp-bs-plate {
@@ -561,7 +561,7 @@ label.sp-bs-add:focus-within {
   padding: 0 var(--space-16);
 }
 .sp-bs-list > .sp-bs-add {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 /* Rows 1px apart; the open editor sits under its row with no divider. */
 .sp-bs-style + .sp-bs-style {
@@ -593,10 +593,14 @@ label.sp-bs-add:focus-within {
   min-width: 0;
 }
 
+/* The face and its role tag. Where the row is too narrow for both (the
+   Type styles page at 1024, with Body/S at 14), the tag wraps under the
+   face rather than cutting the face short (premium polish P5). */
 .sp-bs-style__face {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
   color: var(--text-secondary);
@@ -648,6 +652,13 @@ label.sp-bs-add:focus-within {
   }
   .sp-bs-style__row {
     flex-wrap: wrap;
+    row-gap: var(--space-12);
+  }
+  /* On a phone the face takes a line of its own under the name, so it
+     reads in full beside its tag (premium polish P5; it was squeezed to
+     nothing or cut short before). */
+  .sp-bs-style__face {
+    flex-basis: 100%;
   }
 }
 /* Two groups 24 apart (6085:2278): "Use for" 12 from its chips, then the
@@ -823,7 +834,7 @@ label.sp-bs-add:focus-within {
   display: block;
   height: 132px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
 }
 .sp-bs-image__plate::after {
   content: "";

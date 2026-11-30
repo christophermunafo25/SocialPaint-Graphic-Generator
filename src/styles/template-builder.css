@@ -76,7 +76,7 @@ article.sp-tbcard {
   justify-content: center;
   aspect-ratio: 1;
   padding: var(--space-12);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
   background: var(--surface-sunken);
   container-type: size;
   cursor: pointer;
@@ -333,14 +333,18 @@ article.sp-tbcard {
 }
 .sp-size-cover__dims {
   color: var(--text-secondary);
-}
-.sp-size-cover__name,
-.sp-size-cover__dims {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-block: 0.3em;
   margin-block: -0.3em;
+}
+/* The name wraps, so a long one ("Landscape post · Link preview") reads in
+   full at Label/S's 14 rather than losing its end (premium polish P5). The
+   catalog's names run to two lines at most. A block, so Label/S keeps its
+   cap trim in every engine. */
+.sp-size-cover__name {
+  white-space: normal; /* the cover's button sets nowrap */
 }
 
 /* Custom size: the two sides with the aspect link between them, what they

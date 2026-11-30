@@ -106,7 +106,8 @@ function CategoryRail({
 }
 
 /** One size (329:3372): its cover on a 4:3 plate at radius/lg, then the
- *  name in Label/S over the dimensions and ratio in Caption/M, 8 apart. The
+ *  name in Label/S (wrapping, two lines at most) over the dimensions and ratio in
+ *  Caption/M, 8 apart. The
  *  whole cover is the button. The template's own size, when there is one
  *  (Make another size), carries an overlay tag and can't be chosen. */
 function SizeCover({
