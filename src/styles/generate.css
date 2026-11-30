@@ -362,6 +362,11 @@ button.sp-gen-card {
   position: absolute;
   inset: -1px;
 }
+/* A chat that made no draft: Generate's area icon, centred in the well
+   (premium polish D19, CJ, 2026-11-25). */
+.sp-gen-card__empty {
+  color: var(--text-secondary);
+}
 
 /* The page's heading is the trail's last crumb (6023:3648). It is a
    landing point when a chat's History or View all brings the member here,

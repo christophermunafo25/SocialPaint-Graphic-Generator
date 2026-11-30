@@ -3,13 +3,13 @@
 // A public visitor has no identity to attach a server-side draft to, and
 // inventing one would mean fingerprinting them. localStorage is the honest
 // compromise: the work survives a closed tab on the same device and browser,
-// and nowhere else. The page says so plainly rather than letting a speaker
-// discover it the hard way.
+// and nowhere else. The page says where it is kept, "Saved on this device",
+// in one status line by Download PNG (premium polish D19).
 //
 // TEXT ONLY. A cropped photo is a multi-megabyte data URL that would blow the
 // storage quota and fail on write — quietly, in most browsers, which is the
 // worst possible way for a draft to not work. The photo is re-added on
-// resume, and the page says that too.
+// resume.
 
 import type { FieldValues, TemplateField } from "../types";
 
@@ -73,7 +73,10 @@ export function loadDraft(token: string, fields: TemplateField[]): FieldValues |
   }
 }
 
-export function saveDraft(token: string, fields: TemplateField[], values: FieldValues): void {
+/** Keep what a visitor typed or chose on this device. True when a draft is
+ * now kept: false when there was nothing to keep, or the browser refused the
+ * write, so the page never says it saved what it did not. */
+export function saveDraft(token: string, fields: TemplateField[], values: FieldValues): boolean {
   try {
     const allowed = draftableKeys(fields);
     const kept: FieldValues = {};
@@ -82,13 +85,15 @@ export function saveDraft(token: string, fields: TemplateField[], values: FieldV
     }
     if (Object.keys(kept).length === 0) {
       clearDraft(token);
-      return;
+      return false;
     }
     const draft: StoredDraft = { savedAt: Date.now(), values: kept };
     window.localStorage.setItem(keyFor(token), JSON.stringify(draft));
+    return true;
   } catch {
     // Same as above. A draft that cannot be written is a missing
     // convenience, never a broken fill.
+    return false;
   }
 }
 

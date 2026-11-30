@@ -510,6 +510,7 @@ export function EditorPanel({
               value: caption.value,
               onChange: caption.onChange,
               edited: openedCaption !== null && openedCaption !== caption.value,
+              copyInField: true,
             }
           : null
       }

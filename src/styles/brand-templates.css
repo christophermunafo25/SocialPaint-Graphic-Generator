@@ -99,13 +99,16 @@
   gap: var(--space-16);
   min-width: 0;
 }
+/* The title sits 8 in, over the cards' previews. The row's end has no
+   inset, so View all, pulled by its own padding, ends on the content edge
+   (premium polish D19, CJ, 2026-11-25). */
 .sp-lib-shelf__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
   min-height: var(--size-control-sm);
-  padding-inline: var(--space-8);
+  padding-inline: var(--space-8) 0;
   color: var(--text-secondary);
 }
 .sp-lib-shelf__header > h2 {
@@ -455,9 +458,11 @@ button.sp-tcard {
   }
   /* Outside the frame nothing holds the page to the window, so the graphic
      stops at the window's height less the page's top padding, the stage's
-     40 and the links (192, two 96s). */
+     40 and the links (192, two 96s), and the header row when there is one. */
   .sp-fill[data-place="public"] .sp-fill__art {
-    max-width: calc((100dvh - 2 * var(--space-96)) * var(--art-ratio, 1));
+    max-width: calc(
+      (100dvh - 2 * var(--space-96) - var(--_public-head, 0px)) * var(--art-ratio, 1)
+    );
   }
 }
 /* The public link page's chrome (src/app/public/PublicFrame.tsx): the page
@@ -474,6 +479,46 @@ button.sp-tcard {
 .sp-public__main {
   flex: 1;
   min-width: 0;
+}
+/* Whose page this is (premium polish D19, CJ, 2026-11-25): the workspace's
+   logo, 24 tall on its plate with 8 around it, or its name in Label/M, on a
+   row as tall as the plate and 24 over the form. */
+.sp-public:has(.sp-public__head) {
+  --_public-head: calc(24px + 2 * var(--space-8) + var(--space-24));
+}
+.sp-public__head {
+  display: flex;
+  align-items: center;
+  min-height: calc(24px + 2 * var(--space-8));
+  margin-bottom: var(--space-24);
+}
+.sp-public__name {
+  margin: 0;
+  color: var(--text-primary);
+}
+/* The plate: a logo tagged for one surface sits on that surface's ground,
+   which never inverts with the theme; a logo for both sits on the page's. */
+.sp-public__plate {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-8);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+}
+.sp-public__plate[data-surfaces="dark"],
+[data-theme="dark"] .sp-public__plate[data-surfaces="dark light"] {
+  background: var(--plate-dark);
+}
+.sp-public__plate[data-surfaces="light"],
+[data-theme="light"] .sp-public__plate[data-surfaces="dark light"] {
+  background: var(--plate-light);
+}
+.sp-public__plate img {
+  display: block;
+  width: auto;
+  max-width: 240px;
+  height: 24px;
+  object-fit: contain;
 }
 /* The column: the page gutters and padding of .sp-page, stopping at 1720
    on a very wide window. */
@@ -505,16 +550,13 @@ button.sp-tcard {
   transform: translateX(-50%);
   max-width: min(560px, calc(100vw - var(--space-32)));
 }
-/* The public link page's note on what survives a closed tab, in the panel
-   above its buttons. */
-.sp-fill__resume {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-8);
-  color: var(--text-secondary);
-}
-.sp-fill__resume > p {
+/* The public link's status line by Download PNG (premium polish D19, CJ,
+   2026-11-25): Caption/M on text/secondary. It holds its trimmed line while
+   it has nothing to say, so the panel does not move when it speaks. */
+.sp-fill__saved {
   margin: 0;
+  min-height: 1cap;
+  color: var(--text-secondary);
 }
 
 /* Stacked: the graphic first, 24 in from the stage's edges and no wider
@@ -658,7 +700,7 @@ button.sp-tcard {
 }
 /* Generate's footer: Save to library (and its saved state or error) full
    width above Discard and Download PNG (PHASE-5 §9 D8). The public link
-   page's resume note sits there too. */
+   page's status line sits there too. */
 .sp-details__footer {
   display: flex;
   flex-direction: column;

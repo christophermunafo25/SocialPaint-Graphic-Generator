@@ -212,7 +212,7 @@ export function GroupInspector({
             </p>
           ) : (
             <>
-              <PropertyRow label="Position">
+              <PropertyRow>
                 <NumericField
                   label="X"
                   ariaLabel="X position"

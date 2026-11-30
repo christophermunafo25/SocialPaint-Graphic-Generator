@@ -4,6 +4,7 @@ import {
   buildPublicPayload,
   findUnsignedRefs,
   payloadAssetRefs,
+  pickWorkspaceLogo,
   signValue,
   type Row,
 } from "./publicTemplate.ts";
@@ -260,6 +261,84 @@ describe("buildPublicPayload — what the visitor does receive", () => {
     expect(payload.allowUploads).toBe(true);
     expect(build({ allowUploads: false }).allowUploads).toBe(false);
     expect(payload.assetTtlSeconds).toBe(300);
+  });
+});
+
+// The workspace's logo rows, as public-template reads them: the kit's
+// primary (BRAND_KIT.primary_logo_asset_id) second, with a key in its
+// metadata that must stay home.
+const LOGOS: Row[] = [
+  {
+    id: "eeeeeeee-5555-4444-8888-eeeeeeeeeeee",
+    storage_path: `brand-assets/${CO}/logos/secondary.png`,
+    metadata: { surfaces: ["dark"] },
+  },
+  {
+    id: "dddddddd-4444-4444-8888-dddddddddddd",
+    storage_path: `brand-assets/${CO}/logo.png`,
+    metadata: { surfaces: ["light"], note: "Not for the public page" },
+  },
+];
+
+describe("the workspace header (premium polish D19)", () => {
+  it("picks the kit's primary logo, else the first, else none", () => {
+    expect(pickWorkspaceLogo(BRAND_KIT, LOGOS)).toBe(LOGOS[1]);
+    expect(pickWorkspaceLogo({ ...BRAND_KIT, primary_logo_asset_id: null }, LOGOS)).toBe(LOGOS[0]);
+    expect(pickWorkspaceLogo(null, LOGOS)).toBe(LOGOS[0]);
+    expect(pickWorkspaceLogo(BRAND_KIT, [])).toBeNull();
+  });
+
+  it("carries the name and the primary logo, signed, with its surfaces, and nothing else of either row", () => {
+    const payload = build({ workspace: { name: "  Acme Studios ", logo: LOGOS[1] } });
+    expect(payload.workspace).toEqual({
+      name: "Acme Studios",
+      logo: { url: SIGNED.get(`brand-assets/${CO}/logo.png`), surfaces: ["light"] },
+    });
+    const asText = JSON.stringify(payload);
+    expect(asText).not.toContain("dddddddd-4444-4444-8888-dddddddddddd");
+    expect(asText).not.toContain("Not for the public page");
+    expect(findUnsignedRefs(payload)).toEqual([]);
+  });
+
+  it("reads an untagged logo as one for both surfaces", () => {
+    const untagged = { ...LOGOS[1], metadata: {} };
+    expect(build({ workspace: { name: "Acme", logo: untagged } }).workspace.logo?.surfaces).toEqual(
+      ["dark", "light"],
+    );
+  });
+
+  it("drops a logo that was not signed, another company's or a missing file, and keeps the name", () => {
+    const missing = build({ workspace: { name: "Acme", logo: LOGOS[0] } });
+    expect(missing.workspace).toEqual({ name: "Acme", logo: null });
+    const foreign = { ...LOGOS[1], storage_path: `brand-assets/${OTHER}/logo.png` };
+    expect(build({ workspace: { name: "Acme", logo: foreign } }).workspace.logo).toBeNull();
+    expect(findUnsignedRefs(missing)).toEqual([]);
+  });
+
+  it("drops a logo that is not a storage reference at all, which the app never writes", () => {
+    for (const storage_path of ["https://cdn.example.com/logo.png", "data:image/png;base64,AAAA"]) {
+      const payload = build({ workspace: { name: "Acme", logo: { ...LOGOS[1], storage_path } } });
+      expect(payload.workspace).toEqual({ name: "Acme", logo: null });
+    }
+  });
+
+  it("never refuses a link for its name, even one shaped like a storage path", () => {
+    const payload = build({ workspace: { name: "brand-assets/acme", logo: null } });
+    expect(payload.workspace.name).toBe("brand-assets/acme");
+    expect(findUnsignedRefs(payload)).toEqual([]);
+  });
+
+  it("sends an empty workspace when the caller has none", () => {
+    expect(build().workspace).toEqual({ name: "", logo: null });
+  });
+
+  it("catches a logo reference that survived unsigned", () => {
+    const payload = build();
+    const leaky = {
+      ...payload,
+      workspace: { name: "", logo: { url: `brand-assets/${CO}/logo.png`, surfaces: [] } },
+    };
+    expect(findUnsignedRefs(leaky)).toEqual([`brand-assets/${CO}/logo.png`]);
   });
 });
 

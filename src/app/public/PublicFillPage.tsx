@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Info } from "lucide-react";
 import type { FieldValues } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 import { registerCustomFont } from "@/lib/render/fonts";
@@ -27,7 +26,7 @@ export function PublicFillPage({ token }: { token: string }) {
 
   if (state.status === "loading") {
     return (
-      <PublicFrame>
+      <PublicFrame workspace="loading">
         {/* The form's shape (decision 13): the stage and the panel's bones. */}
         <div
           className="sp-fill"
@@ -85,13 +84,14 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
   const [values, setValues] = useState<FieldValues>(
     () => (resumable ? loadDraft(token, template.fields) : null) ?? {},
   );
-  /** Whether this session started from work the visitor left behind, so the
-   * note can say "we brought this back" rather than "we might". */
-  const [resumed] = useState(() => Object.keys(values).length > 0);
+  /** Whether this device keeps the visitor's entries right now, which the
+   * status line by Download PNG says. A restored draft is kept from the
+   * start. */
+  const [saved, setSaved] = useState(() => Object.keys(values).length > 0);
 
   useEffect(() => {
     if (!resumable) return;
-    saveDraft(token, template.fields, values);
+    setSaved(saveDraft(token, template.fields, values));
   }, [resumable, token, template.fields, values]);
 
   const onExported = useCallback(
@@ -101,8 +101,10 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
       // choice, so the dashboard can say which colourways get used.
       recordPublicDownload(token, variantId);
       // The graphic is made; a draft from here on would just be clutter the
-      // next time this person opens the link.
+      // next time this person opens the link. Nothing is kept until they
+      // change something again.
       clearDraft(token);
+      setSaved(false);
     },
     [token],
   );
@@ -110,7 +112,7 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
   const onShared = useCallback(() => recordPublicShare(token), [token]);
 
   return (
-    <PublicFrame>
+    <PublicFrame workspace={data.workspace}>
       <TemplateFill
         template={template}
         brandKit={brandKit}
@@ -123,27 +125,21 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
         onShared={onShared}
         allowUploads={allowUploads}
         variant="public"
-        footer={<ResumeNote resumable={resumable} resumed={resumed} />}
+        footer={resumable ? <SavedStatus saved={saved} /> : undefined}
       />
     </PublicFrame>
   );
 }
 
-/** Say what survives a closed tab, on the page, before it matters.
- *
- * A visitor who closes the tab and comes back should already know whether
- * their work is coming with them — finding out by losing it is the version
- * of this that costs the customer a speaker announcement. */
-function ResumeNote({ resumable, resumed }: { resumable: boolean; resumed: boolean }) {
-  if (!resumable) return null;
+/** Where the visitor's work is kept, in one status line by Download PNG
+ * (premium polish D19, CJ, 2026-11-25), in place of the two notes that
+ * explained it, which RULES.md section 9 rules out as helper copy. It speaks
+ * once something is kept and falls quiet when a download clears the draft.
+ * Its line keeps its place either way, so the panel never moves. */
+function SavedStatus({ saved }: { saved: boolean }) {
   return (
-    <div className="sp-fill__resume">
-      <Info size={16} className="ui-icon" aria-hidden />
-      <p className="t-caption-m">
-        {resumed
-          ? "We brought back what you'd typed. It's saved on this device only: a photo needs adding again, and another browser or phone will start fresh."
-          : "What you type is saved on this device, so you can close the tab and come back. A photo isn't saved, and another browser or phone will start fresh."}
-      </p>
-    </div>
+    <p role="status" className="t-caption-m sp-fill__saved">
+      {saved ? "Saved on this device" : null}
+    </p>
   );
 }

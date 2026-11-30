@@ -117,7 +117,7 @@ export function RecentChats({
         <h2 id={headingId} className="t-title-card">
           Recent
         </h2>
-        <Button kind="ghost" size="sm" onClick={onViewAll}>
+        <Button kind="ghost" size="sm" data-flush="end" onClick={onViewAll}>
           View all
         </Button>
       </div>

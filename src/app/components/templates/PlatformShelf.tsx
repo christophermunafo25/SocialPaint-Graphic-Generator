@@ -32,12 +32,14 @@ export function PlatformShelf({
           {group.label}
         </h2>
         {/* View all (6010:2087): the Small Ghost button with its label in
-            Label/XS, underlined. */}
+            Label/XS, underlined, the label on the content edge (premium
+            polish D19). */}
         <button
           type="button"
           className="ui-reset ui-fill ui-ring ui-btn sp-lib-viewall"
           data-kind="ghost"
           data-size="sm"
+          data-flush="end"
           onClick={onViewAll}
         >
           <span className="t-label-xs">View all</span>

@@ -34,7 +34,7 @@ export function GradientEditor({
   return (
     <div className="sp-insp-group">
       <div className="sp-insp-titled">
-        <span className="t-label-s">{label}</span>
+        <span className="t-label-xs">{label}</span>
         {gradient ? (
           <IconButton
             variant="ghost"
@@ -77,7 +77,12 @@ export function GradientEditor({
             }
           />
           {gradient.kind === "radial" && (
-            <RadialFields gradient={gradient} disabled={disabled} onChange={onChange} />
+            <RadialFields
+              gradient={gradient}
+              disabled={disabled}
+              onChange={onChange}
+              labelClassName="t-label-xs sp-radial-label"
+            />
           )}
           {gradient.stops.map((stop, i) => (
             <div key={i} className="sp-insp-row__control">

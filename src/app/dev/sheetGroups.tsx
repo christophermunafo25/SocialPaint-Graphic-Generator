@@ -26,6 +26,7 @@ import {
   Plus,
   Settings,
   Sparkles,
+  SquarePen,
   Sun,
   Trash2,
   Users,
@@ -314,7 +315,7 @@ function FocusGroup() {
         </div>
       </div>
       <div className="dev-ui-sheet__line dev-ui-sheet__line--focus">
-        <NavItem icon={Sparkles} className="dev-ui-w-200" data-demo-state="focus">
+        <NavItem icon={SquarePen} className="dev-ui-w-200" data-demo-state="focus">
           Generate
         </NavItem>
         <MenuPanel>
@@ -622,7 +623,7 @@ function ChipsGroup() {
 
 const NAV = [
   { id: "templates", label: "Brand Templates", icon: Paintbrush },
-  { id: "generate", label: "Generate", icon: Sparkles },
+  { id: "generate", label: "Generate", icon: SquarePen },
   { id: "insights", label: "Insights & Analytics", icon: BarChart3 },
 ];
 const RAIL = [
