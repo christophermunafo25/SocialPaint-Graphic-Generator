@@ -26,7 +26,7 @@ Phase E1 points `CLAUDE.md` at this file.
 - Never read a primitive (`--gray-900`, `--neutral-0`, `--green-slime`, `--alpha-ink-45`) in a component, and never write a raw color. The `--neutral-*` primitives exist for template content only.
 - New code never reads a name from the earlier systems. `BRIDGE.md` and `docs/design/new-brand/BRIDGE.md` list them. Phase E9 deleted `legacy-bridge.css` (2026-11-23), so no bridged name exists any more.
 - `npm run tokens:check` fails if any stylesheet declares a token-owned name at theme level. Override a token inside a component selector only when a frame shows that component on a different surface.
-- In Light the page is off-white: `--surface-page` is gray/50 and `--surface-stage` gray/100, and cards, panels, fields, menus and the composer stay white so they lift off it. The sidebar's `--surface-shell` shares the page's gray behind its hairline (CJ, 2026-11-25). Dark keeps its values. The composer's two shadow colors, `--shadow-composer-near` (black 5%) and `--shadow-composer-far` (the primitive black 3%), are transparent in Dark (CJ, 2026-11-25).
+- In Light the page is off-white: `--surface-page` is gray/50 and `--surface-stage` gray/100, and cards, panels, fields, menus and the composer stay white so they lift off it. The sidebar's `--surface-shell` is lighter than the page it floats over: white in Light, gray/890 in Dark (CJ, 2026-11-30; from 2026-11-25 it shared the page's gray). Dark keeps its values. The composer's two shadow colors, `--shadow-composer-near` (black 5%) and `--shadow-composer-far` (the primitive black 3%), are transparent in Dark (CJ, 2026-11-25).
 - Themes are `[data-theme="light"]` and `[data-theme="dark"]` on `<html>`. A nested `[data-theme]` recomputes every token and composite, which is how the sign-in gate and onboarding stay Light. Logo plates do not need a nested theme any more: `--plate-dark` and `--plate-light` are the same in both themes.
 
 ## 4. Corners, spacing, sizes and elevation
@@ -45,7 +45,7 @@ Radius is a step, and each component names its step. Do not pick a step by neare
 | `--radius-tile` | 8 | Icon tiles in option tiles. Platform Chips have no logo tile (CJ, 2026-11-25) |
 | `--radius-tag` | 8 | Tags (CJ, 2026-11-25; it was 6) |
 | `--radius-composer` | 27 | The chat composer, so one line reads as a pill |
-| `--radius-shell` | 0 | The sidebar, which runs flush |
+| `--radius-shell` | 16 | The sidebar's right corners, at the card radius. It runs flush to the window's top, left and bottom (CJ, 2026-11-30; it was 0) |
 
 Spacing is named by value: `--space-2`, `-4`, `-6`, `-8`, `-12`, `-16`, `-20`, `-24`, `-32`, `-40`, `-48`, `-64`, `-96`. A gap the frames draw off this scale is kept as drawn and noted in the pull request.
 
@@ -53,13 +53,14 @@ Controls share four heights: `--size-control-xs` 24 (badges, tags), `--size-cont
 
 A text-only Ghost button at the end of a header row, View all on a library shelf and on Generate's Recent, takes a negative inline margin equal to its padding, so its label lines up with the content edge and its hit area keeps its size. A shelf's header row keeps its 8 inset at the start only, over the cards' previews, so its View all reaches the edge too (CJ, 2026-11-25).
 
-Raised surfaces are flat. A card, panel, metric or the sidebar draws its edge with a `--border-raised` hairline. The composer keeps its hairline and also lifts in Light on `--elevation-composer`, transparent in Dark (CJ, 2026-11-25). Cards on `--surface-card` (the template, builder template, recent and history cards, and Brand Studio's cards) are the exception, and the one resting surface with a shadow: white in Light, with a `--stroke-thin` edge in `--border-card` and `--elevation-card` sitting under the bottom edge (CJ, 2026-11-24). Every other shadow is for something that floats.
+Raised surfaces are flat. A card, panel or metric draws its edge with a `--border-raised` hairline. The sidebar floats instead: it draws no hairline, rounds its right corners on `--radius-shell` and sits on `--elevation-shell`, a layer above Main so its shadow falls over Main's edge (CJ, 2026-11-30). The composer keeps its hairline and also lifts in Light on `--elevation-composer`, transparent in Dark (CJ, 2026-11-25). Cards on `--surface-card` (the template, builder template, recent and history cards, and Brand Studio's cards) are the exception, and the one resting surface with a shadow: white in Light, with a `--stroke-thin` edge in `--border-card` and `--elevation-card` sitting under the bottom edge (CJ, 2026-11-24). Every other shadow is for something that floats.
 
 | Composite | Figma style | Use |
 |---|---|---|
 | `--elevation-1-raised` | Elevation/1 Raised, every layer transparent | Kept so raised components keep one rule. It draws nothing |
 | `--elevation-card` | Elevation/Card, 0 2 2 -1 and 0 1 3 -1 `--shadow-card` | Cards on `--surface-card`, under their thin `--border-card` edge |
 | `--elevation-composer` | Elevation/Composer, 0 1 6 -1 `--shadow-composer-near` and 0 6 88 2 `--shadow-composer-far` | The chat composer in Light, tuned to CJ's reference (CJ, 2026-11-25) |
+| `--elevation-shell` | Elevation/Shell, 2 2 10 1 `--shadow-shell` (black 7% in Light, 30% in Dark) | The sidebar, floating over the page (CJ, 2026-11-30) |
 | `--elevation-2-overlay` | Elevation/2 Overlay, 0 4 16 `--shadow-floating` | Menus, popovers, tooltips, toasts |
 | `--elevation-3-floating` | Elevation/3 Floating, 0 8 32 `--shadow-floating` | Dialogs |
 | `--elevation-thumb` | Elevation/Thumb, 0 1 3 `--shadow-thumb` | The switch thumb and the selected segment |
@@ -134,7 +135,7 @@ Measured from the frames at 1440. Fixed sizes stay fixed and everything marked "
 | Part | Measure |
 |---|---|
 | Viewport | No padding. `--layout-shell-inset` is 0, so the sidebar and Main meet the window and each other. At 1024 and wider the document does not scroll, Main does |
-| Sidebar | 300 wide plus a hairline right edge in `--border-raised`, 76 collapsed, full height, on `--surface-shell`, the page's own gray in Light. 20 padding, 24 between its groups. The Logo in a 28 header beside the theme toggle and a collapse button, 8 apart. Collapsed, the lockup's mark above Expand. Nav Items 36 tall, 4 apart. The account row at the bottom with a settings button. The theme toggle, Collapse, Expand and Settings are Ghost Small icon buttons (CJ, 2026-11-25) |
+| Sidebar | 300 wide, 76 collapsed, full height, on `--surface-shell`, lighter than the page: white in Light, gray/890 in Dark. It floats on `--elevation-shell` with its right corners on `--radius-shell` (16) and no hairline (CJ, 2026-11-30). 20 padding, 24 between its groups. The Logo in a 28 header beside the theme toggle and a collapse button, 8 apart. Collapsed, the lockup's mark above Expand. Nav Items 36 tall, 4 apart. The account row at the bottom with a settings button. The theme toggle, Collapse, Expand and Settings are Ghost Small icon buttons (CJ, 2026-11-25) |
 | Main | Fills, on `--surface-page`, off-white in Light (CJ, 2026-11-25) |
 | Page header | 64 tall, with no hairline under it (CJ, 2026-11-25). A 36 row centered in it, 32 at the sides. The area's icon at 18 on `--text-secondary`, then the page name in Label/M on `--text-secondary` (a top-level page) or the Breadcrumb (one level down). Actions on the right 8 apart |
 | Content | 24 at the top, 32 at the sides. Sections 32 apart. The header row, the content and the footer links scroll together inside Main, and nothing sticks (CJ, 2026-11-16) |
@@ -183,5 +184,5 @@ Migrations stay additive, and Edge Function mirrors stay byte-identical to their
 - Field edges read 1.23:1 in Light (`--border-field` on white) and 1.38:1 in Dark. WCAG 1.4.11 asks 3:1 for the boundary that identifies a control. Every field has a visible label above it, so the ElevenLabs look is kept, and raising the edge is CJ's call.
 - White on `--action-danger` read 3.80:1 on red 600. Since 2026-11-24 the fill is red 700 and reads 5.55:1 (hover red 800; pressed red 950 in Light, red 800 in Dark).
 - Disabled text reads 2.52:1 in Light and 3.72:1 in Dark. Disabled controls are exempt.
-- `--text-secondary` reads 5.11:1 on the off-white page, 4.89:1 on `--surface-stage`, 5.33:1 on cards and 4.63:1 on `--surface-sunken` in Light, and 7.85:1 on the page in Dark (CJ, 2026-11-25). `--text-item` reads 12.10:1 on the page and 11.59:1 on the `--state-hover` row in Light, and 12.64:1 on the shell in Dark. Primary buttons read 19.17:1 in Light and 18.36:1 in Dark.
+- `--text-secondary` reads 5.11:1 on the off-white page, 4.89:1 on `--surface-stage`, 5.33:1 on cards and 4.63:1 on `--surface-sunken` in Light, and 7.85:1 on the page in Dark (CJ, 2026-11-25). `--text-item` reads 12.63:1 on the white shell and 11.59:1 on the `--state-hover` row in Light (CJ, 2026-11-30), and 12.64:1 on the shell in Dark. Primary buttons read 19.17:1 in Light and 18.36:1 in Dark.
 - The Insights digest draws `--surface-scrim` at its full 50% over its art, where the frame draws 35%. White text there measured 4.56:1 at its lightest spot at 2x, in both themes (CJ, 2026-11-25).
