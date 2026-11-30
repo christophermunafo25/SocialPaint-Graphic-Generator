@@ -24,8 +24,9 @@
  * calls in loading ("hang") or error ("fail") through src/lib/stores/local/
  * devStall.ts, `seed` edits the fixture's database first (the empty states),
  * `publicLink` answers the public page's Edge Function (a payload built from
- * the fixture, or a 404 for the unavailable state), `devImport` has the
- * dev backend stand in for a workspace with Figma and Canva connected,
+ * the fixture, "logo" lending it a sample mark, or a 404 for the unavailable
+ * state), `devImport` has the dev backend stand in for a workspace with Figma
+ * and Canva connected,
  * `widths` limits the route, and `act` opens a dialog before the shot. At the widest width each
  * route also opens every menu, select and popover trigger it renders
  * ([aria-haspopup]) one at a time and saves <name>--popup-<n>-<theme>-<width>.png
@@ -280,6 +281,8 @@ const ROUTES = [
       act: (page) => page.getByLabel("Headline", { exact: true }).fill("Meet Acme Pro"),
     },
   ],
+  // The header with a logo, tagged for light surfaces (premium polish D19).
+  ["public-link-logo", "/l/shots-link", { publicLink: "logo" }],
   ["public-link-unavailable", "/l/shots-missing", { publicLink: "missing" }],
   // The narrow layout's navigation drawer.
   [
@@ -363,7 +366,7 @@ const snake = (o) =>
   Object.fromEntries(
     Object.entries(o).map(([k, v]) => [k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), v]),
   );
-function publicPayload() {
+function publicPayload(kind = "template") {
   const { fields, ...template } = devDb.templates[0];
   return {
     template: {
@@ -376,8 +379,25 @@ function publicPayload() {
     fontAssets: [],
     allowUploads: true,
     assetTtlSeconds: 300,
+    // Whose page this is (premium polish D19). The fixture's workspace has no
+    // logo, so "logo" lends it a sample mark in its own ink.
+    workspace: { name: devDb.companies[0].name, logo: kind === "logo" ? SAMPLE_LOGO : null },
   };
 }
+
+/** A sample workspace mark for the header's logo shot, tagged for light
+ * surfaces, so it sits on the light plate in both themes. */
+const SAMPLE_LOGO = {
+  url:
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="24" viewBox="0 0 144 24">' +
+        '<rect x="0" y="2" width="20" height="20" rx="5" fill="#2F3B4C"/>' +
+        '<text x="28" y="18" font-family="Helvetica, Arial, sans-serif" font-size="16" ' +
+        'font-weight="700" fill="#2F3B4C">Acme Studios</text></svg>',
+    ),
+  surfaces: ["light"],
+};
 
 async function newContext(
   browser,
@@ -390,9 +410,12 @@ async function newContext(
   });
   if (publicLink) {
     await context.route("**/functions/v1/**", (route) =>
-      publicLink === "template" && route.request().url().endsWith("/public-template")
-        ? route.fulfill({ contentType: "application/json", body: JSON.stringify(publicPayload()) })
-        : route.fulfill({ status: publicLink === "template" ? 204 : 404, body: "" }),
+      publicLink !== "missing" && route.request().url().endsWith("/public-template")
+        ? route.fulfill({
+            contentType: "application/json",
+            body: JSON.stringify(publicPayload(publicLink)),
+          })
+        : route.fulfill({ status: publicLink !== "missing" ? 204 : 404, body: "" }),
     );
   }
   // The fixture's pinned "now" (seed-insights.mjs): Date stands still at it,

@@ -43,6 +43,9 @@ export interface PublicPayload {
   template: Row;
   brandKit: Row;
   fontAssets: Row[];
+  /** Whose page this is (premium polish D19): the workspace's name, and its
+   * primary logo, signed, with the surfaces its tag names. */
+  workspace: PublicWorkspace;
   /** Whether image fields accept an upload on this link. */
   allowUploads: boolean;
   /** The variation this link is pinned to, or null. When pinned, the
@@ -52,6 +55,25 @@ export interface PublicPayload {
   /** How long the signed asset URLs in this payload last, so the page can
    * re-read the link before they lapse rather than after. */
   assetTtlSeconds: number;
+}
+
+/** The surfaces a logo can be tagged for (LogoAssetMetadata.surfaces). */
+const LOGO_SURFACES = ["dark", "light"] as const;
+
+/** The workspace as a visitor sees it: a name and a picture, and nothing a
+ * company row or an asset row holds beyond them. */
+export interface PublicWorkspace {
+  name: string;
+  logo: { url: string; surfaces: Array<(typeof LOGO_SURFACES)[number]> } | null;
+}
+
+/** The workspace's primary logo among its logo rows: the kit's primary
+ * (the legacy column, the dark primary falling back to the light one), else
+ * the first logo, as BrandContext.primaryLogoUrl picks it. Null when the
+ * workspace has none. */
+export function pickWorkspaceLogo(brandKit: Row | null, logos: Row[]): Row | null {
+  const primary = brandKit?.primary_logo_asset_id;
+  return logos.find((l) => primary && l.id === primary) ?? logos[0] ?? null;
 }
 
 /** Columns of template_fields that must never leave, whatever else does. */
@@ -191,6 +213,10 @@ export interface BuildInput {
   assetTtlSeconds: number;
   /** The link's pinned variation, or null. */
   pinnedVariantId?: string | null;
+  /** The company's name and its primary logo row (pickWorkspaceLogo), for
+   * the page's header. The logo's signed URL is in `signed` when signing
+   * it worked. */
+  workspace?: { name: unknown; logo: Row | null } | null;
 }
 
 /** Build the response. Pure: the caller does the database reads and the
@@ -273,6 +299,26 @@ export function buildPublicPayload(input: BuildInput): PublicPayload {
     allowUploads: input.allowUploads,
     assetTtlSeconds: input.assetTtlSeconds,
     pinnedVariantId,
+    workspace: publicWorkspace(input.workspace ?? null, signed),
+  };
+}
+
+/** The header's name and logo. A logo that is one of our objects but was not
+ * signed (outside the company's folder, or missing from storage) is dropped,
+ * so the page shows the name in its place. */
+function publicWorkspace(
+  workspace: BuildInput["workspace"],
+  signed: Map<string, string>,
+): PublicWorkspace {
+  const name = typeof workspace?.name === "string" ? workspace.name.trim() : "";
+  const path = workspace?.logo?.storage_path;
+  const url = typeof path === "string" ? signValue("brand-assets", path, signed) : null;
+  const tagged = (workspace?.logo?.metadata as { surfaces?: unknown } | null | undefined)?.surfaces;
+  const surfaces = LOGO_SURFACES.filter((s) => Array.isArray(tagged) && tagged.includes(s));
+  return {
+    name,
+    // An untagged logo shows on both surfaces, as Brand Studio reads it.
+    logo: url ? { url, surfaces: surfaces.length ? surfaces : [...LOGO_SURFACES] } : null,
   };
 }
 
@@ -407,5 +453,6 @@ export function findUnsignedRefs(payload: PublicPayload): string[] {
   walk(payload.template);
   walk(payload.brandKit);
   walk(payload.fontAssets);
+  walk(payload.workspace);
   return found;
 }

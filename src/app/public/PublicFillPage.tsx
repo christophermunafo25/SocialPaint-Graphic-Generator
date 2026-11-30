@@ -26,7 +26,7 @@ export function PublicFillPage({ token }: { token: string }) {
 
   if (state.status === "loading") {
     return (
-      <PublicFrame>
+      <PublicFrame workspace="loading">
         {/* The form's shape (decision 13): the stage and the panel's bones. */}
         <div
           className="sp-fill"
@@ -112,7 +112,7 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
   const onShared = useCallback(() => recordPublicShare(token), [token]);
 
   return (
-    <PublicFrame>
+    <PublicFrame workspace={data.workspace}>
       <TemplateFill
         template={template}
         brandKit={brandKit}

@@ -71,6 +71,7 @@ const payload = (over: Partial<PublicTemplate> = {}): PublicTemplate => ({
   allowUploads: true,
   assetTtlSeconds: 3600,
   pinnedVariantId: null,
+  workspace: null,
   ...over,
 });
 
@@ -249,6 +250,50 @@ describe("PublicFillPage", () => {
     render(<PublicFillPage token="tok" />);
     await screen.findByRole("heading", { name: "Details" });
     expect(document.querySelector(".sp-fill__saved")).toBeNull();
+  });
+
+  it("says whose page it is: the workspace's logo on the plate its tag asks for (D19 c)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({
+        workspace: {
+          name: "Acme Studios",
+          logo: { url: "https://x.test/logo.png", surfaces: ["light"] },
+        },
+      }),
+    );
+    render(<PublicFillPage token="tok" />);
+    const logo = await screen.findByRole("img", { name: "Acme Studios" });
+    expect(logo.getAttribute("src")).toBe("https://x.test/logo.png");
+    expect(logo.closest(".sp-public__plate")?.getAttribute("data-surfaces")).toBe("light");
+    // At the top of the page, before the form.
+    const head = logo.closest(".sp-public__head");
+    const form = screen.getByRole("heading", { name: "Details" });
+    expect(head?.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("says the workspace's name when it has no logo", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ workspace: { name: "Acme Studios", logo: null } }),
+    );
+    render(<PublicFillPage token="tok" />);
+    const name = await screen.findByText("Acme Studios");
+    expect(name.classList.contains("t-label-m")).toBe(true);
+    expect(name.closest(".sp-public__head")).toBeTruthy();
+  });
+
+  it("draws no header when the link's answer has no workspace", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await screen.findByRole("heading", { name: "Details" });
+    expect(document.querySelector(".sp-public__head")).toBeNull();
+  });
+
+  it("holds the header's place while the link opens", () => {
+    vi.mocked(fetchPublicTemplate).mockReturnValue(new Promise(() => {}));
+    render(<PublicFillPage token="tok" />);
+    const head = document.querySelector(".sp-public__head");
+    expect(head?.getAttribute("aria-hidden")).toBe("true");
+    expect(head?.querySelector(".ui-skeleton")).toBeTruthy();
   });
 
   it("gives Caption one copy control, Copy in its label row (D19 b)", async () => {
