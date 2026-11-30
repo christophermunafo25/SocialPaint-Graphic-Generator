@@ -102,4 +102,12 @@ describe("TemplateFill, the fill page", () => {
     await act(async () => release());
     expect(await screen.findByRole("button", { name: "Download again" })).toBeTruthy();
   });
+
+  it("gives Caption one copy control, Copy in its label row (D19 b)", async () => {
+    render(<FillPage />);
+    await userEvent.type(screen.getByLabelText("Headline"), "Meet Acme Pro");
+    expect((screen.getByLabelText("Caption") as HTMLTextAreaElement).value).toBe("Meet Acme Pro");
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copy caption" })).toBeNull();
+  });
 });

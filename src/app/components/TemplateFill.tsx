@@ -38,7 +38,7 @@ interface TemplateFillProps {
    * them off; the member path never does. */
   allowUploads?: boolean;
   /** Rendered in the panel above its buttons. The public page puts its
-   * resume note here. */
+   * status line here, "Saved on this device". */
   footer?: React.ReactNode;
   /** Where the form sits: the fill page in the app frame, which holds it to
    * the window, or the public link page, which scrolls. */

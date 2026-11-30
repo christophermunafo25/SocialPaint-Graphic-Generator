@@ -505,16 +505,13 @@ button.sp-tcard {
   transform: translateX(-50%);
   max-width: min(560px, calc(100vw - var(--space-32)));
 }
-/* The public link page's note on what survives a closed tab, in the panel
-   above its buttons. */
-.sp-fill__resume {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-8);
-  color: var(--text-secondary);
-}
-.sp-fill__resume > p {
+/* The public link's status line by Download PNG (premium polish D19, CJ,
+   2026-11-25): Caption/M on text/secondary. It holds its trimmed line while
+   it has nothing to say, so the panel does not move when it speaks. */
+.sp-fill__saved {
   margin: 0;
+  min-height: 1cap;
+  color: var(--text-secondary);
 }
 
 /* Stacked: the graphic first, 24 in from the stage's edges and no wider

@@ -207,5 +207,59 @@ describe("PublicFillPage", () => {
     const headline = (await screen.findByLabelText("Headline")) as HTMLInputElement;
     expect(headline.value).toBe("Meet Acme Pro");
     expect((screen.getByLabelText("Caption") as HTMLTextAreaElement).value).toBe("Meet Acme Pro");
+    // A restored draft is already kept here.
+    expect(screen.getByText(SAVED)).toBeTruthy();
+  });
+
+  it("says what it keeps in one status line by Download PNG, once there is something to keep (D19 c)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    const headline = await screen.findByLabelText("Headline");
+    // The status line holds its place, empty until a value is kept.
+    const status = savedLine();
+    expect(status.getAttribute("role")).toBe("status");
+    expect(status.textContent).toBe("");
+    expect(status.closest(".sp-details__footer")?.contains(downloadButton())).toBe(true);
+    // The two notes it replaces are gone.
+    expect(screen.queryByText(/saved on this device only/)).toBeNull();
+    expect(screen.queryByText(/so you can close the tab/)).toBeNull();
+    await userEvent.type(headline, "Meet Acme Pro");
+    expect(status.textContent).toBe(SAVED);
+  });
+
+  it("drops the status once a download clears the draft, until the next entry", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    const headline = await screen.findByLabelText("Headline");
+    await userEvent.type(headline, "Meet Acme Pro");
+    await userEvent.click(downloadButton());
+    await screen.findByRole("button", { name: "Download again" });
+    expect(savedLine().textContent).toBe("");
+    await userEvent.type(headline, "!");
+    expect(savedLine().textContent).toBe(SAVED);
+  });
+
+  it("shows no status line on a link with nothing to keep", async () => {
+    const photoOnly: TemplateSchema = {
+      ...TEMPLATE,
+      fields: [field("photo", { type: "image", optional: true })],
+      captionTemplate: "",
+    };
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: photoOnly }));
+    render(<PublicFillPage token="tok" />);
+    await screen.findByRole("heading", { name: "Details" });
+    expect(document.querySelector(".sp-fill__saved")).toBeNull();
+  });
+
+  it("gives Caption one copy control, Copy in its label row (D19 b)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copy caption" })).toBeNull();
   });
 });
+
+const SAVED = "Saved on this device";
+const downloadButton = () => screen.getByRole("button", { name: /Download PNG/ });
+const savedLine = () => document.querySelector(".sp-fill__saved") as HTMLElement;

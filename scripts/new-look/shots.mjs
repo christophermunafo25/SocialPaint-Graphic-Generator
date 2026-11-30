@@ -270,6 +270,16 @@ const ROUTES = [
   ["bulk-fill", `/templates/${firstTemplate}/bulk`],
   ["bulk-fill-error", `/templates/${firstTemplate}/bulk`, { stall: { "templates.*": "fail" } }],
   ["public-link", "/l/shots-link", { publicLink: "template" }],
+  // A visitor's entry kept on this device: the status line by Download PNG
+  // (premium polish D19).
+  [
+    "public-link-saved",
+    "/l/shots-link",
+    {
+      publicLink: "template",
+      act: (page) => page.getByLabel("Headline", { exact: true }).fill("Meet Acme Pro"),
+    },
+  ],
   ["public-link-unavailable", "/l/shots-missing", { publicLink: "missing" }],
   // The narrow layout's navigation drawer.
   [

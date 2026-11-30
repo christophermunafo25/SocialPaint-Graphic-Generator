@@ -27,6 +27,10 @@ export interface DetailsCaption {
   onChange(next: string): void;
   /** Edited, in the template chat. */
   edited?: boolean;
+  /** A generated caption's own copy button in the field too (judgement
+   * call 10), the template chat's. The fill page and the public link keep
+   * the label row's Copy alone (premium polish D19, CJ, 2026-11-25). */
+  copyInField?: boolean;
 }
 
 export interface DetailsPanelProps {
@@ -79,8 +83,9 @@ export interface DetailsPanelProps {
  * "Details" (new brand, 2322:918); the template chat "Edit details", with a
  * close button. The fields come from the template in both: Variation,
  * every member field (a photo as the Upload control), then Caption, whose
- * label row carries Copy. The fields scroll inside the panel; the title and
- * the footer stay put.
+ * label row carries Copy, its one copy control unless the caption is a
+ * generated one (`copyInField`). The fields scroll inside the panel; the
+ * title and the footer stay put.
  */
 export function DetailsPanel({
   title,
@@ -200,7 +205,7 @@ export function DetailsPanel({
               onChange={(e) => caption.onChange(e.target.value)}
               className="sp-details__caption"
               copy={
-                caption.value.trim()
+                caption.copyInField && caption.value.trim()
                   ? { label: "Copy caption", onCopy: () => void copyCaption(), copied }
                   : undefined
               }
