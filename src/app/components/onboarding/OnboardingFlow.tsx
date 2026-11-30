@@ -969,7 +969,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                     <span className="sp-onb-starter__thumb">
                       <TemplateThumbnail template={t} brandKit={created?.kit ?? null} />
                     </span>
-                    <span className="t-label-s">{t.name}</span>
+                    <span className="t-label-s sp-onb-starter__name">{t.name}</span>
                   </button>
                 </li>
               ))}

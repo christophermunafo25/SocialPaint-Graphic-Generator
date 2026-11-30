@@ -86,7 +86,18 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--_fill, transparent);
   color: var(--_fg, inherit);
 }
-.ui-fill:not(:disabled, [aria-disabled="true"], [data-selected]):hover,
+/* Hover is for a pointer that can hover. A touch screen reports a tap as a
+   hover that lasts until the next tap elsewhere, so a tapped control would
+   stay lit; there, pressed is the only feedback (mobile pass, 2026-11-30).
+   The hover rules below that only change a color or a hairline (tints,
+   fields, switches, checks, tabs, links and table rows) work the same way.
+   A [data-demo-state] stays outside, for the component sheets. */
+@media (hover: hover) {
+  .ui-fill:not(:disabled, [aria-disabled="true"], [data-selected]):hover {
+    background: var(--_hover, var(--state-hover));
+    color: var(--_fg-hover, var(--_fg, inherit));
+  }
+}
 .ui-fill[data-demo-state="hover"] {
   background: var(--_hover, var(--state-hover));
   color: var(--_fg-hover, var(--_fg, inherit));
@@ -118,7 +129,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   --_tint: transparent;
   background: linear-gradient(var(--_tint), var(--_tint)), var(--_fill);
 }
-.ui-tint:not(:disabled, [aria-disabled="true"], [data-selected]):hover,
+@media (hover: hover) {
+  .ui-tint:not(:disabled, [aria-disabled="true"], [data-selected]):hover {
+    --_tint: var(--_hover, var(--state-hover));
+  }
+}
 .ui-tint[data-demo-state="hover"] {
   --_tint: var(--_hover, var(--state-hover));
 }
@@ -500,7 +515,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-upload {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
 }
-.ui-input:not(:disabled):hover,
+@media (hover: hover) {
+  .ui-input:not(:disabled):hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+  }
+}
 .ui-input[data-demo-state="hover"] {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
 }
@@ -657,7 +676,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-upload[data-value="filled"] {
   padding-right: var(--space-16);
 }
-.ui-upload:not(:disabled):hover,
+@media (hover: hover) {
+  .ui-upload:not(:disabled):hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+  }
+}
 .ui-upload[data-demo-state="hover"] {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
 }
@@ -756,7 +779,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-select[data-hug] {
   width: auto;
 }
-.ui-select:not(:disabled):hover,
+@media (hover: hover) {
+  .ui-select:not(:disabled):hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+  }
+}
 .ui-select[data-demo-state="hover"] {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
 }
@@ -1060,7 +1087,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   z-index: -1;
   border-radius: var(--radius-full);
 }
-.ui-switch:not([data-disabled]):hover .ui-switch__track::before,
+@media (hover: hover) {
+  .ui-switch:not([data-disabled]):hover .ui-switch__track::before {
+    background: var(--state-pressed);
+  }
+}
 .ui-switch[data-demo-state="hover"] .ui-switch__track::before {
   background: var(--state-pressed);
 }
@@ -1147,7 +1178,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-check[data-kind="radio"] .ui-check__box::before {
   border-radius: var(--radius-full);
 }
-.ui-check:not([data-disabled]):hover .ui-check__box::before,
+@media (hover: hover) {
+  .ui-check:not([data-disabled]):hover .ui-check__box::before {
+    background: var(--state-pressed);
+  }
+}
 .ui-check[data-demo-state="hover"] .ui-check__box::before {
   background: var(--state-pressed);
 }
@@ -1393,7 +1428,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border-bottom: 2px solid transparent; /* the underline, as drawn (4015:635) */
   color: var(--text-secondary);
 }
-.ui-tab:not(:disabled):hover,
+@media (hover: hover) {
+  .ui-tab:not(:disabled):hover {
+    color: var(--text-primary);
+  }
+}
 .ui-tab[data-demo-state="hover"] {
   color: var(--text-primary);
 }
@@ -1749,8 +1788,10 @@ button.ui-detail-tag__value {
 .ui-breadcrumb__link {
   cursor: pointer;
 }
-.ui-breadcrumb__link:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .ui-breadcrumb__link:hover {
+    color: var(--text-primary);
+  }
 }
 .ui-breadcrumb__current {
   margin: 0;
@@ -1827,8 +1868,10 @@ button.ui-detail-tag__value {
 .ui-footer-links__link {
   color: var(--text-secondary);
 }
-.ui-footer-links__link:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .ui-footer-links__link:hover {
+    color: var(--text-primary);
+  }
 }
 
 /* ── Preview overlay (104:584): surface/scrim dims the preview under the
@@ -2270,7 +2313,11 @@ button.ui-detail-tag__value {
   border-radius: var(--radius-sm);
   color: var(--text-primary);
 }
-.ui-table-row:not([data-loading]):hover,
+@media (hover: hover) {
+  .ui-table-row:not([data-loading]):hover {
+    background: var(--state-hover);
+  }
+}
 .ui-table-row[data-demo-state="hover"] {
   background: var(--state-hover);
 }
@@ -2510,6 +2557,11 @@ button.ui-detail-tag__value {
 .ui-empty__body {
   max-width: 320px; /* as drawn */
   color: var(--text-secondary);
+}
+/* The error state (ErrorState.tsx) takes the Empty state's layout, with its
+   title in the Alert's Error tone. */
+.ui-error-state__title {
+  color: var(--feedback-error-text);
 }
 
 /* The Composer (6024:218): one line on radius/composer, 8 in from a
@@ -2769,6 +2821,13 @@ button.ui-detail-tag__value {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-12);
+}
+/* On a phone, two tiles across leave a label about 85 wide beside its icon
+   and check, so the grid is one column (mobile pass, 2026-11-30). */
+@media (max-width: 479.98px) {
+  .ui-option-group[data-layout="grid"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .ui-option-group[data-layout="full"] {
   flex-direction: column;

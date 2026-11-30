@@ -2,8 +2,11 @@ import React from "react";
 import { Button } from "./primitives";
 
 /** Failure state for data loads: the counterpart to the empty states, in the
- * same visual language (centered, generous padding, quiet type). Copy stays
- * plain and non-technical; the actual error is already in the console.
+ * same visual language. It takes the Empty state's layout (2215:304),
+ * centered, 20 apart with 32 around, so its lines keep their room wherever
+ * it sits; Tailwind's margins between them lost to the Settings cards'
+ * reset (mobile pass, 2026-11-30). Copy stays plain and non-technical; the
+ * actual error is already in the console.
  *
  * It reads the Alert's Error tone (primitives/Alert.tsx): the title in
  * Label/M on feedback/error-text and the detail in Body/M on text/primary.
@@ -18,15 +21,9 @@ export function ErrorState({
   onRetry: () => void;
 }) {
   return (
-    <div className="text-center py-20 space-y-3 px-6">
-      <p className="t-label-m" style={{ color: "var(--feedback-error-text)" }}>
-        {title}
-      </p>
-      {detail && (
-        <p className="t-body-m" style={{ color: "var(--text-primary)" }}>
-          {detail}
-        </p>
-      )}
+    <div className="ui-empty ui-error-state">
+      <p className="t-label-m ui-error-state__title">{title}</p>
+      {detail && <p className="t-body-m">{detail}</p>}
       <Button kind="primary" onClick={onRetry}>
         Try again
       </Button>

@@ -634,3 +634,18 @@ a.sp-auth-strong {
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
 }
+/* A long name ends in an ellipsis, as a template card's title does, rather
+   than running into the next starter (mobile pass, 2026-11-30). */
+.sp-onb-starter__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 0.3em; /* the ellipsis needs the line box the trim removes */
+  margin-block: -0.3em;
+}
+/* On a phone the starters are two across, so each keeps a readable thumb
+   and most of its name. */
+@media (max-width: 479.98px) {
+  .sp-onb-starters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
