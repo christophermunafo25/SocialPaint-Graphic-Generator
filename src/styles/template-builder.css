@@ -24,7 +24,8 @@
   gap: var(--space-8);
   margin-left: auto;
 }
-/* The grid, 24 under the bar: four 242 cards across at 1440, 16 apart. */
+/* The grid, 24 under the bar: four 242 cards across at 1440, 16 apart.
+   The library's one grid reuses it (.sp-lib-onegrid, brand-templates.css). */
 .sp-tb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
@@ -113,11 +114,15 @@ article.sp-tbcard {
 .sp-tbcard__name {
   margin: 0;
 }
+/* The usage line, with a Draft Badge before it on a draft only (CJ,
+   2026-11-25). The row keeps the Badge's 24 either way, so every card in
+   a row lines up whether or not it says Draft. */
 .sp-tbcard__status {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
+  min-height: var(--size-control-xs);
 }
 .sp-tbcard__usage {
   min-width: 0;
