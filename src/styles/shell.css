@@ -38,8 +38,9 @@
 
 /* ── The app frame (every product frame, e.g. Brand Templates 6010:2064) ──
    At 1024 and wider the window is the frame: the Sidebar flush against
-   its top, left and bottom, then Main, on surface/page, with no inset
-   around or between them (--layout-shell-inset, 0). It stops above the
+   its top, left and bottom, floating over Main's edge on its shadow, then
+   Main, on surface/page, with no inset around or between them
+   (--layout-shell-inset, 0). It stops above the
    local backend's banner, and the document does not scroll: Main's
    content does. Below 1024 the mobile bar sits on top and the document
    scrolls, as before. */
@@ -298,12 +299,17 @@
 }
 
 /* ── Sidebar (2218:679; open 2218:577, collapsed 2218:633) ──────────────────
-   The frame's first part, flush against the window: 300 wide plus a
-   border/raised hairline on its right (301 in all), or a 76 rail with its
-   edge, as tall as the frame, on surface/shell. Its other edges are
-   stroke/shell-edge (0), its corners radius/shell (0), and it casts no
-   shadow. 20 around and 24 between its header, nav and account. */
+   The frame's first part, flush against the window's top, left and bottom:
+   300 wide, or a 76 rail, as tall as the frame, on surface/shell, lighter
+   than the page it floats over (white in Light, gray/890 in Dark). It
+   floats on Elevation/Shell, with its right corners on radius/shell (16)
+   and no hairline (CJ, 2026-11-30, from the Brand Templates Options file,
+   5:184). It sits a layer above Main, so its shadow falls over Main's edge
+   and never under it. 20 around and 24 between its header, nav and
+   account. */
 .sp-shell-sidebar {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: none;
 }
@@ -312,13 +318,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  width: calc(300px + var(--stroke-hairline));
+  width: 300px;
   height: 100%;
   padding: var(--space-20);
-  border: var(--stroke-shell-edge) solid var(--border-raised);
-  border-right-width: var(--stroke-hairline);
-  border-radius: var(--radius-shell);
+  border-radius: 0 var(--radius-shell) var(--radius-shell) 0;
   background: var(--surface-shell);
+  box-shadow: var(--elevation-shell);
   color: var(--text-primary);
 }
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel {

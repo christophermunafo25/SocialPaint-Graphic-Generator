@@ -50,6 +50,10 @@
       "css": "--alpha-black-5",
       "value": "#0000000D"
     },
+    "alpha/black-7": {
+      "css": "--alpha-black-7",
+      "value": "#00000012"
+    },
     "alpha/black-10": {
       "css": "--alpha-black-10",
       "value": "#0000001A"
@@ -1099,6 +1103,17 @@
       "scopes": ["EFFECT_COLOR"],
       "description": "The far halo of Elevation/Composer. Transparent in Dark, where the composer lifts by value."
     },
+    "shadow/shell": {
+      "css": "--shadow-shell",
+      "light": "alpha/black-7",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#00000012",
+        "dark": "#0000004D"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "Elevation/Shell, the shadow the sidebar floats on (CJ, 2026-11-30). Dark takes shadow/card's black 30%."
+    },
     "shadow/floating": {
       "css": "--shadow-floating",
       "light": "alpha/black-10",
@@ -1156,14 +1171,14 @@
     },
     "surface/shell": {
       "css": "--surface-shell",
-      "light": "gray/50",
+      "light": "gray/0",
       "dark": "gray/890",
       "resolved": {
-        "light": "#FAFAFA",
+        "light": "#FFFFFF",
         "dark": "#121212"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The app shell behind the sidebar and the main area."
+      "description": "The sidebar, lighter than the page it floats over: white in Light, gray/890 in Dark (CJ, 2026-11-30)."
     },
     "surface/card": {
       "css": "--surface-card",
@@ -1569,8 +1584,8 @@
     "radius/shell": {
       "css": "--radius-shell",
       "type": "FLOAT",
-      "value": 0,
-      "description": "Corners of the sidebar shell. 0, so the sidebar runs flush to the window."
+      "value": 16,
+      "description": "The sidebar's right corners, at the card radius. It runs flush to the window's top, left and bottom (CJ, 2026-11-30)."
     },
     "layout/shell-inset": {
       "css": "--layout-shell-inset",
@@ -1948,6 +1963,18 @@
         "spread": 2,
         "color": "#00000008",
         "colorVar": "shadow/composer-far"
+      }
+    ],
+    "Elevation/Shell": [
+      {
+        "type": "DROP_SHADOW",
+        "visible": true,
+        "x": 2,
+        "y": 2,
+        "blur": 10,
+        "spread": 1,
+        "color": "#00000012",
+        "colorVar": "shadow/shell"
       }
     ],
     "Elevation/2 Overlay": [
