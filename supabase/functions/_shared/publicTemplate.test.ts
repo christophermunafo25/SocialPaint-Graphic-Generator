@@ -315,6 +315,19 @@ describe("the workspace header (premium polish D19)", () => {
     expect(findUnsignedRefs(missing)).toEqual([]);
   });
 
+  it("drops a logo that is not a storage reference at all, which the app never writes", () => {
+    for (const storage_path of ["https://cdn.example.com/logo.png", "data:image/png;base64,AAAA"]) {
+      const payload = build({ workspace: { name: "Acme", logo: { ...LOGOS[1], storage_path } } });
+      expect(payload.workspace).toEqual({ name: "Acme", logo: null });
+    }
+  });
+
+  it("never refuses a link for its name, even one shaped like a storage path", () => {
+    const payload = build({ workspace: { name: "brand-assets/acme", logo: null } });
+    expect(payload.workspace.name).toBe("brand-assets/acme");
+    expect(findUnsignedRefs(payload)).toEqual([]);
+  });
+
   it("sends an empty workspace when the caller has none", () => {
     expect(build().workspace).toEqual({ name: "", logo: null });
   });

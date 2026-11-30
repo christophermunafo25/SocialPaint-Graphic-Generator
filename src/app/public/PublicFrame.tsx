@@ -50,7 +50,7 @@ function PublicHeader({ workspace }: { workspace: PublicWorkspace }) {
     <header className="sp-public__head">
       {logo ? (
         <span className="sp-public__plate" data-surfaces={logo.surfaces.join(" ")}>
-          <img src={logo.url} alt={name} />
+          <img src={logo.url} alt={name} referrerPolicy="no-referrer" />
         </span>
       ) : (
         <p className="t-label-m sp-public__name">{name}</p>

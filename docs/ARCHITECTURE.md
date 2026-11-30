@@ -219,9 +219,11 @@ route over the existing data path. **RLS is not relaxed anywhere for it.**
   references, and refuses outright if any asset could not be signed. The
   page's header also gets the workspace's name and its primary logo
   (premium polish D19): only the name, the logo's signed URL and the
-  surfaces its tag names leave. The logo is signed apart from the template's
-  objects and never refuses the link: one that cannot be signed, or that sits
-  outside the company's folder, leaves the name in its place.
+  surfaces its tag names leave, and the signed URL carries the company
+  folder as every signed asset does. The logo is signed apart from the
+  template's objects and never refuses the link: one that cannot be signed,
+  sits outside the company's folder or is not a storage reference at all
+  leaves the name in its place.
 - **Uniform refusal.** Every rejection returns the same 404 body whatever the
   cause. A revoked token and a never-existed token are indistinguishable, or
   the endpoint becomes an oracle for probing which tokens exist. The admin UI

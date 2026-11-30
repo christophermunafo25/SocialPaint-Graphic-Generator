@@ -264,6 +264,7 @@ describe("PublicFillPage", () => {
     render(<PublicFillPage token="tok" />);
     const logo = await screen.findByRole("img", { name: "Acme Studios" });
     expect(logo.getAttribute("src")).toBe("https://x.test/logo.png");
+    expect(logo.getAttribute("referrerpolicy")).toBe("no-referrer");
     expect(logo.closest(".sp-public__plate")?.getAttribute("data-surfaces")).toBe("light");
     // At the top of the page, before the form.
     const head = logo.closest(".sp-public__head");

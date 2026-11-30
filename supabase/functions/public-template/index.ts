@@ -247,6 +247,9 @@ Deno.serve(async (req) => {
     const fields = ((fieldsResult.data as Row[] | null) ?? []).map(stripTemplateId);
     const brandKit = (kitResult.data as Row | null) ?? null;
     const fontAssets = (fontsResult.data as Row[] | null) ?? [];
+    // The header's reads never refuse the link: a failure leaves it blank.
+    if (companyResult.error) logError("public-template", companyResult.error);
+    if (logosResult.error) logError("public-template", logosResult.error);
     const company = (companyResult.data as Row | null) ?? null;
     const logo = pickWorkspaceLogo(brandKit, (logosResult.data as Row[] | null) ?? []);
 

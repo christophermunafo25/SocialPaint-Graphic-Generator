@@ -61,7 +61,9 @@ export interface PublicPayload {
 const LOGO_SURFACES = ["dark", "light"] as const;
 
 /** The workspace as a visitor sees it: a name and a picture, and nothing a
- * company row or an asset row holds beyond them. */
+ * company row or an asset row holds beyond them. The picture's signed URL
+ * names its object, which sits in the company's folder, so the company id
+ * rides inside it, as it does in every signed asset. */
 export interface PublicWorkspace {
   name: string;
   logo: { url: string; surfaces: Array<(typeof LOGO_SURFACES)[number]> } | null;
@@ -303,8 +305,10 @@ export function buildPublicPayload(input: BuildInput): PublicPayload {
   };
 }
 
-/** The header's name and logo. A logo that is one of our objects but was not
- * signed (outside the company's folder, or missing from storage) is dropped,
+/** The header's name and logo. Only a logo that is one of our objects and
+ * was signed leaves: one outside the company's folder or missing from
+ * storage, and any value that is not a storage reference at all (an
+ * external or data URL, which the app never writes for a logo), is dropped,
  * so the page shows the name in its place. */
 function publicWorkspace(
   workspace: BuildInput["workspace"],
@@ -312,7 +316,8 @@ function publicWorkspace(
 ): PublicWorkspace {
   const name = typeof workspace?.name === "string" ? workspace.name.trim() : "";
   const path = workspace?.logo?.storage_path;
-  const url = typeof path === "string" ? signValue("brand-assets", path, signed) : null;
+  const ref = typeof path === "string" ? refWithImpliedBucket("brand-assets", path) : null;
+  const url = ref ? (signed.get(refKey(ref)) ?? null) : null;
   const tagged = (workspace?.logo?.metadata as { surfaces?: unknown } | null | undefined)?.surfaces;
   const surfaces = LOGO_SURFACES.filter((s) => Array.isArray(tagged) && tagged.includes(s));
   return {
@@ -453,6 +458,8 @@ export function findUnsignedRefs(payload: PublicPayload): string[] {
   walk(payload.template);
   walk(payload.brandKit);
   walk(payload.fontAssets);
-  walk(payload.workspace);
+  // The logo alone: the name is never signed or fetched, so a workspace
+  // named like a storage path must not refuse its own links.
+  walk(payload.workspace?.logo);
   return found;
 }
