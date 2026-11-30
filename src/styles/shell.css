@@ -573,6 +573,18 @@
   padding-top: var(--space-12);
   border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
+/* Touch reaches the bar and the drawer, so they hold the 44 floor the menu
+   button keeps: the theme toggle beside it, the nav rows (still 4 apart)
+   and the account row's Settings. The glyphs keep their size (mobile
+   pass, 2026-11-30). */
+.sp-mobilebar__end .ui-iconbtn[data-size],
+.sp-mobilebar__account .ui-iconbtn[data-size] {
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
+}
+.sp-mobilebar__nav .ui-nav-item {
+  height: var(--size-control-lg);
+}
 
 /* ── Settings: the rail (8:678) and the section column ──
    200 wide, 32 from the section column at desktop width; above it on
