@@ -90,14 +90,14 @@ No menu, popover, toast, dialog or thumb loses part of its shadow to a container
 
 Each component's board is the spec for its states in both themes.
 
-- **Hover and pressed** change color. Hover does nothing else, and pressed also shrinks a Button, Icon Button, Send Button, Chip or Platform Chip to 0.97 (`PROMPT.md` section 7.5). Each action has its own tokens (`--action-primary-hover` and `-pressed`, and the same for neutral, accent and danger). Rows, ghost controls, menu items and nav items use `--state-hover` and `--state-pressed`. Three exceptions are drawn and built as drawn: a Switch, Checkbox or Radio hovers with a `--state-pressed` halo 4 larger than the control; a field (Input, Select, Text Area, Upload) hovers by moving its hairline from `--border-field` to `--border-field-hover`; the builder's Element Tile lays `--state-hover` over its fill. A card you click as a whole grows to 1.01 on hover, with its edge unchanged, and a pointer press shrinks it to 0.98 (CJ, 2026-11-24 and 2026-11-25).
+- **Hover and pressed** change color. Hover does nothing else, and pressed also shrinks a Button, Icon Button, Send Button, Chip or Platform Chip to 0.97 (`PROMPT.md` section 7.5). Each action has its own tokens (`--action-primary-hover` and `-pressed`, and the same for neutral, accent and danger). Rows, ghost controls, menu items and nav items use `--state-hover` and `--state-pressed`. Three exceptions are drawn and built as drawn: a Switch, Checkbox or Radio hovers with a `--state-pressed` halo 4 larger than the control; a field (Input, Select, Text Area, Upload) hovers by moving its hairline from `--border-field` to `--border-field-hover`; the builder's Element Tile lays `--state-hover` over its fill. A card you click as a whole grows to 1.01 on hover, with its edge unchanged, and a pointer press shrinks it to 0.98 (CJ, 2026-11-24 and 2026-11-25). Hover shows only where the pointer can hover: on a touch screen a tap would leave it lit until the next tap elsewhere, so there pressed is the only feedback (Phones and touch, section 10).
 - **Rest** for a field is `--surface-field` with a `--border-field` hairline. Nothing about a field's rest state is a filled gray any more.
 - **Selected** is for things that stay chosen: `--state-selected` on rows, nav items, menu items and ghost icon buttons, `--action-neutral-pressed` on Filled and Outline icon buttons, `--state-selected` under `--text-primary` on a Chip or Platform Chip (CJ, 2026-11-25: solid ink stays for the one primary action per view), and `--control-thumb` with `--elevation-thumb` for a segment in its track. On, a switch, checkbox or radio is `--control-on` with `--control-on-mark`. Off, a checkbox or radio is `--surface-raised` with a `--border-control` edge.
 - **Icons** in a Nav Item sit on `--text-item` at rest (CJ, 2026-11-25), and in an Outline icon button and the sidebar's Ghost icon buttons on `--text-secondary`, all lifting to `--text-primary` on hover and selected. Everywhere else an icon takes the color of the label beside it.
 - **Open** menus count as selected for the control that opened them.
 - **Disabled** controls take their own colors: `--action-disabled` under `--text-disabled`, with no hover. Never dim with opacity.
 - **Focus** is the keyboard ring on `:focus-visible`: `var(--stroke-focus)` of `--border-focus`, `var(--focus-offset)` outside the element, on every interactive control, text fields included.
-- **Error**: a destructive action is `--action-danger` under `--action-on-danger`. Error text is `--feedback-error-text`, a field's error edge is `--feedback-error`, an alert's ground is `--feedback-error-surface`. Warning has the same three roles.
+- **Error**: a destructive action is `--action-danger` under `--action-on-danger`. Error text is `--feedback-error-text`, a field's error edge is `--feedback-error`, an alert's ground is `--feedback-error-surface`. Warning has the same three roles. A load that fails shows the error state in the Empty state's layout, centered, 20 apart with 32 around: its title in Label/M on `--feedback-error-text`, the detail in Body/M on `--text-primary`, then Try again (mobile pass, 2026-11-30).
 - **Loading** keeps its shape. Lists and cards load as skeletons on `--surface-skeleton`, pulsing on `--motion-duration-pulse`. A busy button shows its spinner only once the wait passes 400 ms, and an upload that runs past 400 ms pulses its tile.
 - **Motion** is for things that open, close or move, with reduced motion setting durations to zero. Hover never animates beyond the color change. Every duration and curve is a motion token. A press, a check and an icon swap follow the pointer and land at once from the keyboard, a toast, a result, an upload and new numbers play for everyone, and nothing animates on first paint. An arrow only ever fades.
 - **The liquid selection.** A Segmented Control's thumb travels to a new choice with a drop trailing it when the pointer picks it (`PROMPT.md` section 7). The keyboard, reduced motion, first paint and a resize place it at once.
@@ -111,7 +111,7 @@ The interface is gray. The primary action is ink (`--action-primary` under `--ac
 ## 8. Icons and hit areas
 
 - Use the icon the component uses. The set is the 62 lucide icons on the Icons board, each at 16 and 18, and lucide `SquarePen`, Generate's area icon in place of Sparkles, which the board does not draw yet (CJ, 2026-11-25). Controls use `--size-icon-sm` and navigation uses `--size-icon-md`. The Search Field keeps its 20 glyph, and its clear is a Small Ghost Icon Button with `Icon/x`.
-- A hit area is at least 24 by 24 even when its glyph is smaller.
+- A hit area is at least 24 by 24 even when its glyph is smaller, and 44 where touch reaches the mobile bar and its drawer (Phones and touch, section 10).
 - Every icon-only control has an accessible name.
 
 ## 9. Copy
@@ -137,7 +137,7 @@ Measured from the frames at 1440. Fixed sizes stay fixed and everything marked "
 | Sidebar | 280 wide (CJ, 2026-11-30; it was 300), 76 collapsed, full height, on `--surface-shell`, lighter than the page: white in Light, gray/890 in Dark. It floats on `--elevation-card` with its right corners on `--radius-shell` (16) and no hairline (CJ, 2026-11-30). 20 padding, 24 between its groups. The Logo in a 28 header beside the theme toggle and a collapse button, 8 apart. Collapsed, the lockup's mark above Expand. Nav Items 36 tall, 4 apart. The account row at the bottom with a settings button. The theme toggle, Collapse, Expand and Settings are Ghost Small icon buttons (CJ, 2026-11-25) |
 | Main | Fills, on `--surface-page`, gray/100 in Light (CJ, 2026-11-30; off-white from 2026-11-25) |
 | Page header | 64 tall, with no hairline under it (CJ, 2026-11-25). A 36 row centered in it, 32 at the sides. The area's icon at 18 on `--text-secondary`, then the page name in Label/M on `--text-secondary` (a top-level page) or the Breadcrumb (one level down). Actions on the right 8 apart |
-| Content | 24 at the top, 32 at the sides. Sections 32 apart. The header row, the content and the footer links scroll together inside Main, and nothing sticks (CJ, 2026-11-16) |
+| Content | 24 at the top, 32 at the sides. Sections 32 apart. The header row, the content and the footer links scroll together inside Main, and nothing sticks (CJ, 2026-11-16). Below 1024 the fill page's footer is the one exception (Phones and touch) |
 | Footer Links | Centered at the bottom of the content on every page, 16 above Main's foot. A page that scrolls its own region and sets its own links keeps the same 16 under its content (CJ, 2026-11-18). The frames draw none, and decision 14 keeps them |
 
 A dialog's close button sits in its top right corner.
@@ -155,6 +155,18 @@ Each area keeps the new-brand structure (`docs/design/new-brand/RULES.md` sectio
 | Brand Studio | Logo plates read `--plate-dark` and `--plate-light`. The progress strip, the section cards and the color, logo, image and import cards take the thin card edge and `--elevation-card` |
 | Settings and Insights | Settings Cards and Metrics are flat with `--border-raised` edges |
 | Sign in and Create account | Light only. Fields rest on `--surface-field` with a hairline |
+
+### Phones and touch
+
+The frames are measured at 1440. The mobile pass CJ asked for (2026-11-30) refines today's narrow layouts on the same tokens without redrawing them.
+
+| Part | What changed |
+|---|---|
+| Hover | The color-only hover rules (fills, tints, fields, switches, checks, tabs, links and table rows) sit in `@media (hover: hover)`. A `[data-demo-state]` still shows hover on the component sheets, and a clickable card's 1.01 was already for a fine pointer only |
+| Mobile bar and drawer | Below 1024 the theme toggle, the drawer's Nav Items and the account row's Settings are 44, the floor the menu button keeps. Glyphs keep their size and the rows stay 4 apart |
+| Fill page and public link | Below 1024, where the Details panel stacks under the stage, its footer sticks to the foot of the screen while the panel is on it and rests in place past the panel's end. It spans the panel's edges on `--surface-raised`, with a `--border-raised` edge continuing the panel's and 12 over the buttons, and sits above the local backend's banner. A focused field keeps clear of it (`scroll-padding-bottom`), and the export toast rises over it, keeping its 32 |
+| Option tiles | Under 480 a grid of option tiles is one column, so onboarding's role and first-up labels keep their room. Onboarding's starters are two across, and a long starter name ends in an ellipsis at every width, as a template card's title does |
+| Settings People | Under 480 a member row takes two lines: the avatar, the name over the email and the row menu, then the role select under the name, reaching the menu's edge. The name and the email each hold one line and end in an ellipsis at every width |
 
 ## 11. What no phase touches
 
