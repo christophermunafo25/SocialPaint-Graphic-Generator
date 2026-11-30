@@ -584,6 +584,41 @@ button.sp-tcard {
     padding-top: 0;
   }
 }
+/* Stacked below 1024, Download PNG would sit at the end of a form taller
+   than the screen, so the panel's footer sticks to the screen's foot while
+   the panel is on it and rests in place past the panel's end (mobile pass,
+   2026-11-30). It spans the panel's edges on the panel's own surface, so
+   the fields pass under it, with border/raised continuing the panel's edge
+   and drawing 12 over the buttons. A focused field keeps clear of it, and
+   the export toast rises over it, keeping at least its 32. --_fill-foot is
+   the footer's height: 12, a Large button and 20, and on the public link
+   its status line too (a Caption/M line, under 12) with the 8 under it.
+   The app frame's own stacked column from 1024 (below) does not stick. */
+@media (max-width: 1023px) {
+  html:has(.sp-fill__details) {
+    --_fill-foot: calc(var(--space-12) + var(--size-control-lg) + var(--space-20));
+    scroll-padding-bottom: calc(var(--_fill-foot) + var(--space-32) + var(--dev-banner-h, 0px));
+  }
+  html:has(.sp-fill__details > .sp-details__footer) {
+    --_fill-foot: calc(
+      var(--space-12) + var(--space-12) + var(--space-8) + var(--size-control-lg) + var(--space-20)
+    );
+  }
+  .sp-fill__details > :is(.sp-details__foot, .sp-details__footer) {
+    position: sticky;
+    bottom: var(--dev-banner-h, 0px);
+    z-index: 1;
+    margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-20)) calc(-1 * var(--space-20));
+    padding: var(--space-12) var(--space-20)
+      calc(var(--space-20) + env(safe-area-inset-bottom, 0px));
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  }
+  .sp-fill-toast {
+    bottom: calc(var(--_fill-foot, 0px) + var(--space-32) + var(--dev-banner-h, 0px));
+  }
+}
 /* In the app frame at 1024 and wider, a fill page whose content is too
    narrow for the panel (380), the gap and a 360 stage (the sidebar open at
    1024 to 1180) stacks the same way and scrolls its own column, with 12 of

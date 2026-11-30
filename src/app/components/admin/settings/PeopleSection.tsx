@@ -185,7 +185,9 @@ export function PeopleSection() {
                       <span className="t-label-m">{name}</span>
                       {you && <span className="t-label-m sp-st-meta">(you)</span>}
                     </span>
-                    {m.name && <span className="t-label-xs sp-st-meta">{m.email}</span>}
+                    {m.name && (
+                      <span className="t-label-xs sp-st-meta sp-st-member__email">{m.email}</span>
+                    )}
                   </span>
                   <Select
                     ariaLabel={`Role for ${name}`}

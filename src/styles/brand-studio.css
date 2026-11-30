@@ -189,7 +189,11 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.sp-bs-add:hover,
+@media (hover: hover) {
+  .sp-bs-add:hover {
+    background: var(--state-hover);
+  }
+}
 .sp-bs-add[data-active="true"] {
   background: var(--state-hover);
 }
@@ -355,8 +359,10 @@ label.sp-bs-add:focus-within {
   color: var(--text-secondary);
   cursor: pointer;
 }
-.sp-bs-quiet-action:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sp-bs-quiet-action:hover {
+    color: var(--text-primary);
+  }
 }
 .sp-bs-error-line {
   margin: 0;
@@ -536,9 +542,11 @@ label.sp-bs-add:focus-within {
 .sp-bs-quiet-action[data-destructive] {
   color: var(--feedback-error-text);
 }
-.sp-bs-quiet-action[data-destructive]:hover {
-  color: var(--feedback-error-text);
-  text-decoration: underline;
+@media (hover: hover) {
+  .sp-bs-quiet-action[data-destructive]:hover {
+    color: var(--feedback-error-text);
+    text-decoration: underline;
+  }
 }
 
 /* ── Type styles and Fonts: one list card (13:10975, 13:13776) ── */
@@ -997,8 +1005,10 @@ label.sp-bs-add:focus-within {
   text-decoration: none;
   cursor: pointer;
 }
-.sp-bs-link:hover {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .sp-bs-link:hover {
+    color: var(--text-primary);
+  }
 }
 .sp-bs-import__note .sp-bs-link {
   color: var(--text-primary);
@@ -1086,8 +1096,10 @@ label.sp-bs-add:focus-within {
   font: var(--type-body-s);
   letter-spacing: var(--type-body-s-tracking);
 }
-.sp-bs-inline__input:hover {
-  border-color: var(--border-field-hover);
+@media (hover: hover) {
+  .sp-bs-inline__input:hover {
+    border-color: var(--border-field-hover);
+  }
 }
 .sp-bs-inline__input:focus-visible {
   outline: var(--stroke-focus) solid var(--border-focus);
