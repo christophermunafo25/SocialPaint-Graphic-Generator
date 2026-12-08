@@ -1,5 +1,6 @@
 // Admin management of public template links: list, create, rename, revoke,
-// regenerate.
+// regenerate, and each link's own page (migration 0053): its heading and
+// message, and the look of the page around the form.
 //
 // Every mutation lives here rather than behind an RLS write policy for two
 // reasons. Tokens are minted server-side and stored with their hash (the
@@ -38,6 +39,13 @@ import {
   templateDependencies,
   type PublicBucket,
 } from "../_shared/publicLink.ts";
+import {
+  parsePageStyle,
+  parsePageText,
+  readPageStyle,
+  readPageText,
+  type PageStyle,
+} from "../_shared/publicPage.ts";
 
 const MAX_LINKS_PER_TEMPLATE = 50;
 const MAX_NAME_CHARS = 80;
@@ -56,12 +64,17 @@ interface LinkView {
   revokedAt: string | null;
   createdAt: string;
   lastUsedAt: string | null;
+  /** The page's own words for visitors, or null (migration 0053). */
+  heading: string | null;
+  message: string | null;
+  /** What heads the page and its colors, or null for every default. */
+  pageStyle: PageStyle | null;
 }
 
 // One literal, not a concatenation: the client's select() typing parses
 // the column list from the literal type, and `string` falls to an error.
 const LINK_COLUMNS =
-  "id, name, allow_uploads, pinned_variant_id, expires_at, use_cap, use_count, revoked_at, created_at, last_used_at";
+  "id, name, allow_uploads, pinned_variant_id, expires_at, use_cap, use_count, revoked_at, created_at, last_used_at, heading, message, page_style";
 
 /** A variation id is minted client-side (crypto.randomUUID, or a timestamp
  * slug where that is missing): an opaque token of bounded length and a
@@ -85,6 +98,9 @@ interface LinkRow {
   revoked_at: string | null;
   created_at: string;
   last_used_at: string | null;
+  heading: string | null;
+  message: string | null;
+  page_style: unknown;
 }
 
 const toView = (r: LinkRow): LinkView => ({
@@ -98,7 +114,46 @@ const toView = (r: LinkRow): LinkView => ({
   revokedAt: r.revoked_at,
   createdAt: r.created_at,
   lastUsedAt: r.last_used_at,
+  heading: readPageText(r.heading, "heading"),
+  message: readPageText(r.message, "message"),
+  pageStyle: readPageStyle(r.page_style),
 });
+
+/** The link's own page from a create or update body (migration 0053): the
+ * columns for exactly the keys the body names, each checked, blank as null.
+ * A logo picked by id must be one of this company's own logos, so an admin
+ * cannot head their page with another company's picture. */
+async function pageColumns(
+  db: ReturnType<typeof serviceClient>,
+  body: Record<string, unknown>,
+  companyId: string,
+): Promise<Record<string, unknown>> {
+  const columns: Record<string, unknown> = {};
+  for (const field of ["heading", "message"] as const) {
+    if (!(field in body)) continue;
+    const words = parsePageText(body[field], field);
+    if (words.error !== undefined) throw new HttpError(400, words.error);
+    columns[field] = words.text;
+  }
+  if ("pageStyle" in body) {
+    const look = parsePageStyle(body.pageStyle);
+    if (look.error !== undefined) throw new HttpError(400, look.error);
+    const logo = look.style?.logo;
+    if (logo && logo !== "name" && logo !== "none") {
+      const { data, error } = await db
+        .from("brand_assets")
+        .select("id")
+        .eq("id", logo)
+        .eq("company_id", companyId)
+        .eq("kind", "logo")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new HttpError(400, "That logo isn't one of this workspace's logos.");
+    }
+    columns.page_style = look.style;
+  }
+  return columns;
+}
 
 /** How long the throwaway URLs from the existence check live. They never
  * leave this function; the TTL only bounds them if one ever did. */
@@ -216,10 +271,12 @@ Deno.serve(async (req) => {
         throw new HttpError(400, `A template can have at most ${MAX_LINKS_PER_TEMPLATE} links.`);
       }
 
+      const page = await pageColumns(db, body, companyId);
       const token = mintToken();
       const { data: created, error: insertError } = await db
         .from("template_links")
         .insert({
+          ...page,
           template_id: templateId,
           name: optionalString(body.name, "name", MAX_NAME_CHARS) ?? "",
           token_hash: await hashToken(token),
@@ -310,8 +367,9 @@ Deno.serve(async (req) => {
       return json({ link: toView(data as LinkRow), token });
     }
 
-    // update: name, expiry, cap, upload switch, pinned look. Never the token.
-    const patch: Record<string, unknown> = {};
+    // update: name, expiry, cap, upload switch, pinned look, and the link's
+    // own page. Never the token.
+    const patch: Record<string, unknown> = await pageColumns(db, body, companyId);
     if ("name" in body) patch.name = optionalString(body.name, "name", MAX_NAME_CHARS) ?? "";
     if ("allowUploads" in body) patch.allow_uploads = body.allowUploads === true;
     if ("pinnedVariantId" in body) {
