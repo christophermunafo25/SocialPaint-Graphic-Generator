@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { joinCompanyLinks } from "./linkInventory";
-import type { TemplateLink } from "../types";
+import { joinCompanyLinks, type InventoryLink } from "./linkInventory";
 
-const link = (
-  id: string,
-  templateId: string,
-  createdAt: string,
-): TemplateLink & { templateId: string } => ({
+const link = (id: string, templateId: string, createdAt: string): InventoryLink => ({
   id,
   templateId,
   name: `link-${id}`,

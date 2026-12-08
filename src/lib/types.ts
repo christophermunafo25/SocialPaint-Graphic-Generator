@@ -3,6 +3,9 @@
 // Type-only: erased at compile time, so this pulls none of that module's
 // icon imports into consumers of types.ts.
 import type { PlatformId } from "./templates/platforms";
+import type { PageStyle } from "./publicLink/pageStyle";
+
+export type { PageStyle } from "./publicLink/pageStyle";
 
 export type Role = "admin" | "member";
 
@@ -628,6 +631,12 @@ export interface TemplateLink {
   revokedAt: string | null;
   createdAt: string;
   lastUsedAt: string | null;
+  /** The link's own page (migration 0053, CJ 2026-12-08): a heading and a
+   * message for whoever opens it, each null when unset, plain text. */
+  heading: string | null;
+  message: string | null;
+  /** What heads the page and its colors, or null for every default. */
+  pageStyle: PageStyle | null;
 }
 
 /** A newly minted (or regenerated) link with its plaintext token. */
@@ -648,12 +657,24 @@ export interface TemplateLinkPatch {
   expiresAt?: string | null;
   /** A positive integer, or null to remove the cap. */
   useCap?: number | null;
+  /** The page's words; null or blank clears them. */
+  heading?: string | null;
+  message?: string | null;
+  /** The page's look, whole; null puts back every default. */
+  pageStyle?: PageStyle | null;
 }
 
 /** A link joined to its template, for the workspace-wide Sharing inventory.
  * The per-template dialog stays the editor; this row exists so an admin can
- * answer "what of ours is on the open internet right now" in one place. */
-export interface CompanyTemplateLink extends TemplateLink {
+ * answer "what of ours is on the open internet right now" in one place.
+ *
+ * Its page (migration 0053) is left out: the inventory reads the table
+ * directly and has no use for it, and leaving it out keeps Settings ›
+ * Sharing loading on a database that has not had 0053 yet. */
+export interface CompanyTemplateLink extends Omit<
+  TemplateLink,
+  "heading" | "message" | "pageStyle"
+> {
   templateId: string;
   templateName: string;
   /** The plaintext token, for Copy in Settings › Sharing (migration 0033).

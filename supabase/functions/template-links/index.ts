@@ -36,16 +36,11 @@ import {
   hashToken,
   missingDependencies,
   mintToken,
+  pageColumns,
   templateDependencies,
   type PublicBucket,
 } from "../_shared/publicLink.ts";
-import {
-  parsePageStyle,
-  parsePageText,
-  readPageStyle,
-  readPageText,
-  type PageStyle,
-} from "../_shared/publicPage.ts";
+import { readPageStyle, readPageText, type PageStyle } from "../_shared/publicPage.ts";
 
 const MAX_LINKS_PER_TEMPLATE = 50;
 const MAX_NAME_CHARS = 80;
@@ -119,40 +114,27 @@ const toView = (r: LinkRow): LinkView => ({
   pageStyle: readPageStyle(r.page_style),
 });
 
-/** The link's own page from a create or update body (migration 0053): the
- * columns for exactly the keys the body names, each checked, blank as null.
- * A logo picked by id must be one of this company's own logos, so an admin
- * cannot head their page with another company's picture. */
-async function pageColumns(
+/** The link's own page from a create or update body (migration 0053), as
+ * pageColumns in _shared/publicLink.ts checks it, with its logo check asked
+ * of this company's own logo rows. */
+async function pageColumnsFor(
   db: ReturnType<typeof serviceClient>,
   body: Record<string, unknown>,
   companyId: string,
 ): Promise<Record<string, unknown>> {
-  const columns: Record<string, unknown> = {};
-  for (const field of ["heading", "message"] as const) {
-    if (!(field in body)) continue;
-    const words = parsePageText(body[field], field);
-    if (words.error !== undefined) throw new HttpError(400, words.error);
-    columns[field] = words.text;
-  }
-  if ("pageStyle" in body) {
-    const look = parsePageStyle(body.pageStyle);
-    if (look.error !== undefined) throw new HttpError(400, look.error);
-    const logo = look.style?.logo;
-    if (logo && logo !== "name" && logo !== "none") {
-      const { data, error } = await db
-        .from("brand_assets")
-        .select("id")
-        .eq("id", logo)
-        .eq("company_id", companyId)
-        .eq("kind", "logo")
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) throw new HttpError(400, "That logo isn't one of this workspace's logos.");
-    }
-    columns.page_style = look.style;
-  }
-  return columns;
+  const result = await pageColumns(body, async (id) => {
+    const { data, error } = await db
+      .from("brand_assets")
+      .select("id")
+      .eq("id", id)
+      .eq("company_id", companyId)
+      .eq("kind", "logo")
+      .maybeSingle();
+    if (error) throw error;
+    return data !== null;
+  });
+  if (result.error !== undefined) throw new HttpError(400, result.error);
+  return result.columns;
 }
 
 /** How long the throwaway URLs from the existence check live. They never
@@ -271,7 +253,7 @@ Deno.serve(async (req) => {
         throw new HttpError(400, `A template can have at most ${MAX_LINKS_PER_TEMPLATE} links.`);
       }
 
-      const page = await pageColumns(db, body, companyId);
+      const page = await pageColumnsFor(db, body, companyId);
       const token = mintToken();
       const { data: created, error: insertError } = await db
         .from("template_links")
@@ -369,7 +351,7 @@ Deno.serve(async (req) => {
 
     // update: name, expiry, cap, upload switch, pinned look, and the link's
     // own page. Never the token.
-    const patch: Record<string, unknown> = await pageColumns(db, body, companyId);
+    const patch: Record<string, unknown> = await pageColumnsFor(db, body, companyId);
     if ("name" in body) patch.name = optionalString(body.name, "name", MAX_NAME_CHARS) ?? "";
     if ("allowUploads" in body) patch.allow_uploads = body.allowUploads === true;
     if ("pinnedVariantId" in body) {

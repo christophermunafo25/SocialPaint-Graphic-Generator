@@ -5,7 +5,20 @@ import type {
   TemplateLinkWithToken,
 } from "../../types";
 import type { PublicLinkStore } from "../interfaces";
+import { readPageStyle, readPageText } from "../../publicLink/pageStyle";
 import { isSupabaseConfigured, supabase } from "./client";
+
+/** A link as template-links answers with it, its page (migration 0053) read
+ * through the allowlist. A function deployed before 0053 sends no page at
+ * all, which reads as every default. */
+export function toTemplateLink(raw: TemplateLink): TemplateLink {
+  return {
+    ...raw,
+    heading: readPageText(raw.heading, "heading"),
+    message: readPageText(raw.message, "message"),
+    pageStyle: readPageStyle(raw.pageStyle),
+  };
+}
 
 /** Public share links. Every write goes through the template-links Edge
  * Function: the client never writes template_links, because the token has
@@ -28,7 +41,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       action: "list",
       templateId,
     });
-    return links;
+    return links.map(toTemplateLink);
   }
 
   async create(
@@ -36,12 +49,13 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
     templateId: string,
     input: TemplateLinkPatch,
   ): Promise<TemplateLinkWithToken> {
-    return this.call<TemplateLinkWithToken>({
+    const result = await this.call<TemplateLinkWithToken>({
       companyId,
       action: "create",
       templateId,
       ...input,
     });
+    return { ...result, link: toTemplateLink(result.link) };
   }
 
   async update(companyId: string, linkId: string, patch: TemplateLinkPatch): Promise<TemplateLink> {
@@ -51,7 +65,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       linkId,
       ...patch,
     });
-    return link;
+    return toTemplateLink(link);
   }
 
   async revoke(companyId: string, linkId: string): Promise<TemplateLink> {
@@ -60,11 +74,16 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       action: "revoke",
       linkId,
     });
-    return link;
+    return toTemplateLink(link);
   }
 
   async regenerate(companyId: string, linkId: string): Promise<TemplateLinkWithToken> {
-    return this.call<TemplateLinkWithToken>({ companyId, action: "regenerate", linkId });
+    const result = await this.call<TemplateLinkWithToken>({
+      companyId,
+      action: "regenerate",
+      linkId,
+    });
+    return { ...result, link: toTemplateLink(result.link) };
   }
 
   /** The Sharing inventory is a READ, so it goes straight to the table under

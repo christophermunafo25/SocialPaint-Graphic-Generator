@@ -112,7 +112,7 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
   const onShared = useCallback(() => recordPublicShare(token), [token]);
 
   return (
-    <PublicFrame workspace={data.workspace}>
+    <PublicFrame workspace={data.workspace} page={data.page}>
       <TemplateFill
         template={template}
         brandKit={brandKit}

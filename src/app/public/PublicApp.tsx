@@ -14,7 +14,10 @@ import { PublicFillPage } from "./PublicFillPage";
  * ColorSchemeProvider stays because the page still has to respect the
  * visitor's light/dark preference. It reads localStorage and a media query,
  * and knows nothing about any tenant: the customer's brand kit styles the
- * GRAPHIC, never this chrome. */
+ * GRAPHIC, never this chrome. What may style the chrome is the link itself:
+ * an admin can give a link's page its own colors (migration 0053), and a
+ * page color holds the theme to whichever reads on it, without touching the
+ * visitor's stored choice. */
 export default function PublicApp({ token }: { token: string }) {
   return (
     <ErrorBoundary level="root" fallback={() => <RootCrashScreen />}>

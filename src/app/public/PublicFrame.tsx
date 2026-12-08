@@ -1,5 +1,7 @@
-import React from "react";
-import type { PublicWorkspace } from "@/lib/publicLink/client";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
+import { useHeldColorScheme } from "@/lib/colorScheme";
+import type { PublicPage, PublicWorkspace } from "@/lib/publicLink/client";
+import { pageLook } from "@/lib/publicLink/pageLook";
 import { BrandMark } from "../components/BrandMark";
 import { Skeleton } from "../components/primitives";
 
@@ -10,18 +12,39 @@ import { Skeleton } from "../components/primitives";
  * confirmation email at the exact moment they want to post something, and
  * anything between them and the graphic is what kills the conversion this
  * page exists to win. What it does say, at the top, is whose page this is:
- * the workspace's logo, or its name (premium polish D19). */
+ * the workspace's logo, or its name (premium polish D19), and then whatever
+ * the admin who made the link wrote for the people opening it.
+ *
+ * The link can also color the page, the stage behind the graphic and the
+ * primary button (migration 0053). A page color sets the page's theme too,
+ * so the words on it read whatever the visitor's own setting, and it is
+ * held on the document as well, so menus and the scrollbar agree. */
 export function PublicFrame({
   workspace = null,
+  page = null,
   children,
 }: {
   /** "loading" holds the header's place with a bone while the link opens,
    * so the form does not drop when it lands. */
   workspace?: PublicWorkspace | "loading" | null;
+  /** What the link's admin set for its page, if anything. */
+  page?: PublicPage | null;
   children: React.ReactNode;
 }) {
+  const look = useMemo(() => pageLook(page), [page]);
+  useHeldColorScheme(look.theme);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const hasIntro = Boolean(page && (page.heading || page.message));
+  useIntroHeight(rootRef, introRef, hasIntro);
   return (
-    <div className="sp-public">
+    <div
+      ref={rootRef}
+      className="sp-public"
+      data-theme={look.theme ?? undefined}
+      data-page-color={look.theme ? "" : undefined}
+      style={look.style as React.CSSProperties}
+    >
       <main className="sp-public__main">
         <div className="sp-page sp-public__column">
           {workspace === "loading" ? (
@@ -31,12 +54,62 @@ export function PublicFrame({
           ) : (
             workspace && <PublicHeader workspace={workspace} />
           )}
+          {page && hasIntro && (
+            <PublicIntro ref={introRef} heading={page.heading} message={page.message} />
+          )}
           {children}
         </div>
       </main>
       <PublicAttribution />
     </div>
   );
+}
+
+/** The admin's words for the people opening the link: the heading in
+ * Title/Page as the page's one h1, and the message in Body/L, keeping the
+ * line breaks it was written with. */
+const PublicIntro = React.forwardRef<
+  HTMLDivElement,
+  { heading: string | null; message: string | null }
+>(function PublicIntro({ heading, message }, ref) {
+  return (
+    <div ref={ref} className="sp-public__intro">
+      {heading && <h1 className="t-title-page sp-public__heading">{heading}</h1>}
+      {message && <p className="t-body-l sp-public__message">{message}</p>}
+    </div>
+  );
+});
+
+/** Writes the link's words' height, with the 32 under them, into
+ * --_public-intro on the page's root, where the graphic's cap subtracts it
+ * (brand-templates.css) so Download PNG stays in the first screen. On the
+ * element rather than in state, so a resize never re-renders the form. */
+function useIntroHeight(
+  root: React.RefObject<HTMLDivElement | null>,
+  intro: React.RefObject<HTMLDivElement | null>,
+  present: boolean,
+) {
+  useLayoutEffect(() => {
+    const page = root.current;
+    const words = intro.current;
+    if (!page) return;
+    if (!present || !words) {
+      page.style.removeProperty("--_public-intro");
+      return;
+    }
+    const measure = () => {
+      const below = parseFloat(getComputedStyle(words).marginBottom) || 0;
+      const height = Math.ceil(words.getBoundingClientRect().height + below);
+      page.style.setProperty("--_public-intro", `${height}px`);
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(words);
+    return () => {
+      observer?.disconnect();
+      page.style.removeProperty("--_public-intro");
+    };
+  }, [root, intro, present]);
 }
 
 /** Whose page this is (premium polish D19, CJ, 2026-11-25): the workspace's

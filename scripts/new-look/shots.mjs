@@ -283,6 +283,9 @@ const ROUTES = [
   ],
   // The header with a logo, tagged for light surfaces (premium polish D19).
   ["public-link-logo", "/l/shots-link", { publicLink: "logo" }],
+  // A link's own page (migration 0053): its words under the header, and its
+  // page, stage and button colors, the theme held to the page color's.
+  ["public-link-custom", "/l/shots-link", { publicLink: "custom" }],
   ["public-link-unavailable", "/l/shots-missing", { publicLink: "missing" }],
   // The narrow layout's navigation drawer.
   [
@@ -380,10 +383,25 @@ function publicPayload(kind = "template") {
     allowUploads: true,
     assetTtlSeconds: 300,
     // Whose page this is (premium polish D19). The fixture's workspace has no
-    // logo, so "logo" lends it a sample mark in its own ink.
-    workspace: { name: devDb.companies[0].name, logo: kind === "logo" ? SAMPLE_LOGO : null },
+    // logo, so "logo" and "custom" lend it a sample mark in its own ink.
+    workspace: {
+      name: devDb.companies[0].name,
+      logo: kind === "logo" || kind === "custom" ? SAMPLE_LOGO : null,
+    },
+    // The link's own page (migration 0053), on "custom" only.
+    page: kind === "custom" ? SAMPLE_PAGE : null,
   };
 }
+
+/** A link's own page for the custom shot: a heading and a two-line
+ * message, a deep page with a lighter stage, and a warm button. */
+const SAMPLE_PAGE = {
+  heading: "Tell people you're speaking at Summit",
+  message: "Add your name, title and photo, then download your graphic.\nIt's sized for LinkedIn.",
+  pageColor: "#13233A",
+  stageColor: "#1D3354",
+  buttonColor: "#F2C14E",
+};
 
 /** A sample workspace mark for the header's logo shot, tagged for light
  * surfaces, so it sits on the light plate in both themes. */
