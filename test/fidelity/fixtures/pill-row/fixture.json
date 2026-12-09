@@ -92,6 +92,6 @@
     "Vertical trim: the text uses leadingTrim CAP_HEIGHT (a 23px cap box in a 54px pill), which no field property expresses. The plate pads the full 40px line box by Figma's 15.5px inset, so each plate paints 71px tall where Figma's is 54, centered on the same line.",
     "Fixed pill widths: Figma's pills are fixed-width frames that center their text, while a plate hugs its text plus the template's side paddings (32 and 32.5). Where the browser's text width or the frame's own inset differs from those, a plate's width differs and the pill after it moves by the same amount."
   ],
-  "baseline": { "chromium": 3.98, "firefox": 3.98, "webkit": 4.14 },
-  "blurBaseline": { "chromium": 3.25, "firefox": 3.33, "webkit": 3.46 }
+  "baseline": { "chromium": 3.98, "firefox": 3.98, "webkit": 4.14, "webkit18": 4.14 },
+  "blurBaseline": { "chromium": 3.25, "firefox": 3.33, "webkit": 3.46, "webkit18": 3.37 }
 }
