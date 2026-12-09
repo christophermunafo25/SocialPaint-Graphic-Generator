@@ -1,6 +1,7 @@
 import React from "react";
 import photoPlaceholder from "@/assets/socialpaint/photo-placeholder.jpg";
 import { PublicLinksBody } from "../components/admin/TemplateLinksDialog";
+import { LinkPageEditorBody } from "../components/admin/LinkPageEditor";
 import {
   AddColorButton,
   ColorCard,
@@ -407,6 +408,9 @@ const SAMPLE_LINKS = [
     revokedAt: null,
     createdAt: "2026-09-14T12:00:00.000Z",
     lastUsedAt: "2026-09-30T12:00:00.000Z",
+    heading: "Tell people you're going",
+    message: null,
+    pageStyle: null,
   },
 ];
 
@@ -798,6 +802,25 @@ function ContainersGroup() {
           onRegenerate={() => {}}
           onPin={() => {}}
           onToggleUploads={() => {}}
+          onSavePage={async () => {}}
+        />
+      </ModalPanel>
+      <ModalPanel title="Customize page" className="sp-pageedit">
+        <LinkPageEditorBody
+          page={{
+            heading: "Tell people you're going",
+            message: "Add your name and photo, then download it and post it.",
+            pageStyle: null,
+          }}
+          context={{
+            workspaceName: "Acme Studios",
+            logos: [],
+            primaryLogoId: null,
+            logosKnown: true,
+          }}
+          confirmLabel="Save page"
+          onCancel={() => {}}
+          onConfirm={() => {}}
         />
       </ModalPanel>
       <Modal

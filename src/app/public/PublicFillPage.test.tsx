@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BrandKit, TemplateField, TemplateSchema } from "@/lib/types";
-import type { PublicTemplate } from "@/lib/publicLink/client";
+import type { PublicPage, PublicTemplate } from "@/lib/publicLink/client";
 import { saveDraft } from "@/lib/publicLink/draft";
 
 vi.mock("@/lib/publicLink/client", async (importOriginal) => ({
@@ -72,6 +72,15 @@ const payload = (over: Partial<PublicTemplate> = {}): PublicTemplate => ({
   assetTtlSeconds: 3600,
   pinnedVariantId: null,
   workspace: null,
+  page: null,
+  ...over,
+});
+const page = (over: Partial<PublicPage> = {}): PublicPage => ({
+  heading: null,
+  message: null,
+  pageColor: null,
+  stageColor: null,
+  buttonColor: null,
   ...over,
 });
 
@@ -295,6 +304,75 @@ describe("PublicFillPage", () => {
     const head = document.querySelector(".sp-public__head");
     expect(head?.getAttribute("aria-hidden")).toBe("true");
     expect(head?.querySelector(".ui-skeleton")).toBeTruthy();
+  });
+
+  it("writes the link's heading and message between the header and the form (0053)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({
+        workspace: { name: "Acme Studios", logo: null },
+        page: page({
+          heading: "Tell people you're going",
+          message: "Add your name and photo.\nThen post it.",
+        }),
+      }),
+    );
+    render(<PublicFillPage token="tok" />);
+    const heading = await screen.findByRole("heading", {
+      level: 1,
+      name: "Tell people you're going",
+    });
+    expect(heading.classList.contains("t-title-page")).toBe(true);
+    const message = screen.getByText(/Add your name and photo/);
+    expect(message.textContent).toBe("Add your name and photo.\nThen post it.");
+    const head = screen.getByText("Acme Studios").closest(".sp-public__head");
+    const form = screen.getByRole("heading", { name: "Details" });
+    expect(head?.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(heading.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // Their height goes to the graphic's cap, so Download PNG stays in view.
+    const root = document.querySelector(".sp-public") as HTMLElement;
+    expect(root.style.getPropertyValue("--_public-intro")).toMatch(/^\d+px$/);
+  });
+
+  it("draws no h1 when the link has no words of its own", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ page: page({ pageColor: "#F5EBDD" }) }),
+    );
+    render(<PublicFillPage token="tok" />);
+    await screen.findByRole("heading", { name: "Details" });
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    expect(document.querySelector(".sp-public__intro")).toBeNull();
+    const root = document.querySelector(".sp-public") as HTMLElement;
+    expect(root.style.getPropertyValue("--_public-intro")).toBe("");
+  });
+
+  it("colors the page, the stage and the button, in the theme the page color needs (0053)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({
+        page: page({ pageColor: "#0F172A", stageColor: "#1E293B", buttonColor: "#FDE68A" }),
+      }),
+    );
+    render(<PublicFillPage token="tok" />);
+    await screen.findByRole("heading", { name: "Details" });
+    const root = document.querySelector(".sp-public") as HTMLElement;
+    expect(root.getAttribute("data-theme")).toBe("dark");
+    expect(root.hasAttribute("data-page-color")).toBe(true);
+    expect(root.style.getPropertyValue("--_public-page")).toBe("#0F172A");
+    expect(root.style.getPropertyValue("--_public-ink")).toBe("#FFFFFF");
+    expect(root.style.getPropertyValue("--_public-stage")).toBe("#1E293B");
+    expect(root.style.getPropertyValue("--action-primary")).toBe("#FDE68A");
+    expect(root.style.getPropertyValue("--action-on-primary")).toBe("#000000");
+  });
+
+  it("keeps the visitor's own theme when the link sets no page color", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ page: page({ buttonColor: "#1D4ED8" }) }),
+    );
+    render(<PublicFillPage token="tok" />);
+    await screen.findByRole("heading", { name: "Details" });
+    const root = document.querySelector(".sp-public") as HTMLElement;
+    expect(root.hasAttribute("data-theme")).toBe(false);
+    expect(root.hasAttribute("data-page-color")).toBe(false);
+    expect(root.style.getPropertyValue("--action-primary")).toBe("#1D4ED8");
   });
 
   it("gives Caption one copy control, Copy in its label row (D19 b)", async () => {

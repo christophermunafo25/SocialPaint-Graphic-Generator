@@ -108,7 +108,11 @@ from the platform in migration 0009.)
 - `template_links` — public share links (migration 0026). Tokens are stored
   **hashed**; the plaintext exists only in the response that mints it.
   `pinned_variant_id` (0031) pins a link to one look; null lets the visitor
-  choose.
+  choose. `heading`, `message` and `page_style` (0053) are the link's own
+  page: plain words for whoever opens it (80 and 280 characters, checked in
+  the table and in the functions) and a jsonb object naming the logo that
+  heads the page and its page, stage and button colors. Null is the
+  default page.
 - `template_link_events` — who created, renamed, revoked, or regenerated a
   link. Folds into the audit log when that lands.
 - `rate_limit_counters` — fixed-window counters keyed by an opaque string.
@@ -224,6 +228,35 @@ route over the existing data path. **RLS is not relaxed anywhere for it.**
   template's objects and never refuses the link: one that cannot be signed,
   sits outside the company's folder or is not a storage reference at all
   leaves the name in its place.
+- **The link's own page (0053).** An admin can give each link a heading, a
+  message, a choice of logo (the primary, another of the workspace's logos,
+  the name, or nothing) and three colors, in Customize page in the Public
+  links dialog. `public-template` reads them by the link's own id after the
+  gate, sends them through the same allowlist (`_shared/publicPage.ts`,
+  byte-identical to `src/lib/publicLink/pageStyle.ts`: words as plain text
+  cut to their limits, colors only as `#RRGGBB`), and treats a failed read
+  as no page rather than refusing the link. A named logo is chosen only
+  among the company's own logo rows, so a stale or foreign id falls back to
+  the primary; `template-links` refuses an id that is not one of the
+  workspace's logos when the admin saves it (`pageColumns` in
+  `_shared/publicLink.ts`), and Customize page drops a logo that has left
+  the workspace before it saves. The words are never swept for storage
+  references, so a heading shaped like a path cannot refuse a link. On the
+  page, `pageLook.ts` turns the colors into custom properties, and a page
+  color holds the page's theme (and the document's, through
+  `useHeldColorScheme`, never stored) to whichever of black or white ink
+  reads better on it by WCAG contrast. The words set straight on the color
+  take that exact ink, not the theme's text colors, so they always read at
+  4.5:1; the button's label is chosen the same way, and its hover and
+  pressed fills move so the label keeps 4.5:1 too. The heading and message
+  are measured into the graphic's height cap, so Download PNG stays in the
+  first screen.
+- **Shipping 0053.** In this order: migration `0053` first, since
+  `template-links` selects the new columns on every action and, deployed
+  before it, fails them all, Revoke every active link included; then
+  `template-links` and `public-template`; then the app, since the old
+  `template-links` answers a page save with Nothing to update and drops a
+  new link's page.
 - **Uniform refusal.** Every rejection returns the same 404 body whatever the
   cause. A revoked token and a never-existed token are indistinguishable, or
   the endpoint becomes an oracle for probing which tokens exist. The admin UI

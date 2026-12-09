@@ -22,6 +22,11 @@
 //   6. Only objects under "{bucket}/{companyId}/" of the link's own company
 //      are signed. The references come from rows the company's admin wrote,
 //      so a template naming any other object refuses outright (rule 4).
+//   7. The link's own page (migration 0053, CJ 2026-12-08) is read by the
+//      link id from step 2 and leaves through the same allowlist: words its
+//      admin wrote for visitors, #RRGGBB colors, and a logo chosen only from
+//      the company's own logos. Reading it can fail without refusing the
+//      link; the page then looks as every link did before 0053.
 //
 // This function must keep doing exactly one thing. Every future request to
 // have it return "just one more field" is a request to widen the only hole
@@ -51,9 +56,10 @@ import {
   buildPublicPayload,
   findUnsignedRefs,
   payloadAssetRefs,
-  pickWorkspaceLogo,
+  pickLinkLogo,
   type Row,
 } from "../_shared/publicTemplate.ts";
+import { readPageStyle } from "../_shared/publicPage.ts";
 
 /** The one refusal. Same body, same status, every cause. */
 const REFUSAL = { error: "unavailable" } as const;
@@ -199,44 +205,60 @@ Deno.serve(async (req) => {
 
     // --- Past this line every query key is server-derived. ---
 
-    const [templateResult, fieldsResult, kitResult, fontsResult, companyResult, logosResult] =
-      await Promise.all([
-        db
-          .from("templates")
-          .select(
-            "name, description, canvas_width, canvas_height, background_storage_path, " +
-              "background_color, background_gradient, canvas_effects, layout_groups, variants, " +
-              "caption_template",
-          )
-          .eq("id", link.template_id)
-          .maybeSingle(),
-        db
-          .from("template_fields")
-          .select("*")
-          .eq("template_id", link.template_id)
-          .order("sort_order", { ascending: true }),
-        db
-          .from("brand_kits")
-          .select("colors, type_styles, primary_logo_asset_id")
-          .eq("company_id", link.company_id)
-          .eq("is_active", true)
-          .maybeSingle(),
-        db
-          .from("brand_assets")
-          .select("name, storage_path, metadata")
-          .eq("company_id", link.company_id)
-          .eq("kind", "font"),
-        // Whose page this is (premium polish D19): the name and the logos, for
-        // the header. Only the name and one logo's picture leave, through
-        // buildPublicPayload's allowlist.
-        db.from("companies").select("name").eq("id", link.company_id).maybeSingle(),
-        db
-          .from("brand_assets")
-          .select("id, storage_path, metadata")
-          .eq("company_id", link.company_id)
-          .eq("kind", "logo")
-          .order("created_at", { ascending: true }),
-      ]);
+    const [
+      templateResult,
+      fieldsResult,
+      kitResult,
+      fontsResult,
+      companyResult,
+      logosResult,
+      pageResult,
+    ] = await Promise.all([
+      db
+        .from("templates")
+        .select(
+          "name, description, canvas_width, canvas_height, background_storage_path, " +
+            "background_color, background_gradient, canvas_effects, layout_groups, variants, " +
+            "caption_template",
+        )
+        .eq("id", link.template_id)
+        .maybeSingle(),
+      db
+        .from("template_fields")
+        .select("*")
+        .eq("template_id", link.template_id)
+        .order("sort_order", { ascending: true }),
+      db
+        .from("brand_kits")
+        .select("colors, type_styles, primary_logo_asset_id")
+        .eq("company_id", link.company_id)
+        .eq("is_active", true)
+        .maybeSingle(),
+      db
+        .from("brand_assets")
+        .select("name, storage_path, metadata")
+        .eq("company_id", link.company_id)
+        .eq("kind", "font"),
+      // Whose page this is (premium polish D19): the name and the logos, for
+      // the header. Only the name and one logo's picture leave, through
+      // buildPublicPayload's allowlist.
+      db.from("companies").select("name").eq("id", link.company_id).maybeSingle(),
+      db
+        .from("brand_assets")
+        .select("id, storage_path, metadata")
+        .eq("company_id", link.company_id)
+        .eq("kind", "logo")
+        .order("created_at", { ascending: true }),
+      // The link's own page (migration 0053): its admin's words and the
+      // look around the form. Keyed by the link id the gate resolved, like
+      // every read past the gate, and through buildPublicPayload's
+      // allowlist like everything else that leaves.
+      db
+        .from("template_links")
+        .select("heading, message, page_style")
+        .eq("id", link.link_id)
+        .maybeSingle(),
+    ]);
 
     const template = templateResult.data as Row | null;
     if (templateResult.error || !template) {
@@ -247,11 +269,18 @@ Deno.serve(async (req) => {
     const fields = ((fieldsResult.data as Row[] | null) ?? []).map(stripTemplateId);
     const brandKit = (kitResult.data as Row | null) ?? null;
     const fontAssets = (fontsResult.data as Row[] | null) ?? [];
-    // The header's reads never refuse the link: a failure leaves it blank.
+    // The header's and the page's reads never refuse the link: a failure
+    // leaves the page as every link looked before 0053.
     if (companyResult.error) logError("public-template", companyResult.error);
     if (logosResult.error) logError("public-template", logosResult.error);
+    if (pageResult.error) logError("public-template", pageResult.error);
     const company = (companyResult.data as Row | null) ?? null;
-    const logo = pickWorkspaceLogo(brandKit, (logosResult.data as Row[] | null) ?? []);
+    const linkPage = pageResult.error ? null : ((pageResult.data as Row | null) ?? null);
+    const logo = pickLinkLogo(
+      readPageStyle(linkPage?.page_style),
+      brandKit,
+      (logosResult.data as Row[] | null) ?? [],
+    );
 
     const pinnedVariantId = link.pinned_variant_id ?? null;
     const { own: refs, foreign } = payloadAssetRefs({
@@ -309,6 +338,9 @@ Deno.serve(async (req) => {
       assetTtlSeconds: PUBLIC_SIGNED_URL_TTL_S,
       pinnedVariantId,
       workspace: { name: company?.name, logo },
+      page: linkPage
+        ? { heading: linkPage.heading, message: linkPage.message, style: linkPage.page_style }
+        : null,
     });
 
     // Belt and braces on the allowlist: if anything that still parses as one

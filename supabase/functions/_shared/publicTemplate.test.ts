@@ -4,6 +4,7 @@ import {
   buildPublicPayload,
   findUnsignedRefs,
   payloadAssetRefs,
+  pickLinkLogo,
   pickWorkspaceLogo,
   signValue,
   type Row,
@@ -302,16 +303,16 @@ describe("the workspace header (premium polish D19)", () => {
 
   it("reads an untagged logo as one for both surfaces", () => {
     const untagged = { ...LOGOS[1], metadata: {} };
-    expect(build({ workspace: { name: "Acme", logo: untagged } }).workspace.logo?.surfaces).toEqual(
-      ["dark", "light"],
-    );
+    expect(
+      build({ workspace: { name: "Acme", logo: untagged } }).workspace?.logo?.surfaces,
+    ).toEqual(["dark", "light"]);
   });
 
   it("drops a logo that was not signed, another company's or a missing file, and keeps the name", () => {
     const missing = build({ workspace: { name: "Acme", logo: LOGOS[0] } });
     expect(missing.workspace).toEqual({ name: "Acme", logo: null });
     const foreign = { ...LOGOS[1], storage_path: `brand-assets/${OTHER}/logo.png` };
-    expect(build({ workspace: { name: "Acme", logo: foreign } }).workspace.logo).toBeNull();
+    expect(build({ workspace: { name: "Acme", logo: foreign } }).workspace?.logo).toBeNull();
     expect(findUnsignedRefs(missing)).toEqual([]);
   });
 
@@ -324,7 +325,7 @@ describe("the workspace header (premium polish D19)", () => {
 
   it("never refuses a link for its name, even one shaped like a storage path", () => {
     const payload = build({ workspace: { name: "brand-assets/acme", logo: null } });
-    expect(payload.workspace.name).toBe("brand-assets/acme");
+    expect(payload.workspace?.name).toBe("brand-assets/acme");
     expect(findUnsignedRefs(payload)).toEqual([]);
   });
 
@@ -339,6 +340,98 @@ describe("the workspace header (premium polish D19)", () => {
       workspace: { name: "", logo: { url: `brand-assets/${CO}/logo.png`, surfaces: [] } },
     };
     expect(findUnsignedRefs(leaky)).toEqual([`brand-assets/${CO}/logo.png`]);
+  });
+});
+
+describe("a link's own page (migration 0053)", () => {
+  const LOGO_ID = LOGOS[0].id as string;
+
+  it("heads the page with the logo the link picked, while it is still the workspace's", () => {
+    expect(pickLinkLogo({ logo: LOGO_ID }, BRAND_KIT, LOGOS)).toBe(LOGOS[0]);
+    // A deleted logo, or another company's id, falls back to the primary.
+    expect(pickLinkLogo({ logo: "7c9e6679-7425-40de-944b-e07fc1f90ae7" }, BRAND_KIT, LOGOS)).toBe(
+      LOGOS[1],
+    );
+    expect(pickLinkLogo(null, BRAND_KIT, LOGOS)).toBe(LOGOS[1]);
+  });
+
+  it("signs no logo for a page that shows the name or nothing", () => {
+    expect(pickLinkLogo({ logo: "name" }, BRAND_KIT, LOGOS)).toBeNull();
+    expect(pickLinkLogo({ logo: "none" }, BRAND_KIT, LOGOS)).toBeNull();
+  });
+
+  it("sends no page for a link with none, and the header as before", () => {
+    const payload = build({ workspace: { name: "Acme", logo: LOGOS[1] } });
+    expect(payload.page).toBeNull();
+    expect(payload.workspace?.logo?.url).toBe(SIGNED.get(`brand-assets/${CO}/logo.png`));
+    expect(build({ page: { heading: null, message: null, style: null } }).page).toBeNull();
+  });
+
+  it("carries the words, tidied, and the colors, and nothing else of the style", () => {
+    const payload = build({
+      page: {
+        heading: "  Share that you're\nspeaking  ",
+        message: "Add your name and photo.\n\n\n\nThen post it with #Summit.",
+        style: {
+          logo: "name",
+          pageColor: "#0b1f3a",
+          stageColor: "#F4EFE6",
+          buttonColor: "#C8102E",
+          note: "not for visitors",
+        },
+      },
+    });
+    expect(payload.page).toEqual({
+      heading: "Share that you're speaking",
+      message: "Add your name and photo.\n\nThen post it with #Summit.",
+      pageColor: "#0B1F3A",
+      stageColor: "#F4EFE6",
+      buttonColor: "#C8102E",
+    });
+    expect(JSON.stringify(payload)).not.toContain("not for visitors");
+  });
+
+  it("drops colors out of shape and words past the page's limits", () => {
+    const payload = build({
+      page: {
+        heading: "h".repeat(120),
+        message: 42,
+        style: { pageColor: "red", stageColor: "url(https://evil.example)", buttonColor: "#FFF" },
+      },
+    });
+    expect(payload.page).toEqual({
+      heading: "h".repeat(80),
+      message: null,
+      pageColor: null,
+      stageColor: null,
+      buttonColor: null,
+    });
+  });
+
+  it("shows the name with no logo, whatever logo the caller passed", () => {
+    const payload = build({
+      workspace: { name: "Acme", logo: LOGOS[1] },
+      page: { heading: null, message: null, style: { logo: "name" } },
+    });
+    expect(payload.workspace).toEqual({ name: "Acme", logo: null });
+  });
+
+  it("sends no header at all for a page set to show nothing at the top", () => {
+    const payload = build({
+      workspace: { name: "Acme", logo: LOGOS[1] },
+      page: { heading: null, message: null, style: { logo: "none" } },
+    });
+    expect(payload.workspace).toBeNull();
+    expect(JSON.stringify(payload)).not.toContain("Acme");
+    expect(findUnsignedRefs(payload)).toEqual([]);
+  });
+
+  it("never refuses a link for its words, even ones shaped like a storage path", () => {
+    const payload = build({
+      page: { heading: `brand-assets/${CO}/logo.png`, message: null, style: null },
+    });
+    expect(payload.page?.heading).toBe(`brand-assets/${CO}/logo.png`);
+    expect(findUnsignedRefs(payload)).toEqual([]);
   });
 });
 

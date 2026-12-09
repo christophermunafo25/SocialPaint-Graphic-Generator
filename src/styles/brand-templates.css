@@ -458,23 +458,71 @@ button.sp-tcard {
   }
   /* Outside the frame nothing holds the page to the window, so the graphic
      stops at the window's height less the page's top padding, the stage's
-     40 and the links (192, two 96s), and the header row when there is one. */
+     40 and the links (192, two 96s), the header row when there is one, and
+     the link's own words when it has them (PublicFrame measures them into
+     --_public-intro), so Download PNG stays in the first screen. */
   .sp-fill[data-place="public"] .sp-fill__art {
     max-width: calc(
-      (100dvh - 2 * var(--space-96) - var(--_public-head, 0px)) * var(--art-ratio, 1)
+      (100dvh - 2 * var(--space-96) - var(--_public-head, 0px) - var(--_public-intro, 0px)) *
+        var(--art-ratio, 1)
     );
   }
 }
 /* The public link page's chrome (src/app/public/PublicFrame.tsx): the page
-   ground, the column, and the attribution under a hairline. */
+   ground, the column, and the attribution under a hairline. A link can set
+   its own page color and stage color (migration 0053, pageLook.ts), which
+   stand in for surface/page and surface/sunken here. */
 .sp-public {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--surface-page);
+  background: var(--_public-page, var(--surface-page));
   font-family: var(--font-sans);
   color: var(--text-primary);
+}
+.sp-public .sp-fill__stage {
+  background: var(--_public-stage, var(--surface-sunken));
+}
+/* On a link's own page color the theme already follows the color. The
+   words set straight on it take the exact ink pageLook measured, as
+   text/primary, and as text/secondary that ink eased toward the color
+   while it still reads at 4.5:1; the attribution's hairline is a wash of
+   the same ink. */
+.sp-public[data-page-color]
+  :is(
+    .sp-public__head,
+    .sp-public__intro,
+    .sp-fill__note,
+    .sp-fill__legal,
+    .sp-public__attribution
+  ) {
+  --text-primary: var(--_public-ink);
+  --text-secondary: var(--_public-muted);
+}
+.sp-public[data-page-color] .sp-public__attribution {
+  border-top-color: var(--_public-hairline);
+}
+/* The link's own words (migration 0053): its heading in Title/Page and its
+   message in Body/L, 12 apart and no wider than a comfortable line, 32
+   over the form. The message keeps the line breaks it was written with. */
+.sp-public__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: 640px;
+  margin-bottom: var(--space-32);
+}
+.sp-public__heading {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.sp-public__message {
+  margin: 0;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .sp-public__main {
   flex: 1;
@@ -511,6 +559,14 @@ button.sp-tcard {
 }
 .sp-public__plate[data-surfaces="light"],
 [data-theme="light"] .sp-public__plate[data-surfaces="dark light"] {
+  background: var(--plate-light);
+}
+/* A page held to one theme inside another (a link's page color, and its
+   picture in Customize page) takes the nearer theme's plate. */
+[data-theme="light"] [data-theme="dark"] .sp-public__plate[data-surfaces="dark light"] {
+  background: var(--plate-dark);
+}
+[data-theme="dark"] [data-theme="light"] .sp-public__plate[data-surfaces="dark light"] {
   background: var(--plate-light);
 }
 .sp-public__plate img {
@@ -1046,4 +1102,152 @@ button.sp-tcard {
 }
 .sp-links__look {
   width: 180px;
+}
+/* A link's Page row: Customized when its page has anything of its own,
+   then Customize or Edit, 8 apart. */
+.sp-links__page {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Customize page (migration 0053): 880 wide, the settings in a 320
+   column 24 from a live picture of the page, which stays in view while the
+   settings scroll. Stacked on a narrow window, the picture under them. ── */
+.ui-modal.sp-pageedit {
+  width: 880px;
+}
+.sp-pageedit__grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: start;
+}
+.sp-pageedit__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.sp-pageedit__preview {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+}
+.sp-pageedit__error {
+  margin: 0;
+  color: var(--feedback-error-text);
+}
+@media (max-width: 899px) {
+  .sp-pageedit__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-pageedit__preview {
+    position: static;
+  }
+}
+/* The page in small: the public page's parts at a picture's scale, in the
+   link's colors and theme (pageLook.ts), on a hairline so a page color
+   that matches the dialog still reads as a page. */
+.sp-pagepreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  overflow: hidden;
+  padding: var(--space-16) var(--space-16) 0;
+  border-radius: var(--radius-lg);
+  background: var(--_public-page, var(--surface-page));
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  color: var(--text-primary);
+  pointer-events: none;
+  user-select: none;
+}
+.sp-pagepreview__head {
+  display: flex;
+  align-items: center;
+  min-height: calc(12px + 2 * var(--space-4));
+  color: var(--text-primary);
+}
+.sp-pagepreview .sp-public__plate {
+  padding: var(--space-4);
+  border-radius: var(--radius-xs);
+}
+.sp-pagepreview .sp-public__plate img {
+  max-width: 96px;
+  height: 12px;
+}
+.sp-pagepreview__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 320px;
+}
+.sp-pagepreview__heading,
+.sp-pagepreview__message {
+  overflow-wrap: anywhere;
+}
+.sp-pagepreview__heading {
+  color: var(--text-primary);
+}
+.sp-pagepreview__message {
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+.sp-pagepreview__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38%;
+  gap: var(--space-8);
+  align-items: stretch;
+}
+.sp-pagepreview__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--_public-stage, var(--surface-sunken));
+}
+.sp-pagepreview__art {
+  width: min(100%, calc(200px * var(--art-ratio, 1)));
+  aspect-ratio: var(--art-ratio, 1);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-1-raised);
+}
+.sp-pagepreview__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+}
+.sp-pagepreview__field {
+  height: var(--space-20);
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+}
+.sp-pagepreview__button {
+  margin-top: auto;
+  width: 100%;
+}
+.sp-pagepreview__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0 calc(-1 * var(--space-16));
+  padding: var(--space-8);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.sp-pagepreview[data-page-color]
+  :is(.sp-pagepreview__head, .sp-pagepreview__intro, .sp-pagepreview__foot) {
+  --text-primary: var(--_public-ink);
+  --text-secondary: var(--_public-muted);
+}
+.sp-pagepreview[data-page-color] .sp-pagepreview__foot {
+  border-top-color: var(--_public-hairline);
 }
