@@ -34,6 +34,7 @@ import {
   type StorageRef,
   type TypeStyleLike,
 } from "./publicLink.ts";
+import { readPageStyle, readPageText, type PageStyle } from "./publicPage.ts";
 
 /** A row as it comes out of Postgres. Loose on purpose — the pass-through
  * for template_fields must not need updating when a column is added. */
@@ -43,9 +44,13 @@ export interface PublicPayload {
   template: Row;
   brandKit: Row;
   fontAssets: Row[];
-  /** Whose page this is (premium polish D19): the workspace's name, and its
-   * primary logo, signed, with the surfaces its tag names. */
-  workspace: PublicWorkspace;
+  /** Whose page this is (premium polish D19): the workspace's name, and the
+   * logo the link's page asks for (its primary by default), signed, with the
+   * surfaces its tag names. Null when the link's page shows no header. */
+  workspace: PublicWorkspace | null;
+  /** The link's own page (migration 0053): its admin's words and the colors
+   * around the form. Null when the link has none of it. */
+  page: PublicPage | null;
   /** Whether image fields accept an upload on this link. */
   allowUploads: boolean;
   /** The variation this link is pinned to, or null. When pinned, the
@@ -69,6 +74,17 @@ export interface PublicWorkspace {
   logo: { url: string; surfaces: Array<(typeof LOGO_SURFACES)[number]> } | null;
 }
 
+/** A link's own page as a visitor receives it (migration 0053): the words
+ * its admin wrote and the colors of the page around the form, each null
+ * when unset. What heads the page travels as `workspace`. */
+export interface PublicPage {
+  heading: string | null;
+  message: string | null;
+  pageColor: string | null;
+  stageColor: string | null;
+  buttonColor: string | null;
+}
+
 /** The workspace's primary logo among its logo rows: the kit's primary
  * (the legacy column, the dark primary falling back to the light one), else
  * the first logo, as BrandContext.primaryLogoUrl picks it. Null when the
@@ -76,6 +92,21 @@ export interface PublicWorkspace {
 export function pickWorkspaceLogo(brandKit: Row | null, logos: Row[]): Row | null {
   const primary = brandKit?.primary_logo_asset_id;
   return logos.find((l) => primary && l.id === primary) ?? logos[0] ?? null;
+}
+
+/** The logo a link's page shows (migration 0053): the one its style names
+ * while that is still one of the workspace's logos, else the primary as
+ * pickWorkspaceLogo picks it. None when the page shows the name or nothing,
+ * so a logo that will not be shown is never signed. */
+export function pickLinkLogo(
+  style: PageStyle | null,
+  brandKit: Row | null,
+  logos: Row[],
+): Row | null {
+  const choice = style?.logo;
+  if (choice === "name" || choice === "none") return null;
+  const chosen = choice ? logos.find((l) => l.id === choice) : undefined;
+  return chosen ?? pickWorkspaceLogo(brandKit, logos);
 }
 
 /** Columns of template_fields that must never leave, whatever else does. */
@@ -215,10 +246,13 @@ export interface BuildInput {
   assetTtlSeconds: number;
   /** The link's pinned variation, or null. */
   pinnedVariantId?: string | null;
-  /** The company's name and its primary logo row (pickWorkspaceLogo), for
-   * the page's header. The logo's signed URL is in `signed` when signing
+  /** The company's name and the logo row its header shows (pickLinkLogo),
+   * for the page's header. The logo's signed URL is in `signed` when signing
    * it worked. */
   workspace?: { name: unknown; logo: Row | null } | null;
+  /** The link's own page as stored (migration 0053): template_links.heading,
+   * .message and .page_style, read here through the allowlist. */
+  page?: { heading: unknown; message: unknown; style: unknown } | null;
 }
 
 /** Build the response. Pure: the caller does the database reads and the
@@ -301,7 +335,38 @@ export function buildPublicPayload(input: BuildInput): PublicPayload {
     allowUploads: input.allowUploads,
     assetTtlSeconds: input.assetTtlSeconds,
     pinnedVariantId,
-    workspace: publicWorkspace(input.workspace ?? null, signed),
+    ...publicPageParts(input, signed),
+  };
+}
+
+/** The header and the page, from the link's own page. A page set to show
+ * nothing at the top sends no workspace at all; one set to show the name
+ * sends no logo, whatever the caller picked. */
+function publicPageParts(
+  input: BuildInput,
+  signed: Map<string, string>,
+): Pick<PublicPayload, "workspace" | "page"> {
+  const style = readPageStyle(input.page?.style);
+  const header = style?.logo;
+  const workspace =
+    header === "none"
+      ? null
+      : publicWorkspace(
+          header === "name" && input.workspace
+            ? { ...input.workspace, logo: null }
+            : (input.workspace ?? null),
+          signed,
+        );
+  const page: PublicPage = {
+    heading: readPageText(input.page?.heading, "heading"),
+    message: readPageText(input.page?.message, "message"),
+    pageColor: style?.pageColor ?? null,
+    stageColor: style?.stageColor ?? null,
+    buttonColor: style?.buttonColor ?? null,
+  };
+  return {
+    workspace,
+    page: Object.values(page).some((value) => value !== null) ? page : null,
   };
 }
 
@@ -459,7 +524,9 @@ export function findUnsignedRefs(payload: PublicPayload): string[] {
   walk(payload.brandKit);
   walk(payload.fontAssets);
   // The logo alone: the name is never signed or fetched, so a workspace
-  // named like a storage path must not refuse its own links.
+  // named like a storage path must not refuse its own links. The page's
+  // words are the admin's own and its colors are #RRGGBB, and neither is
+  // ever signed or fetched either.
   walk(payload.workspace?.logo);
   return found;
 }

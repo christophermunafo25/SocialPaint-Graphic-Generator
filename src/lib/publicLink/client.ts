@@ -19,6 +19,7 @@ import {
   type BrandKitRow,
   type TemplateRow,
 } from "../stores/supabase/rows";
+import { readPageStyle, readPageText } from "./pageStyle";
 
 /** Why a public link did not open. The server refuses every ineligible token
  * identically, so the client cannot tell expired from revoked from
@@ -39,6 +40,17 @@ export interface PublicWorkspace {
   logo: { url: string; surfaces: Array<"dark" | "light"> } | null;
 }
 
+/** The link's own page (migration 0053): the words its admin wrote for
+ * visitors and the colors of the page around the form, each null when
+ * unset. What heads the page is `workspace`. */
+export interface PublicPage {
+  heading: string | null;
+  message: string | null;
+  pageColor: string | null;
+  stageColor: string | null;
+  buttonColor: string | null;
+}
+
 export interface PublicTemplate {
   template: TemplateSchema;
   brandKit: BrandKit;
@@ -52,9 +64,13 @@ export interface PublicTemplate {
    * template carries only that variation, so the fill surface shows no
    * picker without needing to know why. */
   pinnedVariantId: string | null;
-  /** Null when the function predates the header, or the workspace has
-   * neither a name nor a logo to show. */
+  /** Null when the function predates the header, the workspace has
+   * neither a name nor a logo to show, or the link's page shows nothing at
+   * the top. */
   workspace: PublicWorkspace | null;
+  /** Null when the function predates 0053 or the link has no page of its
+   * own: the page looks as it always has. */
+  page: PublicPage | null;
 }
 
 interface PublicPayload {
@@ -65,6 +81,7 @@ interface PublicPayload {
   assetTtlSeconds: number;
   pinnedVariantId?: string | null;
   workspace?: unknown;
+  page?: unknown;
 }
 
 const LOGO_SURFACES = ["dark", "light"] as const;
@@ -81,6 +98,23 @@ export function toPublicWorkspace(raw: unknown): PublicWorkspace | null {
   const surfaces = LOGO_SURFACES.filter((s) => tagged.includes(s));
   const shown = url ? { url, surfaces: surfaces.length ? surfaces : [...LOGO_SURFACES] } : null;
   return label || shown ? { name: label, logo: shown } : null;
+}
+
+/** The link's page, read defensively like the header: words tidied and
+ * held to the page's limits, colors only as #RRGGBB, and null when nothing
+ * is left to show. */
+export function toPublicPage(raw: unknown): PublicPage | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const { heading, message } = raw as { heading?: unknown; message?: unknown };
+  const colors = readPageStyle(raw);
+  const page: PublicPage = {
+    heading: readPageText(heading, "heading"),
+    message: readPageText(message, "message"),
+    pageColor: colors?.pageColor ?? null,
+    stageColor: colors?.stageColor ?? null,
+    buttonColor: colors?.buttonColor ?? null,
+  };
+  return Object.values(page).some((value) => value !== null) ? page : null;
 }
 
 const endpoint = (name: string): string => `${supabaseUrl}/functions/v1/${name}`;
@@ -124,6 +158,7 @@ export async function fetchPublicTemplate(token: string): Promise<PublicTemplate
     assetTtlSeconds: payload.assetTtlSeconds ?? 300,
     pinnedVariantId: payload.pinnedVariantId ?? null,
     workspace: toPublicWorkspace(payload.workspace),
+    page: toPublicPage(payload.page),
   };
 }
 

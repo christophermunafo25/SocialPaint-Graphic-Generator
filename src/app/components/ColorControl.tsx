@@ -6,7 +6,7 @@ import { Pencil } from "lucide-react";
 import type { BrandColor } from "@/lib/types";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useMotionTokens } from "@/lib/motionTokens";
-import { Input } from "./primitives";
+import { Button, Input } from "./primitives";
 
 interface ColorControlProps {
   value: string | undefined; // #RRGGBB
@@ -191,14 +191,14 @@ export function ColorControl({
         </Popover.Root>
         {hexField && hexInput}
         {onClear && value && (
-          <button
-            type="button"
+          <Button
+            kind="ghost"
+            size="sm"
             onClick={onClear}
-            style={{ fontSize: 11, color: "var(--text-secondary)" }}
-            title="Remove color"
+            aria-label={`Clear ${label.charAt(0).toLowerCase()}${label.slice(1)}`}
           >
             Clear
-          </button>
+          </Button>
         )}
       </div>
 

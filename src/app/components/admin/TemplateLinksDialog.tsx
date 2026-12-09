@@ -11,8 +11,19 @@ import { templateAssetDependencies } from "@/lib/brand/assetUsage";
 import { resolveImageUrl } from "@/lib/stores/supabase/signedUrls";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useBrandOptional } from "@/lib/brand/BrandContext";
+import type { PageStyle } from "@/lib/publicLink/pageStyle";
 import { publicLinkUrl } from "@/lib/publicLink/route";
 import { ErrorState } from "../ErrorState";
+import {
+  LinkPageEditor,
+  NO_PAGE,
+  NO_PAGE_CONTEXT,
+  isCustomPage,
+  pageChanges,
+  type LinkPage,
+  type PageContext,
+} from "./LinkPageEditor";
 import {
   Badge,
   Button,
@@ -34,11 +45,23 @@ export interface NewLinkInput {
   useCap?: number | null;
   allowUploads?: boolean;
   pinnedVariantId?: string | null;
+  /** The link's own page (migration 0053), sent only when it has one. */
+  heading?: string | null;
+  message?: string | null;
+  pageStyle?: PageStyle | null;
 }
 
+/** A link's page as Customize page edits it. */
+const pageOf = (link: TemplateLink): LinkPage => ({
+  heading: link.heading,
+  message: link.message,
+  pageStyle: link.pageStyle,
+});
+
 /** Public links for one template (new look, 168:758 and 168:846; PHASE-4
- * §9 D7): create, name, pin a look, revoke, regenerate. One dialog,
- * opened from the fill page, the template chat and Settings › Sharing.
+ * §9 D7): create, name, pin a look, customize the page, revoke,
+ * regenerate. One dialog, opened from the fill page, the template chat and
+ * Settings › Sharing.
  *
  * A new or regenerated link's address shows here right away, with Copy
  * link. Since migration 0033 (CJ, 2026-09-15) the token is also stored, so
@@ -52,7 +75,29 @@ export function TemplateLinksDialog({
   onClose(): void;
 }) {
   const { company } = useAuth();
+  const brand = useBrandOptional();
   const available = stores.publicLinks.isAvailable();
+
+  /** The workspace's name and logos for Customize page, and the template
+   * for its preview. */
+  const pageContext = useMemo<PageContext>(
+    () => ({
+      workspaceName: company?.name ?? "",
+      logos: (brand?.assets ?? [])
+        .filter((a) => a.kind === "logo")
+        .map((a) => ({
+          id: a.id,
+          name: a.name,
+          url: a.url,
+          surfaces: a.metadata.surfaces,
+          createdAt: a.createdAt,
+        })),
+      primaryLogoId: brand?.kit?.primaryLogoAssetId ?? null,
+      logosKnown: Boolean(brand && !brand.loading && !brand.error),
+      template,
+    }),
+    [company?.name, brand, template],
+  );
 
   const [links, setLinks] = useState<TemplateLink[] | null>(null);
   const [loadError, setLoadError] = useState<Error | null>(null);
@@ -157,6 +202,21 @@ export function TemplateLinksDialog({
         }}
         onPin={(link, next) => update(link.id, { pinnedVariantId: next })}
         onToggleUploads={(link, next) => update(link.id, { allowUploads: next })}
+        pageContext={pageContext}
+        onSavePage={async (link, page) => {
+          if (!company) return;
+          const changes = pageChanges(pageOf(link), page);
+          if (Object.keys(changes).length === 0) return;
+          // Not through run(): a refusal belongs in Customize page, which
+          // stays open to show it.
+          setBusy(true);
+          try {
+            await stores.publicLinks.update(company.id, link.id, changes);
+            await load();
+          } finally {
+            setBusy(false);
+          }
+        }}
       />
     </Modal>
   );
@@ -180,6 +240,8 @@ export function PublicLinksBody({
   onRegenerate,
   onPin,
   onToggleUploads,
+  pageContext = NO_PAGE_CONTEXT,
+  onSavePage,
 }: {
   /** Ready, or why there is nothing to manage. */
   state: "ready" | "unavailable" | "draft";
@@ -201,9 +263,14 @@ export function PublicLinksBody({
   onRegenerate(link: TemplateLink): void;
   onPin(link: TemplateLink, next: string | null): void;
   onToggleUploads(link: TemplateLink, next: boolean): void;
+  /** The workspace and template Customize page draws with. */
+  pageContext?: PageContext;
+  /** Keeps a link's page; a rejection's message shows in Customize page. */
+  onSavePage(link: TemplateLink, page: LinkPage): Promise<void>;
 }) {
   const [revoking, setRevoking] = useState<TemplateLink | null>(null);
   const [regenerating, setRegenerating] = useState<TemplateLink | null>(null);
+  const [customizing, setCustomizing] = useState<TemplateLink | null>(null);
 
   if (state === "unavailable") {
     return (
@@ -247,6 +314,19 @@ export function PublicLinksBody({
           setRegenerating(null);
         }}
       />
+      <LinkPageEditor
+        open={customizing !== null}
+        page={customizing ? pageOf(customizing) : NO_PAGE}
+        context={pageContext}
+        variantId={customizing?.pinnedVariantId}
+        confirmLabel="Save page"
+        onCancel={() => setCustomizing(null)}
+        onConfirm={async (page) => {
+          if (!customizing) return;
+          await onSavePage(customizing, page);
+          setCustomizing(null);
+        }}
+      />
 
       {freshUrl && <FreshLink url={freshUrl} />}
 
@@ -267,7 +347,13 @@ export function PublicLinksBody({
         </p>
       )}
 
-      <CreateLinkForm busy={busy} defaults={defaults} variants={variants} onCreate={onCreate} />
+      <CreateLinkForm
+        busy={busy}
+        defaults={defaults}
+        variants={variants}
+        pageContext={pageContext}
+        onCreate={onCreate}
+      />
 
       <hr className="sp-links__divider" />
 
@@ -300,6 +386,7 @@ export function PublicLinksBody({
                   onRevoke={() => setRevoking(link)}
                   onRegenerate={() => setRegenerating(link)}
                   onToggleUploads={(next) => onToggleUploads(link, next)}
+                  onCustomize={() => setCustomizing(link)}
                 />
               </li>
             ))}
@@ -386,11 +473,13 @@ function CreateLinkForm({
   busy,
   defaults,
   variants,
+  pageContext,
   onCreate,
 }: {
   busy: boolean;
   defaults: CompanyLinkDefaults;
   variants?: TemplateVariant[];
+  pageContext: PageContext;
   onCreate(input: NewLinkInput): void;
 }) {
   const [name, setName] = useState("");
@@ -403,6 +492,9 @@ function CreateLinkForm({
   const [cap, setCap] = useState(defaults.useCap === null ? "" : String(defaults.useCap));
   const [allowUploads, setAllowUploads] = useState(defaults.allowUploads);
   const [pinned, setPinned] = useState("");
+  /** The new link's page, kept here until Create link sends it. */
+  const [page, setPage] = useState<LinkPage>(NO_PAGE);
+  const [customizing, setCustomizing] = useState(false);
 
   const submit = () => {
     const capValue = cap.trim() ? Number(cap.trim()) : null;
@@ -414,10 +506,12 @@ function CreateLinkForm({
       useCap: capValue && Number.isFinite(capValue) && capValue > 0 ? capValue : null,
       allowUploads,
       ...(variants ? { pinnedVariantId: pinned || null } : {}),
+      ...(isCustomPage(page) ? page : {}),
     });
     setName("");
     setExpires("");
     setCap("");
+    setPage(NO_PAGE);
   };
 
   const today = new Date().toISOString().slice(0, 10);
@@ -474,6 +568,19 @@ function CreateLinkForm({
           ariaLabel="Allow photo uploads through this link"
         />
       </div>
+      <PageRow page={page} onCustomize={() => setCustomizing(true)} />
+      <LinkPageEditor
+        open={customizing}
+        page={page}
+        context={pageContext}
+        variantId={pinned || null}
+        confirmLabel="Done"
+        onCancel={() => setCustomizing(false)}
+        onConfirm={(next) => {
+          setPage(next);
+          setCustomizing(false);
+        }}
+      />
       <Button
         kind="primary"
         size="lg"
@@ -499,6 +606,7 @@ function LinkRow({
   onRevoke,
   onRegenerate,
   onToggleUploads,
+  onCustomize,
 }: {
   link: TemplateLink;
   busy: boolean;
@@ -507,6 +615,7 @@ function LinkRow({
   onRevoke(): void;
   onRegenerate(): void;
   onToggleUploads(next: boolean): void;
+  onCustomize(): void;
 }) {
   const state = linkState(link);
   const name = link.name || "Untitled link";
@@ -560,6 +669,42 @@ function LinkRow({
           ariaLabel={`Allow photo uploads through ${name}`}
         />
       </div>
+      <PageRow page={pageOf(link)} name={name} disabled={off} onCustomize={onCustomize} />
+    </div>
+  );
+}
+
+/** A link's page at a glance (migration 0053): Customized when it has
+ * words or a look of its own, and the way into Customize page. */
+function PageRow({
+  page,
+  name,
+  disabled = false,
+  onCustomize,
+}: {
+  page: LinkPage;
+  /** The link's name, for the button's accessible name in a list of links. */
+  name?: string;
+  disabled?: boolean;
+  onCustomize(): void;
+}) {
+  const custom = isCustomPage(page);
+  const action = custom ? "Edit" : "Customize";
+  return (
+    <div className="sp-links__toggle">
+      <span className="t-label-m">Page</span>
+      <span className="sp-links__page">
+        {custom && <Badge tone="neutral">Customized</Badge>}
+        <Button
+          kind="neutral"
+          size="sm"
+          onClick={onCustomize}
+          disabled={disabled}
+          aria-label={name ? `${action} the page for ${name}` : `${action} the page`}
+        >
+          {action}
+        </Button>
+      </span>
     </div>
   );
 }

@@ -147,6 +147,14 @@ begin
     and not has_column_privilege('anon', 'template_links', 'token_hash', 'select'));
   perform assert_that('an admin can still read the columns the UI needs',
     has_column_privilege('authenticated', 'template_links', 'use_count', 'select'));
+  perform assert_that('an admin can read a link''s page (0053)',
+    has_column_privilege('authenticated', 'template_links', 'heading', 'select')
+    and has_column_privilege('authenticated', 'template_links', 'message', 'select')
+    and has_column_privilege('authenticated', 'template_links', 'page_style', 'select'));
+  perform assert_that('anon cannot read a link''s page',
+    not has_column_privilege('anon', 'template_links', 'heading', 'select')
+    and not has_column_privilege('anon', 'template_links', 'message', 'select')
+    and not has_column_privilege('anon', 'template_links', 'page_style', 'select'));
 
   -- The security-definer functions must not be callable over PostgREST.
   perform assert_that('anon cannot execute the gate',
@@ -207,6 +215,55 @@ begin
 end $$;
 reset role;
 reset request.jwt.claim.sub;
+
+\echo ''
+\echo '=== A LINK''S PAGE: BOUNDED WORDS, AN OBJECT FOR THE LOOK (0053) ==='
+
+do $$
+declare refused boolean;
+begin
+  perform assert_that('a link made before 0053 has no page of its own',
+    (select heading is null and message is null and page_style is null
+       from template_links where id = '1a000000-0000-4000-8000-000000000001'));
+
+  update template_links
+     set heading = repeat('h', 80), message = repeat('m', 280),
+         page_style = '{"logo": "name", "pageColor": "#0B1F3A"}'
+   where id = '1a000000-0000-4000-8000-000000000001';
+  perform assert_that('a heading of 80 and a message of 280 fit',
+    (select char_length(heading) = 80 and char_length(message) = 280
+       from template_links where id = '1a000000-0000-4000-8000-000000000001'));
+
+  begin
+    update template_links set heading = repeat('h', 81)
+     where id = '1a000000-0000-4000-8000-000000000001';
+    refused := false;
+  exception when check_violation then refused := true;
+  end;
+  perform assert_that('a heading past 80 is refused', refused);
+
+  begin
+    update template_links set message = repeat('m', 281)
+     where id = '1a000000-0000-4000-8000-000000000001';
+    refused := false;
+  exception when check_violation then refused := true;
+  end;
+  perform assert_that('a message past 280 is refused', refused);
+
+  begin
+    update template_links set page_style = '["not", "an", "object"]'
+     where id = '1a000000-0000-4000-8000-000000000001';
+    refused := false;
+  exception when check_violation then refused := true;
+  end;
+  perform assert_that('a page style that is not an object is refused', refused);
+
+  -- Back to the seeded link, so the checks below see it as before.
+  update template_links set heading = null, message = null, page_style = null
+   where id = '1a000000-0000-4000-8000-000000000001';
+  perform assert_that('the gate still resolves a link whatever its page holds',
+    lookup('token-a', false) is not null);
+end $$;
 
 \echo ''
 \echo '=== ANALYTICS: A MEMBER CANNOT FORGE PUBLIC TRAFFIC ==='

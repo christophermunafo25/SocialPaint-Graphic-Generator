@@ -1,4 +1,7 @@
-import type { CompanyTemplateLink, TemplateLink } from "../types";
+import type { CompanyTemplateLink } from "../types";
+
+/** A link as the inventory joins it: its own columns and its template. */
+export type InventoryLink = Omit<CompanyTemplateLink, "templateName" | "token">;
 
 /** Join links to their templates, keeping ONLY the given company's rows.
  *
@@ -7,7 +10,7 @@ import type { CompanyTemplateLink, TemplateLink } from "../types";
  * test run this same predicate in code. Extracted so "a second company's
  * links must not appear" is a testable sentence rather than a hope. */
 export function joinCompanyLinks(
-  links: Array<TemplateLink & { templateId: string }>,
+  links: InventoryLink[],
   templates: Array<{ id: string; name: string; companyId: string }>,
   companyId: string,
 ): CompanyTemplateLink[] {
