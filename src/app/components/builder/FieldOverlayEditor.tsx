@@ -99,6 +99,10 @@ interface FieldOverlayEditorProps {
   onScaleChange?(scale: number): void;
   /** Session key for remembering zoom and pan (the template id). */
   viewKey?: string;
+  /** Room to leave around the artboard at fit, per side, for what floats
+   * over the view (the builder stage's variations, tools and selects).
+   * Absent, FIT_MARGIN_PX on every side. Must be stable. */
+  fitInsets?: { top: number; right: number; bottom: number; left: number };
   /** Elements the admin has locked or hidden FOR THIS SESSION. Locked ones
    * refuse selection and drags on the canvas; hidden ones are left out of
    * the canvas view. Neither reaches the schema, the layout pass, the
@@ -386,7 +390,7 @@ function RotateZones({ onRotate }: { onRotate(e: React.PointerEvent): void }) {
         <div
           key={key}
           title="Rotate (shift snaps to 15°)"
-          aria-label="Rotate"
+          aria-hidden="true"
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.stopPropagation();
@@ -443,7 +447,7 @@ function ResizeHandles({
             style={{
               width: 8,
               height: 8,
-              background: "var(--bg-surface)",
+              background: "var(--surface-raised)",
               border: "var(--editor-line) solid var(--editor-accent)",
             }}
           />
@@ -619,6 +623,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     apiRef,
     onScaleChange,
     viewKey,
+    fitInsets,
     lockedIds,
     hiddenIds,
     emptyHint,
@@ -800,22 +805,30 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
   /** The view that frames a canvas-space rect, centred, with pasteboard
    * showing around it. Fit is this over the whole artboard — a computed
    * target, not the zoom floor. */
-  const viewFraming = useCallback((r: Rect): View | null => {
-    const vp = viewportRef.current;
-    if (!vp) return null;
-    const w = vp.clientWidth;
-    const h = vp.clientHeight;
-    if (w <= 0 || h <= 0 || r.width <= 0 || r.height <= 0) return null;
-    const inner = 2 * FIT_MARGIN_PX;
-    const s = clampScale(
-      Math.min(Math.max(1, w - inner) / r.width, Math.max(1, h - inner) / r.height),
-    );
-    return {
-      scale: s,
-      x: w / 2 - (r.x + r.width / 2) * s,
-      y: h / 2 - (r.y + r.height / 2) * s,
-    };
-  }, []);
+  const viewFraming = useCallback(
+    (r: Rect): View | null => {
+      const vp = viewportRef.current;
+      if (!vp) return null;
+      const w = vp.clientWidth;
+      const h = vp.clientHeight;
+      if (w <= 0 || h <= 0 || r.width <= 0 || r.height <= 0) return null;
+      const ins = fitInsets ?? {
+        top: FIT_MARGIN_PX,
+        right: FIT_MARGIN_PX,
+        bottom: FIT_MARGIN_PX,
+        left: FIT_MARGIN_PX,
+      };
+      const innerW = Math.max(1, w - ins.left - ins.right);
+      const innerH = Math.max(1, h - ins.top - ins.bottom);
+      const s = clampScale(Math.min(innerW / r.width, innerH / r.height));
+      return {
+        scale: s,
+        x: ins.left + innerW / 2 - (r.x + r.width / 2) * s,
+        y: ins.top + innerH / 2 - (r.y + r.height / 2) * s,
+      };
+    },
+    [fitInsets],
+  );
 
   const fitView = useCallback(
     (): View | null => viewFraming({ x: 0, y: 0, width: canvasWidth, height: canvasHeight }),
@@ -1491,7 +1504,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
         if (inStack(f)) {
           const stripped = new Map<string, Partial<TemplateField>>();
           for (const [id, o] of latest) {
-            const isText = f.type !== "image" && f.type !== "shape";
+            const isText = f.type !== "image" && f.type !== "shape" && f.type !== "icon";
             const vertical = directGroupOf(f.fieldKey)?.direction !== "horizontal";
             const patch: Partial<TemplateField> = { width: o.width, height: o.height };
             if (isText && vertical) delete patch.height;
@@ -2153,7 +2166,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                     className="absolute -top-4 left-0 rounded whitespace-nowrap"
                     style={{
                       background: overflow ? "var(--destructive)" : "var(--editor-accent)",
-                      color: "var(--text-on-action)",
+                      color: "var(--text-inverse)",
                       fontSize: 9,
                       fontWeight: 500,
                       padding: "1px 4px",
@@ -2195,7 +2208,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             const isSelected = selectedIds.includes(f.id);
             const isEditing = editingId === f.id;
             const showHandles = isSelected && single?.id === f.id && !isEditing && !locked;
-            const isText = f.type !== "image" && f.type !== "shape";
+            const isText = f.type !== "image" && f.type !== "shape" && f.type !== "icon";
             const stackChild = inStack(f);
             const groupVertical = stackChild
               ? directGroupOf(f.fieldKey)?.direction !== "horizontal"
@@ -2505,9 +2518,9 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                     {(() => {
                       // "Image · image" says nothing — suppress the type when it
                       // duplicates the label. "fixed" carries information except
-                      // on shapes, which are always design-only.
+                      // on shapes and icons, which are always design-only.
                       const segment =
-                        f.type === "shape"
+                        f.type === "shape" || f.type === "icon"
                           ? null
                           : f.static
                             ? "fixed"
@@ -2606,7 +2619,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "var(--space-md)",
+                padding: "var(--space-24)",
                 pointerEvents: "none",
                 zIndex: 1,
               }}
@@ -2617,11 +2630,11 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   textAlign: "center",
                   fontSize: "var(--type-label-size)",
                   lineHeight: 1.55,
-                  color: "var(--text-muted)",
-                  background: "var(--bg-surface)",
+                  color: "var(--text-secondary)",
+                  background: "var(--surface-raised)",
                   border: "1px solid var(--border-strong)",
-                  borderRadius: "var(--radius-control)",
-                  padding: "var(--space-2xs) var(--space-xs)",
+                  borderRadius: "var(--radius-sm)",
+                  padding: "var(--space-8) var(--space-12)",
                 }}
               >
                 {emptyHint}

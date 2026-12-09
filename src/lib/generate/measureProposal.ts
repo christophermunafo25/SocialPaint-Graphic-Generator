@@ -20,10 +20,10 @@ import {
 } from "../render/autoFit";
 import {
   computeLayout,
-  fitFieldText,
   groupFieldKeys,
   groupOfField,
   platePad,
+  typesetFieldText,
   type LayoutOptions,
 } from "../render/layout";
 
@@ -54,7 +54,7 @@ export interface ProposalMeasurement {
   ok: boolean;
 }
 
-type MeasurableSchema = Pick<
+export type MeasurableSchema = Pick<
   TemplateSchema,
   "fields" | "layoutGroups" | "canvasWidth" | "canvasHeight"
 >;
@@ -71,6 +71,10 @@ const SUBPIXEL_PX = 0.5;
 /** Overflow-only classification of one field with one candidate text,
  * against its own box (a containing stack's canvas check is separate).
  *
+ * The value is measured as it paints: typesetFieldText gives the size and
+ * the string the layout chooses, so a value that ends on an orphan is
+ * measured with its last two words joined.
+ *
  * Inside a stack, growth along the stack's direction belongs to the stack:
  * the stack pushes its siblings and the canvas check decides. Growth across
  * the stack, and anything outside one, still has to fit the field's box. A
@@ -86,6 +90,7 @@ function overflowsAlone(
   const axis = group && !isFreeGroup(group) ? group.direction : undefined;
   const singleLine = field.type !== "multiline";
   const size = style.fontSizePx ?? DEFAULT_FONT_SIZE;
+  const painted = () => typesetFieldText(field, style, text, measure);
 
   if (field.plateColor) {
     const pad = platePad(field);
@@ -98,7 +103,7 @@ function overflowsAlone(
     const wrapWidth = Math.max(1, field.width - pad.x);
     return (
       axis !== "vertical" &&
-      measuredTextHeight(true, style, text, size, wrapWidth, measure) + pad.y >
+      measuredTextHeight(true, style, painted().text, size, wrapWidth, measure) + pad.y >
         field.height + SUBPIXEL_PX
     );
   }
@@ -107,7 +112,7 @@ function overflowsAlone(
   if (mode === "shrink" || mode === "fill") {
     // A stack hugs a single line at whatever size it fits, floor included.
     if (singleLine && axis === "horizontal") return false;
-    return fitFieldText(field, style, text, measure).overflows;
+    return painted().overflows;
   }
   // Free: the font size is fixed. A multiline box grows taller as lines
   // wrap — growth past the authored height is the overflow signal for
@@ -117,7 +122,8 @@ function overflowsAlone(
   }
   return (
     axis !== "vertical" &&
-    measuredTextHeight(true, style, text, size, field.width, measure) > field.height + SUBPIXEL_PX
+    measuredTextHeight(true, style, painted().text, size, field.width, measure) >
+      field.height + SUBPIXEL_PX
   );
 }
 
@@ -131,7 +137,7 @@ function containingGroups(schema: MeasurableSchema, fieldKey: string) {
  * containing group on the canvas? The group half re-runs the real layout
  * pass with the candidate substituted, so the budget accounts for stack
  * growth, not just the field's own box. */
-function fitsInContext(
+export function fitsInContext(
   schema: MeasurableSchema,
   values: FieldValues,
   kit: BrandKit | null,
@@ -224,7 +230,7 @@ export function measureProposal(
       fit =
         !field.plateColor &&
         (mode === "shrink" || mode === "fill") &&
-        fitFieldText(field, style, value, measure).fontSizePx < base
+        typesetFieldText(field, style, value, measure).fontSizePx < base
           ? "shrinks"
           : "fits";
     }

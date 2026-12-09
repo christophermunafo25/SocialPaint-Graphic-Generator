@@ -123,6 +123,13 @@ describe("save and load", () => {
     clearDraft("tok");
     expect(loadDraft("tok", FIELDS)).toBeNull();
   });
+
+  it("says whether a draft is now kept, for the page's status line", () => {
+    expect(saveDraft("tok", FIELDS, { name: "Ada" })).toBe(true);
+    // A photo alone is nothing a draft holds.
+    expect(saveDraft("tok", FIELDS, { headshot: "data:image/png;base64,AAAA" })).toBe(false);
+    expect(saveDraft("tok", FIELDS, { name: "" })).toBe(false);
+  });
 });
 
 describe("when storage is unavailable", () => {
@@ -140,6 +147,8 @@ describe("when storage is unavailable", () => {
       },
     });
     expect(() => saveDraft("tok", FIELDS, { name: "Ada" })).not.toThrow();
+    // A refused write is not a kept draft, so the page says nothing is saved.
+    expect(saveDraft("tok", FIELDS, { name: "Ada" })).toBe(false);
     expect(loadDraft("tok", FIELDS)).toBeNull();
     expect(() => clearDraft("tok")).not.toThrow();
   });

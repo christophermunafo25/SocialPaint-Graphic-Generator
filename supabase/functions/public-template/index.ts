@@ -44,12 +44,14 @@ import {
   hashToken,
   refInCompany,
   refKey,
+  refWithImpliedBucket,
   type StorageRef,
 } from "../_shared/publicLink.ts";
 import {
   buildPublicPayload,
   findUnsignedRefs,
   payloadAssetRefs,
+  pickWorkspaceLogo,
   type Row,
 } from "../_shared/publicTemplate.ts";
 
@@ -197,33 +199,44 @@ Deno.serve(async (req) => {
 
     // --- Past this line every query key is server-derived. ---
 
-    const [templateResult, fieldsResult, kitResult, fontsResult] = await Promise.all([
-      db
-        .from("templates")
-        .select(
-          "name, description, canvas_width, canvas_height, background_storage_path, " +
-            "background_color, background_gradient, canvas_effects, layout_groups, variants, " +
-            "caption_template",
-        )
-        .eq("id", link.template_id)
-        .maybeSingle(),
-      db
-        .from("template_fields")
-        .select("*")
-        .eq("template_id", link.template_id)
-        .order("sort_order", { ascending: true }),
-      db
-        .from("brand_kits")
-        .select("colors, type_styles")
-        .eq("company_id", link.company_id)
-        .eq("is_active", true)
-        .maybeSingle(),
-      db
-        .from("brand_assets")
-        .select("name, storage_path, metadata")
-        .eq("company_id", link.company_id)
-        .eq("kind", "font"),
-    ]);
+    const [templateResult, fieldsResult, kitResult, fontsResult, companyResult, logosResult] =
+      await Promise.all([
+        db
+          .from("templates")
+          .select(
+            "name, description, canvas_width, canvas_height, background_storage_path, " +
+              "background_color, background_gradient, canvas_effects, layout_groups, variants, " +
+              "caption_template",
+          )
+          .eq("id", link.template_id)
+          .maybeSingle(),
+        db
+          .from("template_fields")
+          .select("*")
+          .eq("template_id", link.template_id)
+          .order("sort_order", { ascending: true }),
+        db
+          .from("brand_kits")
+          .select("colors, type_styles, primary_logo_asset_id")
+          .eq("company_id", link.company_id)
+          .eq("is_active", true)
+          .maybeSingle(),
+        db
+          .from("brand_assets")
+          .select("name, storage_path, metadata")
+          .eq("company_id", link.company_id)
+          .eq("kind", "font"),
+        // Whose page this is (premium polish D19): the name and the logos, for
+        // the header. Only the name and one logo's picture leave, through
+        // buildPublicPayload's allowlist.
+        db.from("companies").select("name").eq("id", link.company_id).maybeSingle(),
+        db
+          .from("brand_assets")
+          .select("id, storage_path, metadata")
+          .eq("company_id", link.company_id)
+          .eq("kind", "logo")
+          .order("created_at", { ascending: true }),
+      ]);
 
     const template = templateResult.data as Row | null;
     if (templateResult.error || !template) {
@@ -234,6 +247,11 @@ Deno.serve(async (req) => {
     const fields = ((fieldsResult.data as Row[] | null) ?? []).map(stripTemplateId);
     const brandKit = (kitResult.data as Row | null) ?? null;
     const fontAssets = (fontsResult.data as Row[] | null) ?? [];
+    // The header's reads never refuse the link: a failure leaves it blank.
+    if (companyResult.error) logError("public-template", companyResult.error);
+    if (logosResult.error) logError("public-template", logosResult.error);
+    const company = (companyResult.data as Row | null) ?? null;
+    const logo = pickWorkspaceLogo(brandKit, (logosResult.data as Row[] | null) ?? []);
 
     const pinnedVariantId = link.pinned_variant_id ?? null;
     const { own: refs, foreign } = payloadAssetRefs({
@@ -256,7 +274,17 @@ Deno.serve(async (req) => {
       return refuse(json, "foreign-ref", ipKey);
     }
 
-    const signed = await signRefs(db, refs, link.company_id);
+    // The header's logo is signed beside the template's objects but kept out
+    // of the count below: it is the page's chrome, not the graphic, so a logo
+    // that cannot be signed leaves the workspace's name in its place instead
+    // of refusing the link. signRefs still signs only the company's own.
+    const logoRef = logo
+      ? refWithImpliedBucket("brand-assets", logo.storage_path as string | null)
+      : null;
+    const [signed, logoSigned] = await Promise.all([
+      signRefs(db, refs, link.company_id),
+      logoRef ? signRefs(db, [logoRef], link.company_id) : new Map<string, string>(),
+    ]);
 
     // An object we could not sign is a HARD failure, not a degraded render.
     // A missing background would export as a graphic with no background and
@@ -276,10 +304,11 @@ Deno.serve(async (req) => {
       fields,
       brandKit,
       fontAssets,
-      signed,
+      signed: new Map([...signed, ...logoSigned]),
       allowUploads: link.allow_uploads,
       assetTtlSeconds: PUBLIC_SIGNED_URL_TTL_S,
       pinnedVariantId,
+      workspace: { name: company?.name, logo },
     });
 
     // Belt and braces on the allowlist: if anything that still parses as one

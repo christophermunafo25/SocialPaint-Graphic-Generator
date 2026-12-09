@@ -32,6 +32,13 @@ export class PublicLinkError extends Error {
   }
 }
 
+/** Whose page this is (premium polish D19): the workspace's name, and its
+ * primary logo, signed, with the surfaces its tag names. */
+export interface PublicWorkspace {
+  name: string;
+  logo: { url: string; surfaces: Array<"dark" | "light"> } | null;
+}
+
 export interface PublicTemplate {
   template: TemplateSchema;
   brandKit: BrandKit;
@@ -45,6 +52,9 @@ export interface PublicTemplate {
    * template carries only that variation, so the fill surface shows no
    * picker without needing to know why. */
   pinnedVariantId: string | null;
+  /** Null when the function predates the header, or the workspace has
+   * neither a name nor a logo to show. */
+  workspace: PublicWorkspace | null;
 }
 
 interface PublicPayload {
@@ -54,6 +64,23 @@ interface PublicPayload {
   allowUploads: boolean;
   assetTtlSeconds: number;
   pinnedVariantId?: string | null;
+  workspace?: unknown;
+}
+
+const LOGO_SURFACES = ["dark", "light"] as const;
+
+/** The header's name and logo, read defensively: anything malformed is
+ * left out rather than shown. */
+export function toPublicWorkspace(raw: unknown): PublicWorkspace | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { name, logo } = raw as { name?: unknown; logo?: unknown };
+  const label = typeof name === "string" ? name.trim() : "";
+  const picture = logo && typeof logo === "object" ? (logo as Record<string, unknown>) : null;
+  const url = typeof picture?.url === "string" ? picture.url : "";
+  const tagged = Array.isArray(picture?.surfaces) ? (picture.surfaces as unknown[]) : [];
+  const surfaces = LOGO_SURFACES.filter((s) => tagged.includes(s));
+  const shown = url ? { url, surfaces: surfaces.length ? surfaces : [...LOGO_SURFACES] } : null;
+  return label || shown ? { name: label, logo: shown } : null;
 }
 
 const endpoint = (name: string): string => `${supabaseUrl}/functions/v1/${name}`;
@@ -96,6 +123,7 @@ export async function fetchPublicTemplate(token: string): Promise<PublicTemplate
     allowUploads: payload.allowUploads !== false,
     assetTtlSeconds: payload.assetTtlSeconds ?? 300,
     pinnedVariantId: payload.pinnedVariantId ?? null,
+    workspace: toPublicWorkspace(payload.workspace),
   };
 }
 

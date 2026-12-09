@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -12,23 +11,28 @@ import {
   type PlatformFacet,
   type TemplateGroup,
 } from "@/lib/templates/groups";
+import { libraryLayout } from "@/lib/templates/libraryLayout";
 import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { buildSearchIndex, searchTemplates } from "@/lib/templates/searchIndex";
 import { useRouter } from "../router";
-import { Page, PageHeader } from "./layout/Page";
+import { Page } from "./layout/Page";
 import { ErrorState } from "./ErrorState";
-import { Button } from "./primitives";
+import { Button, PageHeader } from "./primitives";
 import { LibrarySearch } from "./templates/LibrarySearch";
 import { PlatformFilter } from "./templates/PlatformFilter";
 import { PlatformShelf } from "./templates/PlatformShelf";
 import { TemplateCard } from "./templates/TemplateCard";
 import { LibraryShelfSkeleton } from "./templates/TemplateSkeleton";
+import { useCardsPerRow } from "./templates/useCardsPerRow";
+import { AREA_ICON } from "./areas";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** Member-facing template library. Three views on one surface, all driven by
+/** Member-facing template library. Three views on one surface, driven by
  * the URL: browse (a rail per section), filtered (one chip's grid), and
- * search (matches across every section).
+ * search (matches across every section). Browsing, the width decides too: a
+ * library whose every section fits in one row shows one grid in section
+ * order instead of rails (premium polish D11).
  *
  * Two grains of grouping, on purpose. The FILTER CHIPS are one PLATFORM at
  * every shape ("Instagram") with inclusive membership, so a member filters by
@@ -36,11 +40,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
  * while browsing, one platform SET at one shape ("Instagram · Facebook ·
  * LinkedIn Portrait") so every template appears exactly once; under a chip,
  * one shape per section of the chosen platform. Grouping to the shape is what
- * lets every frame in a rail or grid share one ratio — nothing is letterboxed
- * to a common square, and rows sit even. Platform, shape and ratio all derive
- * from a template's canvas; see lib/templates/platforms.ts. */
+ * lets every frame in a rail or result grid share one ratio, so nothing is
+ * letterboxed and rows sit even. The one grid mixes shapes, so it fits each
+ * template into the Template Builder list's square well instead. Platform,
+ * shape and ratio all derive from a template's canvas; see
+ * lib/templates/platforms.ts. */
 export function Portal() {
-  const { company } = useAuth();
+  const { company, role } = useAuth();
   const { route, navigate } = useRouter();
 
   const templatesState = useAsync(
@@ -124,37 +130,60 @@ export function Portal() {
   );
 
   const browsing = !query && !platform;
+  /** Nothing published yet: no search (there is nothing to search), and
+   *  the empty state speaks to who is looking (premium polish D13). */
+  const empty = templatesState.status === "ready" && catalog.length === 0;
 
-  /** The generation entry point: TemplateUsePage fills the template in and
-   *  downloads the graphic. */
-  // A card opens the fill page: filling in by hand is the default, and the
-  // page offers "Use AI to assist", the template chat, where Generate is
-  // configured.
+  /** Browsing, a library whose every shelf fits in one row reads as one
+   *  grid in shelf order, with no shelf headers; the shelves come back as
+   *  soon as one overflows (premium polish D11). The body stays mounted
+   *  either way, so the page keeps its scroll position across the switch. */
+  const [body, setBody] = useState<HTMLDivElement | null>(null);
+  const perRow = useCardsPerRow(body);
+  const browseLayout = libraryLayout(
+    allShelves.map((g) => g.templates.length),
+    perRow,
+  );
+
+  /** The card (or the first card of the shelf rail) that last had focus in
+   *  the body. Every card remounts when the layout flips, so focus goes back
+   *  to its card afterwards instead of falling to the page. */
+  const lastFocused = useRef<string | null>(null);
+  const rememberFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    const el = e.target as HTMLElement;
+    const card =
+      el.closest<HTMLElement>("[data-template-id]") ??
+      el.querySelector<HTMLElement>("[data-template-id]");
+    lastFocused.current = card?.dataset.templateId ?? null;
+  };
+  const forgetFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !e.currentTarget.contains(next)) lastFocused.current = null;
+  };
+  useLayoutEffect(() => {
+    const id = lastFocused.current;
+    const active = document.activeElement;
+    if (!id || !body || (active && active !== document.body)) return;
+    const card = Array.from(body.querySelectorAll<HTMLElement>("[data-template-id]")).find(
+      (el) => el.dataset.templateId === id,
+    );
+    card?.focus();
+  }, [browseLayout, body]);
+
+  /** A card opens the fill page (TemplateUsePage), which is form only: the
+   *  template filled in by hand, then downloaded (new brand decision 9). */
   const openTemplate = (t: CatalogTemplate) => navigate({ name: "template", templateId: t.id });
 
-  // ── Sticky pin ──────────────────────────────────────────────────────────
-  const sentinel = useRef<HTMLDivElement>(null);
-  const [pinned, setPinned] = useState(false);
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting), {
-      threshold: 1,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const announcement = browsing
-    ? ""
-    : query
-      ? `${plural(results.length, "result")} for “${query}”${platform ? ` · ${platform.label}` : ""}`
-      : `${plural(results.length, "template")}${platform ? ` · ${platform.label}` : ""}`;
+  const announcement =
+    browsing || empty
+      ? ""
+      : query
+        ? `${plural(results.length, "result")} for “${query}”${platform ? ` · ${platform.label}` : ""}`
+        : `${plural(results.length, "template")}${platform ? ` · ${platform.label}` : ""}`;
 
   if (templatesState.status === "error") {
     return (
-      <Page bleed>
-        <PageHeader title="Brand Templates" />
+      <Page bleed header={<PageHeader icon={AREA_ICON.brandTemplates} title="Brand Templates" />}>
         <ErrorState
           title="We couldn't load your templates."
           detail="Check your connection and try again."
@@ -165,31 +194,33 @@ export function Portal() {
   }
 
   return (
-    <Page bleed>
-      {/* The Generate action and the workspace eyebrow left this header
-          (2026-09 frames + CJ, 2026-09-15); the description came back with
-          the Figma "Navigation" page (2026-09-25). */}
-      <PageHeader title="Brand Templates" />
-
-      <div ref={sentinel} aria-hidden className="sp-lib-sentinel" />
-      <div className="sp-lib-filterbar" data-pinned={pinned || undefined}>
-        <LibrarySearch value={query} onChange={(q) => setState({ q }, true)} />
-        {catalog.length > 0 && (
-          <PlatformFilter
-            facets={chipFacets}
-            selected={platform?.id ?? null}
-            onSelect={(next) => setState({ platform: next })}
-          />
-        )}
-      </div>
+    <Page bleed header={<PageHeader icon={AREA_ICON.brandTemplates} title="Brand Templates" />}>
+      {!empty && (
+        <div className="sp-lib-filterbar">
+          <LibrarySearch value={query} onChange={(q) => setState({ q }, true)} />
+          {catalog.length > 0 && (
+            <PlatformFilter
+              allLabel="All templates"
+              facets={chipFacets}
+              selected={platform?.id ?? null}
+              onSelect={(next) => setState({ platform: next })}
+            />
+          )}
+        </div>
+      )}
 
       <p className="sp-live" role="status" aria-live="polite">
         {announcement}
       </p>
 
       <div
+        ref={setBody}
+        onFocus={rememberFocus}
+        onBlur={forgetFocus}
         className="sp-lib-body"
-        data-state={browsing ? "shelves" : query ? "search" : "platform"}
+        data-state={
+          browsing ? (browseLayout === "grid" ? "grid" : "shelves") : query ? "search" : "platform"
+        }
       >
         {templatesState.status === "loading" ? (
           <>
@@ -197,11 +228,37 @@ export function Portal() {
             <LibraryShelfSkeleton />
           </>
         ) : catalog.length === 0 ? (
-          <div className="sp-lib-empty">
-            <p className="t-title-panel">Publish your first template</p>
-            <p className="t-body-s sp-lib-empty__body">
-              Published templates appear here for everyone on your team.
-            </p>
+          // An admin can publish, so the way forward is Template Builder; a
+          // member waits for the team (CJ, 2026-11-25).
+          role === "admin" ? (
+            <div className="sp-lib-empty">
+              <p className="t-title-card">Publish your first template</p>
+              <p className="t-body-m sp-lib-empty__body">
+                Published templates appear here for everyone on your team.
+              </p>
+              <div className="sp-lib-empty__actions">
+                <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
+                  Open Template Builder
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="sp-lib-empty">
+              <p className="t-title-card">No templates yet</p>
+              <p className="t-body-m sp-lib-empty__body">
+                Templates show up here once your team publishes them.
+              </p>
+            </div>
+          )
+        ) : browsing && browseLayout === "grid" ? (
+          // The Template Builder list's grid, every card's preview its square
+          // well, so the rows stay even across shapes.
+          <div className="sp-tb-grid sp-lib-onegrid">
+            {allShelves.flatMap((g) =>
+              g.templates.map((t) => (
+                <TemplateCard key={t.id} template={t} fit onOpen={openTemplate} />
+              )),
+            )}
           </div>
         ) : browsing ? (
           allShelves.map((g) => (
@@ -218,19 +275,15 @@ export function Portal() {
         ) : (
           <>
             <div className="sp-lib-resultline">
-              <p className="sp-lib-eyebrow">{announcement}</p>
-              <Button
-                kind="neutralOnPage"
-                size="sm"
-                onClick={() => setState({ platform: null, q: "" })}
-              >
+              <p className="t-mono-eyebrow sp-lib-eyebrow">{announcement}</p>
+              <Button kind="neutral" size="sm" onClick={() => setState({ platform: null, q: "" })}>
                 Clear
               </Button>
             </div>
 
             {results.length === 0 ? (
               <div className="sp-lib-empty">
-                <p className="t-title-panel">
+                <p className="t-title-card">
                   {query ? `No templates match “${query}”.` : "That set is empty."}
                 </p>
                 <div className="sp-lib-empty__actions">
@@ -240,7 +293,7 @@ export function Portal() {
                     </Button>
                   )}
                   {query && platform && (
-                    <Button kind="neutralOnPage" onClick={() => setState({ platform: null })}>
+                    <Button kind="neutral" onClick={() => setState({ platform: null })}>
                       Search all platforms
                     </Button>
                   )}
@@ -252,56 +305,37 @@ export function Portal() {
                 </div>
               </div>
             ) : (
-              resultGroups.map((g) => (
-                <ResultGroup key={g.id} group={g} showTags={Boolean(query)} onOpen={openTemplate} />
-              ))
+              resultGroups.map((g) => <ResultGroup key={g.id} group={g} onOpen={openTemplate} />)
             )}
           </>
         )}
       </div>
-
-      <p className="sp-lib-legal t-caption-s">
-        <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">
-          Terms of Service
-        </a>
-        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-          Privacy Policy
-        </a>
-      </p>
     </Page>
   );
 }
 
-/** One group of the results (13:6310, 13:6511): its label and count over a
- *  three-column grid of cards, each group in its own frame ratio. */
+/** One group of the results (2308:538, 2308:739): its label and count over
+ *  a three-column grid of cards, each group in its own frame ratio. */
 function ResultGroup({
   group,
-  showTags,
   onOpen,
 }: {
   group: TemplateGroup;
-  showTags: boolean;
   onOpen(template: CatalogTemplate): void;
 }) {
   return (
     <section className="sp-lib-group" aria-labelledby={`group-${group.id}`}>
       <div className="sp-lib-group__header">
-        <h2 className="t-title-panel" id={`group-${group.id}`}>
+        <h2 className="t-title-group" id={`group-${group.id}`}>
           {group.label}
         </h2>
-        <span className="t-body-s sp-lib-group__count">
+        <span className="t-label-xs sp-lib-group__count">
           {plural(group.templates.length, "template")}
         </span>
       </div>
       <div className="sp-lib-grid">
         {group.templates.map((t) => (
-          <TemplateCard
-            key={t.id}
-            template={t}
-            frame={group.frame}
-            showTags={showTags}
-            onOpen={onOpen}
-          />
+          <TemplateCard key={t.id} template={t} frame={group.frame} onOpen={onOpen} />
         ))}
       </div>
     </section>

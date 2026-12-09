@@ -5,8 +5,15 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ErrorState } from "../../ErrorState";
-import { SkeletonRows } from "../../Skeleton";
-import { Avatar, Button, Input, RowMenu, Select, SettingsCard } from "../../primitives";
+import {
+  Avatar,
+  Button,
+  Input,
+  RowMenu,
+  Select,
+  SettingsCard,
+  SkeletonRows,
+} from "../../primitives";
 import { ConfirmModal } from "./SettingsConfirm";
 import { DevBackendNotice } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
@@ -139,7 +146,6 @@ export function PeopleSection() {
           />
           <Select
             ariaLabel="Invite as"
-            size="lg"
             className="sp-st-invite__role"
             value={role}
             options={ROLE_OPTIONS}
@@ -157,7 +163,7 @@ export function PeopleSection() {
         </div>
 
         {membersState.status === "loading" ? (
-          <SkeletonRows rows={3} inset="var(--space-xs) 0" label="Loading your team" />
+          <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading your team" />
         ) : membersState.status === "error" ? (
           <ErrorState
             title="We couldn't load your team."
@@ -165,7 +171,7 @@ export function PeopleSection() {
             onRetry={membersState.retry}
           />
         ) : members.length === 0 ? (
-          <p className="t-body-s sp-st-empty">No members yet.</p>
+          <p className="t-body-m sp-st-empty">No members yet.</p>
         ) : (
           <ul className="sp-st-list">
             {shown.map((m) => {
@@ -179,7 +185,9 @@ export function PeopleSection() {
                       <span className="t-label-m">{name}</span>
                       {you && <span className="t-label-m sp-st-meta">(you)</span>}
                     </span>
-                    {m.name && <span className="t-label-xs sp-st-meta">{m.email}</span>}
+                    {m.name && (
+                      <span className="t-label-xs sp-st-meta sp-st-member__email">{m.email}</span>
+                    )}
                   </span>
                   <Select
                     ariaLabel={`Role for ${name}`}

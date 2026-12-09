@@ -1,5 +1,7 @@
 import React from "react";
-import mark from "@/assets/socialpaint/mark.svg";
+import type { PublicWorkspace } from "@/lib/publicLink/client";
+import { BrandMark } from "../components/BrandMark";
+import { Skeleton } from "../components/primitives";
 
 /** The public page's chrome, and there is deliberately very little of it.
  *
@@ -7,18 +9,53 @@ import mark from "@/assets/socialpaint/mark.svg";
  * prompt. The absence of friction IS the feature: someone lands here from a
  * confirmation email at the exact moment they want to post something, and
  * anything between them and the graphic is what kills the conversion this
- * page exists to win. */
-export function PublicFrame({ children }: { children: React.ReactNode }) {
+ * page exists to win. What it does say, at the top, is whose page this is:
+ * the workspace's logo, or its name (premium polish D19). */
+export function PublicFrame({
+  workspace = null,
+  children,
+}: {
+  /** "loading" holds the header's place with a bone while the link opens,
+   * so the form does not drop when it lands. */
+  workspace?: PublicWorkspace | "loading" | null;
+  children: React.ReactNode;
+}) {
   return (
-    <div
-      className="min-h-screen flex flex-col"
-      style={{ background: "var(--bg-canvas)", fontFamily: "var(--font-ui)" }}
-    >
-      <main className="flex-1 min-w-0">
-        <div className="sp-page">{children}</div>
+    <div className="sp-public">
+      <main className="sp-public__main">
+        <div className="sp-page sp-public__column">
+          {workspace === "loading" ? (
+            <div className="sp-public__head" aria-hidden>
+              <Skeleton width={120} height={40} radius="sm" />
+            </div>
+          ) : (
+            workspace && <PublicHeader workspace={workspace} />
+          )}
+          {children}
+        </div>
       </main>
       <PublicAttribution />
     </div>
+  );
+}
+
+/** Whose page this is (premium polish D19, CJ, 2026-11-25): the workspace's
+ * primary logo, 24 tall on the plate its tag asks for, or its name in
+ * Label/M when it has no logo. A logo tagged for both surfaces sits on the
+ * page's own; one tagged for a single surface sits on that surface's plate,
+ * which never inverts with the theme. */
+function PublicHeader({ workspace }: { workspace: PublicWorkspace }) {
+  const { name, logo } = workspace;
+  return (
+    <header className="sp-public__head">
+      {logo ? (
+        <span className="sp-public__plate" data-surfaces={logo.surfaces.join(" ")}>
+          <img src={logo.url} alt={name} referrerPolicy="no-referrer" />
+        </span>
+      ) : (
+        <p className="t-label-m sp-public__name">{name}</p>
+      )}
+    </header>
   );
 }
 
@@ -32,22 +69,15 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
  * a stray tap. */
 function PublicAttribution() {
   return (
-    <footer
-      className="flex items-center justify-center"
-      style={{
-        gap: "var(--space-2xs)",
-        padding: "var(--space-md) var(--space-sm)",
-        borderTop: "1px solid var(--border)",
-      }}
-    >
-      <img src={mark} alt="" aria-hidden style={{ width: 16, height: "auto", display: "block" }} />
-      <span style={{ fontSize: "var(--type-caption-size)", color: "var(--text-muted)" }}>
+    <footer className="sp-public__attribution">
+      <BrandMark width={16} />
+      <span className="t-caption-m">
         Made with{" "}
         <a
           href="https://socialpaint.ai"
           target="_blank"
           rel="noreferrer noopener"
-          style={{ color: "var(--text-secondary)", textDecoration: "underline" }}
+          className="ui-ring sp-public__link"
         >
           SocialPaint
         </a>

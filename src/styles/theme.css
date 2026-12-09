@@ -2,51 +2,34 @@
 
 :root {
   --font-size: 16px;
-  --background: var(--bg-canvas);
+  --background: var(--surface-page);
   --foreground: var(--text-primary);
-  --card: var(--bg-surface);
-  --card-foreground: var(--text-primary);
-  --popover: var(--bg-surface);
+  --card: var(--surface-raised);
+  --popover: var(--surface-raised);
   --popover-foreground: var(--text-primary);
   /* The inverting neutral action fill — same value --text-primary resolved to,
      repointed so the intent is legible in the source. */
-  --primary: var(--fill-action);
-  --primary-foreground: var(--text-on-action);
+  --primary: var(--surface-inverse);
+  --primary-foreground: var(--text-inverse);
   --secondary: var(--bg-hover);
   --secondary-foreground: var(--text-primary);
   --muted: var(--bg-hover);
-  --muted-foreground: var(--text-muted);
+  --muted-foreground: var(--text-secondary);
   --accent: var(--state-primary);
-  --accent-foreground: var(--text-on-action);
-  --destructive: var(--state-danger-on-surface);
+  --accent-foreground: var(--text-inverse);
+  --destructive: var(--feedback-error);
   /* The surface colour clears AA on the danger fill in both themes; a fixed
      white fails on dark mode's lifted #E57373. */
-  --destructive-foreground: var(--bg-surface);
+  --destructive-foreground: var(--surface-raised);
   /* --border and --ring are design-system token names already — aliasing them
      here would shadow (and, self-referentially, destroy) the real ones. */
   --input: transparent;
-  --input-background: var(--bg-surface);
+  --input-background: var(--surface-raised);
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  /* Four categorical series from the brand palette — hues label categories
-     here, never severity or state. A fifth series falls back to the border
-     neutral and has to separate by shape or label. */
-  --chart-1: var(--viz-series-1);
-  --chart-2: var(--viz-series-2);
-  --chart-3: var(--viz-series-3);
-  --chart-4: var(--viz-series-4);
-  --chart-5: var(--border);
   /* Crisp controls — the soft 20px belongs to cards (.sp-card), and the DS
      forbids the two meeting in the middle. */
-  --radius: var(--radius-control);
-  --sidebar: var(--sb-bg);
-  --sidebar-foreground: var(--sb-fg-active);
-  --sidebar-primary: var(--state-primary);
-  --sidebar-primary-foreground: var(--text-on-accent);
-  --sidebar-accent: var(--bg-hover);
-  --sidebar-accent-foreground: var(--text-primary);
-  --sidebar-border: var(--sb-border);
-  --sidebar-ring: var(--ring);
+  --radius: var(--radius-sm);
 }
 
 /* Every mapping above resolves through a design-system semantic token, and
@@ -57,7 +40,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -70,28 +52,11 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
+  --color-border: var(--border-subtle);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
-  --color-switch-background: var(--switch-background);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-switch-background: var(--border-control);
+  --color-ring: var(--border-focus);
 }
 
 @layer base {

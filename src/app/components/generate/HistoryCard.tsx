@@ -1,8 +1,11 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
+import { AREA_ICON } from "../areas";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { ChatCardMeta } from "./RecentCard";
+
+const GenerateIcon = AREA_ICON.generate;
 
 /** Loading takes nothing; Default is a real chat and must open. */
 type HistoryCardProps =
@@ -23,15 +26,17 @@ type HistoryCardProps =
  * draft at its own ratio, as large as fits, then the title and meta. The
  * fit is CSS (the stage is a size container), so nothing measures in JS.
  *
- * Default is one button named "Open <title>", the meta its description,
- * with the library card's hover: the shadow deepens, no dim (PHASE-5 §9
- * D11). Its graphic's box takes its shape from `preview`, or from `aspect`
- * while the template loads or once it is gone; with neither (a chat that
- * made no drafts) the stage stays bare.
+ * Default is one button named "Open <title>", the meta its description.
+ * Hover keeps the card's Elevation/1, as the library's cards do (RULES.md
+ * section 6). Its graphic's box takes its shape from `preview`, or from `aspect`
+ * while the template loads. With neither (a chat that made no draft, or one
+ * whose template is gone) the well shows Generate's area icon at 18 on
+ * text/secondary, centred (premium polish D19, CJ, 2026-11-25).
  *
  * Loading is decoration (aria-hidden; the page announces the load): the
- * bare stage and two bars in the meta's own line boxes, as plain sunken
- * wells (§9 D12), so the card does not move when the chat lands. */
+ * bare sunken stage, as the frame's loading cards draw it, and two
+ * Skeletons as tall as the meta's trimmed lines, so the card does not move
+ * when the chat lands. */
 export function HistoryCard(props: HistoryCardProps) {
   const metaId = useId();
 
@@ -55,7 +60,9 @@ export function HistoryCard(props: HistoryCardProps) {
       aria-describedby={metaId}
     >
       <span className="sp-gen-card__stage" aria-hidden>
-        {ratio !== undefined && (
+        {ratio === undefined ? (
+          <GenerateIcon size={18} strokeWidth={1.5} className="ui-icon sp-gen-card__empty" />
+        ) : (
           <span
             className="sp-gen-card__graphic"
             style={{ "--fit-ratio": ratio } as React.CSSProperties}

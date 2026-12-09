@@ -1,27 +1,52 @@
 #!/usr/bin/env node
 /* Screenshot loop for the new look. See docs/design/new-look/README.md.
  *
- *   node scripts/new-look/shots.mjs capture <dir> [--only a,b] [--themes light,dark] [--base URL] [--width 1440]
+ *   node scripts/new-look/shots.mjs capture <dir> [--only a,b] [--themes light,dark] [--widths 1440,1024,390] [--no-popups] [--collapsed] [--height N] [--base URL]
  *   node scripts/new-look/shots.mjs compare <beforeDir> <afterDir> [outDir]
  *   node scripts/new-look/shots.mjs compare-image <a.png> <b.png> <out.png>
+ *   node scripts/new-look/shots.mjs boards <dir> [--base URL]
  *   node scripts/new-look/shots.mjs props <file.json> [--names earlier.json] [--base URL]
  *   node scripts/new-look/shots.mjs props-compare <a.json> <b.json>
+ *   node scripts/new-look/shots.mjs a11y <report.json> [--only a,b] [--themes light,dark] [--width 1440] [--tabs 60]
+ *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390]
+ *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
  *
  * capture and props start their own Vite dev server on the local backend
  * (Supabase env blanked, so .env is ignored) unless --base points at one,
  * seed it with fixtures/dev-workspace.json (its clock pinned), and drive Chromium through
- * Playwright. Every route is saved at 1440 wide (or --width), full page, in
- * both themes; "onboarding" is the first screen of a browser with no
- * workspace, and "dev-ui" is the primitives sheet, whose Interaction states
- * table is 3172 wide (capture it with --width 3172).
+ * Playwright. Every route is saved full page at 1440, 1024 and 390 wide (or
+ * --widths) in both themes, as <name>-<theme>-<width>.png (PHASE-9 §9 D9).
+ * "onboarding" is the first screen of a browser with no workspace, and
+ * "dev-ui" is the primitives sheet: the six component type pages, each 1600
+ * wide, then the working sheet.
+ *
+ * A route's options hold a page in a state: `stall` freezes local store
+ * calls in loading ("hang") or error ("fail") through src/lib/stores/local/
+ * devStall.ts, `seed` edits the fixture's database first (the empty states),
+ * `publicLink` answers the public page's Edge Function (a payload built from
+ * the fixture, "logo" lending it a sample mark, or a 404 for the unavailable
+ * state), `devImport` has the dev backend stand in for a workspace with Figma
+ * and Canva connected,
+ * `widths` limits the route, and `act` opens a dialog before the shot. At the widest width each
+ * route also opens every menu, select and popover trigger it renders
+ * ([aria-haspopup]) one at a time and saves <name>--popup-<n>-<theme>-<width>.png
+ * (skip with --no-popups).
+ *
+ * At 1024 and wider the app frame scrolls Main's content, not the document,
+ * so before each shot the window grows by the height that content hides and
+ * the shot holds the whole page, the way a tall window shows it. A page that
+ * scrolls itself (the Generate thread, History, the builder) keeps the
+ * window's height. --collapsed starts every route with the sidebar
+ * collapsed. --height N holds the window at N tall and shoots only what it
+ * shows, the way a frame of the Figma file does (1053 for the shell gate).
  *
  * compare writes a heatmap per changed screen (changed pixels in magenta over
  * the dimmed new screen) and prints the share of pixels that moved. Both
  * compare the overlap of two images of different sizes, from the top left.
- * compare-image does it for any two images: the /dev/ui gate compares the
- * Interaction states table with docs/design/new-look/reference/
- * interaction-states.png, the Figma export (the reference is 4532 tall, so
- * the overlap is the table).
+ * compare-image does it for any two images. boards saves each component's
+ * Light and Dark panels on /dev/ui as <component>-light.png and
+ * <component>-dark.png, so the /dev/ui gate can compare each with its Figma
+ * export in docs/design/elevenlabs/reference/.
  * props snapshots every custom property at the root in both themes, so a
  * refactor can prove it changed no value.
  *
@@ -43,25 +68,51 @@ const firstTemplate = devDb.templates[0].id;
 // The fixture's Generate threads: a finished result, then a question.
 const resultThread = devDb.generateThreads[0].id;
 const questionThread = devDb.generateThreads[2].id;
-// The saved template chat (new look, Phase 4): its template and its draft.
-const templateChat = devDb.generateThreads.find((t) => t.templateId);
-const chatTemplate = templateChat.templateId;
-const chatDraft = templateChat.turns.at(-1).drafts[0].id;
+
+/** The Template Builder list's first card: open its row menu, choose. */
+async function openRowMenuItem(page, item) {
+  await page.locator(".sp-tbcard .ui-rowmenu").first().click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
+/** The editor is open on the fixture's first template: select a layer by
+ * its name in the Layers list. */
+async function selectLayer(page, name) {
+  await page.getByRole("button", { name, exact: true }).first().click();
+}
+
+/** New template is open (the list, from /template-builder/new): choose a
+ * way to start. */
+async function chooseStartPath(page, label) {
+  await page.getByRole("button", { name: new RegExp(`^${label}`) }).click();
+}
 
 const ROUTES = [
   ["brand-templates", "/templates"],
   ["brand-templates-platform", "/templates?platform=instagram"],
   ["brand-templates-search", "/templates?q=launch"],
   ["template-fill", `/templates/${firstTemplate}`],
-  ["template-chat", `/templates/${chatTemplate}/chat`],
-  ["template-chat-result", `/templates/${chatTemplate}/chat/${templateChat.id}`],
+  // The Public links dialog over the fill page (ElevenLabs 6010:2777).
   [
-    "template-chat-edit",
-    `/templates/${chatTemplate}/chat/${templateChat.id}?edit=${encodeURIComponent(chatDraft)}`,
+    "template-fill-links",
+    `/templates/${firstTemplate}`,
+    { act: (page) => page.getByRole("button", { name: "Public link", exact: true }).click() },
   ],
+  // The template chat is hidden (new brand Phase 4): its addresses open the
+  // fill page, which "template-fill" already captures. Generate's editor
+  // (the shared Details panel) is captured instead, opened from the result.
   ["generate", "/generate"],
   ["generate-history", "/generate/history"],
   ["generate-thread", `/generate/c/${resultThread}`],
+  [
+    "generate-edit",
+    `/generate/c/${resultThread}`,
+    // The Result card's Edit (Ghost Small, top right), which opens the editor.
+    {
+      act: (page) =>
+        page.locator(".ui-result-card__tools button[aria-label^='Edit ']").first().click(),
+    },
+  ],
   ["generate-thread-question", `/generate/c/${questionThread}`],
   // The sign-in gate, rendered without Supabase (PHASE-8B §9 D8).
   ["auth-sign-in", "/dev/auth"],
@@ -96,6 +147,152 @@ const ROUTES = [
   ["settings-sharing", "/settings/sharing"],
   ["settings-account", "/settings/account"],
   ["settings-advanced", "/settings/advanced"],
+  // Loading, empty and error (PHASE-9 §9 D9): the stores held, or the
+  // fixture emptied.
+  ["brand-templates-loading", "/templates", { stall: { "templates.*": "hang" } }],
+  ["brand-templates-error", "/templates", { stall: { "templates.*": "fail" } }],
+  ["brand-templates-empty", "/templates", { seed: (db) => (db.templates = []) }],
+  ["template-fill-error", `/templates/${firstTemplate}`, { stall: { "templates.*": "fail" } }],
+  ["generate-history-loading", "/generate/history", { stall: { "generateThreads.*": "hang" } }],
+  ["generate-history-error", "/generate/history", { stall: { "generateThreads.*": "fail" } }],
+  ["generate-history-empty", "/generate/history", { seed: (db) => (db.generateThreads = []) }],
+  ["insights-loading", "/insights", { stall: { "usage.*": "hang" } }],
+  ["insights-error", "/insights", { stall: { "usage.*": "fail" } }],
+  ["insights-empty", "/insights", { seed: (db) => (db.usageEvents = []) }],
+  ["brand-studio-loading", "/brand-studio", { stall: { "brandAssets.*": "hang" } }],
+  ["settings-people-loading", "/settings/people", { stall: { "people.*": "hang" } }],
+  ["settings-people-error", "/settings/people", { stall: { "people.*": "fail" } }],
+  ["settings-usage-loading", "/settings/usage", { stall: { "usage.*": "hang" } }],
+  ["settings-usage-error", "/settings/usage", { stall: { "usage.*": "fail" } }],
+  ["settings-sharing-error", "/settings/sharing", { stall: { "publicLinks.*": "fail" } }],
+  // The surfaces with no frames, which still render here (PHASE-9 §4.1).
+  ["template-builder-loading", "/template-builder", { stall: { "templates.*": "hang" } }],
+  ["template-builder-error", "/template-builder", { stall: { "templates.*": "fail" } }],
+  ["template-builder-empty", "/template-builder", { seed: (db) => (db.templates = []) }],
+  [
+    "template-builder-delete",
+    "/template-builder",
+    { act: (page) => openRowMenuItem(page, "Delete") },
+  ],
+  // Make another size: Choose a size with the template's own size marked.
+  [
+    "template-builder-another-size",
+    "/template-builder",
+    { act: (page) => openRowMenuItem(page, "Make another size") },
+  ],
+  ["builder-editor", `/template-builder/${firstTemplate}`],
+  // The editor's states (new brand, Phase 6b): an element selected, on
+  // Design and on Field, an image, Preview, then Publish and Template
+  // published.
+  [
+    "builder-editor-text",
+    `/template-builder/${firstTemplate}`,
+    { act: (page) => selectLayer(page, "Headline") },
+  ],
+  [
+    "builder-editor-field",
+    `/template-builder/${firstTemplate}`,
+    {
+      act: async (page) => {
+        await selectLayer(page, "Headline");
+        await page.getByRole("tab", { name: "Field" }).click();
+      },
+    },
+  ],
+  [
+    "builder-editor-image",
+    `/template-builder/${firstTemplate}`,
+    { act: (page) => selectLayer(page, "Product image") },
+  ],
+  [
+    "builder-editor-preview",
+    `/template-builder/${firstTemplate}`,
+    { act: (page) => page.getByRole("radio", { name: "Preview" }).click() },
+  ],
+  [
+    "builder-editor-publish",
+    `/template-builder/${firstTemplate}`,
+    { act: (page) => page.getByRole("button", { name: "Publish", exact: true }).click() },
+  ],
+  [
+    "builder-editor-published",
+    `/template-builder/${firstTemplate}`,
+    {
+      act: async (page) => {
+        await page.getByRole("button", { name: "Publish", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Publish template" })
+          .getByRole("button", { name: /^Publish/ })
+          .click();
+        await page.getByRole("dialog", { name: "Template published" }).waitFor();
+      },
+    },
+  ],
+  // New template and the dialogs after it (new brand, Phase 6a). The dev
+  // backend stands in for a workspace with Figma and Canva connected, so
+  // the dialogs draw what their frames show. /template-builder/new with
+  // nothing handed over opens the list with New template.
+  ["builder-picker", "/template-builder/new", { devImport: "connected" }],
+  [
+    "builder-size-gallery",
+    "/template-builder/new",
+    { devImport: "connected", act: (page) => chooseStartPath(page, "Start blank") },
+  ],
+  [
+    "builder-import-figma",
+    "/template-builder/new",
+    { devImport: "connected", act: (page) => chooseStartPath(page, "Import from Figma") },
+  ],
+  [
+    "builder-import-canva",
+    "/template-builder/new",
+    { devImport: "connected", act: (page) => chooseStartPath(page, "Import from Canva") },
+  ],
+  [
+    "builder-auto-build",
+    "/template-builder/new",
+    { devImport: "connected", act: (page) => chooseStartPath(page, "Auto build") },
+  ],
+  [
+    "builder-auto-build-building",
+    "/template-builder/new",
+    {
+      devImport: "connected",
+      stall: { "designImport.autoBuild": "hang" },
+      act: async (page) => {
+        await chooseStartPath(page, "Auto build");
+        await page
+          .getByLabel("Design link")
+          .fill("https://www.figma.com/design/acme/Brand?node-id=1-2");
+        await page.getByRole("button", { name: "Build template" }).click();
+      },
+    },
+  ],
+  ["bulk-fill", `/templates/${firstTemplate}/bulk`],
+  ["bulk-fill-error", `/templates/${firstTemplate}/bulk`, { stall: { "templates.*": "fail" } }],
+  ["public-link", "/l/shots-link", { publicLink: "template" }],
+  // A visitor's entry kept on this device: the status line by Download PNG
+  // (premium polish D19).
+  [
+    "public-link-saved",
+    "/l/shots-link",
+    {
+      publicLink: "template",
+      act: (page) => page.getByLabel("Headline", { exact: true }).fill("Meet Acme Pro"),
+    },
+  ],
+  // The header with a logo, tagged for light surfaces (premium polish D19).
+  ["public-link-logo", "/l/shots-link", { publicLink: "logo" }],
+  ["public-link-unavailable", "/l/shots-missing", { publicLink: "missing" }],
+  // The narrow layout's navigation drawer.
+  [
+    "nav-drawer",
+    "/templates",
+    {
+      widths: [390],
+      act: (page) => page.getByRole("button", { name: "Open navigation" }).click(),
+    },
+  ],
   ["onboarding", "/templates", { fresh: true }],
   // Onboarding's steps on stand-in services (PHASE-8B §9 D8).
   ["onboarding-01-about-you", "/dev/onboarding?step=about"],
@@ -115,7 +312,7 @@ const ROUTES = [
 const [mode, ...rest] = process.argv.slice(2);
 const flags = {};
 const positional = [];
-const BOOLEAN_FLAGS = new Set(["all"]);
+const BOOLEAN_FLAGS = new Set(["all", "no-popups", "collapsed"]);
 for (let i = 0; i < rest.length; i++) {
   const name = rest[i].startsWith("--") ? rest[i].slice(2) : null;
   if (name && BOOLEAN_FLAGS.has(name)) flags[name] = true;
@@ -162,29 +359,102 @@ async function withServer(fn) {
 const launch = () =>
   chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
-async function newContext(browser, theme, { fresh = false } = {}) {
-  const width = Number(flags.width ?? 1440);
-  const context = await browser.newContext({ viewport: { width, height: 900 } });
+// The public page's Edge Function answer: the fixture's first template and
+// kit as the database rows the function returns, as one look (a link pinned
+// to a colourway).
+const snake = (o) =>
+  Object.fromEntries(
+    Object.entries(o).map(([k, v]) => [k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), v]),
+  );
+function publicPayload(kind = "template") {
+  const { fields, ...template } = devDb.templates[0];
+  return {
+    template: {
+      ...snake(template),
+      background_storage_path: null,
+      variants: null,
+      template_fields: fields.map((f, i) => ({ ...snake(f), sort_order: i })),
+    },
+    brandKit: snake(devDb.brandKits[0]),
+    fontAssets: [],
+    allowUploads: true,
+    assetTtlSeconds: 300,
+    // Whose page this is (premium polish D19). The fixture's workspace has no
+    // logo, so "logo" lends it a sample mark in its own ink.
+    workspace: { name: devDb.companies[0].name, logo: kind === "logo" ? SAMPLE_LOGO : null },
+  };
+}
+
+/** A sample workspace mark for the header's logo shot, tagged for light
+ * surfaces, so it sits on the light plate in both themes. */
+const SAMPLE_LOGO = {
+  url:
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="24" viewBox="0 0 144 24">' +
+        '<rect x="0" y="2" width="20" height="20" rx="5" fill="#2F3B4C"/>' +
+        '<text x="28" y="18" font-family="Helvetica, Arial, sans-serif" font-size="16" ' +
+        'font-weight="700" fill="#2F3B4C">Acme Studios</text></svg>',
+    ),
+  surfaces: ["light"],
+};
+
+async function newContext(
+  browser,
+  theme,
+  { fresh = false, stall, seed: edit, publicLink, devImport } = {},
+  width = 1440,
+) {
+  const context = await browser.newContext({
+    viewport: { width, height: flags.height ? Number(flags.height) : width < 768 ? 844 : 900 },
+  });
+  if (publicLink) {
+    await context.route("**/functions/v1/**", (route) =>
+      publicLink !== "missing" && route.request().url().endsWith("/public-template")
+        ? route.fulfill({
+            contentType: "application/json",
+            body: JSON.stringify(publicPayload(publicLink)),
+          })
+        : route.fulfill({ status: publicLink !== "missing" ? 204 : 404, body: "" }),
+    );
+  }
   // The fixture's pinned "now" (seed-insights.mjs): Date stands still at it,
   // timers keep running, so Insights' rolling windows match between runs.
   if (fixture.pinnedClock) await context.clock.setFixedTime(new Date(fixture.pinnedClock));
-  const seed = fresh ? {} : fixture.localStorage;
+  let seed = fresh ? {} : fixture.localStorage;
+  if (edit) {
+    const db = structuredClone(devDb);
+    edit(db);
+    seed = { ...seed, "brand-portal-dev-db": db };
+  }
   const entries = Object.entries(seed).map(([k, v]) => [
     k,
     typeof v === "string" ? v : JSON.stringify(v),
   ]);
   await context.addInitScript(
-    ({ entries, theme }) => {
+    ({ entries, theme, stall, devImport, collapsed }) => {
       try {
+        if (stall) sessionStorage.setItem("sp-dev-stall", JSON.stringify(stall));
+        // The dev backend's stand-in for connected imports
+        // (src/lib/stores/local/localStores.ts, devImportConnected).
+        if (devImport) sessionStorage.setItem("sp-dev-design-import", devImport);
         if (sessionStorage.getItem("shots-seeded")) return;
         sessionStorage.setItem("shots-seeded", "1");
         for (const [k, v] of entries) localStorage.setItem(k, v);
         localStorage.setItem("sp-color-scheme", theme);
+        // The sidebar's collapsed preference (layout/ChromeContext.tsx).
+        if (collapsed) localStorage.setItem("sp-sidebar-collapsed", "1");
       } catch {
         /* a frame without storage */
       }
     },
-    { entries, theme },
+    {
+      entries,
+      theme,
+      stall: stall ?? null,
+      devImport: devImport ?? null,
+      collapsed: Boolean(flags.collapsed),
+    },
   );
   return context;
 }
@@ -203,33 +473,152 @@ async function settle(page) {
   });
 }
 
+/** The app frame (layout/Page.tsx) scrolls the page inside the window
+ * at 1024 and wider, so a full-page shot would stop at the window's foot.
+ * Grow the window by what the content hides, until it hides nothing: the
+ * frame then holds the whole page, as a window that tall would. The content
+ * carries [data-frame-scroll]; it scrolls only in the frame's "scroll" kind
+ * at desktop width, so narrow layouts, pages that scroll themselves and
+ * pages outside the frame keep the window as it is. Sizes inside the
+ * content tied to the window's height (the fill page's art and bulk fill's
+ * preview cap themselves at a share of 100vh) are held first at what the
+ * capture's own window gives them, so they don't grow with it. */
+async function growToFrame(page) {
+  if (flags.height) return;
+  for (let pass = 0; pass < 4; pass++) {
+    const hidden = await page.evaluate(() => {
+      const el = document.querySelector("[data-frame-scroll]");
+      if (!el) return 0;
+      const { overflowY } = getComputedStyle(el);
+      if (overflowY !== "auto" && overflowY !== "scroll") return 0;
+      return Math.max(0, el.scrollHeight - el.clientHeight);
+    });
+    if (hidden <= 0) return;
+    if (pass === 0) await holdWindowSizes(page);
+    const { width, height } = page.viewportSize();
+    await page.setViewportSize({ width, height: height + hidden });
+    await page.waitForTimeout(400);
+  }
+}
+
+/** Pins each size inside Main's content that a stylesheet rule or an inline
+ * style writes in vh units (vh, dvh, svh, lvh, vmin, vmax) at its value
+ * now, before growToFrame grows the window. */
+async function holdWindowSizes(page) {
+  await page.evaluate(() => {
+    const content = document.querySelector("[data-frame-scroll]");
+    if (!content) return;
+    const props = ["width", "height", "min-width", "min-height", "max-width", "max-height"];
+    const tied = /\d(?:[dsl]?vh|vmin|vmax)\b/;
+    const hold = (el, prop) =>
+      el.style.setProperty(prop, getComputedStyle(el).getPropertyValue(prop), "important");
+    const walk = (rules) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+          const held = props.filter((p) => tied.test(rule.style.getPropertyValue(p)));
+          if (held.length === 0) continue;
+          let els = [];
+          try {
+            els = content.querySelectorAll(rule.selectorText);
+          } catch {
+            continue;
+          }
+          for (const el of els) for (const p of held) hold(el, p);
+        } else if (rule.cssRules) {
+          if (rule.media && !matchMedia(rule.media.mediaText).matches) continue;
+          walk(rule.cssRules);
+        }
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try {
+        walk(sheet.cssRules);
+      } catch {
+        // A stylesheet from another origin can't be read.
+      }
+    }
+    for (const el of content.querySelectorAll("[style]")) {
+      for (const p of props) if (tied.test(el.style.getPropertyValue(p))) hold(el, p);
+    }
+  });
+}
+
 // ---------------------------------------------------------------- capture
 async function capture(dir) {
   const only = flags.only ? flags.only.split(",") : null;
   const themes = (flags.themes ?? "light,dark").split(",");
+  const widths = (flags.widths ?? flags.width ?? "1440,1024,390").split(",").map(Number);
+  const popups = !("no-popups" in flags);
   await mkdir(dir, { recursive: true });
+  const shoot = (page, file) =>
+    page.screenshot({
+      path: path.join(dir, file),
+      fullPage: !flags.height,
+      animations: "disabled",
+      caret: "hide",
+    });
   await withServer(async (base) => {
     const browser = await launch();
     for (const theme of themes) {
-      for (const [name, route, opts] of ROUTES) {
+      for (const [name, route, opts = {}] of ROUTES) {
         if (only && !only.includes(name)) continue;
-        const context = await newContext(browser, theme, opts);
-        const page = await context.newPage();
-        await page.goto(base + route, { waitUntil: "domcontentloaded" });
-        await settle(page);
-        const file = path.join(dir, `${name}-${theme}.png`);
-        await page.screenshot({
-          path: file,
-          fullPage: true,
-          animations: "disabled",
-          caret: "hide",
-        });
-        console.log(`${name}-${theme}  ${new URL(page.url()).pathname}`);
-        await context.close();
+        const routeWidths = opts.widths ? widths.filter((w) => opts.widths.includes(w)) : widths;
+        for (const width of routeWidths) {
+          const context = await newContext(browser, theme, opts, width);
+          const page = await context.newPage();
+          await page.goto(base + route, { waitUntil: "domcontentloaded" });
+          await settle(page);
+          if (opts.act) {
+            // A layout that doesn't offer the control (the builder below
+            // desktop width) keeps its plain shot, with a note.
+            page.setDefaultTimeout(5000);
+            await opts.act(page).catch(() => console.log(`  ${name}: nothing to open at ${width}`));
+            await settle(page);
+          }
+          await growToFrame(page);
+          await shoot(page, `${name}-${theme}-${width}.png`);
+          console.log(`${name}-${theme}-${width}  ${new URL(page.url()).pathname}`);
+          if (popups && !opts.act && width === Math.max(...widths)) {
+            await capturePopups(page, (n) =>
+              shoot(page, `${name}--popup-${n}-${theme}-${width}.png`),
+            );
+          }
+          await context.close();
+        }
       }
     }
     await browser.close();
   });
+}
+
+/** Opens each visible [aria-haspopup] trigger in turn, shoots it open, and
+ * closes it with Escape. A trigger that leaves the page (or can't be clicked)
+ * is skipped, and the page is reloaded so the next one starts clean. */
+async function capturePopups(page, shoot) {
+  const url = page.url();
+  // The boards of /dev/ui draw each control once per state. Their triggers
+  // are pictures of states; the working sheet under them has the live ones.
+  const triggers = () => page.locator("[aria-haspopup]:visible:not(.dev-board *)");
+  const count = await triggers().count();
+  let n = 0;
+  for (let i = 0; i < count; i++) {
+    const trigger = triggers().nth(i);
+    try {
+      await trigger.click({ timeout: 2000 });
+    } catch {
+      continue;
+    }
+    await page.waitForTimeout(400);
+    if (page.url() !== url) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await settle(page);
+      continue;
+    }
+    await shoot(++n);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(250);
+  }
+  if (n) console.log(`  ${n} popups`);
 }
 
 // ---------------------------------------------------------------- compare
@@ -330,6 +719,35 @@ async function compare(beforeDir, afterDir, outDir = path.join(afterDir, "diff")
   await writeFile(path.join(outDir, "report.json"), JSON.stringify(rows, null, 2));
 }
 
+// ----------------------------------------------------------------- boards
+/** Saves each component's Light and Dark panels on /dev/ui as
+ * <component>-light.png and <component>-dark.png, to compare with the
+ * same panels exported from the Figma file into
+ * docs/design/elevenlabs/reference/. Each board pins its own themes, so
+ * one pass covers both. */
+async function boards(dir) {
+  await mkdir(dir, { recursive: true });
+  await withServer(async (base) => {
+    const browser = await launch();
+    const context = await newContext(browser, "light", {}, 1680);
+    const page = await context.newPage();
+    await page.goto(base + "/dev/ui", { waitUntil: "domcontentloaded" });
+    await settle(page);
+    for (const block of await page.locator(".dev-board__block[data-component]").all()) {
+      const name = await block.getAttribute("data-component");
+      for (const panel of ["light", "dark"]) {
+        await block.locator(`[data-panel="${panel}"]`).screenshot({
+          path: path.join(dir, `${name}-${panel}.png`),
+          animations: "disabled",
+          caret: "hide",
+        });
+      }
+      console.log(name);
+    }
+    await browser.close();
+  });
+}
+
 // ---------------------------------------------------------- compare-image
 async function compareImage(a, b, out) {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "shots-"));
@@ -421,10 +839,320 @@ async function propsCompare(fileA, fileB) {
   process.exitCode = total ? 1 : 0;
 }
 
+// ---------------------------------------------------------------- a11y
+// For every route (after its act) in each theme at one width: axe-core's
+// WCAG 2.2 A and AA rules, then a keyboard walk. The walk presses Tab up to
+// --tabs times from the top and records each stop: its role and name,
+// whether it is on screen, and whether focus draws something (an outline or
+// a box-shadow on it, its ::before or ::after, or an outline on a near
+// ancestor). It flags a stop that is hidden or off screen, one with no
+// visible focus and one with no name, and ends when Tab leaves the document
+// or comes back to a control it has already stopped on. Writes the findings
+// to <report.json>, even when the run fails, and prints a summary. It exits 1
+// on any serious or critical axe violation or a route that errors or times
+// out; the accepted ones (docs/design/elevenlabs/PLAN.md, "What the contrast
+// and keyboard pass left") still count, so read the report, not the exit code.
+async function a11y(file) {
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  const only = flags.only ? flags.only.split(",") : null;
+  const themes = (flags.themes ?? "light,dark").split(",");
+  const width = Number(flags.width ?? 1440);
+  const tabs = Number(flags.tabs ?? 60);
+  const report = [];
+  let serious = 0;
+  try {
+    await withServer(async (base) => {
+      const browser = await launch();
+      for (const theme of themes) {
+        for (const [name, route, opts = {}] of ROUTES) {
+          if (only && !only.includes(name)) continue;
+          if (opts.widths && !opts.widths.includes(width)) continue;
+          const context = await newContext(browser, theme, opts, width);
+          // A page that never settles costs one row, not the run.
+          let timer;
+          const limit = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error("timed out after 120 s")), 120_000);
+          });
+          try {
+            await Promise.race([limit, audit(context)]);
+          } catch (err) {
+            report.push({ name, theme, route, error: String(err.message ?? err) });
+            console.log(`${name}-${theme}  error ${err.message ?? err}`);
+            serious++;
+          } finally {
+            clearTimeout(timer);
+            await context.close().catch(() => {});
+          }
+          continue;
+          async function audit(context) {
+            const page = await context.newPage();
+            await page.goto(base + route, { waitUntil: "domcontentloaded" });
+            await settle(page);
+            if (opts.act) {
+              page.setDefaultTimeout(5000);
+              await opts.act(page).catch(() => {});
+              await settle(page);
+            }
+            const axe = await new AxeBuilder({ page })
+              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+              .analyze();
+            const violations = axe.violations.map((v) => ({
+              id: v.id,
+              impact: v.impact,
+              help: v.help,
+              targets: v.nodes.slice(0, 8).map((n) => n.target.join(" ")),
+              count: v.nodes.length,
+            }));
+            serious += violations.filter(
+              (v) => v.impact === "serious" || v.impact === "critical",
+            ).length;
+            // The keyboard walk starts from the document, as a person would.
+            await page.evaluate(() => {
+              // Focusing the root resets where the next Tab starts from, which
+              // blur alone leaves wherever an act last clicked.
+              const root = document.documentElement;
+              root.setAttribute("tabindex", "-1");
+              root.focus({ preventScroll: true });
+              root.removeAttribute("tabindex");
+              window.scrollTo(0, 0);
+            });
+            const stops = [];
+            const issues = [];
+            for (let i = 0; i < tabs; i++) {
+              await page.keyboard.press("Tab");
+              const stop = await page.evaluate(() => {
+                const el = document.activeElement;
+                if (!el || el === document.body || el === document.documentElement)
+                  return { body: true };
+                // Identical controls in a grid share a path and a name, so a
+                // stop is known by a stamp on the element itself.
+                if (el.hasAttribute("data-a11y-seen")) return { again: true };
+                el.setAttribute("data-a11y-seen", "");
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                const name =
+                  el.getAttribute("aria-label") ||
+                  (el.labels?.[0]?.textContent?.trim() ?? "") ||
+                  (el.getAttribute("aria-labelledby") &&
+                    document.getElementById(el.getAttribute("aria-labelledby"))?.textContent) ||
+                  el.textContent?.trim().slice(0, 40) ||
+                  el.getAttribute("title") ||
+                  el.getAttribute("placeholder") ||
+                  "";
+                const path = [];
+                for (let n = el; n && n !== document.body && path.length < 4; n = n.parentElement)
+                  path.unshift(
+                    n.tagName.toLowerCase() +
+                      (n.className && typeof n.className === "string"
+                        ? "." + n.className.trim().split(/\s+/).slice(0, 2).join(".")
+                        : ""),
+                  );
+                const ring =
+                  (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) ||
+                  (cs.boxShadow && cs.boxShadow !== "none");
+                // A focus ring drawn by a ::before or ::after halo counts too.
+                const pseudo = ["::before", "::after"].some((p) => {
+                  const ps = getComputedStyle(el, p);
+                  return (
+                    (ps.outlineStyle !== "none" && parseFloat(ps.outlineWidth) > 0) ||
+                    (ps.boxShadow && ps.boxShadow !== "none")
+                  );
+                });
+                // So does an outline on a near ancestor, drawn by :has() or
+                // :focus-within around a bare input (the search field's box).
+                let around = false;
+                for (let n = el.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
+                  const as = getComputedStyle(n);
+                  if (as.outlineStyle !== "none" && parseFloat(as.outlineWidth) > 0) around = true;
+                }
+                return {
+                  key: path.join(" > ") + "|" + name,
+                  role: el.getAttribute("role") || el.tagName.toLowerCase(),
+                  name,
+                  path: path.join(" > "),
+                  visible: r.width > 0 && r.height > 0 && cs.visibility !== "hidden",
+                  onScreen:
+                    r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth,
+                  focusVisible: el.matches(":focus-visible"),
+                  ring: ring || pseudo || around,
+                };
+              });
+              // Tab past the last control leaves the document, and the page
+              // reports the body: the walk is done.
+              if (stop.body) break;
+              if (stop.again) break; // wrapped around
+              stops.push(stop);
+              if (!stop.visible) issues.push({ kind: "focus on a hidden element", ...stop });
+              else if (!stop.onScreen) issues.push({ kind: "focus off screen", ...stop });
+              if (stop.visible && !stop.ring) issues.push({ kind: "no visible focus", ...stop });
+              if (!stop.name.trim()) issues.push({ kind: "no name", ...stop });
+            }
+            report.push({ name, theme, route, violations, stops: stops.length, issues });
+            console.log(
+              `${name}-${theme}  axe ${violations.map((v) => `${v.id}(${v.impact},${v.count})`).join(" ") || "clean"}  tab stops ${stops.length}  issues ${issues.length}`,
+            );
+          }
+        }
+      }
+      await browser.close();
+    });
+  } finally {
+    await writeFile(file, JSON.stringify(report, null, 2));
+  }
+  process.exitCode = serious ? 1 : 0;
+}
+
+// ---------------------------------------------------------------- fit
+/** Text that no longer fits (premium polish P5): on every route, at each
+ * width, in Light (themes don't change layout), it lists text cut short by
+ * an ellipsis, text clipped by its box, text spilling out of its box, and
+ * text on more than one line, each keyed by its element's classes and its
+ * text so two runs can be compared. Graphics (the artboard, previews) are
+ * skipped: they never read platform type.
+ *
+ *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390] [--base URL]
+ *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
+ */
+async function fit(file) {
+  const only = flags.only ? flags.only.split(",") : null;
+  const widths = (flags.widths ?? "1440,1024,390").split(",").map(Number);
+  const report = [];
+  try {
+    await withServer(async (base) => {
+      const browser = await launch();
+      for (const [name, route, opts = {}] of ROUTES) {
+        if (only && !only.includes(name)) continue;
+        const routeWidths = opts.widths ? widths.filter((w) => opts.widths.includes(w)) : widths;
+        for (const width of routeWidths) {
+          const context = await newContext(browser, "light", opts, width);
+          let timer;
+          try {
+            const limit = new Promise((_, reject) => {
+              timer = setTimeout(() => reject(new Error("timed out after 120 s")), 120_000);
+            });
+            const findings = await Promise.race([limit, scanFit(context, base + route, opts)]);
+            report.push({ name, width, route, findings });
+            console.log(
+              `${name}-${width}  ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
+            );
+          } catch (e) {
+            report.push({ name, width, route, error: String(e.message ?? e) });
+            console.log(`${name}-${width}  error ${e.message ?? e}`);
+          } finally {
+            clearTimeout(timer);
+            await context.close();
+          }
+        }
+      }
+      await browser.close();
+    });
+  } finally {
+    await writeFile(file, JSON.stringify(report, null, 2));
+  }
+}
+
+async function scanFit(context, url, opts) {
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await settle(page);
+  // A state that never opened would read as clean, so a failed act is a
+  // finding of its own.
+  let actFailed = null;
+  if (opts.act) {
+    page.setDefaultTimeout(5000);
+    await opts.act(page).catch((e) => {
+      actFailed = { kind: "act-failed", key: String(e?.message ?? e).split("\n")[0] };
+    });
+    await settle(page);
+  }
+  const findings = await page.evaluate(() => {
+    const SKIP =
+      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only";
+    const keyOf = (el) => {
+      const cls = [...el.classList]
+        .filter((c) => !c.startsWith("t-"))
+        .slice(0, 3)
+        .join(".");
+      const text = (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 48);
+      return `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ""}|${text}`;
+    };
+    const linesOf = (el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tops = new Set();
+      for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
+      return tops.size;
+    };
+    const out = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest(SKIP)) continue;
+      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!hasText) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.height === 0) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden") continue;
+      const key = keyOf(el);
+      // Text a flex row squeezed to nothing: there, but unreadable.
+      if (rect.width === 0) {
+        out.push({ kind: "squeezed", key });
+        continue;
+      }
+      const wide = el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+      const tall = el.scrollHeight > el.clientHeight + 3 && el.clientHeight > 0;
+      const clips = (v) => v === "hidden" || v === "clip";
+      if (cs.textOverflow === "ellipsis" && wide) out.push({ kind: "truncated", key });
+      else if (wide && clips(cs.overflowX)) out.push({ kind: "clipped", key });
+      else if (wide && cs.display !== "inline") out.push({ kind: "spills", key });
+      if (tall && clips(cs.overflowY) && cs.textOverflow !== "ellipsis")
+        out.push({ kind: "clipped-tall", key });
+      if ([...el.classList].some((c) => c.startsWith("t-"))) {
+        const lines = linesOf(el);
+        if (lines > 1) out.push({ kind: `lines:${lines}`, key });
+      }
+    }
+    return out;
+  });
+  return actFailed ? [actFailed, ...findings] : findings;
+}
+
+async function fitCompare(beforeFile, afterFile) {
+  const read = async (f) => JSON.parse(await readFile(f, "utf8"));
+  const [before, after] = await Promise.all([read(beforeFile), read(afterFile)]);
+  const index = (rows) => new Map(rows.map((r) => [`${r.name}@${r.width}`, r]));
+  const b = index(before);
+  let added = 0;
+  let removed = 0;
+  for (const row of after) {
+    const id = `${row.name}@${row.width}`;
+    const prev = b.get(id);
+    if (row.error || prev?.error) {
+      console.log(
+        `${id}  ${row.error ? `after: ${row.error}` : ""}${prev?.error ? ` before: ${prev.error}` : ""}`,
+      );
+      continue;
+    }
+    const idOf = (f) => `${f.kind}|${f.key}`;
+    const had = new Set((prev?.findings ?? []).map(idOf));
+    const has = new Set(row.findings.map(idOf));
+    const now = row.findings.filter((f) => !had.has(idOf(f)));
+    const gone = (prev?.findings ?? []).filter((f) => !has.has(idOf(f)));
+    for (const f of now) console.log(`${id}  NEW ${f.kind}  ${f.key}`);
+    for (const f of gone) console.log(`${id}  GONE ${f.kind}  ${f.key}`);
+    added += now.length;
+    removed += gone.length;
+  }
+  console.log(`${added} new finding${added === 1 ? "" : "s"}, ${removed} gone`);
+}
+
 // ---------------------------------------------------------------- main
 if (mode === "capture" && positional[0]) await capture(positional[0]);
 else if (mode === "compare" && positional[1]) await compare(...positional);
 else if (mode === "compare-image" && positional[2]) await compareImage(...positional);
+else if (mode === "boards" && positional[0]) await boards(positional[0]);
 else if (mode === "props" && positional[0]) await props(positional[0]);
 else if (mode === "props-compare" && positional[1]) await propsCompare(...positional);
+else if (mode === "a11y" && positional[0]) await a11y(positional[0]);
+else if (mode === "fit" && positional[0]) await fit(positional[0]);
+else if (mode === "fit-compare" && positional[1]) await fitCompare(...positional);
 else usage();

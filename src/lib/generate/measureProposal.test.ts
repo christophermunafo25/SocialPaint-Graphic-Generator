@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { LayoutGroup, TemplateField } from "../types";
-import type { LineMeasurer } from "../render/autoFit";
+import type { LayoutGroup, TemplateField, TemplateSchema } from "../types";
+import { NO_BREAK_SPACE, type LineMeasurer } from "../render/autoFit";
 import { characterBudget, measureProposal } from "./measureProposal";
 import { repairProposal } from "./repairProposal";
 import { resolveFieldStyle } from "../brand/resolveStyle";
+import { mergeCaption } from "../caption";
+import { computeLayout } from "../render/layout";
 
 /** Deterministic fake glyphs, same convention as layout.test.ts: every
  * character is half the font size wide, with the size parsed straight out of
@@ -407,5 +409,107 @@ describe("plates and stacks", () => {
     const loose = measureProposal(schema([name]), { name: value }, null, measure);
     expect(grouped.fields).toEqual(loose.fields);
     expect(grouped.fields[0].fit).toBe("overflows");
+  });
+
+  it("measures a plated multiline with the string the layout paints", () => {
+    // Some faces draw a no-break space narrower than a space, and then
+    // joining the last two words can save a line. These 18 characters are
+    // 360px as typed, two lines inside the plate's 352, and 350px joined,
+    // one line. The plate paints that one line: 40 and 24 of padding in a
+    // 70px box. Measured as typed it would be 104 tall and too long.
+    const narrow: LineMeasurer = (text, font) => {
+      const size = parseFloat(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? "16");
+      const joins = text.split(NO_BREAK_SPACE).length - 1;
+      return (text.length - joins / 2) * size * 0.5;
+    };
+    const note = mkField({
+      fieldKey: "note",
+      type: "multiline",
+      textSizing: "shrink",
+      height: 70,
+      plateColor: "#F2F3F0",
+      platePaddingX: 24,
+      platePaddingY: 12,
+    });
+    const value = "aaaaaaaa aaaaaaa a";
+    const painted = computeLayout(schema([note]), { note: value }, null, narrow);
+    expect(painted.texts.get(note.id)).toBe(`aaaaaaaa aaaaaaa${NO_BREAK_SPACE}a`);
+    expect(painted.fieldRects.get(note.id)?.height).toBe(64);
+    const out = measureProposal(schema([note]), { note: value }, null, narrow);
+    expect(out.fields[0].fit).toBe("fits");
+    // One more letter and the pair no longer saves the line: two lines, 104
+    // tall, past the box, as painted and as measured.
+    const longer = "aaaaaaaa aaaaaaaa a";
+    expect(
+      computeLayout(schema([note]), { note: longer }, null, narrow).fieldRects.get(note.id)?.height,
+    ).toBe(104);
+    expect(measureProposal(schema([note]), { note: longer }, null, narrow).fields[0].fit).toBe(
+      "overflows",
+    );
+  });
+});
+
+describe("line breaks", () => {
+  // At 40px a 400px line holds 20 characters; "e" alone ends the paragraph.
+  const orphaning = "aaaa bbbb cccc dddd e";
+
+  it("turns fits into shrinks when the extra shrink clears an orphan, never overflows", () => {
+    const head = mkField({ fieldKey: "head", type: "multiline", textSizing: "shrink" });
+    const m = measureProposal(schema([head]), { head: orphaning }, null, measure);
+    expect(m.fields[0].fit).toBe("shrinks");
+    expect(m.ok).toBe(true);
+    // The same value without the orphan still fits at the set size.
+    const plain = measureProposal(schema([head]), { head: "aaaa bbbb cccc dddd" }, null, measure);
+    expect(plain.fields[0].fit).toBe("fits");
+  });
+
+  it("keeps a fitting value that ends in a space as fits", () => {
+    // The last two words fill a line exactly, so the typed space after them
+    // has no room beside the pair. Joined, it would measure a third line.
+    const body = mkField({ fieldKey: "body", type: "multiline", height: 80 });
+    const value = `aaaa bbbb cccc dddd ${"e".repeat(15)} `;
+    const m = measureProposal(schema([body]), { body: value }, null, measure);
+    expect(m.fields[0].fit).toBe("fits");
+    expect(m.ok).toBe(true);
+    // In a stack it takes the same room as the value without the space.
+    const below = mkField({ fieldKey: "below", height: 40 });
+    const stack = mkGroup({ children: ["body", "below"] });
+    const heightOf = (v: string) =>
+      computeLayout(
+        schema([body, below], [stack]),
+        { body: v, below: "x" },
+        null,
+        measure,
+      ).groupRects.get(stack.id)?.height;
+    expect(heightOf(value)).toBe(heightOf(value.trimEnd()));
+  });
+
+  it("hands repairs the member's own value, never the painted one", () => {
+    const head = mkField({
+      fieldKey: "head",
+      type: "multiline",
+      textSizing: "shrink",
+      height: 40,
+      minFontSizePx: 40,
+    });
+    const value = `${orphaning} ${orphaning}`;
+    const m = measureProposal(schema([head]), { head: value }, null, measure);
+    expect(m.fields[0].fit).toBe("overflows");
+    expect(m.fields[0].value).toBe(value);
+  });
+
+  it("never puts a no-break space in stored values or the caption", () => {
+    const body = mkField({ fieldKey: "body", type: "multiline", height: 80 });
+    const values = { body: orphaning };
+    const template = {
+      ...schema([body]),
+      captionTemplate: "{body}",
+    } as unknown as TemplateSchema;
+    const painted = computeLayout(template, values, null, measure).texts.get(body.id);
+    expect(painted).toBe("aaaa bbbb cccc dddd\u00A0e");
+    measureProposal(template, values, null, measure);
+    expect(values.body).toBe(orphaning);
+    expect(mergeCaption(template, values)).toBe(orphaning);
+    expect(mergeCaption(template, values)).not.toContain("\u00A0");
   });
 });
