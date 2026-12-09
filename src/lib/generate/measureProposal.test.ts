@@ -15,6 +15,15 @@ const measure: LineMeasurer = (text, font) => {
   return text.length * size * 0.5;
 };
 
+/** The same glyphs with a no-break space half as wide as a space, as some
+ * faces draw it. Joining a paragraph's last two words can then save a line,
+ * which is the one case where the painted string and the typed one measure
+ * differently. */
+const narrowNoBreak: LineMeasurer = (text, font) => {
+  const joins = text.split(NO_BREAK_SPACE).length - 1;
+  return measure(text, font) - joins * measure(" ", font) * 0.5;
+};
+
 let nextId = 0;
 const mkField = (over: Partial<TemplateField>): TemplateField => ({
   id: `f${nextId++}`,
@@ -411,17 +420,85 @@ describe("plates and stacks", () => {
     expect(grouped.fields[0].fit).toBe("overflows");
   });
 
-  it("measures a plated multiline with the string the layout paints", () => {
-    // Some faces draw a no-break space narrower than a space, and then
-    // joining the last two words can save a line. These 18 characters are
-    // 360px as typed, two lines inside the plate's 352, and 350px joined,
-    // one line. The plate paints that one line: 40 and 24 of padding in a
-    // 70px box. Measured as typed it would be 104 tall and too long.
-    const narrow: LineMeasurer = (text, font) => {
-      const size = parseFloat(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? "16");
-      const joins = text.split(NO_BREAK_SPACE).length - 1;
-      return (text.length - joins / 2) * size * 0.5;
+  it("holds a field in a plain group to its own box, whichever way the group points", () => {
+    // A plain group keeps a direction it never uses. A single line in one
+    // set to horizontal, and a paragraph in one set to vertical, are the
+    // pairings a stack would let grow.
+    const name = mkField({ fieldKey: "name" });
+    const across = mkGroup({ mode: "free", direction: "horizontal", children: ["name"] });
+    const wide = { name: "x".repeat(30) };
+    const grouped = measureProposal(schema([name], [across]), wide, null, measure);
+    expect(grouped.fields).toEqual(measureProposal(schema([name]), wide, null, measure).fields);
+    expect(grouped.fields[0].fit).toBe("overflows");
+
+    const story = mkField({ fieldKey: "story", type: "multiline" });
+    const down = mkGroup({ mode: "free", children: ["story"] });
+    const tall = measureProposal(schema([story], [down]), { story: words(9) }, null, measure);
+    expect(tall.fields[0].fit).toBe("overflows");
+  });
+
+  it("keeps today's check for a Shrink line down a column, and for a fixed box in any stack", () => {
+    const row = (key: string) =>
+      mkGroup({ direction: "horizontal", crossSize: 100, x: 0, children: [key] });
+    const column = (key: string) => mkGroup({ x: 0, children: [key] });
+    const fitIn = (field: TemplateField, group: LayoutGroup, value: string) =>
+      measureProposal(schema([field], [group]), { [field.fieldKey]: value }, null, measure)
+        .fields[0].fit;
+
+    // A single line under Shrink holds 20 characters at 40px and 44 at its
+    // 18px floor. Down a column its width is still its own box's.
+    const line = mkField({ fieldKey: "line", textSizing: "shrink" });
+    expect(fitIn(line, column("line"), "x".repeat(40))).toBe("shrinks");
+    expect(fitIn(line, column("line"), "x".repeat(60))).toBe("overflows");
+
+    // A fixed box (a paragraph under Shrink or Fill, no plate) never grows,
+    // so no stack takes its overflow: sixty words are past its floor in a
+    // column and in a row alike.
+    for (const textSizing of ["shrink", "fill"] as const) {
+      const box = mkField({ fieldKey: "box", type: "multiline", textSizing });
+      expect(fitIn(box, column("box"), words(60)), `${textSizing} in a column`).toBe("overflows");
+      expect(fitIn(box, row("box"), words(60)), `${textSizing} in a row`).toBe("overflows");
+    }
+  });
+
+  it("still holds a Free paragraph in a horizontal stack to its height", () => {
+    // Along a row a paragraph keeps its width and grows down, across the
+    // stack: nine words are three 40px lines (120) in a 100px box.
+    const story = mkField({ fieldKey: "story", type: "multiline" });
+    const row = mkGroup({ direction: "horizontal", crossSize: 100, x: 0, children: ["story"] });
+    const fitOf = (value: string) =>
+      measureProposal(schema([story], [row]), { story: value }, null, measure).fields[0].fit;
+    expect(fitOf(words(2))).toBe("fits");
+    expect(fitOf(words(9))).toBe("overflows");
+  });
+
+  it("counts a plate's paddings, and lets half a pixel of rounding pass", () => {
+    // A paragraph on a plate: two 40px lines are 80, inside the 100px box,
+    // and 104 with the plate's 24 of vertical padding, past it.
+    const quote = mkField({ fieldKey: "quote", type: "multiline", plateColor: "#F2F3F0" });
+    const fitOfQuote = (value: string) =>
+      measureProposal(schema([quote]), { quote: value }, null, measure).fields[0].fit;
+    expect(fitOfQuote("aaaaaaaa")).toBe("fits");
+    expect(fitOfQuote("aaaaaaaa aaaaaaaa aaaaaaaa")).toBe("overflows");
+
+    // A pill: "Label" is 100 wide and its plate 148 with 48 of side padding.
+    // A box 0.4 narrower still holds it, and one 0.6 narrower doesn't.
+    const fitOfTag = (width: number) => {
+      const tag = mkField({ fieldKey: "tag", plateColor: "#F2F3F0", width });
+      return measureProposal(schema([tag]), { tag: "Label" }, null, measure).fields[0].fit;
     };
+    expect(fitOfTag(148)).toBe("fits");
+    expect(fitOfTag(147.6)).toBe("fits");
+    expect(fitOfTag(147.4)).toBe("overflows");
+  });
+
+  it("measures a plated multiline with the string the layout paints", () => {
+    // With a no-break space narrower than a space, joining the last two
+    // words can save a line. These 18 characters are 360px as typed, two
+    // lines inside the plate's 352, and 350px joined, one line. The plate
+    // paints that one line: 40 and 24 of padding in a 70px box. Measured as
+    // typed it would be 104 tall and too long.
+    const narrow = narrowNoBreak;
     const note = mkField({
       fieldKey: "note",
       type: "multiline",
@@ -482,6 +559,19 @@ describe("line breaks", () => {
         measure,
       ).groupRects.get(stack.id)?.height;
     expect(heightOf(value)).toBe(heightOf(value.trimEnd()));
+  });
+
+  it("measures a Free paragraph with the string the layout paints", () => {
+    // With a no-break space narrower than a space the join saves a line:
+    // 360px as typed is two lines in 352, and 350px joined is one. The block
+    // paints 40 tall in its 45px box. Measured as typed it would be 80.
+    const body = mkField({ fieldKey: "body", type: "multiline", width: 352, height: 45 });
+    const value = "aaaaaaaa aaaaaaa a";
+    const painted = computeLayout(schema([body]), { body: value }, null, narrowNoBreak);
+    expect(painted.texts.get(body.id)).toBe(`aaaaaaaa aaaaaaa${NO_BREAK_SPACE}a`);
+    expect(painted.fieldRects.get(body.id)?.height).toBe(40);
+    const out = measureProposal(schema([body]), { body: value }, null, narrowNoBreak);
+    expect(out.fields[0].fit).toBe("fits");
   });
 
   it("hands repairs the member's own value, never the painted one", () => {

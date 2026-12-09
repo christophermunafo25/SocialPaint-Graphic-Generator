@@ -646,7 +646,10 @@ line-breaks-and-size-families program, Phase 1). A Shrink or Fill field
 first takes up to 8% more shrink, never below its floor; when that can't
 clear it, and always for Free, the last two words are joined with a
 no-break space if they fit the wrap width together and the join adds no
-line. The pair is given room for the letter spacing the browser adds after
+line. A plated field fits as Free, so it only takes the join, inside its
+paddings. Where a stack shrinks its text to fit the canvas, the join is
+taken again from the member's own text at the new size. The pair is given
+room for the letter spacing the browser adds after
 a line's last glyph, and a paragraph that holds a tab is left as typed,
 because the measure cannot know how wide the browser paints a tab. The
 joined string lives only in `LayoutResult.texts`, which the layout
