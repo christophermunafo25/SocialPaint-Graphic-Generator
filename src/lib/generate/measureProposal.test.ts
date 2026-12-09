@@ -335,12 +335,22 @@ describe("plates and stacks", () => {
     expect(fitOf(card([row]), "Part time contractor").fit).toBe("fits");
   });
 
-  it("still holds a loose pill to its own box", () => {
+  it("leaves a pill outside a stack on the measure it had before auto layout", () => {
+    // The plate rule holds inside stacks only. Loose, the pill is still read
+    // as Shrink text in its 208px box with its paddings left out: 20
+    // characters fit at 20px, above the 18px floor, so the value reads as
+    // shrinking, though the plate paints at 32px and 384 wide.
     const m = fitOf(card(), "Part time contractor");
-    expect(m.fit).toBe("overflows");
-    // 208 less 64 of padding leaves 144: "Part time" is nine 16px characters,
-    // and its ten-character prefix trims to it, so the budget is 10 x 0.9.
-    expect(m.characterBudget).toBe(9);
+    expect(m.fit).toBe("shrinks");
+    expect(m.characterBudget).toBeUndefined();
+    // Past the floor it is too long, with the budget of its own box: 23
+    // characters fit 208 at 18px, and 23 x 0.9 is 20.
+    const over = fitOf(card(), "Part time contractor, nights");
+    expect(over.fit).toBe("overflows");
+    expect(over.characterBudget).toBe(20);
+    // The same value in the row fits: the plate is 512 wide and the row
+    // ends at 937 of 953.
+    expect(fitOf(card([row]), "Part time contractor, nights").fit).toBe("fits");
   });
 
   it("calls a stacked pill too long only once the row leaves the canvas", () => {
@@ -351,10 +361,11 @@ describe("plates and stacks", () => {
     expect(m.characterBudget).toBeLessThan(value.length);
   });
 
-  it("never reports a plated Shrink field as shrinking", () => {
+  it("never reports a plated Shrink field in a stack as shrinking", () => {
     // Plates ignore Shrink and paint at the set size. In a horizontal stack
-    // a value wider than the box pushes its neighbours; read as Shrink it
-    // would have fitted at a smaller size and measured "shrinks".
+    // a value wider than the box pushes its neighbours, and measures as
+    // fitting. Outside a stack the same field is still read as Shrink text:
+    // 30 characters fit 400 at 26px, so it measures "shrinks".
     const tag = mkField({
       fieldKey: "tag",
       textSizing: "shrink",
@@ -365,8 +376,8 @@ describe("plates and stacks", () => {
     const row = mkGroup({ direction: "horizontal", crossSize: 64, children: ["tag"], x: 0 });
     const out = measureProposal(schema([tag], [row]), { tag: "x".repeat(30) }, null, measure);
     expect(out.fields[0].fit).toBe("fits");
-    const loose = measureProposal(schema([tag]), { tag: "x".repeat(18) }, null, measure);
-    expect(loose.fields[0].fit).toBe("overflows");
+    const loose = measureProposal(schema([tag]), { tag: "x".repeat(30) }, null, measure);
+    expect(loose.fields[0].fit).toBe("shrinks");
   });
 
   it("checks each branch on the right axis only", () => {
@@ -472,27 +483,32 @@ describe("plates and stacks", () => {
     expect(fitOf(words(9))).toBe("overflows");
   });
 
-  it("counts a plate's paddings, and lets half a pixel of rounding pass", () => {
-    // A paragraph on a plate: two 40px lines are 80, inside the 100px box,
-    // and 104 with the plate's 24 of vertical padding, past it.
+  it("counts a stacked plate's paddings, and lets half a pixel of rounding pass", () => {
+    // A paragraph on a plate, along a row, has to fit its box's height: two
+    // 40px lines are 80, inside the 100px box, and 104 with the plate's 24
+    // of vertical padding, past it.
     const quote = mkField({ fieldKey: "quote", type: "multiline", plateColor: "#F2F3F0" });
+    const row = mkGroup({ direction: "horizontal", crossSize: 100, x: 0, children: ["quote"] });
     const fitOfQuote = (value: string) =>
-      measureProposal(schema([quote]), { quote: value }, null, measure).fields[0].fit;
+      measureProposal(schema([quote], [row]), { quote: value }, null, measure).fields[0].fit;
     expect(fitOfQuote("aaaaaaaa")).toBe("fits");
     expect(fitOfQuote("aaaaaaaa aaaaaaaa aaaaaaaa")).toBe("overflows");
 
-    // A pill: "Label" is 100 wide and its plate 148 with 48 of side padding.
-    // A box 0.4 narrower still holds it, and one 0.6 narrower doesn't.
+    // A pill down a column has to fit its box's width: "Label" is 100 wide
+    // and its plate 148 with 48 of side padding. A box 0.4 narrower still
+    // holds it, and one 0.6 narrower doesn't.
     const fitOfTag = (width: number) => {
       const tag = mkField({ fieldKey: "tag", plateColor: "#F2F3F0", width });
-      return measureProposal(schema([tag]), { tag: "Label" }, null, measure).fields[0].fit;
+      const column = mkGroup({ x: 0, children: ["tag"] });
+      return measureProposal(schema([tag], [column]), { tag: "Label" }, null, measure).fields[0]
+        .fit;
     };
     expect(fitOfTag(148)).toBe("fits");
     expect(fitOfTag(147.6)).toBe("fits");
     expect(fitOfTag(147.4)).toBe("overflows");
   });
 
-  it("measures a plated multiline with the string the layout paints", () => {
+  it("measures a stacked plated multiline with the string the layout paints", () => {
     // With a no-break space narrower than a space, joining the last two
     // words can save a line. These 18 characters are 360px as typed, two
     // lines inside the plate's 352, and 350px joined, one line. The plate
@@ -508,21 +524,117 @@ describe("plates and stacks", () => {
       platePaddingX: 24,
       platePaddingY: 12,
     });
+    const row = mkGroup({ direction: "horizontal", crossSize: 70, x: 0, children: ["note"] });
+    const inRow = schema([note], [row]);
     const value = "aaaaaaaa aaaaaaa a";
-    const painted = computeLayout(schema([note]), { note: value }, null, narrow);
+    const painted = computeLayout(inRow, { note: value }, null, narrow);
     expect(painted.texts.get(note.id)).toBe(`aaaaaaaa aaaaaaa${NO_BREAK_SPACE}a`);
     expect(painted.fieldRects.get(note.id)?.height).toBe(64);
-    const out = measureProposal(schema([note]), { note: value }, null, narrow);
+    const out = measureProposal(inRow, { note: value }, null, narrow);
     expect(out.fields[0].fit).toBe("fits");
     // One more letter and the pair no longer saves the line: two lines, 104
     // tall, past the box, as painted and as measured.
     const longer = "aaaaaaaa aaaaaaaa a";
     expect(
-      computeLayout(schema([note]), { note: longer }, null, narrow).fieldRects.get(note.id)?.height,
+      computeLayout(inRow, { note: longer }, null, narrow).fieldRects.get(note.id)?.height,
     ).toBe(104);
-    expect(measureProposal(schema([note]), { note: longer }, null, narrow).fields[0].fit).toBe(
-      "overflows",
-    );
+    expect(measureProposal(inRow, { note: longer }, null, narrow).fields[0].fit).toBe("overflows");
+  });
+
+  describe("a plate outside a stack", () => {
+    // The plate rule waits on its own decision outside a stack. Until then
+    // a plate in no group, or in a plain group, is classified as it was
+    // before auto layout: in its set sizing mode, against its box with the
+    // paddings left out, with the string as typed.
+    const looseFit = (field: TemplateField, value: string, m: LineMeasurer = measure) =>
+      measureProposal(schema([field]), { [field.fieldKey]: value }, null, m).fields[0].fit;
+
+    it("holds a Free pill to its text's width, paddings left out", () => {
+      // "Label" is 100 wide. Its plate is 148, past a 120px box, and still
+      // measures as fitting; only the text itself outgrowing the box counts.
+      const tag = (width: number) => mkField({ fieldKey: "tag", plateColor: "#F2F3F0", width });
+      expect(looseFit(tag(120), "Label")).toBe("fits");
+      expect(looseFit(tag(100), "Label")).toBe("fits");
+      expect(looseFit(tag(99), "Label")).toBe("overflows");
+    });
+
+    it("wraps a Free paragraph at the box's width, paddings left out", () => {
+      // Two lines at the full 400 are 80, inside the 100px box, though the
+      // plate wraps at 352 and paints 104 tall. Three lines are past it.
+      const quote = mkField({ fieldKey: "quote", type: "multiline", plateColor: "#F2F3F0" });
+      expect(looseFit(quote, "aaaaaaaa aaaaaaaa aaaaaaaa")).toBe("fits");
+      expect(looseFit(quote, words(9))).toBe("overflows");
+    });
+
+    it("measures a paragraph as typed, never joined", () => {
+      // No paddings, so the wrap width is the box's either way. As typed
+      // these 18 characters are 360px, two lines in 352: 80 in a 45px box.
+      // The layout paints them joined on one line, 40 tall.
+      const note = mkField({
+        fieldKey: "note",
+        type: "multiline",
+        width: 352,
+        height: 45,
+        plateColor: "#F2F3F0",
+        platePaddingX: 0,
+        platePaddingY: 0,
+      });
+      const value = "aaaaaaaa aaaaaaa a";
+      const painted = computeLayout(schema([note]), { note: value }, null, narrowNoBreak);
+      expect(painted.fieldRects.get(note.id)?.height).toBe(40);
+      expect(looseFit(note, value, narrowNoBreak)).toBe("overflows");
+      // In a row the same field is measured as it paints.
+      const row = mkGroup({ direction: "horizontal", crossSize: 45, x: 0, children: ["note"] });
+      const stacked = measureProposal(schema([note], [row]), { note: value }, null, narrowNoBreak);
+      expect(stacked.fields[0].fit).toBe("fits");
+    });
+
+    it("reads a Shrink or Fill paragraph in its set mode", () => {
+      for (const textSizing of ["shrink", "fill"] as const) {
+        const note = mkField({
+          fieldKey: "note",
+          type: "multiline",
+          textSizing,
+          height: 70,
+          plateColor: "#F2F3F0",
+        });
+        // 19 characters are one 380px line at the full 400, so the box holds
+        // them at the set size, though the plate wraps them at 352 into two
+        // lines and paints 104 tall in the 70px box.
+        expect(looseFit(note, "aaaaaaaa aaaaaaaa a"), textSizing).toBe("fits");
+        // Nine words fit the box below the set size, so they read as
+        // shrinking, though a plate never shrinks.
+        expect(looseFit(note, words(9)), textSizing).toBe("shrinks");
+        // Sixty words are past the 18px floor in either mode.
+        expect(looseFit(note, words(60)), textSizing).toBe("overflows");
+      }
+    });
+
+    it("measures a plate in a plain group exactly as a loose one, whichever way it points", () => {
+      // Both sit clear of the canvas edge, so the plain group stays on it.
+      const tag = mkField({
+        fieldKey: "tag",
+        textSizing: "shrink",
+        plateColor: "#F2F3F0",
+        x: 200,
+        y: 200,
+      });
+      const quote = mkField({
+        fieldKey: "quote",
+        type: "multiline",
+        plateColor: "#F2F3F0",
+        x: 200,
+        y: 400,
+      });
+      const values = { tag: "x".repeat(30), quote: "aaaaaaaa aaaaaaaa aaaaaaaa" };
+      const loose = measureProposal(schema([tag, quote]), values, null, measure);
+      expect(loose.fields.map((f) => f.fit)).toEqual(["shrinks", "fits"]);
+      for (const direction of ["horizontal", "vertical"] as const) {
+        const plain = mkGroup({ mode: "free", direction, children: ["tag", "quote"] });
+        const grouped = measureProposal(schema([tag, quote], [plain]), values, null, measure);
+        expect(grouped.fields, direction).toEqual(loose.fields);
+      }
+    });
   });
 });
 

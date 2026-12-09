@@ -274,16 +274,20 @@ describe("checkRows — stacks", () => {
       canvasWidth: 953,
       canvasHeight: 267,
     };
-    const rows = [["Part time contractor", "Chicago/Remote"]];
-    const out = checkRows(stacked, null, rows, ["type", "where"], measure);
-    expect(out[0].problems).toEqual([]);
-    const loose = checkRows(
-      { ...stacked, layoutGroups: undefined },
-      null,
-      rows,
-      ["type", "where"],
-      measure,
-    );
-    expect(loose[0].problems.map((p) => p.kind)).toEqual(["overflows"]);
+    const loose = { ...stacked, layoutGroups: undefined };
+    const problemsOf = (s: typeof stacked | typeof loose, first: string) =>
+      checkRows(s, null, [[first, "Chicago/Remote"]], ["type", "where"], measure)[0].problems.map(
+        (p) => p.kind,
+      );
+    expect(problemsOf(stacked, "Part time contractor")).toEqual([]);
+    // Outside a stack a pill keeps the measure it had before auto layout:
+    // read as Shrink text in its own box, this value shrinks to fit and the
+    // row goes through.
+    expect(problemsOf(loose, "Part time contractor")).toEqual([]);
+    // Past that floor the stack is what lets a value through. 28 characters
+    // need a 512px plate, the row still ends at 937 of 953, and the loose
+    // pill refuses them.
+    expect(problemsOf(stacked, "Part time contractor, nights")).toEqual([]);
+    expect(problemsOf(loose, "Part time contractor, nights")).toEqual(["overflows"]);
   });
 });
