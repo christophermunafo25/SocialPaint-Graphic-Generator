@@ -1,7 +1,12 @@
 import React from "react";
 import photoPlaceholder from "@/assets/socialpaint/photo-placeholder.jpg";
 import { PublicLinksBody } from "../components/admin/TemplateLinksDialog";
-import { LinkPageEditorBody } from "../components/admin/LinkPageEditor";
+import { LinkPageEditor, PageEditorSurface } from "../components/admin/LinkPageEditor";
+import type { LinkPage, PageContext } from "../components/admin/linkPage";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { useBrandOptional } from "@/lib/brand/BrandContext";
+import { stores } from "@/lib/stores";
+import type { TemplateSchema } from "@/lib/types";
 import {
   AddColorButton,
   ColorCard,
@@ -805,24 +810,7 @@ function ContainersGroup() {
           onSavePage={async () => {}}
         />
       </ModalPanel>
-      <ModalPanel title="Customize page" className="sp-pageedit">
-        <LinkPageEditorBody
-          page={{
-            heading: "Tell people you're going",
-            message: "Add your name and photo, then download it and post it.",
-            pageStyle: null,
-          }}
-          context={{
-            workspaceName: "Acme Studios",
-            logos: [],
-            primaryLogoId: null,
-            logosKnown: true,
-          }}
-          confirmLabel="Save page"
-          onCancel={() => {}}
-          onConfirm={() => {}}
-        />
-      </ModalPanel>
+      <CustomizePageSample />
       <Modal
         open={open}
         onOpenChange={setOpen}
@@ -834,6 +822,79 @@ function ContainersGroup() {
           <Input placeholder="Creative Director" />
         </Field>
       </Modal>
+    </>
+  );
+}
+
+const SAMPLE_PAGE: LinkPage = {
+  heading: "Tell people you're going",
+  message: "Add your name and photo, then download it and post it.",
+  pageStyle: null,
+};
+
+/** Customize page on the local workspace's first published template, its
+ * brand and its logos: in the sheet as it draws, and full screen from Open,
+ * where it keeps what Save page keeps until the sheet reloads. */
+function CustomizePageSample() {
+  const { company } = useAuth();
+  const brand = useBrandOptional();
+  const [template, setTemplate] = React.useState<TemplateSchema | undefined>();
+  const [page, setPage] = React.useState<LinkPage>(SAMPLE_PAGE);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (!company) return;
+    let alive = true;
+    void stores.templates.listPublished(company.id).then((all) => {
+      if (alive) setTemplate(all[0]);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [company]);
+  const context: PageContext = {
+    workspaceName: company?.name ?? "Acme Studios",
+    logos: (brand?.assets ?? [])
+      .filter((a) => a.kind === "logo")
+      .map((a) => ({
+        id: a.id,
+        name: a.name,
+        url: a.url,
+        surfaces: a.metadata.surfaces,
+        createdAt: a.createdAt,
+      })),
+    primaryLogoId: brand?.kit?.primaryLogoAssetId ?? null,
+    logosKnown: true,
+    brandKit: brand?.kit ?? null,
+    template,
+  };
+  return (
+    <>
+      <div className="dev-ui-sheet__line">
+        <Button kind="neutral" onClick={() => setOpen(true)}>
+          Open Customize page
+        </Button>
+      </div>
+      <div className="sp-pageedit sp-pageedit--static">
+        <PageEditorSurface
+          title={<span className="t-title-group sp-pageedit__title">Customize page</span>}
+          page={page}
+          context={context}
+          confirmLabel="Save page"
+          onCancel={() => {}}
+          onConfirm={setPage}
+        />
+      </div>
+      <LinkPageEditor
+        open={open}
+        page={page}
+        context={context}
+        confirmLabel="Save page"
+        onCancel={() => setOpen(false)}
+        onConfirm={(next) => {
+          setPage(next);
+          setOpen(false);
+        }}
+      />
     </>
   );
 }
