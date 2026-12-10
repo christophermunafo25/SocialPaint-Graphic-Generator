@@ -32,6 +32,9 @@ import {
   TrashIcon,
   UsersIcon,
 } from "@/app/components/icons";
+import * as IconSet from "@/app/components/icons";
+import { BrandLockup, BrandLockupMark, BrandMark } from "@/app/components/BrandMark";
+import faviconUrl from "@/assets/socialpaint/favicon.svg";
 import {
   Avatar,
   Badge,
@@ -159,6 +162,14 @@ export const SHEET_GROUPS: SheetGroup[] = [
   {
     title: "Previews and containers",
     render: () => <ContainersGroup />,
+  },
+  {
+    title: "Icons",
+    render: () => <IconsGroup />,
+  },
+  {
+    title: "Logo",
+    render: () => <LogoGroup />,
   },
   {
     title: "Onboarding (Phase 8b)",
@@ -833,6 +844,46 @@ function ContainersGroup() {
           <Input placeholder="Creative Director" />
         </Field>
       </Modal>
+    </>
+  );
+}
+
+/** Every icon role (docs/design-system/icons.json): Solar Linear at 18 on
+ * the 1.5 stroke, and the five local glyphs, each named by its role. */
+function IconsGroup() {
+  const roles = Object.entries(IconSet as Record<string, unknown>).filter(([name]) =>
+    name.endsWith("Icon"),
+  ) as [string, IconSet.IconComponent][];
+  return (
+    <div className="dev-ui-sheet__line dev-ui-icons">
+      {roles.map(([name, Icon]) => (
+        <span key={name} className="dev-ui-icons__cell" title={name}>
+          <Icon />
+          <span className="t-caption-s">{name.replace(/Icon$/, "")}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Each logo placement at the size it ships: the lockup (sidebar, mobile
+ * bar, sign-in, onboarding), the collapsed rail's mark, the mark at
+ * Generate's byline (20), the public footer (16) and the link page
+ * preview (12), and the favicon. */
+function LogoGroup() {
+  return (
+    <>
+      <div className="dev-ui-sheet__line">
+        <BrandLockup />
+        <BrandLockup height={24} />
+        <BrandLockupMark />
+      </div>
+      <div className="dev-ui-sheet__line">
+        <BrandMark width={20} />
+        <BrandMark width={16} />
+        <BrandMark width={12} />
+        <img src={faviconUrl} width={32} height={32} alt="Favicon" />
+      </div>
     </>
   );
 }
