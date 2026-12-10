@@ -301,12 +301,10 @@
 /* ── Sidebar (2218:679; open 2218:577, collapsed 2218:633) ──────────────────
    The frame's first part, flush against the window's top, left and bottom:
    280 wide (it was 300), or a 76 rail, as tall as the frame, on
-   surface/shell, lighter than the page it floats over (white in Light,
-   gray/890 in Dark). It floats on Elevation/Card, the frame's one Card
-   Elevation, with its right corners on radius/shell (16) and no hairline
-   (CJ, 2026-11-30, from the Brand Templates Options file, 5:184). It sits
-   a layer above Main, so its shadow falls over Main's edge and never under
-   it. 20 around and 24 between its header, nav and account. */
+   surface/shell, a step lighter than the page (white in Light, gray/890
+   in Dark). It runs flush with square corners (radius/shell 0) and a
+   border/subtle hairline on its right, with no shadow (D9, D12, CJ,
+   2026-12-10). 20 around and 24 between its header, nav and account. */
 .sp-shell-sidebar {
   position: relative;
   z-index: 1;
@@ -323,7 +321,7 @@
   padding: var(--space-20);
   border-radius: 0 var(--radius-shell) var(--radius-shell) 0;
   background: var(--surface-shell);
-  box-shadow: var(--elevation-card);
+  box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--border-subtle);
   color: var(--text-primary);
 }
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel {

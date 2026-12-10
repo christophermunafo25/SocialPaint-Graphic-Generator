@@ -165,7 +165,7 @@
   align-items: flex-start;
   gap: var(--space-16);
   padding: var(--space-24);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
 }
 .dev-ui-sheet__stack {

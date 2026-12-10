@@ -129,7 +129,7 @@
 }
 /* The rail: cards 302 wide and 16 apart, the next one cut off at the
    content's edge under the fade (2308:4). The track keeps 12 for the
-   cards' Elevation/Card and the focus ring above, below and at both ends (a
+   cards' focus ring above, below and at both ends (a
    scroller clips both), and the rail steps back by as much at the top,
    the bottom and the start, so the cards sit where they are drawn and the
    clip falls on the content's edge. */
@@ -245,39 +245,39 @@
   margin-top: var(--space-12);
 }
 
-/* ── Template card (2308:4): 8 around the preview (radius/sm, concentric
-   with the 16 card, D18), then the
+/* ── Template card (2308:4): 8 around the preview (radius/sm, 8 inside
+   the 12 card, D15), then the
    name in Label/M over its size and variations in Caption/M, 8 apart, on
-   surface/card at radius/xl. Nothing sits on the preview and there is no
+   surface/card at radius/lg. Nothing sits on the preview and there is no
    go arrow (CJ, 2026-11-25).
    One button with the keyboard ring. Hover and focus step through its
    variations (judgement call 4), the size line naming the one showing;
-   hover grows it to 1.01 and a pointer press shrinks it
+   hover turns its edge to border/card-hover and a pointer press shrinks it
    to 0.98 (RULES.md section 6), so nothing travels and the rail's 12 of
-   room holds the edge and Elevation/Card. ── */
-/* Template Card 4018:129. Cards on surface/card draw the thin border/card
-   edge and Elevation/Card (RULES.md section 4, CJ 2026-11-24). */
+   room holds the edge and the focus ring. ── */
+/* Template Card 4018:129. Cards on surface/card are flat: a border/raised
+   hairline and no shadow (D12, CJ 2026-12-10). */
 .sp-tcard {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
 }
 button.sp-tcard {
-  transition: scale var(--motion-duration-fast) var(--motion-easing-standard);
+  transition:
+    scale var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   button.sp-tcard:hover {
-    scale: 1.01;
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
   }
 }
 :root[data-input="pointer"] button.sp-tcard:active {
@@ -290,7 +290,7 @@ button.sp-tcard {
   justify-content: center;
   aspect-ratio: var(--frame-ratio, 4 / 5);
   overflow: hidden;
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
   background: var(--surface-sunken);
 }
 /* A white template on the white card keeps its canvas edge: a hairline
@@ -415,8 +415,8 @@ button.sp-tcard {
   flex-direction: column;
   min-width: 0;
 }
-/* The stage (2322:931): surface/sunken at radius/xl, 40 in from its
-   edges, the graphic centred on it at radius/xl with Elevation/1. */
+/* The stage (2322:931): surface/sunken at radius/lg, 40 in from its
+   edges, the graphic centred on it at radius/lg with Elevation/1. */
 .sp-fill__stage {
   box-sizing: border-box;
   display: flex;
@@ -425,7 +425,7 @@ button.sp-tcard {
   justify-content: center;
   min-height: 0;
   padding: var(--space-40);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-sunken);
   container-type: inline-size;
 }
@@ -434,7 +434,7 @@ button.sp-tcard {
   width: 100%;
   aspect-ratio: var(--art-ratio, 1);
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--elevation-1-raised);
 }
 .sp-fill__note {
@@ -667,7 +667,7 @@ button.sp-tcard {
     margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-20)) calc(-1 * var(--space-20));
     padding: var(--space-12) var(--space-20)
       calc(var(--space-20) + env(safe-area-inset-bottom, 0px));
-    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     background: var(--surface-raised);
     box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   }
@@ -719,7 +719,7 @@ button.sp-tcard {
 /* ── The Details panel (new brand, 2322:918; 13:8148 in the template chat) ──
    One component, configured per place (DetailsPanel.tsx): the title in
    Title/Card, the fields 16 apart, then the footer, each 20 apart and 20
-   in from the panel's edges, on surface/raised at radius/xl with
+   in from the panel's edges, on surface/raised at radius/lg with
    Elevation/1. */
 /* ElevenLabs E1: raised surfaces are flat, so a panel on the white page draws a border/raised hairline (inside the box, so nothing moves). Details panel 6227:2623. */
 .sp-details {
@@ -729,7 +729,7 @@ button.sp-tcard {
   gap: var(--space-20);
   min-height: 0;
   padding: var(--space-20);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -933,7 +933,7 @@ button.sp-tcard {
   display: flex;
   flex-direction: column;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-1-raised);
   color: var(--text-primary);
