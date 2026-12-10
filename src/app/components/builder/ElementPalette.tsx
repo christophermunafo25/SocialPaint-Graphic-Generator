@@ -191,7 +191,7 @@ interface ElementPaletteProps {
   onAutoBuild?(): void;
 }
 
-/** The rail's Add section (322:194): Mono/Eyebrow over the tiles, 10
+/** The rail's Add section (322:194): Label/XS over the tiles, 10
  * apart, then Import when the workspace can import. */
 export function ElementPalette({
   onAdd,
@@ -213,7 +213,7 @@ export function ElementPalette({
   return (
     <>
       <section className="sp-palette" aria-labelledby="sp-palette-add">
-        <h3 id="sp-palette-add" className="t-mono-eyebrow sp-palette__title">
+        <h3 id="sp-palette-add" className="t-label-xs sp-palette__title">
           Add
         </h3>
         <div className="sp-palette__grid">
@@ -225,7 +225,7 @@ export function ElementPalette({
       </section>
       {onImportFigma && onAutoBuild && (
         <section className="sp-palette" aria-labelledby="sp-palette-import">
-          <h3 id="sp-palette-import" className="t-mono-eyebrow sp-palette__title">
+          <h3 id="sp-palette-import" className="t-label-xs sp-palette__title">
             Import
           </h3>
           <div className="sp-palette__grid">

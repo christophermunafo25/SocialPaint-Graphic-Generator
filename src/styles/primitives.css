@@ -2350,7 +2350,7 @@ button.ui-detail-tag__value {
 .ui-table-row__subtitle {
   color: var(--text-secondary);
 }
-/* A block, so its Mono/M trims to the capitals like the rest of the row. */
+/* A block, so its Body/M trims to the capitals like the rest of the row. */
 .ui-table-row__value {
   flex: none;
   width: 64px; /* as drawn */
@@ -2846,7 +2846,7 @@ button.ui-detail-tag__value {
    (CJ, 2026-09-15: stop the zoom). Every text-entry field takes 16 on a
    coarse pointer, so the viewport needs no maximum-scale, which blocked
    pinch-zoom for everyone. The fields win over their own type (the fill
-   value's Mono/Code, an inline size) with !important. A text box edited on
+   value's Caption/M, an inline size) with !important. A text box edited on
    the canvas keeps its own size: it is the graphic's type. */
 @media (pointer: coarse) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),

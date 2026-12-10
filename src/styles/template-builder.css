@@ -736,7 +736,7 @@ article.sp-tbcard {
   border: 0;
   border-top: 1px solid var(--border-subtle);
 }
-/* Add (322:194): Mono/Eyebrow over the tiles, 10 apart, and the tiles three
+/* Add (322:194): Label/XS over the tiles, 10 apart, and the tiles three
    across, 9 apart (both off the scale, as drawn). */
 .sp-palette {
   display: flex;
@@ -1071,7 +1071,7 @@ article.sp-tbcard {
   gap: var(--space-20);
   min-width: 0;
 }
-/* A section: its name in Mono/Eyebrow, then its rows, 12 apart. An add or
+/* A section: its name in Label/XS, then its rows, 12 apart. An add or
    remove at the end of the name sits centred on it without moving it. */
 .sp-insp-section {
   display: flex;
@@ -1195,7 +1195,7 @@ article.sp-tbcard {
   border-radius: var(--radius-xs);
 }
 /* The fill row (322:380): 40 tall on surface/field, the 24 swatch, the hex
-   in Mono/S and what follows it, 10 apart (as drawn). The swatch takes the
+   in Caption/M and what follows it, 10 apart (as drawn). The swatch takes the
    row step, 8 (the file draws 7). */
 /* ElevenLabs E1: a field rests on its border/field hairline. */
 .sp-hexrow {
@@ -1233,8 +1233,9 @@ article.sp-tbcard {
   flex: 1;
   min-width: 0;
   height: 100%;
-  font: var(--type-mono-s);
-  letter-spacing: var(--type-mono-s-tracking);
+  font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   color: var(--text-primary);
 }
@@ -1426,7 +1427,7 @@ article.sp-tbcard {
 }
 
 /* The fill picker's format, value and opacity row, all 36: the format
-   Select at one width whatever it shows, then the value in Mono/Code, so a
+   Select at one width whatever it shows, then the value in Caption/M, so a
    full #RRGGBB fits beside the opacity. */
 .ui-select.sp-fill-format {
   flex: none;
@@ -1437,6 +1438,7 @@ article.sp-tbcard {
   flex: 1;
   min-width: 0;
   padding-inline: var(--space-6);
-  font: var(--type-mono-code);
-  letter-spacing: var(--type-mono-code-tracking);
+  font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
+  font-variant-numeric: tabular-nums;
 }

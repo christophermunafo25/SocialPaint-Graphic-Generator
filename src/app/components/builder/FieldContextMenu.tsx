@@ -89,7 +89,8 @@ export function FieldContextMenu({ x, y, actions, onClose }: FieldContextMenuPro
           {a.shortcut && (
             <span
               style={{
-                fontFamily: "var(--font-mono)",
+                fontFamily: "var(--font-sans)",
+                fontVariantNumeric: "tabular-nums",
                 fontSize: 10,
                 color: "var(--text-secondary)",
               }}

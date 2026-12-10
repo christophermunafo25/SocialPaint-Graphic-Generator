@@ -429,12 +429,9 @@ optgroup {
 /* ── Platform UI primitives ─────────────────────────────────────────────── */
 
 .sp-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: var(--type-label-xs);
+  letter-spacing: var(--type-label-xs-tracking);
   color: var(--text-secondary);
-  font-weight: 400;
 }
 
 /* Content set at a display step is a HEADING; anything that is really a
@@ -900,7 +897,8 @@ body[data-sp-gesture] * {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   line-height: 1;
   color: var(--state-attention-on-surface);

@@ -353,7 +353,7 @@ function BulkFill({
                         </span>
                       )}
                     </td>
-                    <td className="t-mono-s px-3 py-2" style={secondary}>
+                    <td className="t-caption-m tabular-nums px-3 py-2" style={secondary}>
                       {truncate(csv.rows[0]?.[i] ?? "", 48)}
                     </td>
                     <td className="px-3 py-2" style={{ width: 240 }}>
@@ -484,7 +484,7 @@ function BulkFill({
                           cursor: "default",
                         }}
                       >
-                        <td className="t-mono-s px-3 py-2" style={secondary}>
+                        <td className="t-caption-m tabular-nums px-3 py-2" style={secondary}>
                           {c.index + 1}
                         </td>
                         <td className="t-label-s px-3 py-2" style={strong}>

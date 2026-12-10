@@ -485,7 +485,9 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 : { width: "100%", height: 48, borderRadius: "var(--radius-sm)" }
             }
           />
-          {shape === "card" && <span className="t-mono-s sp-onb-muted">{c.hex.toUpperCase()}</span>}
+          {shape === "card" && (
+            <span className="t-caption-m tabular-nums sp-onb-muted">{c.hex.toUpperCase()}</span>
+          )}
           <button
             type="button"
             className="ui-reset ui-ring sp-onb-dot__remove"

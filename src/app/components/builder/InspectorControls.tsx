@@ -5,22 +5,19 @@ import { parseHexInput } from "./inspectorValues";
 
 // ---------------------------------------------------------------------------
 // The inspector's structure, from the editor's frames (322:380): sections in
-// Mono/Eyebrow, each field a Label/XS over a 36 control, fields side by side
+// Label/XS, each field a Label/XS over a 36 control, fields side by side
 // 8 apart, and the scrubbable numeric field on the Input's look. Shared by
 // every inspector (field, group, selection, canvas) and the effects list.
 // ---------------------------------------------------------------------------
 
 /** The fill picker's own labels (FillPicker), which keeps the earlier look
  * until its own pass, its radial Center and Size included. Every label in
- * the inspector itself is Label/XS on text/secondary under its Mono/Eyebrow
+ * the inspector itself is Label/XS on text/secondary under its Label/XS
  * sections, a switch's name and the canvas gradient's Center and Size
  * included (premium polish D19). */
 export const inspectorLabelStyle: React.CSSProperties = {
-  fontFamily: "var(--font-mono)",
-  fontSize: "var(--type-caption-size)",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  fontWeight: 400,
+  font: "var(--type-label-xs)",
+  letterSpacing: "var(--type-label-xs-tracking)",
   // Secondary, not muted: the panel's labels must clear 4.5:1 in both themes
   // (muted lands ~3.5:1 on the dark surface).
   color: "var(--text-secondary)",
@@ -41,7 +38,7 @@ export const endInspectorGesture = (): void => {
 };
 export const inspectorGestureActive = (): boolean => gestureDepth > 0;
 
-/** One section (322:380): its name in Mono/Eyebrow, then its rows, 12
+/** One section (322:380): its name in Label/XS, then its rows, 12
  * apart. `headerExtra` sits at the end of the name's line (the add and
  * remove of an optional property). */
 export function InspectorSection({
@@ -60,7 +57,7 @@ export function InspectorSection({
   return (
     <section className="sp-insp-section" data-section={id} aria-labelledby={headingId}>
       <div className="sp-insp-section__head">
-        <h3 id={headingId} className="t-mono-eyebrow">
+        <h3 id={headingId} className="t-label-xs">
           {title}
         </h3>
         {headerExtra}
@@ -445,7 +442,7 @@ interface HexRowProps {
 }
 
 /** A colour on one line, as the frame's fill row (322:380): 40 tall on
- * surface/field, the swatch that opens the picker, the hex in Mono/S, and
+ * surface/field, the swatch that opens the picker, the hex in Caption/M, and
  * what follows it at the end. */
 export const HexRow = React.forwardRef<HTMLButtonElement, HexRowProps>(function HexRow(
   { swatch, swatchLabel, expanded, onSwatch, hex, text, hexLabel, disabled, onHex, children },

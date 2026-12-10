@@ -325,7 +325,7 @@ export function FieldListPanel({
               className="ui-reset ui-ring sp-form-row__main"
               aria-pressed={isSelected}
             >
-              <span className="t-mono-s sp-form-row__number">
+              <span className="t-caption-m tabular-nums sp-form-row__number">
                 {String(r.stepNo ?? 0).padStart(2, "0")}
               </span>
               <span className="t-label-s sp-form-row__name">{f.label}</span>

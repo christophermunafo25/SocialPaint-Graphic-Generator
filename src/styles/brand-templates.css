@@ -157,7 +157,7 @@
   padding-inline: var(--_lib-gutter);
 }
 
-/* The result line (2308:538): what the page shows in Mono/Eyebrow, and
+/* The result line (2308:538): what the page shows in Label/XS, and
    Clear, 12 apart. */
 .sp-lib-resultline {
   display: flex;

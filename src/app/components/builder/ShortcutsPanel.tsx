@@ -152,7 +152,8 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
                     <dt
                       className="flex-shrink-0 text-right"
                       style={{
-                        fontFamily: "var(--font-mono)",
+                        fontFamily: "var(--font-sans)",
+                        fontVariantNumeric: "tabular-nums",
                         fontSize: 11,
                         color: "var(--text-primary)",
                         minWidth: 96,

@@ -351,7 +351,7 @@ export function Select<T extends string>({
     lastGroup = group;
     return (
       <React.Fragment key={o.value}>
-        {newGroup && group && <div className="ui-menu-label t-mono-eyebrow">{group}</div>}
+        {newGroup && group && <div className="ui-menu-label t-label-xs">{group}</div>}
         <MenuRow
           id={`${id}-opt-${i}`}
           label={o.label}
