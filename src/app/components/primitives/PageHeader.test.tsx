@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { InsightsIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
@@ -73,32 +72,50 @@ describe("PageHeader", () => {
     expect(status.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("leads with the area's icon, hidden from assistive tech, and sets the title in Label/M", () => {
-    const { container } = render(<PageHeader icon={InsightsIcon} title="Insights & Analytics" />);
-    const lead = container.querySelector(".ui-page-header__lead")!;
-    const icon = lead.firstElementChild!;
-    expect(icon.tagName.toLowerCase()).toBe("svg");
-    expect(icon.getAttribute("aria-hidden")).toBe("true");
-    expect(icon.getAttribute("width")).toBe("18");
-    const heading = screen.getByRole("heading", { level: 1, name: "Insights & Analytics" });
-    expect(heading.classList.contains("t-label-m")).toBe(true);
-    expect(icon.nextElementSibling).toBe(heading);
+  it("sets the title in Title/Page, with no area icon before it", () => {
+    const { container } = render(<PageHeader title="Insights" />);
+    const heading = screen.getByRole("heading", { level: 1, name: "Insights" });
+    expect(heading.classList.contains("t-title-page")).toBe(true);
+    expect(container.querySelector("svg")).toBeNull();
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("puts the icon before the trail too", () => {
-    const { container } = render(
+  it("links one level up above the title, and the title names the page", async () => {
+    const onParent = vi.fn();
+    render(
       <PageHeader
-        icon={InsightsIcon}
-        crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
+        crumbs={[
+          { label: "Home", onClick: () => {} },
+          { label: "Creator", onClick: onParent },
+          { label: "Hiring post" },
+        ]}
       />,
     );
-    const lead = container.querySelector(".ui-page-header__lead")!;
-    expect(lead.firstElementChild?.tagName.toLowerCase()).toBe("svg");
-    expect(lead.querySelector("nav[aria-label='Breadcrumb']")).not.toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(nav.textContent).toBe("Creator");
+    await userEvent.click(screen.getByRole("button", { name: "Creator" }));
+    expect(onParent).toHaveBeenCalledTimes(1);
+    const heading = screen.getByRole("heading", { level: 1, name: "Hiring post" });
+    expect(nav.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("puts a badge after the title and the meta line under it", () => {
+    const { container } = render(
+      <PageHeader
+        title="Hiring post"
+        badge={<span>Draft</span>}
+        meta="Hiring · Edited 2 days ago"
+      />,
+    );
+    const heading = screen.getByRole("heading", { level: 1, name: "Hiring post" });
+    expect(heading.nextElementSibling?.textContent).toBe("Draft");
+    const meta = container.querySelector(".ui-page-header__meta")!;
+    expect(meta.textContent).toBe("Hiring · Edited 2 days ago");
+    expect(meta.classList.contains("t-body-s")).toBe(true);
   });
 
   it("leaves the heading to the page when the title is not it", () => {
-    render(<PageHeader icon={InsightsIcon} title="Generate" titleIsHeading={false} />);
+    render(<PageHeader title="Generate" titleIsHeading={false} />);
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByText("Generate").tagName.toLowerCase()).toBe("p");
   });

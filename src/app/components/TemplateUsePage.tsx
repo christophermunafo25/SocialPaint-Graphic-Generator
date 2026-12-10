@@ -108,7 +108,6 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   // template chat from here.
   const header = (
     <PageHeader
-      icon={AREA_ICON.brandTemplates}
       crumbs={[
         { label: "Brand Templates", onClick: () => navigate({ name: "portal" }) },
         { label: template.name },

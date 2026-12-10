@@ -1,6 +1,7 @@
 import React from "react";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
-import { cx, type IconComponent } from "./cx";
+import { ChevronRightIcon } from "@/app/components/icons";
+import { cx } from "./cx";
 
 export interface Crumb {
   label: string;
@@ -15,6 +16,36 @@ export interface Crumb {
 const isPlainClick = (e: React.MouseEvent) =>
   !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
+/** An earlier crumb: a real link when it has an address, else a button. */
+function CrumbLink({ crumb }: { crumb: Crumb }) {
+  return crumb.href ? (
+    <a
+      href={crumb.href}
+      className="ui-reset ui-ring t-body-s ui-breadcrumb__link"
+      onClick={(e) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        crumb.onClick?.();
+      }}
+    >
+      {crumb.label}
+    </a>
+  ) : (
+    <button
+      type="button"
+      className="ui-reset ui-ring t-body-s ui-breadcrumb__link"
+      onClick={crumb.onClick}
+    >
+      {crumb.label}
+    </button>
+  );
+}
+
+/** The divider between crumbs: a 14 chevron on text/secondary. */
+const CrumbDivider = () => (
+  <ChevronRightIcon size={14} className="ui-icon ui-breadcrumb__divider" aria-hidden />
+);
+
 export interface BreadcrumbProps {
   crumbs: Crumb[];
   /** The id of the last crumb, which names the page and is its heading. */
@@ -25,9 +56,9 @@ export interface BreadcrumbProps {
   className?: string;
 }
 
-/** Breadcrumb (Figma 2213:111): the trail in Label/M, 8 apart. Earlier
- * crumbs are links on text/secondary with a slash between them; the last
- * names the page, on text/primary, and is its heading. */
+/** Breadcrumb (patterns.md section 2): the trail in Body/S, 8 apart, with a
+ * 14 chevron between crumbs. Earlier crumbs are links on text/secondary;
+ * the last names the page, on text/primary, and is its heading. */
 export function Breadcrumb({
   crumbs,
   currentId,
@@ -41,39 +72,17 @@ export function Breadcrumb({
       <ol>
         {crumbs.map((crumb, i) => (
           <li key={`${i}-${crumb.label}`}>
-            {i > 0 && (
-              <span className="t-label-m ui-breadcrumb__divider" aria-hidden>
-                /
-              </span>
-            )}
+            {i > 0 && <CrumbDivider />}
             {i === last ? (
               <Current
                 id={currentId}
-                className="t-label-m ui-breadcrumb__current"
+                className="t-body-s ui-breadcrumb__current"
                 aria-current="page"
               >
                 {crumb.label}
               </Current>
-            ) : crumb.href ? (
-              <a
-                href={crumb.href}
-                className="ui-reset ui-ring t-label-m ui-breadcrumb__link"
-                onClick={(e) => {
-                  if (!isPlainClick(e)) return;
-                  e.preventDefault();
-                  crumb.onClick?.();
-                }}
-              >
-                {crumb.label}
-              </a>
             ) : (
-              <button
-                type="button"
-                className="ui-reset ui-ring t-label-m ui-breadcrumb__link"
-                onClick={crumb.onClick}
-              >
-                {crumb.label}
-              </button>
+              <CrumbLink crumb={crumb} />
             )}
           </li>
         ))}
@@ -83,25 +92,27 @@ export function Breadcrumb({
 }
 
 interface PageHeaderShared {
-  /** The area's icon, at 18 on text/secondary before the title or the
-   * trail, hidden from assistive tech. A page one level down takes its
-   * parent area's (areas.ts). */
-  icon?: IconComponent;
-  /** The page's actions, on the right, 8 apart. */
+  /** The page's actions, on the right, 8 apart and centred on the title
+   * row: a ghost More first, neutral buttons, the one primary last. */
   actions?: React.ReactNode;
   /** A quiet line before the actions, in Body/S (a detail page's save
    * status), read out politely as it changes. */
   status?: React.ReactNode;
+  /** A status Badge, 12 after the title. */
+  badge?: React.ReactNode;
+  /** The meta line under the title, in Body/S on text/secondary: counts
+   * and dates joined by a middle dot. */
+  meta?: React.ReactNode;
   className?: string;
 }
 
 export type PageHeaderProps = PageHeaderShared &
   (
     | {
-        /** Title kind: the page's name, in Label/M on text/secondary. */
+        /** The page's name, in Title/Page. */
         title: React.ReactNode;
-        /** False when the page sets its own heading under the header row
-         * (Generate Start's greeting), so the title is not a second h1. */
+        /** False when the page sets its own heading (Generate Start's
+         * greeting), so the title is not a second h1. */
         titleIsHeading?: boolean;
         crumbs?: undefined;
         currentId?: undefined;
@@ -110,56 +121,72 @@ export type PageHeaderProps = PageHeaderShared &
     | {
         title?: undefined;
         titleIsHeading?: undefined;
-        /** Breadcrumb kind: the trail in place of a title. */
+        /** The trail to the page: the crumb before the last is the parent the
+         * breadcrumb links back to, and the last names the page. */
         crumbs: Crumb[];
         /** The page heading's id, for a region it names. */
         currentId?: string;
-        /** False when the page sets its own title under the trail. */
+        /** False when the page sets its own title. */
         currentIsHeading?: boolean;
       }
   );
 
-/** Page header (Figma 4015:764): one row 36 tall, in the frame's 64 header
- * row. The area's icon leads, then the title or the breadcrumb, 8 apart;
- * the page's actions sit on the right. The title or the breadcrumb's last
- * crumb is the page's heading. */
+/** Page header (patterns.md section 2; Studio 01 `10:2`, 02 `11:254`, 03
+ * `12:378`), at the top of the page's content. A breadcrumb one level up
+ * when the page sits under another, the title in Title/Page 12 under it,
+ * an optional Badge 12 after the title, and a meta line 8 under the title;
+ * the actions on the right, centred on the title row. The area's icon no
+ * longer leads it (J8): the sidebar names the area. */
 export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(function PageHeader(
   {
-    icon: Icon,
     title,
     titleIsHeading = true,
     crumbs,
     currentId,
-    currentIsHeading,
+    currentIsHeading = true,
     actions,
     status,
+    badge,
+    meta,
     className,
   },
   ref,
 ) {
-  const Title = titleIsHeading ? "h1" : "p";
+  const parent = crumbs && crumbs.length > 1 ? crumbs[crumbs.length - 2] : undefined;
+  const name = crumbs ? crumbs[crumbs.length - 1]?.label : title;
+  const isHeading = crumbs ? currentIsHeading : titleIsHeading;
+  const Title = isHeading ? "h1" : "p";
   return (
     <header ref={ref} className={cx("ui-page-header", className)}>
-      <div className="ui-page-header__lead">
-        {Icon && (
-          <Icon size={18} strokeWidth={1.5} className="ui-icon ui-page-header__icon" aria-hidden />
-        )}
-        {crumbs ? (
-          <Breadcrumb crumbs={crumbs} currentId={currentId} currentIsHeading={currentIsHeading} />
-        ) : (
-          <Title className="t-label-m ui-page-header__title">{title}</Title>
+      {parent && (
+        <nav aria-label="Breadcrumb" className="ui-page-header__crumb">
+          <CrumbLink crumb={parent} />
+          <CrumbDivider />
+        </nav>
+      )}
+      <div className="ui-page-header__row">
+        <div className="ui-page-header__lead">
+          <Title
+            id={currentId}
+            className="t-title-page ui-page-header__title"
+            aria-current={crumbs ? "page" : undefined}
+          >
+            {name}
+          </Title>
+          {badge}
+        </div>
+        {(status || actions) && (
+          <div className="ui-page-header__end">
+            {status && (
+              <span className="t-body-s ui-page-header__status" role="status">
+                {status}
+              </span>
+            )}
+            {actions && <div className="ui-page-header__actions">{actions}</div>}
+          </div>
         )}
       </div>
-      {(status || actions) && (
-        <div className="ui-page-header__end">
-          {status && (
-            <span className="t-body-s ui-page-header__status" role="status">
-              {status}
-            </span>
-          )}
-          {actions && <div className="ui-page-header__actions">{actions}</div>}
-        </div>
-      )}
+      {meta && <p className="t-body-s ui-page-header__meta">{meta}</p>}
     </header>
   );
 });

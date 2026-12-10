@@ -1759,9 +1759,9 @@ button.ui-detail-tag__value {
   transition-timing-function: var(--motion-easing-exit);
 }
 
-/* ── Breadcrumb (2213:111): the trail in Label/M, 8 apart. Earlier crumbs
-   and the slashes are on text/secondary; the last, the page's heading, on
-   text/primary. ── */
+/* ── Breadcrumb (patterns.md section 2): the trail in Body/S, 8 apart.
+   Earlier crumbs and the 14 chevrons are on text/secondary; the last, the
+   page's heading, on text/primary. ── */
 .ui-breadcrumb {
   min-width: 0;
 }
@@ -1787,6 +1787,9 @@ button.ui-detail-tag__value {
 .ui-breadcrumb__divider,
 .ui-breadcrumb__link {
   color: var(--text-secondary);
+}
+.ui-breadcrumb__divider {
+  flex: none;
 }
 /* A text link's box is its capitals, so it is padded out and pulled back by
    the same amount: the ring clears the letters, the hit area reaches 24,
@@ -1824,29 +1827,37 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 
-/* ── Page header (4015:764): one row 36 tall. The area's icon (18, on
-   text/secondary) then the title (Label/M on text/secondary) or the
-   breadcrumb, 8 apart, on the left; on the right a quiet status line, then
-   the page's actions 8 apart. ── */
+/* ── Page header (patterns.md section 2): at the top of the page's content.
+   The breadcrumb (one level up, Body/S on text/secondary, a 14 chevron)
+   12 over the title row; the title in Title/Page, a Badge 12 after it, and
+   the actions 8 apart on the right, centred on the title row, with a quiet
+   status line 16 before them; the meta line in Body/S on text/secondary,
+   8 under the title. ── */
 .ui-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  color: var(--text-primary);
+}
+.ui-page-header__crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ui-page-header__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
   min-height: var(--size-control-md);
-  color: var(--text-primary);
 }
 .ui-page-header__lead {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   min-width: 0;
-}
-.ui-page-header__icon {
-  flex: none;
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-  color: var(--text-secondary);
 }
 .ui-page-header__title {
   margin: 0;
@@ -1858,6 +1869,10 @@ button.ui-detail-tag__value {
      the line. */
   padding-block: 0.3em;
   margin-block: -0.3em;
+  color: var(--text-primary);
+}
+.ui-page-header__meta {
+  margin: calc(var(--space-8) - var(--space-12)) 0 0;
   color: var(--text-secondary);
 }
 .ui-page-header__end {

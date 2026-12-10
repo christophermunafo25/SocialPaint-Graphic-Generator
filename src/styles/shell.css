@@ -84,18 +84,16 @@
   }
 }
 
-/* ── Main: one page (Brand Templates 6010:2066) ──
-   The header row (6029:12824), 64 tall with a border/subtle hairline under
-   it and the 36 Page Header centred in it, then the content, each the full
-   width of Main with a 32 gutter inside it. Main has nothing above it, and
-   the footer links keep 16 under them so they never meet the window's
-   edge. The 24 under the header row is the content's own top
-   padding and the gutters its side padding, so a card's shadow is never
-   cut by the content's edge. "scroll": the header row, the content and
-   the footer links scroll inside the frame as one page, and nothing
-   sticks. "self": the content is a column as tall as Main allows and the
-   page scrolls its own region inside it. "bare": the builder editor fills
-   Main. */
+/* ── Main: one page (Studio 01 `10:2`, patterns.md section 2) ──
+   The page header sits in the content's inset, 32 from the top and 40 in
+   from the sides (D16), with no header row or hairline above it; the
+   content follows 32 under it, 40 in, and the footer links keep 16 under
+   them so they never meet the window's edge. The gutters are the
+   content's own padding, so a card's shadow is never cut by its edge.
+   "scroll": the header, the content and the footer links scroll inside
+   the frame as one page, and nothing sticks. "self": the content is a
+   column as tall as Main allows and the page scrolls its own region
+   inside it. "bare": the builder editor fills Main. */
 .sp-frame[data-kind="bare"] .sp-frame__body > .sp-page {
   padding: 0;
 }
@@ -162,14 +160,13 @@
   .sp-frame[data-kind="scroll"] .sp-frame__body {
     flex: 1 0 auto;
   }
+  /* The page header sits in the content's inset (D16, J8): 32 from the
+     top, 40 in from the sides, and the content 32 under it. */
   .sp-frame__head {
     display: flex;
     flex: none;
-    align-items: center;
     box-sizing: border-box;
-    /* 64, with no hairline under it (CJ, 2026-11-25). */
-    min-height: var(--space-64);
-    padding-inline: var(--space-32);
+    padding: var(--space-32) var(--space-40) 0;
   }
   .sp-frame__head > * {
     flex: 1 1 auto;
@@ -180,7 +177,7 @@
      page that scrolls its own region takes it as a margin. */
   .sp-frame__foot {
     flex: none;
-    padding: 0 var(--space-32) var(--space-16);
+    padding: 0 var(--space-40) var(--space-16);
   }
   .sp-frame[data-kind="self"] .sp-frame__foot {
     margin-top: var(--space-24);
@@ -197,17 +194,14 @@
      into the gutters by --page-pad. Positioned, so an absolute child (a
      screen-reader-only label) anchors to the content. */
   .sp-frame .sp-frame__body > .sp-page {
-    --page-pad: var(--space-32);
+    --page-pad: var(--space-40);
     position: relative;
     flex: 1 1 auto;
     box-sizing: border-box;
     max-width: none;
     min-height: 0;
     margin: 0;
-    padding: 0 var(--space-32) var(--space-24);
-  }
-  .sp-frame[data-head] .sp-frame__body > .sp-page {
-    padding-top: var(--space-24);
+    padding: var(--space-32) var(--space-40) var(--space-40);
   }
   .sp-frame[data-kind="scroll"] .sp-frame__body > .sp-page {
     flex: 1 0 auto;

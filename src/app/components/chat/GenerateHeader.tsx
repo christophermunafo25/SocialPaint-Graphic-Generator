@@ -1,7 +1,6 @@
 import React from "react";
 import { HistoryIcon, PlusIcon } from "@/app/components/icons";
 import { Button, PageHeader } from "../primitives";
-import { AREA_ICON } from "../areas";
 
 /** Generate's page header over a chat (new brand, 13:2985): "Generate" /
  * the chat's title, then History and New chat, both Neutral. "Generate" starts a
@@ -20,7 +19,6 @@ export const GenerateHeader = React.forwardRef<
   return (
     <PageHeader
       ref={ref}
-      icon={AREA_ICON.generate}
       currentId={titleId}
       crumbs={
         title
