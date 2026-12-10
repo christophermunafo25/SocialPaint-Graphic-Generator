@@ -282,7 +282,6 @@
 .sp-brand-lockup {
   display: block;
   flex: none;
-  color: var(--logo-ink);
 }
 .sp-brand-lockup > svg,
 .sp-brand-lockup-mark {
@@ -290,12 +289,18 @@
 }
 .sp-brand-lockup-mark {
   flex: none;
-  color: var(--logo-ink);
 }
 .sp-brand-mark {
   display: block;
   flex: none;
-  color: var(--text-secondary);
+}
+/* The logo's two colors (foundations.md section 9): the mark in logo/mark
+   (Slime in both themes) and the wordmark in logo/ink. */
+.sp-logo-mark {
+  fill: var(--logo-mark);
+}
+.sp-logo-ink {
+  fill: var(--logo-ink);
 }
 
 /* ── Sidebar (2218:679; open 2218:577, collapsed 2218:633) ──────────────────

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, luminance, pageLook, parseHex } from "./pageLook";
+import { contrast, luminance, markMeltsInto, pageLook, parseHex } from "./pageLook";
 
 describe("parseHex", () => {
   it("reads #RRGGBB in either case", () => {
@@ -167,5 +167,23 @@ describe("pageLook", () => {
         }
       }
     });
+  });
+});
+
+describe("the footer's mark", () => {
+  const rgb = (hex: string) => parseHex(hex)!;
+
+  it("takes the page's ink on Slime, Lime and Mint grounds", () => {
+    for (const pageColor of ["#2BFFA3", "#BCFFDA", "#E6FFF1"]) {
+      expect(markMeltsInto(rgb(pageColor)), pageColor).toBe(true);
+      expect(pageLook({ pageColor }).style["--logo-mark"], pageColor).toBe("var(--logo-ink)");
+    }
+  });
+
+  it("stays Slime on white, black, grays, other hues and a deep green", () => {
+    for (const pageColor of ["#FFFFFF", "#000000", "#F5F5F5", "#D8EDFF", "#FFDEFC", "#123D34"]) {
+      expect(markMeltsInto(rgb(pageColor)), pageColor).toBe(false);
+      expect(pageLook({ pageColor }).style["--logo-mark"], pageColor).toBeUndefined();
+    }
   });
 });
