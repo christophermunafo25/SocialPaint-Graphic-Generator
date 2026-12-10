@@ -159,6 +159,10 @@ export function PageEditorSurface({
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState<Picking | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  // A press that starts while a color's editor is open only closes it, by
+  // mouse or by touch. The page's own control lies under everything, so
+  // the press that closes an editor would otherwise open one at once.
+  const pressedOpen = useRef(false);
 
   /** The page as a save would send it: the words as the page shows them,
    * and the look without a logo that has left the workspace. */
@@ -170,7 +174,13 @@ export function PageEditorSurface({
       pageStyle: Object.keys(kept).length > 0 ? kept : null,
     };
   }, [heading, message, style, context]);
-  const dirty = Object.keys(pageChanges(page, draft)).length > 0;
+  // Changed means changed from the page as it opened here, where a logo
+  // that has left already shows as the primary. A save still drops it.
+  const opened = useMemo<LinkPage>(() => {
+    const kept = withoutGoneLogo(page.pageStyle ?? {}, context);
+    return { ...page, pageStyle: Object.keys(kept).length > 0 ? kept : null };
+  }, [page, context]);
+  const dirty = Object.keys(pageChanges(opened, draft)).length > 0;
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const look = useMemo<PublicPage>(
@@ -204,6 +214,9 @@ export function PageEditorSurface({
     swatch: Element | null,
     anchorTo: "point" | "part",
   ) => {
+    const closing = event.detail > 0 && pressedOpen.current;
+    pressedOpen.current = false;
+    if (closing) return;
     const opener = event.currentTarget;
     const root = opener.closest(".sp-public");
     if (!root) return;
@@ -274,7 +287,13 @@ export function PageEditorSurface({
         </Button>
       </div>
       <Popover.Root open={picking !== null} onOpenChange={(next) => !next && setPicking(null)}>
-        <div ref={canvasRef} className="sp-pageedit__canvas">
+        <div
+          ref={canvasRef}
+          className="sp-pageedit__canvas"
+          onPointerDownCapture={() => {
+            pressedOpen.current = picking !== null;
+          }}
+        >
           <PublicFrame
             page={look}
             edit={{
@@ -632,6 +651,7 @@ function ColorEditor({
   // A press outside moves focus where it lands; a key hands it back to the
   // part the editor opened from.
   const leftByPointer = useRef(false);
+  const hexRef = useRef<HTMLInputElement>(null);
   const commit = () => {
     const match = HEX_RE.exec(draft.trim());
     if (match) onChange(`#${match[1].toUpperCase()}`);
@@ -649,6 +669,9 @@ function ColorEditor({
         aria-label={label}
         onEscapeKeyDown={() => onChange(picking.openedOn)}
         onPointerDownOutside={() => {
+          // The press closes the editor before the hex field's blur can
+          // keep what was typed there, so it is kept here.
+          commit();
           leftByPointer.current = true;
         }}
         onCloseAutoFocus={(e) => {
@@ -673,7 +696,11 @@ function ColorEditor({
             <Button
               kind="ghost"
               size="sm"
-              onClick={() => onChange(undefined)}
+              onClick={() => {
+                onChange(undefined);
+                // Clear goes once pressed, so focus stays in the editor.
+                hexRef.current?.focus();
+              }}
               aria-label={`Clear ${label.charAt(0).toLowerCase()}${label.slice(1)}`}
             >
               Clear
@@ -684,6 +711,7 @@ function ColorEditor({
         <div className="sp-color-pop__row">
           <span className="sp-color-pop__chip" aria-hidden style={{ background: shown }} />
           <Input
+            ref={hexRef}
             size="sm"
             value={draft}
             placeholder={picking.shown ?? "#RRGGBB"}

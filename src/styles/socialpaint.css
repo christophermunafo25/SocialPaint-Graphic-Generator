@@ -676,19 +676,22 @@ optgroup {
   border: 1px solid var(--border-strong);
 }
 
+/* Customize page's color editors stay by the part they color at every
+   width, so the part stays in view as its color changes: on a phone the
+   sheet would cover Download PNG, which sticks to the same foot. */
 @media (max-width: 1023px) {
-  [data-radix-popper-content-wrapper]:has(> .sp-color-pop) {
+  [data-radix-popper-content-wrapper]:has(> .sp-color-pop:not(.sp-pageedit__pop)) {
     position: fixed !important;
     inset: auto 0 0 0 !important;
     transform: none !important;
     min-width: 0 !important;
   }
-  .sp-color-pop {
+  .sp-color-pop:not(.sp-pageedit__pop) {
     width: 100%;
     border-radius: var(--radius-media) var(--radius-media) 0 0;
     padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
   }
-  .sp-color-pop .react-colorful {
+  .sp-color-pop:not(.sp-pageedit__pop) .react-colorful {
     height: 200px;
   }
 }

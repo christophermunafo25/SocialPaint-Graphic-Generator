@@ -1118,7 +1118,7 @@ button.sp-tcard {
 
 /* ── Customize page (migration 0053; CJ, 2026-12-09): the link's page
    itself, full screen over Public links, edited where it stands. A bar on
-   the app's own page, 64 tall with a hairline under it and the page's
+   the app's own page, 64 tall with a hairline at its foot and the page's
    gutters at its sides: the title, then Cancel and the save. Under it the
    page scrolls in the link's colors and theme, as tall as the window
    leaves it at least. ── */
@@ -1130,6 +1130,9 @@ button.sp-tcard {
   flex-direction: column;
   background: var(--surface-page);
   color: var(--text-primary);
+  /* It covers the local backend's banner, so the sticky footer below 1024
+     keeps no room for it. */
+  --dev-banner-h: 0px;
 }
 .sp-pageedit:focus {
   outline: none;
@@ -1184,7 +1187,7 @@ button.sp-tcard {
    moves the page when it takes focus, and its ring outlines what you
    see. */
 .sp-public[data-editing] {
-  --_public-chrome: calc(var(--space-64) + var(--stroke-hairline));
+  --_public-chrome: var(--space-64);
   position: relative;
   isolation: isolate;
 }
@@ -1271,13 +1274,15 @@ button.sp-tcard {
 
 /* The form's colors: a control over the stage and one over Download PNG,
    in their shapes, and a shield over the rest of the panel, placed where
-   FillSlot measures them. */
+   FillSlot measures them. They sit over the panel's footer, which sticks
+   on z 1 below 1024, so Download PNG's ring shows there too. */
 .sp-pageedit__fill {
   position: relative;
 }
 .sp-pageedit__shield,
 .sp-pageedit__target {
   position: absolute;
+  z-index: 2;
 }
 .sp-pageedit__target {
   background: transparent;
@@ -1296,9 +1301,7 @@ button.sp-tcard {
    heading, message or logo is outlined dashed in the page's secondary
    ink, so its place shows. The page's own outline sits inside its edge. */
 .sp-pageedit__text,
-.sp-pageedit__logo {
-  outline-offset: var(--space-4);
-}
+.sp-pageedit__logo,
 .sp-pageedit__target {
   outline-offset: var(--focus-offset);
 }

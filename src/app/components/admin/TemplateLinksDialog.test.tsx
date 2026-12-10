@@ -419,4 +419,61 @@ describe("Customize page", () => {
     // Escape closed the color's editor only.
     expect(screen.getByRole("dialog", { name: "Customize page" })).toBeTruthy();
   });
+
+  it("keeps a hex typed in a color's editor when Save page closes it", async () => {
+    const props = setup();
+    const dialog = await openCustomize();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Page color" }));
+    const editor = await screen.findByRole("dialog", { name: "Page color" });
+    await userEvent.type(within(editor).getByLabelText("Page color hex value"), "0f172a");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save page" }));
+    expect(props.onSavePage).toHaveBeenCalledWith(LINK, {
+      heading: null,
+      message: null,
+      pageStyle: { pageColor: "#0F172A" },
+    });
+  });
+
+  it("only closes a color's editor when the page is pressed while it is open", async () => {
+    setup();
+    const dialog = await openCustomize();
+    const ground = within(dialog).getByRole("button", { name: "Page color" });
+    await userEvent.click(ground);
+    await screen.findByRole("dialog", { name: "Page color" });
+    await userEvent.click(ground);
+    await closed("Page color");
+    await userEvent.click(ground);
+    expect(await screen.findByRole("dialog", { name: "Page color" })).toBeTruthy();
+  });
+
+  it("keeps focus in a color's editor once Clear is pressed", async () => {
+    setup({ links: [{ ...LINK, pageStyle: { pageColor: "#0F172A" } }] });
+    const dialog = await openCustomize("Edit the page for Recruiting partners");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Page color" }));
+    const editor = await screen.findByRole("dialog", { name: "Page color" });
+    await userEvent.click(within(editor).getByRole("button", { name: "Clear page color" }));
+    expect(document.activeElement).toBe(within(editor).getByLabelText("Page color hex value"));
+  });
+
+  it("leaves on Escape when the only difference is a logo that has left", async () => {
+    const link: TemplateLink = {
+      ...LINK,
+      pageStyle: { logo: "0b5e8f4c-7d3a-4b8e-9c1f-2a6d7e8f9a0b" },
+    };
+    const props = setup({
+      links: [link],
+      pageContext: {
+        workspaceName: "Acme Studios",
+        primaryLogoId: "logo-a",
+        logos: [
+          { id: "logo-a", name: "Wordmark", url: "https://x.test/a.png", createdAt: "2026-01-02" },
+        ],
+        logosKnown: true,
+      },
+    });
+    await openCustomize("Edit the page for Recruiting partners");
+    await userEvent.keyboard("{Escape}");
+    await closed("Customize page");
+    expect(props.onSavePage).not.toHaveBeenCalled();
+  });
 });
