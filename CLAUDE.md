@@ -20,7 +20,7 @@ A multi-tenant brand template platform. Admins build locked graphic templates, m
 ## Rules
 
 - No hex literals in TSX, no off-scale spacing, and no emoji anywhere, including comments and copy.
-- Platform UI follows `docs/design/elevenlabs/RULES.md`.
+- Platform UI follows the design system in `docs/design-system/` (start at its README, or load the `design-system` skill). `docs/design/elevenlabs/RULES.md` still applies where the design system is silent.
 - Copy is sentence case and second person, with no exclamation points, no em dashes, and no helper lines explaining how the UI works.
 - Migrations are additive. Add the next number and never edit a committed migration (a hook blocks it).
 - Every model call is a forced tool call whose result is validated before use.
@@ -30,6 +30,7 @@ A multi-tenant brand template platform. Admins build locked graphic templates, m
 Programs live in `docs/`, each with a plan, rules, and one prompt per phase:
 
 - `docs/design/elevenlabs/`: the platform UI from the Figma file "Master UX-UI New Brand Eleven Labs Inspired". It builds on `docs/design/new-brand/` and `docs/design/new-look/`, the programs before it.
+- `docs/design/studio/`: Creator, the Studio shell and the new logo, from the Figma file "SocialPaint · Studio Reimagined" (`YrOEt4BJQa1T45FBZ56TWr`), which has been the design system's source of truth (tokens included) since 2026-12-10. It follows `docs/design-system/` and runs without plan mode or gates, as its `IMPLEMENT.md` says.
 - `docs/brand-system/`: Brand Studio as a complete graphic design system, and generation that works like a senior designer on the brand team.
 
 For each phase, plan in plan mode first, then build in steps, committing after each step with `npm run verify` green, and stop at every gate the prompt names. Report anything outside the phase's scope instead of changing it. Before opening the pull request, run the `phase-reviewer` subagent, and the `fidelity-checker` subagent when the phase touches rendering, export, import or template types.

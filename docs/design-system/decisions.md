@@ -1,0 +1,55 @@
+# Decisions
+
+Every decision that shapes the system, in the order it was made, with who made it, why and what it reaches. CJ's decisions are settled. Judgement calls are Claude's, made where nothing decided the question; each stands until CJ changes it, and a pull request that relies on one names it. Add a row for every new decision, and never rewrite an old row: a reversal is a new row that names the one it replaces.
+
+## CJ's decisions
+
+| # | Date | Decision | Reaches |
+|---|---|---|---|
+| D1 | 2026-12-10 | Reimagine the admin side (Creator and Brand Studio) with a new structure and roadmap features, in the current brand, as one direction in Light with key screens again in Dark | The Studio file's screens |
+| D2 | 2026-12-10 | Restyle first, roadmap after. Roadmap features wait for their own phases | `docs/design/studio/PLAN.md` phase order |
+| D3 | 2026-12-10 | Build an AI-ready design system before restyling, following the designsystems.surf "AI-ready design system roadmap" | This folder, the Studio file's doc pages |
+| D4 | 2026-12-10 | The system lives in Figma and in the repo | The Studio file, `docs/design-system/`, the design-system skill |
+| D5 | 2026-12-10 | The Studio file (`YrOEt4BJQa1T45FBZ56TWr`) is the source of truth. The ElevenLabs master stops being a token source, and the exporter moves to the Studio file | `design/tokens/figma-export/code.js`, `master.tokens.json`, `tokens.css` |
+| D6 | 2026-12-10 | Define and Create in depth; Adopt and Evolve as a one-page operating model | `operating-model.md` |
+| D7 | 2026-12-10 | Icons move from Lucide to Solar | `icons.md`, every icon import |
+| D8 | 2026-12-10 | The new logo everywhere: the mark on Slime (`logo/mark`) beside the wordmark on `logo/ink`, including Generate's byline and the public link page's footer, which drew the older mark | `BrandMark.tsx`, `brandArt.ts`, `chat/Messages.tsx`, `public/PublicFrame.tsx`, `admin/LinkPageEditor.tsx` |
+| D9 | 2026-12-10 | The Studio sidebar: 240 wide, flush, with the workspace switcher, Search and the Studio group | `layout/sidebar-width`, `radius/shell`, `Sidebar.tsx`, `shell.css` |
+| D10 | 2026-12-10 | Brand Studio keeps its current layout and function. It gains color roles and pairings, rules for its other brand elements, and References (kept and expanded) as roadmap work | Brand Studio phases |
+| D11 | 2026-12-10 | "Creator" everywhere: the area that was Template Builder and Templates is Creator in the nav, page titles, breadcrumbs and docs | Labels and docs; routes keep their paths (J5) |
+| D12 | 2026-12-10 | Cards are flat. `Elevation/Card` and `shadow/card` are retired | Every card, `--elevation-card` readers |
+| D13 | 2026-12-10 | Inter Tight only. The five Mono styles and `font/mono` are retired | The 29 `.t-mono-*` uses, `--font-mono` readers |
+| D14 | 2026-12-10 | Color stays free in Creator. Admins pick any color in the fill picker the way they do today, with the brand's colors and recent colors offered as suggestions. No rule limits, warns on or corrects a color choice, and brand color roles never become rules for it. The workspace's existing off-palette setting is unchanged | The editor's Color row (04 now draws today's fill row instead of role chips), `FillPicker`, Test mode's checks, Brand Studio's roadmap |
+| D15 | 2026-12-10 | Wells keep 8 corners inside 12 cards padded 8 (template and starter cards), as drawn, though exact nesting would give 4. Answers Q1 | Template and starter cards |
+| D16 | 2026-12-10 | Page spacing is normalized: `space/32` at the top of every page, `space/32` between page sections, `space/16` from a section's header to its content. 01 and 02 were changed to match. Answers Q2 | Every page's main inset and sections |
+| D17 | 2026-12-10 | The favicon is the Slime mark on a black tile (`plate/dark`, 8 corners at 32), with no grain | `src/assets/socialpaint/favicon.svg`, `index.html` |
+| D18 | 2026-12-10 | The optional palette lock in Settings › Workspace stays as it is today: color in Creator is free unless a workspace turns the lock on | Settings › Workspace, `resolveStyle.ts` |
+
+## Judgement calls
+
+| # | Date | Call | Why | Reaches |
+|---|---|---|---|---|
+| J1 | 2026-12-10 | Cards and panels take `radius/lg` (12), as the Studio screens draw them; dialogs keep `radius/xl` (16) | The screens CJ chose draw every card at 12, and a dialog that floats reads larger | The cards that read `--radius-xl` today move to `--radius-lg`; wells inside stay 8 (D15) |
+| J2 | 2026-12-10 | Supporting text the draft screens set in a quieter third gray uses `text/secondary` | A third gray fails 4.5:1 on the page; `text/secondary` passes at 4.9 | The Studio screens; no token added |
+| J3 | 2026-12-10 | The sidebar keeps "Brand Studio" as the label (an early draft said "Brand") | CJ's screens show Brand Studio | The Studio group |
+| J4 | 2026-12-10 | `editor/selection` stays below 3:1 (3.0 on white, 2.6 on the stage) as a recorded exception | It matches the selection blue of design tools people know, and handles and a label chip mark the selection along with the outline | The editor stage |
+| J5 | 2026-12-10 | Routes keep their paths: Creator at `/template-builder`, Brand Studio at `/brand-studio` | `/templates` is the member library, and saved links keep working | Router, links, tests |
+| J6 | 2026-12-10 | Solar's CC BY 4.0 credit goes in `THIRD-PARTY-NOTICES.md` at the repo root. Whether it also shows in the product (on the Terms page, say) is CJ's call | The license asks for credit | One new file |
+| J7 | 2026-12-10 | Mono replacements: Mono/Eyebrow becomes Label/XS in sentence case, Mono/S and Mono/Code become Caption/M, Mono/M becomes Body/M, Mono/Display becomes Title/Metric, all with tabular figures | Each keeps its size and role in Inter Tight | The 29 `.t-mono-*` uses |
+| J8 | 2026-12-10 | The page title moves into the content under a breadcrumb, and the area icon leaves the header | The Studio screens; the sidebar already names the area | `PageHeader`, every page |
+| J9 | 2026-12-10 | Geist Mono stays loaded for template content until the fidelity harness shows nothing renders with it | Tenants can name Geist Mono in templates, and the `@import` in `socialpaint.css` registers it | `socialpaint.css`, the fidelity fixtures |
+| J10 | 2026-12-10 | Where one Lucide glyph did several jobs it splits by use (Paintbrush, PencilRuler, Frame), and five glyphs Solar lacks are drawn locally | One glyph per job reads clearer, and no second set is mixed in | `icons.json`, `local.tsx` |
+| J11 | 2026-12-10 | Screens in the Studio file carry a status label: Spec, Roadmap or Exploration, and roadmap parts inside a Spec screen are flagged on the frame | An AI session must not build a roadmap part by accident | The Creator and Brand Studio · Roadmap pages |
+| J12 | 2026-12-10 | The New template composer has no shadow; `Elevation/Composer` stays with Generate's chat composer | Flat surfaces, shadows only on what floats | Composer styles |
+
+## Open questions
+
+None open. When one comes up, it gets a row here with a default that holds until CJ answers, so no phase waits on it.
+
+## Earlier decisions that still stand
+
+These came from the programs before this one and live in their own folders. The Studio decisions above win where they disagree.
+
+- Radii follow nesting: wells and controls at 8 inside cards (premium polish D18, CJ, 2026-11-25). `docs/design/premium-polish/`.
+- The page is `gray/100` in Light, the sidebar and cards white on it, and hover, selected and pressed states are translucent so they read on both (CJ, 2026-11-30). The token descriptions carry it.
+- Platform UI rules, interaction specs and the carried components' boards: `docs/design/elevenlabs/RULES.md`, `PROMPT.md` and `reference/`. Where `RULES.md` and this folder disagree, this folder wins.

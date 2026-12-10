@@ -1,26 +1,28 @@
 // SocialPaint token export (Figma development plugin).
 //
-// Run it in the Figma file "Master UX-UI New Brand Eleven Labs Inspired"
-// (dQ8bQq3V7Bue5pvFrI2g9X): Plugins > Development > Import plugin from
-// manifest, pick this folder's manifest.json, then run "SocialPaint token
-// export" and save the file it offers as design/tokens/master.tokens.json.
-// Then run `npm run tokens` in the repo.
+// Run it in the Figma file "SocialPaint · Studio Reimagined"
+// (YrOEt4BJQa1T45FBZ56TWr), the design system's source of truth since
+// 2026-12-10: Plugins > Development > Import plugin from manifest, pick this
+// folder's manifest.json, then run "SocialPaint token export" and save the
+// file it offers as design/tokens/master.tokens.json. Then run
+// `npm run tokens` in the repo. docs/design-system/tokens.md has the steps.
 //
 // exportTokens() is plain Plugin API code, so a Claude session with the Figma
 // connector can also run it through use_figma. That tool truncates long
 // results, so return one section at a time and merge them.
 
 const SOURCE = {
-  figmaFile: "dQ8bQq3V7Bue5pvFrI2g9X",
-  name: "Master UX-UI New Brand Eleven Labs Inspired",
+  figmaFile: "YrOEt4BJQa1T45FBZ56TWr",
+  name: "SocialPaint · Studio Reimagined",
 };
 const DESCRIPTION =
-  'SocialPaint design tokens exported from the Figma file "Master UX-UI New Brand Eleven Labs Inspired" ' +
-  "(dQ8bQq3V7Bue5pvFrI2g9X). This file is the source for src/styles/tokens.css. Do not edit " +
+  'SocialPaint design tokens exported from the Figma file "SocialPaint · Studio Reimagined" ' +
+  "(YrOEt4BJQa1T45FBZ56TWr). This file is the source for src/styles/tokens.css. Do not edit " +
   "values here by hand: change the Figma variables or styles, re-export, then run `npm run tokens`.";
 
-// The file's twenty text styles and six effect styles. Anything else in the
-// file is not a token, and a missing one is an error.
+// The file's fifteen text styles and seven effect styles. Anything else in the
+// file is not a token, and a missing one is an error. The Mono styles and
+// Elevation/Card were retired on 2026-12-10 (docs/design-system/decisions.md).
 const TEXT_STYLES = [
   "Title/Display",
   "Title/Metric",
@@ -37,14 +39,10 @@ const TEXT_STYLES = [
   "Label/XS",
   "Caption/M",
   "Caption/S",
-  "Mono/Display",
-  "Mono/M",
-  "Mono/S",
-  "Mono/Eyebrow",
-  "Mono/Code",
 ];
 const EFFECT_STYLES = [
   "Elevation/1 Raised",
+  "Elevation/Composer",
   "Elevation/2 Overlay",
   "Elevation/3 Floating",
   "Elevation/Thumb",
@@ -57,8 +55,8 @@ async function exportTokens() {
   const variables = await figma.variables.getLocalVariablesAsync();
   const byId = new Map(variables.map((v) => [v.id, v]));
   // Collections are found by exact name, never by position. The file holds
-  // exactly one of each (checked 2026-11-17: Color has only the Light and
-  // Dark modes, Scale only Value, and the v2 modes are gone).
+  // exactly one of each (checked 2026-12-10 in the Studio file: Color has only
+  // the Light and Dark modes, Scale only Value, and the drafts are gone).
   const collection = (name) => {
     const found = collections.filter((x) => x.name === name);
     if (found.length === 0) throw new Error(`Missing variable collection "${name}"`);
@@ -84,8 +82,18 @@ async function exportTokens() {
     if (!web) throw new Error(`Variable "${v.name}" has no WEB code syntax`);
     return web.replace(/^var\((.*)\)$/, "$1");
   };
+  // The Plugin API stores a typed apostrophe in a description as &#39;, so
+  // descriptions written through use_figma come back escaped. Unescape them
+  // here, so the JSON and tokens.css read as written.
+  const plain = (s) =>
+    s
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&");
   const described = (entry, v) =>
-    v.description ? { ...entry, description: v.description } : entry;
+    v.description ? { ...entry, description: plain(v.description) } : entry;
   const inOrder = (c) => c.variableIds.map((id) => byId.get(id)).filter(Boolean);
   const only = (v) => v.valuesByMode[Object.keys(v.valuesByMode)[0]];
 
