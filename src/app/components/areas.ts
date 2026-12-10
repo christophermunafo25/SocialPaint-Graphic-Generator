@@ -14,7 +14,7 @@ import {
 export const AREA_ICON = {
   brandTemplates: BrandTemplatesIcon,
   generate: GenerateIcon,
-  templateBuilder: CreatorIcon,
+  creator: CreatorIcon,
   insights: InsightsIcon,
   brandStudio: BrandStudioIcon,
   settings: SettingsIcon,

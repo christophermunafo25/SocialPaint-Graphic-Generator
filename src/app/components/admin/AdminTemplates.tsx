@@ -338,7 +338,7 @@ export function AdminTemplates() {
 
   const header = (
     <PageHeader
-      icon={AREA_ICON.templateBuilder}
+      icon={AREA_ICON.creator}
       title="Template Builder"
       actions={
         <>

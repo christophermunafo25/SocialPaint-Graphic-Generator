@@ -3049,7 +3049,7 @@ export function TemplateBuilder({
           status and the save state, then Edit or Preview and Publish. ─── */}
       <header className="sp-builder__bar">
         <span className="sp-builder__lead">
-          <AREA_ICON.templateBuilder
+          <AREA_ICON.creator
             size={18}
             strokeWidth={1.5}
             className="ui-icon ui-page-header__icon"

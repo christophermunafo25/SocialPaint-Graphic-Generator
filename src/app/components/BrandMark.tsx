@@ -58,12 +58,12 @@ export function BrandLockup({
 
 /** The lockup's mark alone (the collapsed rail's Logo/Mark, Studio 6:3), the
  * same path at the size the rail draws it (21.16), in logo/mark. */
-export function BrandLockupMark() {
+export function BrandLockupMark({ size = LOCKUP_MARK_SIZE }: { size?: number } = {}) {
   return (
     <svg
       className="sp-brand-lockup-mark"
-      width={LOCKUP_MARK_SIZE}
-      height={LOCKUP_MARK_SIZE}
+      width={size}
+      height={size}
       viewBox={`0 0 ${LOCKUP_MARK_SIZE} ${LOCKUP_MARK_SIZE}`}
       aria-hidden
       focusable="false"
