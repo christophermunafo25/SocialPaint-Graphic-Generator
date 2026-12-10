@@ -1238,8 +1238,22 @@ button.sp-tcard {
    an unseen copy of its words share one cell, so the copy sets the
    height and the field grows as it fills. */
 .sp-pageedit__text {
+  position: relative;
   display: grid;
+  /* The page's cap trim, which the field can't take, as LinkPageEditor's
+     useTextTrim measures it: the words sit where the page sets them. */
+  margin-block: calc(-1 * var(--_trim-top, 0px)) calc(-1 * var(--_trim-bottom, 0px));
+}
+/* The words' outline: around their ink, from the ascenders to the
+   descenders, so at the page's spacing it never crosses the words beside
+   them. */
+.sp-pageedit__text::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--_trim-top, 0px) - var(--_ink-over, 0px)) 0
+    calc(var(--_trim-bottom, 0px) - var(--_ink-under, 0px));
   border-radius: var(--radius-xs);
+  pointer-events: none;
 }
 .sp-pageedit__text::after {
   content: attr(data-value) " ";
@@ -1300,17 +1314,17 @@ button.sp-tcard {
    hover, the focus ring while it has focus or its editor is open. An empty
    heading, message or logo is outlined dashed in the page's secondary
    ink, so its place shows. The page's own outline sits inside its edge. */
-.sp-pageedit__text,
+.sp-pageedit__text::before,
 .sp-pageedit__logo,
 .sp-pageedit__target {
   outline-offset: var(--focus-offset);
 }
-.sp-pageedit__text[data-empty],
+.sp-pageedit__text[data-empty]::before,
 .sp-pageedit__logo[data-empty] {
   outline: var(--stroke-hairline) dashed var(--text-secondary);
 }
 @media (hover: hover) {
-  .sp-pageedit__text:hover,
+  .sp-pageedit__text:hover::before,
   .sp-pageedit__logo:hover,
   .sp-pageedit__target:hover {
     outline: var(--stroke-hairline) solid var(--border-focus);
@@ -1319,7 +1333,7 @@ button.sp-tcard {
     box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-focus);
   }
 }
-.sp-pageedit__text:focus-within,
+.sp-pageedit__text:focus-within::before,
 .sp-pageedit__logo:focus-visible,
 .sp-pageedit__logo[data-state="open"],
 .sp-pageedit__target:focus-visible,

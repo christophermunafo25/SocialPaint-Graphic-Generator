@@ -448,8 +448,11 @@ function TextSlot({
 }) {
   const { label, placeholder, max, className } = TEXT[field];
   const oneLine = field === "heading";
+  const ref = useRef<HTMLDivElement>(null);
+  useTextTrim(ref, className);
   return (
     <div
+      ref={ref}
       className={`sp-pageedit__text ${className}`}
       data-empty={value ? undefined : ""}
       data-value={value}
@@ -470,6 +473,66 @@ function TextSlot({
       />
     </div>
   );
+}
+
+/** The page's text styles trim the first and last lines of their words to
+ * the cap height and the baseline, and a field can't take that trim. So a
+ * slot measures it from the page's own classes, a trimmed line beside an
+ * untrimmed one on a shared baseline, and gives it back as negative
+ * margins (--_trim-top and --_trim-bottom). The words then sit where the
+ * page sets them, and the slot takes the page's room.
+ *
+ * At the page's spacing the slots' full lines overlap, so their outlines
+ * go around the words' ink instead: from the ascenders' tops above the
+ * cap height (--_ink-over) to the descenders' feet under the baseline
+ * (--_ink-under), measured in the slot's own font. Measured again as fonts
+ * land and as the slot's width changes. */
+function useTextTrim(ref: React.RefObject<HTMLElement | null>, className: string) {
+  useLayoutEffect(() => {
+    const slot = ref.current;
+    const host = slot?.parentElement;
+    if (!slot || !host) return;
+    let live = true;
+    const pen = document.createElement("canvas").getContext("2d");
+    const measure = () => {
+      if (!live) return;
+      const row = document.createElement("div");
+      row.style.cssText = "position:absolute;visibility:hidden;display:flex;align-items:baseline";
+      const trimmed = document.createElement("div");
+      trimmed.className = className;
+      trimmed.textContent = "H";
+      const untrimmed = trimmed.cloneNode(true) as HTMLElement;
+      untrimmed.style.setProperty("text-box", "normal");
+      row.append(trimmed, untrimmed);
+      host.append(row);
+      const t = trimmed.getBoundingClientRect();
+      const u = untrimmed.getBoundingClientRect();
+      row.remove();
+      slot.style.setProperty("--_trim-top", `${Math.max(0, t.top - u.top)}px`);
+      slot.style.setProperty("--_trim-bottom", `${Math.max(0, u.bottom - t.bottom)}px`);
+      if (!pen) return;
+      const font = getComputedStyle(slot);
+      pen.font = `${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+      const cap = pen.measureText("H").actualBoundingBoxAscent || 0;
+      const over = (pen.measureText("bdfhklt").actualBoundingBoxAscent || 0) - cap;
+      const under = pen.measureText("gjpqy").actualBoundingBoxDescent || 0;
+      slot.style.setProperty("--_ink-over", `${Math.max(0, over)}px`);
+      slot.style.setProperty("--_ink-under", `${Math.max(0, under)}px`);
+    };
+    measure();
+    const fonts = document.fonts;
+    if (fonts) {
+      void fonts.ready.then(measure);
+      fonts.addEventListener?.("loadingdone", measure);
+    }
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(slot);
+    return () => {
+      live = false;
+      fonts?.removeEventListener?.("loadingdone", measure);
+      observer?.disconnect();
+    };
+  }, [ref, className]);
 }
 
 const NO_VALUES: FieldValues = {};
