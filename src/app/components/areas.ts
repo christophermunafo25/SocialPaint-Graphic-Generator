@@ -9,8 +9,8 @@ import {
 
 /** Each area's icon, the one source for its Nav Item in the Sidebar
  * (2218:588) and the icon that leads its Page Header (4015:764). A page one
- * level down takes its parent area's icon. Generate's is SquarePen, in place
- * of Sparkles (premium polish D19, CJ, 2026-11-25). */
+ * level down takes its parent area's icon. Each is the area's Solar role
+ * (docs/design-system/icons.json). */
 export const AREA_ICON = {
   brandTemplates: BrandTemplatesIcon,
   generate: GenerateIcon,

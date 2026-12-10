@@ -10,9 +10,9 @@ import { parseHexInput } from "./inspectorValues";
 // every inspector (field, group, selection, canvas) and the effects list.
 // ---------------------------------------------------------------------------
 
-/** The fill picker's own labels (FillPicker), which keeps the earlier look
- * until its own pass, its radial Center and Size included. Every label in
- * the inspector itself is Label/XS on text/secondary under its Label/XS
+/** The fill picker's own labels (FillPicker), its radial Center and Size
+ * included, in Label/XS on text/secondary since Mono/Eyebrow retired (Studio
+ * S1). Every label in the inspector itself is Label/XS on text/secondary under its Label/XS
  * sections, a switch's name and the canvas gradient's Center and Size
  * included (premium polish D19). */
 export const inspectorLabelStyle: React.CSSProperties = {

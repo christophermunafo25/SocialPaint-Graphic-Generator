@@ -29,7 +29,12 @@ export function SignedImg({ src, alt, className, style, draggable }: SignedImgPr
           ...style,
         }}
       >
-        <ImageOffIcon className="w-4 h-4" aria-label={`${alt || "Image"} unavailable`} />
+        <ImageOffIcon
+          className="w-4 h-4"
+          role="img"
+          aria-hidden={false}
+          aria-label={`${alt || "Image"} unavailable`}
+        />
       </span>
     );
   }
