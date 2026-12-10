@@ -59,6 +59,19 @@ function toHex(rgb: Rgb): string {
   return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
 }
 
+/** A computed color, as getComputedStyle writes it (rgb() or rgba()), as
+ * #RRGGBB: Customize page opens a color's editor on the color the page
+ * shows. Null for anything else, and for a fully transparent color. */
+export function cssColorToHex(css: string | null | undefined): string | null {
+  const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+)(%?))?\s*\)$/i.exec(
+    css?.trim() ?? "",
+  );
+  if (!m) return null;
+  if (m[4] !== undefined && Number(m[4]) === 0) return null;
+  const channel = (c: string): number => Math.min(255, Number(c));
+  return toHex([channel(m[1]), channel(m[2]), channel(m[3])]);
+}
+
 function linear(channel: number): number {
   const s = channel / 255;
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;

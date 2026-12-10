@@ -15,15 +15,15 @@ import { useBrandOptional } from "@/lib/brand/BrandContext";
 import type { PageStyle } from "@/lib/publicLink/pageStyle";
 import { publicLinkUrl } from "@/lib/publicLink/route";
 import { ErrorState } from "../ErrorState";
+import { LinkPageEditor } from "./LinkPageEditor";
 import {
-  LinkPageEditor,
   NO_PAGE,
   NO_PAGE_CONTEXT,
   isCustomPage,
   pageChanges,
   type LinkPage,
   type PageContext,
-} from "./LinkPageEditor";
+} from "./linkPage";
 import {
   Badge,
   Button,
@@ -78,8 +78,8 @@ export function TemplateLinksDialog({
   const brand = useBrandOptional();
   const available = stores.publicLinks.isAvailable();
 
-  /** The workspace's name and logos for Customize page, and the template
-   * for its preview. */
+  /** The workspace's name, logos and brand kit for Customize page, and the
+   * template the page shows. */
   const pageContext = useMemo<PageContext>(
     () => ({
       workspaceName: company?.name ?? "",
@@ -94,6 +94,7 @@ export function TemplateLinksDialog({
         })),
       primaryLogoId: brand?.kit?.primaryLogoAssetId ?? null,
       logosKnown: Boolean(brand && !brand.loading && !brand.error),
+      brandKit: brand?.kit ?? null,
       template,
     }),
     [company?.name, brand, template],
@@ -319,6 +320,7 @@ export function PublicLinksBody({
         page={customizing ? pageOf(customizing) : NO_PAGE}
         context={pageContext}
         variantId={customizing?.pinnedVariantId}
+        allowUploads={customizing?.allowUploads}
         confirmLabel="Save page"
         onCancel={() => setCustomizing(null)}
         onConfirm={async (page) => {
@@ -574,6 +576,7 @@ function CreateLinkForm({
         page={page}
         context={pageContext}
         variantId={pinned || null}
+        allowUploads={allowUploads}
         confirmLabel="Done"
         onCancel={() => setCustomizing(false)}
         onConfirm={(next) => {

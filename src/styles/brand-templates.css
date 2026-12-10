@@ -460,10 +460,15 @@ button.sp-tcard {
      stops at the window's height less the page's top padding, the stage's
      40 and the links (192, two 96s), the header row when there is one, and
      the link's own words when it has them (PublicFrame measures them into
-     --_public-intro), so Download PNG stays in the first screen. */
+     --_public-intro), so Download PNG stays in the first screen. In
+     Customize page the window is shorter by the editor's bar
+     (--_public-chrome). */
   .sp-fill[data-place="public"] .sp-fill__art {
     max-width: calc(
-      (100dvh - 2 * var(--space-96) - var(--_public-head, 0px) - var(--_public-intro, 0px)) *
+      (
+          100dvh - 2 * var(--space-96) - var(--_public-chrome, 0px) - var(--_public-head, 0px) -
+            var(--_public-intro, 0px)
+        ) *
         var(--art-ratio, 1)
     );
   }
@@ -561,8 +566,8 @@ button.sp-tcard {
 [data-theme="light"] .sp-public__plate[data-surfaces="dark light"] {
   background: var(--plate-light);
 }
-/* A page held to one theme inside another (a link's page color, and its
-   picture in Customize page) takes the nearer theme's plate. */
+/* A page held to one theme inside another (a link's page color, and the
+   page in Customize page) takes the nearer theme's plate. */
 [data-theme="light"] [data-theme="dark"] .sp-public__plate[data-surfaces="dark light"] {
   background: var(--plate-dark);
 }
@@ -1111,143 +1116,255 @@ button.sp-tcard {
   gap: var(--space-8);
 }
 
-/* ── Customize page (migration 0053): 880 wide, the settings in a 320
-   column 24 from a live picture of the page, which stays in view while the
-   settings scroll. Stacked on a narrow window, the picture under them. ── */
-.ui-modal.sp-pageedit {
-  width: 880px;
-}
-.sp-pageedit__grid {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: var(--space-24);
-  align-items: start;
-}
-.sp-pageedit__controls {
+/* ── Customize page (migration 0053; CJ, 2026-12-09): the link's page
+   itself, full screen over Public links, edited where it stands. A bar on
+   the app's own page, 64 tall with a hairline at its foot and the page's
+   gutters at its sides: the title, then Cancel and the save. Under it the
+   page scrolls in the link's colors and theme, as tall as the window
+   leaves it at least. ── */
+.sp-pageedit {
+  position: fixed;
+  inset: 0;
+  z-index: 401; /* the modal layer, as .ui-modal's; z-index is not a Figma token */
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  /* It covers the local backend's banner, so the sticky footer below 1024
+     keeps no room for it. */
+  --dev-banner-h: 0px;
 }
-.sp-pageedit__preview {
-  position: sticky;
-  top: 0;
+.sp-pageedit:focus {
+  outline: none;
+}
+/* Its picture in /dev/ui: in the sheet's flow, at a window's height. */
+.sp-pageedit--static {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  height: 720px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+}
+.sp-pageedit__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-height: var(--space-64);
+  padding: 0 var(--page-pad);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+.sp-pageedit__title {
+  flex: 1;
   min-width: 0;
+  margin: 0;
 }
 .sp-pageedit__error {
   margin: 0;
   color: var(--feedback-error-text);
 }
-@media (max-width: 899px) {
-  .sp-pageedit__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sp-pageedit__preview {
-    position: static;
-  }
-}
-/* The page in small: the public page's parts at a picture's scale, in the
-   link's colors and theme (pageLook.ts), on a hairline so a page color
-   that matches the dialog still reads as a page. */
-.sp-pagepreview {
+.sp-pageedit__canvas {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-12);
-  overflow: hidden;
-  padding: var(--space-16) var(--space-16) 0;
-  border-radius: var(--radius-lg);
-  background: var(--_public-page, var(--surface-page));
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-  color: var(--text-primary);
+  min-height: 0;
+  overflow-y: auto;
+  container-type: size;
+}
+.sp-pageedit__canvas > .sp-public {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+/* The page being edited. Its parts sit over the control for the page's
+   own color and let the pointer through to it wherever they have nothing
+   to edit; what can be edited takes the pointer back. That control lies
+   under the part of the page in view, wherever the page scrolls: as tall
+   as the view and held to its top, taking no room of its own. So it never
+   moves the page when it takes focus, and its ring outlines what you
+   see. */
+.sp-public[data-editing] {
+  --_public-chrome: var(--space-64);
+  position: relative;
+  isolation: isolate;
+}
+.sp-public[data-editing] > :is(main, footer) {
+  position: relative;
+  z-index: 1;
   pointer-events: none;
-  user-select: none;
 }
-.sp-pagepreview__head {
-  display: flex;
+.sp-pageedit__ground {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  flex: none;
+  height: 100cqh;
+  margin-bottom: -100cqh;
+  background: transparent;
+  cursor: pointer;
+}
+.sp-pageedit__anchor {
+  position: absolute;
+  pointer-events: none;
+}
+.sp-pageedit__logo,
+.sp-pageedit__text,
+.sp-pageedit__shield,
+.sp-pageedit__target {
+  pointer-events: auto;
+}
+
+/* What heads the page, as a control: the plate or the name as the page
+   draws them, or, with neither, its empty place, 40 tall like the plate. */
+.sp-pageedit__logo {
+  display: inline-flex;
   align-items: center;
-  min-height: calc(12px + 2 * var(--space-4));
-  color: var(--text-primary);
+  min-height: calc(24px + 2 * var(--space-8));
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
 }
-.sp-pagepreview .sp-public__plate {
-  padding: var(--space-4);
+.sp-pageedit__logo[data-empty] {
+  padding: 0 var(--space-12);
+}
+.sp-pageedit__placeholder {
+  color: var(--text-secondary);
+}
+
+/* The heading and the message, typed in their own styles. The field and
+   an unseen copy of its words share one cell, so the copy sets the
+   height and the field grows as it fills. */
+.sp-pageedit__text {
+  position: relative;
+  display: grid;
+  /* The page's cap trim, which the field can't take, as LinkPageEditor's
+     useTextTrim measures it: the words sit where the page sets them. */
+  margin-block: calc(-1 * var(--_trim-top, 0px)) calc(-1 * var(--_trim-bottom, 0px));
+}
+/* The words' outline: around their ink, from the ascenders to the
+   descenders, so at the page's spacing it never crosses the words beside
+   them. */
+.sp-pageedit__text::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--_trim-top, 0px) - var(--_ink-over, 0px)) 0
+    calc(var(--_trim-bottom, 0px) - var(--_ink-under, 0px));
   border-radius: var(--radius-xs);
+  pointer-events: none;
 }
-.sp-pagepreview .sp-public__plate img {
-  max-width: 96px;
-  height: 12px;
-}
-.sp-pagepreview__intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  max-width: 320px;
-}
-.sp-pagepreview__heading,
-.sp-pagepreview__message {
+.sp-pageedit__text::after {
+  content: attr(data-value) " ";
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.sp-pagepreview__heading {
-  color: var(--text-primary);
-}
-.sp-pagepreview__message {
-  color: var(--text-secondary);
-  white-space: pre-line;
-}
-.sp-pagepreview__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 38%;
-  gap: var(--space-8);
-  align-items: stretch;
-}
-.sp-pagepreview__stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--_public-stage, var(--surface-sunken));
-}
-.sp-pagepreview__art {
-  width: min(100%, calc(200px * var(--art-ratio, 1)));
-  aspect-ratio: var(--art-ratio, 1);
-  overflow: hidden;
-  border-radius: var(--radius-xs);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-1-raised);
-}
-.sp-pagepreview__panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-}
-.sp-pagepreview__field {
-  height: var(--space-20);
-  border-radius: var(--radius-xs);
-  background: var(--surface-sunken);
-}
-.sp-pagepreview__button {
-  margin-top: auto;
+.sp-pageedit__input {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  font-feature-settings: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
+  outline: none;
 }
-.sp-pagepreview__foot {
+.sp-pageedit__input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+/* The form's colors: a control over the stage and one over Download PNG,
+   in their shapes, and a shield over the rest of the panel, placed where
+   FillSlot measures them. They sit over the panel's footer, which sticks
+   on z 1 below 1024, so Download PNG's ring shows there too. */
+.sp-pageedit__fill {
+  position: relative;
+}
+.sp-pageedit__shield,
+.sp-pageedit__target {
+  position: absolute;
+  z-index: 2;
+}
+.sp-pageedit__target {
+  background: transparent;
+  cursor: pointer;
+}
+.sp-pageedit__target[data-part="stage"] {
+  border-radius: var(--radius-lg);
+}
+.sp-pageedit__target[data-part="action"] {
+  border-radius: var(--radius-sm);
+}
+
+/* What can be edited shows on approach, on the page's own focus color,
+   which the page's theme sets against its color: a hairline around it on
+   hover, the focus ring while it has focus or its editor is open. An empty
+   heading, message or logo is outlined dashed in the page's secondary
+   ink, so its place shows. The page's own outline sits inside its edge. */
+.sp-pageedit__text::before,
+.sp-pageedit__logo,
+.sp-pageedit__target {
+  outline-offset: var(--focus-offset);
+}
+.sp-pageedit__text[data-empty]::before,
+.sp-pageedit__logo[data-empty] {
+  outline: var(--stroke-hairline) dashed var(--text-secondary);
+}
+@media (hover: hover) {
+  .sp-pageedit__text:hover::before,
+  .sp-pageedit__logo:hover,
+  .sp-pageedit__target:hover {
+    outline: var(--stroke-hairline) solid var(--border-focus);
+  }
+  .sp-pageedit__ground:hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-focus);
+  }
+}
+.sp-pageedit__text:focus-within::before,
+.sp-pageedit__logo:focus-visible,
+.sp-pageedit__logo[data-state="open"],
+.sp-pageedit__target:focus-visible,
+.sp-pageedit__target[data-active] {
+  outline: var(--stroke-focus) solid var(--border-focus);
+}
+.sp-pageedit__ground:focus-visible,
+.sp-pageedit__ground[data-active] {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--border-focus);
+}
+
+/* A color's editor: the app's color popover with the color's name and
+   Clear over the picker, the hex field filling its row, and the brand's
+   colors under it. */
+.sp-pageedit__pophead {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  margin: 0 calc(-1 * var(--space-16));
-  padding: var(--space-8);
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
-  color: var(--text-secondary);
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--size-control-sm);
+  margin-bottom: var(--space-8);
 }
-.sp-pagepreview[data-page-color]
-  :is(.sp-pagepreview__head, .sp-pagepreview__intro, .sp-pagepreview__foot) {
-  --text-primary: var(--_public-ink);
-  --text-secondary: var(--_public-muted);
+.sp-pageedit__hex {
+  flex: 1;
+  min-width: 0;
 }
-.sp-pagepreview[data-page-color] .sp-pagepreview__foot {
-  border-top-color: var(--_public-hairline);
+.sp-pageedit__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-12);
 }

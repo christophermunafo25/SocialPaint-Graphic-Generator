@@ -18,10 +18,16 @@ import { Skeleton } from "../components/primitives";
  * The link can also color the page, the stage behind the graphic and the
  * primary button (migration 0053). A page color sets the page's theme too,
  * so the words on it read whatever the visitor's own setting, and it is
- * held on the document as well, so menus and the scrollbar agree. */
+ * held on the document as well, so menus and the scrollbar agree.
+ *
+ * Customize page draws this same frame to edit it in place (`edit`): its
+ * own controls stand in the header's and the words' places, the page's
+ * ground takes a control of its own behind everything, first in the page's
+ * order, and the app's own theme stays as it is around it. */
 export function PublicFrame({
   workspace = null,
   page = null,
+  edit,
   children,
 }: {
   /** "loading" holds the header's place with a bone while the link opens,
@@ -29,13 +35,15 @@ export function PublicFrame({
   workspace?: PublicWorkspace | "loading" | null;
   /** What the link's admin set for its page, if anything. */
   page?: PublicPage | null;
+  /** Customize page's controls, when the frame is being edited. */
+  edit?: PublicFrameEdit;
   children: React.ReactNode;
 }) {
   const look = useMemo(() => pageLook(page), [page]);
-  useHeldColorScheme(look.theme);
+  useHeldColorScheme(edit ? null : look.theme);
   const rootRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
-  const hasIntro = Boolean(page && (page.heading || page.message));
+  const hasIntro = Boolean(edit) || Boolean(page && (page.heading || page.message));
   useIntroHeight(rootRef, introRef, hasIntro);
   return (
     <div
@@ -43,42 +51,60 @@ export function PublicFrame({
       className="sp-public"
       data-theme={look.theme ?? undefined}
       data-page-color={look.theme ? "" : undefined}
+      data-editing={edit ? "" : undefined}
       style={look.style as React.CSSProperties}
     >
+      {edit?.ground}
       <main className="sp-public__main">
         <div className="sp-page sp-public__column">
-          {workspace === "loading" ? (
+          {edit ? (
+            <div className="sp-public__head">{edit.head}</div>
+          ) : workspace === "loading" ? (
             <div className="sp-public__head" aria-hidden>
               <Skeleton width={120} height={40} radius="sm" />
             </div>
           ) : (
             workspace && <PublicHeader workspace={workspace} />
           )}
-          {page && hasIntro && (
-            <PublicIntro ref={introRef} heading={page.heading} message={page.message} />
+          {hasIntro && (
+            <div ref={introRef} className="sp-public__intro">
+              {edit ? edit.intro : <PublicWords heading={page?.heading} message={page?.message} />}
+            </div>
           )}
           {children}
         </div>
       </main>
-      <PublicAttribution />
+      <PublicAttribution linked={!edit} />
     </div>
   );
+}
+
+/** What Customize page puts into the frame it edits: what heads the page,
+ * the words under it, and the control for the page's own color, which sits
+ * behind the rest and comes first. */
+export interface PublicFrameEdit {
+  head: React.ReactNode;
+  intro: React.ReactNode;
+  ground: React.ReactNode;
 }
 
 /** The admin's words for the people opening the link: the heading in
  * Title/Page as the page's one h1, and the message in Body/L, keeping the
  * line breaks it was written with. */
-const PublicIntro = React.forwardRef<
-  HTMLDivElement,
-  { heading: string | null; message: string | null }
->(function PublicIntro({ heading, message }, ref) {
+function PublicWords({
+  heading,
+  message,
+}: {
+  heading: string | null | undefined;
+  message: string | null | undefined;
+}) {
   return (
-    <div ref={ref} className="sp-public__intro">
+    <>
       {heading && <h1 className="t-title-page sp-public__heading">{heading}</h1>}
       {message && <p className="t-body-l sp-public__message">{message}</p>}
-    </div>
+    </>
   );
-});
+}
 
 /** Writes the link's words' height, with the 32 under them, into
  * --_public-intro on the page's root, where the graphic's cap subtracts it
@@ -140,20 +166,26 @@ function PublicHeader({ workspace }: { workspace: PublicWorkspace }) {
  * caption size, it never touches the canvas, and it is never in the exported
  * PNG. The link opens in a new tab so a half-finished fill is never lost to
  * a stray tap. */
-function PublicAttribution() {
+function PublicAttribution({ linked }: { linked: boolean }) {
   return (
     <footer className="sp-public__attribution">
       <BrandMark width={16} />
       <span className="t-caption-m">
         Made with{" "}
-        <a
-          href="https://socialpaint.ai"
-          target="_blank"
-          rel="noreferrer noopener"
-          className="ui-ring sp-public__link"
-        >
-          SocialPaint
-        </a>
+        {linked ? (
+          <a
+            href="https://socialpaint.ai"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="ui-ring sp-public__link"
+          >
+            SocialPaint
+          </a>
+        ) : (
+          // In Customize page the credit is part of the picture, not a way
+          // off it.
+          <span className="sp-public__link">SocialPaint</span>
+        )}
       </span>
     </footer>
   );
