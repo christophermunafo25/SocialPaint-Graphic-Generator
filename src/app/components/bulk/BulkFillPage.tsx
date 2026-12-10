@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, FileSpreadsheet, Download } from "lucide-react";
+import { ArrowLeftIcon, DownloadIcon, SpreadsheetIcon } from "@/app/components/icons";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { stores } from "@/lib/stores";
@@ -131,7 +131,7 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
 
 function BackLink({ onClick }: { onClick(): void }) {
   return (
-    <Button kind="neutral" size="sm" icon={ArrowLeft} onClick={onClick} className="mb-5">
+    <Button kind="neutral" size="sm" icon={ArrowLeftIcon} onClick={onClick} className="mb-5">
       Back to the template
     </Button>
   );
@@ -353,7 +353,7 @@ function BulkFill({
                         </span>
                       )}
                     </td>
-                    <td className="t-mono-s px-3 py-2" style={secondary}>
+                    <td className="t-caption-m tabular-nums px-3 py-2" style={secondary}>
                       {truncate(csv.rows[0]?.[i] ?? "", 48)}
                     </td>
                     <td className="px-3 py-2" style={{ width: 240 }}>
@@ -484,7 +484,7 @@ function BulkFill({
                           cursor: "default",
                         }}
                       >
-                        <td className="t-mono-s px-3 py-2" style={secondary}>
+                        <td className="t-caption-m tabular-nums px-3 py-2" style={secondary}>
                           {c.index + 1}
                         </td>
                         <td className="t-label-s px-3 py-2" style={strong}>
@@ -519,7 +519,7 @@ function BulkFill({
               </Button>
               <Button
                 kind="primary"
-                icon={Download}
+                icon={DownloadIcon}
                 disabled={overCap || toRender.length === 0}
                 onClick={() => void run()}
               >
@@ -635,7 +635,7 @@ function UploadStep({
         }}
       >
         <span className="sp-dropzone__icon flex">
-          <FileSpreadsheet style={{ width: 22, height: 22 }} />
+          <SpreadsheetIcon style={{ width: 22, height: 22 }} />
         </span>
         <span className="t-label-s" style={strong}>
           Drop a CSV here, or click to choose one
@@ -674,7 +674,7 @@ function UploadStep({
         )}
       </div>
 
-      <Button kind="neutral" icon={Download} onClick={onStarter}>
+      <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
         Download a starter CSV
       </Button>
     </div>

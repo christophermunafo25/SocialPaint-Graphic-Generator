@@ -1,18 +1,18 @@
 import {
-  Badge as BadgeGlyph,
-  Circle,
-  Image as ImageGlyph,
-  List,
-  Minus,
-  RectangleHorizontal,
-  Smile,
-  Square,
-  Star,
-  Text as TextGlyph,
-  Triangle,
-  Type as TypeGlyph,
-  type LucideIcon,
-} from "lucide-react";
+  CircleIcon,
+  ImageIcon,
+  ListIcon,
+  MinusIcon,
+  ParagraphIcon,
+  PillIcon,
+  RectIcon,
+  SmileIcon,
+  StarIcon,
+  StickerIcon,
+  TextIcon,
+  TriangleIcon,
+} from "@/app/components/icons";
+import type { IconComponent } from "@/app/components/icons";
 import type { TemplateField } from "@/lib/types";
 
 /** A rectangle this thin is a rule: the palette's Line lands 8 tall. */
@@ -22,28 +22,28 @@ const RULE_MAX_PX = 8;
  * from the file's Layer Row icons (322:186): a T for text, lines for a
  * paragraph, a badge for a logo, a capsule for a plated pill, and a shape's
  * own outline. */
-export function elementIcon(field: TemplateField, isLogo = false): LucideIcon {
+export function elementIcon(field: TemplateField, isLogo = false): IconComponent {
   switch (field.type) {
     case "text":
-      return field.plateColor ? RectangleHorizontal : TypeGlyph;
+      return field.plateColor ? PillIcon : TextIcon;
     case "multiline":
-      return TextGlyph;
+      return ParagraphIcon;
     case "select":
-      return List;
+      return ListIcon;
     case "image":
-      return isLogo ? BadgeGlyph : ImageGlyph;
+      return isLogo ? StickerIcon : ImageIcon;
     case "icon":
-      return Smile;
+      return SmileIcon;
     case "shape":
       switch (field.shape) {
         case "ellipse":
-          return Circle;
+          return CircleIcon;
         case "triangle":
-          return Triangle;
+          return TriangleIcon;
         case "star":
-          return Star;
+          return StarIcon;
         default:
-          return Math.min(field.width, field.height) <= RULE_MAX_PX ? Minus : Square;
+          return Math.min(field.width, field.height) <= RULE_MAX_PX ? MinusIcon : RectIcon;
       }
   }
 }

@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from "react";
 import {
-  Globe,
-  LayoutGrid,
-  Link2,
-  Link2Off,
-  Mail,
-  Megaphone,
-  Printer,
-  Search,
-  Settings2,
-  Users,
-} from "lucide-react";
+  GlobeIcon,
+  GridIcon,
+  LetterIcon,
+  LinkIcon,
+  MegaphoneIcon,
+  PrintIcon,
+  SearchIcon,
+  TuningIcon,
+  UnlinkIcon,
+  UsersIcon,
+} from "@/app/components/icons";
 import {
   aspectRatioOf,
   classifySize,
@@ -55,13 +55,13 @@ type RailId = SizeCategoryId | "custom";
 /** Each entry's 18 icon (329:2970). Print has no frame of its own; it takes
  *  the printer. */
 const RAIL_ICON: Record<RailId, IconComponent> = {
-  social: Users,
-  email: Mail,
-  display: Megaphone,
-  web: Globe,
-  print: Printer,
-  general: LayoutGrid,
-  custom: Settings2,
+  social: UsersIcon,
+  email: LetterIcon,
+  display: MegaphoneIcon,
+  web: GlobeIcon,
+  print: PrintIcon,
+  general: GridIcon,
+  custom: TuningIcon,
 };
 
 /** The categories, as Nav items (329:2970): one radio group, one tab stop,
@@ -231,7 +231,7 @@ function CustomSizePane({
         {side("Width", customW, setCustomW, (n) => n / linkRatio, setCustomH)}
         <IconButton
           variant="ghost"
-          icon={linked ? Link2 : Link2Off}
+          icon={linked ? LinkIcon : UnlinkIcon}
           label={linked ? "Unlock the aspect ratio" : "Lock the aspect ratio"}
           aria-pressed={linked}
           selected={linked}
@@ -323,7 +323,7 @@ export function SizeGallery({
   if (state.status === "error") {
     return (
       <EmptyState
-        icon={LayoutGrid}
+        icon={GridIcon}
         title="We couldn't load the sizes."
         action={
           <Button kind="primary" onClick={state.retry}>
@@ -388,7 +388,7 @@ export function SizeGallery({
             <div className="sp-size__scroll">
               {visible.length === 0 ? (
                 <EmptyState
-                  icon={Search}
+                  icon={SearchIcon}
                   title={query.trim() ? "No sizes match that search." : "No sizes here yet."}
                   action={
                     query.trim() ? (

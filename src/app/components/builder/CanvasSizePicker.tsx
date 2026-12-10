@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link2, Link2Off } from "lucide-react";
+import { LinkIcon, UnlinkIcon } from "@/app/components/icons";
 import {
   PLATFORMS,
   aspectRatioOf,
@@ -234,7 +234,7 @@ export function CanvasSizePicker({
             <IconButton
               variant="ghost"
               size="sm"
-              icon={linked ? Link2 : Link2Off}
+              icon={linked ? LinkIcon : UnlinkIcon}
               label={linked ? "Unlock the aspect ratio" : "Lock the aspect ratio"}
               title={linked ? "Unlock the aspect ratio" : "Lock the aspect ratio while typing"}
               aria-pressed={linked}

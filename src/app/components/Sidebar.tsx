@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Moon, PanelLeft, Sun } from "lucide-react";
+import { MoonIcon, SidebarIcon, SunIcon } from "@/app/components/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useColorScheme } from "@/lib/colorScheme";
 import { useRouter, type Route } from "../router";
@@ -65,7 +65,7 @@ export function navFor(role: "admin" | "member"): NavDef[] {
 
 /** The sun in Light and the moon in Dark. The icon button shows the one
  * for the nearest theme. */
-const THEME_GLYPHS = { light: Sun, dark: Moon };
+const THEME_GLYPHS = { light: SunIcon, dark: MoonIcon };
 
 /** The light and dark quick toggle. It writes the same colour scheme
  * Settings' System / Light / Dark control does, so the two always agree.
@@ -277,7 +277,7 @@ export function Sidebar() {
     <IconButton
       variant="ghost"
       size="sm"
-      icon={PanelLeft}
+      icon={SidebarIcon}
       label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       aria-expanded={!collapsed}
       onClick={() => {

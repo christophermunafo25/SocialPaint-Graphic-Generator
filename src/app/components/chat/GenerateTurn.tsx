@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useId, useMemo, useRef } from "react";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import type { AssistantTurn, ChatDraft, ChatPhoto } from "@/lib/generate/chat";
 import { isRunningTurn } from "@/lib/generate/chatReducer";
 import { captionFor, draftName, previewValues } from "@/lib/generate/draftView";
@@ -194,7 +194,7 @@ export const GenerateTurn = memo(function GenerateTurn({
               <li key={g.id}>
                 <Tag
                   kind="outline"
-                  icon={Plus}
+                  icon={PlusIcon}
                   aria-label={`Add ${g.label}${g.optional ? " (optional)" : ""}`}
                   onClick={() => onFillIn(turn.id, g.draftId, g.fieldKey)}
                 >

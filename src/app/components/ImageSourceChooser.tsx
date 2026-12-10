@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { ArrowLeft, Check, Images, Upload } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, ImagesIcon, UploadIcon } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { SignedImg } from "./SignedImg";
 import { Button, Modal, OptionTile, SegmentedControl } from "./primitives";
@@ -126,7 +126,7 @@ function BrandAssetGrid({
             </span>
             <span className="truncate w-full text-center">{name}</span>
             {selected && (
-              <Check
+              <CheckIcon
                 aria-hidden
                 style={{
                   position: "absolute",
@@ -239,7 +239,7 @@ export function ImageSourceDialog({
             <OptionTile
               label="Your brand"
               description={`${assets.length} ${assets.length === 1 ? "image" : "images"}`}
-              icon={Images}
+              icon={ImagesIcon}
               selected={false}
               onClick={() => setShowingBrand(true)}
             />
@@ -247,7 +247,7 @@ export function ImageSourceDialog({
           <OptionTile
             label="This device"
             description="Choose a file"
-            icon={Upload}
+            icon={UploadIcon}
             selected={false}
             onClick={() => fileRef.current?.click()}
           />
@@ -272,7 +272,7 @@ export function ImageSourceDialog({
         style={showingBrand ? { justifyContent: "space-between" } : undefined}
       >
         {showingBrand && (
-          <Button kind="neutral" icon={ArrowLeft} onClick={() => setShowingBrand(false)}>
+          <Button kind="neutral" icon={ArrowLeftIcon} onClick={() => setShowingBrand(false)}>
             Back
           </Button>
         )}

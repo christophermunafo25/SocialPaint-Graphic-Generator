@@ -51,7 +51,7 @@ type Shown = IconComponent | typeof SPINNER;
 const nameOf = (icon: Shown): string =>
   icon === SPINNER ? SPINNER : ((icon as { displayName?: string }).displayName ?? "");
 /** An arrow only fades: it never scales or moves. */
-const ARROWS = new Set(["Download", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]);
+const ARROWS = new Set(["DownloadIcon", "ArrowUpIcon", "ArrowLeftIcon"]);
 
 interface Layer {
   key: number;
@@ -114,7 +114,7 @@ export function IconSlot({ icon, busy = false }: { icon: IconComponent; busy?: b
               <SpinnerGlyph className="ui-icon ui-icon-slot__spinner" />
             </span>
           );
-        if (name === "Check")
+        if (name === "CheckIcon")
           return (
             <span key={layer.key} className="ui-icon-slot__g ui-icon-slot__check" {...common}>
               <CheckGlyph className="ui-icon" />

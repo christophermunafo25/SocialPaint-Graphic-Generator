@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LayoutGrid, Link } from "lucide-react";
+import { GridIcon, LinkIcon } from "@/app/components/icons";
 import type { FieldValues } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -119,14 +119,14 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
             {canBulkFill && (
               <Button
                 kind="neutral"
-                icon={LayoutGrid}
+                icon={GridIcon}
                 onClick={() => navigate({ name: "bulk", templateId: template.id })}
               >
                 Bulk fill
               </Button>
             )}
             {canShare && (
-              <Button kind="neutral" icon={Link} onClick={() => setSharing(true)}>
+              <Button kind="neutral" icon={LinkIcon} onClick={() => setSharing(true)}>
                 Public link
               </Button>
             )}

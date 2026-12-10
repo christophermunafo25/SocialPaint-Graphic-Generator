@@ -1,5 +1,6 @@
 import React from "react";
-import { Check, type LucideIcon } from "lucide-react";
+import { CheckIcon } from "@/app/components/icons";
+import type { IconComponent } from "@/app/components/icons";
 import { cx } from "./cx";
 import { useRovingSelect } from "./roving";
 
@@ -7,8 +8,8 @@ export interface OptionTileOption<T extends string> {
   value: T;
   label: string;
   description?: string;
-  /** A 16 lucide icon, or a node (a platform mark). */
-  icon?: LucideIcon | React.ReactNode;
+  /** A 16 icon role, or a node (a platform mark). */
+  icon?: IconComponent | React.ReactNode;
 }
 
 type Layout = "grid" | "full" | "hug";
@@ -16,13 +17,13 @@ type Layout = "grid" | "full" | "hug";
 interface TileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
   description?: string;
-  icon?: LucideIcon | React.ReactNode;
+  icon?: IconComponent | React.ReactNode;
   selected: boolean;
   /** Static demo state for /dev/ui. */
   "data-demo-state"?: "hover" | "focus";
 }
 
-const isIcon = (icon: unknown): icon is LucideIcon =>
+const isIcon = (icon: unknown): icon is IconComponent =>
   typeof icon === "function" || (typeof icon === "object" && icon !== null && "render" in icon);
 
 /** Option tile (Figma 257:4145): a choice in onboarding's questions.
@@ -53,7 +54,7 @@ export const OptionTile = React.forwardRef<HTMLButtonElement, TileProps>(functio
         <span className="t-label-m">{label}</span>
         {description && <span className="t-caption-m ui-option-tile__desc">{description}</span>}
       </span>
-      <Check size={16} className="ui-icon ui-option-tile__check" aria-hidden />
+      <CheckIcon size={16} className="ui-icon ui-option-tile__check" aria-hidden />
     </button>
   );
 });

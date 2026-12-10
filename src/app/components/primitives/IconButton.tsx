@@ -1,5 +1,5 @@
 import React from "react";
-import { Minus, Plus } from "lucide-react";
+import { MinusIcon, PlusIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconSlot } from "./IconSlot";
 import { useRoll } from "./useRoll";
@@ -132,7 +132,7 @@ export function Stepper({
       <IconButton
         variant="ghost"
         size="sm"
-        icon={Minus}
+        icon={MinusIcon}
         label={decreaseLabel}
         focusableWhenDisabled
         disabled={disabled || value <= min}
@@ -146,7 +146,7 @@ export function Stepper({
       <IconButton
         variant="ghost"
         size="sm"
-        icon={Plus}
+        icon={PlusIcon}
         label={increaseLabel}
         focusableWhenDisabled
         disabled={disabled || value >= max}

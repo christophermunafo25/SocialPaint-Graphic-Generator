@@ -1,8 +1,8 @@
 import React from "react";
 
-/** The chat glyphs lucide doesn't draw the way the Figma does: the exact
+/** The chat glyphs the icon set doesn't draw the way the Figma does: the exact
  * paths of the Figma sp-icon set, each in its own box with its own stroke,
- * never a lucide substitute. Same props shape as a lucide icon; `size`
+ * never a substitute. Same props shape as an icon role; `size`
  * defaults to the glyph's designed box and scales the stroke with it, the
  * way a Figma instance does. */
 interface ChatIconProps {

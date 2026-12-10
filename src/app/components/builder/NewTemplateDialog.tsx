@@ -1,5 +1,5 @@
 import React from "react";
-import { Frame, Paintbrush, PencilRuler, Plus } from "lucide-react";
+import { BrushIcon, FigmaIcon, PlusIcon, RulerPenIcon } from "@/app/components/icons";
 import { Modal } from "../primitives";
 import type { IconComponent } from "../primitives/cx";
 
@@ -14,25 +14,25 @@ const PATHS: Array<{
 }> = [
   {
     id: "blank",
-    icon: Plus,
+    icon: PlusIcon,
     label: "Start blank",
     description: "An empty canvas at the size you choose",
   },
   {
     id: "figma",
-    icon: Frame,
+    icon: FigmaIcon,
     label: "Import from Figma",
     description: "A frame with every layer in place",
   },
   {
     id: "build",
-    icon: PencilRuler,
+    icon: RulerPenIcon,
     label: "Auto build",
     description: "From a design link or an image",
   },
   {
     id: "canva",
-    icon: Paintbrush,
+    icon: BrushIcon,
     label: "Import from Canva",
     description: "A shared design from Canva",
   },

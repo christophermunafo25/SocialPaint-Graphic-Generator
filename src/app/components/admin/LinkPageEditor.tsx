@@ -781,7 +781,7 @@ function ColorEditor({
             spellCheck={false}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commit}
-            className="t-mono-s sp-pageedit__hex"
+            className="t-caption-m tabular-nums sp-pageedit__hex"
             aria-label={`${label} hex value`}
           />
         </div>

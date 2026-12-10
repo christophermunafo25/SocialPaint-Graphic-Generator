@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { PenIcon, PlusIcon, StarIcon, TrashIcon } from "@/app/components/icons";
 import type { TemplateVariant } from "@/lib/types";
 import {
   Button,
@@ -40,7 +40,7 @@ export function VariationSwitch({
   if (variants.length < 2) {
     return (
       <div className="sp-stage-looks">
-        <Button kind="neutral" size="sm" icon={Plus} onClick={onAdd}>
+        <Button kind="neutral" size="sm" icon={PlusIcon} onClick={onAdd}>
           Add a variation
         </Button>
       </div>
@@ -57,7 +57,13 @@ export function VariationSwitch({
         selectedId={selected.id}
         onSelect={onSelect}
       />
-      <IconButton variant="ghost" size="sm" icon={Plus} label="Add a variation" onClick={onAdd} />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={PlusIcon}
+        label="Add a variation"
+        onClick={onAdd}
+      />
       <RowMenu
         label={`More actions for ${selected.name}`}
         groups={[
@@ -65,7 +71,7 @@ export function VariationSwitch({
             items: [
               {
                 label: "Rename",
-                icon: Pencil,
+                icon: PenIcon,
                 movesFocus: true,
                 onSelect: () => {
                   setName(selected.name);
@@ -74,13 +80,13 @@ export function VariationSwitch({
               },
               {
                 label: "Make default",
-                icon: Star,
+                icon: StarIcon,
                 disabled: Boolean(selected.isDefault),
                 onSelect: () => onSetDefault(selected.id),
               },
             ],
           },
-          { items: [{ label: "Delete", icon: Trash2, onSelect: () => onRemove(selected.id) }] },
+          { items: [{ label: "Delete", icon: TrashIcon, onSelect: () => onRemove(selected.id) }] },
         ]}
       />
       {renaming && (

@@ -1,5 +1,5 @@
 import React from "react";
-import { Columns3, Group as GroupGlyph, Rows3, Trash2, Ungroup as UngroupIcon } from "lucide-react";
+import { ColumnsIcon, GroupIcon, RowsIcon, TrashIcon, UngroupIcon } from "@/app/components/icons";
 import type { GroupAxisPoint, LayoutGroup } from "@/lib/types";
 import { isFreeGroup } from "@/lib/types";
 import type { GroupRect } from "@/lib/render/layout";
@@ -135,13 +135,15 @@ export function GroupInspector({
     <div className="sp-insp">
       <InspectorHeader
         key={group.id}
-        icon={free ? GroupGlyph : vertical ? Rows3 : Columns3}
+        icon={free ? GroupIcon : vertical ? RowsIcon : ColumnsIcon}
         name={group.name}
         onRename={(name) => onChange({ name: name.trim() || "Group" })}
         actions={[
           { items: [{ label: "Ungroup", icon: UngroupIcon, onSelect: onUngroup }] },
           {
-            items: [{ label: "Delete group", icon: Trash2, destructive: true, onSelect: onDelete }],
+            items: [
+              { label: "Delete group", icon: TrashIcon, destructive: true, onSelect: onDelete },
+            ],
           },
         ]}
       />

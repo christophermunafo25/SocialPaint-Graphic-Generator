@@ -251,7 +251,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-btn[data-size="sm"] {
   height: var(--size-control-sm);
   padding: 0 var(--space-12);
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 /* A text-only Ghost button at a row's end (View all) pulls its label onto
    the content edge by its own padding, so the hit area keeps its size
@@ -317,9 +317,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   --_fg: var(--action-on-accent);
 }
 
-/* ── Icon button (2206:686) ────────────────────────────────────────────────
-   Filled is a circle on action/neutral with a hairline edge; Selected holds
-   its pressed fill. Ghost has no fill and the control radius; Selected is
+/* ── Icon button (Studio Components, Icon Button 6:89) ─────────────────────
+   Filled (Secondary) is a rounded square at radius/sm on action/neutral
+   with a border/strong hairline; Selected holds its pressed fill. Ghost has no fill and the control radius; Selected is
    state/selected. */
 .ui-iconbtn {
   display: inline-flex;
@@ -338,7 +338,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-iconbtn[data-variant="filled"] {
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -1045,9 +1045,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--border-subtle);
 }
 
-/* ── Switch (2211:90): a native checkbox over a 36 by 20 track. On is
-   control/on; off is a track filled with border/control. The thumb is
-   control/on-mark either way. Hover draws a halo 4 larger than the track,
+/* ── Switch (Studio Components, Toggle 6:141): a native checkbox over a 34
+   by 20 track with a 14 knob, 4 in from each end. On is control/on with
+   the knob in control/on-mark (text/inverse's value); off is control/track
+   with a border/control hairline and the knob in control/thumb. The knob
+   lifts on Elevation/Thumb. Hover draws a halo 4 larger than the track,
    behind it. ── */
 .ui-switch {
   position: relative;
@@ -1073,12 +1075,16 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   box-sizing: border-box;
   flex: none;
   display: inline-flex;
-  width: 36px; /* as drawn (2211:90) */
+  align-items: center;
+  width: 34px; /* as drawn (Toggle 6:141) */
   height: 20px;
-  padding: var(--space-2);
+  padding: 0 var(--space-4);
   border-radius: var(--radius-full);
-  background: var(--border-control);
-  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard);
+  background: var(--control-track);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-control);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .ui-switch__track::before {
   content: "";
@@ -1097,16 +1103,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-switch[data-checked] .ui-switch__track {
   background: var(--control-on);
+  box-shadow: none;
 }
 .ui-switch__knob {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius-full);
-  background: var(--control-on-mark);
-  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+  background: var(--control-thumb);
+  box-shadow: var(--elevation-thumb);
+  transition:
+    transform var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .ui-switch[data-checked] .ui-switch__knob {
-  transform: translateX(16px);
+  background: var(--control-on-mark);
+  transform: translateX(12px);
 }
 .ui-switch__input:focus-visible + .ui-switch__track,
 .ui-switch[data-demo-state="focus"] .ui-switch__track {
@@ -1118,12 +1129,14 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-switch[data-disabled] .ui-switch__track {
   background: var(--surface-soft);
+  box-shadow: none;
 }
 .ui-switch[data-disabled][data-checked] .ui-switch__track {
   background: var(--text-disabled);
 }
 .ui-switch[data-disabled] .ui-switch__knob {
   background: var(--surface-raised);
+  box-shadow: none;
 }
 
 /* ── Checkbox (2211:148) and Radio (2211:187): a 16 mark with a Body/M
@@ -1242,7 +1255,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 
 /* ── Segment (2211:211) and Segmented control (2211:213): 28 segments at
    radius/xs, 2 apart, on a 36 track at radius/sm. The selected one rides
-   control/thumb under Elevation/Thumb. ── */
+   control/thumb with a border/subtle hairline under Elevation/Thumb
+   (Studio Components, Segment 6:118). ── */
 .ui-segmented {
   position: relative;
   isolation: isolate;
@@ -1267,7 +1281,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-segment[data-selected],
 .ui-segment[data-demo-state="selected"] {
-  box-shadow: var(--elevation-thumb);
+  box-shadow:
+    inset 0 0 0 var(--stroke-hairline) var(--border-subtle),
+    var(--elevation-thumb);
 }
 
 /* The liquid selection (PROMPT.md section 7.1). The labels sit above a
@@ -1344,6 +1360,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   top: var(--space-4);
   left: var(--space-4);
   z-index: 1;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
 }
 /* The drop holds for half of fast while the thumb pulls away, then follows
    on slow, so a strand stretches between them. */
@@ -1445,7 +1462,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--text-disabled);
 }
 
-/* ── Chip (2212:187): a 28 chip at radius/chip on action/neutral with a hairline edge.
+/* ── Chip (Studio Components, Chip 6:125): a 28 chip at radius/chip (8) on
+   action/neutral with a border/strong hairline.
    Selected takes state/selected under text/primary and drops the edge
    (CJ, 2026-11-25: solid ink is kept for the one primary action). ── */
 .ui-chip {
@@ -1522,9 +1540,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   --_fill: var(--surface-overlay);
   --_fg: var(--text-on-color);
 }
-/* The Outline tag's edge is dashed, 3 on and 3 off, as drawn. */
+/* The Outline tag's edge is a solid border/strong hairline (Studio
+   Components, Badge 6:136, Style=Outline). */
 .ui-tag[data-kind="outline"] {
-  border: var(--stroke-hairline) dashed var(--border-control);
+  border: var(--stroke-hairline) solid var(--border-strong);
   --_disabled: transparent;
   --_fg: var(--text-secondary);
 }
@@ -1571,15 +1590,15 @@ button.ui-detail-tag__value {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Badge (2212:130): a 24 badge at radius/chip in Label/XS naming a
-   state. ── */
+/* ── Badge (Studio Components, Badge 6:136): a 24 badge at radius/tag in
+   Label/XS naming a state. ── */
 .ui-badge {
   display: inline-flex;
   align-items: center;
   height: var(--size-control-xs);
   padding: 0 var(--space-8);
   gap: var(--space-4);
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-tag);
   white-space: nowrap;
 }
 .ui-badge[data-tone="positive"] {
@@ -1933,7 +1952,7 @@ button.ui-detail-tag__value {
 }
 
 /* ── Result card (2216:287): 12 in and 16 between its rows, on
-   surface/raised with a border/raised hairline at radius/xl, under
+   surface/raised with a border/raised hairline at radius/lg, under
    Elevation/1. ── */
 .ui-result-card {
   box-sizing: border-box;
@@ -1943,7 +1962,7 @@ button.ui-detail-tag__value {
   width: 100%;
   padding: var(--space-12);
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-1-raised);
   color: var(--text-primary);
@@ -2070,7 +2089,7 @@ button.ui-detail-tag__value {
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 
-/* ── Card (2215:141): a raised surface at radius/xl with a hairline edge, 24
+/* ── Card (2215:141): a raised surface at radius/lg with a hairline edge, 24
    around its content and 16 between its parts. The header holds the title
    and, on the right, an optional ghost Small action. ── */
 .ui-card {
@@ -2080,7 +2099,7 @@ button.ui-detail-tag__value {
   gap: var(--space-16);
   padding: var(--space-24);
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-1-raised);
   color: var(--text-primary);
@@ -2100,7 +2119,7 @@ button.ui-detail-tag__value {
 }
 
 /* ── Settings card (Settings frames 6095:1220 to 6095:1664): a raised
-   card at radius/xl, 24 in, the header in Title/Card, then 20 to what it
+   card at radius/lg, 24 in, the header in Title/Card, then 20 to what it
    holds. Flat on the white page with a border/raised hairline, drawn
    inside so nothing moves. ── */
 .ui-settings-card {
@@ -2109,7 +2128,7 @@ button.ui-detail-tag__value {
   flex-direction: column;
   gap: var(--space-20);
   padding: var(--space-24);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow:
     inset 0 0 0 var(--stroke-hairline) var(--border-raised),
@@ -2146,7 +2165,7 @@ button.ui-detail-tag__value {
   color: var(--text-secondary);
 }
 
-/* ── Metric (2215:223): one number on a raised card at radius/xl, 20 around
+/* ── Metric (2215:223): one number on a raised card at radius/lg, 20 around
    and 20 between the label, the value and the change. ── */
 .ui-metric {
   box-sizing: border-box;
@@ -2156,7 +2175,7 @@ button.ui-detail-tag__value {
   gap: var(--space-20);
   padding: var(--space-20);
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-1-raised);
   color: var(--text-primary);
@@ -2350,7 +2369,7 @@ button.ui-detail-tag__value {
 .ui-table-row__subtitle {
   color: var(--text-secondary);
 }
-/* A block, so its Mono/M trims to the capitals like the rest of the row. */
+/* A block, so its Body/M trims to the capitals like the rest of the row. */
 .ui-table-row__value {
   flex: none;
   width: 64px; /* as drawn */
@@ -2846,7 +2865,7 @@ button.ui-detail-tag__value {
    (CJ, 2026-09-15: stop the zoom). Every text-entry field takes 16 on a
    coarse pointer, so the viewport needs no maximum-scale, which blocked
    pinch-zoom for everyone. The fields win over their own type (the fill
-   value's Mono/Code, an inline size) with !important. A text box edited on
+   value's Caption/M, an inline size) with !important. A text box edited on
    the canvas keeps its own size: it is the graphic's type. */
 @media (pointer: coarse) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Download } from "lucide-react";
+import { DownloadIcon } from "@/app/components/icons";
 import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -70,7 +70,12 @@ function ExportCard({ onError }: { onError: OnError }) {
     <SettingsCard
       title="Export workspace data"
       action={
-        <Button kind="primary" icon={Download} disabled={busy} onClick={() => void exportData()}>
+        <Button
+          kind="primary"
+          icon={DownloadIcon}
+          disabled={busy}
+          onClick={() => void exportData()}
+        >
           {busy ? "Assembling…" : "Export as JSON"}
         </Button>
       }

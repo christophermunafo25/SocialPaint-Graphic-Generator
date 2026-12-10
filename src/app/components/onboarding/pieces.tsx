@@ -1,5 +1,5 @@
 import React from "react";
-import { Building, FileText, Plus, X } from "lucide-react";
+import { BuildingIcon, CloseIcon, DocIcon, PlusIcon } from "@/app/components/icons";
 import { Avatar } from "../primitives";
 
 /** The pieces onboarding's steps share (Figma 257:2, PHASE-8B-ONBOARDING-
@@ -86,14 +86,14 @@ export function ColorDot({
           aria-label={`Remove ${name}`}
           onClick={onRemove}
         >
-          <X size={12} className="ui-icon" aria-hidden />
+          <CloseIcon size={12} className="ui-icon" aria-hidden />
         </button>
       )}
     </span>
   );
 }
 
-/** A brand colour as a card (07): the chip over its hex in Mono/S. */
+/** A brand colour as a card (07): the chip over its hex in Caption/M. */
 export function ColorCard({
   hex,
   name,
@@ -106,7 +106,7 @@ export function ColorCard({
   return (
     <span className="sp-onb-color-card" style={{ "--_swatch": hex } as React.CSSProperties}>
       <span className="sp-onb-color-card__chip" role="img" aria-label={name} />
-      <span className="t-mono-s sp-onb-muted">{hex.toUpperCase()}</span>
+      <span className="t-caption-m tabular-nums sp-onb-muted">{hex.toUpperCase()}</span>
       {onRemove && (
         <button
           type="button"
@@ -114,7 +114,7 @@ export function ColorCard({
           aria-label={`Remove ${name}`}
           onClick={onRemove}
         >
-          <X size={12} className="ui-icon" aria-hidden />
+          <CloseIcon size={12} className="ui-icon" aria-hidden />
         </button>
       )}
     </span>
@@ -136,7 +136,7 @@ export const AddColorButton = React.forwardRef<
       aria-label="Add a color"
       {...rest}
     >
-      <Plus size={16} className="ui-icon" aria-hidden />
+      <PlusIcon size={16} className="ui-icon" aria-hidden />
     </button>
   );
 });
@@ -181,7 +181,7 @@ export function WorkspacePreview({ state }: { state: PreviewState }) {
       <PreviewRow eyebrow="Workspace">
         {workspace ? (
           <Lead
-            lead={<IconTile icon={<Building size={16} className="ui-icon" />} />}
+            lead={<IconTile icon={<BuildingIcon size={16} className="ui-icon" />} />}
             name={workspace.name}
             detail={workspace.detail}
           />
@@ -192,7 +192,7 @@ export function WorkspacePreview({ state }: { state: PreviewState }) {
       <PreviewRow eyebrow="First up">
         {firstUp ? (
           <Lead
-            lead={<IconTile icon={<FileText size={16} className="ui-icon" />} />}
+            lead={<IconTile icon={<DocIcon size={16} className="ui-icon" />} />}
             name={firstUp.title}
             detail={firstUp.detail}
           />
@@ -244,7 +244,7 @@ export function WorkspacePreview({ state }: { state: PreviewState }) {
 function PreviewRow({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
   return (
     <div className="sp-onb-preview__row">
-      <p className="t-mono-eyebrow sp-onb-muted">{eyebrow}</p>
+      <p className="t-label-xs sp-onb-muted">{eyebrow}</p>
       {children}
     </div>
   );

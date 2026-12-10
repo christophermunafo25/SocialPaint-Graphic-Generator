@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ArrowUp, Copy, Paintbrush, Plus } from "lucide-react";
+import { ArrowUpIcon, BrandTemplatesIcon, CopyIcon, PlusIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Alert } from "./Alert";
@@ -63,7 +63,7 @@ describe("Metric", () => {
         label="Exports"
         value="1,128"
         delta={
-          <Badge tone="positive" icon={ArrowUp}>
+          <Badge tone="positive" icon={ArrowUpIcon}>
             18%
           </Badge>
         }
@@ -159,7 +159,7 @@ describe("A dialog's parts", () => {
     render(
       <>
         <ModalPanel title="New template" titleStyle="card" />
-        <ModalPanel title="Public links" icon={Copy} />
+        <ModalPanel title="Public links" icon={CopyIcon} />
         <ModalPanel title="Delete this template?" />
       </>,
     );
@@ -253,7 +253,7 @@ describe("Progress", () => {
 
 describe("Table row", () => {
   const copy = (
-    <Button kind="neutral" size="sm" icon={Copy}>
+    <Button kind="neutral" size="sm" icon={CopyIcon}>
       Copy
     </Button>
   );
@@ -401,10 +401,10 @@ describe("Empty state", () => {
   it("shows a title, a line and one action under a decorative icon", () => {
     const { container } = render(
       <EmptyState
-        icon={Paintbrush}
+        icon={BrandTemplatesIcon}
         title="No templates yet"
         action={
-          <Button kind="primary" icon={Plus}>
+          <Button kind="primary" icon={PlusIcon}>
             New template
           </Button>
         }

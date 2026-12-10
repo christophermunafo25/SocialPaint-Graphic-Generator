@@ -273,16 +273,13 @@
   color: var(--text-secondary);
 }
 
-/* ── The lockup and the marks (CJ's update in the Sidebar, 6243:8529;
-   the collapsed rail's mark, 6112:44073; the earlier mark, 61:467) ──
-   The lockup and its mark are drawn on currentColor in logo/ink, so they
-   are near-black on Light and off-white on Dark, and a nested
-   [data-theme] (the Light gate) recomputes it. The earlier mark alone
-   takes text/secondary from the theme it sits in. */
+/* ── The lockup and the marks (Logo/Lockup and Logo/Mark, Studio 6:2 and
+   6:3) ── The mark fills with logo/mark (Slime in both themes) and the
+   wordmark with logo/ink, near-black on Light and off-white on Dark; a
+   nested [data-theme] (the Light gate) recomputes both. */
 .sp-brand-lockup {
   display: block;
   flex: none;
-  color: var(--logo-ink);
 }
 .sp-brand-lockup > svg,
 .sp-brand-lockup-mark {
@@ -290,23 +287,27 @@
 }
 .sp-brand-lockup-mark {
   flex: none;
-  color: var(--logo-ink);
 }
 .sp-brand-mark {
   display: block;
   flex: none;
-  color: var(--text-secondary);
+}
+/* The logo's two colors (foundations.md section 9): the mark in logo/mark
+   (Slime in both themes) and the wordmark in logo/ink. */
+.sp-logo-mark {
+  fill: var(--logo-mark);
+}
+.sp-logo-ink {
+  fill: var(--logo-ink);
 }
 
 /* ── Sidebar (2218:679; open 2218:577, collapsed 2218:633) ──────────────────
    The frame's first part, flush against the window's top, left and bottom:
    280 wide (it was 300), or a 76 rail, as tall as the frame, on
-   surface/shell, lighter than the page it floats over (white in Light,
-   gray/890 in Dark). It floats on Elevation/Card, the frame's one Card
-   Elevation, with its right corners on radius/shell (16) and no hairline
-   (CJ, 2026-11-30, from the Brand Templates Options file, 5:184). It sits
-   a layer above Main, so its shadow falls over Main's edge and never under
-   it. 20 around and 24 between its header, nav and account. */
+   surface/shell, a step lighter than the page (white in Light, gray/890
+   in Dark). It runs flush with square corners (radius/shell 0) and a
+   border/subtle hairline on its right, with no shadow (D9, D12, CJ,
+   2026-12-10). 20 around and 24 between its header, nav and account. */
 .sp-shell-sidebar {
   position: relative;
   z-index: 1;
@@ -323,7 +324,7 @@
   padding: var(--space-20);
   border-radius: 0 var(--radius-shell) var(--radius-shell) 0;
   background: var(--surface-shell);
-  box-shadow: var(--elevation-card);
+  box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--border-subtle);
   color: var(--text-primary);
 }
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel {

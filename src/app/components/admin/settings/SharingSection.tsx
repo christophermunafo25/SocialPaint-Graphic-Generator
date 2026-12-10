@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@/app/components/icons";
 import type { CompanyTemplateLink, TemplateSchema } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -261,7 +261,7 @@ export function SharingSection() {
                             <Button
                               kind="neutral"
                               size="sm"
-                              icon={copiedId === link.id ? Check : Copy}
+                              icon={copiedId === link.id ? CheckIcon : CopyIcon}
                               disabled={!link.token}
                               title={link.token ? undefined : NOT_COPYABLE}
                               aria-label={`Copy the link for ${name}`}
@@ -351,7 +351,7 @@ function FreshAddress({ url, onDone }: { url: string; onDone(): void }) {
           aria-label="Public link address"
           onFocus={(e) => e.currentTarget.select()}
         />
-        <Button kind="primary" icon={copied ? Check : Copy} onClick={() => void copy()}>
+        <Button kind="primary" icon={copied ? CheckIcon : CopyIcon} onClick={() => void copy()}>
           {copied ? "Copied" : "Copy link"}
         </Button>
       </div>

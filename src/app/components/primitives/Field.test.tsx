@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Link } from "lucide-react";
+import { LinkIcon } from "@/app/components/icons";
 import { Field, Input, TextArea, focusFirstInvalid } from "./Field";
 import { Search } from "./Search";
 import { SearchField } from "./SearchField";
@@ -89,7 +89,7 @@ describe("Input", () => {
     const ref = React.createRef<HTMLInputElement>();
     const { container } = render(
       <Field label="Link" error="Use a full address.">
-        <Input ref={ref} icon={Link} className="mine" placeholder="acme.com" />
+        <Input ref={ref} icon={LinkIcon} className="mine" placeholder="acme.com" />
       </Field>,
     );
     const input = screen.getByLabelText("Link");

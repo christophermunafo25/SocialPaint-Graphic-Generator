@@ -1,21 +1,21 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  BarChart3,
-  Book,
-  Box,
-  Building,
-  Calendar,
-  Ellipsis,
-  Globe,
-  MapPin,
-  Pencil,
-  Plus,
-  Sparkles,
-  User,
-  Users,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  BookIcon,
+  BoxIcon,
+  BuildingIcon,
+  CalendarIcon,
+  CloseIcon,
+  GenerateIcon,
+  GlobeIcon,
+  InsightsIcon,
+  MapPointIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  UserIcon,
+  UsersIcon,
+} from "@/app/components/icons";
+import type { IconComponent } from "@/app/components/icons";
 import type { Role, TemplateSchema } from "@/lib/types";
 import {
   EMPTY_ANSWERS,
@@ -72,36 +72,36 @@ import {
 import { AddColorButton, ProgressSegments, Question, WorkspacePreview } from "./pieces";
 import type { CreatedWorkspace, OnboardingServices } from "./services";
 
-const ROLE_ICON: Record<JobRole, LucideIcon> = {
-  marketing: Sparkles,
-  design: Pencil,
-  founder: Building,
-  people: Users,
-  events: Calendar,
-  sales: BarChart3,
-  agency: Box,
-  other: Ellipsis,
+const ROLE_ICON: Record<JobRole, IconComponent> = {
+  marketing: GenerateIcon,
+  design: PenIcon,
+  founder: BuildingIcon,
+  people: UsersIcon,
+  events: CalendarIcon,
+  sales: InsightsIcon,
+  agency: BoxIcon,
+  other: MoreIcon,
 };
-const SETUP_ICON: Record<SetupFor, LucideIcon> = {
-  company: Building,
-  clients: Box,
-  locations: MapPin,
-  just_me: User,
+const SETUP_ICON: Record<SetupFor, IconComponent> = {
+  company: BuildingIcon,
+  clients: BoxIcon,
+  locations: MapPointIcon,
+  just_me: UserIcon,
 };
-const FIRST_UP_ICON: Record<FirstUp, LucideIcon> = {
-  hiring: Users,
-  events: Calendar,
-  speakers: Sparkles,
-  product: Box,
-  stories: Book,
-  team: User,
-  webinars: Globe,
-  other: Ellipsis,
+const FIRST_UP_ICON: Record<FirstUp, IconComponent> = {
+  hiring: UsersIcon,
+  events: CalendarIcon,
+  speakers: GenerateIcon,
+  product: BoxIcon,
+  stories: BookIcon,
+  team: UserIcon,
+  webinars: GlobeIcon,
+  other: MoreIcon,
 };
 
 const options = <T extends string>(
   labels: Record<T, string>,
-  icons?: Record<T, LucideIcon>,
+  icons?: Record<T, IconComponent>,
 ): OptionTileOption<T>[] =>
   (Object.keys(labels) as T[]).map((value) => ({
     value,
@@ -485,14 +485,16 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 : { width: "100%", height: 48, borderRadius: "var(--radius-sm)" }
             }
           />
-          {shape === "card" && <span className="t-mono-s sp-onb-muted">{c.hex.toUpperCase()}</span>}
+          {shape === "card" && (
+            <span className="t-caption-m tabular-nums sp-onb-muted">{c.hex.toUpperCase()}</span>
+          )}
           <button
             type="button"
             className="ui-reset ui-ring sp-onb-dot__remove"
             aria-label={`Remove ${c.name}`}
             onClick={() => editBrand({ colors: brand.colors.filter((_, j) => j !== i) })}
           >
-            <X size={12} className="ui-icon" aria-hidden />
+            <CloseIcon size={12} className="ui-icon" aria-hidden />
           </button>
         </span>
       ))}
@@ -898,7 +900,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                       />
                       {i > 0 && (
                         <IconButton
-                          icon={X}
+                          icon={CloseIcon}
                           label={`Remove email ${i + 1}`}
                           onClick={() => setInvites((rows) => rows.filter((r) => r.id !== row.id))}
                         />
@@ -919,7 +921,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 <Button
                   kind="neutral"
                   size="sm"
-                  icon={Plus}
+                  icon={PlusIcon}
                   className="sp-onb-add-invite"
                   onClick={() =>
                     setInvites((rows) => [

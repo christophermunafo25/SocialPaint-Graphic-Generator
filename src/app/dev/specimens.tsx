@@ -1,15 +1,15 @@
 import React from "react";
 import {
-  ArrowUp,
-  Copy,
-  Ellipsis,
-  Link,
-  Paintbrush,
-  Pencil,
-  Plus,
-  Trash2,
-  Undo2,
-} from "lucide-react";
+  ArrowUpIcon,
+  BrandTemplatesIcon,
+  CopyIcon,
+  LinkIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/app/components/icons";
 import photoPlaceholder from "@/assets/socialpaint/photo-placeholder.jpg";
 import {
   Alert,
@@ -101,7 +101,7 @@ const PLATFORMS = ["Instagram", "LinkedIn", "Facebook"].map((label) => ({
 }));
 
 const copyAction = (
-  <Button kind="neutral" size="sm" icon={Copy}>
+  <Button kind="neutral" size="sm" icon={CopyIcon}>
     Copy
   </Button>
 );
@@ -129,7 +129,7 @@ export const SPECIMENS: Record<string, Specimen> = {
           values.Style === "Filled" ? "filled" : values.Style === "Outline" ? "outline" : "ghost"
         }
         size={values.Size === "Small" ? "sm" : "md"}
-        icon={Ellipsis}
+        icon={MoreIcon}
         label="More actions"
         selected={values.State === "Selected"}
         disabled={values.State === "Disabled"}
@@ -345,7 +345,7 @@ export const SPECIMENS: Record<string, Specimen> = {
     fill: true,
     render: ({ values, texts }) => (
       <NavItem
-        icon={Paintbrush}
+        icon={BrandTemplatesIcon}
         selected={values.State === "Selected"}
         disabled={values.State === "Disabled"}
         data-demo-state={demo(values.State)}
@@ -363,7 +363,7 @@ export const SPECIMENS: Record<string, Specimen> = {
     fill: true,
     render: ({ values, texts }) => (
       <MenuItemStatic
-        icon={Copy}
+        icon={CopyIcon}
         selected={values.State === "Selected"}
         disabled={values.State === "Disabled"}
         data-demo-state={demo(values.State)}
@@ -377,13 +377,13 @@ export const SPECIMENS: Record<string, Specimen> = {
     render: () => (
       <MenuPanel>
         <MenuLabelStatic>Template</MenuLabelStatic>
-        <MenuItemStatic icon={Copy}>Duplicate</MenuItemStatic>
-        <MenuItemStatic icon={Pencil} data-demo-state="hover">
+        <MenuItemStatic icon={CopyIcon}>Duplicate</MenuItemStatic>
+        <MenuItemStatic icon={PenIcon} data-demo-state="hover">
           Rename
         </MenuItemStatic>
-        <MenuItemStatic icon={Link}>Copy link</MenuItemStatic>
+        <MenuItemStatic icon={LinkIcon}>Copy link</MenuItemStatic>
         <MenuDividerStatic />
-        <MenuItemStatic icon={Trash2}>Delete</MenuItemStatic>
+        <MenuItemStatic icon={TrashIcon}>Delete</MenuItemStatic>
       </MenuPanel>
     ),
   },
@@ -427,7 +427,7 @@ export const SPECIMENS: Record<string, Specimen> = {
           crumbs={[{ label: texts[0], onClick: noop }, { label: texts[1] }]}
           status={texts[2]}
           actions={
-            <Button kind="neutral" icon={Undo2}>
+            <Button kind="neutral" icon={UndoIcon}>
               {texts[3]}
             </Button>
           }
@@ -476,7 +476,7 @@ export const SPECIMENS: Record<string, Specimen> = {
           label={texts[0]}
           value={texts[1]}
           delta={
-            <Badge tone="positive" icon={ArrowUp}>
+            <Badge tone="positive" icon={ArrowUpIcon}>
               {texts[2]}
             </Badge>
           }
@@ -530,10 +530,10 @@ export const SPECIMENS: Record<string, Specimen> = {
   "Empty State": {
     render: ({ texts }) => (
       <EmptyState
-        icon={Paintbrush}
+        icon={BrandTemplatesIcon}
         title={texts[0]}
         action={
-          <Button kind="primary" icon={Plus}>
+          <Button kind="primary" icon={PlusIcon}>
             {texts[2]}
           </Button>
         }

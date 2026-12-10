@@ -65,7 +65,7 @@
 }
 
 /* The panel (6101:661): 688 at 1440, the watercolor filling it at
-   radius/xl under a 20% scrim, a card centred on it. It narrows from 1440
+   radius/lg under a 20% scrim, a card centred on it. It narrows from 1440
    down to 1024 and goes below (D7). */
 .sp-auth__panel {
   position: relative;
@@ -75,7 +75,7 @@
   justify-content: center;
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-sunken);
 }
 .sp-auth__art {
@@ -111,14 +111,14 @@
 }
 
 /* The card on the art: the composer (gate) or the workspace preview
-   (onboarding), raised at radius/xl under Elevation/3 Floating, its edge
+   (onboarding), raised at radius/lg under Elevation/3 Floating, its edge
    on border/raised. */
 .sp-auth__card {
   position: relative;
   box-sizing: border-box;
   max-width: calc(100% - 2 * var(--space-24));
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-3-floating);
 }

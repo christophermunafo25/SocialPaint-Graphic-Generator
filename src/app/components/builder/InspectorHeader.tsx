@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/app/components/icons";
 import { Input, RowMenu, type RowMenuGroup } from "../primitives";
 
 /** The inspector's header (322:381): what is selected, as its 18 glyph and
@@ -18,7 +18,7 @@ export function InspectorHeader({
   renameRequest,
   actions,
 }: {
-  icon: LucideIcon;
+  icon: IconComponent;
   name: string;
   /** Present when the name can change. */
   onRename?(next: string): void;

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { CloseIcon } from "@/app/components/icons";
 import { cx, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { RollDigits } from "./RollDigits";
@@ -20,7 +20,7 @@ export interface CardProps {
   className?: string;
 }
 
-/** Card (Figma 2215:141): a raised surface at radius/xl with 24 around its
+/** Card (Figma 2215:141): a raised surface at radius/lg with 24 around its
  * content and 16 between its parts. The header is the title in Title/Card
  * with an optional action on the right. */
 export function Card({
@@ -139,7 +139,7 @@ export interface MetricProps {
   className?: string;
 }
 
-/** Metric (Figma 2215:223): one number on a raised card at radius/xl. The
+/** Metric (Figma 2215:223): one number on a raised card at radius/lg. The
  * label in Label/M, after its series dot when it has one, the value in
  * Title/Metric, then the change: a badge and a caption. */
 export function Metric({
@@ -317,7 +317,7 @@ export function Modal({
                 <IconButton
                   variant="ghost"
                   size="sm"
-                  icon={X}
+                  icon={CloseIcon}
                   label={closeLabel}
                   className="ui-modal__close"
                 />
@@ -355,7 +355,7 @@ export function ModalPanel({
           <IconButton
             variant="ghost"
             size="sm"
-            icon={X}
+            icon={CloseIcon}
             label={closeLabel}
             className="ui-modal__close"
           />

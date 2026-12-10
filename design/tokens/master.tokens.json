@@ -1,9 +1,9 @@
 {
-  "$description": "SocialPaint design tokens exported from the Figma file \"Master UX-UI New Brand Eleven Labs Inspired\" (dQ8bQq3V7Bue5pvFrI2g9X). This file is the source for src/styles/tokens.css. Do not edit values here by hand: change the Figma variables or styles, re-export, then run `npm run tokens`.",
+  "$description": "SocialPaint design tokens exported from the Figma file \"SocialPaint · Studio Reimagined\" (YrOEt4BJQa1T45FBZ56TWr). This file is the source for src/styles/tokens.css. Do not edit values here by hand: change the Figma variables or styles, re-export, then run `npm run tokens`.",
   "source": {
-    "figmaFile": "dQ8bQq3V7Bue5pvFrI2g9X",
-    "name": "Master UX-UI New Brand Eleven Labs Inspired",
-    "exported": "2026-11-17"
+    "figmaFile": "YrOEt4BJQa1T45FBZ56TWr",
+    "name": "SocialPaint · Studio Reimagined",
+    "exported": "2026-12-10"
   },
   "primitives": {
     "neutral/0": {
@@ -277,7 +277,7 @@
         "dark": "#0A0A0A"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The app background behind every panel. gray/100 in Light, the Brand Templates Options frame's canvas (CJ, 2026-11-30), so white cards, panels, fields, menus, the composer and the sidebar lift off it."
+      "description": "The app background behind every panel. gray/100 in Light, the Brand Templates Options frame’s canvas (CJ, 2026-11-30), so white cards, panels, fields, menus, the composer and the sidebar lift off it."
     },
     "surface/raised": {
       "css": "--surface-raised",
@@ -321,7 +321,7 @@
         "dark": "#FAFAFA"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Inverted fills, such as Primary's ink and the marks drawn on it. Selected Chips and Platform Chips moved to state/selected (CJ, 2026-11-25)."
+      "description": "Inverted fills, such as Primary’s ink and the marks drawn on it. Selected Chips and Platform Chips moved to state/selected (CJ, 2026-11-25)."
     },
     "surface/overlay": {
       "css": "--surface-overlay",
@@ -387,7 +387,7 @@
         "dark": "#D4D4D4"
       },
       "scopes": ["SHAPE_FILL", "TEXT_FILL"],
-      "description": "Nav items, menu items and the builder's Layer and Form Rows at rest, their icons included. Hover and selected lift them to text/primary."
+      "description": "Nav items, menu items and the builder’s Layer and Form Rows at rest, their icons included. Hover and selected lift them to text/primary."
     },
     "text/disabled": {
       "css": "--text-disabled",
@@ -464,7 +464,7 @@
         "dark": "#262626"
       },
       "scopes": ["STROKE_COLOR"],
-      "description": "The edge of panels, cards, menus and dialogs."
+      "description": "The edge of cards, panels, menus and dialogs, at stroke/hairline. Cards are flat, so this hairline is their only edge (CJ, 2026-12-10)."
     },
     "border/card": {
       "css": "--border-card",
@@ -475,7 +475,7 @@
         "dark": "#333333"
       },
       "scopes": ["STROKE_COLOR"],
-      "description": "The thin edge of cards on surface/card, at stroke/thin."
+      "description": "A stronger hairline for marks inside a card, such as chart axes. Cards themselves take border/raised since they went flat (CJ, 2026-12-10)."
     },
     "border/card-hover": {
       "css": "--border-card-hover",
@@ -486,7 +486,7 @@
         "dark": "#6B6B6B"
       },
       "scopes": ["STROKE_COLOR"],
-      "description": "A card's edge while the pointer is over a card you click as a whole."
+      "description": "A card’s edge while the pointer is over a card you click as a whole."
     },
     "border/focus": {
       "css": "--border-focus",
@@ -1082,17 +1082,6 @@
       "scopes": ["EFFECT_COLOR"],
       "description": "Transparent. Raised surfaces sit flat and take their edge from border/raised."
     },
-    "shadow/card": {
-      "css": "--shadow-card",
-      "light": "alpha/black-7",
-      "dark": "alpha/black-30",
-      "resolved": {
-        "light": "#00000012",
-        "dark": "#0000004D"
-      },
-      "scopes": ["EFFECT_COLOR"],
-      "description": "Elevation/Card's shadow, the frame's Card Elevation, under cards on surface/card and the sidebar (CJ, 2026-11-30)."
-    },
     "shadow/composer-near": {
       "css": "--shadow-composer-near",
       "light": "alpha/black-5",
@@ -1102,7 +1091,7 @@
         "dark": "#FFFFFF00"
       },
       "scopes": ["EFFECT_COLOR"],
-      "description": "The near layer of Elevation/Composer, close under the composer's edge. Transparent in Dark, where the composer lifts by value."
+      "description": "The near layer of Elevation/Composer, close under the composer’s edge. Transparent in Dark, where the composer lifts by value."
     },
     "shadow/composer-far": {
       "css": "--shadow-composer-far",
@@ -1179,7 +1168,7 @@
         "dark": "#121212"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The sidebar, lighter than the page it floats over: white in Light, gray/890 in Dark (CJ, 2026-11-30)."
+      "description": "The sidebar’s ground: white in Light and gray/890 in Dark, a step lighter than the page. The Studio sidebar (240) runs flush with a border/subtle hairline on its right (CJ, 2026-12-10)."
     },
     "surface/card": {
       "css": "--surface-card",
@@ -1190,7 +1179,7 @@
         "dark": "#121212"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Template, result and content cards on the page. White in Light, where border/card and Elevation/Card draw the edge."
+      "description": "Template, result and content cards on the page. White in Light and gray/890 in Dark. Cards are flat: a border/raised hairline at stroke/hairline and no shadow (CJ, 2026-12-10)."
     },
     "surface/stage": {
       "css": "--surface-stage",
@@ -1267,7 +1256,18 @@
         "dark": "#F9F9F8"
       },
       "scopes": ["SHAPE_FILL"],
-      "description": "The SocialPaint lockup and its mark. Near-black on Light and off-white on Dark, the colors of the two lockup files."
+      "description": "The lockup’s wordmark. Near-black on Light and off-white on Dark. The mark beside it reads logo/mark (CJ, 2026-12-10)."
+    },
+    "logo/mark": {
+      "css": "--logo-mark",
+      "light": "green/slime",
+      "dark": "green/slime",
+      "resolved": {
+        "light": "#2BFFA3",
+        "dark": "#2BFFA3"
+      },
+      "scopes": ["SHAPE_FILL"],
+      "description": "The SocialPaint mark, in the lockup and alone: Slime in both themes (CJ, 2026-12-10). On a Slime or Mint ground the mark takes logo/ink instead."
     }
   },
   "scale": {
@@ -1358,13 +1358,13 @@
       "css": "--radius-lg",
       "type": "FLOAT",
       "value": 12,
-      "description": "Menus, popovers, toasts and message bubbles, and previews that sit in no card (the size covers, the Publish preview, the Details stage). Previews and wells 8 inside a 16 card are on radius/sm (premium polish D18, CJ, 2026-11-25)."
+      "description": "Cards and panels on the page, menus, popovers, toasts and message bubbles (the Studio screens, CJ, 2026-12-10)."
     },
     "radius/xl": {
       "css": "--radius-xl",
       "type": "FLOAT",
       "value": 16,
-      "description": "Cards, panels and dialogs."
+      "description": "Dialogs and other large surfaces that float over the page. Cards moved to radius/lg with the Studio screens (CJ, 2026-12-10)."
     },
     "radius/full": {
       "css": "--radius-full",
@@ -1418,7 +1418,7 @@
       "css": "--stroke-thin",
       "type": "FLOAT",
       "value": 0.5,
-      "description": "The edge of cards on surface/card: one device pixel on a 2x screen."
+      "description": "Deprecated: drew the 0.5 edge of cards before they went flat on a stroke/hairline edge (CJ, 2026-12-10). Kept until the last use in code is gone."
     },
     "stroke/focus": {
       "css": "--stroke-focus",
@@ -1510,12 +1510,6 @@
       "value": "Inter Tight",
       "description": "All interface text."
     },
-    "font/mono": {
-      "css": "--font-mono",
-      "type": "STRING",
-      "value": "Geist Mono",
-      "description": "Metrics, eyebrows and code."
-    },
     "motion/duration/instant": {
       "css": "--motion-duration-instant",
       "type": "FLOAT",
@@ -1585,8 +1579,8 @@
     "radius/shell": {
       "css": "--radius-shell",
       "type": "FLOAT",
-      "value": 16,
-      "description": "The sidebar's right corners, at the card radius. It runs flush to the window's top, left and bottom (CJ, 2026-11-30)."
+      "value": 0,
+      "description": "The sidebar’s corners. 0, since the Studio sidebar (240) runs flush to the window on every side, with only a border/subtle hairline on its right (CJ, 2026-12-10). It was 16 for the floating sidebar."
     },
     "layout/shell-inset": {
       "css": "--layout-shell-inset",
@@ -1605,6 +1599,12 @@
       "type": "FLOAT",
       "value": 27,
       "description": "The chat composer, so the one-line bar reads as a pill and the taller bar keeps soft corners."
+    },
+    "layout/sidebar-width": {
+      "css": "--layout-sidebar-width",
+      "type": "FLOAT",
+      "value": 240,
+      "description": "The sidebar’s width when open (CJ, 2026-12-10, the Studio sidebar). It was 280."
     }
   },
   "textStyles": {
@@ -1817,76 +1817,6 @@
         "weight": "type/weight/regular",
         "family": "font/sans"
       }
-    },
-    "Mono/Display": {
-      "family": "Geist Mono",
-      "style": "Regular",
-      "size": 32,
-      "lineHeight": "112%",
-      "letterSpacing": "-2%",
-      "textCase": "ORIGINAL",
-      "leadingTrim": "CAP_HEIGHT",
-      "bound": {
-        "size": "type/size/32",
-        "weight": "type/weight/regular",
-        "family": "font/mono"
-      }
-    },
-    "Mono/M": {
-      "family": "Geist Mono",
-      "style": "Regular",
-      "size": 14,
-      "lineHeight": "20px",
-      "letterSpacing": "4%",
-      "textCase": "ORIGINAL",
-      "leadingTrim": "CAP_HEIGHT",
-      "bound": {
-        "size": "type/size/14",
-        "weight": "type/weight/regular",
-        "family": "font/mono"
-      }
-    },
-    "Mono/S": {
-      "family": "Geist Mono",
-      "style": "Regular",
-      "size": 12,
-      "lineHeight": "16px",
-      "letterSpacing": "4%",
-      "textCase": "ORIGINAL",
-      "leadingTrim": "CAP_HEIGHT",
-      "bound": {
-        "size": "type/size/12",
-        "weight": "type/weight/regular",
-        "family": "font/mono"
-      }
-    },
-    "Mono/Eyebrow": {
-      "family": "Geist Mono",
-      "style": "Regular",
-      "size": 12,
-      "lineHeight": "16px",
-      "letterSpacing": "4%",
-      "textCase": "UPPER",
-      "leadingTrim": "CAP_HEIGHT",
-      "bound": {
-        "size": "type/size/12",
-        "weight": "type/weight/regular",
-        "family": "font/mono"
-      }
-    },
-    "Mono/Code": {
-      "family": "Geist Mono",
-      "style": "Regular",
-      "size": 12,
-      "lineHeight": "18px",
-      "letterSpacing": "0%",
-      "textCase": "ORIGINAL",
-      "leadingTrim": "CAP_HEIGHT",
-      "bound": {
-        "size": "type/size/12",
-        "weight": "type/weight/regular",
-        "family": "font/mono"
-      }
     }
   },
   "effectStyles": {
@@ -1920,18 +1850,6 @@
         "spread": 0,
         "color": "#FFFFFF00",
         "colorVar": "shadow/raised"
-      }
-    ],
-    "Elevation/Card": [
-      {
-        "type": "DROP_SHADOW",
-        "visible": true,
-        "x": 2,
-        "y": 2,
-        "blur": 10,
-        "spread": 1,
-        "color": "#00000012",
-        "colorVar": "shadow/card"
       }
     ],
     "Elevation/Composer": [

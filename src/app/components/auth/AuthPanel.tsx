@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import watercolor from "@/assets/socialpaint/watercolor.webp";
 import { IconButton, SendButton, Stepper } from "../primitives";
 
@@ -32,7 +32,7 @@ export function ComposerIllustration() {
         Make a hiring post for our creative director role
       </p>
       <div className="sp-auth-composer__toolbar">
-        <IconButton icon={Plus} label="Attach" tabIndex={-1} />
+        <IconButton icon={PlusIcon} label="Attach" tabIndex={-1} />
         <span className="sp-auth-composer__spacer" />
         <Stepper label="Variations" value={count} min={1} max={3} onChange={setCount} />
         <SendButton label="Send" tabIndex={-1} />

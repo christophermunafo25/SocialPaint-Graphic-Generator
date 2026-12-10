@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Frame } from "lucide-react";
+import { FigmaIcon } from "@/app/components/icons";
 import type { DesignImportResult } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -67,7 +67,7 @@ export function FigmaImportDialog({ onClose, onImported, returnFocus }: FigmaImp
       open
       onOpenChange={(next) => !next && onClose()}
       title="Import from Figma"
-      icon={Frame}
+      icon={FigmaIcon}
       className="sp-tb-dialog"
       returnFocus={returnFocus}
       onOpenAutoFocus={(e) => {

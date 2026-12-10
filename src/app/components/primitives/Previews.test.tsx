@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Link } from "lucide-react";
+import { LinkIcon } from "@/app/components/icons";
 import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Modal, Progress, ProgressBar } from "./Containers";
@@ -137,7 +137,7 @@ describe("Modal", () => {
         <button type="button" onClick={() => setOpen(true)}>
           Public links
         </button>
-        <Modal open={open} onOpenChange={setOpen} title="Public links" icon={Link}>
+        <Modal open={open} onOpenChange={setOpen} title="Public links" icon={LinkIcon}>
           <p>Links</p>
         </Modal>
       </>

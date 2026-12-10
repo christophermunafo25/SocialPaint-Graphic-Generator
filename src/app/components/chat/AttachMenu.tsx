@@ -10,17 +10,17 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import {
-  Calendar,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Globe,
-  Link2,
-  MapPin,
-  Megaphone,
-  Plus,
-  Type,
-} from "lucide-react";
+  CalendarIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  GlobeIcon,
+  LinkIcon,
+  MapPointIcon,
+  MegaphoneIcon,
+  PlusIcon,
+  TextIcon,
+} from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { DOCUMENT_ACCEPT } from "@/lib/generate/documentText";
@@ -59,14 +59,14 @@ export const ATTACH_TOOLTIP = "Add";
 /** The Platform row's value with no platform picked. */
 export const ANY_PLATFORM = "Any";
 
-/** A row's icon: a lucide icon or one of the chat's glyphs, drawn at 16. */
+/** A row's icon: an icon role or one of the chat's glyphs, drawn at 16. */
 type RowIcon = React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
 
 const DETAIL_ICONS: Record<GenerateDetailKind["fieldKey"], RowIcon> = {
-  headline: Type,
-  date: Calendar,
-  place: MapPin,
-  link: Link2,
+  headline: TextIcon,
+  date: CalendarIcon,
+  place: MapPointIcon,
+  link: LinkIcon,
 };
 
 /** The row the menu opens on: the first, the last (ArrowUp on the closed
@@ -415,7 +415,9 @@ export const AttachMenu = React.forwardRef<
       <Icon size={16} className="ui-icon" aria-hidden />
       <span className="ui-menu-item__label t-body-m">{label}</span>
       {meta && <span className="ui-menu-item__meta t-caption-m">{meta}</span>}
-      {chevron && <ChevronRight size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />}
+      {chevron && (
+        <ChevronRightIcon size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
     </button>
   );
 
@@ -423,7 +425,7 @@ export const AttachMenu = React.forwardRef<
     <React.Fragment key={labelId}>
       {!first && <div role="separator" className="ui-menu-divider" />}
       <div role="group" aria-labelledby={labelId} className="sp-attach__section">
-        <div id={labelId} className="ui-menu-label t-mono-eyebrow sp-attach__label">
+        <div id={labelId} className="ui-menu-label t-label-xs sp-attach__label">
           {label}
         </div>
         {rows}
@@ -437,7 +439,7 @@ export const AttachMenu = React.forwardRef<
       <IconButton
         variant="ghost"
         size="sm"
-        icon={ChevronLeft}
+        icon={ChevronLeftIcon}
         label="Back"
         className="sp-attach__back"
         onClick={onBack}
@@ -466,7 +468,7 @@ export const AttachMenu = React.forwardRef<
           row(
             "platform",
             "Platform",
-            Megaphone,
+            MegaphoneIcon,
             () => setView({ kind: "platform", returnTo: null }),
             { chevron: true, meta: platformLabel(platform.value) },
           ),
@@ -550,7 +552,7 @@ export const AttachMenu = React.forwardRef<
         >
           {icon}
           <span className="ui-menu-item__label t-body-m">{label}</span>
-          {checked && <Check size={16} className="ui-icon ui-menu-item__check" aria-hidden />}
+          {checked && <CheckIcon size={16} className="ui-icon ui-menu-item__check" aria-hidden />}
         </button>
       );
     };
@@ -565,7 +567,12 @@ export const AttachMenu = React.forwardRef<
       >
         {head("Platform", () => setView({ kind: "menu", focus: { row: "platform" } }))}
         <div role="menu" aria-labelledby={titleId} className="sp-attach__section">
-          {option("any", ANY_PLATFORM, <Globe size={16} className="ui-icon" aria-hidden />, null)}
+          {option(
+            "any",
+            ANY_PLATFORM,
+            <GlobeIcon size={16} className="ui-icon" aria-hidden />,
+            null,
+          )}
           {PLATFORMS.map((p) =>
             option(
               p.id,
@@ -622,7 +629,7 @@ export const AttachMenu = React.forwardRef<
           id={buttonId}
           variant="ghost"
           selected={open}
-          icon={Plus}
+          icon={PlusIcon}
           label={ATTACH_TOOLTIP}
           aria-haspopup="menu"
           aria-expanded={open}

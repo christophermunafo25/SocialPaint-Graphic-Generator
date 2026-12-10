@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Globe } from "lucide-react";
+import { GlobeIcon } from "@/app/components/icons";
 import type { PlatformId } from "@/lib/templates/platforms";
 import { MAX_BRIEF, MAX_VARIATIONS, MIN_VARIATIONS } from "@/lib/generate/chatReducer";
 import { upsertDetail, type DetailTagValue } from "@/lib/generate/details";
@@ -107,7 +107,7 @@ export function ChatComposer(props: ChatComposerProps) {
                 details.value.map((tag) => (
                   <li key={tag.fieldKey}>
                     <DetailTag
-                      icon={tag.kind === "link" ? Globe : undefined}
+                      icon={tag.kind === "link" ? GlobeIcon : undefined}
                       editLabel={`Edit ${tag.label}: ${tag.value}`}
                       onEdit={(e) => menuRef.current?.editDetail(tag.fieldKey, e.currentTarget)}
                       removeLabel={`Remove ${tag.label}`}

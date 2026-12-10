@@ -1,6 +1,6 @@
 /* GENERATED FILE. Do not edit.
-   Source: design/tokens/master.tokens.json, exported 2026-11-17 from the Figma
-   file "Master UX-UI New Brand Eleven Labs Inspired" (dQ8bQq3V7Bue5pvFrI2g9X).
+   Source: design/tokens/master.tokens.json, exported 2026-12-10 from the Figma
+   file "SocialPaint · Studio Reimagined" (YrOEt4BJQa1T45FBZ56TWr).
    Rebuild: npm run tokens. CI fails if this file and the JSON disagree. */
 
 :root {
@@ -115,7 +115,6 @@
   --type-weight-regular: 400;
   --type-weight-medium: 500;
   --font-sans: "Inter Tight Platform", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --motion-duration-instant: 0ms;
   --motion-duration-fast: 120ms;
   --motion-duration-base: 200ms;
@@ -127,10 +126,11 @@
   --radius-chip: 8px;
   --radius-tile: 8px;
   --radius-tag: 8px;
-  --radius-shell: 16px;
+  --radius-shell: 0;
   --layout-shell-inset: 0;
   --stroke-shell-edge: 0;
   --radius-composer: 27px;
+  --layout-sidebar-width: 240px;
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: 500 40px/1.1 var(--font-sans);
   --type-title-display-tracking: -0.015em;
@@ -162,16 +162,6 @@
   --type-caption-m-tracking: 0;
   --type-caption-s: 400 12px/16px var(--font-sans);
   --type-caption-s-tracking: 0;
-  --type-mono-display: 400 32px/1.12 var(--font-mono);
-  --type-mono-display-tracking: -0.02em;
-  --type-mono-m: 400 14px/20px var(--font-mono);
-  --type-mono-m-tracking: 0.04em;
-  --type-mono-s: 400 12px/16px var(--font-mono);
-  --type-mono-s-tracking: 0.04em;
-  --type-mono-eyebrow: 400 12px/16px var(--font-mono);
-  --type-mono-eyebrow-tracking: 0.04em;
-  --type-mono-code: 400 12px/18px var(--font-mono);
-  --type-mono-code-tracking: 0;
 }
 
 /* With reduced motion on, durations are zero. */
@@ -259,7 +249,6 @@
   --wash-green: var(--green-mint); /* wash/green */
   --wash-warm: var(--warm-cream); /* wash/warm */
   --shadow-raised: var(--alpha-transparent); /* shadow/raised */
-  --shadow-card: var(--alpha-black-7); /* shadow/card */
   --shadow-composer-near: var(--alpha-black-5); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-black-3); /* shadow/composer-far */
   --shadow-floating: var(--alpha-black-10); /* shadow/floating */
@@ -276,6 +265,7 @@
   --plate-light: var(--gray-50); /* plate/light */
   --border-field-hover: var(--gray-300); /* border/field-hover */
   --logo-ink: var(--neutral-850); /* logo/ink */
+  --logo-mark: var(--green-slime); /* logo/mark */
 }
 
 [data-theme="dark"] {
@@ -353,7 +343,6 @@
   --wash-green: var(--green-mint); /* wash/green */
   --wash-warm: var(--warm-cream); /* wash/warm */
   --shadow-raised: var(--alpha-transparent); /* shadow/raised */
-  --shadow-card: var(--alpha-black-30); /* shadow/card */
   --shadow-composer-near: var(--alpha-transparent); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-transparent); /* shadow/composer-far */
   --shadow-floating: var(--alpha-black-30); /* shadow/floating */
@@ -370,13 +359,13 @@
   --plate-light: var(--gray-50); /* plate/light */
   --border-field-hover: var(--gray-700); /* border/field-hover */
   --logo-ink: var(--neutral-50); /* logo/ink */
+  --logo-mark: var(--green-slime); /* logo/mark */
 }
 
 [data-theme] {
   --elevation-1-raised:
     inset 0 1px 2px 0 var(--bevel-top), inset 0 -1px 1px 0 var(--bevel-bottom),
     0 2px 8px 0 var(--shadow-raised);
-  --elevation-card: 2px 2px 10px 1px var(--shadow-card);
   --elevation-composer:
     0 1px 6px -1px var(--shadow-composer-near), 0 6px 88px 2px var(--shadow-composer-far);
   --elevation-2-overlay:
@@ -478,36 +467,5 @@
 .t-caption-s {
   font: var(--type-caption-s);
   letter-spacing: var(--type-caption-s-tracking);
-  text-box: trim-both cap alphabetic;
-}
-
-.t-mono-display {
-  font: var(--type-mono-display);
-  letter-spacing: var(--type-mono-display-tracking);
-  text-box: trim-both cap alphabetic;
-}
-
-.t-mono-m {
-  font: var(--type-mono-m);
-  letter-spacing: var(--type-mono-m-tracking);
-  text-box: trim-both cap alphabetic;
-}
-
-.t-mono-s {
-  font: var(--type-mono-s);
-  letter-spacing: var(--type-mono-s-tracking);
-  text-box: trim-both cap alphabetic;
-}
-
-.t-mono-eyebrow {
-  font: var(--type-mono-eyebrow);
-  letter-spacing: var(--type-mono-eyebrow-tracking);
-  text-transform: uppercase;
-  text-box: trim-both cap alphabetic;
-}
-
-.t-mono-code {
-  font: var(--type-mono-code);
-  letter-spacing: var(--type-mono-code-tracking);
   text-box: trim-both cap alphabetic;
 }

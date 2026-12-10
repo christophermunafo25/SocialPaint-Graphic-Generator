@@ -1,24 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ChevronDown,
-  Circle,
-  Image as ImageIcon,
-  Minus,
-  MousePointer2,
-  Redo2,
-  Square,
-  Type,
-  Undo2,
-  BringToFront,
-  Copy,
-  CopyPlus,
-  Frame as FrameGlyph,
-  Monitor,
-  Group as GroupGlyph,
-  SendToBack,
-  SquareDashed,
-  Trash2,
-} from "lucide-react";
+  BringToFrontIcon,
+  ChevronDownIcon,
+  CircleIcon,
+  CopyIcon,
+  CursorIcon,
+  DuplicateIcon,
+  FrameIcon,
+  GroupIcon,
+  ImageIcon,
+  MinusIcon,
+  MonitorIcon,
+  RectIcon,
+  RedoIcon,
+  SelectionIcon,
+  SendToBackIcon,
+  TextIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/app/components/icons";
 import type {
   AutoBuildMeta,
   AutoBuildResult,
@@ -190,13 +190,13 @@ import { AREA_ICON } from "../areas";
 const TOOL_ORDER: Array<{
   key: BuilderTool;
   label: string;
-  Icon: typeof MousePointer2;
+  Icon: typeof CursorIcon;
 }> = [
-  { key: "move", label: "Move and select", Icon: MousePointer2 },
-  { key: "text", label: "Text", Icon: Type },
-  { key: "rect", label: "Rectangle", Icon: Square },
-  { key: "ellipse", label: "Ellipse", Icon: Circle },
-  { key: "line", label: "Line", Icon: Minus },
+  { key: "move", label: "Move and select", Icon: CursorIcon },
+  { key: "text", label: "Text", Icon: TextIcon },
+  { key: "rect", label: "Rectangle", Icon: RectIcon },
+  { key: "ellipse", label: "Ellipse", Icon: CircleIcon },
+  { key: "line", label: "Line", Icon: MinusIcon },
   { key: "image", label: "Image", Icon: ImageIcon },
 ];
 
@@ -2818,7 +2818,7 @@ export function TemplateBuilder({
     return (
       <div className="sp-builder-gate">
         <EmptyState
-          icon={Monitor}
+          icon={MonitorIcon}
           title="The builder needs a bigger screen"
           action={
             <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
@@ -3271,7 +3271,7 @@ export function TemplateBuilder({
                   <IconButton
                     variant="ghost"
                     size="sm"
-                    icon={Undo2}
+                    icon={UndoIcon}
                     label="Undo"
                     title={`Undo (${isMac ? "⌘" : "Ctrl+"}Z)`}
                     onClick={doUndo}
@@ -3280,7 +3280,7 @@ export function TemplateBuilder({
                   <IconButton
                     variant="ghost"
                     size="sm"
-                    icon={Redo2}
+                    icon={RedoIcon}
                     label="Redo"
                     title={`Redo (${isMac ? "⇧⌘" : "Ctrl+Shift+"}Z)`}
                     onClick={doRedo}
@@ -3423,7 +3423,7 @@ export function TemplateBuilder({
                 }}
               >
                 <span className="ui-select__value t-body-s">{sizeLabel}</span>
-                <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />
+                <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
               </button>
               {mode === "preview" && previewScale !== null && (
                 <span className="t-body-s sp-stage__zoom sp-stage__readout">
@@ -3460,7 +3460,7 @@ export function TemplateBuilder({
                     <span className="ui-select__value t-body-s">
                       {Math.round(canvasScale * 100)}%
                     </span>
-                    <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />
+                    <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
                   </button>
                 </>
               )}
@@ -3541,29 +3541,29 @@ export function TemplateBuilder({
                   ) : selectedFields.length > 1 ? (
                     <div className="sp-insp">
                       <InspectorHeader
-                        icon={SquareDashed}
+                        icon={SelectionIcon}
                         name={`${selectedFields.length} selected`}
                         actions={[
                           {
                             items: [
                               {
                                 label: "Copy",
-                                icon: Copy,
+                                icon: CopyIcon,
                                 onSelect: () => copyFields(selectedIds),
                               },
                               {
                                 label: "Duplicate",
-                                icon: CopyPlus,
+                                icon: DuplicateIcon,
                                 onSelect: () => duplicateSelected(selectedIds),
                               },
                               {
                                 label: "Bring to front",
-                                icon: BringToFront,
+                                icon: BringToFrontIcon,
                                 onSelect: () => reorderLayer(selectedIds, "front"),
                               },
                               {
                                 label: "Send to back",
-                                icon: SendToBack,
+                                icon: SendToBackIcon,
                                 onSelect: () => reorderLayer(selectedIds, "back"),
                               },
                             ],
@@ -3572,7 +3572,7 @@ export function TemplateBuilder({
                             items: [
                               {
                                 label: `Delete ${selectedFields.length} elements`,
-                                icon: Trash2,
+                                icon: TrashIcon,
                                 destructive: true,
                                 onSelect: () => deleteFields(selectedIds),
                               },
@@ -3592,14 +3592,14 @@ export function TemplateBuilder({
                             />
                           </div>
                         </InspectorSection>
-                        <Button kind="neutral" icon={GroupGlyph} onClick={groupSelection}>
+                        <Button kind="neutral" icon={GroupIcon} onClick={groupSelection}>
                           Group selection
                         </Button>
                       </div>
                     </div>
                   ) : (
                     <div className="sp-insp">
-                      <InspectorHeader icon={FrameGlyph} name="Canvas" />
+                      <InspectorHeader icon={FrameIcon} name="Canvas" />
                       <div className="sp-insp-panel">
                         {multiLook && selectedVariant && (
                           <SegmentedControl
@@ -3630,7 +3630,7 @@ export function TemplateBuilder({
                               }}
                             >
                               <span className="ui-select__value t-body-m">{sizeLabel}</span>
-                              <ChevronDown
+                              <ChevronDownIcon
                                 size={16}
                                 className="ui-icon ui-select__chevron"
                                 aria-hidden
@@ -3734,7 +3734,7 @@ export function TemplateBuilder({
                               <IconButton
                                 variant="ghost"
                                 size="sm"
-                                icon={Minus}
+                                icon={MinusIcon}
                                 label="Remove the image"
                                 onClick={() => setDraft((d) => ({ ...d, backgroundUrl: "" }))}
                               />

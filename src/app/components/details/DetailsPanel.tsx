@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { CloseIcon } from "@/app/components/icons";
 import type { FieldValues, TemplateField } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { addPhotoPlaceholder } from "@/lib/templates/fieldCopy";
@@ -140,7 +140,7 @@ export function DetailsPanel({
             ref={closeRef}
             variant="ghost"
             size="sm"
-            icon={X}
+            icon={CloseIcon}
             label={closeLabel}
             onClick={onClose}
           />

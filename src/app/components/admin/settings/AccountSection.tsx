@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { LogOut, Pencil } from "lucide-react";
+import { LogOutIcon, PenIcon } from "@/app/components/icons";
 import type { NotificationPrefs } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -75,7 +75,7 @@ export function AccountSection() {
       {/* The way out, here since the sidebar lost its button (13:15828). */}
       {signOut && (
         <span>
-          <Button kind="neutral" icon={LogOut} onClick={() => void signOut()}>
+          <Button kind="neutral" icon={LogOutIcon} onClick={() => void signOut()}>
             Sign out
           </Button>
         </span>
@@ -151,7 +151,7 @@ function DisplayName({
               disabled={state.status !== "ready"}
               onClick={() => setEditing(true)}
             >
-              <Pencil size={14} className="ui-icon" aria-hidden />
+              <PenIcon size={14} className="ui-icon" aria-hidden />
             </button>
           </span>
         )

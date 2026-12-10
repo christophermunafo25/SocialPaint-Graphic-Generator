@@ -6,10 +6,10 @@ import { GroupInspector } from "./GroupInspector";
 import { InspectorSection, PropertyRow, SwitchRow } from "./InspectorControls";
 
 // One label style for the inspector's fields (D19 a): sections in
-// Mono/Eyebrow, and every field label under them in Label/XS, a switch's
+// Label/XS, and every field label under them in Label/XS, a switch's
 // name included.
 describe("Inspector labels", () => {
-  it("heads a section in Mono/Eyebrow and labels its fields in Label/XS", () => {
+  it("heads a section in Label/XS and labels its fields in Label/XS", () => {
     render(
       <InspectorSection id="layout" title="Layout">
         <PropertyRow label="Rotation">
@@ -18,7 +18,7 @@ describe("Inspector labels", () => {
       </InspectorSection>,
     );
     const heading = screen.getByRole("heading", { name: "Layout" });
-    expect(heading.classList.contains("t-mono-eyebrow")).toBe(true);
+    expect(heading.classList.contains("t-label-xs")).toBe(true);
     const label = screen.getByText("Rotation");
     expect(label.classList.contains("t-label-xs")).toBe(true);
   });

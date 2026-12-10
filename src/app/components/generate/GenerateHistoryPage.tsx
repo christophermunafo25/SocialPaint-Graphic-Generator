@@ -30,7 +30,7 @@ import { useRouter } from "../../router";
 import { ErrorState } from "../ErrorState";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import { Button, PageHeader } from "../primitives";
 import { LibrarySearch } from "../templates/LibrarySearch";
 import { PlatformFilter } from "../templates/PlatformFilter";
@@ -320,7 +320,7 @@ export function GenerateHistoryPage() {
       <div className="sp-emptystate">
         <p className="sp-emptystate__title">{NO_CHATS}</p>
         <div className="sp-emptystate__actions">
-          <Button kind="primary" size="sm" icon={Plus} onClick={newChat}>
+          <Button kind="primary" size="sm" icon={PlusIcon} onClick={newChat}>
             New chat
           </Button>
         </div>
@@ -391,7 +391,7 @@ export function GenerateHistoryPage() {
           crumbs={[{ label: "Generate", onClick: newChat }, { label: "History" }]}
           currentId={titleId}
           actions={
-            <Button kind="neutral" icon={Plus} onClick={newChat}>
+            <Button kind="neutral" icon={PlusIcon} onClick={newChat}>
               New chat
             </Button>
           }

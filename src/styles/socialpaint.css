@@ -429,12 +429,9 @@ optgroup {
 /* ── Platform UI primitives ─────────────────────────────────────────────── */
 
 .sp-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: var(--type-label-xs);
+  letter-spacing: var(--type-label-xs-tracking);
   color: var(--text-secondary);
-  font-weight: 400;
 }
 
 /* Content set at a display step is a HEADING; anything that is really a
@@ -510,7 +507,7 @@ optgroup {
   box-shadow: var(--edge-lit), var(--card-highlight), var(--card-shadow-now);
 }
 .sp-card {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 
 /* Light theme: no edge on these surfaces — see the recipe note. The 1px
@@ -712,7 +709,7 @@ optgroup {
   background: var(--surface-raised);
   border: 1px solid var(--border-subtle);
   border-top: 3px solid var(--fill-attention);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   animation: sp-toast-in var(--motion-duration-base) var(--motion-easing-standard);
 }
 .sp-toast[data-tone="danger"] {
@@ -903,7 +900,8 @@ body[data-sp-gesture] * {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   line-height: 1;
   color: var(--state-attention-on-surface);
@@ -1149,7 +1147,7 @@ input[type="radio"] {
 .sp-emptystate {
   /* Fill, edge, and shadow come from the card recipe (2026-09-25; a plain
      1px --border card before). */
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-64) var(--space-32);
   text-align: center;
 }
@@ -1230,7 +1228,7 @@ input[type="radio"] {
 /* Containers that were reaching for Tailwind's rounded-xl, which resolves to
    calc(--radius-control + 4px) = 9px — inside the banned 6–19 band. */
 [data-radius-card] {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 [data-radius-control] {
   border-radius: var(--radius-sm);
@@ -1709,12 +1707,12 @@ input[type="radio"] {
   margin-bottom: var(--space-16);
   box-sizing: border-box;
   padding: 40px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-sunken);
   container-type: size;
 }
 .sp-chat-stage .sp-chat-editor__graphic {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: 0 2px 8px 0 var(--shadow-raised);
 }
 @media (max-width: 767px) {

@@ -21,7 +21,7 @@ export function Table({
   );
 }
 
-/** A value cell after the primary one: 64 wide in Mono/M. `quiet` sets it
+/** A value cell after the primary one: 64 wide in Body/M. `quiet` sets it
  * on text/secondary, for the lesser of two figures. */
 export function TableCell({
   children,
@@ -31,7 +31,11 @@ export function TableCell({
   quiet?: boolean;
 }) {
   return (
-    <span role="cell" className="t-mono-m ui-table-row__value" data-quiet={quiet || undefined}>
+    <span
+      role="cell"
+      className="t-body-m tabular-nums ui-table-row__value"
+      data-quiet={quiet || undefined}
+    >
       {children}
     </span>
   );

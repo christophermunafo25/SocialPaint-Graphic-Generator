@@ -275,7 +275,7 @@ export function Portal() {
         ) : (
           <>
             <div className="sp-lib-resultline">
-              <p className="t-mono-eyebrow sp-lib-eyebrow">{announcement}</p>
+              <p className="t-label-xs sp-lib-eyebrow">{announcement}</p>
               <Button kind="neutral" size="sm" onClick={() => setState({ platform: null, q: "" })}>
                 Clear
               </Button>

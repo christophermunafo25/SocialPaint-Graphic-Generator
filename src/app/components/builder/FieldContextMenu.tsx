@@ -56,7 +56,7 @@ export function FieldContextMenu({ x, y, actions, onClose }: FieldContextMenuPro
         maxHeight,
         background: "var(--surface-raised)",
         border: "1px solid var(--border-strong)",
-        borderRadius: "var(--radius-xl)",
+        borderRadius: "var(--radius-lg)",
       }}
       onContextMenu={(e) => e.preventDefault()}
     >
@@ -89,7 +89,8 @@ export function FieldContextMenu({ x, y, actions, onClose }: FieldContextMenuPro
           {a.shortcut && (
             <span
               style={{
-                fontFamily: "var(--font-mono)",
+                fontFamily: "var(--font-sans)",
+                fontVariantNumeric: "tabular-nums",
                 fontSize: 10,
                 color: "var(--text-secondary)",
               }}

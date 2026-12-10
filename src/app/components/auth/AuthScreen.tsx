@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
+import { LoaderIcon } from "@/app/components/icons";
 import type { GateErrors, GateView } from "@/lib/auth/gateErrors";
 import { PRIVACY, TERMS } from "@/lib/legal";
 import { PreAppShell } from "../PreAppShell";
@@ -206,6 +206,6 @@ export function AuthScreen({
 }
 
 /** The busy spinner in the button's icon slot (D10). */
-function SpinningLoader(props: React.ComponentProps<typeof Loader2>) {
-  return <Loader2 {...props} className={`${props.className ?? ""} sp-auth-spin`} />;
+function SpinningLoader(props: React.ComponentProps<typeof LoaderIcon>) {
+  return <LoaderIcon {...props} className={`${props.className ?? ""} sp-auth-spin`} />;
 }

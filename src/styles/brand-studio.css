@@ -60,11 +60,9 @@
   justify-content: space-between;
   gap: var(--space-24);
   padding: var(--space-16) var(--space-24);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
 }
 .sp-bs-strip__progress {
@@ -119,23 +117,23 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
   text-decoration: none;
 }
-/* The cards you click as a whole (a section, a color, a logo): hover grows
-   the card to 1.01 and a pointer press shrinks it to
+/* The cards you click as a whole (a section, a color, a logo): hover turns
+   its edge to border/card-hover and a pointer press shrinks it to
    0.98 (RULES.md section 6). Loading cards and image cards stay still. */
 :is(a.sp-bs-cat, button.sp-bs-color, button.sp-bs-logo) {
-  transition: scale var(--motion-duration-fast) var(--motion-easing-standard);
+  transition:
+    scale var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(a.sp-bs-cat, button.sp-bs-color, button.sp-bs-logo):hover {
-    scale: 1.01;
+  :is(a.sp-bs-cat, button.sp-bs-color:not([aria-expanded="true"]), button.sp-bs-logo):hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
   }
 }
 :root[data-input="pointer"] :is(a.sp-bs-cat, button.sp-bs-color, button.sp-bs-logo):active {
@@ -145,7 +143,7 @@
 .sp-bs-cat__cover {
   display: block;
   aspect-ratio: 3 / 2;
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
   background: var(--surface-sunken);
 }
 .sp-bs-cat__cover img {
@@ -184,7 +182,7 @@
   width: 100%;
   padding: var(--space-16);
   border: var(--stroke-hairline) dashed var(--text-secondary);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: none;
   color: var(--text-secondary);
   cursor: pointer;
@@ -245,23 +243,19 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   width: 100%;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
   text-align: left;
 }
 /* The open card (13:9632): a hairline ring in text/primary on its own edge. */
 .sp-bs-color[aria-expanded="true"] {
-  box-shadow:
-    inset 0 0 0 var(--stroke-hairline) var(--text-primary),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--text-primary);
 }
 .sp-bs-color__swatch {
   height: 88px;
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
 }
 .sp-bs-color__fill {
   position: absolute;
@@ -455,18 +449,16 @@ label.sp-bs-add:focus-within {
   width: 100%;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
   text-align: left;
 }
 .sp-bs-logo__plate {
   display: block;
   height: 132px;
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
 }
 /* The proof plate: one fixed ground per surface, never inverting. */
 .sp-bs-plate {
@@ -556,7 +548,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow:
     inset 0 0 0 var(--stroke-hairline) var(--border-raised),
@@ -569,7 +561,7 @@ label.sp-bs-add:focus-within {
   padding: 0 var(--space-16);
 }
 .sp-bs-list > .sp-bs-add {
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
 }
 /* Rows 1px apart; the open editor sits under its row with no divider. */
 .sp-bs-style + .sp-bs-style {
@@ -796,7 +788,7 @@ label.sp-bs-add:focus-within {
   gap: var(--space-16);
   min-height: 320px;
   border: var(--stroke-hairline) dashed var(--text-secondary);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   color: var(--text-primary);
 }
 .sp-bs-images-empty > p {
@@ -830,11 +822,9 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
 }
 .sp-bs-image__plate {
@@ -842,7 +832,7 @@ label.sp-bs-add:focus-within {
   display: block;
   height: 132px;
   overflow: hidden;
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
 }
 .sp-bs-image__plate::after {
   content: "";
@@ -925,16 +915,14 @@ label.sp-bs-add:focus-within {
   gap: var(--space-12);
   min-width: 0;
   padding: var(--space-24);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   color: var(--text-primary);
 }
 /* The two legs are item cards; the status under them is a panel. */
 .sp-bs-import__leg {
   gap: var(--space-24);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
 }
 .sp-bs-import__status {
   background: var(--surface-raised);

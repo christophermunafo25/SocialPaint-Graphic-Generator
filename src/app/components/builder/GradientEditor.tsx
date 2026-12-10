@@ -1,5 +1,5 @@
 import React from "react";
-import { Minus, Plus, RotateCw } from "lucide-react";
+import { MinusIcon, PlusIcon, RestartIcon } from "@/app/components/icons";
 import type { TextGradient } from "@/lib/types";
 import { ColorControl } from "../ColorControl";
 import { Button, IconButton } from "../primitives";
@@ -39,7 +39,7 @@ export function GradientEditor({
           <IconButton
             variant="ghost"
             size="sm"
-            icon={Minus}
+            icon={MinusIcon}
             label={`Remove the ${label.toLowerCase()}`}
             disabled={disabled}
             onClick={() => onChange(undefined)}
@@ -48,7 +48,7 @@ export function GradientEditor({
           <Button
             kind="neutral"
             size="sm"
-            icon={Plus}
+            icon={PlusIcon}
             disabled={disabled}
             aria-label={`Add a ${label.toLowerCase()}`}
             onClick={() => onChange({ angle: 90, stops: defaultStops })}
@@ -117,7 +117,7 @@ export function GradientEditor({
                 <IconButton
                   variant="ghost"
                   size="sm"
-                  icon={Minus}
+                  icon={MinusIcon}
                   label={`Remove stop ${i + 1}`}
                   onClick={() =>
                     onChange({ ...gradient, stops: gradient.stops.filter((_, j) => j !== i) })
@@ -130,7 +130,7 @@ export function GradientEditor({
             <Button
               kind="ghost"
               size="sm"
-              icon={Plus}
+              icon={PlusIcon}
               onClick={() =>
                 onChange({
                   ...gradient,
@@ -142,7 +142,7 @@ export function GradientEditor({
             </Button>
             {gradient.kind !== "radial" && (
               <NumericField
-                icon={<RotateCw size={16} strokeWidth={1.5} aria-hidden />}
+                icon={<RestartIcon size={16} strokeWidth={1.5} aria-hidden />}
                 suffix="°"
                 ariaLabel="Gradient angle"
                 precision={0}

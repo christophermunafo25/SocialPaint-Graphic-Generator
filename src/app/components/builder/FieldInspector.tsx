@@ -1,27 +1,27 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  AlignCenter,
-  Blend,
-  BringToFront,
-  CaseUpper,
-  SquareRoundCorner,
-  AlignLeft,
-  AlignRight,
-  AlignVerticalJustifyCenter,
-  AlignVerticalJustifyEnd,
-  AlignVerticalJustifyStart,
-  FlipHorizontal2,
-  FlipVertical2,
-  Link as LinkIcon,
-  Lock,
-  Minus,
-  Plus,
-  RotateCw,
-  SendToBack,
-  ZoomIn,
-  Trash2,
-  Unlink,
-} from "lucide-react";
+  AlignBottomIcon,
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignMiddleIcon,
+  AlignRightIcon,
+  AlignTopIcon,
+  BlendIcon,
+  BringToFrontIcon,
+  CaseUpperIcon,
+  CornerRadiusIcon,
+  FlipHorizontalIcon,
+  FlipVerticalIcon,
+  LinkIcon,
+  LockIcon,
+  MinusIcon,
+  PlusIcon,
+  RestartIcon,
+  SendToBackIcon,
+  TrashIcon,
+  UnlinkIcon,
+  ZoomInIcon,
+} from "@/app/components/icons";
 import type {
   CornerRadius,
   FieldType,
@@ -468,7 +468,7 @@ export function FieldInspector(props: FieldInspectorProps) {
    * This variation. One definition, one home at a time. */
   const opacityField = (
     <NumericField
-      icon={<Blend size={16} strokeWidth={1.5} aria-hidden />}
+      icon={<BlendIcon size={16} strokeWidth={1.5} aria-hidden />}
       suffix="%"
       ariaLabel="Opacity"
       precision={0}
@@ -499,7 +499,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         <ul className="sp-insp-rules">
           {ruleSentences(boundStyle, kit).map((rule) => (
             <li key={rule} className="t-caption-m">
-              <Lock size={12} className="ui-icon" aria-hidden />
+              <LockIcon size={12} className="ui-icon" aria-hidden />
               {rule}
             </li>
           ))}
@@ -573,7 +573,7 @@ export function FieldInspector(props: FieldInspectorProps) {
   const radiusControl = (
     <>
       <NumericField
-        icon={<SquareRoundCorner size={16} strokeWidth={1.5} aria-hidden />}
+        icon={<CornerRadiusIcon size={16} strokeWidth={1.5} aria-hidden />}
         ariaLabel="Corner radius"
         precision={0}
         min={0}
@@ -587,7 +587,7 @@ export function FieldInspector(props: FieldInspectorProps) {
       <IconButton
         variant="ghost"
         size="sm"
-        icon={radiusLinked ? LinkIcon : Unlink}
+        icon={radiusLinked ? LinkIcon : UnlinkIcon}
         label="Link the corners"
         aria-pressed={radiusLinked}
         selected={radiusLinked}
@@ -651,12 +651,12 @@ export function FieldInspector(props: FieldInspectorProps) {
       <IconButton
         variant="ghost"
         size="sm"
-        icon={Minus}
+        icon={MinusIcon}
         label={`Remove ${name}`}
         onClick={remove}
       />
     ) : (
-      <IconButton variant="ghost" size="sm" icon={Plus} label={`Add ${name}`} onClick={add} />
+      <IconButton variant="ghost" size="sm" icon={PlusIcon} label={`Add ${name}`} onClick={add} />
     );
 
   const isLogo =
@@ -752,9 +752,9 @@ export function FieldInspector(props: FieldInspectorProps) {
                 ariaLabel="Text alignment"
                 value={field.align ?? "left"}
                 options={[
-                  { key: "left", Icon: AlignLeft, title: "Align left" },
-                  { key: "center", Icon: AlignCenter, title: "Align center" },
-                  { key: "right", Icon: AlignRight, title: "Align right" },
+                  { key: "left", Icon: AlignLeftIcon, title: "Align left" },
+                  { key: "center", Icon: AlignCenterIcon, title: "Align center" },
+                  { key: "right", Icon: AlignRightIcon, title: "Align right" },
                 ]}
                 onSelect={(k) => onChange({ align: k as TemplateField["align"] })}
               />
@@ -794,9 +794,9 @@ export function FieldInspector(props: FieldInspectorProps) {
                   ariaLabel="Vertical alignment"
                   value={field.verticalAlign ?? "middle"}
                   options={[
-                    { key: "top", Icon: AlignVerticalJustifyStart, title: "Align top" },
-                    { key: "middle", Icon: AlignVerticalJustifyCenter, title: "Align middle" },
-                    { key: "bottom", Icon: AlignVerticalJustifyEnd, title: "Align bottom" },
+                    { key: "top", Icon: AlignTopIcon, title: "Align top" },
+                    { key: "middle", Icon: AlignMiddleIcon, title: "Align middle" },
+                    { key: "bottom", Icon: AlignBottomIcon, title: "Align bottom" },
                   ]}
                   onSelect={(k) =>
                     onChange({
@@ -814,7 +814,7 @@ export function FieldInspector(props: FieldInspectorProps) {
                 options={[
                   {
                     key: "uppercase",
-                    Icon: CaseUpper,
+                    Icon: CaseUpperIcon,
                     title: "Uppercase",
                     active: field.uppercase ?? false,
                   },
@@ -927,7 +927,7 @@ export function FieldInspector(props: FieldInspectorProps) {
               <NumericField
                 key={key}
                 {...(key === "zoom"
-                  ? { icon: <ZoomIn size={16} strokeWidth={1.5} aria-hidden /> }
+                  ? { icon: <ZoomInIcon size={16} strokeWidth={1.5} aria-hidden /> }
                   : { label })}
                 suffix="%"
                 ariaLabel={ariaLabel}
@@ -950,7 +950,7 @@ export function FieldInspector(props: FieldInspectorProps) {
               <IconButton
                 variant="ghost"
                 size="sm"
-                icon={Minus}
+                icon={MinusIcon}
                 label="Remove the mask"
                 onClick={() => onChange({ maskUrl: undefined })}
               />
@@ -1352,7 +1352,7 @@ export function FieldInspector(props: FieldInspectorProps) {
           <IconButton
             variant="ghost"
             size="sm"
-            icon={constrain ? LinkIcon : Unlink}
+            icon={constrain ? LinkIcon : UnlinkIcon}
             label="Keep the proportions"
             aria-pressed={constrain}
             selected={constrain}
@@ -1361,7 +1361,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         </PropertyRow>
         <PropertyRow label="Rotation">
           <NumericField
-            icon={<RotateCw size={16} strokeWidth={1.5} aria-hidden />}
+            icon={<RestartIcon size={16} strokeWidth={1.5} aria-hidden />}
             suffix="°"
             ariaLabel="Rotation"
             precision={0}
@@ -1373,13 +1373,13 @@ export function FieldInspector(props: FieldInspectorProps) {
             options={[
               {
                 key: "flipX",
-                Icon: FlipHorizontal2,
+                Icon: FlipHorizontalIcon,
                 title: "Flip horizontal",
                 active: Boolean(field.flipX),
               },
               {
                 key: "flipY",
-                Icon: FlipVertical2,
+                Icon: FlipVerticalIcon,
                 title: "Flip vertical",
                 active: Boolean(field.flipY),
               },
@@ -1548,11 +1548,11 @@ export function FieldInspector(props: FieldInspectorProps) {
         actions={[
           {
             items: [
-              { label: "Bring to front", icon: BringToFront, onSelect: props.onBringToFront },
-              { label: "Send to back", icon: SendToBack, onSelect: props.onSendToBack },
+              { label: "Bring to front", icon: BringToFrontIcon, onSelect: props.onBringToFront },
+              { label: "Send to back", icon: SendToBackIcon, onSelect: props.onSendToBack },
             ],
           },
-          { items: [{ label: "Delete", icon: Trash2, destructive: true, onSelect: onDelete }] },
+          { items: [{ label: "Delete", icon: TrashIcon, destructive: true, onSelect: onDelete }] },
         ]}
       />
       {hasFieldSide && (

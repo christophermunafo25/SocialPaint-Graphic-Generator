@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@/app/components/icons";
 import type { LinkCount } from "@/lib/insights/buildInsights";
 import type { PublicLinkUsageRow } from "@/lib/types";
 import { publicLinkUrl } from "@/lib/publicLink/route";
@@ -108,7 +108,7 @@ export function PublicLinksCard({
                 <Button
                   kind="neutral"
                   size="sm"
-                  icon={copiedId === row.linkId ? Check : Copy}
+                  icon={copiedId === row.linkId ? CheckIcon : CopyIcon}
                   disabled={row.token === null}
                   title={row.token === null ? NOT_COPYABLE : undefined}
                   aria-label={`Copy the link for ${row.name}`}

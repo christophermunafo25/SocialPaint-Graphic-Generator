@@ -1,14 +1,14 @@
 import React, { useEffect } from "react";
 import {
-  Building,
-  CreditCard,
-  Link,
-  Plug,
-  Settings2,
-  User,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+  BuildingIcon,
+  CardIcon,
+  LinkIcon,
+  PlugIcon,
+  TuningIcon,
+  UserIcon,
+  UsersIcon,
+} from "@/app/components/icons";
+import type { IconComponent } from "@/app/components/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { routeToUrl, useRouter, type SettingsSection } from "../../router";
 import { Page } from "../layout/Page";
@@ -26,14 +26,14 @@ import { SettingsToastProvider } from "./settings/settingsToast";
 import { AREA_ICON } from "../areas";
 
 /** The rail's icons, as the Settings frames draw them (8:678). */
-const ICONS: Record<SettingsSection, LucideIcon> = {
-  workspace: Building,
-  people: Users,
-  integrations: Plug,
-  usage: CreditCard,
-  sharing: Link,
-  account: User,
-  advanced: Settings2,
+const ICONS: Record<SettingsSection, IconComponent> = {
+  workspace: BuildingIcon,
+  people: UsersIcon,
+  integrations: PlugIcon,
+  usage: CardIcon,
+  sharing: LinkIcon,
+  account: UserIcon,
+  advanced: TuningIcon,
 };
 
 const RENDER: Record<SettingsSection, () => React.ReactNode> = {

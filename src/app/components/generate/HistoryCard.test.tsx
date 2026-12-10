@@ -42,8 +42,8 @@ describe("HistoryCard", () => {
     const stage = container.querySelector(".sp-gen-card__stage");
     const icon = stage?.querySelector("svg.sp-gen-card__empty");
     expect(icon).toBeTruthy();
-    // The area's own glyph, SquarePen since D19 (f), at 18.
-    expect(icon?.classList.contains("lucide-square-pen")).toBe(true);
+    // The area's own glyph, the generate role (Solar), at 18.
+    expect(icon?.getAttribute("data-icon")).toBe("generate");
     expect(icon?.getAttribute("width")).toBe("18");
     expect(stage?.querySelector(".sp-gen-card__graphic")).toBeNull();
     // Still one button, named for the chat.

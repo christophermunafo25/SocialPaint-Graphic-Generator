@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ChevronDown,
-  ChevronRight,
-  Columns3,
-  Eye,
-  EyeOff,
-  Group as GroupGlyph,
-  Lock,
-  Pin,
-  Rows3,
-} from "lucide-react";
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ColumnsIcon,
+  EyeClosedIcon,
+  EyeIcon,
+  GroupIcon,
+  LockIcon,
+  PinIcon,
+  RowsIcon,
+} from "@/app/components/icons";
 import type { LayoutGroup, TemplateField } from "@/lib/types";
 import { groupChildRef, parseGroupChildRef } from "@/lib/types";
 import { outermostGroupOf } from "@/lib/render/layout";
@@ -39,7 +39,7 @@ interface LayersPanelProps {
 }
 
 const groupGlyph = (g: LayoutGroup) =>
-  g.mode === "stack" ? (g.direction === "horizontal" ? Columns3 : Rows3) : GroupGlyph;
+  g.mode === "stack" ? (g.direction === "horizontal" ? ColumnsIcon : RowsIcon) : GroupIcon;
 
 /** One entry in the paint-order tree. A group is not itself painted, so it
  * takes the z of its frontmost member — that is where the group reads as
@@ -240,7 +240,7 @@ export function LayersPanel({
         const locked = f ? lockedIds.has(f.id) : false;
         const hidden = f ? hiddenIds.has(f.id) : false;
         const isRenaming = Boolean(f && renaming === f.id);
-        const Icon = f ? elementIcon(f, isLogo?.(f) ?? false) : g ? groupGlyph(g) : GroupGlyph;
+        const Icon = f ? elementIcon(f, isLogo?.(f) ?? false) : g ? groupGlyph(g) : GroupIcon;
         const name = f ? f.label : (g?.name ?? "");
         return (
           <div
@@ -282,9 +282,9 @@ export function LayersPanel({
                 }}
               >
                 {isCollapsed ? (
-                  <ChevronRight size={16} className="ui-icon" aria-hidden />
+                  <ChevronRightIcon size={16} className="ui-icon" aria-hidden />
                 ) : (
-                  <ChevronDown size={16} className="ui-icon" aria-hidden />
+                  <ChevronDownIcon size={16} className="ui-icon" aria-hidden />
                 )}
               </button>
             )}
@@ -340,7 +340,7 @@ export function LayersPanel({
                 <IconButton
                   variant="ghost"
                   size="sm"
-                  icon={hidden ? EyeOff : Eye}
+                  icon={hidden ? EyeClosedIcon : EyeIcon}
                   label={`Hide ${f.label}`}
                   aria-pressed={hidden}
                   onClick={(e) => {
@@ -351,7 +351,7 @@ export function LayersPanel({
                 <IconButton
                   variant="ghost"
                   size="sm"
-                  icon={Pin}
+                  icon={PinIcon}
                   label={`Pin ${f.label}`}
                   aria-pressed={locked}
                   selected={locked}
@@ -362,7 +362,7 @@ export function LayersPanel({
                 />
               </span>
             )}
-            {f?.static && <Lock size={16} className="ui-icon sp-layer__fixed" aria-hidden />}
+            {f?.static && <LockIcon size={16} className="ui-icon sp-layer__fixed" aria-hidden />}
           </div>
         );
       })}

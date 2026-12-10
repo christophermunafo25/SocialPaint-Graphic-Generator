@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Minus, Plus, RotateCw, ArrowLeftRight } from "lucide-react";
+import { MinusIcon, PlusIcon, RestartIcon, SwapIcon } from "@/app/components/icons";
 import type { BrandColor, BrandKit, TemplateField, TextGradient } from "@/lib/types";
 import { DEFAULT_FILL_HEX, gradientCss } from "../SchemaRenderer";
 import { radialGeometry } from "@/lib/render/gradient";
@@ -358,7 +358,7 @@ export function FillPicker({
         zIndex: "var(--z-popover)" as unknown as number,
         background: "var(--surface-raised)",
         border: "1px solid var(--border-subtle)",
-        borderRadius: "var(--radius-xl)",
+        borderRadius: "var(--radius-lg)",
         padding: "var(--space-12)",
         gap: "var(--space-12)",
       }}
@@ -459,7 +459,7 @@ export function FillPicker({
                   }
                   style={{ color: "var(--text-secondary)", display: "flex" }}
                 >
-                  <ArrowLeftRight style={{ width: 13, height: 13 }} strokeWidth={1.5} />
+                  <SwapIcon style={{ width: 13, height: 13 }} strokeWidth={1.5} />
                 </button>
                 <button
                   title="Rotate 90°"
@@ -467,7 +467,7 @@ export function FillPicker({
                   onClick={() => setGradient({ ...gradient, angle: (gradient.angle + 90) % 360 })}
                   style={{ color: "var(--text-secondary)", display: "flex" }}
                 >
-                  <RotateCw style={{ width: 13, height: 13 }} strokeWidth={1.5} />
+                  <RestartIcon style={{ width: 13, height: 13 }} strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -485,7 +485,7 @@ export function FillPicker({
                   }}
                   style={{ color: "var(--text-secondary)", display: "flex" }}
                 >
-                  <Plus style={{ width: 13, height: 13 }} strokeWidth={1.5} />
+                  <PlusIcon style={{ width: 13, height: 13 }} strokeWidth={1.5} />
                 </button>
               </div>
               {gradient.stops.map((stop, i) => {
@@ -555,7 +555,7 @@ export function FillPicker({
                         flexShrink: 0,
                       }}
                     >
-                      <Minus style={{ width: 13, height: 13 }} strokeWidth={1.5} />
+                      <MinusIcon style={{ width: 13, height: 13 }} strokeWidth={1.5} />
                     </button>
                   </div>
                 );

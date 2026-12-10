@@ -38,30 +38,29 @@
 
 /* ── The card (sp-template-card in 328:1944) ── */
 /* Builder Template Card 4018:156. Cards on surface/card draw the
-   border/raised hairline and Elevation/Card (RULES.md section 4, CJ
-   2026-11-24). */
+   border/raised hairline and no shadow (D12, CJ 2026-12-10). */
 .sp-tbcard {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow:
-    inset 0 0 0 var(--stroke-thin) var(--_edge, var(--border-card)),
-    var(--elevation-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
 }
-/* Hover anywhere on the card grows it to 1.01, and a
+/* Hover anywhere on the card turns its edge to border/card-hover, and a
    pointer press on the preview, the card's own button, shrinks the card
    to 0.98 (RULES.md section 6). The menu presses on its own. */
 article.sp-tbcard {
-  transition: scale var(--motion-duration-fast) var(--motion-easing-standard);
+  transition:
+    scale var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   article.sp-tbcard:hover {
-    scale: 1.01;
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
   }
 }
 :root[data-input="pointer"] article.sp-tbcard:has(.sp-tbcard__preview:active) {
@@ -76,7 +75,7 @@ article.sp-tbcard {
   justify-content: center;
   aspect-ratio: 1;
   padding: var(--space-12);
-  border-radius: var(--radius-sm); /* 8 inside a 16 card (D18) */
+  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
   background: var(--surface-sunken);
   container-type: size;
   cursor: pointer;
@@ -507,7 +506,7 @@ article.sp-tbcard {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
 }
@@ -536,7 +535,7 @@ article.sp-tbcard {
   overflow-y: auto;
   padding: var(--space-16);
 }
-/* The stage (6072:3701): surface/stage at radius/xl, the artboard in the
+/* The stage (6072:3701): surface/stage at radius/lg, the artboard in the
    middle and its controls floating over it. */
 .sp-builder__canvas {
   position: relative;
@@ -545,7 +544,7 @@ article.sp-tbcard {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-stage);
 }
 
@@ -736,7 +735,7 @@ article.sp-tbcard {
   border: 0;
   border-top: 1px solid var(--border-subtle);
 }
-/* Add (322:194): Mono/Eyebrow over the tiles, 10 apart, and the tiles three
+/* Add (322:194): Label/XS over the tiles, 10 apart, and the tiles three
    across, 9 apart (both off the scale, as drawn). */
 .sp-palette {
   display: flex;
@@ -1071,7 +1070,7 @@ article.sp-tbcard {
   gap: var(--space-20);
   min-width: 0;
 }
-/* A section: its name in Mono/Eyebrow, then its rows, 12 apart. An add or
+/* A section: its name in Label/XS, then its rows, 12 apart. An add or
    remove at the end of the name sits centred on it without moving it. */
 .sp-insp-section {
   display: flex;
@@ -1195,7 +1194,7 @@ article.sp-tbcard {
   border-radius: var(--radius-xs);
 }
 /* The fill row (322:380): 40 tall on surface/field, the 24 swatch, the hex
-   in Mono/S and what follows it, 10 apart (as drawn). The swatch takes the
+   in Caption/M and what follows it, 10 apart (as drawn). The swatch takes the
    row step, 8 (the file draws 7). */
 /* ElevenLabs E1: a field rests on its border/field hairline. */
 .sp-hexrow {
@@ -1233,8 +1232,9 @@ article.sp-tbcard {
   flex: 1;
   min-width: 0;
   height: 100%;
-  font: var(--type-mono-s);
-  letter-spacing: var(--type-mono-s-tracking);
+  font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   color: var(--text-primary);
 }
@@ -1426,7 +1426,7 @@ article.sp-tbcard {
 }
 
 /* The fill picker's format, value and opacity row, all 36: the format
-   Select at one width whatever it shows, then the value in Mono/Code, so a
+   Select at one width whatever it shows, then the value in Caption/M, so a
    full #RRGGBB fits beside the opacity. */
 .ui-select.sp-fill-format {
   flex: none;
@@ -1437,6 +1437,7 @@ article.sp-tbcard {
   flex: 1;
   min-width: 0;
   padding-inline: var(--space-6);
-  font: var(--type-mono-code);
-  letter-spacing: var(--type-mono-code-tracking);
+  font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
+  font-variant-numeric: tabular-nums;
 }

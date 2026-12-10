@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight, Ellipsis } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, MoreIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { trackInputModality } from "./inputModality";
@@ -73,8 +73,10 @@ function MenuItemContent({ icon: Icon, children, meta, chevron, selected }: Menu
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
       <span className="ui-menu-item__label t-body-m">{children}</span>
       {meta && <span className="ui-menu-item__meta t-caption-m">{meta}</span>}
-      {chevron && <ChevronRight size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />}
-      {selected && <Check size={16} className="ui-icon" aria-hidden />}
+      {chevron && (
+        <ChevronRightIcon size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+      {selected && <CheckIcon size={16} className="ui-icon" aria-hidden />}
     </>
   );
 }
@@ -101,11 +103,9 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Mono/Eyebrow. */
+/** A group's heading inside a menu, in Label/XS. */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <DropdownMenu.Label className="ui-menu-label t-mono-eyebrow">{children}</DropdownMenu.Label>
-  );
+  return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
 }
 
 /** The hairline between a menu's groups. */
@@ -146,7 +146,7 @@ export function MenuItemStatic({
   );
 }
 export function MenuLabelStatic({ children }: { children: React.ReactNode }) {
-  return <div className="ui-menu-label t-mono-eyebrow">{children}</div>;
+  return <div className="ui-menu-label t-label-xs">{children}</div>;
 }
 export function MenuDividerStatic() {
   return <div className="ui-menu-divider" />;
@@ -198,7 +198,7 @@ function RowMenuItems({
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <kit.Separator className="ui-menu-divider" />}
-          {g.label && <kit.Label className="ui-menu-label t-mono-eyebrow">{g.label}</kit.Label>}
+          {g.label && <kit.Label className="ui-menu-label t-label-xs">{g.label}</kit.Label>}
           {g.items.map((item) => (
             <kit.Item
               key={item.label}
@@ -253,7 +253,7 @@ export function RowMenu({
         <IconButton
           variant="ghost"
           size="sm"
-          icon={Ellipsis}
+          icon={MoreIcon}
           label={label}
           className={cx("ui-rowmenu", className)}
           disabled={disabled}

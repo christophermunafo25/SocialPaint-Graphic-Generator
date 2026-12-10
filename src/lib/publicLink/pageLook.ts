@@ -35,6 +35,18 @@ const AA = 4.5;
 /** The hairline over the attribution, as a wash of the page's ink. */
 const HAIRLINE_ALPHA = 0.1;
 
+/** The logo mark's Slime (logo/mark). On a ground of its own green family
+ * (Slime, Lime, Mint) the mark melts into the page, so it takes the page's
+ * ink instead (D8, foundations.md section 9). */
+const SLIME: Rgb = [0x2b, 0xff, 0xa3];
+/** Slime's family: a hue within this many degrees of Slime's, saturated
+ * enough to read as green rather than gray. */
+const GREEN_FAMILY_HUE = 25;
+const GREEN_FAMILY_SATURATION = 0.5;
+/** And close enough to Slime that the mark no longer stands off it: under
+ * the 3:1 a graphic needs (WCAG 1.4.11). */
+const MARK_CONTRAST = 3;
+
 /** A stored color, which the server keeps as #RRGGBB, as channels. */
 export function parseHex(value: string | null | undefined): Rgb | null {
   if (!value) return null;
@@ -101,6 +113,32 @@ function mutedInk(ink: Rgb, ground: Rgb): Rgb {
   return ink;
 }
 
+/** Hue in degrees and HSL saturation, 0 to 1. */
+function hueAndSaturation([r, g, b]: Rgb): { hue: number; saturation: number } {
+  const [R, G, B] = [r / 255, g / 255, b / 255];
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const d = max - min;
+  if (d === 0) return { hue: 0, saturation: 0 };
+  const l = (max + min) / 2;
+  const saturation = d / (1 - Math.abs(2 * l - 1));
+  const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return { hue: (h * 60 + 360) % 360, saturation };
+}
+
+/** True when the Slime mark would melt into the ground: a Slime, Lime or
+ * Mint page, or any green of that family close enough to Slime. */
+export function markMeltsInto(ground: Rgb): boolean {
+  const { hue, saturation } = hueAndSaturation(ground);
+  const slimeHue = hueAndSaturation(SLIME).hue;
+  const off = Math.min(Math.abs(hue - slimeHue), 360 - Math.abs(hue - slimeHue));
+  return (
+    off <= GREEN_FAMILY_HUE &&
+    saturation >= GREEN_FAMILY_SATURATION &&
+    contrast(ground, SLIME) < MARK_CONTRAST
+  );
+}
+
 export interface PageColors {
   pageColor?: string | null;
   stageColor?: string | null;
@@ -128,6 +166,7 @@ export function pageLook(colors: PageColors | null | undefined): PageLook {
     style["--_public-ink"] = toHex(ink);
     style["--_public-muted"] = toHex(mutedInk(ink, ground));
     style["--_public-hairline"] = `rgba(${ink.join(", ")}, ${HAIRLINE_ALPHA})`;
+    if (markMeltsInto(ground)) style["--logo-mark"] = "var(--logo-ink)";
   }
 
   const stage = parseHex(colors?.stageColor);

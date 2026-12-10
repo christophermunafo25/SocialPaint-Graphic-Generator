@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 
@@ -90,7 +90,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(fun
       <IconButton
         variant="ghost"
         size="sm"
-        icon={copy.copied ? Check : Copy}
+        icon={copy.copied ? CheckIcon : CopyIcon}
         label={copy.label}
         className="ui-textarea-copy__button"
         onClick={copy.onCopy}
