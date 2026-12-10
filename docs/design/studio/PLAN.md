@@ -33,7 +33,7 @@ Run them in order, one pull request each. `IMPLEMENT.md` says how.
 | Phase | Name | What lands | Done when | Status |
 |---|---|---|---|---|
 | S0 | Kit | `docs/design-system/`, this folder, the `design-system` skill, the exporter on the Studio file, the `CLAUDE.md` pointer | CJ merges it | In review |
-| S1 | Foundation | Tokens re-exported from the Studio file, mono and card elevation retired, cards on `radius/lg`, Solar icons in place of Lucide, the new logo everywhere (`PHASE-S1.md`) | No Lucide import, no `.t-mono-*`, no `--elevation-card`; every route renders in both themes | Not started |
+| S1 | Foundation | Tokens re-exported from the Studio file, mono and card elevation retired, cards on `radius/lg`, Solar icons in place of Lucide, the new logo everywhere (`PHASE-S1.md`) | No Lucide import, no `.t-mono-*`, no `--elevation-card`; every route renders in both themes | In review |
 | S2 | Shell | The 240 sidebar with the workspace switcher and the Studio group, the page header pattern, Creator as the area's label (`PHASE-S2.md`) | Every page sits in the new shell and header | Not started |
 | S3 | Creator | The library (01), the New template page (02) and the template hub (03) | 01 to 03 match their frames, Light and Dark | Not started |
 | S4 | Editor | The editor's top bar, layers panel, stage and inspector in Design and Form modes (04) | 04 matches its frames in both themes; fidelity checker passes | Not started |
