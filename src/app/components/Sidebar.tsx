@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useColorScheme } from "@/lib/colorScheme";
 import { useRouter, type Route } from "../router";
 import { useChrome } from "./layout/ChromeContext";
+import { settingsSectionsFor } from "./admin/settings/settingsSections";
 import { AREA_ICON } from "./areas";
 import { BrandLockup, BrandLockupMark } from "./BrandMark";
 import { Avatar, IconButton, Menu, MenuDivider, MenuItem, NavItem, Tooltip } from "./primitives";
@@ -130,7 +131,13 @@ function WorkspaceSwitcher({
   collapsed: boolean;
   onOpenWorkspaceSettings(): void;
 }) {
-  const { company, companies, setCompany } = useAuth();
+  const { company, companies, setCompany, role, isDevAuth } = useAuth();
+  // Workspace settings only where Settings would show that section: a
+  // member who can't switch workspaces would land on Account instead.
+  const canOpenWorkspace = settingsSectionsFor({
+    role,
+    canSwitchWorkspace: companies.length > 1 || isDevAuth,
+  }).some((s) => s.key === "workspace");
   const name = company?.name ?? "Workspace";
   const domain = company?.website?.split("/")[0];
   const tile = (
@@ -141,7 +148,7 @@ function WorkspaceSwitcher({
   const trigger = collapsed ? (
     <button
       type="button"
-      className="ui-reset ui-ring sp-shell-switcher sp-shell-switcher--tile"
+      className="ui-reset ui-fill ui-ring sp-shell-switcher sp-shell-switcher--tile"
       aria-label={`Workspace: ${name}`}
     >
       {tile}
@@ -172,6 +179,7 @@ function WorkspaceSwitcher({
         <MenuItem
           key={c.id}
           selected={c.id === company?.id}
+          meta={c.id === company?.id ? "Current" : undefined}
           onSelect={() => {
             if (c.id !== company?.id) void setCompany(c.id);
           }}
@@ -179,10 +187,12 @@ function WorkspaceSwitcher({
           {c.name}
         </MenuItem>
       ))}
-      <MenuDivider />
-      <MenuItem icon={SettingsIcon} onSelect={onOpenWorkspaceSettings}>
-        Workspace settings
-      </MenuItem>
+      {canOpenWorkspace && <MenuDivider />}
+      {canOpenWorkspace && (
+        <MenuItem icon={SettingsIcon} onSelect={onOpenWorkspaceSettings}>
+          Workspace settings
+        </MenuItem>
+      )}
     </Menu>
   );
 }
@@ -288,23 +298,11 @@ export function Sidebar() {
   const items = navFor(role);
   const openSettings = () => go({ name: "settings" });
   const openWorkspaceSettings = () => go({ name: "settings", section: "workspace" });
-  /** The rows of the nav: each item, with the Studio group's label before
-   * its first item (left out of the collapsed rail, which shows icons). */
-  const navRows = (collapsed: boolean) =>
-    items.flatMap((def, i) => {
-      const { label, route: target, Icon, matches, group } = def;
-      const rows: React.ReactNode[] = [];
-      if (group && items[i - 1]?.group !== group && !collapsed) {
-        rows.push(
-          <div
-            key={`group-${group}`}
-            className="t-label-xs sp-shell-nav__group"
-            role="presentation"
-          >
-            Studio
-          </div>,
-        );
-      }
+  /** The rows of the nav: each item, the Studio group's items inside a
+   * group its label names (the label left out of the collapsed rail, which
+   * shows icons; there the group takes the label's name). */
+  const navRows = (collapsed: boolean, idPrefix: string) => {
+    const row = ({ label, route: target, Icon, matches }: NavDef) => {
       const item = (
         <NavItem
           key={label}
@@ -316,17 +314,36 @@ export function Sidebar() {
           {label}
         </NavItem>
       );
-      rows.push(
-        collapsed ? (
-          <Tooltip key={label} label={label} placement="right">
-            {item}
-          </Tooltip>
-        ) : (
-          item
-        ),
+      return collapsed ? (
+        <Tooltip key={label} label={label} placement="right">
+          {item}
+        </Tooltip>
+      ) : (
+        item
       );
-      return rows;
-    });
+    };
+    const studio = items.filter((def) => def.group === "studio");
+    const labelId = `${idPrefix}-studio`;
+    return (
+      <>
+        {items.filter((def) => !def.group).map(row)}
+        {studio.length > 0 && (
+          <div
+            className="sp-shell-nav__groupbox"
+            role="group"
+            {...(collapsed ? { "aria-label": "Studio" } : { "aria-labelledby": labelId })}
+          >
+            {!collapsed && (
+              <div id={labelId} className="t-label-xs sp-shell-nav__group">
+                Studio
+              </div>
+            )}
+            {studio.map(row)}
+          </div>
+        )}
+      </>
+    );
+  };
 
   // ── Narrow: top bar + drop-down navigation ──────────────────────────────
   if (isNarrow) {
@@ -370,7 +387,7 @@ export function Sidebar() {
                   collapsed={false}
                   onOpenWorkspaceSettings={openWorkspaceSettings}
                 />
-                <div className="sp-shell-nav">{navRows(false)}</div>
+                <div className="sp-shell-nav">{navRows(false, "sp-nav-m")}</div>
                 <div className="sp-mobilebar__account">
                   <SidebarAccount collapsed={false} onOpenSettings={openSettings} />
                 </div>
@@ -444,7 +461,7 @@ export function Sidebar() {
 
         {/* Nav: scrolls on short viewports so the account stays reachable. */}
         <nav className="sp-shell-nav" aria-label="Primary">
-          {navRows(collapsed)}
+          {navRows(collapsed, "sp-nav")}
         </nav>
 
         <SidebarAccount collapsed={collapsed} onOpenSettings={openSettings} />

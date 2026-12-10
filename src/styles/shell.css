@@ -417,7 +417,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-xs);
-  background: transparent;
+  --_fill: transparent;
 }
 .sp-shell-switcher__tile {
   display: inline-flex;
@@ -492,6 +492,12 @@
 .sp-shell-sidebar[data-collapsed] .sp-shell-nav .ui-nav-item {
   width: 100%;
 }
+/* The Studio items, grouped under their label for assistive tech. */
+.sp-shell-nav__groupbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 .sp-shell-nav__group {
   padding: var(--space-20) 0 var(--space-6) var(--space-12);
   color: var(--text-secondary);
@@ -510,10 +516,8 @@
   padding: var(--space-6) var(--space-2) var(--space-6) var(--space-6);
 }
 .sp-shell-account[data-collapsed] {
-  padding: var(--space-6) 0;
-}
-.sp-shell-account[data-collapsed] {
   justify-content: center;
+  padding: var(--space-6) 0;
 }
 .sp-shell-account__text {
   flex: 1;

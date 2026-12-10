@@ -120,6 +120,17 @@ describe("PageHeader", () => {
     expect(screen.getByText("Generate").tagName.toLowerCase()).toBe("p");
   });
 
+  it("leaves the heading to the page when the trail's last crumb is not it", () => {
+    render(
+      <PageHeader
+        currentIsHeading={false}
+        crumbs={[{ label: "Generate", onClick: () => {} }, { label: "History" }]}
+      />,
+    );
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByText("History").tagName.toLowerCase()).toBe("p");
+  });
+
   it("has no trailing group when there is nothing to put in it", () => {
     const { container } = render(<PageHeader title="Settings" />);
     expect(container.querySelector(".ui-page-header__end")).toBeNull();

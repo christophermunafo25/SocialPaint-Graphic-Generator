@@ -3052,7 +3052,7 @@ export function TemplateBuilder({
           <AREA_ICON.creator
             size={18}
             strokeWidth={1.5}
-            className="ui-icon ui-page-header__icon"
+            className="ui-icon sp-builder__icon"
             aria-hidden
           />
           <nav aria-label="Breadcrumb" className="ui-breadcrumb sp-builder__crumbs">

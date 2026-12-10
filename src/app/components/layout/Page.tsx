@@ -35,7 +35,8 @@ export function Page({
   layout,
   children,
 }: {
-  /** The page's header: the PageHeader primitive, in the header row. */
+  /** The page's header: the PageHeader primitive, at the top of the
+   * content's inset. */
   header?: React.ReactNode;
   kind?: PageKind;
   /** Terms of Service and Privacy Policy at Main's foot (4015:750). Off

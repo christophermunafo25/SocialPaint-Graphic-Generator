@@ -1099,10 +1099,9 @@ export function GenerateChat({
       <>
         {exportExtras}
         <Page
+          // No page header on Start (Studio S2): the greeting is the page's
+          // title and its one heading, and the sidebar names the area.
           layout={{ className: "sp-chat-page", state: "start" }}
-          // Start's header row (6023:3097): the Generate title. The greeting
-          // under it stays the page's one heading.
-          header={<PageHeader title="Generate" titleIsHeading={false} />}
         >
           <div className="sp-gen-start">
             <div className="sp-gen-start__column" data-pending={startReady ? undefined : true}>
