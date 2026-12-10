@@ -254,11 +254,11 @@ export function Sidebar() {
   const { route, navigate } = useRouter();
   const [isNarrow, setIsNarrow] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
   const [menuOpen, setMenuOpen] = useState(false);
-  // Collapse state lives in ChromeContext: the Template Builder borrows the
+  // Collapse state lives in ChromeContext: the Creator borrows the
   // rail for as long as it is open, and hands it back untouched.
   const { sidebarCollapsed, setSidebarCollapsed } = useChrome();
   // The rail runs open and shut once you have used the button; a page that
-  // loads collapsed (or the Template Builder borrowing the rail) never
+  // loads collapsed (or the Creator borrowing the rail) never
   // animates on first paint.
   const [animate, setAnimate] = useState(false);
 

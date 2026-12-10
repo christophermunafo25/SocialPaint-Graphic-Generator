@@ -793,7 +793,7 @@
       },
       {
         "name": "Tabs",
-        "note": "Two text tabs that switch views inside a panel, such as Design and Field in the Template Builder inspector.",
+        "note": "Two text tabs that switch views inside a panel, such as Design and Field in the Creator inspector.",
         "parts": [
           {
             "kind": "comp",

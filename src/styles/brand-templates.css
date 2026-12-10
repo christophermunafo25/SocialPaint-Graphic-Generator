@@ -149,7 +149,7 @@
 }
 
 /* One grid (CJ, 2026-11-25, premium polish D11): when every shelf fits in
-   a row, the library is the Template Builder list's grid in shelf order,
+   a row, the library is the Creator list's grid in shelf order,
    with no shelf headers, every card's preview the builder's square well.
    40 under the bar, like the first shelf's header. */
 .sp-tb-grid.sp-lib-onegrid {
@@ -304,7 +304,7 @@ button.sp-tcard {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
   pointer-events: none;
 }
-/* In the one grid the preview is the Template Builder list's well (the
+/* In the one grid the preview is the Creator list's well (the
    builder card's .sp-tbcard__preview): square and sunken, the template
    fitted 12 in at its own ratio on radius/xs, so mixed shapes keep even
    rows. On the sunken well the template's edge shows without the ring. */

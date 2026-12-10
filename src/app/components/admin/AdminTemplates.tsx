@@ -54,7 +54,7 @@ type SortKey = "recent" | "name" | "downloads";
  * one import's dialog. */
 type StartStep = "new" | "size" | "figma" | "build" | "canva";
 
-/** The Template Builder list (new brand, 328:1944): drafts and published
+/** The Creator list (new brand, 328:1944): drafts and published
  * templates under the status switch, the sort and the search, each card
  * with its usage line and its row menu (329:2206): Edit, Duplicate, Make
  * another size, then Publish or Unpublish, and Delete. New template starts
@@ -337,7 +337,7 @@ export function AdminTemplates() {
 
   const header = (
     <PageHeader
-      title="Template Builder"
+      title="Creator"
       actions={
         <>
           <Button

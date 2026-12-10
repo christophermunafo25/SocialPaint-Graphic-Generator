@@ -586,7 +586,7 @@ function InlineTextEditor({
   );
 }
 
-/** The Template Builder's design canvas. Every drag — move, the 8 resize
+/** The Creator's design canvas. Every drag — move, the 8 resize
  * handles, rotate, draw-to-create — runs through the shared canvasGesture
  * core: pointer capture, rAF-throttled frames, a click/drag threshold, and
  * clean cancel on Escape/blur/unmount. Geometry writes are REAL per frame

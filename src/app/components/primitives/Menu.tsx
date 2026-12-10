@@ -158,7 +158,7 @@ export function MenuDividerStatic() {
 export interface RowMenuAction {
   label: string;
   onSelect(): void;
-  /** A leading 16 icon (the Template Builder's row menu, 329:2206). */
+  /** A leading 16 icon (the Creator's row menu, 329:2206). */
   icon?: IconComponent;
   disabled?: boolean;
   destructive?: boolean;

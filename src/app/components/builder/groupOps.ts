@@ -1,4 +1,4 @@
-// Group operations for the Template Builder: create a group from a selection
+// Group operations for the Creator: create a group from a selection
 // (visually lossless), ungroup back to absolute positions (also lossless),
 // and the bookkeeping that keeps LayoutGroup.children references valid as
 // fields are renamed and deleted. Pure functions — the builder wires them to

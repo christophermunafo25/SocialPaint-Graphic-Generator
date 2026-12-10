@@ -257,7 +257,7 @@ const backgroundFileName = (url: string | undefined): string | undefined => {
 const platformPrimitive = (token: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 
-/** Admin Template Builder. Pick the source (blank canvas, Figma import, or
+/** The Creator editor. Pick the source (blank canvas, Figma import, or
  * auto-build), then the editor (element palette + canvas + field list +
  * inspector) is the home state, with three side panels opening over the
  * inspector: Caption (optional), Tags & details (optional), and Name, which
@@ -2822,7 +2822,7 @@ export function TemplateBuilder({
           title="The builder needs a bigger screen"
           action={
             <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
-              Back to Template Builder
+              Back to Creator
             </Button>
           }
         >
@@ -3067,7 +3067,7 @@ export function TemplateBuilder({
                     navigate({ name: "adminTemplates" });
                   }}
                 >
-                  Template Builder
+                  Creator
                 </a>
               </li>
               <li>
