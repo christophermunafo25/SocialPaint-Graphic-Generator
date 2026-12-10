@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Check, Copy, Download, Pencil } from "lucide-react";
+import { CheckIcon, CopyIcon, DownloadIcon, PenIcon } from "@/app/components/icons";
 import { Button } from "./Button";
 import { cx, type DemoStateAttr } from "./cx";
 import { IconButton } from "./IconButton";
@@ -55,7 +55,7 @@ export function PreviewOverlay({
         {children}
         <span className="ui-preview__overlay" aria-hidden>
           <span className="ui-preview__edit">
-            <Pencil size={small ? 16 : 20} className="ui-icon" />
+            <PenIcon size={small ? 16 : 20} className="ui-icon" />
           </span>
         </span>
       </span>
@@ -74,7 +74,7 @@ export function PreviewOverlay({
             onClick={onEdit}
             className="ui-reset ui-preview__edit"
           >
-            <Pencil size={20} className="ui-icon" aria-hidden />
+            <PenIcon size={20} className="ui-icon" aria-hidden />
           </button>
         )}
       </div>
@@ -240,7 +240,7 @@ export function ResultCard({
               ref={editRef}
               variant="ghost"
               size="sm"
-              icon={Pencil}
+              icon={PenIcon}
               label={editLabel}
               aria-current={selected || undefined}
               aria-describedby={description ? descriptionId : undefined}
@@ -251,7 +251,7 @@ export function ResultCard({
             <IconButton
               variant="ghost"
               size="sm"
-              icon={confirmed === "one" ? Check : Download}
+              icon={confirmed === "one" ? CheckIcon : DownloadIcon}
               label={downloadLabel}
               busy={downloadBusy}
               onClick={() => {
@@ -278,14 +278,14 @@ export function ResultCard({
       {(hasCaption || downloadAll) && (
         <div className="ui-result-card__foot">
           {hasCaption && (
-            <Button kind="neutral" icon={shown ? Check : Copy} onClick={() => void copy()}>
+            <Button kind="neutral" icon={shown ? CheckIcon : CopyIcon} onClick={() => void copy()}>
               Copy caption
             </Button>
           )}
           {downloadAll && (
             <Button
               kind={downloadAll.lead === false ? "neutral" : "primary"}
-              icon={confirmed === "all" ? Check : Download}
+              icon={confirmed === "all" ? CheckIcon : DownloadIcon}
               className="ui-result-card__download"
               busy={downloadAll.busy}
               onClick={() => {

@@ -1,5 +1,5 @@
 import React from "react";
-import { Globe } from "lucide-react";
+import { GlobeIcon } from "@/app/components/icons";
 import type { ChatDocumentKind } from "@/lib/types";
 import type { DetailTagValue } from "@/lib/generate/details";
 import { BrandMark } from "../BrandMark";
@@ -93,7 +93,7 @@ export function UserMessage({
               <ul className="ui-bubble__tag-list" aria-label="Details">
                 {tags!.map((tag) => (
                   <li key={tag.fieldKey}>
-                    <DetailTag state="sent" icon={tag.kind === "link" ? Globe : undefined}>
+                    <DetailTag state="sent" icon={tag.kind === "link" ? GlobeIcon : undefined}>
                       <span className="sr-only">{tag.label}: </span>
                       {tag.value}
                     </DetailTag>

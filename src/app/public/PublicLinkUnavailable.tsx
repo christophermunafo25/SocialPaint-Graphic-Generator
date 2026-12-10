@@ -1,5 +1,5 @@
 import React from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshIcon } from "@/app/components/icons";
 import type { PublicLinkFailure } from "@/lib/publicLink/client";
 import { Button } from "../components/primitives";
 
@@ -44,7 +44,7 @@ export function PublicLinkUnavailable({
       {copy.retryable && onRetry && (
         <Button
           kind="primary"
-          icon={RefreshCw}
+          icon={RefreshIcon}
           onClick={onRetry}
           style={{ marginTop: "var(--space-8)" }}
         >

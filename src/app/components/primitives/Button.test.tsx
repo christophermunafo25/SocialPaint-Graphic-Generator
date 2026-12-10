@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDownIcon, LoaderIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button, SendButton } from "./Button";
@@ -52,7 +52,7 @@ describe("Button", () => {
 
   it("draws its icons at 16 in every size, hidden from assistive tech", () => {
     const { container } = render(
-      <Button icon={Loader2} trailingIcon={ChevronDown} size="sm" kind="ghost">
+      <Button icon={LoaderIcon} trailingIcon={ChevronDownIcon} size="sm" kind="ghost">
         Saving
       </Button>,
     );

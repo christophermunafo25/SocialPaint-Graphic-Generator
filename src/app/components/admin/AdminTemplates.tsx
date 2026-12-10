@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Copy, Eye, EyeOff, Frame, Pencil, Plus, Search, Trash2, Undo2 } from "lucide-react";
+import {
+  CopyIcon,
+  CreatorIcon,
+  EyeClosedIcon,
+  EyeIcon,
+  FrameIcon,
+  PenIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/app/components/icons";
 import type { TemplateSchema, UsageSummary } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -291,14 +302,14 @@ export function AdminTemplates() {
       items: [
         {
           label: "Edit",
-          icon: Pencil,
+          icon: PenIcon,
           movesFocus: true,
           onSelect: () => navigate({ name: "builder", templateId: t.id }),
         },
-        { label: "Duplicate", icon: Copy, onSelect: () => void duplicateTemplate(t) },
+        { label: "Duplicate", icon: CopyIcon, onSelect: () => void duplicateTemplate(t) },
         {
           label: "Make another size",
-          icon: Frame,
+          icon: FrameIcon,
           movesFocus: true,
           onSelect: () => {
             fromOpenRowMenu();
@@ -310,11 +321,11 @@ export function AdminTemplates() {
     {
       items: [
         t.status === "published"
-          ? { label: "Unpublish", icon: EyeOff, onSelect: () => void toggleStatus(t) }
-          : { label: "Publish", icon: Eye, onSelect: () => void toggleStatus(t) },
+          ? { label: "Unpublish", icon: EyeClosedIcon, onSelect: () => void toggleStatus(t) }
+          : { label: "Publish", icon: EyeIcon, onSelect: () => void toggleStatus(t) },
         {
           label: "Delete",
-          icon: Trash2,
+          icon: TrashIcon,
           movesFocus: true,
           onSelect: () => {
             fromOpenRowMenu();
@@ -333,14 +344,14 @@ export function AdminTemplates() {
         <>
           <Button
             kind="neutral"
-            icon={Undo2}
+            icon={UndoIcon}
             onClick={() => setConfirmingRestore(true)}
             disabled={restoring || !kit}
             title="Recreate deleted starter templates"
           >
             {restoring ? "Restoring…" : "Restore starters"}
           </Button>
-          <Button ref={newButton} kind="primary" icon={Plus} onClick={openNewTemplate}>
+          <Button ref={newButton} kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
             New template
           </Button>
         </>
@@ -476,10 +487,10 @@ export function AdminTemplates() {
           onRetry={templatesState.retry}
         />
       ) : templates.length === 0 ? (
-        <EmptyState icon={Frame} title="Create your first template" className="sp-tb-empty" />
+        <EmptyState icon={CreatorIcon} title="Create your first template" className="sp-tb-empty" />
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={query.trim() ? Search : Frame}
+          icon={query.trim() ? SearchIcon : CreatorIcon}
           title={
             query.trim()
               ? "No templates match that search."

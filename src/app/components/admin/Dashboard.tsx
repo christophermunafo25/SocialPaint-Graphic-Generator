@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import digestArt from "@/assets/socialpaint/watercolor.webp";
-import { ChartColumn } from "lucide-react";
+import { InsightsIcon } from "@/app/components/icons";
 import type { InsightEvent, PublicLinkUsageRow, TemplateSchema } from "@/lib/types";
 import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
@@ -313,7 +313,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
             <img className="sp-in-digest__art" src={digestArt} alt="" />
             <div className="sp-in-digest__head">
               <span className="sp-in-digest__tile" aria-hidden>
-                <ChartColumn size={24} className="ui-icon" />
+                <InsightsIcon size={24} className="ui-icon" />
               </span>
               <span className="sp-in-digest__titles">
                 <h2 id="sp-in-digest-title" className="t-title-card">

@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUpIcon, RectIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconSlot } from "./IconSlot";
 
@@ -82,7 +82,7 @@ export const SendButton = React.forwardRef<HTMLButtonElement, SendButtonProps>(f
   { action = "send", label, className, type = "button", ...rest },
   ref,
 ) {
-  const Glyph = action === "send" ? ArrowUp : Square;
+  const Glyph = action === "send" ? ArrowUpIcon : RectIcon;
   return (
     <button
       ref={ref}

@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
-  Badge,
-  Circle,
-  Image,
-  List,
-  Minus,
-  RectangleHorizontal,
-  Smile,
-  Square,
-  Star,
-  Text,
-  Triangle,
-  Type,
-} from "lucide-react";
+  CircleIcon,
+  ImageIcon,
+  ListIcon,
+  MinusIcon,
+  ParagraphIcon,
+  PillIcon,
+  RectIcon,
+  SmileIcon,
+  StarIcon,
+  StickerIcon,
+  TextIcon,
+  TriangleIcon,
+} from "@/app/components/icons";
 import type { TemplateField } from "@/lib/types";
 import { elementIcon } from "./elementIcons";
 
@@ -31,23 +31,23 @@ const field = (over: Partial<TemplateField>) =>
 
 describe("elementIcon", () => {
   it("gives text, a paragraph, a dropdown and a pill their glyphs", () => {
-    expect(elementIcon(field({ type: "text" }))).toBe(Type);
-    expect(elementIcon(field({ type: "text", plateColor: "#000000" }))).toBe(RectangleHorizontal);
-    expect(elementIcon(field({ type: "multiline" }))).toBe(Text);
-    expect(elementIcon(field({ type: "select" }))).toBe(List);
+    expect(elementIcon(field({ type: "text" }))).toBe(TextIcon);
+    expect(elementIcon(field({ type: "text", plateColor: "#000000" }))).toBe(PillIcon);
+    expect(elementIcon(field({ type: "multiline" }))).toBe(ParagraphIcon);
+    expect(elementIcon(field({ type: "select" }))).toBe(ListIcon);
   });
 
   it("tells a logo from an image", () => {
-    expect(elementIcon(field({ type: "image" }))).toBe(Image);
-    expect(elementIcon(field({ type: "image" }), true)).toBe(Badge);
+    expect(elementIcon(field({ type: "image" }))).toBe(ImageIcon);
+    expect(elementIcon(field({ type: "image" }), true)).toBe(StickerIcon);
   });
 
   it("draws a shape's own outline, and a thin rectangle as a rule", () => {
-    expect(elementIcon(field({ type: "shape", shape: "ellipse" }))).toBe(Circle);
-    expect(elementIcon(field({ type: "shape", shape: "triangle" }))).toBe(Triangle);
-    expect(elementIcon(field({ type: "shape", shape: "star" }))).toBe(Star);
-    expect(elementIcon(field({ type: "shape", shape: "rect" }))).toBe(Square);
-    expect(elementIcon(field({ type: "shape", width: 480, height: 8 }))).toBe(Minus);
-    expect(elementIcon(field({ type: "icon" }))).toBe(Smile);
+    expect(elementIcon(field({ type: "shape", shape: "ellipse" }))).toBe(CircleIcon);
+    expect(elementIcon(field({ type: "shape", shape: "triangle" }))).toBe(TriangleIcon);
+    expect(elementIcon(field({ type: "shape", shape: "star" }))).toBe(StarIcon);
+    expect(elementIcon(field({ type: "shape", shape: "rect" }))).toBe(RectIcon);
+    expect(elementIcon(field({ type: "shape", width: 480, height: 8 }))).toBe(MinusIcon);
+    expect(elementIcon(field({ type: "icon" }))).toBe(SmileIcon);
   });
 });

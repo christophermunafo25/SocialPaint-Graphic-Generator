@@ -1,5 +1,5 @@
 import React from "react";
-import { History, Plus } from "lucide-react";
+import { HistoryIcon, PlusIcon } from "@/app/components/icons";
 import { Button, PageHeader } from "../primitives";
 import { AREA_ICON } from "../areas";
 
@@ -29,10 +29,10 @@ export const GenerateHeader = React.forwardRef<
       }
       actions={
         <>
-          <Button kind="neutral" icon={History} onClick={onHistory}>
+          <Button kind="neutral" icon={HistoryIcon} onClick={onHistory}>
             History
           </Button>
-          <Button kind="neutral" icon={Plus} onClick={onNewChat}>
+          <Button kind="neutral" icon={PlusIcon} onClick={onNewChat}>
             New chat
           </Button>
         </>

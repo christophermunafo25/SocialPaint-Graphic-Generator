@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Check, Copy, Search } from "lucide-react";
+import { CheckIcon, CopyIcon, SearchIcon } from "@/app/components/icons";
 import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "./Button";
@@ -27,10 +27,10 @@ describe("the icon slot", () => {
   it("crossfades a change the pointer made, then drops the old glyph", () => {
     vi.useFakeTimers();
     root.dataset.input = "pointer";
-    const { container, rerender } = render(<Button icon={Copy}>Copy caption</Button>);
+    const { container, rerender } = render(<Button icon={CopyIcon}>Copy caption</Button>);
     const slot = container.querySelector(".ui-icon-slot")!;
     expect(slot.hasAttribute("data-animate")).toBe(false);
-    rerender(<Button icon={Check}>Copy caption</Button>);
+    rerender(<Button icon={CheckIcon}>Copy caption</Button>);
     expect(slot.hasAttribute("data-animate")).toBe(true);
     expect(slot.querySelectorAll(".ui-icon-slot__g")).toHaveLength(2);
     expect(slot.querySelector("[data-leaving]")).not.toBeNull();
@@ -45,8 +45,8 @@ describe("the icon slot", () => {
 
   it("lands the new glyph at once from the keyboard", () => {
     root.dataset.input = "keyboard";
-    const { container, rerender } = render(<Button icon={Copy}>Copy caption</Button>);
-    rerender(<Button icon={Check}>Copy caption</Button>);
+    const { container, rerender } = render(<Button icon={CopyIcon}>Copy caption</Button>);
+    rerender(<Button icon={CheckIcon}>Copy caption</Button>);
     const slot = container.querySelector(".ui-icon-slot")!;
     expect(slot.hasAttribute("data-animate")).toBe(false);
     expect(slot.querySelectorAll(".ui-icon-slot__g")).toHaveLength(1);
@@ -60,7 +60,7 @@ describe("busy", () => {
   it("marks the button busy, ignores clicks and spins only past 400 ms", () => {
     const onClick = vi.fn();
     const { container } = render(
-      <Button icon={Copy} busy onClick={onClick}>
+      <Button icon={CopyIcon} busy onClick={onClick}>
         Download
       </Button>,
     );
@@ -77,7 +77,7 @@ describe("busy", () => {
   });
 
   it("does the same for an Icon Button", () => {
-    const { container } = render(<IconButton icon={Copy} label="Copy" busy />);
+    const { container } = render(<IconButton icon={CopyIcon} label="Copy" busy />);
     const button = screen.getByRole("button", { name: "Copy" });
     expect(button.getAttribute("aria-busy")).toBe("true");
     act(() => {
@@ -89,7 +89,7 @@ describe("busy", () => {
 
 describe("Icon Button Outline", () => {
   it("is its own variant", () => {
-    render(<IconButton icon={Search} label="Collapse sidebar" variant="outline" />);
+    render(<IconButton icon={SearchIcon} label="Collapse sidebar" variant="outline" />);
     expect(
       screen.getByRole("button", { name: "Collapse sidebar" }).getAttribute("data-variant"),
     ).toBe("outline");

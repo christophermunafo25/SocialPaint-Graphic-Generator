@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/app/components/icons";
 import { IconButton, SegmentedControl, Switch } from "../primitives";
 import { parseHexInput } from "./inspectorValues";
 
@@ -149,7 +149,13 @@ export function SegmentedIconGroup<T extends string>({
   onSelect,
 }: {
   /** Icon options name themselves with `title`; worded ones show `label`. */
-  options: Array<{ key: T; Icon?: LucideIcon; label?: string; title?: string; active?: boolean }>;
+  options: Array<{
+    key: T;
+    Icon?: IconComponent;
+    label?: string;
+    title?: string;
+    active?: boolean;
+  }>;
   value?: T | null;
   ariaLabel: string;
   disabled?: boolean;

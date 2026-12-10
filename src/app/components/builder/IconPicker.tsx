@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { SearchIcon } from "@/app/components/icons";
 import { elementToPath, iconTitle, searchIconNames, type LucideElement } from "@/lib/icons/lucide";
 import { Input } from "../primitives";
 
@@ -131,7 +131,7 @@ export function IconPicker({ anchorRef, side, selected, onPick, onClose }: IconP
     >
       <Input
         size="sm"
-        icon={Search}
+        icon={SearchIcon}
         autoFocus
         className="w-full"
         placeholder="Search icons"

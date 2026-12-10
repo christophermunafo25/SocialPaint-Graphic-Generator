@@ -12,7 +12,7 @@ import React, { useId } from "react";
  * two separate assets because a colour mark cannot be derived from its
  * mono. Email and Web are SocialPaint's own, one path each with the fill
  * driven from outside. display, print, and general have no custom mark and
- * keep their lucide outlines (see platforms.ts).
+ * keep their icon-role outlines (see platforms.ts).
  *
  * Every SVG is 24×24 and sized by the caller through className.
  */

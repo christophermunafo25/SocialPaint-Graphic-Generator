@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "lucide-react";
+import { LinkIcon } from "@/app/components/icons";
 import type {
   CompanyLinkDefaults,
   TemplateLink,
@@ -163,7 +163,7 @@ export function TemplateLinksDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       title="Public links"
-      icon={Link}
+      icon={LinkIcon}
       className="sp-links-dialog"
     >
       <PublicLinksBody
@@ -449,7 +449,7 @@ function FreshLink({ url }: { url: string }) {
         ref={copyRef}
         kind="primary"
         size="lg"
-        icon={Link}
+        icon={LinkIcon}
         onClick={() => {
           void navigator.clipboard.writeText(url).then(() => {
             setCopied(true);
@@ -584,7 +584,7 @@ function CreateLinkForm({
       <Button
         kind="primary"
         size="lg"
-        icon={Link}
+        icon={LinkIcon}
         onClick={submit}
         disabled={busy}
         aria-busy={busy || undefined}

@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -53,7 +53,7 @@ export function WorkspacesCard() {
       className="sp-st-gap-8"
       title="Workspaces"
       action={
-        <Button kind="neutral" icon={Plus} onClick={() => navigate({ name: "onboarding" })}>
+        <Button kind="neutral" icon={PlusIcon} onClick={() => navigate({ name: "onboarding" })}>
           Add workspace
         </Button>
       }

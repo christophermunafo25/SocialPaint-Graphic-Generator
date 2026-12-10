@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutGrid, X } from "lucide-react";
+import { CloseIcon, GridIcon } from "@/app/components/icons";
 import { platformById, type PlatformId } from "@/lib/templates/platforms";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 
@@ -51,7 +51,7 @@ export function PlatformLogo({
   className?: string;
 }) {
   if (platform === "all") {
-    return <LayoutGrid size={size} className={cx("ui-icon", className)} aria-hidden />;
+    return <GridIcon size={size} className={cx("ui-icon", className)} aria-hidden />;
   }
   const { Icon } = platformById(platform);
   return <Icon width={size} height={size} className={cx("ui-icon", className)} aria-hidden />;
@@ -209,7 +209,7 @@ export function DetailTag({
         onClick={onRemove}
         className="ui-reset ui-ring ui-detail-tag__remove"
       >
-        <X size={16} className="ui-icon" aria-hidden />
+        <CloseIcon size={16} className="ui-icon" aria-hidden />
       </button>
     </span>
   );

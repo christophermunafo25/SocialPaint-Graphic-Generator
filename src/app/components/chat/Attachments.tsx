@@ -1,5 +1,5 @@
 import React from "react";
-import { FileText, X } from "lucide-react";
+import { CloseIcon, DocIcon } from "@/app/components/icons";
 import type { ChatDocumentKind } from "@/lib/types";
 import { IconButton } from "../primitives";
 
@@ -14,7 +14,7 @@ function RemoveButton({ label, onClick }: { label: string; onClick(): void }) {
       onClick={onClick}
       className="ui-reset ui-ring sp-chat-tile__remove"
     >
-      <X size={10} className="ui-icon" aria-hidden />
+      <CloseIcon size={10} className="ui-icon" aria-hidden />
     </button>
   );
 }
@@ -54,7 +54,7 @@ export function FileTile({
   return (
     <span className="sp-chat-tile sp-chat-tile--file">
       <span className="sp-chat-tile__type" aria-hidden>
-        <FileText size={16} className="ui-icon" />
+        <DocIcon size={16} className="ui-icon" />
       </span>
       <span className="sp-chat-tile__text">
         <span className="t-label-s sp-chat-tile__name" title={name}>
@@ -66,7 +66,7 @@ export function FileTile({
         <IconButton
           variant="ghost"
           size="sm"
-          icon={X}
+          icon={CloseIcon}
           label={`Remove ${name}`}
           onClick={onRemove}
         />

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { ChevronDown, ChevronRight, GripVertical } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, GripIcon } from "@/app/components/icons";
 import type { LayoutGroup, TemplateField } from "@/lib/types";
 import { groupChildRef, parseGroupChildRef } from "@/lib/types";
 import { outermostGroupOf, parentGroupOf } from "@/lib/render/layout";
@@ -261,7 +261,7 @@ export function FieldListPanel({
               })}
               onClick={() => onSelect([gref])}
             >
-              <GripVertical size={16} className="ui-icon sp-form-row__grip" aria-hidden />
+              <GripIcon size={16} className="ui-icon sp-form-row__grip" aria-hidden />
               <button
                 type="button"
                 className="ui-reset ui-ring sp-form-row__twisty"
@@ -278,9 +278,9 @@ export function FieldListPanel({
                 }}
               >
                 {isCollapsed ? (
-                  <ChevronRight size={16} className="ui-icon" aria-hidden />
+                  <ChevronRightIcon size={16} className="ui-icon" aria-hidden />
                 ) : (
-                  <ChevronDown size={16} className="ui-icon" aria-hidden />
+                  <ChevronDownIcon size={16} className="ui-icon" aria-hidden />
                 )}
               </button>
               <button
@@ -319,7 +319,7 @@ export function FieldListPanel({
             }}
             onContextMenu={(e) => onContextMenu(e, f.id)}
           >
-            <GripVertical size={16} className="ui-icon sp-form-row__grip" aria-hidden />
+            <GripIcon size={16} className="ui-icon sp-form-row__grip" aria-hidden />
             <button
               type="button"
               className="ui-reset ui-ring sp-form-row__main"

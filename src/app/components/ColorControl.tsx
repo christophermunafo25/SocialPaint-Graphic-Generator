@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { HexColorPicker } from "react-colorful";
 import { AnimatePresence, motion } from "motion/react";
-import { Pencil } from "lucide-react";
+import { PenIcon } from "@/app/components/icons";
 import type { BrandColor } from "@/lib/types";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useMotionTokens } from "@/lib/motionTokens";
@@ -141,7 +141,7 @@ export function ColorControl({
               }}
             >
               <span className="sp-color-swatch__veil" aria-hidden>
-                <Pencil style={{ width: pencil, height: pencil }} />
+                <PenIcon style={{ width: pencil, height: pencil }} />
               </span>
             </button>
           </Popover.Trigger>

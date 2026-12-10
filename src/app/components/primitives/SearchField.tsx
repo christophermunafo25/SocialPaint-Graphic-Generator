@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { CloseIcon, SearchIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { IconButton } from "./IconButton";
 
@@ -69,7 +69,7 @@ export function SearchField({
     >
       {open ? (
         <>
-          <Search size={20} className="ui-icon" aria-hidden />
+          <SearchIcon size={20} className="ui-icon" aria-hidden />
           <input
             ref={inputRef}
             type="search"
@@ -92,7 +92,7 @@ export function SearchField({
             <IconButton
               variant="ghost"
               size="sm"
-              icon={X}
+              icon={CloseIcon}
               label={clearLabel}
               className="ui-search__clear"
               onClick={() => {
@@ -113,7 +113,7 @@ export function SearchField({
           data-size={size}
           data-demo-state={demoState}
         >
-          <Search size={20} className="ui-icon" aria-hidden />
+          <SearchIcon size={20} className="ui-icon" aria-hidden />
         </button>
       )}
     </div>

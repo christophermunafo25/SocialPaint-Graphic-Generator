@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { CloseIcon } from "@/app/components/icons";
 import { cx, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { RollDigits } from "./RollDigits";
@@ -317,7 +317,7 @@ export function Modal({
                 <IconButton
                   variant="ghost"
                   size="sm"
-                  icon={X}
+                  icon={CloseIcon}
                   label={closeLabel}
                   className="ui-modal__close"
                 />
@@ -355,7 +355,7 @@ export function ModalPanel({
           <IconButton
             variant="ghost"
             size="sm"
-            icon={X}
+            icon={CloseIcon}
             label={closeLabel}
             className="ui-modal__close"
           />

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Paintbrush } from "lucide-react";
+import { BrushIcon } from "@/app/components/icons";
 import type { AutoBuildResult, DesignImportResult } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -71,7 +71,7 @@ export function CanvaImportDialog({ onClose, onBuilt, returnFocus }: CanvaImport
       open
       onOpenChange={(next) => !next && onClose()}
       title="Import from Canva"
-      icon={Paintbrush}
+      icon={BrushIcon}
       className="sp-tb-dialog"
       returnFocus={returnFocus}
       onOpenAutoFocus={(e) => {

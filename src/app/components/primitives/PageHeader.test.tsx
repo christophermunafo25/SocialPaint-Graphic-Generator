@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ChartColumn } from "lucide-react";
+import { InsightsIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
@@ -74,7 +74,7 @@ describe("PageHeader", () => {
   });
 
   it("leads with the area's icon, hidden from assistive tech, and sets the title in Label/M", () => {
-    const { container } = render(<PageHeader icon={ChartColumn} title="Insights & Analytics" />);
+    const { container } = render(<PageHeader icon={InsightsIcon} title="Insights & Analytics" />);
     const lead = container.querySelector(".ui-page-header__lead")!;
     const icon = lead.firstElementChild!;
     expect(icon.tagName.toLowerCase()).toBe("svg");
@@ -88,7 +88,7 @@ describe("PageHeader", () => {
   it("puts the icon before the trail too", () => {
     const { container } = render(
       <PageHeader
-        icon={ChartColumn}
+        icon={InsightsIcon}
         crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
       />,
     );
@@ -98,7 +98,7 @@ describe("PageHeader", () => {
   });
 
   it("leaves the heading to the page when the title is not it", () => {
-    render(<PageHeader icon={ChartColumn} title="Generate" titleIsHeading={false} />);
+    render(<PageHeader icon={InsightsIcon} title="Generate" titleIsHeading={false} />);
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByText("Generate").tagName.toLowerCase()).toBe("p");
   });

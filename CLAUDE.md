@@ -5,7 +5,8 @@ A multi-tenant brand template platform. Admins build locked graphic templates, m
 ## Commands
 
 - `npm run dev` starts Vite. With no `VITE_SUPABASE_URL` the app runs on the local backend (`src/lib/stores/local/`, localStorage).
-- `npm run verify` runs the token check, both typechecks, lint, the format check and the tests. It passes before every commit. CI runs the same steps plus a build.
+- `npm run icons` regenerates `src/app/components/icons/solar.generated.tsx` from `docs/design-system/icons.json`; `npm run icons:check` (part of verify) fails when it is out of step.
+- `npm run verify` runs the token and icon checks, both typechecks, lint, the format check and the tests. It passes before every commit. CI runs the same steps plus a build.
 - `node scripts/new-look/shots.mjs` is the screenshot loop for platform screens.
 - `node scripts/fidelity/fidelity.mjs run` is the render fidelity harness for graphics (built in brand-system Phase 0).
 

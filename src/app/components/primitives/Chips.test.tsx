@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Globe, Plus } from "lucide-react";
+import { GlobeIcon, PlusIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Badge, Chip, DetailTag, PlatformChip, Tag } from "./Chips";
@@ -33,7 +33,7 @@ describe("chips", () => {
   });
 
   it("Chip draws a leading icon hidden from assistive tech", () => {
-    const { container } = render(<Chip icon={Globe}>Website</Chip>);
+    const { container } = render(<Chip icon={GlobeIcon}>Website</Chip>);
     const svg = container.querySelector("svg");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(svg?.getAttribute("width")).toBe("16");
@@ -82,7 +82,7 @@ describe("tags", () => {
         <Tag>Primary</Tag>
         <Tag kind="overlay">On media</Tag>
         <Tag kind="outline">Draft</Tag>
-        <Tag kind="outline" icon={Plus} onClick={onClick}>
+        <Tag kind="outline" icon={PlusIcon} onClick={onClick}>
           Location
         </Tag>
       </>,
@@ -112,7 +112,7 @@ describe("tags", () => {
     const onRemove = vi.fn();
     render(
       <>
-        <DetailTag icon={Globe} onRemove={onRemove} removeLabel="Remove socialpaint.ai/careers">
+        <DetailTag icon={GlobeIcon} onRemove={onRemove} removeLabel="Remove socialpaint.ai/careers">
           socialpaint.ai/careers
         </DetailTag>
         <DetailTag state="sent">Remote</DetailTag>
@@ -140,7 +140,7 @@ describe("tags", () => {
     const { container } = render(
       <>
         <Badge tone="positive">Connected</Badge>
-        <Badge tone="error" icon={Globe}>
+        <Badge tone="error" icon={GlobeIcon}>
           Failed
         </Badge>
       </>,

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Lock } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, LockIcon } from "@/app/components/icons";
 import { Input } from "../primitives";
 import { step, useDismiss, useScrollActiveIntoView } from "../primitives/Select";
 
@@ -120,7 +120,7 @@ export function MenuRow({
       <span className="ui-menu-item__label t-body-m" style={previewStyle}>
         {label}
       </span>
-      {selected && <Check size={16} className="ui-icon ui-menu-item__check" aria-hidden />}
+      {selected && <CheckIcon size={16} className="ui-icon ui-menu-item__check" aria-hidden />}
     </div>
   );
 }
@@ -186,9 +186,11 @@ export const TriggerButton = React.forwardRef<
         {value || placeholder}
       </span>
       {lockedHint ? (
-        <Lock size={16} className="ui-icon ui-select__chevron" aria-hidden />
+        <LockIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
       ) : (
-        (chevron ?? <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />)
+        (chevron ?? (
+          <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
+        ))
       )}
     </button>
   );

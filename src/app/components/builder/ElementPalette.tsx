@@ -1,55 +1,54 @@
 import React, { useMemo, useRef, useState } from "react";
 import {
-  Badge as BadgeGlyph,
-  Circle,
-  Figma,
-  Image as ImageGlyph,
-  List,
-  Minus,
-  PencilRuler,
-  RectangleHorizontal,
-  Smile,
-  Square,
-  Star,
-  Text as TextGlyph,
-  Triangle,
-  Type as TypeGlyph,
-  type LucideIcon,
-} from "lucide-react";
+  CircleIcon,
+  FigmaIcon,
+  ImageIcon,
+  ListIcon,
+  MinusIcon,
+  ParagraphIcon,
+  PillIcon,
+  RectIcon,
+  RulerPenIcon,
+  SmileIcon,
+  StarIcon,
+  StickerIcon,
+  TextIcon,
+  TriangleIcon,
+} from "@/app/components/icons";
+import type { IconComponent } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { LOGO_PALETTE_PREFIX, PALETTE_MIME } from "./fieldOps";
 import { SignedImg } from "../SignedImg";
 import { IconPicker } from "./IconPicker";
 import { Menu, MenuItem } from "../primitives";
-import type { IconComponent } from "../primitives/cx";
 
 interface TileSpec {
   /** The PALETTE_ITEMS id the tile adds. */
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 }
 
 /** The grid as drawn (322:196), three across. The Logo tile sits between
  * Image and Pill; Triangle, Star and Icon follow the frame's nine, so every
  * element the builder draws stays a tile. */
 const BEFORE_LOGO: TileSpec[] = [
-  { id: "text", label: "Text", icon: TypeGlyph },
-  { id: "multiline", label: "Paragraph", icon: TextGlyph },
-  { id: "select", label: "Dropdown", icon: List },
-  { id: "image", label: "Image", icon: ImageGlyph },
+  { id: "text", label: "Text", icon: TextIcon },
+  { id: "multiline", label: "Paragraph", icon: ParagraphIcon },
+  { id: "select", label: "Dropdown", icon: ListIcon },
+  { id: "image", label: "Image", icon: ImageIcon },
 ];
 const AFTER_LOGO: TileSpec[] = [
-  { id: "pill", label: "Pill", icon: RectangleHorizontal },
-  { id: "rect", label: "Rectangle", icon: Square },
-  { id: "ellipse", label: "Ellipse", icon: Circle },
-  { id: "line", label: "Line", icon: Minus },
-  { id: "triangle", label: "Triangle", icon: Triangle },
-  { id: "star", label: "Star", icon: Star },
+  { id: "pill", label: "Pill", icon: PillIcon },
+  { id: "rect", label: "Rectangle", icon: RectIcon },
+  { id: "ellipse", label: "Ellipse", icon: CircleIcon },
+  { id: "line", label: "Line", icon: MinusIcon },
+  { id: "triangle", label: "Triangle", icon: TriangleIcon },
+  { id: "star", label: "Star", icon: StarIcon },
 ];
 
 interface ElementTileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  icon: LucideIcon;
+  icon: IconComponent;
   label: string;
   /** Set when the tile can be dragged onto the canvas. */
   paletteId?: string;
@@ -118,7 +117,7 @@ function LogoTile({
     const paletteId = `${LOGO_PALETTE_PREFIX}${logos[0].id}`;
     return (
       <ElementTile
-        icon={BadgeGlyph}
+        icon={StickerIcon}
         label="Logo"
         paletteId={paletteId}
         onClick={() => onAdd(paletteId)}
@@ -126,9 +125,9 @@ function LogoTile({
     );
   }
   return (
-    <Menu trigger={<ElementTile icon={BadgeGlyph} label="Logo" />} aria-label="Logos">
+    <Menu trigger={<ElementTile icon={StickerIcon} label="Logo" />} aria-label="Logos">
       {logos.length === 0 ? (
-        <MenuItem icon={BadgeGlyph} onSelect={onOpenLogos}>
+        <MenuItem icon={StickerIcon} onSelect={onOpenLogos}>
           Add a logo in Brand Studio
         </MenuItem>
       ) : (
@@ -154,7 +153,7 @@ function IconTile({ onAddIcon }: { onAddIcon(name: string): void }) {
     <>
       <ElementTile
         ref={ref}
-        icon={Smile}
+        icon={SmileIcon}
         label="Icon"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -230,12 +229,12 @@ export function ElementPalette({
           </h3>
           <div className="sp-palette__grid">
             <ElementTile
-              icon={Figma}
+              icon={FigmaIcon}
               label="Figma"
               aria-label="Import from Figma"
               onClick={onImportFigma}
             />
-            <ElementTile icon={PencilRuler} label="Auto build" onClick={onAutoBuild} />
+            <ElementTile icon={RulerPenIcon} label="Auto build" onClick={onAutoBuild} />
           </div>
         </section>
       )}

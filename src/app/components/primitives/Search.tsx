@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Search as SearchIcon, X } from "lucide-react";
+import { CloseIcon, SearchIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 
 export interface SearchProps extends Omit<
@@ -69,7 +69,7 @@ export const Search = React.forwardRef<HTMLInputElement, SearchProps>(function S
           }}
           className="ui-reset ui-ring ui-input__clear"
         >
-          <X size={16} className="ui-icon" aria-hidden />
+          <CloseIcon size={16} className="ui-icon" aria-hidden />
         </button>
       )}
     </label>

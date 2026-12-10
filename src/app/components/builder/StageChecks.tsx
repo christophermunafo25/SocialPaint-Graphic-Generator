@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { TriangleAlert } from "lucide-react";
+import { WarningIcon } from "@/app/components/icons";
 import { Button } from "../primitives";
 
 /** What the canvas is warning about, at the foot of the stage: the layout's
@@ -67,7 +67,7 @@ export function StageChecks({
       <Button
         kind="neutral"
         size="sm"
-        icon={TriangleAlert}
+        icon={WarningIcon}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >

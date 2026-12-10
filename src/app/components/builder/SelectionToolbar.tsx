@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, Group, Trash2, Ungroup } from "lucide-react";
+import { ArrowUpIcon, GroupIcon, TrashIcon, UngroupIcon } from "@/app/components/icons";
 import type { TemplateField } from "@/lib/types";
 import { AlignControls } from "./AlignControls";
 import { NumericField } from "./InspectorControls";
@@ -239,21 +239,21 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
 
       {groupable && (
         <ToolbarButton title="Group selection" onClick={onGroup}>
-          <Group style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+          <GroupIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
         </ToolbarButton>
       )}
       {isGroup && (
         <ToolbarButton title="Ungroup" onClick={onUngroup}>
-          <Ungroup style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+          <UngroupIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
         </ToolbarButton>
       )}
       {!isGroup && (
         <ToolbarButton title="Bring forward" onClick={onBringForward}>
-          <ArrowUp style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+          <ArrowUpIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
         </ToolbarButton>
       )}
       <ToolbarButton title="Delete" onClick={onDelete} destructive>
-        <Trash2 style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+        <TrashIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
       </ToolbarButton>
     </div>
   );

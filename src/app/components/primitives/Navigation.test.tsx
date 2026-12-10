@@ -1,6 +1,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Building, Ellipsis, Image, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import {
+  BuildingIcon,
+  GenerateIcon,
+  ImageIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@/app/components/icons";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IconButton } from "./IconButton";
@@ -12,10 +20,10 @@ describe("NavItem and SettingsRailItem", () => {
   it("mark the page showing with aria-current", () => {
     render(
       <>
-        <NavItem icon={Sparkles} selected>
+        <NavItem icon={GenerateIcon} selected>
           Generate
         </NavItem>
-        <SettingsRailItem icon={Building}>Workspace</SettingsRailItem>
+        <SettingsRailItem icon={BuildingIcon}>Workspace</SettingsRailItem>
       </>,
     );
     expect(screen.getByRole("button", { name: "Generate" }).getAttribute("aria-current")).toBe(
@@ -29,16 +37,16 @@ describe("NavItem and SettingsRailItem", () => {
 
 describe("NavItem's icon", () => {
   it("is 18 at the navigation stroke, hidden from assistive tech", () => {
-    const { container } = render(<NavItem icon={Sparkles}>Generate</NavItem>);
+    const { container } = render(<NavItem icon={GenerateIcon}>Generate</NavItem>);
     const svg = container.querySelector("svg");
     expect(svg?.getAttribute("width")).toBe("18");
-    expect(svg?.getAttribute("stroke-width")).toBe("1.5");
+    expect(svg?.querySelector("[stroke-width]")?.getAttribute("stroke-width")).toBe("1.5");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("SettingsRailItem with an address is a real link", () => {
     render(
-      <SettingsRailItem icon={Building} href="/settings/workspace" selected>
+      <SettingsRailItem icon={BuildingIcon} href="/settings/workspace" selected>
         Workspace
       </SettingsRailItem>,
     );
@@ -51,7 +59,7 @@ describe("NavItem's icon", () => {
 describe("NavItem without its label", () => {
   it("is named by its label and shows the icon alone", () => {
     render(
-      <NavItem icon={Sparkles} showLabel={false}>
+      <NavItem icon={GenerateIcon} showLabel={false}>
         Generate
       </NavItem>,
     );
@@ -75,13 +83,13 @@ describe("Menu", () => {
     const onRename = vi.fn();
     const onDelete = vi.fn();
     render(
-      <Menu trigger={<IconButton variant="ghost" size="sm" icon={Ellipsis} label="More actions" />}>
+      <Menu trigger={<IconButton variant="ghost" size="sm" icon={MoreIcon} label="More actions" />}>
         <MenuLabel>Template</MenuLabel>
-        <MenuItem icon={Pencil} onSelect={onRename}>
+        <MenuItem icon={PenIcon} onSelect={onRename}>
           Rename
         </MenuItem>
         <MenuDivider />
-        <MenuItem icon={Trash2} onSelect={onDelete}>
+        <MenuItem icon={TrashIcon} onSelect={onDelete}>
           Delete
         </MenuItem>
       </Menu>,
@@ -102,8 +110,8 @@ describe("Menu", () => {
 
   it("marks the selected item", async () => {
     render(
-      <Menu trigger={<IconButton icon={Plus} label="Attach" />}>
-        <MenuItem icon={Image} selected>
+      <Menu trigger={<IconButton icon={PlusIcon} label="Attach" />}>
+        <MenuItem icon={ImageIcon} selected>
           Photo
         </MenuItem>
       </Menu>,

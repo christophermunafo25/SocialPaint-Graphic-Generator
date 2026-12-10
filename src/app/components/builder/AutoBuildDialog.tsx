@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { PencilRuler } from "lucide-react";
+import { RulerPenIcon } from "@/app/components/icons";
 import type { AutoBuildResult, DesignImportResult, DesignSource } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -236,7 +236,7 @@ export function AutoBuildDialog({ onClose, onBuilt, returnFocus }: AutoBuildDial
       open
       onOpenChange={(next) => !next && onClose()}
       title="Auto build"
-      icon={PencilRuler}
+      icon={RulerPenIcon}
       className="sp-tb-dialog"
       returnFocus={returnFocus}
       onOpenAutoFocus={(e) => {

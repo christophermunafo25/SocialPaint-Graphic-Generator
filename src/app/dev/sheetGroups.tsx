@@ -11,28 +11,27 @@ import {
   WorkspacePreview,
 } from "../components/onboarding/pieces";
 import {
-  BarChart3,
-  Building,
-  Download,
-  Ellipsis,
-  FileText,
-  Globe,
-  Image,
-  Link,
-  Loader2,
-  Minus,
-  Moon,
-  Paintbrush,
-  Pencil,
-  Plus,
-  Settings,
-  Sparkles,
-  SquarePen,
-  Sun,
-  Trash2,
-  Users,
-  X,
-} from "lucide-react";
+  BrandTemplatesIcon,
+  BuildingIcon,
+  CloseIcon,
+  DocIcon,
+  DownloadIcon,
+  GenerateIcon,
+  GlobeIcon,
+  ImageIcon,
+  InsightsIcon,
+  LinkIcon,
+  LoaderIcon,
+  MinusIcon,
+  MoonIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  SettingsIcon,
+  SunIcon,
+  TrashIcon,
+  UsersIcon,
+} from "@/app/components/icons";
 import {
   Avatar,
   Badge,
@@ -118,10 +117,10 @@ export const SHEET_GROUPS: SheetGroup[] = [
                 Button
               </Button>
             ))}
-            <Button kind={kind} icon={Download}>
+            <Button kind={kind} icon={DownloadIcon}>
               Download
             </Button>
-            <Button kind={kind} icon={Loader2} aria-busy="true">
+            <Button kind={kind} icon={LoaderIcon} aria-busy="true">
               Saving
             </Button>
             <Button kind={kind} disabled>
@@ -132,7 +131,7 @@ export const SHEET_GROUPS: SheetGroup[] = [
         <div className="dev-ui-sheet__line">
           <SendButton label="Send" />
           <SendButton label="Stop" action="stop" />
-          <IconButton icon={Plus} label="Attach" />
+          <IconButton icon={PlusIcon} label="Attach" />
         </div>
       </>
     ),
@@ -175,18 +174,18 @@ function OnboardingGroup() {
   return (
     <>
       <div className="dev-ui-sheet__line">
-        <OptionTile label="Default" icon={Sparkles} selected={false} style={{ width: 234 }} />
+        <OptionTile label="Default" icon={GenerateIcon} selected={false} style={{ width: 234 }} />
         <OptionTile
           label="Hover"
-          icon={Sparkles}
+          icon={GenerateIcon}
           selected={false}
           data-demo-state="hover"
           style={{ width: 234 }}
         />
-        <OptionTile label="Selected" icon={Sparkles} selected style={{ width: 234 }} />
+        <OptionTile label="Selected" icon={GenerateIcon} selected style={{ width: 234 }} />
         <OptionTile
           label="Focus"
-          icon={Sparkles}
+          icon={GenerateIcon}
           selected={false}
           data-demo-state="focus"
           style={{ width: 234 }}
@@ -201,10 +200,10 @@ function OnboardingGroup() {
             value={role}
             onChange={setRole}
             options={[
-              { value: "marketing", label: "Marketing", icon: Sparkles },
-              { value: "design", label: "Design", icon: Pencil },
-              { value: "people", label: "People and recruiting", icon: Users },
-              { value: "other", label: "Something else", icon: Globe },
+              { value: "marketing", label: "Marketing", icon: GenerateIcon },
+              { value: "design", label: "Design", icon: PenIcon },
+              { value: "people", label: "People and recruiting", icon: UsersIcon },
+              { value: "other", label: "Something else", icon: GlobeIcon },
             ]}
           />
         </Question>
@@ -262,8 +261,8 @@ function FocusGroup() {
             Button
           </Button>
         ))}
-        <IconButton icon={X} label="Close" data-demo-state="focus" />
-        <IconButton variant="ghost" icon={Settings} label="Settings" data-demo-state="focus" />
+        <IconButton icon={CloseIcon} label="Close" data-demo-state="focus" />
+        <IconButton variant="ghost" icon={SettingsIcon} label="Settings" data-demo-state="focus" />
         <SendButton label="Send" data-demo-state="focus" />
         <Chip data-demo-state="focus">Instagram</Chip>
         <Chip selected data-demo-state="focus">
@@ -316,11 +315,11 @@ function FocusGroup() {
         </div>
       </div>
       <div className="dev-ui-sheet__line dev-ui-sheet__line--focus">
-        <NavItem icon={SquarePen} className="dev-ui-w-200" data-demo-state="focus">
+        <NavItem icon={GenerateIcon} className="dev-ui-w-200" data-demo-state="focus">
           Generate
         </NavItem>
         <MenuPanel>
-          <MenuItemStatic icon={Image} data-demo-state="focus">
+          <MenuItemStatic icon={ImageIcon} data-demo-state="focus">
             Photo
           </MenuItemStatic>
         </MenuPanel>
@@ -338,15 +337,15 @@ function IconButtonsGroup() {
   const [value, setValue] = React.useState(1);
   return (
     <div className="dev-ui-sheet__panel">
-      <IconButton icon={X} label="Close" />
-      <IconButton icon={X} label="Close (disabled)" disabled />
-      <IconButton variant="ghost" icon={Settings} label="Settings" />
-      <IconButton variant="ghost" icon={Settings} label="Settings (selected)" selected />
-      <IconButton variant="ghost" icon={Settings} label="Settings (disabled)" disabled />
+      <IconButton icon={CloseIcon} label="Close" />
+      <IconButton icon={CloseIcon} label="Close (disabled)" disabled />
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings" />
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings (selected)" selected />
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings (disabled)" disabled />
       <IconButton
         variant="ghost"
         size="sm"
-        icon={Ellipsis}
+        icon={MoreIcon}
         label="More actions"
         aria-haspopup="menu"
         aria-expanded={false}
@@ -354,20 +353,20 @@ function IconButtonsGroup() {
       <IconButton
         variant="ghost"
         size="sm"
-        icon={Ellipsis}
+        icon={MoreIcon}
         label="More actions (disabled)"
         disabled
       />
       <IconButton
         variant="ghost"
         size="sm"
-        icon={{ light: Sun, dark: Moon }}
+        icon={{ light: SunIcon, dark: MoonIcon }}
         label="Switch theme"
       />
       <IconButton
         variant="ghost"
         size="sm"
-        icon={Minus}
+        icon={MinusIcon}
         label="Decrease (disabled)"
         focusableWhenDisabled
         disabled
@@ -589,7 +588,7 @@ function ChipsGroup() {
         ))}
         <Tag>Primary</Tag>
         <Tag kind="overlay">On media</Tag>
-        <DetailTag icon={Globe} removeLabel="Remove socialpaint.ai/careers">
+        <DetailTag icon={GlobeIcon} removeLabel="Remove socialpaint.ai/careers">
           socialpaint.ai/careers
         </DetailTag>
         <DetailTag state="sent">Remote</DetailTag>
@@ -617,7 +616,7 @@ function ChipsGroup() {
           </PlatformChip>
         ))}
         <Tag kind="outline">Draft</Tag>
-        <Tag kind="outline" icon={Plus} onClick={() => {}}>
+        <Tag kind="outline" icon={PlusIcon} onClick={() => {}}>
           Location
         </Tag>
       </div>
@@ -626,14 +625,14 @@ function ChipsGroup() {
 }
 
 const NAV = [
-  { id: "templates", label: "Brand Templates", icon: Paintbrush },
-  { id: "generate", label: "Generate", icon: SquarePen },
-  { id: "insights", label: "Insights & Analytics", icon: BarChart3 },
+  { id: "templates", label: "Brand Templates", icon: BrandTemplatesIcon },
+  { id: "generate", label: "Generate", icon: GenerateIcon },
+  { id: "insights", label: "Insights & Analytics", icon: InsightsIcon },
 ];
 const RAIL = [
-  { id: "workspace", label: "Workspace", icon: Building },
-  { id: "people", label: "People", icon: Users },
-  { id: "sharing", label: "Sharing", icon: Link },
+  { id: "workspace", label: "Workspace", icon: BuildingIcon },
+  { id: "people", label: "People", icon: UsersIcon },
+  { id: "sharing", label: "Sharing", icon: LinkIcon },
 ];
 
 function NavigationGroup() {
@@ -662,23 +661,23 @@ function NavigationGroup() {
           <Avatar initials="AS" shape="square" />
         </div>
         <Menu
-          trigger={<IconButton variant="ghost" size="sm" icon={Ellipsis} label="More actions" />}
+          trigger={<IconButton variant="ghost" size="sm" icon={MoreIcon} label="More actions" />}
           align="end"
         >
           <MenuLabel>Template</MenuLabel>
-          <MenuItem icon={Pencil}>Rename</MenuItem>
-          <MenuItem icon={FileText} meta="Optional">
+          <MenuItem icon={PenIcon}>Rename</MenuItem>
+          <MenuItem icon={DocIcon} meta="Optional">
             Details
           </MenuItem>
           <MenuDivider />
-          <MenuItem icon={Trash2}>Delete</MenuItem>
+          <MenuItem icon={TrashIcon}>Delete</MenuItem>
         </Menu>
         <MenuPanel>
           <MenuLabelStatic>Upload</MenuLabelStatic>
           {["photo", "document", "website"].map((id) => (
             <MenuItemStatic
               key={id}
-              icon={id === "photo" ? Image : id === "document" ? FileText : Globe}
+              icon={id === "photo" ? ImageIcon : id === "document" ? DocIcon : GlobeIcon}
               selected={attach === id}
             >
               {id[0].toUpperCase() + id.slice(1)}
@@ -702,7 +701,7 @@ function NavigationGroup() {
         <Tooltip label="Tue, Sep 8" value="56 exports" />
         <Tooltip label="Attach" />
         <Tooltip label="Switch theme" placement="top">
-          <IconButton variant="ghost" size="sm" icon={Settings} label="Hover or Tab to me" />
+          <IconButton variant="ghost" size="sm" icon={SettingsIcon} label="Hover or Tab to me" />
         </Tooltip>
         <Toast
           message={"Added \u201cCustom 1\u201d"}
@@ -785,7 +784,7 @@ function ContainersGroup() {
         <ProgressBar value={0.4} label="Importing" />
         <ProgressBar label="Uploading" />
       </SettingsCard>
-      <ModalPanel title="Public links" icon={Link} className="sp-links-dialog">
+      <ModalPanel title="Public links" icon={LinkIcon} className="sp-links-dialog">
         <PublicLinksBody
           state="ready"
           variants={SAMPLE_LOOKS}
@@ -827,7 +826,7 @@ function ContainersGroup() {
         open={open}
         onOpenChange={setOpen}
         title="Public links"
-        icon={Link}
+        icon={LinkIcon}
         className="sp-links-dialog"
       >
         <Field label="Headline">

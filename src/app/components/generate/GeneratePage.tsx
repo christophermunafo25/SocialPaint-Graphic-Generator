@@ -1,4 +1,4 @@
-import { ArrowLeft, LayoutGrid, Link, Pencil } from "lucide-react";
+import { ArrowLeftIcon, GridIcon, LinkIcon, PenIcon } from "@/app/components/icons";
 import React, {
   useCallback,
   useEffect,
@@ -1187,14 +1187,14 @@ export function GenerateChat({
       }
       actions={
         editView ? (
-          <Button kind="neutral" icon={ArrowLeft} onClick={closeEditor}>
+          <Button kind="neutral" icon={ArrowLeftIcon} onClick={closeEditor}>
             Back to chat
           </Button>
         ) : (
           <>
             <Button
               kind="neutral"
-              icon={Pencil}
+              icon={PenIcon}
               onClick={() => navigate({ name: "template", templateId: template.id })}
             >
               Fill in by hand
@@ -1202,14 +1202,14 @@ export function GenerateChat({
             {role === "admin" && (
               <Button
                 kind="neutral"
-                icon={LayoutGrid}
+                icon={GridIcon}
                 onClick={() => navigate({ name: "bulk", templateId: template.id })}
               >
                 Bulk fill
               </Button>
             )}
             {role === "admin" && (
-              <Button kind="primary" icon={Link} onClick={() => setSharing(true)}>
+              <Button kind="primary" icon={LinkIcon} onClick={() => setSharing(true)}>
                 Public link
               </Button>
             )}

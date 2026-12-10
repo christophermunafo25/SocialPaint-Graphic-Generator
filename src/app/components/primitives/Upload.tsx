@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Image } from "lucide-react";
+import { ImageIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { useDelayedFlag } from "./motion";
 
@@ -106,7 +106,7 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
       ) : (
         <>
           <span className="ui-upload__tile" aria-hidden>
-            <Image size={16} className="ui-icon" />
+            <ImageIcon size={16} className="ui-icon" />
           </span>
           <span className="t-body-m ui-upload__placeholder">{placeholder}</span>
         </>

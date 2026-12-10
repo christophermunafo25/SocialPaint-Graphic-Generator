@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Pencil, X } from "lucide-react";
+import { CheckIcon, CloseIcon, PenIcon } from "@/app/components/icons";
 import { IconButton } from "../../../primitives";
 import { cx } from "../../../primitives/cx";
 
@@ -110,7 +110,7 @@ export function InlineEdit({
           />
           <IconButton
             size="sm"
-            icon={Check}
+            icon={CheckIcon}
             label="Save"
             className="sp-bs-inline__save"
             onMouseDown={(e) => e.preventDefault()}
@@ -119,7 +119,7 @@ export function InlineEdit({
           <IconButton
             size="sm"
             variant="ghost"
-            icon={X}
+            icon={CloseIcon}
             label="Cancel"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => close(false, true)}
@@ -136,7 +136,7 @@ export function InlineEdit({
           <span className={cx("sp-bs-inline__text", className)} style={style}>
             {value}
           </span>
-          <Pencil size={16} className="ui-icon sp-bs-inline__pencil" aria-hidden />
+          <PenIcon size={16} className="ui-icon sp-bs-inline__pencil" aria-hidden />
         </button>
       )}
       <span className="sp-live" role="status" aria-live="polite">

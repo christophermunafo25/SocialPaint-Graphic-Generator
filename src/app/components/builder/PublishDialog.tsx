@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Link } from "lucide-react";
+import { LinkIcon } from "@/app/components/icons";
 import type { TemplateField, TemplateSchema } from "@/lib/types";
 import type { LimitOverflow } from "@/lib/templates/publishChecks";
 import { TemplateThumbnail } from "../TemplateThumbnail";
@@ -196,7 +196,7 @@ export function PublishedDialog({
     >
       <ModalBody>{`${name} is live in Brand Templates for your team.`}</ModalBody>
       <ModalActions>
-        <Button kind="neutral" icon={Link} onClick={onPublicLink}>
+        <Button kind="neutral" icon={LinkIcon} onClick={onPublicLink}>
           Create a public link
         </Button>
         <Button kind="primary" onClick={onDone}>

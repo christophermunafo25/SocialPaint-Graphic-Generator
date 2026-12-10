@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { CheckIcon } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { registerCustomFont } from "@/lib/render/fonts";
@@ -83,7 +83,7 @@ export function FontsDetail({ brand }: { brand: BrandDraft }) {
                 <span className="t-label-s sp-bs-font__family">{p.family}</span>
                 {p.done ? (
                   <span className="t-label-xs sp-bs-font__added" role="status">
-                    <Check size={12} className="ui-icon" aria-hidden />
+                    <CheckIcon size={12} className="ui-icon" aria-hidden />
                     Added
                   </span>
                 ) : (

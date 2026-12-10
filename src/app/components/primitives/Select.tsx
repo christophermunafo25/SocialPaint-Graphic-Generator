@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { fieldTextClass, type FieldSize } from "./Field";
 import { trackInputModality } from "./inputModality";
@@ -217,7 +217,7 @@ export function Select<T extends string>({
         <span className={cx("ui-select__value", fieldTextClass(size))}>
           {selected?.label ?? placeholder}
         </span>
-        <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />
+        <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
       </button>
       {open && rect && (
         <div
@@ -260,7 +260,7 @@ export function Select<T extends string>({
                   {o.icon}
                   <span className="ui-menu-item__label t-body-m">{o.label}</span>
                   {o.value === value && (
-                    <Check size={16} className="ui-icon ui-menu-item__check" aria-hidden />
+                    <CheckIcon size={16} className="ui-icon ui-menu-item__check" aria-hidden />
                   )}
                 </div>
               </React.Fragment>

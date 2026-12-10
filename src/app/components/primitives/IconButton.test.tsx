@@ -1,6 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Ellipsis, Moon, Plus, Settings, Sun, X } from "lucide-react";
+import {
+  CloseIcon,
+  MoonIcon,
+  MoreIcon,
+  PlusIcon,
+  SettingsIcon,
+  SunIcon,
+} from "@/app/components/icons";
 import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IconButton, Stepper } from "./IconButton";
@@ -8,13 +15,13 @@ import { IconButton, Stepper } from "./IconButton";
 describe("IconButton", () => {
   it("exposes its label as the accessible name", async () => {
     const onClick = vi.fn();
-    render(<IconButton icon={X} label="Close" onClick={onClick} />);
+    render(<IconButton icon={CloseIcon} label="Close" onClick={onClick} />);
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("is Filled at Medium unless told otherwise, with a 16 glyph", () => {
-    const { container } = render(<IconButton icon={X} label="Close" />);
+    const { container } = render(<IconButton icon={CloseIcon} label="Close" />);
     const button = screen.getByRole("button", { name: "Close" });
     expect(button.dataset.variant).toBe("filled");
     expect(button.dataset.size).toBe("md");
@@ -22,7 +29,9 @@ describe("IconButton", () => {
   });
 
   it("marks a selected ghost button and passes aria-pressed through", () => {
-    render(<IconButton variant="ghost" icon={Settings} label="Settings" selected aria-pressed />);
+    render(
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings" selected aria-pressed />,
+    );
     const button = screen.getByRole("button", { name: "Settings" });
     expect(button.dataset.selected).toBe("true");
     expect(button.getAttribute("aria-pressed")).toBe("true");
@@ -34,12 +43,12 @@ describe("IconButton", () => {
         <IconButton
           variant="ghost"
           size="sm"
-          icon={Ellipsis}
+          icon={MoreIcon}
           label="More actions"
           aria-haspopup="menu"
           aria-expanded
         />
-        <IconButton icon={Plus} label="Attach" aria-haspopup="menu" aria-expanded={false} />
+        <IconButton icon={PlusIcon} label="Attach" aria-haspopup="menu" aria-expanded={false} />
       </>,
     );
     const more = screen.getByRole("button", { name: "More actions" });
@@ -52,7 +61,7 @@ describe("IconButton", () => {
 
   it("draws both glyphs of a themed pair, for CSS to choose between", () => {
     const { container } = render(
-      <IconButton icon={{ light: Sun, dark: Moon }} label="Switch to dark mode" />,
+      <IconButton icon={{ light: SunIcon, dark: MoonIcon }} label="Switch to dark mode" />,
     );
     expect(screen.getByRole("button", { name: "Switch to dark mode" })).toBeTruthy();
     expect(container.querySelector(".ui-iconbtn__light")).toBeTruthy();
@@ -61,7 +70,7 @@ describe("IconButton", () => {
 
   it("ignores clicks while disabled", async () => {
     const onClick = vi.fn();
-    render(<IconButton icon={X} label="Close" disabled onClick={onClick} />);
+    render(<IconButton icon={CloseIcon} label="Close" disabled onClick={onClick} />);
     const button = screen.getByRole("button", { name: "Close" });
     expect(button.hasAttribute("disabled")).toBe(true);
     await userEvent.click(button);
@@ -71,7 +80,13 @@ describe("IconButton", () => {
   it("stays focusable while disabled when asked to, and still ignores clicks", async () => {
     const onClick = vi.fn();
     render(
-      <IconButton icon={X} label="Decrease" focusableWhenDisabled disabled onClick={onClick} />,
+      <IconButton
+        icon={CloseIcon}
+        label="Decrease"
+        focusableWhenDisabled
+        disabled
+        onClick={onClick}
+      />,
     );
     const button = screen.getByRole("button", { name: "Decrease" });
     expect(button.getAttribute("aria-disabled")).toBe("true");

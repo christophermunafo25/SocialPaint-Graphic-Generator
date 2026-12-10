@@ -11,7 +11,7 @@ import { SchemaRenderer, type SchemaRendererHandle } from "./SchemaRenderer";
 import { ExportAssetError, type ExportOutcome } from "@/lib/render/exportPng";
 import { celebrate } from "@/lib/celebrate";
 import { openLinkedInComposer } from "@/lib/share/linkedin";
-import { Download } from "lucide-react";
+import { DownloadIcon } from "@/app/components/icons";
 import { DetailsPanel } from "./details/DetailsPanel";
 import { Button, FooterLinks, Toast, focusFirstInvalid } from "./primitives";
 
@@ -245,7 +245,7 @@ export function TemplateFill({
       ref={downloadRef}
       kind="primary"
       size="lg"
-      icon={Download}
+      icon={DownloadIcon}
       className="sp-details__grow"
       onClick={() => void handleDownload()}
       aria-disabled={exporting || undefined}

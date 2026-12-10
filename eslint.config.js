@@ -39,6 +39,26 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "warn",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
+      // Interface icons are Solar roles from @/app/components/icons
+      // (docs/design-system/icons.md, D7). Lucide stays only as the catalog
+      // admins pick template icons from, which is content, not chrome.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "lucide-react",
+              message: "Interface icons come from @/app/components/icons (Solar).",
+            },
+          ],
+          patterns: [
+            {
+              group: ["lucide-react/*"],
+              message: "Only src/lib/icons/catalog.ts reads Lucide, for template icons.",
+            },
+          ],
+        },
+      ],
       // Chrome reads tokens and the .t-* text classes (CLAUDE.md, ElevenLabs
       // RULES.md): no raw hex and no inline type in a style prop.
       "no-restricted-syntax": [
@@ -54,6 +74,12 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // The template icon catalog: Lucide's drawings are what admins place in
+    // templates as icon fields (brand-system Phase 3), so it keeps reading them.
+    files: ["src/lib/icons/catalog.ts"],
+    rules: { "no-restricted-imports": "off" },
   },
   {
     // Template content, not chrome: it draws a tenant's own type and colors,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Undo2 } from "lucide-react";
+import { UndoIcon } from "@/app/components/icons";
 import { routeToUrl, useRouter } from "../../../router";
 import { Button, PageHeader } from "../../primitives";
 import type { BrandDraft } from "./kitPlumbing";
@@ -31,7 +31,7 @@ export function BrandDetailHeader({ title, brand }: { title: string; brand: Bran
       ]}
       status={saving ? "Saving…" : savedAt ? `Saved ${clockTime(savedAt)}` : "All changes saved"}
       actions={
-        <Button kind="neutral" icon={Undo2} disabled={!canUndo} onClick={() => undo()}>
+        <Button kind="neutral" icon={UndoIcon} disabled={!canUndo} onClick={() => undo()}>
           Undo
         </Button>
       }

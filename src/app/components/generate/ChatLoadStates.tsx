@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import { ChatComposer } from "../chat/ChatComposer";
 import { GenerateHeader } from "../chat/GenerateHeader";
 import { AssistantMessage } from "../chat/Messages";
@@ -125,7 +125,7 @@ export function ChatUnavailable({
               It may have been deleted, or it was started in another workspace or account.
             </p>
             <div className="sp-emptystate__actions">
-              <Button kind="primary" size="sm" icon={Plus} onClick={onNewChat}>
+              <Button kind="primary" size="sm" icon={PlusIcon} onClick={onNewChat}>
                 New chat
               </Button>
             </div>

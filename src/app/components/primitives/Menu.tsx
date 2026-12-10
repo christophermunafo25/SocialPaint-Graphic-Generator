@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight, Ellipsis } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, MoreIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { trackInputModality } from "./inputModality";
@@ -73,8 +73,10 @@ function MenuItemContent({ icon: Icon, children, meta, chevron, selected }: Menu
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
       <span className="ui-menu-item__label t-body-m">{children}</span>
       {meta && <span className="ui-menu-item__meta t-caption-m">{meta}</span>}
-      {chevron && <ChevronRight size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />}
-      {selected && <Check size={16} className="ui-icon" aria-hidden />}
+      {chevron && (
+        <ChevronRightIcon size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+      {selected && <CheckIcon size={16} className="ui-icon" aria-hidden />}
     </>
   );
 }
@@ -251,7 +253,7 @@ export function RowMenu({
         <IconButton
           variant="ghost"
           size="sm"
-          icon={Ellipsis}
+          icon={MoreIcon}
           label={label}
           className={cx("ui-rowmenu", className)}
           disabled={disabled}
