@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, luminance, pageLook, parseHex } from "./pageLook";
+import { contrast, cssColorToHex, luminance, pageLook, parseHex } from "./pageLook";
 
 describe("parseHex", () => {
   it("reads #RRGGBB in either case", () => {
@@ -167,5 +167,22 @@ describe("pageLook", () => {
         }
       }
     });
+  });
+});
+
+describe("cssColorToHex", () => {
+  it("reads a computed color as hex", () => {
+    expect(cssColorToHex("rgb(19, 35, 58)")).toBe("#13233A");
+    expect(cssColorToHex("rgba(19, 35, 58, 0.5)")).toBe("#13233A");
+    expect(cssColorToHex("rgb(19 35 58 / 50%)")).toBe("#13233A");
+  });
+
+  it("finds no color in a fully transparent one or anything else", () => {
+    expect(cssColorToHex("rgba(0, 0, 0, 0)")).toBeNull();
+    expect(cssColorToHex("rgb(0 0 0 / 0)")).toBeNull();
+    expect(cssColorToHex("transparent")).toBeNull();
+    expect(cssColorToHex("color(srgb 1 0 0)")).toBeNull();
+    expect(cssColorToHex("")).toBeNull();
+    expect(cssColorToHex(null)).toBeNull();
   });
 });

@@ -231,10 +231,16 @@ route over the existing data path. **RLS is not relaxed anywhere for it.**
 - **The link's own page (0053).** An admin can give each link a heading, a
   message, a choice of logo (the primary, another of the workspace's logos,
   the name, or nothing) and three colors, in Customize page in the Public
-  links dialog. `public-template` reads them by the link's own id after the
-  gate, sends them through the same allowlist (`_shared/publicPage.ts`,
-  byte-identical to `src/lib/publicLink/pageStyle.ts`: words as plain text
-  cut to their limits, colors only as `#RRGGBB`), and treats a failed read
+  links dialog. Customize page is the link's page itself, full screen, drawn
+  by the same `PublicFrame` through its `edit` seam: the heading and message
+  are typed where they sit, the logo opens its choices, and the page, the
+  stage and the primary button each open their color where they are
+  pressed, over the visitors' form drawn inert (CJ, 2026-12-09). It saves
+  the same three columns. `public-template` reads them by the link's own
+  id after the gate, sends them through the same allowlist
+  (`_shared/publicPage.ts`, byte-identical to
+  `src/lib/publicLink/pageStyle.ts`: words as plain text cut to their
+  limits, colors only as `#RRGGBB`), and treats a failed read
   as no page rather than refusing the link. A named logo is chosen only
   among the company's own logo rows, so a stale or foreign id falls back to
   the primary; `template-links` refuses an id that is not one of the
