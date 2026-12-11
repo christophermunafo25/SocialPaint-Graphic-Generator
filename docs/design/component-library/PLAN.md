@@ -20,7 +20,7 @@ D20 (Figma as inspiration, the whole app), D21 and D33 (tracking by size, never 
 
 | Phase | Name | Builds | Done when | Gate | Status |
 |---|---|---|---|---|---|
-| L0 | Hand-off | The library tokens and their scripts, `components.json` and its reference, the docs for all 20 areas, this program | CJ merges it | CJ reviews | This pull request |
+| L0 | Hand-off | The library tokens and their scripts, `components.json` and its reference, the docs for all 20 areas, this program | CJ merges it | CJ reviews | In review (#266) |
 | L1 | Tokens and the clip check | `src/styles/tokens.css` from the library; every removed name's readers moved; the `fit` glyph check; the readiness tests run (`PHASE-L1.md`) | `npm run tokens` reads the library JSON; no reader of a removed name; zero clipped text on every route; T1 to T20 recorded | Stop if a route changes layout beyond the token values (smaller type, 32 controls, crisper radii) | Not started |
 | L2 | Atoms and icons | The 29 atoms and the 13 library icon roles components use (`PHASE-L2.md`) | Every atom matches its entry in both themes | | Not started |
 | L3 | Molecules, menus and overlays | 22 shared molecules and organisms: Field, Segmented control, Menu, Modal, Card, Toast, Empty and Error states (`PHASE-L3.md`) | Every menu and Toast is dark; every field is filled | | Not started |
