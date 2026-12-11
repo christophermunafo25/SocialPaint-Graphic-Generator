@@ -14,8 +14,6 @@
    column and the Generate chat's layout.
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap");
-
 /* Platform families are registered under platform-private names so a
    tenant's font upload can never shadow the chrome (@font-face is
    document-global; see the Neuething incident, 2026-08-05). They are
