@@ -306,6 +306,7 @@ a.sp-auth-strong {
   grid-auto-rows: 1fr;
   gap: var(--space-12);
   font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
   font-variant-numeric: tabular-nums;
 }
 .sp-onb-colors[data-cards]:has(> :nth-child(6)) {

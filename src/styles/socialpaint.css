@@ -117,9 +117,11 @@ html {
   color-scheme: light;
 }
 
-/* Text tracks at 0 unless a text style says otherwise. Template fields
-   with no letter-spacing of their own inherit it (SchemaRenderer), so it
-   stays 0 rather than falling back to normal. */
+/* The document tracks at 0, and the text styles carry the interface's
+   tracking: Inter at -1.5% at the smallest size (12), tightening as the size
+   grows to -3% at 40 (CJ, 2026-12-11). Graphics never take it: the
+   SchemaRenderer root resets to 0, so a template field with no
+   letter-spacing of its own stays at 0 wherever the graphic sits. */
 html {
   font-family: var(--font-sans);
   letter-spacing: 0;
@@ -140,7 +142,7 @@ select,
 textarea,
 optgroup {
   font-family: var(--font-sans);
-  letter-spacing: 0;
+  letter-spacing: inherit;
 }
 
 /* Focus: a 2 px ring, 2 px outside the element, on every interactive
@@ -410,6 +412,7 @@ body[data-sp-gesture] * {
   flex: none;
   max-width: 45%;
   font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -436,6 +439,7 @@ body[data-sp-gesture] * {
   align-items: center;
   gap: 4px;
   font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--text-primary);
@@ -726,6 +730,7 @@ input[type="radio"] {
   padding: 0 var(--space-16);
   text-align: center;
   font: var(--type-body-s);
+  letter-spacing: var(--type-body-s-tracking);
   color: var(--text-secondary);
 }
 .sp-chat-editor__fallback > p {
@@ -1180,6 +1185,7 @@ input[type="radio"] {
   background: var(--surface-overlay);
   color: var(--text-on-color);
   font: var(--type-caption-m);
+  letter-spacing: var(--type-caption-m-tracking);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;

@@ -1613,7 +1613,7 @@
       "style": "Medium",
       "size": 40,
       "lineHeight": "110%",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1627,7 +1627,7 @@
       "style": "Medium",
       "size": 40,
       "lineHeight": "110%",
-      "letterSpacing": "-2%",
+      "letterSpacing": "-3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1641,7 +1641,7 @@
       "style": "Medium",
       "size": 24,
       "lineHeight": "120%",
-      "letterSpacing": "-0.5%",
+      "letterSpacing": "-2.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1655,7 +1655,7 @@
       "style": "Medium",
       "size": 24,
       "lineHeight": "120%",
-      "letterSpacing": "-0.5%",
+      "letterSpacing": "-2.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1669,7 +1669,7 @@
       "style": "Medium",
       "size": 18,
       "lineHeight": "125%",
-      "letterSpacing": "0%",
+      "letterSpacing": "-2.1%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1683,7 +1683,7 @@
       "style": "Medium",
       "size": 18,
       "lineHeight": "125%",
-      "letterSpacing": "0%",
+      "letterSpacing": "-2.1%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1697,7 +1697,7 @@
       "style": "Regular",
       "size": 16,
       "lineHeight": "24px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.9%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1711,7 +1711,7 @@
       "style": "Regular",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1725,7 +1725,7 @@
       "style": "Regular",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1739,7 +1739,7 @@
       "style": "Medium",
       "size": 16,
       "lineHeight": "24px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.9%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1753,7 +1753,7 @@
       "style": "Medium",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1767,7 +1767,7 @@
       "style": "Medium",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1781,7 +1781,7 @@
       "style": "Medium",
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "1%",
+      "letterSpacing": "-1.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1795,7 +1795,7 @@
       "style": "Regular",
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1809,7 +1809,7 @@
       "style": "Regular",
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {

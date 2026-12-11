@@ -144,7 +144,11 @@ export function ImageCropper({
 
       <div className="w-full max-w-2xl mt-6 space-y-6">
         <div className="flex items-center gap-4">
-          <span id="crop-zoom-label" className="text-sm" style={{ color: "var(--text-secondary)" }}>
+          <span
+            id="crop-zoom-label"
+            className="t-body-m"
+            style={{ color: "var(--text-secondary)" }}
+          >
             Zoom
           </span>
           <input

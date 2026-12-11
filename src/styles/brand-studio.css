@@ -729,6 +729,8 @@ label.sp-bs-add:focus-within {
   width: 48px;
   font-size: 36px;
   line-height: 1;
+  /* A tenant's face, so its own spacing, not the interface's tracking. */
+  letter-spacing: 0;
   color: var(--text-primary);
 }
 /* The face isn't loaded while it uploads: the chrome face, greyed. */
@@ -768,6 +770,7 @@ label.sp-bs-add:focus-within {
   min-width: 0;
   overflow: hidden;
   font-size: 18px;
+  letter-spacing: 0;
   text-overflow: ellipsis;
   padding-block: 0.3em;
   margin-block: -0.3em;

@@ -64,6 +64,12 @@ Never edit `tokens.css` or `master.tokens.json` by hand.
 
 In `tokens.css` only `--font-sans` changes, to `"Inter Platform"`, the private name the chrome registers its self-hosted Inter under (`scripts/build-tokens.mjs` maps the family).
 
+| Token | Change | Reason |
+|---|---|---|
+| The 15 text styles | Tracking on the D20 ramp (J15): Caption, Label/XS -1.5%; Body/M, Body/S, Label/M, Label/S -1.7%; Body/L, Label/L -1.9%; Title/Group, Title/Card -2.1%; Title/Page, Title/Section -2.5%; Title/Display, Title/Metric -3% | CJ asked for -1.5% at the smallest text, tighter as size grows (D20) |
+
+In `tokens.css` the fifteen `--type-*-tracking` values change, and every `.t-*` class follows.
+
 ### 2026-12-10
 
 | Token | Change | Reason |

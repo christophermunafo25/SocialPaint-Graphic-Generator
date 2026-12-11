@@ -25,6 +25,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | D17 | 2026-12-10 | The favicon is the Slime mark on a black tile (`plate/dark`, 8 corners at 32), with no grain | `src/assets/socialpaint/favicon.svg`, `index.html` |
 | D18 | 2026-12-10 | The optional palette lock in Settings › Workspace stays as it is today: color in Creator is free unless a workspace turns the lock on | Settings › Workspace, `resolveStyle.ts` |
 | D19 | 2026-12-11 | Inter replaces Inter Tight as the one family, in the same roles: Regular for reading text, Medium for controls and titles. It replaces the family half of D13; the mono styles stay retired | `font/sans` and the 15 text styles in the Studio file, `--font-sans`, the chrome's font files in `src/assets/fonts/inter/` |
+| D20 | 2026-12-11 | Interface tracking follows type size: -1.5% at the smallest text (12), tightening as the size grows. It replaces the tracking half of J14 | The 15 text styles in the Studio file, every chrome type rule, the public link page |
 
 ## Judgement calls
 
@@ -44,6 +45,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | J12 | 2026-12-10 | The New template composer has no shadow; `Elevation/Composer` stays with Generate's chat composer | Flat surfaces, shadows only on what floats | Composer styles |
 | J13 | 2026-12-11 | Geist Mono's `@import` leaves `socialpaint.css`, which closes J9 | No fidelity fixture names it, and the harness ran all 112 rows (28 fixtures in four engines) without it with no number moving. A template that names it loads it from css2 like any Google family, and the export embeds it the same way | `socialpaint.css`, `scripts/build-tokens.mjs` |
 | J14 | 2026-12-11 | With Inter (D19) the text styles keep their sizes, line heights and tracking, every size uses Inter's text optical size (14) the way Figma's Inter does, and the faces declare 400 to 600 over files that span 100 to 900 | CJ asked for the family only. Inter Tight is Inter set tighter, so the interface reads roomier at the same tracking, and tracking stays the text styles' call in the Studio file | The 15 text styles, `src/assets/fonts/inter/`, `socialpaint.css` |
+| J15 | 2026-12-11 | The D20 ramp: 12 at -1.5%, 14 at -1.7%, 16 at -1.9%, 18 at -2.1%, 24 at -2.5%, 40 at -3%; sizes off the styles track on the same line (13 at -1.6%, 20 at -2.3%), and 9 px editor chips take the 12 floor. Graphics never take it: the SchemaRenderer root resets letter-spacing to 0, and Brand Studio's tenant-font specimens stay at 0 | 0.1% tighter per px up to 18, then slower, lands at the -3% the headings once used; a template field with no tracking of its own must keep 0 wherever it sits | The 15 text styles, `theme.css`, `socialpaint.css`, `brand-templates.css`, `brand-studio.css`, `SchemaRenderer.tsx` |
 
 ## Open questions
 
