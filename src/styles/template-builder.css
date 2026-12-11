@@ -6,17 +6,105 @@
    .t-* classes only; nothing here declares a token.
    ========================================================================== */
 
-/* ── The list (328:1944) ───────────────────────────────────────────────── */
+/* ── The library (Studio 01 `10:2`, patterns.md sections 3 to 6) ───────── */
 
-/* The filter bar, 40 tall: the status switch on the left, the sort and the
-   search 8 apart on the right. It scrolls with the page. */
+/* Sections stack 32 apart; a section's content starts 16 under its
+   header. */
+.sp-tb-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.sp-tb-section + .sp-tb-section {
+  margin-top: var(--space-32);
+}
+/* A section header in Label/L, its count 8 after it in Label/M. */
+.sp-tb-section__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin: 0;
+}
+.sp-tb-section__count {
+  color: var(--text-secondary);
+}
+
+/* In progress: flat draft cards 16 apart, three across, 12 inside: an 88
+   well on surface/stage, then the name over when it was edited. */
+.sp-tb-drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-16);
+}
+.sp-tb-draft {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-tb-draft:hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
+  }
+}
+.sp-tb-draft__well {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 88px; /* as drawn */
+  height: 88px;
+  padding: var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
+  container-type: size;
+}
+.sp-tb-draft__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.sp-tb-draft__name,
+.sp-tb-draft__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+}
+.sp-tb-draft__detail {
+  color: var(--text-secondary);
+}
+
+/* The filter bar: the use case chips on the left; search, size, sort and
+   grid or list on the right, 8 apart. */
 .sp-tb-filterbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12) var(--space-8);
-  min-height: 40px; /* as drawn */
+}
+.sp-tb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+/* A chip's count, after its label on text/secondary. */
+.sp-tb-chip__count {
+  margin-left: var(--space-2);
+  color: var(--text-secondary);
 }
 .sp-tb-filterbar__end {
   display: flex;
@@ -24,22 +112,27 @@
   gap: var(--space-8);
   margin-left: auto;
 }
-/* The grid, 24 under the bar: four 242 cards across at 1440, 16 apart.
-   The library's one grid reuses it (.sp-lib-onegrid, brand-templates.css). */
+/* The grid: cards 16 apart, four across at 1440 and three under 1280. The
+   library's one grid reuses it (.sp-lib-onegrid, brand-templates.css). */
 .sp-tb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
   gap: var(--space-16);
-  margin-top: var(--space-24);
+}
+.sp-tb-grid[data-view="list"] {
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
 }
 .sp-tb-empty {
   margin-top: var(--space-48);
 }
 
-/* ── The card (sp-template-card in 328:1944) ── */
-/* Builder Template Card 4018:156. Cards on surface/card draw the
-   border/raised hairline and no shadow (D12, CJ 2026-12-10). */
+/* ── The card (patterns.md section 5) ── */
+/* Flat on surface/card under a border/raised hairline, 8 around. The
+   name is the card's button, stretched over the whole card; the menu sits
+   above it. Hover turns the edge to border/card-hover; nothing moves. */
 .sp-tbcard {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -49,39 +142,46 @@
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
-}
-/* Hover anywhere on the card turns its edge to border/card-hover, and a
-   pointer press on the preview, the card's own button, shrinks the card
-   to 0.98 (RULES.md section 6). The menu presses on its own. */
-article.sp-tbcard {
-  transition:
-    scale var(--motion-duration-fast) var(--motion-easing-standard),
-    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   article.sp-tbcard:hover {
     box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
   }
 }
-:root[data-input="pointer"] article.sp-tbcard:has(.sp-tbcard__preview:active) {
-  scale: 0.98;
+.sp-tbcard:has(.sp-tbcard__open:focus-visible) {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
 }
-/* The well: square, sunken, the template fitted 12 in at its own ratio.
-   A size container, so the fit is CSS. */
+.sp-tbcard__open {
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sp-tbcard__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sp-tbcard .ui-ring.sp-tbcard__open:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* The well: 252 by 236 on surface/stage at radius/sm (8 inside 12, D15),
+   the template fitted 16 in at its own ratio under a border/raised
+   hairline. A size container, so the fit is CSS. */
 .sp-tbcard__preview {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
-  padding: var(--space-12);
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
-  background: var(--surface-sunken);
+  aspect-ratio: 252 / 236; /* as drawn */
+  padding: var(--space-16);
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
   container-type: size;
-  cursor: pointer;
-}
-.sp-tbcard__preview[data-loading] {
-  cursor: default;
 }
 .sp-tbcard__art {
   position: relative;
@@ -89,53 +189,133 @@ article.sp-tbcard {
   aspect-ratio: var(--fit-ratio);
   width: min(100cqw, 100cqh * var(--fit-ratio));
   overflow: hidden;
-  border-radius: var(--radius-xs);
+}
+.sp-tbcard__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  pointer-events: none;
 }
 .sp-tbcard__overscan {
   position: absolute;
   inset: -1px;
 }
-/* The name over its status and usage, then the row menu: 16 over the name
-   (the frame's untrimmed line, measured to the capitals), 8 at the left. */
+/* The meta row, 8 under the well and 8 in: the name over its meta line
+   on the left; the variations' colors over the exports on the right. */
 .sp-tbcard__meta {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  padding: var(--space-16) var(--space-4) var(--space-4) var(--space-8);
+  padding: var(--space-8) var(--space-4) var(--space-4) var(--space-8);
 }
 .sp-tbcard__text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   min-width: 0;
 }
 .sp-tbcard__name {
   margin: 0;
+  min-width: 0;
 }
-/* The usage line, with a Draft Badge before it on a draft only (CJ,
-   2026-11-25). The row keeps the Badge's 24 either way, so every card in
-   a row lines up whether or not it says Draft. */
 .sp-tbcard__status {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
-  min-height: var(--size-control-xs);
 }
 .sp-tbcard__usage {
   min-width: 0;
   color: var(--text-secondary);
 }
-/* Truncating, cap-trimmed lines: each clip box reaches past the descenders
-   without moving the line, as the Menu's labels do. */
-.sp-tbcard__name,
+.sp-tbcard__open,
 .sp-tbcard__usage {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-block: 0.3em;
   margin-block: -0.3em;
+}
+.sp-tbcard__end {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+}
+.sp-tbcard__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  height: 100%;
+}
+.sp-tbcard__dots {
+  display: flex;
+  gap: var(--space-4);
+}
+.sp-tbcard__dot {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+}
+/* The More menu sits over the stats, above the card's button, and shows
+   on hover, on focus and while open. Touch shows it always, beside the
+   stats. */
+.sp-tbcard__menu {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-tbcard__menu {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+    opacity: 0;
+    transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+  .sp-tbcard__stats {
+    transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+  .sp-tbcard:is(:hover, :focus-within) .sp-tbcard__menu,
+  .sp-tbcard:has(.ui-rowmenu[aria-expanded="true"]) .sp-tbcard__menu {
+    opacity: 1;
+  }
+  .sp-tbcard:is(:hover, :focus-within) .sp-tbcard__stats,
+  .sp-tbcard:has(.ui-rowmenu[aria-expanded="true"]) .sp-tbcard__stats {
+    opacity: 0;
+  }
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  .sp-tbcard__end {
+    gap: var(--space-8);
+  }
+}
+/* List: the same parts as a row, a 56 well on the left. */
+.sp-tbcard[data-view="list"] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-12);
+}
+.sp-tbcard[data-view="list"] .sp-tbcard__preview {
+  flex: none;
+  width: var(--space-64);
+  aspect-ratio: 1;
+  padding: var(--space-8);
+}
+.sp-tbcard[data-view="list"] .sp-tbcard__meta {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-4) 0 0;
+}
+.sp-tbcard__preview[data-loading] {
+  background: var(--surface-skeleton);
 }
 
 /* ── Starting a template (New template 329:2660 and the dialogs after it:
@@ -170,39 +350,6 @@ article.sp-tbcard {
 /* A build's steps run the dialog's width (329:4286). */
 .sp-tb-dialog .ui-progress {
   width: 100%;
-}
-
-/* New template's four paths: Option Tiles (257:4145) drawn as actions, 12
-   apart. Raised on a hairline at radius/md, 12 by 16 inside; hover lays
-   state/hover over the surface, as the component draws it. */
-.sp-new-paths {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-.sp-new-path {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-  padding: var(--space-12) var(--space-16);
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  --_fill: var(--surface-raised);
-  color: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-}
-.sp-new-path__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-8);
-  min-width: 0;
-}
-.sp-new-path__description {
-  color: var(--text-secondary);
 }
 
 /* ── Choose a size (329:2970): 1040 wide. The categories, 200, and the
@@ -1448,4 +1595,366 @@ article.sp-tbcard {
   font: var(--type-caption-m);
   letter-spacing: var(--type-caption-m-tracking);
   font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Studio, Phase S3: New template (02 `11:254`, patterns.md sections 7 and
+   8). The page sits in Main's column; its blocks stack 32 apart.
+   ========================================================================== */
+
+.sp-new-start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+/* The composer: a field on surface/field with a border/field hairline at
+   radius/xl, 20 around, no shadow (Elevation/Composer stays with Generate).
+   The link in Body/L, then its bar 16 under it: attach on the left, send on
+   the right. */
+.sp-composer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-20);
+  border: var(--stroke-hairline) solid var(--border-field);
+  border-radius: var(--radius-xl);
+  background: var(--surface-field);
+  transition: border-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-composer:hover {
+    border-color: var(--border-field-hover);
+  }
+}
+.sp-composer:focus-within {
+  border-color: var(--border-focus);
+}
+.sp-composer[data-invalid] {
+  border-color: var(--feedback-error);
+}
+.sp-composer__input {
+  width: 100%;
+  min-height: 1.5em;
+  resize: none;
+  color: var(--text-primary);
+  field-sizing: content;
+}
+.sp-composer__input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+.sp-composer__input:focus {
+  outline: none;
+}
+.sp-composer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.sp-composer__error {
+  margin: 0;
+  color: var(--feedback-error-text);
+}
+/* The sources: neutral sm buttons, 8 apart. */
+.sp-new-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.sp-new-blank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.sp-new-start + .sp-new-blank {
+  margin-top: var(--space-32);
+}
+.sp-new-blank__title {
+  margin: 0;
+}
+/* Start blank's tiles: flat cards 16 apart, five across at 1440. */
+.sp-size-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(184px, 100%), 1fr));
+  gap: var(--space-16);
+}
+.sp-size-tile {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  --_fill: var(--surface-card);
+  --_hover: var(--surface-card);
+  --_pressed: var(--surface-card);
+  --_fg: var(--text-primary);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-size-tile:hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
+  }
+}
+/* The 64 well on surface/stage, the size's true aspect drawn inside it. */
+.sp-size-tile__well {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-64); /* the 64 well, as drawn */
+  height: var(--space-64);
+  padding: var(--space-12);
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
+  container-type: size;
+}
+.sp-size-tile__shape {
+  aspect-ratio: var(--fit-ratio);
+  width: min(100cqw, 100cqh * var(--fit-ratio));
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+}
+.sp-size-tile__plus {
+  color: var(--text-secondary);
+}
+.sp-size-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.sp-size-tile__detail {
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Studio, Phase S3: the template hub (03 `12:378`, patterns.md section 9).
+   A 728 main column and a 376 side column, 16 apart; one column under
+   1180. Cards stack 16 apart.
+   ========================================================================== */
+
+.sp-hub {
+  display: grid;
+  grid-template-columns: minmax(0, 728fr) minmax(0, 376fr);
+  align-items: start;
+  gap: var(--space-16);
+}
+@media (max-width: 1179px) {
+  .sp-hub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sp-hub__main,
+.sp-hub__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+/* A content card: surface/card under a border/raised hairline at
+   radius/lg, 20 around; its header (title in Label/L, a count in Label/M,
+   the actions on the right), then the content 16 under it. */
+.sp-hub-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-20);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  color: var(--text-primary);
+}
+.sp-hub-card--loading {
+  min-height: 240px; /* a card's rough height while it loads */
+  background: var(--surface-skeleton);
+  box-shadow: none;
+}
+.sp-hub-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--size-control-sm);
+}
+.sp-hub-card__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+}
+.sp-hub-card__count,
+.sp-hub-card__empty {
+  color: var(--text-secondary);
+}
+.sp-hub-card__empty {
+  margin: 0;
+}
+.sp-hub-card__actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-8);
+}
+
+/* Sizes and variations: a column per size and a row per variation, each
+   cell a real render fitted on surface/stage, the column header in
+   Label/XS with its ratio on text/secondary. */
+.sp-hub-matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 140px);
+  gap: var(--space-12);
+  align-items: center;
+}
+.sp-hub-matrix[data-rows] {
+  grid-template-columns: minmax(80px, 92px) minmax(0, 140px);
+}
+.sp-hub-matrix__size {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+}
+.sp-hub-matrix__ratio,
+.sp-hub-matrix__default {
+  color: var(--text-secondary);
+}
+.sp-hub-matrix__variant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.sp-hub-cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 140 / 150; /* as drawn */
+  padding: var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
+  container-type: size;
+}
+
+/* What members fill: a row per field, divided by border/subtle hairlines:
+   its kind's icon on a 32 tile, the name over its kind and limits, and
+   Required or Optional at the end. */
+.sp-hub-fields,
+.sp-hub-links {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-hub-field,
+.sp-hub-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding-block: var(--space-12);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+.sp-hub-field:first-child,
+.sp-hub-link:first-child {
+  padding-top: 0;
+}
+.sp-hub-link:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.sp-hub-field__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  border-radius: var(--radius-sm);
+  background: var(--action-neutral);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-primary);
+}
+.sp-hub-field__text,
+.sp-hub-link__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.sp-hub-field__kind,
+.sp-hub-field__need,
+.sp-hub-link__detail {
+  color: var(--text-secondary);
+}
+.sp-hub-field__need {
+  flex: none;
+}
+/* The caption on surface/stage, each field token a chip of its name. */
+.sp-hub-caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
+}
+.sp-hub-caption__label {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.sp-hub-caption__text {
+  margin: 0;
+  line-height: 1.8;
+}
+.sp-hub-token {
+  display: inline-block;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-tag);
+  background: var(--status-neutral-surface);
+  color: var(--text-primary);
+}
+
+/* Public links: a row per active link, its name over its opens and when
+   it stops, then copy; Bulk fill last, a row into its page. */
+.sp-hub-link__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.sp-hub-bulk {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-4);
+  margin: calc(-1 * var(--space-4));
+  border-radius: var(--radius-sm);
+  --_fill: transparent;
+  --_fg: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.sp-hub-bulk__label {
+  flex: 1;
+}
+.sp-hub-bulk__chevron {
+  color: var(--text-secondary);
 }

@@ -1,41 +1,55 @@
 import React, { useId } from "react";
 import type { TemplateSchema } from "@/lib/types";
+import { exportsLine, templateMetaLine } from "@/lib/templates/builderMeta";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { Badge, RowMenu, Skeleton, type RowMenuGroup } from "../primitives";
 
+/** The variations' own background colors, for the card's dots (Studio
+ * 01): at most three, the default first. A variation with no color of its
+ * own (an image or a gradient) has no dot. */
+export function variationDots(template: TemplateSchema): string[] {
+  const variants = template.variants ?? [];
+  if (variants.length < 2) return [];
+  const ordered = [...variants].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault));
+  return ordered
+    .map((v) => v.backgroundColor ?? (v.isDefault ? template.backgroundColor : undefined))
+    .filter((c): c is string => !!c)
+    .slice(0, 3);
+}
+
 /**
- * A template in the Creator list (new brand, sp-template-card in
- * 328:1944): 8 around a square sunken well that fits the template at its
- * own ratio, then the meta row: the name in Label/M over its usage line in
- * Caption/M, and the row menu (Ghost Small) at the end. Only a draft says
- * so, with a Neutral Badge before the usage line; a published template
- * needs no label, since the filter above already says Published (CJ,
- * 2026-11-25). The well is the Edit button; the menu holds the rest
- * (329:2206).
+ * A template in Creator's library (Studio 01 `10:2`, patterns.md section
+ * 5): a flat card, 8 around a 252 by 236 well on surface/stage holding the
+ * template at its true aspect under a border/raised hairline, then the
+ * meta row: the name in Label/M over its category, size and variations in
+ * Caption/M; on the right, the variations' colors over its exports. The
+ * whole card opens the template's hub. Its More menu sits at the meta
+ * row's end and shows on hover and focus. A draft says so with a Badge.
+ *
+ * `view="list"` lays the same parts out as a row.
  */
 export function BuilderTemplateCard({
   template,
-  usage,
+  exports,
   menu,
   onOpen,
+  view = "grid",
 }: {
   template: TemplateSchema;
-  /** builderUsageLine: downloads, or when a draft was edited. */
-  usage: string;
+  /** Its exports, or null while usage loads or when it failed. */
+  exports: number | null;
   menu: RowMenuGroup[];
   onOpen(): void;
+  view?: "grid" | "list";
 }) {
   const nameId = useId();
   const name = template.name.trim() || "Untitled template";
   const draft = template.status !== "published";
+  const dots = variationDots(template);
+  const meta = templateMetaLine(template);
   return (
-    <article className="sp-tbcard" aria-labelledby={nameId}>
-      <button
-        type="button"
-        className="ui-reset ui-ring sp-tbcard__preview"
-        aria-label={`Edit ${name}`}
-        onClick={onOpen}
-      >
+    <article className="sp-tbcard" data-view={view} aria-labelledby={nameId}>
+      <span className="sp-tbcard__preview" aria-hidden>
         <span
           className="sp-tbcard__art"
           style={
@@ -43,7 +57,6 @@ export function BuilderTemplateCard({
               "--fit-ratio": template.canvasWidth / template.canvasHeight,
             } as React.CSSProperties
           }
-          aria-hidden
         >
           {/* 1px of overscan: the renderer's contain rounds a hair short of
               the box. */}
@@ -51,30 +64,50 @@ export function BuilderTemplateCard({
             <TemplateThumbnail template={template} />
           </span>
         </span>
-      </button>
+      </span>
       <div className="sp-tbcard__meta">
         <div className="sp-tbcard__text">
-          <h3 id={nameId} className="t-label-m sp-tbcard__name">
-            {name}
+          <h3 className="t-label-m sp-tbcard__name">
+            <button
+              id={nameId}
+              type="button"
+              className="ui-reset ui-ring sp-tbcard__open"
+              onClick={onOpen}
+            >
+              {name}
+            </button>
           </h3>
           <div className="sp-tbcard__status">
             {draft && <Badge tone="neutral">Draft</Badge>}
-            {usage && <span className="t-caption-m sp-tbcard__usage">{usage}</span>}
+            {meta && <span className="t-caption-m sp-tbcard__usage">{meta}</span>}
           </div>
         </div>
-        <RowMenu groups={menu} label={`More actions for ${name}`} />
+        <div className="sp-tbcard__end">
+          <div className="sp-tbcard__stats">
+            {dots.length > 0 && (
+              <span className="sp-tbcard__dots" aria-hidden>
+                {dots.map((color, i) => (
+                  <span key={i} className="sp-tbcard__dot" style={{ background: color }} />
+                ))}
+              </span>
+            )}
+            {exports !== null && exports > 0 && (
+              <span className="t-caption-m sp-tbcard__usage">{exportsLine(exports)}</span>
+            )}
+          </div>
+          <RowMenu groups={menu} label={`More actions for ${name}`} className="sp-tbcard__menu" />
+        </div>
       </div>
     </article>
   );
 }
 
-/** A card while the list loads: the well and the meta row's name and usage
- * as Skeletons, in the card's own boxes, so nothing moves when the
- * templates land (the status row holds a Badge's height either way).
- * Decoration; the grid says it is busy. */
-export function BuilderTemplateCardSkeleton() {
+/** A card while the library loads: the well and the meta row as
+ * Skeletons in the card's own boxes, so nothing moves when the templates
+ * land. Decoration; the grid says it is busy. */
+export function BuilderTemplateCardSkeleton({ view = "grid" }: { view?: "grid" | "list" }) {
   return (
-    <div className="sp-tbcard" aria-hidden>
+    <div className="sp-tbcard" data-view={view} aria-hidden>
       <span className="sp-tbcard__preview" data-loading />
       <div className="sp-tbcard__meta">
         <div className="sp-tbcard__text">

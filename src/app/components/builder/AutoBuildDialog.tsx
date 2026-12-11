@@ -87,6 +87,9 @@ interface AutoBuildDialogProps {
   onBuilt(result: AutoBuildResult | DesignImportResult): void | Promise<void>;
   /** Where focus goes when it closes (New template's opener). */
   returnFocus?: React.RefObject<HTMLElement | null>;
+  /** The source it opens on: New template's Upload an image or PDF opens
+   * it on the image. */
+  initialTab?: Tab;
 }
 
 /** Auto build (329:3981): a Figma or Canva link, or a flat image, and
@@ -95,10 +98,15 @@ interface AutoBuildDialogProps {
  * fields, corrected in the inspector; there is no review screen. The
  * source is a Segmented Control across the dialog, then the design's link
  * (or the image), the optional note, and Cancel and Build template. */
-export function AutoBuildDialog({ onClose, onBuilt, returnFocus }: AutoBuildDialogProps) {
+export function AutoBuildDialog({
+  onClose,
+  onBuilt,
+  returnFocus,
+  initialTab = "figma",
+}: AutoBuildDialogProps) {
   const { company } = useAuth();
   const { navigate } = useRouter();
-  const [tab, setTab] = useState<Tab>("figma");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [figmaConnected, setFigmaConnected] = useState<boolean | null>(null);
   const [canva, setCanva] = useState<{ enabled: boolean; connected: boolean } | null>(null);
   const [links, setLinks] = useState<Record<"figma" | "canva", string>>({ figma: "", canva: "" });

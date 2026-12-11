@@ -149,7 +149,7 @@ import type { CanvasSize } from "@/lib/templates/platforms";
 import { rescaleTemplate, sameAspect, type RescaleWarning } from "@/lib/templates/rescale";
 import { reflowTemplate, versionName } from "@/lib/templates/reflow";
 import { CanvasSizePicker } from "./CanvasSizePicker";
-import { clearStart, peekStart, requestNewTemplate, type BuilderStart } from "./startHandoff";
+import { clearStart, peekStart, type BuilderStart } from "./startHandoff";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "./useViewportAtLeast";
 import {
   Alert,
@@ -353,7 +353,7 @@ export function TemplateBuilder({
     histNavRef.current = true;
     redo();
   }, [redo]);
-  /** How a new template starts, chosen on the list and handed over
+  /** How a new template starts, chosen on the New template page and handed over
    * (startHandoff): read once as the builder opens, taken in the effect
    * after applyAutoBuild below. */
   const [handedStart] = useState<BuilderStart | null>(() => (templateId ? null : peekStart()));
@@ -420,7 +420,7 @@ export function TemplateBuilder({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   /** The editor's own imports: more fields from a Figma frame, and an auto
-   * build over the open template. A new template starts from the list. */
+   * build over the open template. A new template starts from New template. */
   const [figmaOpen, setFigmaOpen] = useState(false);
   const [autoBuildOpen, setAutoBuildOpen] = useState(false);
   /** Snapshot of the last loaded/saved draft — anything else is unsaved. */
@@ -2417,19 +2417,18 @@ export function TemplateBuilder({
     if (notes.length) setError(notes.join(" "));
   };
 
-  /** Take the start the list handed over, once, as the builder opens at a
+  /** Take the start New template handed over, once, as the builder opens at a
    * width it works at: a blank canvas at the chosen size, or the import or
    * auto build's result, landed as the editor lands its own. Opened on
    * /template-builder/new with nothing handed over (a reload, an old
-   * link), it goes back to the list with New template open. */
+   * link), it goes to the New template page. */
   const startTaken = useRef(false);
   useEffect(() => {
     if (templateId || startTaken.current || !viewportOk) return;
     startTaken.current = true;
     clearStart();
     if (!handedStart) {
-      requestNewTemplate();
-      navigate({ name: "adminTemplates" }, { replace: true });
+      navigate({ name: "newTemplate" }, { replace: true });
       return;
     }
     if (handedStart.kind === "blank") {

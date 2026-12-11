@@ -52,7 +52,7 @@ const NAV: NavDef[] = [
     route: { name: "adminTemplates" },
     Icon: AREA_ICON.creator,
     adminOnly: true,
-    matches: ["adminTemplates", "builder"],
+    matches: ["adminTemplates", "newTemplate", "templateHub", "builder"],
   },
   {
     label: "Brand Studio",

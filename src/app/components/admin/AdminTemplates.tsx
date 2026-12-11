@@ -1,14 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CopyIcon,
   CreatorIcon,
-  EyeClosedIcon,
-  EyeIcon,
-  FrameIcon,
-  PenIcon,
+  GridIcon,
+  ListIcon,
   PlusIcon,
   SearchIcon,
-  TrashIcon,
   UndoIcon,
 } from "@/app/components/icons";
 import type { TemplateSchema, UsageSummary } from "@/lib/types";
@@ -18,54 +14,53 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { seedStarterTemplates } from "@/lib/templates/starters/seed";
 import { consumeSeedNotice } from "@/lib/templates/starters/seedNotice";
-import { useRouter } from "../../router";
+import { useRouter, type LibrarySort, type Route } from "../../router";
 import { Page } from "../layout/Page";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { LibrarySearch } from "../templates/LibrarySearch";
 import { toCatalogTemplate } from "@/lib/templates/catalog";
-import { builderUsageLine } from "@/lib/templates/builderMeta";
+import { editedAgo, sizeKey, sizeName } from "@/lib/templates/builderMeta";
 import { buildSearchIndex, searchTemplates } from "@/lib/templates/searchIndex";
-import { versionName } from "@/lib/templates/reflow";
-import type { CanvasSize } from "@/lib/templates/platforms";
-import type { AutoBuildResult, DesignImportResult } from "@/lib/types";
 import { ErrorState } from "../ErrorState";
-import { AutoBuildDialog } from "../builder/AutoBuildDialog";
-import { CanvaImportDialog } from "../builder/CanvaImportDialog";
-import { FigmaImportDialog } from "../builder/FigmaImportDialog";
-import { NewTemplateDialog, type StartPath } from "../builder/NewTemplateDialog";
-import { ChooseSizeDialog, type SizesState } from "../builder/SizeGallery";
-import { handOffStart, takeNewTemplateRequest, type BuilderStart } from "../builder/startHandoff";
+import { TemplateThumbnail } from "../TemplateThumbnail";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewportAtLeast";
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
-import {
-  Button,
-  EmptyState,
-  PageHeader,
-  SegmentedControl,
-  Select,
-  Toast,
-  type RowMenuGroup,
-} from "../primitives";
+import { useTemplateActions } from "./useTemplateActions";
+import { Button, Chip, EmptyState, PageHeader, SegmentedControl, Select } from "../primitives";
 
-type StatusFilter = "all" | "published" | "draft";
-type SortKey = "recent" | "name" | "downloads";
+type LibraryRoute = Extract<Route, { name: "adminTemplates" }>;
+type SortKey = "recent" | LibrarySort;
 
-/** Where New template has got to: its own dialog, then Choose a size or
- * one import's dialog. */
-type StartStep = "new" | "size" | "figma" | "build" | "canva";
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** The Creator list (new brand, 328:1944): drafts and published
- * templates under the status switch, the sort and the search, each card
- * with its usage line and its row menu (329:2206): Edit, Duplicate, Make
- * another size, then Publish or Unpublish, and Delete. New template starts
- * here (329:2660 and the dialogs after it) and hands its result to the
- * builder (startHandoff). */
+/** How many drafts In progress shows (patterns.md section 6). */
+const DRAFTS_SHOWN = 3;
+
+/** Creator's library (Studio 01 `10:2` and `25:2488`, patterns.md
+ * sections 2 to 6). The header: "Creator", a meta line counted from the
+ * workspace's templates, and New template as the one primary. In
+ * progress: the three most recently edited drafts, hidden when there are
+ * none. Then every template under the filter bar (use case chips with
+ * counts, size and sort, grid or list), each card opening the template's
+ * hub (PLAN.md P1) with the row menu it always had. The filters live in
+ * the URL.
+ *
+ * Left out as Roadmap (P5): Community, and a draft's status line, which
+ * needs Test mode (R1). */
 export function AdminTemplates() {
   const { company } = useAuth();
-  const { navigate } = useRouter();
+  const { route, navigate } = useRouter();
+  const filters: LibraryRoute =
+    route.name === "adminTemplates" ? route : { name: "adminTemplates" };
+  const sort: SortKey = filters.sort ?? "recent";
+  const view = filters.view ?? "grid";
+  /** A filter change is a navigation that replaces the address. */
+  const setFilters = (patch: Partial<Omit<LibraryRoute, "name">>) =>
+    navigate({ ...filters, ...patch, name: "adminTemplates" }, { replace: true });
+
   /** Bumped after mutations so the list reloads through the same hook. */
   const [version, setVersion] = useState(0);
-  const reload = () => setVersion((v) => v + 1);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
   const templatesState = useAsync(
     () => (company ? stores.templates.listAll(company.id) : Promise.resolve([])),
     [company, version],
@@ -75,27 +70,66 @@ export function AdminTemplates() {
     [templatesState],
   );
 
-  // Usage rides along so revise-or-retire decisions don't need Insights.
-  // If it's slow or fails, cards render without the usage line.
+  // Exports ride along (P7: the usage store returns them). If usage is
+  // slow or fails, cards render without the count.
   const usageState = useAsync<UsageSummary | null>(
     () => (company ? stores.usage.getUsageSummary(company.id) : Promise.resolve(null)),
     [company, version],
   );
-  const usageByTemplate = useMemo(() => {
-    const rows = usageState.status === "ready" ? (usageState.data?.rows ?? []) : [];
-    return new Map(rows.map((r) => [r.templateId, r]));
+  const exportsOf = useMemo(() => {
+    if (usageState.status !== "ready") return () => null;
+    const rows = new Map((usageState.data?.rows ?? []).map((r) => [r.templateId, r.downloads]));
+    return (id: string): number | null => rows.get(id) ?? 0;
   }, [usageState]);
 
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [sort, setSort] = useState<SortKey>("recent");
 
-  const publishedCount = templates.filter((t) => t.status === "published").length;
-  const draftCount = templates.length - publishedCount;
+  const drafts = useMemo(
+    () =>
+      templates
+        .filter((t) => t.status !== "published")
+        .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),
+    [templates],
+  );
+
+  /** The sizes the workspace's templates come in, for the size Select. */
+  const sizeOptions = useMemo(() => {
+    const seen = new Map<string, { w: number; h: number }>();
+    for (const t of templates)
+      seen.set(sizeKey(t.canvasWidth, t.canvasHeight), { w: t.canvasWidth, h: t.canvasHeight });
+    return [...seen.entries()]
+      .sort((a, b) => a[1].w / a[1].h - b[1].w / b[1].h || a[1].w - b[1].w)
+      .map(([key, { w, h }]) => ({ value: key, label: `${sizeName(w, h)} ${w} × ${h}` }));
+  }, [templates]);
+  // An address naming a size or use case the workspace no longer has
+  // reads as no filter, rather than as an empty page.
+  const size =
+    filters.size && sizeOptions.some((o) => o.value === filters.size) ? filters.size : undefined;
+
+  const bySize = useMemo(
+    () =>
+      size ? templates.filter((t) => sizeKey(t.canvasWidth, t.canvasHeight) === size) : templates,
+    [templates, size],
+  );
+  /** The use case chips: every category in use, most templates first,
+   * each counting the templates the size filter leaves. */
+  const useCases = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of templates) {
+      const c = t.category.trim();
+      if (c) counts.set(c, 0);
+    }
+    for (const t of bySize) {
+      const c = t.category.trim();
+      if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [templates, bySize]);
+  const useCase =
+    filters.useCase && useCases.some(([c]) => c === filters.useCase) ? filters.useCase : undefined;
 
   const visible = useMemo(() => {
-    let list =
-      statusFilter === "all" ? templates : templates.filter((t) => t.status === statusFilter);
+    let list = useCase ? bySize.filter((t) => t.category.trim() === useCase) : bySize;
     if (query.trim()) {
       // Same index the member gallery uses, so "1200x627", "li" or "4:5"
       // all work here too.
@@ -107,44 +141,32 @@ export function AdminTemplates() {
     }
     const sorted = [...list];
     if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else if (sort === "downloads")
-      sorted.sort(
-        (a, b) =>
-          (usageByTemplate.get(b.id)?.downloads ?? 0) - (usageByTemplate.get(a.id)?.downloads ?? 0),
-      );
+    else if (sort === "exports")
+      sorted.sort((a, b) => (exportsOf(b.id) ?? 0) - (exportsOf(a.id) ?? 0));
     // "recent" keeps the store order (updatedAt desc on both backends).
     return sorted;
-  }, [templates, statusFilter, query, sort, usageByTemplate]);
+  }, [bySize, useCase, query, sort, exportsOf]);
 
-  const toggleStatus = async (t: TemplateSchema) => {
-    await stores.templates.setStatus(t.id, t.status === "published" ? "draft" : "published");
-    reload();
-  };
-
-  /** Template pending delete confirmation. */
-  const [deleting, setDeleting] = useState<TemplateSchema | null>(null);
-
-  // The Toast owns its time (PROMPT.md section 7.2); each message keeps its
-  // own length, and n restarts it for a repeat.
-  const [toast, setToast] = useState<{ message: string; ms: number; n: number } | null>(null);
-  const showToast = useCallback((message: string, ms: number) => {
-    setToast((prev) => ({ message, ms, n: (prev?.n ?? 0) + 1 }));
-  }, []);
-  // Duplicate hands over to the editor a moment after its toast.
-  const hopTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(hopTimer.current), []);
+  const newButton = useRef<HTMLButtonElement>(null);
+  const actions = useTemplateActions({
+    names: templates.map((t) => t.name),
+    onChanged: reload,
+    onDeleted: reload,
+    returnFocus: newButton,
+  });
+  const { notify } = actions;
 
   // Onboarding's seeding runs right before it navigates here; if any starter
   // failed to create, the notice it left behind surfaces as a toast.
   useEffect(() => {
     const notice = consumeSeedNotice();
-    if (notice) showToast(notice, 8000);
-  }, [showToast]);
+    if (notice) notify(notice, 8000);
+  }, [notify]);
 
   /** Restore starter templates: the same seeder onboarding ran. It skips
    * starterKeys that still exist, so it only recreates deleted ones and a
    * second click is a no-op. Re-coloring after a palette change is delete
-   * then restore — the re-seed bakes the current palette. */
+   * then restore: the re-seed bakes the current palette. */
   const { kit, assets } = useBrand();
   const [confirmingRestore, setConfirmingRestore] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -152,7 +174,6 @@ export function AdminTemplates() {
     setConfirmingRestore(false);
     if (!company || !kit) return;
     setRestoring(true);
-    const showRestoreToast = (message: string) => showToast(message, 6000);
     try {
       const logoAsset =
         assets.find((a) => a.id === kit.primaryLogoAssetId) ??
@@ -164,13 +185,11 @@ export function AdminTemplates() {
       });
       if (result.failed.length) {
         console.error("Starter restore failed for:", result.failed);
-        showRestoreToast("Some starter templates could not be restored. Try again.");
+        notify("Some starter templates could not be restored. Try again.", 6000);
       } else if (result.created.length) {
-        showRestoreToast(
-          `${result.created.length} starter template${result.created.length === 1 ? "" : "s"} restored.`,
-        );
+        notify(`${plural(result.created.length, "starter template")} restored.`, 6000);
       } else {
-        showRestoreToast("All starter templates are already in place.");
+        notify("All starter templates are already in place.", 6000);
       }
       if (result.created.length) reload();
     } finally {
@@ -178,166 +197,24 @@ export function AdminTemplates() {
     }
   };
 
-  /** Template whose Make another size is open (Choose a size). */
-  const [versionFor, setVersionFor] = useState<TemplateSchema | null>(null);
-  // The workspace's enabled sizes, for Choose a size.
-  const sizesState = useAsync<CanvasSize[]>(
-    () => (company ? stores.companies.listCanvasSizes(company.id) : Promise.resolve([])),
-    [company],
-  );
-  const sizes: SizesState =
-    sizesState.status === "ready"
-      ? { status: "ready", sizes: sizesState.data }
-      : sizesState.status === "error"
-        ? { status: "error", retry: sizesState.retry }
-        : { status: "loading" };
-
-  // New template (329:2660). The builder works from 1024 wide; narrower,
-  // New template goes straight to it, which says so, rather than through
-  // dialogs whose result it couldn't open.
+  // The editor works from 1024 wide; narrower, New template goes straight
+  // to it, which says so, rather than to a page whose result it can't open.
   const viewportOk = useViewportAtLeast(BUILDER_MIN_VIEWPORT_PX);
-  const [startStep, setStartStep] = useState<StartStep | null>(null);
-  const newButton = useRef<HTMLButtonElement>(null);
   const openNewTemplate = () =>
-    viewportOk ? setStartStep("new") : navigate({ name: "builder", templateId: null });
-  // The builder, opened on /template-builder/new with nothing to start
-  // from, sends New template back here.
-  useEffect(() => {
-    if (takeNewTemplateRequest()) setStartStep("new");
-  }, []);
-  // The imports need the Supabase backend. Import from Canva shows once
-  // the workspace has Canva; whether it's connected is its dialog's to say.
-  const importReady = stores.designImport.isConfigured();
-  const [canvaEnabled, setCanvaEnabled] = useState(false);
-  useEffect(() => {
-    if (!company || !importReady) return;
-    let cancelled = false;
-    stores.designImport
-      .canvaStatus(company.id)
-      .then((s) => !cancelled && setCanvaEnabled(s.enabled))
-      .catch(() => !cancelled && setCanvaEnabled(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [company, importReady]);
-  /** Where Choose a size and Delete hand focus back as they close: New
-   * template, or the row menu they came from (its item is gone by then). */
-  const dialogReturn = useRef<HTMLElement | null>(null);
-  const fromOpenRowMenu = () => {
-    dialogReturn.current = document.querySelector<HTMLElement>(
-      '.sp-tbcard .ui-rowmenu[aria-expanded="true"]',
-    );
-  };
-  const choosePath = (path: StartPath) => {
-    dialogReturn.current = newButton.current;
-    setStartStep(path === "blank" ? "size" : path);
-  };
-  /** Hand the start to the builder and open it. */
-  const startWith = (start: BuilderStart) => {
-    handOffStart(start);
-    navigate({ name: "builder", templateId: null });
-  };
-  const closeStart = () => setStartStep(null);
+    navigate(viewportOk ? { name: "newTemplate" } : { name: "builder", templateId: null });
+  const openHub = (t: TemplateSchema) => navigate({ name: "templateHub", templateId: t.id });
 
-  const confirmDelete = async () => {
-    if (!deleting) return;
-    await stores.templates.delete(deleting.id);
-    // The card's menu goes with the card, so focus goes to New template.
-    dialogReturn.current = newButton.current;
-    setDeleting(null);
-    reload();
-  };
-
-  /** Create a version for another platform: duplicate — the original is
-   * never touched — then open the copy with the reflow handoff so the
-   * builder reflows it for review. Named from what the size MEANS
-   * ("Hiring announcement — Story"), deduped like plain duplicates. */
-  const createVersion = async (t: TemplateSchema, target: { width: number; height: number }) => {
-    setVersionFor(null);
-    const names = new Set(templates.map((x) => x.name));
-    const base = versionName(t.name, target);
-    let name = base;
-    for (let n = 2; names.has(name); n++) name = `${base} ${n}`;
-    try {
-      const copy = await stores.templates.duplicate(t.id, name);
-      navigate({
-        name: "builder",
-        templateId: copy.id,
-        reflow: `${target.width}x${target.height}`,
-      });
-    } catch (e) {
-      console.error("Version create failed", e);
-      showToast("Couldn't create the version. Try again.", 4000);
-    }
-  };
-
-  const duplicateTemplate = async (t: TemplateSchema) => {
-    // "<name> copy", then "<name> copy 2", 3, … on collision.
-    const names = new Set(templates.map((x) => x.name));
-    const base = `${t.name} copy`;
-    let name = base;
-    for (let n = 2; names.has(name); n++) name = `${base} ${n}`;
-    try {
-      const copy = await stores.templates.duplicate(t.id, name);
-      showToast("Duplicated.", 4000);
-      reload();
-      // The person duplicating is about to edit it: the toast covers the hop.
-      window.clearTimeout(hopTimer.current);
-      hopTimer.current = window.setTimeout(
-        () => navigate({ name: "builder", templateId: copy.id }),
-        600,
-      );
-    } catch (e) {
-      console.error("Duplicate failed", e);
-      showToast("Couldn't duplicate. Try again.", 4000);
-    }
-  };
-
-  const showBar = templatesState.status === "ready" && templates.length > 0;
-
-  /** A card's row menu (329:2206). */
-  const menuFor = (t: TemplateSchema): RowMenuGroup[] => [
-    {
-      items: [
-        {
-          label: "Edit",
-          icon: PenIcon,
-          movesFocus: true,
-          onSelect: () => navigate({ name: "builder", templateId: t.id }),
-        },
-        { label: "Duplicate", icon: CopyIcon, onSelect: () => void duplicateTemplate(t) },
-        {
-          label: "Make another size",
-          icon: FrameIcon,
-          movesFocus: true,
-          onSelect: () => {
-            fromOpenRowMenu();
-            setVersionFor(t);
-          },
-        },
-      ],
-    },
-    {
-      items: [
-        t.status === "published"
-          ? { label: "Unpublish", icon: EyeClosedIcon, onSelect: () => void toggleStatus(t) }
-          : { label: "Publish", icon: EyeIcon, onSelect: () => void toggleStatus(t) },
-        {
-          label: "Delete",
-          icon: TrashIcon,
-          movesFocus: true,
-          onSelect: () => {
-            fromOpenRowMenu();
-            setDeleting(t);
-          },
-        },
-      ],
-    },
-  ];
+  const ready = templatesState.status === "ready";
+  const meta = ready
+    ? [plural(templates.length, "template"), drafts.length ? `${drafts.length} in progress` : null]
+        .filter(Boolean)
+        .join(" · ")
+    : undefined;
 
   const header = (
     <PageHeader
       title="Creator"
+      meta={meta}
       actions={
         <>
           <Button
@@ -357,75 +234,15 @@ export function AdminTemplates() {
     />
   );
 
+  const filtered = !!(useCase || size || query.trim());
+  const clearFilters = () => {
+    setQuery("");
+    setFilters({ useCase: undefined, size: undefined });
+  };
+
   return (
     <Page header={header}>
-      {/* The fill page's toast position: centred at the foot of the page. */}
-      <div className="sp-fill-toast" aria-live="polite">
-        <Toast
-          open={toast !== null}
-          message={toast?.message}
-          messageKey={toast?.n}
-          duration={toast?.ms}
-          onTimeout={() => setToast(null)}
-        />
-      </div>
-      <ConfirmDialog
-        open={deleting !== null}
-        title={`Delete template "${deleting?.name ?? ""}"?`}
-        description="This cannot be undone."
-        confirmLabel="Delete template"
-        returnFocus={dialogReturn}
-        onCancel={() => setDeleting(null)}
-        onConfirm={() => void confirmDelete()}
-      />
-      <NewTemplateDialog
-        open={startStep === "new"}
-        onOpenChange={(next) => !next && closeStart()}
-        importReady={importReady}
-        canvaEnabled={canvaEnabled}
-        onChoose={choosePath}
-      />
-      {/* Choose a size: a blank template's size, or a template's other
-          size (Make another size), which marks its own. */}
-      <ChooseSizeDialog
-        open={startStep === "size" || versionFor !== null}
-        onOpenChange={(next) => {
-          if (next) return;
-          closeStart();
-          setVersionFor(null);
-        }}
-        state={sizes}
-        current={
-          versionFor ? { width: versionFor.canvasWidth, height: versionFor.canvasHeight } : null
-        }
-        onPick={(size) =>
-          versionFor ? void createVersion(versionFor, size) : startWith({ kind: "blank", size })
-        }
-        returnFocus={dialogReturn}
-      />
-      {startStep === "figma" && (
-        <FigmaImportDialog
-          onClose={closeStart}
-          onImported={(result: DesignImportResult) => startWith({ kind: "import", result })}
-          returnFocus={newButton}
-        />
-      )}
-      {startStep === "build" && (
-        <AutoBuildDialog
-          onClose={closeStart}
-          onBuilt={(result: AutoBuildResult | DesignImportResult) =>
-            startWith({ kind: "build", result })
-          }
-          returnFocus={newButton}
-        />
-      )}
-      {startStep === "canva" && (
-        <CanvaImportDialog
-          onClose={closeStart}
-          onBuilt={(result) => startWith({ kind: "build", result })}
-          returnFocus={newButton}
-        />
-      )}
+      {actions.elements}
       <ConfirmDialog
         open={confirmingRestore}
         title="Restore starter templates?"
@@ -436,46 +253,10 @@ export function AdminTemplates() {
         onConfirm={() => void restoreStarters()}
       />
 
-      {showBar && (
-        <>
-          <div className="sp-tb-filterbar">
-            <SegmentedControl
-              aria-label="Filter by status"
-              options={[
-                { id: "all", label: `All ${templates.length}` },
-                { id: "published", label: `Published ${publishedCount}` },
-                { id: "draft", label: `Drafts ${draftCount}` },
-              ]}
-              selectedId={statusFilter}
-              onSelect={(id) => setStatusFilter(id as StatusFilter)}
-            />
-            <div className="sp-tb-filterbar__end">
-              <Select<SortKey>
-                ariaLabel="Sort templates"
-                hug
-                value={sort}
-                options={[
-                  { value: "recent", label: "Recently edited" },
-                  { value: "name", label: "Name" },
-                  { value: "downloads", label: "Most downloaded" },
-                ]}
-                onSelect={setSort}
-              />
-              <LibrarySearch
-                value={query}
-                onChange={setQuery}
-                label="Search templates"
-                placeholder="Search templates, platforms, or sizes"
-              />
-            </div>
-          </div>
-        </>
-      )}
-
       {templatesState.status === "loading" ? (
         <div className="sp-tb-grid" role="status" aria-busy="true" aria-label="Loading templates">
           {Array.from({ length: 8 }, (_, i) => (
-            <BuilderTemplateCardSkeleton key={i} />
+            <BuilderTemplateCardSkeleton key={i} view={view} />
           ))}
         </div>
       ) : templatesState.status === "error" ? (
@@ -485,35 +266,139 @@ export function AdminTemplates() {
           onRetry={templatesState.retry}
         />
       ) : templates.length === 0 ? (
-        <EmptyState icon={CreatorIcon} title="Create your first template" className="sp-tb-empty" />
-      ) : visible.length === 0 ? (
         <EmptyState
-          icon={query.trim() ? SearchIcon : CreatorIcon}
-          title={
-            query.trim()
-              ? "No templates match that search."
-              : statusFilter === "draft"
-                ? "No drafts."
-                : "Nothing published yet."
-          }
+          icon={CreatorIcon}
+          title="Create your first template"
           className="sp-tb-empty"
+          action={
+            <Button kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
+              New template
+            </Button>
+          }
         />
       ) : (
-        <div className="sp-tb-grid">
-          {visible.map((t) => (
-            <BuilderTemplateCard
-              key={t.id}
-              template={t}
-              usage={builderUsageLine(
-                t,
-                usageState.status === "ready" ? (usageByTemplate.get(t.id)?.downloads ?? 0) : null,
-              )}
-              menu={menuFor(t)}
-              onOpen={() => navigate({ name: "builder", templateId: t.id })}
-            />
-          ))}
-        </div>
+        <>
+          {drafts.length > 0 && (
+            <section className="sp-tb-section" aria-labelledby="sp-tb-progress">
+              <h2 id="sp-tb-progress" className="sp-tb-section__title">
+                <span className="t-label-l">In progress</span>
+                <span className="t-label-m sp-tb-section__count">{drafts.length}</span>
+              </h2>
+              <div className="sp-tb-drafts">
+                {drafts.slice(0, DRAFTS_SHOWN).map((t) => (
+                  <DraftCard key={t.id} template={t} onOpen={() => openHub(t)} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="sp-tb-section" aria-label="All templates">
+            <div className="sp-tb-filterbar">
+              <div className="sp-tb-chips" role="group" aria-label="Filter by use case">
+                <Chip selected={!useCase} onClick={() => setFilters({ useCase: undefined })}>
+                  All <span className="sp-tb-chip__count">{bySize.length}</span>
+                </Chip>
+                {useCases.map(([c, n]) => (
+                  <Chip key={c} selected={useCase === c} onClick={() => setFilters({ useCase: c })}>
+                    {c} <span className="sp-tb-chip__count">{n}</span>
+                  </Chip>
+                ))}
+              </div>
+              <div className="sp-tb-filterbar__end">
+                <LibrarySearch
+                  value={query}
+                  onChange={setQuery}
+                  label="Search templates"
+                  placeholder="Search templates, platforms, or sizes"
+                />
+                <Select<string>
+                  ariaLabel="Filter by size"
+                  hug
+                  value={size ?? "all"}
+                  options={[{ value: "all", label: "All sizes" }, ...sizeOptions]}
+                  onSelect={(v) => setFilters({ size: v === "all" ? undefined : v })}
+                />
+                <Select<SortKey>
+                  ariaLabel="Sort templates"
+                  hug
+                  value={sort}
+                  options={[
+                    { value: "recent", label: "Recently edited" },
+                    { value: "name", label: "Name" },
+                    { value: "exports", label: "Most exported" },
+                  ]}
+                  onSelect={(v) => setFilters({ sort: v === "recent" ? undefined : v })}
+                />
+                <SegmentedControl
+                  aria-label="Layout"
+                  options={[
+                    { id: "grid", label: "Grid", icon: GridIcon },
+                    { id: "list", label: "List", icon: ListIcon },
+                  ]}
+                  selectedId={view}
+                  onSelect={(id) => setFilters({ view: id === "list" ? "list" : undefined })}
+                />
+              </div>
+            </div>
+
+            {visible.length === 0 ? (
+              <EmptyState
+                icon={query.trim() ? SearchIcon : CreatorIcon}
+                title="No templates match these filters"
+                className="sp-tb-empty"
+                action={
+                  filtered ? (
+                    <Button kind="neutral" onClick={clearFilters}>
+                      Clear filters
+                    </Button>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <div className="sp-tb-grid" data-view={view}>
+                {visible.map((t) => (
+                  <BuilderTemplateCard
+                    key={t.id}
+                    template={t}
+                    view={view}
+                    exports={exportsOf(t.id)}
+                    menu={actions.menuFor(t)}
+                    onOpen={() => openHub(t)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </>
       )}
     </Page>
+  );
+}
+
+/** A draft in In progress (patterns.md section 6): a flat card, an 88
+ * well holding the template, then its name in Label/M over when it was
+ * last edited in Caption/M. The whole card opens the hub. */
+function DraftCard({ template, onOpen }: { template: TemplateSchema; onOpen(): void }) {
+  const name = template.name.trim() || "Untitled template";
+  const ago = editedAgo(template.updatedAt, new Date());
+  return (
+    <button type="button" className="ui-reset ui-ring sp-tb-draft" onClick={onOpen}>
+      <span className="sp-tb-draft__well" aria-hidden>
+        <span
+          className="sp-tbcard__art"
+          style={
+            { "--fit-ratio": template.canvasWidth / template.canvasHeight } as React.CSSProperties
+          }
+        >
+          <span className="sp-tbcard__overscan">
+            <TemplateThumbnail template={template} />
+          </span>
+        </span>
+      </span>
+      <span className="sp-tb-draft__text">
+        <span className="t-label-m sp-tb-draft__name">{name}</span>
+        {ago && <span className="t-caption-m sp-tb-draft__detail">Edited {ago}</span>}
+      </span>
+    </button>
   );
 }

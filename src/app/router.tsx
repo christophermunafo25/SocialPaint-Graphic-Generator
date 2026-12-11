@@ -48,6 +48,10 @@ const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   "advanced",
 ];
 
+/** The library's sorts beyond the default (Recently edited). */
+export const LIBRARY_SORTS = ["name", "exports"] as const;
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
+
 export type Route =
   | { name: "onboarding" }
   | { name: "portal"; platform?: PlatformId; q?: string }
@@ -85,7 +89,22 @@ export type Route =
    * URL like the Brand templates route's: selecting a chip or typing a
    * query IS a navigation, and an unknown platform reads as no filter. */
   | { name: "generateHistory"; platform?: PlatformId; q?: string }
-  | { name: "adminTemplates" }
+  /** Creator's library (Studio 01). Its filter bar rides in the URL like
+   * the Brand templates route's (patterns.md section 4): `useCase` is a
+   * template category, `size` a canvas size as "1080x1350", `sort` and
+   * `view` leave the defaults (recent, grid) off the address. */
+  | {
+      name: "adminTemplates";
+      useCase?: string;
+      size?: string;
+      sort?: LibrarySort;
+      view?: "list";
+    }
+  /** New template, a page (Studio 02, PLAN.md P2). */
+  | { name: "newTemplate" }
+  /** A template's hub (Studio 03, PLAN.md P1): what it is, its sizes and
+   * variations, what members fill and how it is shared. */
+  | { name: "templateHub"; templateId: string }
   /** `reflow` ("1080x1920") is the create-a-version handoff: the builder
    * loads the (freshly duplicated) template and reflows it to this size as
    * an unsaved change for review, then strips the param so a refresh after
@@ -173,8 +192,19 @@ export function routeToUrl(route: Route): string {
       const qs = params.toString();
       return qs ? `/generate/history?${qs}` : "/generate/history";
     }
-    case "adminTemplates":
-      return "/template-builder";
+    case "adminTemplates": {
+      const params = new URLSearchParams();
+      if (route.useCase) params.set("use", route.useCase);
+      if (route.size) params.set("size", route.size);
+      if (route.sort) params.set("sort", route.sort);
+      if (route.view) params.set("view", route.view);
+      const qs = params.toString();
+      return qs ? `/template-builder?${qs}` : "/template-builder";
+    }
+    case "newTemplate":
+      return "/template-builder/start";
+    case "templateHub":
+      return `/template-builder/${encodeURIComponent(route.templateId)}/overview`;
     case "builder": {
       const base = route.templateId
         ? `/template-builder/${encodeURIComponent(route.templateId)}`
@@ -288,13 +318,29 @@ export function urlToRoute(pathname: string, search: string): Route {
       // A chat's own address. A bare /generate/c (no id) is a new chat.
       if (tail === "c" && third) return { name: "generate", threadId: decodeURIComponent(third) };
       return { name: "generate" };
-    case "template-builder":
-      if (!tail) return { name: "adminTemplates" };
+    case "template-builder": {
+      if (!tail) {
+        const rawSort = params.get("sort");
+        const rawSize = params.get("size");
+        return {
+          name: "adminTemplates",
+          useCase: params.get("use") || undefined,
+          size: rawSize && /^\d+x\d+$/.test(rawSize) ? rawSize : undefined,
+          sort: (LIBRARY_SORTS as readonly string[]).includes(rawSort ?? "")
+            ? (rawSort as LibrarySort)
+            : undefined,
+          view: params.get("view") === "list" ? "list" : undefined,
+        };
+      }
+      if (tail === "start") return { name: "newTemplate" };
+      if (third === "overview")
+        return { name: "templateHub", templateId: decodeURIComponent(tail) };
       return {
         name: "builder",
         templateId: tail === "new" ? null : decodeURIComponent(tail),
         reflow: params.get("reflow") ?? undefined,
       };
+    }
     case "brand-studio":
       if (tail && (BRAND_CATEGORIES as readonly string[]).includes(tail)) {
         const category = tail as BrandCategory;
@@ -389,6 +435,8 @@ export function withHistoryState(route: Route, state: unknown): Route {
 const ADMIN_ONLY: ReadonlySet<Route["name"]> = new Set([
   "bulk",
   "adminTemplates",
+  "newTemplate",
+  "templateHub",
   "builder",
   "brandStudio",
   "dashboard",

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { cx, type DemoStateAttr } from "./cx";
+import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { inputModality } from "./inputModality";
 import { motionMs, prefersReducedMotion } from "./motion";
 import { useRovingSelect } from "./roving";
@@ -205,6 +205,9 @@ export interface SegmentProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
   selected?: boolean;
   /** A 6 dot before the label (the chart series a segment stands for). */
   dot?: SegmentDot;
+  /** A 16 icon in place of the label (Creator's grid and list, Studio 01);
+   * the label then names the segment for assistive tech and the tooltip. */
+  icon?: IconComponent;
   "data-demo-state"?: DemoStateAttr;
 }
 
@@ -212,7 +215,7 @@ export interface SegmentProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
  * Selected rides control/thumb under Elevation/Thumb. SegmentedControl
  * gives it its role and keyboard; on its own it is only a look. */
 export const Segment = React.forwardRef<HTMLButtonElement, SegmentProps>(function Segment(
-  { selected = false, dot, className, children, type = "button", ...rest },
+  { selected = false, dot, icon: Icon, className, children, type = "button", ...rest },
   ref,
 ) {
   return (
@@ -221,10 +224,16 @@ export const Segment = React.forwardRef<HTMLButtonElement, SegmentProps>(functio
       type={type}
       className={cx("ui-reset ui-fill ui-ring ui-segment", className)}
       data-selected={selected || undefined}
+      data-icon={Icon ? "" : undefined}
+      aria-label={Icon && typeof children === "string" ? children : undefined}
       {...rest}
     >
       {dot && <span className="ui-segment__dot" data-dot={dot} aria-hidden />}
-      <span className="t-label-s">{children}</span>
+      {Icon ? (
+        <Icon size={16} className="ui-icon" aria-hidden />
+      ) : (
+        <span className="t-label-s">{children}</span>
+      )}
     </button>
   );
 });
@@ -235,6 +244,8 @@ export interface SegmentOption {
   /** The whole label as a tooltip, for segments too narrow to show it. */
   title?: string;
   dot?: SegmentDot;
+  /** Draw this icon in place of the label (Segment's `icon`). */
+  icon?: IconComponent;
 }
 
 /** The one #sp-goo filter every Segmented Control's liquid layer reads:
@@ -391,7 +402,8 @@ export function SegmentedControl({
             aria-checked={selected}
             selected={selected}
             dot={option.dot}
-            title={option.title}
+            icon={option.icon}
+            title={option.title ?? (option.icon ? option.label : undefined)}
             disabled={disabled}
             // detail is 0 when Space or Enter clicks the button.
             onClick={(e) => select(option, e.detail !== 0)}

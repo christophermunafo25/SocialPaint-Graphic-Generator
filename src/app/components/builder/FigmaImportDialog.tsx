@@ -12,6 +12,9 @@ interface FigmaImportDialogProps {
   onImported(result: DesignImportResult): void | Promise<void>;
   /** Where focus goes when it closes (New template's opener). */
   returnFocus?: React.RefObject<HTMLElement | null>;
+  /** A frame link already in hand: one pasted into New template's
+   * composer. */
+  initialUrl?: string;
 }
 
 /** Import from Figma (329:3710): a 520 dialog with the frame link, then
@@ -19,10 +22,15 @@ interface FigmaImportDialogProps {
  * every layer as a field. All Figma traffic goes through the Edge
  * Functions, so no token reaches the browser. Cancel while it imports
  * abandons the result. */
-export function FigmaImportDialog({ onClose, onImported, returnFocus }: FigmaImportDialogProps) {
+export function FigmaImportDialog({
+  onClose,
+  onImported,
+  returnFocus,
+  initialUrl = "",
+}: FigmaImportDialogProps) {
   const { company } = useAuth();
   const [connected, setConnected] = useState<boolean | null>(null);
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
