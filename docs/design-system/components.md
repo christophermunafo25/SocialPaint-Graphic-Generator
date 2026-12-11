@@ -97,6 +97,7 @@ The same text, shortened to purpose, use, avoid, states, React mapping and a lin
 
 - **Instances, never copies.** A pattern holds instances of the molecules and atoms it uses, never detached copies or redrawn look-alikes. Overrides are limited to text, instance swaps, booleans and variants.
 - **Auto layout everywhere.** Every component and every frame inside it uses auto layout with padding and gaps bound to `space/*`. Absolute positioning is limited to overlays (badges on thumbnails, handles on the canvas).
+- **Clip content is off** on every layout frame. Only Preview wells, image frames, avatars and Device previews clip, and no text sits at their edge. Text never uses Figma's Truncate text or max lines; the entry says whether long text wraps or truncates, and code does it (D34).
 - **Fill, hug, fixed.** Text that wraps has a fixed or fill width and hugs its height; labels hug. Cards fill their grid column. Nothing is sized to a magic number when its parent can size it.
 - **Roadmap parts stay out.** A Roadmap or Exploration component never appears inside a Spec component.
 

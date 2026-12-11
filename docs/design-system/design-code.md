@@ -83,7 +83,7 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | `npm run ds:docs:check` | The component reference out of step with `components.json` | Every commit |
 | `npm run tokens:check` | `src/styles/tokens.css` out of step with its JSON, or a stylesheet that shadows a token | Every commit |
 | `npm run icons:check` | Icons out of step with `icons.json` | Every commit |
-| `scripts/design-system/figma-text-audit.js` through `use_figma` | Text in the library cut by a clipping frame, text past its parent, stale text boxes, tracking off the size scale | After any change to text styles or to a component that holds text; before each release |
+| `scripts/design-system/figma-text-audit.js` through `use_figma` | Text in the library cut by a clipping frame (measured on its unclipped glyphs), text set to truncate, text past its parent, stale text boxes, tracking off the size scale | After any change to text styles or to a component that holds text; before each release |
 | The export counts (`tokens.md` section 5) | Tokens added or removed in Figma without a note | Every export |
 | `node scripts/new-look/shots.mjs capture` and `compare` | Visual drift between a route and its components, both themes, 1440, 1024 and 390 | Every phase |
 | `node scripts/new-look/shots.mjs fit`, with the glyph check L1 adds | Text truncated, spilling, squeezed or clipped by its own box, and (after L1) any glyph cut by an ancestor that clips: `overflow` hidden, clip, auto or scroll, `contain: paint`, `clip-path` or a line clamp, measured on the text's line boxes through a Range so descenders count. Ellipsis truncation passes only when the element carries its full text in a Tooltip or `title` | Every phase, both themes; zero clipped findings to merge |

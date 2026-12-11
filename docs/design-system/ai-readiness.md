@@ -27,7 +27,7 @@ Each of these has happened or nearly happened in this repo. Stop and flag instea
 - **Studio values.** 36 controls, 12 card radius, Medium titles at 24, outlined inputs, light menus: these are the Studio system's. The library replaced them (D23).
 - **Compact density on a page.** 30 controls and 8px labels belong to the editor rails only (D28).
 - **Flat or Studio tracking.** Tracking is set by size, -1.5% at the smallest (D33); `letter-spacing: 0` or `normal` is wrong on Inter.
-- **Clipping text.** `overflow: hidden` on a text container, a fixed height on a card that holds text, a line clamp with no Tooltip. Text never clips (D34).
+- **Clipping text.** `overflow: hidden` on a text container, a fixed height on a card that holds text, a line clamp with no Tooltip. In Figma, a new frame with Clip content left on, or Truncate text on a trimmed layer. Text never clips (D34), and Figma's render bounds hide the cut, so check with `figma-text-audit.js`, not by eye at 1x.
 - **Sample data as real.** Dana Reyes, nina@wellspace.com, "Ends in 3 days", "Imported Dec 9", the Insights summary sentences, counts and dates in the library show layout only.
 - **Roadmap parts.** Draft cards, Checks, Activity, Test mode, Brand elements, Brand Studio's roadmap navigation and rules, References, describe-to-create and Canva links. Every one is marked Roadmap in its entry. Build none before its phase.
 - **Labels.** "Creator" (now Create templates, D26), named variations (now numbered, D27), "looks".
