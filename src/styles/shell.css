@@ -82,8 +82,10 @@
     flex-direction: column;
     min-height: 0;
   }
-  /* The editor fills the window (Studio 04 `13:970`): no Sidebar beside it. */
-  .sp-appshell[data-editor] > .sp-shell-sidebar {
+  /* The editor fills the window (Studio 04 `13:970`): while its own top bar
+     is on screen, and only then, the Sidebar steps out. A member sent to
+     the gallery, a crash, a load error or the opening skeleton keep it. */
+  .sp-appshell:has(.sp-builder__bar) > .sp-shell-sidebar {
     display: none;
   }
 }

@@ -387,6 +387,18 @@ export function TemplateBuilder({
   /** The layers panel's Add: the element palette, open under its header. */
   const [addOpen, setAddOpen] = useState(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
+  /** Every add closes the palette. Text-like elements hand focus to their
+   * name in the inspector; anything else (a shape, an icon) would leave it
+   * on a tile that is gone, so it goes back to Add. */
+  /** A blank template opens with Add open, as the palette always showed. */
+  const addOpenedForEmpty = useRef(false);
+  const closeAddAfterAdding = useCallback(() => {
+    setAddOpen(false);
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) addButtonRef.current?.focus();
+    });
+  }, []);
   /** Lock and hide are EDITING AIDS, held for this session only. They never
    * reach the schema, the export, or the member form — so a template that
    * leaves this browser carries no trace of them. Persisting them would mean
@@ -416,6 +428,8 @@ export function TemplateBuilder({
 
   // The builder owns the viewport: no document scroll, and the app rail out
   // of the way. Both are borrowed, and both are handed back on unmount.
+  // Once the top bar is up the Sidebar steps out entirely (shell.css); the
+  // collapsed rail is what the opening and error states keep.
   useFullViewport(viewportOk);
   const { overrideSidebarCollapsed } = useChrome();
   useEffect(() => {
@@ -590,6 +604,11 @@ export function TemplateBuilder({
   }, [templateState, resetHistory]);
 
   const sourceChosen = started || Boolean(draft.backgroundUrl);
+  useEffect(() => {
+    if (!sourceChosen || addOpenedForEmpty.current) return;
+    addOpenedForEmpty.current = true;
+    if (draft.fields.length === 0) setAddOpen(true);
+  }, [sourceChosen, draft.fields.length]);
   /** Publishing needs a REAL name, not the placeholder default. */
   const hasRealName = Boolean(draft.name.trim()) && draft.name.trim() !== "Untitled template";
   const fieldsComplete = draft.fields.length > 0;
@@ -3111,7 +3130,9 @@ export function TemplateBuilder({
               { id: "layers", label: "Design" },
               { id: "form", label: "Form" },
             ]}
-            selectedId={railTab}
+            // In Preview neither mode shows, so neither is checked; either
+            // one goes back to editing.
+            selectedId={mode === "preview" ? "" : railTab}
             onSelect={(id) => {
               setRailTab(id as "layers" | "form");
               setMode("edit");
@@ -3174,7 +3195,7 @@ export function TemplateBuilder({
           </div>
         ) : (
           <>
-            {/* ── Left rail (322:186): a card, 260 wide ───────────────────── */}
+            {/* ── Layers panel (Studio 04 `13:1030`): 264 wide ──────────── */}
             {mode === "edit" && (
               <section
                 className="sp-builder__rail sp-builder__rail--left"
@@ -3192,7 +3213,7 @@ export function TemplateBuilder({
                       icon={PlusIcon}
                       label="Add an element"
                       aria-expanded={addOpen}
-                      aria-controls="sp-builder-add"
+                      aria-controls={addOpen ? "sp-builder-add" : undefined}
                       selected={addOpen}
                       onClick={() => setAddOpen((o) => !o)}
                     />
@@ -3208,7 +3229,7 @@ export function TemplateBuilder({
                           role="group"
                           aria-label="Add an element"
                           onKeyDown={(e) => {
-                            if (e.key !== "Escape") return;
+                            if (e.key !== "Escape" || e.defaultPrevented) return;
                             e.stopPropagation();
                             setAddOpen(false);
                             addButtonRef.current?.focus();
@@ -3217,9 +3238,12 @@ export function TemplateBuilder({
                           <ElementPalette
                             onAdd={(id) => {
                               addPaletteField(id);
-                              setAddOpen(false);
+                              closeAddAfterAdding();
                             }}
-                            onAddIcon={(name) => void addIconField(name)}
+                            onAddIcon={(name) => {
+                              void addIconField(name);
+                              closeAddAfterAdding();
+                            }}
                             logos={logoAssets}
                             onOpenLogos={() => navigate({ name: "brandStudio", category: "logos" })}
                             onImportFigma={
@@ -3285,9 +3309,9 @@ export function TemplateBuilder({
 
             {/* ── Canvas viewport ───────────────────────────────────────── */}
             <div className="sp-builder__canvas">
-              {/* The tools (322:428), floating on the stage's left edge: Ghost
-                  Small buttons in a raised column, then Undo and Redo under a
-                  divider. Same tools, same letters, same shift-to-lock. */}
+              {/* The tools (13:1200), floating on the stage's left edge: Ghost
+                  Small buttons in a raised column. Same tools, same letters,
+                  same shift-to-lock. Undo and Redo live in the top bar. */}
               {mode === "edit" && (
                 <div
                   className="sp-builder__tools"
@@ -3375,7 +3399,10 @@ export function TemplateBuilder({
                       hiddenIds={paintHiddenIds}
                       onDraw={addDrawnField}
                       onTransformSelection={transformSelection}
-                      onDropElement={(id, at) => addPaletteField(id, at)}
+                      onDropElement={(id, at) => {
+                        addPaletteField(id, at);
+                        closeAddAfterAdding();
+                      }}
                       onDropFiles={(files, at) => void addImageFiles(files, at)}
                       onContextMenu={(pos, fieldId, canvasPoint) =>
                         setMenu({ x: pos.x, y: pos.y, fieldId, canvasPoint })

@@ -14,7 +14,7 @@ import {
   TriangleIcon,
 } from "@/app/components/icons";
 import type { TemplateField } from "@/lib/types";
-import { elementIcon } from "./elementIcons";
+import { elementIcon, elementKind } from "./elementIcons";
 
 const field = (over: Partial<TemplateField>) =>
   ({
@@ -53,11 +53,16 @@ describe("elementIcon", () => {
 });
 
 describe("elementKind", () => {
-  it("names an element as the palette does", async () => {
-    const { elementKind } = await import("./elementIcons");
+  it("names an element as the palette does", () => {
     expect(elementKind(field({ type: "text" }))).toBe("Text");
     expect(elementKind(field({ type: "text", plateColor: "#000000" }))).toBe("Pill");
     expect(elementKind(field({ type: "multiline" }))).toBe("Paragraph");
+    expect(elementKind(field({ type: "select" }))).toBe("Dropdown");
+    expect(elementKind(field({ type: "icon" }))).toBe("Icon");
+    expect(elementKind(field({ type: "image" }))).toBe("Image");
+    expect(elementKind(field({ type: "shape", shape: "ellipse" }))).toBe("Ellipse");
+    expect(elementKind(field({ type: "shape", shape: "triangle" }))).toBe("Triangle");
+    expect(elementKind(field({ type: "shape", shape: "star" }))).toBe("Star");
     expect(elementKind(field({ type: "image" }), true)).toBe("Logo");
     expect(elementKind(field({ type: "shape", shape: "rect", width: 400, height: 4 }))).toBe(
       "Line",
