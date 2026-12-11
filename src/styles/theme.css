@@ -2,9 +2,8 @@
    class styles it. It reads tokens.css only; the shadcn names that used to
    sit here (--background, --muted-foreground, --destructive and the rest)
    were removed in Studio S7. These rules are in @layer base, so Tailwind
-   utility classes (text-sm, text-lg) override them. Each size tracks on the
-   interface's ramp (tokens.css): 16 as Body/L, 18 as Title/Group, 24 as
-   Title/Page, and 20, which no style uses, between them. */
+   utility classes (text-sm, text-lg) override them. Headings track as the
+   Title styles do (-4%), and labels, buttons and inputs at 16 as Body/L. */
 
 /* Tailwind's dark: variant follows the app's theme (colorScheme.tsx sets the
    .dark class), not the system setting. */
@@ -30,7 +29,7 @@
   }
   h2 {
     font-size: var(--text-xl);
-    letter-spacing: -0.023em;
+    letter-spacing: var(--type-title-section-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
@@ -42,7 +41,7 @@
   }
   h4 {
     font-size: var(--text-base);
-    letter-spacing: var(--type-body-l-tracking);
+    letter-spacing: var(--type-title-card-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
