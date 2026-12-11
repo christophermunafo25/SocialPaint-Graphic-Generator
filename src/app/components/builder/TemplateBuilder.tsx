@@ -5,6 +5,7 @@ import {
   ChevronDownIcon,
   CircleIcon,
   CopyIcon,
+  CreatorIcon,
   CursorIcon,
   DuplicateIcon,
   EyeIcon,
@@ -326,10 +327,14 @@ export function TemplateBuilder({
   const savedStatusRef = useRef<TemplateSchema["status"]>("draft");
   // The route can name another template while this editor keeps its key: a
   // jump through the browser's history list between two templates that
-  // were each new when first saved. That template opens in its own editor.
+  // were each new when first saved, or back to a New template entry. The
+  // other template opens in its own editor. The New template entry goes
+  // where a reload of it does, as nothing is handed over now.
   useEffect(() => {
     if (routeTemplateId && routeTemplateId !== savedIdRef.current) {
       navigate({ name: "builder", templateId: routeTemplateId }, { replace: true });
+    } else if (!routeTemplateId && savedIdRef.current) {
+      navigate({ name: "newTemplate" }, { replace: true });
     }
   }, [routeTemplateId, navigate]);
   // Draft state lives inside the history hook so EVERY mutation path —
@@ -2190,6 +2195,9 @@ export function TemplateBuilder({
   /** The save under way. One save at a time: another waits for it, which is
    * also the guard against a double CREATE racing on a brand-new template. */
   const saveInFlight = useRef<Promise<unknown> | null>(null);
+  /** Set once the admin discards their changes: nothing saves after that,
+   * a save already waiting its turn included. */
+  const discardedRef = useRef(false);
   /** False once the editor has gone, so a save that lands later (the one
    * leaving starts) leaves the address bar alone. */
   const mountedRef = useRef(true);
@@ -2279,6 +2287,11 @@ export function TemplateBuilder({
       (async () => {
         if (!company) return null;
         while (saveInFlight.current) await saveInFlight.current;
+        // Discard takes back what it discards, a save waiting here included.
+        if (discardedRef.current) return null;
+        // An autosave or a save on leaving, once its turn comes: nothing to
+        // write when the save it waited on had the newest draft.
+        if (quiet && !unsaved(draftRef.current)) return null;
         // A published template saves only on purpose: its changes go live
         // with Publish changes. An autosave or the save on leaving that
         // waited on a Publish finds it published, and stands down.
@@ -2323,8 +2336,7 @@ export function TemplateBuilder({
     Boolean(d.backgroundUrl || d.fields.length || isRealName(d.name)) &&
     JSON.stringify(d) !== savedSnapshotRef.current;
   const dirty = unsaved(draft);
-  /** Set once the admin discards their changes, so nothing saves or warns. */
-  const discardedRef = useRef(false);
+  /** Discarded, for the close-tab warning (discardedRef is the save path's). */
   const [discarded, setDiscarded] = useState(false);
   useUnsavedChangesWarning(dirty && !discarded);
 
@@ -2333,11 +2345,14 @@ export function TemplateBuilder({
   // Failures keep the work in state and retry on the next change.
   useEffect(() => {
     if (!sourceChosen || draft.status !== "draft" || !dirty) return;
-    const timer = window.setTimeout(function fire() {
+    // One timer, its retries included, so the next change or the editor
+    // closing stops it.
+    let timer = window.setTimeout(function fire() {
+      if (discardedRef.current) return;
       if (saveInFlight.current) {
         // A save is mid-flight; try again shortly rather than dropping the
         // trailing edit.
-        window.setTimeout(fire, 1000);
+        timer = window.setTimeout(fire, 1000);
         return;
       }
       if (JSON.stringify(draftRef.current) === savedSnapshotRef.current) return;
@@ -2353,14 +2368,17 @@ export function TemplateBuilder({
   /** Where leaving was headed when it stopped to ask, what asked (Back, or
    * the editor's own controls), and why: a published template's changes
    * that aren't live, or a draft's that haven't saved. */
-  const [asking, setAsking] = useState<{
-    to: Route;
-    byBack: boolean;
-    why: "unpublished" | "unsaved";
-  } | null>(null);
+  type Asking = { to: Route; byBack: boolean; why: "unpublished" | "unsaved" };
+  const [asking, setAskingState] = useState<Asking | null>(null);
+  /** The question open now, for a save that lands while it asks. */
+  const askingRef = useRef<Asking | null>(null);
   /** The last reason asked, so the dialog's copy holds while it closes. */
-  const askedWhy = useRef<"unpublished" | "unsaved">("unpublished");
-  if (asking) askedWhy.current = asking.why;
+  const [askedWhy, setAskedWhy] = useState<Asking["why"]>("unpublished");
+  const setAsking = (next: Asking | null) => {
+    askingRef.current = next;
+    setAskingState(next);
+    if (next) setAskedWhy(next.why);
+  };
 
   // Back asks before a published template's changes go: they go live only
   // with Publish changes.
@@ -2383,16 +2401,20 @@ export function TemplateBuilder({
    * put or losing the work. A published template's changes go live only
    * with Publish changes, so leaving with any asks first. */
   const leave = async (to: Route) => {
-    if (leavePending.current) return;
-    if (!dirty) return go(to);
+    if (leavePending.current || guard.left) return;
     if (draft.status === "published") {
-      setAsking({ to, byBack: false, why: "unpublished" });
+      if (dirty) setAsking({ to, byBack: false, why: "unpublished" });
+      else go(to);
       return;
     }
+    // A save under way may not hold the newest draft (an undo while it was
+    // out), so leaving waits for it even with nothing showing as unsaved.
+    if (!dirty && !saveInFlight.current) return go(to);
     leavePending.current = true;
+    const saving = doSave(undefined, true);
     let timer = 0;
     const saved = await Promise.race([
-      doSave(undefined, true),
+      saving,
       new Promise<null>((resolve) => {
         timer = window.setTimeout(() => resolve(null), LEAVE_SAVE_WAIT_MS);
       }),
@@ -2400,8 +2422,15 @@ export function TemplateBuilder({
     window.clearTimeout(timer);
     leavePending.current = false;
     if (!mountedRef.current || guard.left) return;
-    if (saved) go(to);
-    else setAsking({ to, byBack: false, why: "unsaved" });
+    // Saved, or nothing left to save (a Publish that landed first, say).
+    if (saved || !unsaved(draftRef.current)) return go(to);
+    const ask: Asking = { to, byBack: false, why: "unsaved" };
+    setAsking(ask);
+    // A save that lands while this asks finishes the leaving it held up.
+    void saving.then((done) => {
+      if (askingRef.current !== ask || !mountedRef.current || guard.left) return;
+      if (done || !unsaved(draftRef.current)) go(to);
+    });
   };
 
   // A draft that leaves some other way (the browser's Back, the sidebar)
@@ -2411,7 +2440,9 @@ export function TemplateBuilder({
   const flushOnLeave = useRef<() => void>(() => {});
   flushOnLeave.current = () => {
     if (discardedRef.current || savedStatusRef.current === "published") return;
-    if (unsaved(draftRef.current)) void doSave(undefined, true);
+    // With a save under way, after it: that save may not hold the newest
+    // draft (an undo while it was out). doSave checks again once it lands.
+    if (saveInFlight.current || unsaved(draftRef.current)) void doSave(undefined, true);
   };
   useEffect(() => () => flushOnLeave.current(), []);
 
@@ -2422,7 +2453,7 @@ export function TemplateBuilder({
       title="Discard your changes?"
     >
       <ModalBody>
-        {askedWhy.current === "unsaved"
+        {askedWhy === "unsaved"
           ? "Your latest changes haven't been saved."
           : "The changes you made to this template haven't been published."}
       </ModalBody>
@@ -2443,6 +2474,8 @@ export function TemplateBuilder({
     if (!hasRealName) return;
     setPublishState("publishing");
     const saved = await save("published");
+    // Left while it published: the next page gets no dialog or confetti.
+    if (!mountedRef.current) return;
     if (!saved) {
       setPublishState("idle"); // save() already surfaced the error
       return;
@@ -3200,6 +3233,25 @@ export function TemplateBuilder({
         detail="Check your connection and try again."
         onRetry={templateState.retry}
       />
+    );
+  }
+  // An address that names no template of this workspace (deleted, another
+  // workspace's, or mistyped): said as the hub says it, never an empty
+  // canvas whose saves can't land.
+  const loaded = templateState.status === "ready" ? templateState.data : null;
+  if (templateId && (!loaded || (company && loaded.companyId !== company.id))) {
+    return (
+      <div className="sp-builder-gate">
+        <EmptyState
+          icon={CreatorIcon}
+          title="This template is gone"
+          action={
+            <Button kind="neutral" onClick={() => navigate(libraryRoute(company?.id))}>
+              Back to Creator
+            </Button>
+          }
+        />
+      </div>
     );
   }
 

@@ -1576,7 +1576,7 @@
   box-shadow: var(--elevation-2-overlay);
 }
 /* It takes focus only from a click on its padding; its controls ring. */
-.sp-size-popover:focus {
+.sp-size-popover:focus:not(:focus-visible) {
   outline: none;
 }
 .sp-insp-row__control > .sp-hexrow {

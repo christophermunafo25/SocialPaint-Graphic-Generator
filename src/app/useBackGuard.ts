@@ -4,11 +4,12 @@ import { useRouter, type Route } from "./router";
 export interface BackGuard {
   /** Leave on purpose, and nothing asks again. While the guard's own entry
    * stands it gives way to where this goes, so Back from there passes this
-   * page once. */
+   * page once. Once the page has left, it does nothing. */
   leave(to: Route): void;
-  /** Finish a Back that stopped to ask: past the guard's entry and this
-   * page's own, where that Back was going. With nothing before this page in
-   * the tab (it opened there), it leaves for `fallback` instead. */
+  /** Finish a Back that stopped to ask: past the guard's entry and every
+   * entry of this page's address before it, where that Back was going. With
+   * nothing else before it in the tab (the page opened there), it leaves
+   * for `fallback` instead. Once the page has left, it does nothing. */
   finishBack(fallback: Route): void;
   /** True once the page has left on purpose. */
   readonly left: boolean;
@@ -59,19 +60,43 @@ export function useBackGuard(holding: boolean, onBack: () => void): BackGuard {
   return useMemo<BackGuard>(
     () => ({
       leave(to) {
+        if (left.current) return;
         left.current = true;
         const standing = guard.current !== null;
         guard.current = null;
         navigate(to, { replace: standing });
       },
       finishBack(fallback) {
+        if (left.current) return;
         left.current = true;
         const standing = guard.current !== null;
         guard.current = null;
         // Putting the guard's entry back dropped any forward ones, so it is
-        // the tab's last entry, and the length says what comes before it.
-        if (standing && window.history.length > 2) window.history.go(-2);
-        else navigate(fallback, { replace: standing });
+        // the tab's last entry, and the length says where it stands.
+        let at = window.history.length - 1;
+        if (!standing || at < 2) {
+          navigate(fallback, { replace: standing });
+          return;
+        }
+        // Back past the guard's entry and the page's own. An earlier visit
+        // can have left more of the page's address before them (a reload, or
+        // the sidebar, while it held), and those are passed too: landing on
+        // one would only show the page again.
+        const page = window.location.href;
+        const onLand = () => {
+          if (window.location.href !== page) {
+            window.removeEventListener("popstate", onLand);
+          } else if (at > 0) {
+            at -= 1;
+            window.history.back();
+          } else {
+            window.removeEventListener("popstate", onLand);
+            navigate(fallback, { replace: true });
+          }
+        };
+        window.addEventListener("popstate", onLand);
+        at -= 2;
+        window.history.go(-2);
       },
       get left() {
         return left.current;

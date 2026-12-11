@@ -138,6 +138,118 @@ describe("useBackGuard", () => {
     expect(window.location.pathname).toBe("/template-builder");
   });
 
+  it("finishes past an entry of the page's address an earlier visit left", async () => {
+    // The sidebar while the page held: its guard entry stays behind, and
+    // Back from the next page lands on it, a fresh visit to the page.
+    const { rerender } = open(false);
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    act(() => go({ name: "brandStudio" }));
+    rerender(
+      <RouterProvider>
+        <App holding={false} />
+      </RouterProvider>,
+    );
+    await back();
+    expect(here()).toBe("templateHub");
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    await back();
+    expect(onBack).toHaveBeenCalledTimes(1);
+    act(() => guard.finishBack({ name: "adminTemplates" }));
+    await settle();
+    await settle();
+    expect(here()).toBe("generate");
+    expect(window.location.pathname).toBe("/generate");
+  });
+
+  it("finishes past an entry it took away and was gone Forward to", async () => {
+    // Holding, then not (an undo): the entry goes, Forward comes back to
+    // it, and holding again stands on top of it.
+    const { rerender } = open(false);
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    rerender(
+      <RouterProvider>
+        <App holding={false} />
+      </RouterProvider>,
+    );
+    await settle();
+    window.history.forward();
+    await settle();
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    await back();
+    expect(onBack).toHaveBeenCalledTimes(1);
+    act(() => guard.finishBack({ name: "adminTemplates" }));
+    await settle();
+    await settle();
+    expect(here()).toBe("generate");
+    expect(window.location.pathname).toBe("/generate");
+  });
+
+  it("leaves for the fallback when every entry before it is the page's own", async () => {
+    const { rerender } = open(false);
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    act(() => go({ name: "brandStudio" }));
+    rerender(
+      <RouterProvider>
+        <App holding={false} />
+      </RouterProvider>,
+    );
+    await back();
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    await back();
+    // As if the tab had opened on the page: its two entries before the
+    // guard's are all there is.
+    const length = vi.spyOn(History.prototype, "length", "get").mockReturnValue(3);
+    act(() => guard.finishBack({ name: "adminTemplates" }));
+    length.mockRestore();
+    await settle();
+    await settle();
+    expect(here()).toBe("adminTemplates");
+    expect(window.location.pathname).toBe("/template-builder");
+  });
+
+  it("finishes once, however often it is asked to", async () => {
+    const { rerender } = open(false);
+    rerender(
+      <RouterProvider>
+        <App holding />
+      </RouterProvider>,
+    );
+    await back();
+    act(() => {
+      guard.finishBack({ name: "adminTemplates" });
+      guard.finishBack({ name: "adminTemplates" });
+      guard.leave({ name: "brandStudio" });
+    });
+    await settle();
+    await settle();
+    expect(here()).toBe("generate");
+    expect(window.location.pathname).toBe("/generate");
+  });
+
   it("lets a jump past the page's own entry go without asking", async () => {
     const { rerender } = open(false);
     rerender(

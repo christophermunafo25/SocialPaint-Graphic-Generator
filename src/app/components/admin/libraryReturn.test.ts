@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { libraryRoute, rememberLibrary } from "./libraryReturn";
 
 describe("libraryRoute", () => {
-  it("is the bare library until the library has been shown", () => {
-    expect(libraryRoute("c1")).toEqual({ name: "adminTemplates" });
+  it("is the bare library until the library has been shown", async () => {
+    // The module fresh, as a page load has it, whatever ran before.
+    vi.resetModules();
+    const fresh = await import("./libraryReturn");
+    expect(fresh.libraryRoute("c1")).toEqual({ name: "adminTemplates" });
   });
 
   it("returns the list as it was left in the same workspace", () => {

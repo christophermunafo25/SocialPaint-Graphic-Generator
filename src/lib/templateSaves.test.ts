@@ -1,5 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { templateSavesSettled, trackTemplateSave } from "./templateSaves";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Each test gets the module fresh, so a save one test leaves hanging never
+// holds up the next.
+let templateSavesSettled: typeof import("./templateSaves").templateSavesSettled;
+let trackTemplateSave: typeof import("./templateSaves").trackTemplateSave;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ templateSavesSettled, trackTemplateSave } = await import("./templateSaves"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 /** A save that settles when the test says so. */
 function save() {
@@ -19,10 +32,6 @@ async function settled(p: Promise<unknown>): Promise<boolean> {
   await new Promise((r) => setTimeout(r, 0));
   return done;
 }
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 describe("templateSavesSettled", () => {
   it("settles at once with no save under way", async () => {
@@ -50,6 +59,28 @@ describe("templateSavesSettled", () => {
     await vi.advanceTimersByTimeAsync(3999);
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
+    expect(done).toBe(true);
+  });
+
+  it("waits on a save at most the limit from when it began", async () => {
+    vi.useFakeTimers();
+    void trackTemplateSave(new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(1000);
+    let done = false;
+    void templateSavesSettled(4000).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(done).toBe(true);
+  });
+
+  it("no longer holds pages up once a hanging save is past the limit", async () => {
+    vi.useFakeTimers();
+    void trackTemplateSave(new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(4000);
+    let done = false;
+    void templateSavesSettled(4000).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(0);
     expect(done).toBe(true);
   });
 });
