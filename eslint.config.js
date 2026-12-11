@@ -93,20 +93,8 @@ export default tseslint.config(
     // a file from this list when it moves onto the .t-* classes, and never
     // add one.
     files: [
-      "src/app/App.tsx",
-      "src/app/components/ColorControl.tsx",
-      "src/app/components/ConfigFailureScreen.tsx",
-      "src/app/components/DevBackendBanner.tsx",
       "src/app/components/ErrorBoundary.tsx",
-      "src/app/components/ImageSourceChooser.tsx",
-      "src/app/components/TemplateThumbnail.tsx",
-      "src/app/components/builder/BackgroundReflowDialog.tsx",
-      "src/app/components/builder/CanvasSizePicker.tsx",
-      "src/app/components/builder/FieldContextMenu.tsx",
       "src/app/components/builder/FieldOverlayEditor.tsx",
-      "src/app/components/builder/FillPicker.tsx",
-      "src/app/components/builder/ShortcutsPanel.tsx",
-      "src/app/public/PublicLinkUnavailable.tsx",
     ],
     rules: { "no-restricted-syntax": "off" },
   },

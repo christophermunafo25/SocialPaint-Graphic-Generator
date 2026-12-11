@@ -2121,8 +2121,10 @@ button.ui-detail-tag__value {
   background: var(--surface-card);
   color: var(--text-primary);
 }
-.ui-card h2,
-.ui-card p {
+/* The card's own title and description start flush. A page that lays out
+   its own content in the card (bulk fill) keeps that content's spacing. */
+.ui-card__header h2,
+.ui-card__description {
   margin: 0;
 }
 .ui-card__header {

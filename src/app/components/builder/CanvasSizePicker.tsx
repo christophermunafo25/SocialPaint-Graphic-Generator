@@ -159,7 +159,7 @@ export function CanvasSizePicker({
                       }}
                       disabled={mode === "blocked"}
                       aria-pressed={current}
-                      className="w-full flex items-center gap-2 px-2 py-1.5 text-left"
+                      className="w-full flex items-center gap-2 px-2 py-3 text-left"
                       data-radius-control
                       style={{
                         border: `1px solid ${current ? "var(--border-strong)" : "transparent"}`,
@@ -169,17 +169,27 @@ export function CanvasSizePicker({
                       }}
                     >
                       <ShapeSwatch width={s.width} height={s.height} />
-                      <span className="min-w-0 flex-1">
+                      {/* The name over its size, 6 apart (a row's title and
+                          meta line, foundations.md section 3). The row's 12
+                          above and below take back what the trim removes, so
+                          the rows keep their height. */}
+                      <span
+                        className="min-w-0 flex-1 flex flex-col"
+                        style={{ gap: "var(--space-6)" }}
+                      >
+                        {/* The clip box takes back the line the trim removes,
+                            so a truncated name keeps its descenders. */}
                         <span
-                          className="t-body-m block truncate"
-                          style={{ color: "var(--text-primary)" }}
+                          className="t-body-m truncate"
+                          style={{
+                            color: "var(--text-primary)",
+                            paddingBlock: "0.3em",
+                            marginBlock: "-0.3em",
+                          }}
                         >
                           {s.assetType}
                         </span>
-                        <span
-                          className="t-caption-m block"
-                          style={{ color: "var(--text-secondary)" }}
-                        >
+                        <span className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
                           {s.width}×{s.height} · {aspectRatioOf(s.width, s.height)}
                         </span>
                       </span>
@@ -200,7 +210,7 @@ export function CanvasSizePicker({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-end gap-1.5">
             {(
               [
                 ["Width", customW, setCustomW, (side: number) => side / linkRatio, setCustomH],
@@ -210,7 +220,7 @@ export function CanvasSizePicker({
               <label key={label} className="flex-1">
                 <span
                   className="t-label-xs block"
-                  style={{ marginBottom: "var(--space-2)", color: "var(--text-secondary)" }}
+                  style={{ marginBottom: "var(--space-12)", color: "var(--text-secondary)" }}
                 >
                   {label}
                 </span>
@@ -241,7 +251,6 @@ export function CanvasSizePicker({
               selected={linked}
               onClick={() => setLinked((v) => !v)}
               className="flex-shrink-0"
-              style={{ marginTop: "var(--space-16)" }}
             />
           </div>
 

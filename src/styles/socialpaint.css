@@ -4,9 +4,9 @@
 
    Token values come from the Studio file (YrOEt4BJQa1T45FBZ56TWr) through
    src/styles/tokens.css, which is generated (npm run tokens) and never
-   edited by hand. Every rule here reads tokens.css. The older names that
-   pointed at tokens (the theme layer, the editor's names) were removed in
-   Studio S7; new code reads tokens.css and the primitives.
+   edited by hand. Every rule here reads tokens.css. The older names (the
+   theme layer and the editor's names, most of them aliases of a token) were
+   removed in Studio S7; new code reads tokens.css and the primitives.
 
    What is left: the chrome face, the document's base, the z layers, and
    recipes screens still use: the colour control and its popover, the upload
@@ -556,9 +556,7 @@ input[type="radio"] {
   }
 }
 
-/* --- Shell layout primitives (App Shell Reframe) ---------------------------
-   One content column, one header pattern, one card recipe, two grids. Every
-   page inherits these instead of defining its own container. */
+/* --- The icon picker's cells and the page column ------------------------- */
 
 /* A cell in the builder's icon picker: the icon-button hover, neutral. */
 .sp-icon-cell {
@@ -604,6 +602,7 @@ input[type="radio"] {
   outline: none;
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
+/* Selected: a border/focus edge. */
 .sp-swatch[data-selected="true"] {
   border-color: var(--border-focus);
 }
@@ -1105,18 +1104,6 @@ input[type="radio"] {
   height: var(--space-24);
 }
 
-/* ── Component colour overrides (design-system distribution, section 8) ─────
-   Appended after the platform's component rules so it wins on cascade order.
-   Colour properties only — no geometry, no layout, no shadow. */
-
-/* Selection is neutral everywhere it appears (2026-09-25). The one
-   selection exception: a swatch shows a colour, so a neutral marker can
-   vanish against a black or white swatch. The editor blue is the marker colour and reads
-   against every hue in the picker. */
-.sp-swatch[data-selected="true"] {
-  border-color: var(--border-focus);
-}
-
 /* ── Template chat (Figma "Brand Templates · Chat"; template-chat PROMPT
    §11.9, §11.10, §12.2, §12.5) ───────────────────────────────────────────── */
 
@@ -1180,7 +1167,7 @@ input[type="radio"] {
   padding: 0 var(--space-8);
   border: var(--stroke-hairline) dashed var(--text-on-color);
   border-radius: var(--radius-tag);
-  background: var(--surface-scrim);
+  background: var(--surface-overlay);
   color: var(--text-on-color);
   font: var(--type-caption-m);
   white-space: nowrap;

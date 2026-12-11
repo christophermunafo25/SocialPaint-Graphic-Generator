@@ -225,15 +225,14 @@ function Screen() {
 
   return (
     <AppShell>
-      {canvaReturn.notice && (
-        <div className="sp-shell-toast">
-          <Toast
-            message={canvaReturn.notice}
-            actionLabel="Dismiss"
-            onAction={canvaReturn.dismiss}
-          />
-        </div>
-      )}
+      <div className="sp-shell-toast" aria-live="polite">
+        <Toast
+          open={canvaReturn.notice !== null}
+          message={canvaReturn.notice ?? undefined}
+          actionLabel="Dismiss"
+          onAction={canvaReturn.dismiss}
+        />
+      </div>
       {/* The ROUTE boundary: a crash inside any screen leaves the shell and
           sidebar standing, so the user can retry or simply go somewhere
           else. Navigation resets a crashed boundary via resetKeys. */}

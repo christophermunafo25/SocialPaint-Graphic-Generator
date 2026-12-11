@@ -60,9 +60,9 @@ const HEX_RE = /^#?([0-9a-fA-F]{6})$/;
  * arrow keys, so a colour can be chosen without a mouse. Everywhere, since
  * every call site is the same swatch-and-hex pair and survives it.
  *
- * The pencil veil is always in the tree and fades on --motion-duration-fast — on hover,
- * on keyboard focus, and while the editor is open — so the affordance
- * appears on approach rather than snapping in. */
+ * The pencil veil is always in the tree and fades in on
+ * --motion-duration-fast on hover, on keyboard focus and while the editor
+ * is open, so the affordance appears on approach rather than snapping in. */
 export function ColorControl({
   value,
   onChange,

@@ -70,7 +70,7 @@ export function pushRecentColor(companyId: string | undefined, hex: string): voi
 // --- Shared bits -----------------------------------------------------------
 
 /** Checkerboard under translucent color, on a white plate in both themes
- * (text/on-color, the one token that stays gray 0 in both), so alpha reads
+ * (text/on-color, which stays gray 0 in both), so alpha reads
  * the same in each. */
 const checkerCss =
   "repeating-conic-gradient(var(--border-strong) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px, var(--text-on-color)";

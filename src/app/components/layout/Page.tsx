@@ -13,14 +13,12 @@ import { useFrameKeys } from "./useFrameKeys";
  *   or footer (its frames draw none). */
 export type PageKind = "scroll" | "self" | "bare";
 
-/** Main, holding one page (Brand Templates 6010:2066 and every product
- * frame of the ElevenLabs file; RULES.md section 10). At 1024 and wider the
- * header row (64 tall, a border/subtle hairline under it, the 36 Page
- * Header centred in it) sits at the top, the content under it and the
- * footer links at the foot, each the full width of Main with a 32 gutter
- * inside, and the three scroll together inside the frame. Below 1024 the
- * document scrolls, the page keeps its earlier gutters (--page-pad) and
- * the links follow the content.
+/** Main, holding one page (docs/design-system/patterns.md sections 1 and
+ * 2). At 1024 and wider the page header sits in the content's inset, 32
+ * from the top and 40 in from the sides, with the content 32 under it and
+ * the footer links at the foot, and the three scroll together inside the
+ * frame. Below 1024 the document scrolls, the page keeps its earlier
+ * gutters (--page-pad) and the links follow the content.
  *
  * The content is `.sp-page` with the page's own layout class and state, so
  * every page rule written against `.sp-page.sp-x` still matches. The

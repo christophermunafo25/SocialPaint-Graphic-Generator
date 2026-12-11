@@ -8,7 +8,7 @@ export function ConfigFailureScreen() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-6"
-      style={{ background: "var(--surface-page)", fontFamily: "var(--font-sans)" }}
+      style={{ background: "var(--surface-page)" }}
     >
       <div className="text-center space-y-3" style={{ maxWidth: 440 }}>
         <p className="t-label-l" style={{ color: "var(--text-primary)" }}>

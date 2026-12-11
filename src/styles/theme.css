@@ -3,6 +3,11 @@
    sit here (--background, --muted-foreground, --destructive and the rest)
    were removed in Studio S7. These rules are in @layer base, so Tailwind
    utility classes (text-sm, text-lg) override them. */
+
+/* Tailwind's dark: variant follows the app's theme (colorScheme.tsx sets the
+   .dark class), not the system setting. */
+@custom-variant dark (&:is(.dark *));
+
 @layer base {
   * {
     border-color: var(--border-subtle);
