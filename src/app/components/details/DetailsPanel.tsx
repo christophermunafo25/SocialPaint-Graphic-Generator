@@ -301,8 +301,9 @@ export function DetailField({
 /** A photo field (PHASE-4.md §9 D5): the Upload row, one button that opens
  * today's picker (brand images or a device file; the device alone where no
  * brand is loaded, as on the public link page). A file dropped on the row
- * takes the same road, and every pick opens the cropper. Re-cropping is
- * Replace. */
+ * takes the same road, and every pick opens the cropper. Once there is a
+ * photo, Adjust crop on the label row opens the cropper again, on the
+ * uncropped original when it was picked on this page. */
 function PhotoField({
   field,
   value,
@@ -365,7 +366,13 @@ function PhotoField({
           if (file) pick.pickFile(file);
         }}
       />
-      <Field label={field.label} error={error ?? pick.error} edited={edited} optional={optional}>
+      <Field
+        label={field.label}
+        error={error ?? pick.error}
+        edited={edited}
+        optional={optional}
+        action={value ? { label: "Adjust crop", onClick: pick.recrop } : undefined}
+      >
         <Upload
           id={controlId}
           placeholder={placeholder}

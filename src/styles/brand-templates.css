@@ -493,8 +493,9 @@ button.sp-tcard {
 
 /* ── The public link's page (Public Link Reimagined, 11:80;
    src/app/public/PublicFillView.tsx) ──
-   The fill panel, 400 wide on surface/shell with border/strong at its end,
-   held to the window: whose page it is (22 over it, 24 in), the heading
+   The fill panel, 480 wide (the frame's 400, widened by CJ on
+   2026-12-11) on surface/shell with border/strong at its end, held to the
+   window: whose page it is (22 over it, 24 in), the heading
    and a divider 24 apart, then Style and the fields, which scroll, and
    Download in a footer under border/strong. The stage takes the rest, a
    dark ground in both themes (#181818 in the frame, gray 870 here): the
@@ -516,7 +517,7 @@ button.sp-tcard {
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 400px;
+  width: 480px;
   height: 100vh;
   height: 100dvh;
   box-sizing: border-box;
@@ -526,13 +527,14 @@ button.sp-tcard {
 .sp-pub__brand {
   display: flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 48px;
   padding: var(--space-20) var(--space-24) var(--space-6);
 }
 .sp-pub__workspace {
   margin: 0;
 }
-/* The workspace's logo, 32 tall. One made for a single ground sits on
+/* The workspace's logo, 48 tall (the frame's 33, made bigger by CJ on
+   2026-12-11), up to 280 wide. One made for a single ground sits on
    that ground's plate when the panel is the other. */
 .sp-pub__logo {
   display: inline-flex;
@@ -542,8 +544,8 @@ button.sp-tcard {
 .sp-pub__logo img {
   display: block;
   width: auto;
-  max-width: 240px;
-  height: 32px;
+  max-width: 280px;
+  height: 48px;
   object-fit: contain;
 }
 [data-theme="light"] .sp-pub__logo[data-surfaces="dark"],
@@ -593,13 +595,74 @@ button.sp-tcard {
 .sp-pub .ui-field__row {
   justify-content: space-between;
 }
+/* The form's type, as the frame sets it (7:117), on this page only: field
+   labels 16 semibold on text/item, 12 apart from their control; entries
+   and placeholders in its Body/M, 12 on a 20 line; inputs 40 tall. The
+   frame's text/tertiary and field/fill have no token here, so placeholders
+   keep text/secondary and the wells take surface/page (the same F5 gray in
+   Light). */
+.sp-pub .ui-field__label {
+  font: 600 16px/16px var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--text-item);
+  text-box: trim-both cap alphabetic;
+}
+.sp-pub .ui-input {
+  font: 400 12px/20px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.sp-pub .ui-input:not([data-size="multiline"]) {
+  height: 40px;
+  padding: 0 var(--space-12);
+}
 .sp-pub .ui-input[data-size="multiline"] {
   field-sizing: content;
-  min-height: var(--size-control-md);
+  min-height: 40px;
   resize: none;
+}
+/* Caption: its text on text/item in a filled well with no edge, 8 under
+   its label row. */
+.sp-pub__caption-field {
+  gap: var(--space-8);
 }
 .sp-pub .sp-details__caption.ui-input[data-size="multiline"] {
   min-height: 96px;
+  padding: var(--space-12);
+  --_fill: var(--surface-page);
+  --_hover: var(--surface-page);
+  --_pressed: var(--surface-page);
+  --_fg: var(--text-item);
+  box-shadow: none;
+}
+/* A photo field: a dashed border/card outline on the filled well, the
+   tile on surface/raised, and its action in Label/M as the frame sets it
+   (13 medium on text/primary). */
+.sp-pub .ui-upload {
+  --_fill: var(--surface-page);
+  --_hover: var(--surface-page);
+  --_pressed: var(--surface-page);
+  box-shadow: none;
+  outline: var(--stroke-hairline) dashed var(--border-card);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+}
+.sp-pub .ui-upload[aria-invalid="true"] {
+  outline-color: var(--feedback-error);
+  outline-style: solid;
+}
+.sp-pub .ui-upload:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.sp-pub .ui-upload__tile {
+  background: var(--surface-raised);
+}
+.sp-pub .ui-upload__placeholder,
+.sp-pub .ui-upload__name {
+  font: 500 13px/18px var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  padding-block: 0.5em;
+  margin-block: -0.5em;
 }
 /* Style: one tile per look, 72 by 88 at radius 10 with 4 inside (the
    frame's 3, on the scale), the chosen one ringed in text/primary. Each draws the visitor's graphic in
@@ -660,6 +723,49 @@ button.sp-tcard {
   padding: calc(var(--space-64) + var(--space-16)) var(--space-24) var(--space-24);
   background: var(--_pub-stage);
 }
+/* From 1024 the stage is held to the window and never scrolls (CJ,
+   2026-12-11): the post sits in the room between the stage's top and the
+   credit, and its width is whatever lets the whole graphic show. That is
+   the smallest of 480, the room's width, and the room's height less the
+   post's chrome (the author row, three caption lines and the hairlines),
+   times the graphic's ratio. */
+@media (min-width: 1024px) {
+  .sp-pub__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding-top: var(--space-64);
+  }
+  .sp-pub__fit {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-height: 0;
+    container-type: size;
+  }
+  .sp-pub__fit .sp-pub__post {
+    --_post-chrome: calc(
+      var(--space-16) + 40px + var(--space-12) + 3 * 20px + var(--space-12) + 2 *
+        var(--stroke-hairline)
+    );
+    width: min(480px, 100cqw, (100cqh - var(--_post-chrome)) * var(--art-ratio));
+    max-width: none;
+  }
+  .sp-pub__stage .sp-pub__credit {
+    margin-top: 0;
+    padding-top: var(--space-24);
+  }
+}
+.sp-pub__fit {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
 /* The post, as the visitor's network will see it: their photo, name and
    title, the caption to three lines, and the graphic edge to edge. */
 .sp-pub__post {
@@ -701,11 +807,16 @@ button.sp-tcard {
   gap: var(--space-6);
   min-width: 0;
 }
+/* One line each, cut with an ellipsis. The text is trimmed to its
+   capitals, so the clip box reaches past the ascenders and descenders
+   (a "y" or "g" in a name) without moving the line. */
 .sp-pub__name,
 .sp-pub__role {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 .sp-pub__role {
   color: var(--text-secondary);
