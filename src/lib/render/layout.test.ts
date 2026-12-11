@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { LayoutGroup, TemplateField } from "../types";
-import type { LineMeasurer } from "./autoFit";
+import { NO_BREAK_SPACE, type LineMeasurer } from "./autoFit";
 import {
   authoredRect,
   computeLayout,
   groupFieldKeys,
   outermostGroupOf,
+  plateFontSize,
   renderedText,
   topLevelGroups,
   wrapLines,
 } from "./layout";
+import { resolveFieldStyle } from "../brand/resolveStyle";
 
 /** Deterministic fake glyphs: every character is half the font size wide.
  * The font size is parsed straight out of the canvas shorthand the engine
@@ -561,5 +563,63 @@ describe("text plates and layout", () => {
     const f = pill({ type: "multiline" });
     const r = layout([f], undefined, { t: "aaaaaaaa aaaaaaaa aaaaaaaa" });
     expect(r.fieldRects.get(f.id)).toMatchObject({ width: 400, height: 104 });
+  });
+
+  it("shrinks a plated multiline Shrink field when its stack outgrows the canvas", () => {
+    // A plate hugs, so shrinking its text frees space: three 40px lines plus
+    // padding (144) from y 1300 overflow the 140 left, and shrinkToFit has
+    // to drive the font down. Shrink alone never would (plates ignore it).
+    const f = pill({ type: "multiline", textSizing: "shrink", minFontSizePx: 10 });
+    const g = mkGroup({ children: ["t"], x: 0, y: 1300, shrinkToFit: true });
+    const r = layout([f], [g], { t: "aaaaaaaa aaaaaaaa aaaaaaaa aaaaaaaa aaaaaaaa aaaaaaaa" });
+    expect(r.fontSizes.get(f.id)).toBeLessThan(40);
+    expect(r.groupRects.get(g.id)!.overflows).toBe(false);
+  });
+
+  it("paints a plate at the size grouping measures it at, in every sizing mode", () => {
+    // typesetFieldText gives the size the layout paints a plate at, and
+    // plateFontSize the size grouping measures it at (memberExtents). Both
+    // read one fit style, so a plate ignores Shrink and Fill in both.
+    const value = "aaaaaaaa aaaaaaaa aaaaaaaa";
+    for (const type of ["text", "multiline"] as const) {
+      for (const textSizing of ["free", "shrink", "fill"] as const) {
+        const f = pill({ type, textSizing });
+        const painted = layout([f], undefined, { t: value }).fontSizes.get(f.id);
+        const grouped = plateFontSize(f, resolveFieldStyle(f, null), value, measure);
+        expect(painted, `${type} ${textSizing}`).toBe(40);
+        expect(grouped, `${type} ${textSizing}`).toBe(40);
+      }
+    }
+  });
+
+  it("keeps a plated multiline's last two words together, and joins again when its stack shrinks it", () => {
+    // Member text in a plate follows the line-break rule inside the plate's
+    // wrap width (400 - 48 = 352). At 40px "a" would sit alone on line two.
+    const f = pill({ type: "multiline", textSizing: "shrink", minFontSizePx: 10 });
+    const value = "aaaaaaaa aaaaaaaa a";
+    const joined = `aaaaaaaa aaaaaaaa${NO_BREAK_SPACE}a`;
+    const loose = layout([f], undefined, { t: value });
+    expect(loose.fontSizes.get(f.id)).toBe(40);
+    expect(loose.texts.get(f.id)).toBe(joined);
+    expect(loose.fieldRects.get(f.id)).toMatchObject({ width: 400, height: 104 });
+
+    // With 100px left, shrinkToFit stops at 38px. The orphan is still there,
+    // so the pair is joined at the new size: two 38px lines and the padding.
+    const roomy = mkGroup({ children: ["t"], x: 0, y: 1340, shrinkToFit: true });
+    const at38 = layout([f], [roomy], { t: value });
+    expect(at38.fontSizes.get(f.id)).toBe(38);
+    expect(at38.texts.get(f.id)).toBe(joined);
+    expect(at38.fieldRects.get(f.id)!.height).toBe(100);
+    expect(at38.groupRects.get(roomy.id)!.overflows).toBe(false);
+
+    // With 97px left it goes to 37px, where all 19 characters fit one line
+    // (351.5 of 352). The join is taken again from the member's own text, so
+    // no no-break space is left behind.
+    const tight = mkGroup({ children: ["t"], x: 0, y: 1343, shrinkToFit: true });
+    const at37 = layout([f], [tight], { t: value });
+    expect(at37.fontSizes.get(f.id)).toBe(37);
+    expect(at37.texts.get(f.id)).toBe(value);
+    expect(at37.fieldRects.get(f.id)!.height).toBe(61);
+    expect(at37.groupRects.get(tight.id)!.overflows).toBe(false);
   });
 });

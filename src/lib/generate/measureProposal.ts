@@ -9,7 +9,8 @@
 // (createCanvasMeasurer), a deterministic fake under vitest, exactly like
 // layout.test.ts.
 
-import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "../types";
+import type { BrandKit, FieldValues, LayoutGroup, TemplateField, TemplateSchema } from "../types";
+import { isFreeGroup } from "../types";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
 import {
   DEFAULT_FONT_SIZE,
@@ -21,6 +22,8 @@ import {
   computeLayout,
   fitFieldText,
   groupFieldKeys,
+  groupOfField,
+  platePad,
   typesetFieldText,
   type LayoutOptions,
   type TypesetText,
@@ -67,41 +70,90 @@ export type MeasurableSchema = Pick<
  * could ever fit it. Half a pixel admits rounding and never a line. */
 const SUBPIXEL_PX = 0.5;
 
-/** The member's value as it paints: typesetFieldText, so a value that ends
- * on an orphan is measured at the size and with the string the layout
- * chooses. A plated field keeps the fit this pass has always classified it
- * with (its set mode), though the layout paints it as Free. */
+type StackAxis = LayoutGroup["direction"] | undefined;
+
+/** The direction of the stack that directly holds a field, or undefined for
+ * a field in a plain group or in no group. */
+function stackAxisOf(schema: MeasurableSchema, field: TemplateField): StackAxis {
+  const group = groupOfField(field.fieldKey, schema.layoutGroups);
+  return group && !isFreeGroup(group) ? group.direction : undefined;
+}
+
+/** The value as this pass classifies it. Text is measured as it paints:
+ * typesetFieldText gives the size and the string the layout chooses, so a
+ * value that ends on an orphan is measured with its last two words joined.
+ *
+ * A plate outside a stack is the one exception. It keeps the fit this pass
+ * classified it with before auto layout: its set sizing mode and the string
+ * as typed, though the layout paints it as Free. Generate's design fit and
+ * the import's character limits were built around that measure, so the plate
+ * rule holds inside stacks only until the rule for a plate outside one is
+ * decided (docs/design/auto-layout/PROMPT.md, D2). */
 function typeset(
   field: TemplateField,
   style: ResolvedFieldStyle,
   text: string,
   measure: LineMeasurer,
+  axis: StackAxis,
 ): TypesetText {
-  if (field.plateColor) return { text, ...fitFieldText(field, style, text, measure) };
+  if (field.plateColor && axis === undefined) {
+    return { text, ...fitFieldText(field, style, text, measure) };
+  }
   return typesetFieldText(field, style, text, measure);
 }
 
 /** Overflow-only classification of one field with one candidate text,
- * ignoring groups (those are checked against the full layout). */
+ * against its own box (a containing stack's canvas check is separate).
+ *
+ * Inside a stack, growth along the stack's direction belongs to the stack:
+ * the stack pushes its siblings and the canvas check decides. Growth across
+ * the stack, and anything outside one, still has to fit the field's box. A
+ * plate in a stack paints at its set size and hugs, so it is measured that
+ * way, with its paddings. */
 function overflowsAlone(
+  schema: MeasurableSchema,
   field: TemplateField,
   style: ResolvedFieldStyle,
   text: string,
   measure: LineMeasurer,
 ): boolean {
+  const axis = stackAxisOf(schema, field);
+  const singleLine = field.type !== "multiline";
+  const size = style.fontSizePx ?? DEFAULT_FONT_SIZE;
+  const set = () => typeset(field, style, text, measure, axis);
+
+  if (field.plateColor && axis !== undefined) {
+    const pad = platePad(field);
+    if (singleLine) {
+      return (
+        axis === "vertical" &&
+        measuredTextWidth(style, text, size, measure) + pad.x > field.width + SUBPIXEL_PX
+      );
+    }
+    const wrapWidth = Math.max(1, field.width - pad.x);
+    return (
+      axis === "horizontal" &&
+      measuredTextHeight(true, style, set().text, size, wrapWidth, measure) + pad.y >
+        field.height + SUBPIXEL_PX
+    );
+  }
+
   const mode = style.textSizing ?? "free";
-  const set = typeset(field, style, text, measure);
-  if (mode === "shrink" || mode === "fill") return set.overflows;
+  if (mode === "shrink" || mode === "fill") {
+    // A stack hugs a single line at whatever size it fits, floor included.
+    if (singleLine && axis === "horizontal") return false;
+    return set().overflows;
+  }
   // Free: the font size is fixed. A multiline box grows taller as lines
   // wrap — growth past the authored height is the overflow signal for
   // generated copy. A single line never wraps, so its signal is width.
-  const size = style.fontSizePx ?? DEFAULT_FONT_SIZE;
-  if (field.type !== "multiline") {
-    return measuredTextWidth(style, text, size, measure) > field.width;
+  if (singleLine) {
+    return axis !== "horizontal" && measuredTextWidth(style, text, size, measure) > field.width;
   }
   return (
-    measuredTextHeight(true, style, set.text, size, field.width, measure) >
-    field.height + SUBPIXEL_PX
+    axis !== "vertical" &&
+    measuredTextHeight(true, style, set().text, size, field.width, measure) >
+      field.height + SUBPIXEL_PX
   );
 }
 
@@ -125,7 +177,7 @@ export function fitsInContext(
   text: string,
   opts: LayoutOptions,
 ): boolean {
-  if (overflowsAlone(field, style, text, measure)) return false;
+  if (overflowsAlone(schema, field, style, text, measure)) return false;
   const groups = containingGroups(schema, field.fieldKey);
   if (groups.length === 0) return true;
   const layout = computeLayout(schema, { ...values, [field.fieldKey]: text }, kit, measure, opts);
@@ -196,14 +248,19 @@ export function measureProposal(
 
     const style = resolveFieldStyle(field, kit);
     let fit: FieldFit;
-    if (overflowsAlone(field, style, value, measure) || overflowingGroupKeys.has(field.fieldKey)) {
+    if (
+      overflowsAlone(schema, field, style, value, measure) ||
+      overflowingGroupKeys.has(field.fieldKey)
+    ) {
       fit = "overflows";
     } else {
       const mode = style.textSizing ?? "free";
       const base = style.fontSizePx ?? DEFAULT_FONT_SIZE;
+      // A plate in a stack fits as Free, at its set size, so it never reads
+      // as shrinking.
       fit =
         (mode === "shrink" || mode === "fill") &&
-        typeset(field, style, value, measure).fontSizePx < base
+        typeset(field, style, value, measure, stackAxisOf(schema, field)).fontSizePx < base
           ? "shrinks"
           : "fits";
     }

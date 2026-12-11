@@ -228,3 +228,66 @@ describe("checkRows — the look column", () => {
     expect(out[0].values).toEqual({ name: "Ada" });
   });
 });
+
+describe("checkRows — stacks", () => {
+  it("accepts a longer first pill that pushes its neighbour along a row", () => {
+    // CJ's row: two plated pills in a horizontal stack, 12px apart. "Part
+    // time contractor" outgrows its 208px pill, and the stack pushes the
+    // second one along instead.
+    const pill = (over: Partial<TemplateField>) =>
+      mkField({
+        y: 107,
+        height: 54,
+        fontSizePx: 32,
+        lineHeight: 1.25,
+        textSizing: "shrink",
+        align: "center",
+        plateColor: "#F2F3F0",
+        platePaddingY: 16,
+        ...over,
+      });
+    const type = pill({ fieldKey: "type", label: "Type", x: 123, width: 208, platePaddingX: 32 });
+    const where = pill({
+      fieldKey: "where",
+      label: "Where",
+      x: 343,
+      width: 290,
+      platePaddingX: 33,
+    });
+    const stacked = {
+      fields: [type, where],
+      layoutGroups: [
+        {
+          id: "row",
+          name: "Row",
+          mode: "stack" as const,
+          direction: "horizontal" as const,
+          gap: 12,
+          anchor: "start" as const,
+          align: "start" as const,
+          x: 123,
+          y: 98,
+          crossSize: 72,
+          children: ["type", "where"],
+        },
+      ],
+      canvasWidth: 953,
+      canvasHeight: 267,
+    };
+    const loose = { ...stacked, layoutGroups: undefined };
+    const problemsOf = (s: typeof stacked | typeof loose, first: string) =>
+      checkRows(s, null, [[first, "Chicago/Remote"]], ["type", "where"], measure)[0].problems.map(
+        (p) => p.kind,
+      );
+    expect(problemsOf(stacked, "Part time contractor")).toEqual([]);
+    // Outside a stack a pill keeps the measure it had before auto layout:
+    // read as Shrink text in its own box, this value shrinks to fit and the
+    // row goes through.
+    expect(problemsOf(loose, "Part time contractor")).toEqual([]);
+    // Past that floor the stack is what lets a value through. 28 characters
+    // need a 512px plate, the row still ends at 937 of 953, and the loose
+    // pill refuses them.
+    expect(problemsOf(stacked, "Part time contractor, nights")).toEqual([]);
+    expect(problemsOf(loose, "Part time contractor, nights")).toEqual(["overflows"]);
+  });
+});

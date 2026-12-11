@@ -633,6 +633,13 @@ fits it. A run with facts never asks a question first. The template chat's
 **Measure and repair in the browser.** Deno has no font stack, so the
 function can only count characters. `measureProposal` lays every value out
 against real glyphs through the same autofit and layout code that paints.
+Inside a stack, growth along the stack's direction belongs to the stack, so
+a value is too long there only when the stack leaves the canvas; growth
+across the stack still has to fit the field's own box. A plated field in a
+stack is measured the way it paints, at its set size with its paddings, and
+never counts as shrinking. A plated field outside a stack keeps the older
+measure until its rule is decided: its set sizing mode against its own box,
+with the paddings left out, though it paints at its set size.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that
 measurement, the server rewrites only those, and the result is measured
@@ -647,7 +654,10 @@ line-breaks-and-size-families program, Phase 1). A Shrink or Fill field
 first takes up to 8% more shrink, never below its floor; when that can't
 clear it, and always for Free, the last two words are joined with a
 no-break space if they fit the wrap width together and the join adds no
-line. The pair is given room for the letter spacing the browser adds after
+line. A plated field fits as Free, so it only takes the join, inside its
+paddings. Where a stack shrinks its text to fit the canvas, the join is
+taken again from the member's own text at the new size. The pair is given
+room for the letter spacing the browser adds after
 a line's last glyph, and a paragraph that holds a tab is left as typed,
 because the measure cannot know how wide the browser paints a tab. The
 joined string lives only in `LayoutResult.texts`, which the layout
