@@ -581,6 +581,15 @@ a.sp-auth-strong {
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
 }
+/* On a phone the cards stack, one to a row, so the picker keeps room for
+   the family's name. Two across at 390 it had 52 and "Manrope" needs 59;
+   one to a row it has 237, more than any listed family needs. A longer
+   name still ends in an ellipsis. */
+@media (max-width: 479.98px) {
+  .sp-onb-fonts[data-cards] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 /* Invites (6101:1793): rows of email and role, 12 apart. */
 .sp-onb-invites {
