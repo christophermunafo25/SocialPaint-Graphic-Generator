@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicWorkspace } from "@/lib/publicLink/client";
 import { postAuthor } from "@/lib/publicLink/postAuthor";
-import { CopyIcon, UserIcon } from "@/app/components/icons";
+import { CheckIcon, CopyIcon, UserIcon } from "@/app/components/icons";
 import { BrandLockup } from "../components/BrandMark";
 import { DetailField } from "../components/details/DetailsPanel";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -130,60 +130,62 @@ export function PublicFillView({
       </section>
 
       <section className="sp-pub__stage" aria-label="Preview">
-        <article className="sp-pub__post">
-          <div className="sp-pub__author">
-            <span className="sp-pub__avatar">
-              {author.photo ? (
-                <img src={author.photo} alt="" />
-              ) : (
-                <UserIcon size={20} className="ui-icon" aria-hidden />
-              )}
-            </span>
-            <span className="sp-pub__who">
-              <span className="t-label-m sp-pub__name" data-empty={author.name ? undefined : ""}>
-                {author.name ?? "Your name"}
+        <div className="sp-pub__fit">
+          <article className="sp-pub__post">
+            <div className="sp-pub__author">
+              <span className="sp-pub__avatar">
+                {author.photo ? (
+                  <img src={author.photo} alt="" />
+                ) : (
+                  <UserIcon size={20} className="ui-icon" aria-hidden />
+                )}
               </span>
-              {(author.title || author.titlePlaceholder) && (
-                <span
-                  className="t-caption-m sp-pub__role"
-                  data-empty={author.title ? undefined : ""}
-                >
-                  {author.title ?? author.titlePlaceholder}
+              <span className="sp-pub__who">
+                <span className="t-label-m sp-pub__name" data-empty={author.name ? undefined : ""}>
+                  {author.name ?? "Your name"}
                 </span>
-              )}
-            </span>
-          </div>
-          {caption && caption.value.trim() && (
-            <p className="t-body-m sp-pub__caption">{caption.value}</p>
-          )}
-          <div className="sp-pub__art">
-            {/* Canvas boundary: the form beside it keeps working even if
+                {(author.title || author.titlePlaceholder) && (
+                  <span
+                    className="t-caption-m sp-pub__role"
+                    data-empty={author.title ? undefined : ""}
+                  >
+                    {author.title ?? author.titlePlaceholder}
+                  </span>
+                )}
+              </span>
+            </div>
+            {caption && caption.value.trim() && (
+              <p className="t-body-m sp-pub__caption">{caption.value}</p>
+            )}
+            <div className="sp-pub__art">
+              {/* Canvas boundary: the form beside it keeps working even if
                 the preview can't render this template. */}
-            <ErrorBoundary
-              level="canvas"
-              context={{ templateId: template.id }}
-              resetKeys={[template, values]}
-              fallback={(retry) => (
-                <ErrorState
-                  title="We couldn't display this template."
-                  detail="Your other templates are fine. Try again, and tell your admin about this one if it keeps happening."
-                  onRetry={retry}
+              <ErrorBoundary
+                level="canvas"
+                context={{ templateId: template.id }}
+                resetKeys={[template, values]}
+                fallback={(retry) => (
+                  <ErrorState
+                    title="We couldn't display this template."
+                    detail="Your other templates are fine. Try again, and tell your admin about this one if it keeps happening."
+                    onRetry={retry}
+                  />
+                )}
+              >
+                <SchemaRenderer
+                  ref={rendererRef}
+                  schema={paintSchema}
+                  values={values}
+                  brandKit={brandKit}
+                  instrument={instrument}
+                  onWarnings={onWarnings}
+                  variantId={variantId}
+                  emptyFields="hideOptional"
                 />
-              )}
-            >
-              <SchemaRenderer
-                ref={rendererRef}
-                schema={paintSchema}
-                values={values}
-                brandKit={brandKit}
-                instrument={instrument}
-                onWarnings={onWarnings}
-                variantId={variantId}
-                emptyFields="hideOptional"
-              />
-            </ErrorBoundary>
-          </div>
-        </article>
+              </ErrorBoundary>
+            </div>
+          </article>
+        </div>
         {layoutWarning && (
           <p role="status" className="t-caption-m sp-pub__note">
             {layoutWarning}
@@ -302,13 +304,40 @@ function StylePicker({
 
 /** Caption: the label with a copy button at the end of its row, over the
  * caption the visitor can still edit. */
+/** Puts text on the clipboard. Where the async clipboard is missing or
+ * refuses (an embedded page without the permission, an older browser), it
+ * falls back to copying a selected off-screen text area. True when one of
+ * the two took. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      area.remove();
+    }
+  }
+}
+
 function CaptionField({ value, onChange }: { value: string; onChange(next: string): void }) {
   const id = useId();
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const copy = async () => {
-    await navigator.clipboard.writeText(value);
+    // A denied or missing clipboard must not claim Copied: the icon stays.
+    if (!(await copyText(value))) return;
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), CONFIRM_MS);
@@ -322,7 +351,7 @@ function CaptionField({ value, onChange }: { value: string; onChange(next: strin
         <IconButton
           variant="outline"
           size="sm"
-          icon={CopyIcon}
+          icon={copied ? CheckIcon : CopyIcon}
           label={copied ? "Copied" : "Copy caption"}
           onClick={() => void copy()}
         />

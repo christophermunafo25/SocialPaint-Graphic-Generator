@@ -33,6 +33,29 @@ vi.mock("../components/SchemaRenderer", () => ({
   }),
 }));
 
+// happy-dom cannot decode a picture, so a picked file arrives as its
+// downscaled original at once, and the cropper is a stand-in that shows
+// which picture it opened on and applies a fixed crop.
+vi.mock("@/app/components/imageUpload", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app/components/imageUpload")>()),
+  readAndDownscale: vi.fn(async () => "data:image/png;base64,ORIGINAL"),
+}));
+vi.mock("@/app/components/ImageCropper", () => ({
+  ImageCropper: ({
+    imageSrc,
+    onCropComplete,
+  }: {
+    imageSrc: string;
+    onCropComplete(cropped: string): void;
+  }) => (
+    <div role="dialog" aria-label="Crop image" data-src={imageSrc}>
+      <button type="button" onClick={() => onCropComplete("data:image/png;base64,CROPPED")}>
+        Apply crop
+      </button>
+    </div>
+  ),
+}));
+
 const { fetchPublicTemplate } = await import("@/lib/publicLink/client");
 const { PublicFillPage } = await import("./PublicFillPage");
 
@@ -379,6 +402,25 @@ describe("PublicFillPage", () => {
     await userEvent.click(dark);
     expect(dark.getAttribute("aria-checked")).toBe("true");
     expect(light.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("lets the visitor adjust a photo's crop after it is uploaded", async () => {
+    const person: TemplateSchema = {
+      ...TEMPLATE,
+      fields: [field("headshot", { type: "image", label: "Headshot", optional: true })],
+    };
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: person }));
+    render(<PublicFillPage token="tok" />);
+    await screen.findByRole("button", { name: /^Headshot: Add a headshot/ });
+    expect(screen.queryByRole("button", { name: "Adjust crop" })).toBeNull();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    await userEvent.upload(input, new File(["x"], "me.png", { type: "image/png" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Apply crop" }));
+    expect(screen.queryByRole("dialog", { name: "Crop image" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Adjust crop" }));
+    // It opens on the uncropped original, not on the crop already applied.
+    const cropper = screen.getByRole("dialog", { name: "Crop image" });
+    expect(cropper.getAttribute("data-src")).toBe("data:image/png;base64,ORIGINAL");
   });
 
   it("gives Caption one copy control, an icon button in its label row (D19 b)", async () => {

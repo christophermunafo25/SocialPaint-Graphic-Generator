@@ -661,6 +661,8 @@ button.sp-tcard {
   font: 500 13px/18px var(--font-sans);
   letter-spacing: -0.02em;
   color: var(--text-primary);
+  padding-block: 0.5em;
+  margin-block: -0.5em;
 }
 /* Style: one tile per look, 72 by 88 at radius 10 with 4 inside (the
    frame's 3, on the scale), the chosen one ringed in text/primary. Each draws the visitor's graphic in
@@ -721,6 +723,49 @@ button.sp-tcard {
   padding: calc(var(--space-64) + var(--space-16)) var(--space-24) var(--space-24);
   background: var(--_pub-stage);
 }
+/* From 1024 the stage is held to the window and never scrolls (CJ,
+   2026-12-11): the post sits in the room between the stage's top and the
+   credit, and its width is whatever lets the whole graphic show. That is
+   the smallest of 480, the room's width, and the room's height less the
+   post's chrome (the author row, three caption lines and the hairlines),
+   times the graphic's ratio. */
+@media (min-width: 1024px) {
+  .sp-pub__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding-top: var(--space-64);
+  }
+  .sp-pub__fit {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-height: 0;
+    container-type: size;
+  }
+  .sp-pub__fit .sp-pub__post {
+    --_post-chrome: calc(
+      var(--space-16) + 40px + var(--space-12) + 3 * 20px + var(--space-12) + 2 *
+        var(--stroke-hairline)
+    );
+    width: min(480px, 100cqw, (100cqh - var(--_post-chrome)) * var(--art-ratio));
+    max-width: none;
+  }
+  .sp-pub__stage .sp-pub__credit {
+    margin-top: 0;
+    padding-top: var(--space-24);
+  }
+}
+.sp-pub__fit {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
 /* The post, as the visitor's network will see it: their photo, name and
    title, the caption to three lines, and the graphic edge to edge. */
 .sp-pub__post {
@@ -762,11 +807,16 @@ button.sp-tcard {
   gap: var(--space-6);
   min-width: 0;
 }
+/* One line each, cut with an ellipsis. The text is trimmed to its
+   capitals, so the clip box reaches past the ascenders and descenders
+   (a "y" or "g" in a name) without moving the line. */
 .sp-pub__name,
 .sp-pub__role {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 .sp-pub__role {
   color: var(--text-secondary);
