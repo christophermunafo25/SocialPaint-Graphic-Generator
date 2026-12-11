@@ -36,13 +36,13 @@
   max-width: min(560px, calc(100vw - 32px));
 }
 
-/* A save error under the header. */
+/* A save error under the header: the Alert, 24 above the page's content
+   (the overview's own gap spaces it there). */
 .sp-bs-error {
   margin: 0 0 var(--space-24);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-sm);
-  background: var(--feedback-error-surface);
-  color: var(--feedback-error-text);
+}
+.sp-bs-overview > .sp-bs-error {
+  margin: 0;
 }
 
 /* ── Overview (13:9043) ── */
@@ -85,14 +85,16 @@
   display: flex;
   gap: var(--space-4);
 }
+/* A step's bar, as the Progress steps draw it: a track on surface/soft,
+   done in text/primary. */
 .sp-bs-strip__bar {
   width: 32px;
   height: 4px;
-  border-radius: var(--radius-xs);
-  background: var(--surface-sunken);
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
 }
 .sp-bs-strip__bar[data-ready="true"] {
-  background: var(--surface-inverse);
+  background: var(--text-primary);
 }
 
 /* Three columns of category cards, 16 apart; two under 1024, one under 480. */
@@ -124,20 +126,15 @@
   text-decoration: none;
 }
 /* The cards you click as a whole (a section, a color, a logo): hover turns
-   its edge to border/card-hover and a pointer press shrinks it to
-   0.98 (RULES.md section 6). Loading cards and image cards stay still. */
+   the edge to border/card-hover and nothing moves, as Creator's cards
+   (patterns.md section 5). */
 :is(a.sp-bs-cat, button.sp-bs-color, button.sp-bs-logo) {
-  transition:
-    scale var(--motion-duration-fast) var(--motion-easing-standard),
-    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   :is(a.sp-bs-cat, button.sp-bs-color:not([aria-expanded="true"]), button.sp-bs-logo):hover {
     box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
   }
-}
-:root[data-input="pointer"] :is(a.sp-bs-cat, button.sp-bs-color, button.sp-bs-logo):active {
-  scale: 0.98;
 }
 /* The cover keeps its 3:2 shape at every width (CJ, 2026-11-20). */
 .sp-bs-cat__cover {
@@ -145,6 +142,11 @@
   aspect-ratio: 3 / 2;
   border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
   background: var(--surface-sunken);
+}
+/* Loading, the cover is a skeleton of the same shape. */
+.sp-bs-cat__cover.ui-skeleton {
+  height: auto;
+  background-color: var(--surface-skeleton);
 }
 .sp-bs-cat__cover img {
   display: block;
@@ -155,7 +157,7 @@
 .sp-bs-cat__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   min-width: 0;
   padding: var(--space-24) var(--space-8) var(--space-16);
 }
@@ -171,7 +173,7 @@
   color: var(--text-secondary);
 }
 
-/* The "+ Add" slot that ends every collection (13:9455). */
+/* The Add slot that ends every collection (13:9455). */
 .sp-bs-add {
   box-sizing: border-box;
   display: flex;
@@ -199,6 +201,16 @@
 label.sp-bs-add:focus-within {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
+}
+/* The plus 8 before its label. The plus overflows the label's trimmed line
+   instead of heightening it, so the label keeps the place its text held. */
+.sp-bs-add__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-bs-add__label > .ui-icon {
+  margin-block: calc(var(--size-icon-sm) / -2);
 }
 .sp-bs-add__detail {
   color: var(--text-secondary);
@@ -264,23 +276,16 @@ label.sp-bs-add:focus-within {
   background: var(--swatch);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
 }
+/* The role, an overlay Tag 8 in from the swatch's corner. */
 .sp-bs-color__role {
   position: absolute;
   top: var(--space-8);
   left: var(--space-8);
-  /* The role tag as drawn on a swatch (6085:1662): 16 tall, Caption/S. */
-  height: 16px;
-  padding: 0 var(--space-8);
-  border-radius: var(--radius-chip);
-}
-.sp-bs-color__role > .t-label-xs {
-  font: var(--type-caption-s);
-  letter-spacing: var(--type-caption-s-tracking);
 }
 .sp-bs-color__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-6);
   min-width: 0;
   padding: var(--space-20) var(--space-4) var(--space-6);
 }
@@ -541,7 +546,7 @@ label.sp-bs-add:focus-within {
   }
 }
 
-/* ── Type styles and Fonts: one list card (13:10975, 13:13776) ── */
+/* ── Type styles and Fonts: one flat list card (13:10975, 13:13776) ── */
 .sp-bs-list {
   box-sizing: border-box;
   display: flex;
@@ -549,10 +554,8 @@ label.sp-bs-add:focus-within {
   gap: var(--space-8);
   padding: var(--space-8);
   border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow:
-    inset 0 0 0 var(--stroke-hairline) var(--border-raised),
-    var(--elevation-1-raised);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
 }
 .sp-bs-list__rows {
@@ -579,6 +582,8 @@ label.sp-bs-add:focus-within {
   width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
   white-space: nowrap;
   color: var(--text-primary);
 }
@@ -608,6 +613,8 @@ label.sp-bs-add:focus-within {
 .sp-bs-style__face > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
   white-space: nowrap;
 }
 .sp-bs-style__values {
@@ -732,7 +739,7 @@ label.sp-bs-add:focus-within {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   width: 220px;
   min-width: 0;
 }
@@ -762,6 +769,8 @@ label.sp-bs-add:focus-within {
   overflow: hidden;
   font-size: 18px;
   text-overflow: ellipsis;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
   white-space: nowrap;
   color: var(--text-secondary);
 }
@@ -790,9 +799,6 @@ label.sp-bs-add:focus-within {
   border: var(--stroke-hairline) dashed var(--text-secondary);
   border-radius: var(--radius-lg);
   color: var(--text-primary);
-}
-.sp-bs-images-empty > p {
-  margin: 0;
 }
 .sp-bs-images-empty[data-active="true"] {
   background: var(--state-hover);
@@ -851,7 +857,7 @@ label.sp-bs-add:focus-within {
 .sp-bs-image__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   min-width: 0;
   padding: var(--space-6) 0 var(--space-8) var(--space-4);
 }
@@ -895,7 +901,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   gap: var(--space-24);
 }
-/* Two equal raised cards, 24 apart; stacked under 768. */
+/* Two equal cards, 24 apart; stacked under 768. */
 .sp-bs-import {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -926,9 +932,7 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-import__status {
   background: var(--surface-raised);
-  box-shadow:
-    inset 0 0 0 var(--stroke-hairline) var(--border-raised),
-    var(--elevation-1-raised);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
 }
 .sp-bs-import__leg > p,
 .sp-bs-import__status > p {
@@ -943,21 +947,11 @@ label.sp-bs-add:focus-within {
   flex: 1;
   min-width: 0;
 }
-/* Choose tokens.json: a neutral md button that is also the file picker and
-   a drop target, so it stays a label around the input. */
+/* Choose tokens.json: the neutral md Button, drawn on a label because it is
+   also the file picker and a drop target. A file held over it lights it as
+   a hover does. */
 .sp-bs-import__choose {
-  box-sizing: border-box;
-  display: inline-flex;
   align-self: flex-start;
-  align-items: center;
-  height: var(--size-control-md);
-  padding: 0 var(--space-16);
-  border-radius: var(--radius-sm);
-  --_fill: var(--action-neutral);
-  --_hover: var(--action-neutral-hover);
-  --_pressed: var(--action-neutral-pressed);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
-  color: var(--text-primary);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -966,7 +960,7 @@ label.sp-bs-add:focus-within {
   outline-offset: var(--focus-offset);
 }
 .sp-bs-import__choose[data-active="true"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--text-secondary);
+  --_fill: var(--action-neutral-hover);
 }
 .sp-bs-import__note {
   color: var(--text-secondary);
@@ -1040,6 +1034,8 @@ label.sp-bs-add:focus-within {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 .sp-bs-inline__pencil {
   color: var(--text-secondary);

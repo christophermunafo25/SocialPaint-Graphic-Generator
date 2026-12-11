@@ -1,8 +1,9 @@
 import React from "react";
+import { PlusIcon } from "@/app/components/icons";
 import { useFileDrop } from "@/lib/useFileDrop";
 
 interface AddSlotProps {
-  /** Rendered as "+ {label}" — pass "Add color", "Add logo", … */
+  /** Rendered after a plus: "Add color", "Add logo" and so on. */
   label: string;
   /** Optional detail line, e.g. "SVG or PNG". */
   detail?: string;
@@ -16,9 +17,10 @@ interface AddSlotProps {
   style?: React.CSSProperties;
 }
 
-/** The dashed "+ Add" slot that ends every collection (13:9455): radius/lg,
- * a hairline dashed edge in text/secondary, the label in Button/M. A file slot
- * takes a drop too, and lights up under one (PHASE-6 §9 D9). */
+/** The dashed Add slot that ends every collection (13:9455): radius/lg, a
+ * hairline dashed edge in text/secondary, a 16 plus 8 before the label in
+ * Label/M, as a button draws its icon. A file slot takes a drop too, and
+ * lights up under one (PHASE-6 §9 D9). */
 export function AddSlot({
   label,
   detail,
@@ -32,7 +34,10 @@ export function AddSlot({
 
   const body = (
     <>
-      <span className="t-label-m sp-bs-add__label">+ {label}</span>
+      <span className="sp-bs-add__label">
+        <PlusIcon size={16} className="ui-icon" aria-hidden />
+        <span className="t-label-m">{label}</span>
+      </span>
       {detail && <span className="t-caption-m sp-bs-add__detail">{detail}</span>}
     </>
   );

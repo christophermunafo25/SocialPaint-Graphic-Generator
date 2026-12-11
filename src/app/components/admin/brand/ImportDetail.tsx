@@ -4,7 +4,7 @@ import { stores } from "@/lib/stores";
 import { parseDesignTokens } from "@/lib/brand/designSystemImport";
 import { useFileDrop } from "@/lib/useFileDrop";
 import { useAsync } from "@/lib/useAsync";
-import { Button, Input, ProgressBar } from "../../primitives";
+import { Alert, Button, Input, ProgressBar } from "../../primitives";
 import { routeToUrl } from "../../../router";
 import { mergeImportedColors } from "./kitOps";
 import type { BrandDraft, KitShape } from "./kitPlumbing";
@@ -126,7 +126,7 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
       <div className="sp-bs-import">
         {figmaConfigured && (
           <section className="sp-bs-import__leg" aria-labelledby="sp-bs-import-figma">
-            <p id="sp-bs-import-figma" className="t-label-s">
+            <p id="sp-bs-import-figma" className="t-label-l">
               From a Figma file
             </p>
             {figmaConnected ? (
@@ -179,13 +179,15 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
         )}
 
         <section className="sp-bs-import__leg" aria-labelledby="sp-bs-import-tokens">
-          <p id="sp-bs-import-tokens" className="t-label-s">
+          <p id="sp-bs-import-tokens" className="t-label-l">
             From a tokens file
           </p>
           <label
             {...tokensDrop.bind}
             data-active={tokensDrop.active}
-            className="ui-tint sp-bs-import__choose"
+            className="ui-reset ui-fill ui-btn sp-bs-import__choose"
+            data-kind="neutral"
+            data-size="md"
           >
             <span className="t-label-m">Choose tokens.json</span>
             <input
@@ -202,11 +204,7 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
         </section>
       </div>
 
-      {error && (
-        <p className="t-caption-m sp-bs-error-line" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Alert tone="error" title={error} />}
 
       {importing && phase.visible && (
         <section className="sp-bs-import__status" role="status" aria-live="polite">
@@ -240,7 +238,7 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
             </a>
             <button
               type="button"
-              className="ui-reset ui-ring t-label-m sp-bs-link sp-bs-link--quiet"
+              className="ui-reset ui-ring t-label-m sp-bs-link"
               onClick={() => {
                 undo(phase.snapshot);
                 setPhase({ state: "idle" });

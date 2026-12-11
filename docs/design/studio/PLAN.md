@@ -37,8 +37,8 @@ Run them in order, one pull request each. `IMPLEMENT.md` says how.
 | S2 | Shell | The 240 sidebar with the workspace switcher and the Studio group, the page header pattern, Creator as the area's label (`PHASE-S2.md`) | Every page sits in the new shell and header | Done (#244) |
 | S3 | Creator | The library (01), the New template page (02) and the template hub (03) | 01 to 03 match their frames, Light and Dark | Done (#246) |
 | S4 | Editor | The editor's top bar, layers panel, stage and inspector in Design and Form modes (04) | 04 matches its frames in both themes; fidelity checker passes | Done (#247) |
-| S5 | Public link | The focused New public link and Edit link pages with the live preview (06) | 06 matches its frame; links work end to end | In review |
-| S6 | Brand Studio | The new look on Brand Studio's current layout and function | Every Brand Studio route restyled, nothing moved | Not started |
+| S5 | Public link | The focused New public link and Edit link pages with the live preview (06) | 06 matches its frame; links work end to end | Done (#249) |
+| S6 | Brand Studio | The new look on Brand Studio's current layout and function | Every Brand Studio route restyled, nothing moved | In review |
 | S7 | Inherited areas and cleanup | Brand Templates, Generate, Insights, Settings, sign in and onboarding on the new kit; deprecated names removed; the readiness tests run and recorded | Nothing deprecated left in use | Not started |
 
 **Roadmap phases.** Each starts only with CJ's go-ahead and gets its own prompt then.
