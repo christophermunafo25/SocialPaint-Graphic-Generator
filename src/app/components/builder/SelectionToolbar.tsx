@@ -66,7 +66,7 @@ function ToolbarButton({
       style={{
         width: 26,
         height: 26,
-        color: destructive ? "var(--destructive)" : "var(--text-secondary)",
+        color: destructive ? "var(--feedback-error-text)" : "var(--text-secondary)",
         opacity: disabled ? 0.4 : 1,
         cursor: disabled ? "default" : "pointer",
       }}
@@ -134,7 +134,9 @@ function FillButton({
             height: 14,
             borderRadius: 3,
             border: "1px solid var(--border-strong)",
-            background: hasGradient ? "var(--bg-hover)" : (field.colorHex ?? "var(--bg-hover)"),
+            background: hasGradient
+              ? "var(--surface-sunken)"
+              : (field.colorHex ?? "var(--surface-sunken)"),
           }}
         />
       </button>

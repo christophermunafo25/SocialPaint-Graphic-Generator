@@ -417,7 +417,7 @@ button.sp-tcard {
   min-width: 0;
 }
 /* The stage (2322:931): surface/sunken at radius/lg, 40 in from its
-   edges, the graphic centred on it at radius/lg with Elevation/1. */
+   edges, the graphic centred on it at radius/lg. */
 .sp-fill__stage {
   box-sizing: border-box;
   display: flex;
@@ -436,7 +436,6 @@ button.sp-tcard {
   aspect-ratio: var(--art-ratio, 1);
   overflow: hidden;
   border-radius: var(--radius-lg);
-  box-shadow: var(--elevation-1-raised);
 }
 .sp-fill__note {
   margin: var(--space-16) 0 0;
@@ -725,9 +724,8 @@ button.sp-tcard {
 /* ── The Details panel (new brand, 2322:918; 13:8148 in the template chat) ──
    One component, configured per place (DetailsPanel.tsx): the title in
    Title/Card, the fields 16 apart, then the footer, each 20 apart and 20
-   in from the panel's edges, on surface/raised at radius/lg with
-   Elevation/1. */
-/* ElevenLabs E1: raised surfaces are flat, so a panel on the white page draws a border/raised hairline (inside the box, so nothing moves). Details panel 6227:2623. */
+   in from the panel's edges: a panel on surface/raised at radius/lg with a
+   border/raised hairline inside the box, so nothing moves, and no shadow. */
 .sp-details {
   box-sizing: border-box;
   display: flex;
@@ -940,8 +938,8 @@ button.sp-tcard {
   flex-direction: column;
   padding: var(--space-8);
   border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-1-raised);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
 }
 .sp-tchat-looks__well {

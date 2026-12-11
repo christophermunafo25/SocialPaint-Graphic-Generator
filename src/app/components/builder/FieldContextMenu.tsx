@@ -68,10 +68,9 @@ export function FieldContextMenu({ x, y, actions, onClose }: FieldContextMenuPro
             onClose();
             a.onSelect();
           }}
-          className="w-full flex items-center justify-between gap-6 px-3 py-1.5 text-left"
+          className="t-body-m w-full flex items-center justify-between gap-6 px-3 py-1.5 text-left"
           style={{
-            fontSize: 12.5,
-            color: a.destructive ? "var(--destructive)" : "var(--text-primary)",
+            color: a.destructive ? "var(--feedback-error-text)" : "var(--text-primary)",
             opacity: a.disabled ? 0.4 : 1,
             cursor: a.disabled ? "default" : "pointer",
             borderTop: a.separated ? "1px solid var(--border-subtle)" : undefined,
@@ -79,7 +78,8 @@ export function FieldContextMenu({ x, y, actions, onClose }: FieldContextMenuPro
             paddingTop: a.separated ? 6 : undefined,
           }}
           onMouseEnter={(e) => {
-            if (!a.disabled) (e.currentTarget as HTMLElement).style.background = "var(--bg-raised)";
+            if (!a.disabled)
+              (e.currentTarget as HTMLElement).style.background = "var(--state-hover)";
           }}
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLElement).style.background = "transparent";
@@ -88,12 +88,8 @@ export function FieldContextMenu({ x, y, actions, onClose }: FieldContextMenuPro
           {a.label}
           {a.shortcut && (
             <span
-              style={{
-                fontFamily: "var(--font-sans)",
-                fontVariantNumeric: "tabular-nums",
-                fontSize: 10,
-                color: "var(--text-secondary)",
-              }}
+              className="t-caption-m"
+              style={{ fontVariantNumeric: "tabular-nums", color: "var(--text-secondary)" }}
             >
               {a.shortcut}
             </span>
