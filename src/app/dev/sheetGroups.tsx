@@ -402,13 +402,8 @@ const LOOKS = [
  * use. */
 const SAMPLE_PHOTO = photoPlaceholder;
 
-/** Sample looks and a link for the Public links dialog (168:758): the
- * local backend issues no links. */
-const SAMPLE_LOOKS = [
-  { id: "moss", name: "Moss", isDefault: true, overrides: {} },
-  { id: "lime", name: "Lime", overrides: {} },
-  { id: "ocean", name: "Ocean", overrides: {} },
-];
+/** A link for the Public links dialog (168:758): the local backend issues
+ * no links. */
 const SAMPLE_LINKS = [
   {
     id: "link-1",
@@ -803,8 +798,6 @@ function ContainersGroup() {
       <ModalPanel title="Public links" icon={LinkIcon} className="sp-links-dialog">
         <PublicLinksBody
           state="ready"
-          variants={SAMPLE_LOOKS}
-          defaults={{ allowUploads: true, expiryDays: null, useCap: null }}
           links={SAMPLE_LINKS}
           loadError={false}
           onRetryLoad={() => {}}
@@ -812,12 +805,10 @@ function ContainersGroup() {
           error={null}
           freshUrl={null}
           missingAssets={null}
-          onCreate={() => {}}
           onRevoke={() => {}}
           onRegenerate={() => {}}
-          onPin={() => {}}
-          onToggleUploads={() => {}}
-          onSavePage={async () => {}}
+          onNew={() => {}}
+          onEdit={() => {}}
         />
       </ModalPanel>
       <CustomizePageSample />

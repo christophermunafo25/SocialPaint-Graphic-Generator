@@ -1031,37 +1031,20 @@ button.sp-tcard {
   margin: 0;
   color: var(--feedback-error-text);
 }
-.sp-links__fresh,
-.sp-links__form {
+.sp-links__fresh {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
 }
-.sp-links__form > h3,
-.sp-links__list > h3 {
-  margin: 0;
-}
-/* Stops working after and Open limit, 12 apart. */
-.sp-links__pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-12);
-}
-@media (max-width: 599px) {
-  .sp-links__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.sp-links__toggle {
+/* Links, and New link at the end of its row. */
+.sp-links__listhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
 }
-.sp-links__divider {
+.sp-links__listhead > h3 {
   margin: 0;
-  border: 0;
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
 .sp-links__list {
   display: flex;
@@ -1105,16 +1088,6 @@ button.sp-tcard {
   .sp-links__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-.sp-links__look {
-  width: 180px;
-}
-/* A link's Page row: Customized when its page has anything of its own,
-   then Customize or Edit, 8 apart. */
-.sp-links__page {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
 }
 
 /* ── Customize page (migration 0053; CJ, 2026-12-09): the link's page

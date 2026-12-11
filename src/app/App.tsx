@@ -29,6 +29,7 @@ import { useOnboardingServices } from "./components/onboarding/services";
 import { AdminTemplates } from "./components/admin/AdminTemplates";
 import { NewTemplatePage } from "./components/admin/NewTemplatePage";
 import { TemplateHubPage } from "./components/admin/TemplateHubPage";
+import { TemplateLinkPage } from "./components/admin/TemplateLinkPage";
 import { TemplateBuilder } from "./components/builder/TemplateBuilder";
 import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
@@ -297,6 +298,16 @@ function Screen() {
         {!gated && route.name === "newTemplate" && <NewTemplatePage />}
         {!gated && route.name === "templateHub" && (
           <TemplateHubPage key={route.templateId} templateId={route.templateId} />
+        )}
+        {!gated && route.name === "templateLink" && (
+          // A public link's focused page draws its own bar, like the editor.
+          <Page kind="bare">
+            <TemplateLinkPage
+              key={`${route.templateId}:${route.linkId ?? "new"}`}
+              templateId={route.templateId}
+              linkId={route.linkId}
+            />
+          </Page>
         )}
         {!gated && route.name === "builder" && (
           // The editor fills Main with its own bar and regions. Keyed: the
