@@ -96,7 +96,7 @@ export const TOAST_MS = 5000;
  * with the way back one click away. */
 export function useBrandDraft() {
   const { company } = useAuth();
-  const { kit, assets, refresh } = useBrand();
+  const { kit, kitFor, assets, refresh } = useBrand();
 
   const [draft, setDraft] = useState<KitShape>(() => kitShape(kit));
   const [history, setHistory] = useState<KitShape[]>([]);
@@ -109,25 +109,40 @@ export function useBrandDraft() {
 
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  /** The workspace whose kit the draft holds. A switch moves `company` at
-   * once, and the draft follows only when the new kit loads. */
-  const draftInRef = useRef(kit?.companyId ?? company?.id ?? null);
+  /** The workspace whose kit the draft holds, null until a load says. A
+   * switch moves `company` at once, and the draft follows only when the new
+   * load lands. */
+  const draftInRef = useRef(
+    kit ? kit.companyId : company && kitFor === company.id ? company.id : null,
+  );
 
   // Adopt a kit only when a DIFFERENT one arrives (first load, company
   // switch). Our own saves refresh the context, and re-adopting there would
   // fight whatever the user typed while the write was in flight.
   const adoptedKitIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!kit || adoptedKitIdRef.current === kit.id) return;
-    adoptedKitIdRef.current = kit.id;
-    const adopted = kitShape(kit);
+    let adopted: KitShape;
+    let workspace: string;
+    if (kit) {
+      if (adoptedKitIdRef.current === kit.id) return;
+      adoptedKitIdRef.current = kit.id;
+      adopted = kitShape(kit);
+      workspace = kit.companyId;
+    } else {
+      // A workspace with no kit, once its own load says so, starts from the
+      // defaults, as opening Brand Studio there does.
+      if (!company || kitFor !== company.id || draftInRef.current === company.id) return;
+      adoptedKitIdRef.current = null;
+      adopted = kitShape(null);
+      workspace = company.id;
+    }
     setDraft(adopted);
     // At once, not at the next render, so no write can pair the new
     // workspace with the old draft.
     draftRef.current = adopted;
-    draftInRef.current = kit.companyId;
+    draftInRef.current = workspace;
     setHistory([]);
-  }, [kit]);
+  }, [kit, kitFor, company]);
 
   const saveTimer = useRef<number | undefined>(undefined);
   const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { BrandKit } from "@/lib/types";
 import { BrandStudio } from "./BrandStudio";
+import { kitShape } from "./brand/kitPlumbing";
 
 const KIT = {
   id: "kit-1",
@@ -22,11 +23,24 @@ const OTHER_KIT = {
 // The same objects on every render, as the real contexts give: a new company
 // each time would restart the bindings' template load on every render.
 const AUTH = { company: { id: "co-1" } };
-const BRAND = { kit: KIT, assets: [], loading: false, refresh: async () => {} };
+interface BrandMock {
+  kit: BrandKit | null;
+  kitFor: string | null;
+  assets: never[];
+  loading: boolean;
+  refresh(): Promise<void>;
+}
+const BRAND: BrandMock = {
+  kit: KIT,
+  kitFor: "co-1",
+  assets: [],
+  loading: false,
+  refresh: async () => {},
+};
 const ROUTER = { navigate: () => {}, route: { name: "brandStudio", category: "colors" } };
 /** Replaced to switch workspaces, and to load the new one's kit. */
 let auth = AUTH;
-let brand = BRAND;
+let brand: BrandMock = BRAND;
 
 const { upsert } = vi.hoisted(() => ({ upsert: vi.fn() }));
 vi.mock("@/lib/auth/AuthContext", () => ({ useAuth: () => auth }));
@@ -125,7 +139,7 @@ describe("BrandStudio after a failed save", () => {
     await settle();
 
     auth = { company: { id: "co-2" } };
-    brand = { ...BRAND, kit: OTHER_KIT };
+    brand = { ...BRAND, kit: OTHER_KIT, kitFor: "co-2" };
     rerender(<BrandStudio category="colors" />);
     await settle();
     unmount();
@@ -186,10 +200,76 @@ describe("BrandStudio's waiting edit across a workspace switch", () => {
 
     // The new kit loads before the autosave set for the old workspace fires.
     auth = { company: { id: "co-2" } };
-    brand = { ...BRAND, kit: OTHER_KIT };
+    brand = { ...BRAND, kit: OTHER_KIT, kitFor: "co-2" };
     rerender(<BrandStudio category="colors" />);
     await settle();
     expect(upsert).not.toHaveBeenCalled();
     expect(closingAsks()).toBe(false);
+  });
+});
+
+describe("BrandStudio in a workspace with no kit", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    upsert.mockReset().mockResolvedValue(undefined);
+    auth = AUTH;
+    brand = BRAND;
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const WITH_RULE = { ...BRAND, kit: { ...KIT, guidelines: ["Keep it calm"] } as BrandKit };
+  const NO_KIT = { ...BRAND, kit: null, kitFor: "co-2" };
+
+  it("starts from the defaults after a switch, and saves there", async () => {
+    brand = WITH_RULE;
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+
+    // The new workspace's load lands, with no kit.
+    auth = { company: { id: "co-2" } };
+    brand = NO_KIT;
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert.mock.lastCall?.[0]).toBe("co-2");
+    expect(upsert.mock.lastCall?.[1].guidelines).toEqual([]);
+    expect(upsert.mock.lastCall?.[1].colors).toHaveLength(kitShape(null).colors.length + 1);
+  });
+
+  it("waits for the new workspace's own load before taking the defaults", async () => {
+    // A workspace with no kit, then a switch whose load hasn't landed.
+    auth = AUTH;
+    brand = { ...BRAND, kit: null, kitFor: "co-1" };
+    const { rerender, unmount } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+
+    auth = { company: { id: "co-2" } };
+    rerender(<BrandStudio category="colors" />);
+    unmount();
+    await settle();
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("takes a workspace's own kit back when you return to it", async () => {
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    auth = { company: { id: "co-2" } };
+    brand = NO_KIT;
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+
+    auth = AUTH;
+    rerender(<BrandStudio category="colors" />);
+    brand = BRAND;
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert.mock.lastCall?.[0]).toBe("co-1");
+    expect(upsert.mock.lastCall?.[1].colors).toHaveLength(1);
   });
 });
