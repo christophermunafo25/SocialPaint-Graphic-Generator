@@ -39,7 +39,7 @@ Run them in order, one pull request each. `IMPLEMENT.md` says how.
 | S4 | Editor | The editor's top bar, layers panel, stage and inspector in Design and Form modes (04) | 04 matches its frames in both themes; fidelity checker passes | Done (#247) |
 | S5 | Public link | The focused New public link and Edit link pages with the live preview (06) | 06 matches its frame; links work end to end | Done (#249) |
 | S6 | Brand Studio | The new look on Brand Studio's current layout and function | Every Brand Studio route restyled, nothing moved | Done (#250) |
-| S7 | Inherited areas and cleanup | Brand Templates, Generate, Insights, Settings, sign in and onboarding on the new kit; deprecated names removed; the readiness tests run and recorded | Nothing deprecated left in use | In review |
+| S7 | Inherited areas and cleanup | Brand Templates, Generate, Insights, Settings, sign in and onboarding on the new kit; deprecated names removed; the readiness tests run and recorded | Nothing deprecated left in use | Done (#252) |
 
 **Roadmap phases.** Each starts only with CJ's go-ahead and gets its own prompt then.
 
