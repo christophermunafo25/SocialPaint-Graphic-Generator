@@ -31,7 +31,8 @@ import { ErrorState } from "../ErrorState";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
 import { PlusIcon } from "@/app/components/icons";
-import { Button, PageHeader } from "../primitives";
+import { Button, EmptyState, PageHeader } from "../primitives";
+import { AREA_ICON } from "../areas";
 import { LibrarySearch } from "../templates/LibrarySearch";
 import { PlatformFilter } from "../templates/PlatformFilter";
 import { HistoryCard } from "./HistoryCard";
@@ -316,25 +317,27 @@ export function GenerateHistoryPage() {
   let body: React.ReactNode;
   if (noChats) {
     body = (
-      <div className="sp-emptystate">
-        <p className="sp-emptystate__title">{NO_CHATS}</p>
-        <div className="sp-emptystate__actions">
-          <Button kind="primary" size="sm" icon={PlusIcon} onClick={newChat}>
+      <EmptyState
+        icon={AREA_ICON.generate}
+        title={NO_CHATS}
+        action={
+          <Button kind="primary" icon={PlusIcon} onClick={newChat}>
             New chat
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   } else if (empty) {
     body = (
-      <div className="sp-emptystate">
-        <p className="sp-emptystate__title">{noMatch(query)}</p>
-        <div className="sp-emptystate__actions">
-          <Button kind="neutral" size="sm" onClick={() => setFilter({ platform: null, q: "" })}>
+      <EmptyState
+        icon={AREA_ICON.generate}
+        title={noMatch(query)}
+        action={
+          <Button kind="neutral" onClick={() => setFilter({ platform: null, q: "" })}>
             Clear
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   } else if (failed && list.items.length === 0) {
     body = (

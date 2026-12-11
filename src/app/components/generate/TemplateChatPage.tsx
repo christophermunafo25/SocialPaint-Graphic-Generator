@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useAsync } from "@/lib/useAsync";
 import { useRouter } from "../../router";
 import { Page } from "../layout/Page";
-import { Button } from "../primitives";
+import { Button, EmptyState } from "../primitives";
+import { AREA_ICON } from "../areas";
 import { ChatLoading, ChatUnavailable } from "./ChatLoadStates";
 import { requestComposerFocus, requestHistoryFocus } from "./composerFocus";
 import { GenerateChat } from "./GeneratePage";
@@ -138,11 +139,16 @@ export function TemplateChatPage({
     return (
       <Page layout={{ className: "sp-chat-page", state: "start" }}>
         <div className="sp-chat-start">
-          <div className="sp-emptystate sp-tchat-gone" role="status">
-            <p className="sp-emptystate__title">This template isn't available any more.</p>
-            <Button kind="neutral" size="sm" onClick={brandTemplates}>
-              Back to Brand Templates
-            </Button>
+          <div role="status">
+            <EmptyState
+              icon={AREA_ICON.brandTemplates}
+              title="This template isn't available any more."
+              action={
+                <Button kind="neutral" onClick={brandTemplates}>
+                  Back to Brand Templates
+                </Button>
+              }
+            />
           </div>
         </div>
       </Page>

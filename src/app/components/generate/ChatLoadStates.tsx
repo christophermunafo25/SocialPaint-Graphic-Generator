@@ -6,7 +6,8 @@ import { PlusIcon } from "@/app/components/icons";
 import { ChatComposer } from "../chat/ChatComposer";
 import { GenerateHeader } from "../chat/GenerateHeader";
 import { AssistantMessage } from "../chat/Messages";
-import { Button, ResultCardSkeleton, Skeleton } from "../primitives";
+import { Button, EmptyState, ResultCardSkeleton, Skeleton } from "../primitives";
+import { AREA_ICON } from "../areas";
 import { useScrollFades } from "../layout/useScrollFades";
 import { takeComposerFocus } from "./composerFocus";
 
@@ -119,17 +120,17 @@ export function ChatUnavailable({
             onRetry={failure.onRetry}
           />
         ) : (
-          <div className="sp-emptystate">
-            <p className="sp-emptystate__title">We couldn't find this chat.</p>
-            <p className="sp-emptystate__body">
-              It may have been deleted, or it was started in another workspace or account.
-            </p>
-            <div className="sp-emptystate__actions">
-              <Button kind="primary" size="sm" icon={PlusIcon} onClick={onNewChat}>
+          <EmptyState
+            icon={AREA_ICON.generate}
+            title="We couldn't find this chat."
+            action={
+              <Button kind="primary" icon={PlusIcon} onClick={onNewChat}>
                 New chat
               </Button>
-            </div>
-          </div>
+            }
+          >
+            It may have been deleted, or it was started in another workspace or account.
+          </EmptyState>
         )}
       </div>
     </Page>
