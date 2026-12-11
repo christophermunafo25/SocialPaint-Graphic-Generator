@@ -1,0 +1,2775 @@
+{
+  "$description": "SocialPaint design tokens, read from the Figma file \"SocialPaint · Component Library (Copy)\" (8K6iN4Sdy9B7CeXeyPFm73), the design system's source of truth since 2026-12-11. Color values are aliases: `light` and `dark` name the token or primitive each mode points at, `primitive` is where the chain ends, `resolved` is the hex. Do not edit by hand: change Figma, re-export with design/tokens/library/export.js, then run `npm run ds:tokens`.",
+  "source": {
+    "figmaFile": "8K6iN4Sdy9B7CeXeyPFm73",
+    "name": "SocialPaint · Component Library (Copy)",
+    "exported": "2026-12-11"
+  },
+  "primitives": {
+    "neutral/0": {
+      "css": "--neutral-0",
+      "value": "#FFFFFF"
+    },
+    "neutral/50": {
+      "css": "--neutral-50",
+      "value": "#F9F9F8"
+    },
+    "neutral/100": {
+      "css": "--neutral-100",
+      "value": "#F1F1EF"
+    },
+    "neutral/200": {
+      "css": "--neutral-200",
+      "value": "#ECECEC"
+    },
+    "neutral/850": {
+      "css": "--neutral-850",
+      "value": "#1C1F1E"
+    },
+    "neutral/900": {
+      "css": "--neutral-900",
+      "value": "#0B0B0C"
+    },
+    "gray/0": {
+      "css": "--gray-0",
+      "value": "#FFFFFF"
+    },
+    "gray/50": {
+      "css": "--gray-50",
+      "value": "#FAFAFA"
+    },
+    "gray/100": {
+      "css": "--gray-100",
+      "value": "#F5F5F5"
+    },
+    "gray/150": {
+      "css": "--gray-150",
+      "value": "#EFEFEF"
+    },
+    "gray/200": {
+      "css": "--gray-200",
+      "value": "#E8E8E8"
+    },
+    "gray/300": {
+      "css": "--gray-300",
+      "value": "#D4D4D4"
+    },
+    "gray/400": {
+      "css": "--gray-400",
+      "value": "#A3A3A3"
+    },
+    "gray/500": {
+      "css": "--gray-500",
+      "value": "#8D8D8D"
+    },
+    "gray/600": {
+      "css": "--gray-600",
+      "value": "#6B6B6B"
+    },
+    "gray/700": {
+      "css": "--gray-700",
+      "value": "#333333"
+    },
+    "gray/750": {
+      "css": "--gray-750",
+      "value": "#2A2A2A"
+    },
+    "gray/800": {
+      "css": "--gray-800",
+      "value": "#262626"
+    },
+    "gray/850": {
+      "css": "--gray-850",
+      "value": "#1F1F1F"
+    },
+    "gray/870": {
+      "css": "--gray-870",
+      "value": "#1A1A1A"
+    },
+    "gray/880": {
+      "css": "--gray-880",
+      "value": "#161616"
+    },
+    "gray/890": {
+      "css": "--gray-890",
+      "value": "#121212"
+    },
+    "gray/900": {
+      "css": "--gray-900",
+      "value": "#0F0F0F"
+    },
+    "gray/950": {
+      "css": "--gray-950",
+      "value": "#0A0A0A"
+    },
+    "alpha/ink-45": {
+      "css": "--alpha-ink-45",
+      "value": "#0B0B0C73"
+    },
+    "alpha/ink-50": {
+      "css": "--alpha-ink-50",
+      "value": "#0B0B0C80"
+    },
+    "alpha/ink-72": {
+      "css": "--alpha-ink-72",
+      "value": "#0B0B0CB8"
+    },
+    "alpha/white-10": {
+      "css": "--alpha-white-10",
+      "value": "#FFFFFF1A"
+    },
+    "alpha/white-45": {
+      "css": "--alpha-white-45",
+      "value": "#FFFFFF73"
+    },
+    "alpha/white-60": {
+      "css": "--alpha-white-60",
+      "value": "#FFFFFF99"
+    },
+    "alpha/black-3": {
+      "css": "--alpha-black-3",
+      "value": "#00000008"
+    },
+    "alpha/black-4": {
+      "css": "--alpha-black-4",
+      "value": "#0000000A"
+    },
+    "alpha/black-5": {
+      "css": "--alpha-black-5",
+      "value": "#0000000D"
+    },
+    "alpha/black-6": {
+      "css": "--alpha-black-6",
+      "value": "#00000010"
+    },
+    "alpha/black-7": {
+      "css": "--alpha-black-7",
+      "value": "#00000012"
+    },
+    "alpha/black-9": {
+      "css": "--alpha-black-9",
+      "value": "#00000017"
+    },
+    "alpha/black-10": {
+      "css": "--alpha-black-10",
+      "value": "#0000001A"
+    },
+    "alpha/black-30": {
+      "css": "--alpha-black-30",
+      "value": "#0000004D"
+    },
+    "alpha/transparent": {
+      "css": "--alpha-transparent",
+      "value": "#FFFFFF00"
+    },
+    "green/slime": {
+      "css": "--green-slime",
+      "value": "#2BFFA3"
+    },
+    "green/deep-moss": {
+      "css": "--green-deep-moss",
+      "value": "#123D34"
+    },
+    "green/lime": {
+      "css": "--green-lime",
+      "value": "#BCFFDA"
+    },
+    "green/mint": {
+      "css": "--green-mint",
+      "value": "#E6FFF1"
+    },
+    "blue/lapis": {
+      "css": "--blue-lapis",
+      "value": "#6EBBFF"
+    },
+    "blue/ocean-tide": {
+      "css": "--blue-ocean-tide",
+      "value": "#113B5C"
+    },
+    "blue/clouds": {
+      "css": "--blue-clouds",
+      "value": "#D8EDFF"
+    },
+    "blue/selection": {
+      "css": "--blue-selection",
+      "value": "#0D99FF"
+    },
+    "pink/christina": {
+      "css": "--pink-christina",
+      "value": "#FF7FEE"
+    },
+    "pink/orchid": {
+      "css": "--pink-orchid",
+      "value": "#53144B"
+    },
+    "pink/soft-pink": {
+      "css": "--pink-soft-pink",
+      "value": "#FFDEFC"
+    },
+    "warm/fire": {
+      "css": "--warm-fire",
+      "value": "#FF6A57"
+    },
+    "warm/choco": {
+      "css": "--warm-choco",
+      "value": "#4C2116"
+    },
+    "warm/peach": {
+      "css": "--warm-peach",
+      "value": "#FFE2D4"
+    },
+    "warm/cream": {
+      "css": "--warm-cream",
+      "value": "#FFFEF1"
+    },
+    "purple/violet": {
+      "css": "--purple-violet",
+      "value": "#B595FF"
+    },
+    "purple/kara": {
+      "css": "--purple-kara",
+      "value": "#4B3383"
+    },
+    "purple/lilac": {
+      "css": "--purple-lilac",
+      "value": "#F2E8FF"
+    },
+    "red/50": {
+      "css": "--red-50",
+      "value": "#FFEBEB"
+    },
+    "red/300": {
+      "css": "--red-300",
+      "value": "#FF9594"
+    },
+    "red/600": {
+      "css": "--red-600",
+      "value": "#FA3030"
+    },
+    "red/700": {
+      "css": "--red-700",
+      "value": "#D0121C"
+    },
+    "red/800": {
+      "css": "--red-800",
+      "value": "#A40B13"
+    },
+    "red/950": {
+      "css": "--red-950",
+      "value": "#3D1011"
+    },
+    "amber/50": {
+      "css": "--amber-50",
+      "value": "#FFF4DC"
+    },
+    "amber/300": {
+      "css": "--amber-300",
+      "value": "#F8CB6B"
+    },
+    "amber/400": {
+      "css": "--amber-400",
+      "value": "#F5B73D"
+    },
+    "amber/700": {
+      "css": "--amber-700",
+      "value": "#8A5300"
+    },
+    "amber/950": {
+      "css": "--amber-950",
+      "value": "#33260A"
+    }
+  },
+  "color": {
+    "surface/page": {
+      "css": "--surface-page",
+      "light": "gray/100",
+      "dark": "gray/950",
+      "resolved": {
+        "light": "#F5F5F5",
+        "dark": "#0A0A0A"
+      },
+      "primitive": {
+        "light": "gray/100",
+        "dark": "gray/950"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The app's back layer and the light-mode field color. Since the Figma-inspired restyle (2026-12-11) every page sits on surface/shell; surface/page shows through filled fields (field/fill) and segmented tracks in Light."
+    },
+    "surface/shell": {
+      "css": "--surface-shell",
+      "light": "gray/0",
+      "dark": "gray/890",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#121212"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/890"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The ground of the whole app: sidebar, sub nav and main area. White in Light, gray/890 in Dark. Regions are separated by border/subtle hairlines, never by a change of gray."
+    },
+    "surface/raised": {
+      "css": "--surface-raised",
+      "light": "gray/0",
+      "dark": "gray/880",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#161616"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/880"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Light surfaces that float: pop-ups, open selects, dialogs, the editor top bar and stage controls. Menus are dark (menu/surface), not raised."
+    },
+    "surface/card": {
+      "css": "--surface-card",
+      "light": "gray/0",
+      "dark": "gray/890",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#121212"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/890"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Cards, settings cards, panels inside a page. Flat: a border/raised hairline and no shadow."
+    },
+    "surface/sunken": {
+      "css": "--surface-sunken",
+      "light": "gray/150",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Wells and tiles inside a card (avatar ground, icon tiles in rows) and the Light hover of a filled field."
+    },
+    "surface/soft": {
+      "css": "--surface-soft",
+      "light": "gray/150",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Icon tiles, element tiles, the Aa tile and other quiet fills inside rows and panels."
+    },
+    "surface/stage": {
+      "css": "--surface-stage",
+      "light": "gray/150",
+      "dark": "gray/890",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#121212"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/890"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The stage behind a template render: the editor canvas, preview wells, the fill page stage. The only large gray area in the app."
+    },
+    "surface/field": {
+      "css": "--surface-field",
+      "light": "gray/0",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Controls that read as an input but are not a filled text field: checkbox and radio when off, the outlined stepper, the composer. Lighter than the page in Dark (CJ, 2026-12-11)."
+    },
+    "surface/inverse": {
+      "css": "--surface-inverse",
+      "light": "gray/900",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Inverted fills, such as Primary’s ink and the marks drawn on it. Selected Chips and Platform Chips moved to state/selected (CJ, 2026-11-25)."
+    },
+    "surface/overlay": {
+      "css": "--surface-overlay",
+      "light": "alpha/ink-72",
+      "dark": "alpha/ink-72",
+      "resolved": {
+        "light": "#0B0B0CB8",
+        "dark": "#0B0B0CB8"
+      },
+      "primitive": {
+        "light": "alpha/ink-72",
+        "dark": "alpha/ink-72"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Tags and labels that sit on an image or graphic. Dark in both themes."
+    },
+    "surface/scrim": {
+      "css": "--surface-scrim",
+      "light": "alpha/ink-50",
+      "dark": "alpha/ink-50",
+      "resolved": {
+        "light": "#0B0B0C80",
+        "dark": "#0B0B0C80"
+      },
+      "primitive": {
+        "light": "alpha/ink-50",
+        "dark": "alpha/ink-50"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The dimmer behind a dialog."
+    },
+    "surface/skeleton": {
+      "css": "--surface-skeleton",
+      "light": "gray/150",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Skeleton loaders while content loads."
+    },
+    "text/primary": {
+      "css": "--text-primary",
+      "light": "gray/900",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Default text and icons."
+    },
+    "text/secondary": {
+      "css": "--text-secondary",
+      "light": "gray/600",
+      "dark": "gray/400",
+      "resolved": {
+        "light": "#6B6B6B",
+        "dark": "#A3A3A3"
+      },
+      "primitive": {
+        "light": "gray/600",
+        "dark": "gray/400"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Supporting text, placeholders and quiet icons."
+    },
+    "text/tertiary": {
+      "css": "--text-tertiary",
+      "light": "gray/500",
+      "dark": "gray/500",
+      "resolved": {
+        "light": "#8D8D8D",
+        "dark": "#8D8D8D"
+      },
+      "primitive": {
+        "light": "gray/500",
+        "dark": "gray/500"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Counts beside a label, keyboard hints, chart axes and other text that repeats information shown elsewhere. 3.3:1 on white, below AA for text: never the only place a fact appears (open decision O1)."
+    },
+    "text/item": {
+      "css": "--text-item",
+      "light": "gray/700",
+      "dark": "gray/300",
+      "resolved": {
+        "light": "#333333",
+        "dark": "#D4D4D4"
+      },
+      "primitive": {
+        "light": "gray/700",
+        "dark": "gray/300"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL"],
+      "description": "Nav items, menu items and the builder’s Layer and Form Rows at rest, their icons included. Hover and selected lift them to text/primary."
+    },
+    "text/disabled": {
+      "css": "--text-disabled",
+      "light": "gray/400",
+      "dark": "gray/600",
+      "resolved": {
+        "light": "#A3A3A3",
+        "dark": "#6B6B6B"
+      },
+      "primitive": {
+        "light": "gray/400",
+        "dark": "gray/600"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and icons on disabled controls."
+    },
+    "text/inverse": {
+      "css": "--text-inverse",
+      "light": "gray/0",
+      "dark": "gray/900",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#0F0F0F"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/900"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and icons on surface/inverse."
+    },
+    "text/on-color": {
+      "css": "--text-on-color",
+      "light": "gray/0",
+      "dark": "gray/0",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/0"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and icons on surface/overlay and other fills that stay dark in both themes."
+    },
+    "text/field-label": {
+      "css": "--text-field-label",
+      "light": "text/secondary",
+      "dark": "text/secondary",
+      "resolved": {
+        "light": "#6B6B6B",
+        "dark": "#A3A3A3"
+      },
+      "primitive": {
+        "light": "gray/600",
+        "dark": "gray/400"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Field labels in rails (Compact/Field label). Aliases text/secondary for 5.3:1 instead of the 3.3:1 of text/tertiary (CJ, 2026-12-11)."
+    },
+    "border/subtle": {
+      "css": "--border-subtle",
+      "light": "gray/150",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/850"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "Dividers and quiet outlines."
+    },
+    "border/strong": {
+      "css": "--border-strong",
+      "light": "gray/200",
+      "dark": "gray/750",
+      "resolved": {
+        "light": "#E8E8E8",
+        "dark": "#2A2A2A"
+      },
+      "primitive": {
+        "light": "gray/200",
+        "dark": "gray/750"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "Outlines that need to read as an edge."
+    },
+    "border/raised": {
+      "css": "--border-raised",
+      "light": "gray/200",
+      "dark": "gray/800",
+      "resolved": {
+        "light": "#E8E8E8",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "gray/200",
+        "dark": "gray/800"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The edge of cards, panels, menus and dialogs, at stroke/hairline. Cards are flat, so this hairline is their only edge (CJ, 2026-12-10)."
+    },
+    "border/card": {
+      "css": "--border-card",
+      "light": "gray/300",
+      "dark": "gray/700",
+      "resolved": {
+        "light": "#D4D4D4",
+        "dark": "#333333"
+      },
+      "primitive": {
+        "light": "gray/300",
+        "dark": "gray/700"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "A stronger hairline for marks inside a card, such as chart axes. Cards themselves take border/raised since they went flat (CJ, 2026-12-10)."
+    },
+    "border/card-hover": {
+      "css": "--border-card-hover",
+      "light": "gray/400",
+      "dark": "gray/600",
+      "resolved": {
+        "light": "#A3A3A3",
+        "dark": "#6B6B6B"
+      },
+      "primitive": {
+        "light": "gray/400",
+        "dark": "gray/600"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "A card’s edge while the pointer is over a card you click as a whole."
+    },
+    "border/control": {
+      "css": "--border-control",
+      "light": "alpha/ink-45",
+      "dark": "alpha/white-45",
+      "resolved": {
+        "light": "#0B0B0C73",
+        "dark": "#FFFFFF73"
+      },
+      "primitive": {
+        "light": "alpha/ink-45",
+        "dark": "alpha/white-45"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The edge of a checkbox, radio or switch that is off. Passes 3:1."
+    },
+    "border/field": {
+      "css": "--border-field",
+      "light": "gray/200",
+      "dark": "gray/750",
+      "resolved": {
+        "light": "#E8E8E8",
+        "dark": "#2A2A2A"
+      },
+      "primitive": {
+        "light": "gray/200",
+        "dark": "gray/750"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The edge of inputs, selects, text areas and upload fields."
+    },
+    "border/field-hover": {
+      "css": "--border-field-hover",
+      "light": "gray/300",
+      "dark": "gray/700",
+      "resolved": {
+        "light": "#D4D4D4",
+        "dark": "#333333"
+      },
+      "primitive": {
+        "light": "gray/300",
+        "dark": "gray/700"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The edge of a field under the pointer, one step darker than border/field."
+    },
+    "border/focus": {
+      "css": "--border-focus",
+      "light": "gray/900",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The focus ring."
+    },
+    "focus/ring": {
+      "css": "--focus-ring",
+      "light": "border/focus",
+      "dark": "border/focus",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The 2px focus ring, drawn 2 outside the control (focus/offset) after a surface/raised gap so it reads on any fill."
+    },
+    "field/fill": {
+      "css": "--field-fill",
+      "light": "surface/page",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#F5F5F5",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/100",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of type-in fields (Input, Text area, Search field, Upload field). Light: the page color. Dark: gray/850, a step lighter than the background, so fields read as raised wells (CJ, 2026-12-11). No border at rest."
+    },
+    "field/fill-hover": {
+      "css": "--field-fill-hover",
+      "light": "surface/sunken",
+      "dark": "gray/800",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "A type-in field under the pointer. Light surface/sunken, Dark gray/800, one step lighter than field/fill."
+    },
+    "select/fill": {
+      "css": "--select-fill",
+      "light": "surface/field",
+      "dark": "alpha/transparent",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF00"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "alpha/transparent"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of a Select. White in Light; transparent in Dark, where an outlined control keeps only its border (CJ, 2026-12-11)."
+    },
+    "select/border": {
+      "css": "--select-border",
+      "light": "border/field",
+      "dark": "border/field",
+      "resolved": {
+        "light": "#E8E8E8",
+        "dark": "#2A2A2A"
+      },
+      "primitive": {
+        "light": "gray/200",
+        "dark": "gray/750"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The outline of a Select at rest."
+    },
+    "select/border-hover": {
+      "css": "--select-border-hover",
+      "light": "border/field-hover",
+      "dark": "border/field-hover",
+      "resolved": {
+        "light": "#D4D4D4",
+        "dark": "#333333"
+      },
+      "primitive": {
+        "light": "gray/300",
+        "dark": "gray/700"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The outline of a Select under the pointer."
+    },
+    "segment/track": {
+      "css": "--segment-track",
+      "light": "field/fill",
+      "dark": "field/fill",
+      "resolved": {
+        "light": "#F5F5F5",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/100",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The track of a Segmented control. Always the same color as a filled field (CJ: tracks are the page color, not sunken), so it follows field/fill in Dark too."
+    },
+    "segment/thumb": {
+      "css": "--segment-thumb",
+      "light": "control/thumb",
+      "dark": "control/thumb",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#333333"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/700"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The selected segment's raised thumb."
+    },
+    "segment/thumb-border": {
+      "css": "--segment-thumb-border",
+      "light": "border/raised",
+      "dark": "border/raised",
+      "resolved": {
+        "light": "#E8E8E8",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "gray/200",
+        "dark": "gray/800"
+      },
+      "scopes": ["STROKE_COLOR"],
+      "description": "The hairline around the selected segment's thumb."
+    },
+    "segment/hover": {
+      "css": "--segment-hover",
+      "light": "state/hover",
+      "dark": "state/hover",
+      "resolved": {
+        "light": "#0000000A",
+        "dark": "#1A1A1A"
+      },
+      "primitive": {
+        "light": "alpha/black-4",
+        "dark": "gray/870"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "A segment under the pointer."
+    },
+    "icon/default": {
+      "css": "--icon-default",
+      "light": "text/secondary",
+      "dark": "text/secondary",
+      "resolved": {
+        "light": "#6B6B6B",
+        "dark": "#A3A3A3"
+      },
+      "primitive": {
+        "light": "gray/600",
+        "dark": "gray/400"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Icons at rest in controls and rows."
+    },
+    "icon/active": {
+      "css": "--icon-active",
+      "light": "text/primary",
+      "dark": "text/primary",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Icons on hover, press, focus and selection."
+    },
+    "icon/disabled": {
+      "css": "--icon-disabled",
+      "light": "text/disabled",
+      "dark": "text/disabled",
+      "resolved": {
+        "light": "#A3A3A3",
+        "dark": "#6B6B6B"
+      },
+      "primitive": {
+        "light": "gray/400",
+        "dark": "gray/600"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Icons on disabled controls."
+    },
+    "action/primary": {
+      "css": "--action-primary",
+      "light": "gray/900",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of the primary button."
+    },
+    "action/primary-hover": {
+      "css": "--action-primary-hover",
+      "light": "gray/800",
+      "dark": "gray/200",
+      "resolved": {
+        "light": "#262626",
+        "dark": "#E8E8E8"
+      },
+      "primitive": {
+        "light": "gray/800",
+        "dark": "gray/200"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Primary button on hover."
+    },
+    "action/primary-pressed": {
+      "css": "--action-primary-pressed",
+      "light": "gray/700",
+      "dark": "gray/300",
+      "resolved": {
+        "light": "#333333",
+        "dark": "#D4D4D4"
+      },
+      "primitive": {
+        "light": "gray/700",
+        "dark": "gray/300"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Primary button while pressed."
+    },
+    "action/on-primary": {
+      "css": "--action-on-primary",
+      "light": "gray/0",
+      "dark": "gray/900",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#0F0F0F"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/900"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and icons on the primary button."
+    },
+    "action/neutral": {
+      "css": "--action-neutral",
+      "light": "gray/0",
+      "dark": "gray/880",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#161616"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/880"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of the neutral button. Works on the page and on raised surfaces, so one neutral button covers both."
+    },
+    "action/neutral-hover": {
+      "css": "--action-neutral-hover",
+      "light": "alpha/black-4",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#0000000A",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "alpha/black-4",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Neutral button on hover. Translucent in Light, so it darkens whatever it sits on by the same step."
+    },
+    "action/neutral-pressed": {
+      "css": "--action-neutral-pressed",
+      "light": "alpha/black-6",
+      "dark": "gray/800",
+      "resolved": {
+        "light": "#00000010",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "alpha/black-6",
+        "dark": "gray/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Neutral button while pressed. Translucent in Light, so it darkens whatever it sits on by the same step."
+    },
+    "action/accent": {
+      "css": "--action-accent",
+      "light": "gray/900",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The Send button. Same value as action/primary today; kept as its own role so Send can change without touching Primary."
+    },
+    "action/accent-hover": {
+      "css": "--action-accent-hover",
+      "light": "gray/800",
+      "dark": "gray/200",
+      "resolved": {
+        "light": "#262626",
+        "dark": "#E8E8E8"
+      },
+      "primitive": {
+        "light": "gray/800",
+        "dark": "gray/200"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Accent action on hover."
+    },
+    "action/accent-pressed": {
+      "css": "--action-accent-pressed",
+      "light": "gray/700",
+      "dark": "gray/300",
+      "resolved": {
+        "light": "#333333",
+        "dark": "#D4D4D4"
+      },
+      "primitive": {
+        "light": "gray/700",
+        "dark": "gray/300"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Accent action while pressed."
+    },
+    "action/on-accent": {
+      "css": "--action-on-accent",
+      "light": "gray/0",
+      "dark": "gray/900",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#0F0F0F"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/900"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and icons on an accent action."
+    },
+    "action/danger": {
+      "css": "--action-danger",
+      "light": "red/700",
+      "dark": "red/700",
+      "resolved": {
+        "light": "#D0121C",
+        "dark": "#D0121C"
+      },
+      "primitive": {
+        "light": "red/700",
+        "dark": "red/700"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of destructive buttons, like delete."
+    },
+    "action/danger-hover": {
+      "css": "--action-danger-hover",
+      "light": "red/800",
+      "dark": "red/800",
+      "resolved": {
+        "light": "#A40B13",
+        "dark": "#A40B13"
+      },
+      "primitive": {
+        "light": "red/800",
+        "dark": "red/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Danger button on hover."
+    },
+    "action/danger-pressed": {
+      "css": "--action-danger-pressed",
+      "light": "red/950",
+      "dark": "red/800",
+      "resolved": {
+        "light": "#3D1011",
+        "dark": "#A40B13"
+      },
+      "primitive": {
+        "light": "red/950",
+        "dark": "red/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Danger button while pressed."
+    },
+    "action/on-danger": {
+      "css": "--action-on-danger",
+      "light": "gray/0",
+      "dark": "gray/0",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/0"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and icons on a danger button."
+    },
+    "action/disabled": {
+      "css": "--action-disabled",
+      "light": "alpha/black-4",
+      "dark": "gray/870",
+      "resolved": {
+        "light": "#0000000A",
+        "dark": "#1A1A1A"
+      },
+      "primitive": {
+        "light": "alpha/black-4",
+        "dark": "gray/870"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of a disabled control. Translucent in Light, so it darkens whatever it sits on by the same step."
+    },
+    "state/hover": {
+      "css": "--state-hover",
+      "light": "alpha/black-4",
+      "dark": "gray/870",
+      "resolved": {
+        "light": "#0000000A",
+        "dark": "#1A1A1A"
+      },
+      "primitive": {
+        "light": "alpha/black-4",
+        "dark": "gray/870"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Hover on rows, ghost buttons and items. Translucent in Light, so it darkens whatever it sits on by the same step."
+    },
+    "state/selected": {
+      "css": "--state-selected",
+      "light": "alpha/black-6",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#00000010",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "alpha/black-6",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The current row, item or nav entry. Translucent in Light, so it darkens whatever it sits on by the same step."
+    },
+    "state/pressed": {
+      "css": "--state-pressed",
+      "light": "alpha/black-9",
+      "dark": "gray/800",
+      "resolved": {
+        "light": "#00000017",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "alpha/black-9",
+        "dark": "gray/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Rows, ghost buttons and items while pressed. Translucent in Light, so it darkens whatever it sits on by the same step."
+    },
+    "control/track": {
+      "css": "--control-track",
+      "light": "gray/150",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#EFEFEF",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/150",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The track of a toggle that is off and of a progress bar. Segmented controls use segment/track."
+    },
+    "control/thumb": {
+      "css": "--control-thumb",
+      "light": "gray/0",
+      "dark": "gray/700",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#333333"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/700"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The selected segment and the switch thumb."
+    },
+    "control/on": {
+      "css": "--control-on",
+      "light": "gray/900",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/900",
+        "dark": "gray/50"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "A switch that is on, a checked checkbox or radio."
+    },
+    "control/on-mark": {
+      "css": "--control-on-mark",
+      "light": "gray/0",
+      "dark": "gray/900",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#0F0F0F"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/900"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "The check or dot inside a checked control."
+    },
+    "menu/surface": {
+      "css": "--menu-surface",
+      "light": "gray/850",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#1F1F1F",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/850",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Menus, the composer menu, tooltips and toasts. Dark in both themes (Figma-inspired restyle, 2026-12-11)."
+    },
+    "menu/text": {
+      "css": "--menu-text",
+      "light": "gray/0",
+      "dark": "gray/0",
+      "resolved": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF"
+      },
+      "primitive": {
+        "light": "gray/0",
+        "dark": "gray/0"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Labels and icons on menu/surface."
+    },
+    "menu/text-secondary": {
+      "css": "--menu-text-secondary",
+      "light": "alpha/white-60",
+      "dark": "alpha/white-60",
+      "resolved": {
+        "light": "#FFFFFF99",
+        "dark": "#FFFFFF99"
+      },
+      "primitive": {
+        "light": "alpha/white-60",
+        "dark": "alpha/white-60"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Shortcuts, values, group labels and quiet icons on menu/surface."
+    },
+    "menu/text-disabled": {
+      "css": "--menu-text-disabled",
+      "light": "alpha/white-45",
+      "dark": "alpha/white-45",
+      "resolved": {
+        "light": "#FFFFFF73",
+        "dark": "#FFFFFF73"
+      },
+      "primitive": {
+        "light": "alpha/white-45",
+        "dark": "alpha/white-45"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Disabled items on menu/surface."
+    },
+    "menu/hover": {
+      "css": "--menu-hover",
+      "light": "gray/700",
+      "dark": "gray/700",
+      "resolved": {
+        "light": "#333333",
+        "dark": "#333333"
+      },
+      "primitive": {
+        "light": "gray/700",
+        "dark": "gray/700"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "A menu row under the pointer or keyboard focus."
+    },
+    "menu/border": {
+      "css": "--menu-border",
+      "light": "alpha/white-10",
+      "dark": "alpha/white-10",
+      "resolved": {
+        "light": "#FFFFFF1A",
+        "dark": "#FFFFFF1A"
+      },
+      "primitive": {
+        "light": "alpha/white-10",
+        "dark": "alpha/white-10"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "STROKE_COLOR"],
+      "description": "The hairline edge of a menu and the dividers inside it."
+    },
+    "menu/danger-text": {
+      "css": "--menu-danger-text",
+      "light": "red/300",
+      "dark": "red/300",
+      "resolved": {
+        "light": "#FF9594",
+        "dark": "#FF9594"
+      },
+      "primitive": {
+        "light": "red/300",
+        "dark": "red/300"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL"],
+      "description": "Destructive items on menu/surface (Delete)."
+    },
+    "status/positive-surface": {
+      "css": "--status-positive-surface",
+      "light": "green/deep-moss",
+      "dark": "gray/800",
+      "resolved": {
+        "light": "#123D34",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "green/deep-moss",
+        "dark": "gray/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of a Positive badge (Published). Deep Moss in Light."
+    },
+    "status/positive-text": {
+      "css": "--status-positive-text",
+      "light": "green/slime",
+      "dark": "green/slime",
+      "resolved": {
+        "light": "#2BFFA3",
+        "dark": "#2BFFA3"
+      },
+      "primitive": {
+        "light": "green/slime",
+        "dark": "green/slime"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text on a Positive badge."
+    },
+    "status/active-surface": {
+      "css": "--status-active-surface",
+      "light": "green/lime",
+      "dark": "gray/800",
+      "resolved": {
+        "light": "#BCFFDA",
+        "dark": "#262626"
+      },
+      "primitive": {
+        "light": "green/lime",
+        "dark": "gray/800"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of an Active badge (Live, Current)."
+    },
+    "status/active-text": {
+      "css": "--status-active-text",
+      "light": "green/deep-moss",
+      "dark": "green/slime",
+      "resolved": {
+        "light": "#123D34",
+        "dark": "#2BFFA3"
+      },
+      "primitive": {
+        "light": "green/deep-moss",
+        "dark": "green/slime"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Text and dot on an active badge."
+    },
+    "status/neutral-surface": {
+      "css": "--status-neutral-surface",
+      "light": "gray/100",
+      "dark": "gray/850",
+      "resolved": {
+        "light": "#F5F5F5",
+        "dark": "#1F1F1F"
+      },
+      "primitive": {
+        "light": "gray/100",
+        "dark": "gray/850"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of neutral badges, default tags and alerts."
+    },
+    "feedback/error": {
+      "css": "--feedback-error",
+      "light": "red/600",
+      "dark": "red/600",
+      "resolved": {
+        "light": "#FA3030",
+        "dark": "#FA3030"
+      },
+      "primitive": {
+        "light": "red/600",
+        "dark": "red/600"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Error icons and the edge of a field in an error state."
+    },
+    "feedback/error-surface": {
+      "css": "--feedback-error-surface",
+      "light": "red/50",
+      "dark": "red/950",
+      "resolved": {
+        "light": "#FFEBEB",
+        "dark": "#3D1011"
+      },
+      "primitive": {
+        "light": "red/50",
+        "dark": "red/950"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of an error badge or alert."
+    },
+    "feedback/error-text": {
+      "css": "--feedback-error-text",
+      "light": "red/700",
+      "dark": "red/300",
+      "resolved": {
+        "light": "#D0121C",
+        "dark": "#FF9594"
+      },
+      "primitive": {
+        "light": "red/700",
+        "dark": "red/300"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Error messages and text on feedback/error-surface."
+    },
+    "feedback/warning": {
+      "css": "--feedback-warning",
+      "light": "amber/400",
+      "dark": "amber/400",
+      "resolved": {
+        "light": "#F5B73D",
+        "dark": "#F5B73D"
+      },
+      "primitive": {
+        "light": "amber/400",
+        "dark": "amber/400"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Warning icons and the edge of a field that needs attention."
+    },
+    "feedback/warning-surface": {
+      "css": "--feedback-warning-surface",
+      "light": "amber/50",
+      "dark": "amber/950",
+      "resolved": {
+        "light": "#FFF4DC",
+        "dark": "#33260A"
+      },
+      "primitive": {
+        "light": "amber/50",
+        "dark": "amber/950"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "Fill of a warning badge or alert."
+    },
+    "feedback/warning-text": {
+      "css": "--feedback-warning-text",
+      "light": "amber/700",
+      "dark": "amber/300",
+      "resolved": {
+        "light": "#8A5300",
+        "dark": "#F8CB6B"
+      },
+      "primitive": {
+        "light": "amber/700",
+        "dark": "amber/300"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Warning messages and text on feedback/warning-surface."
+    },
+    "editor/selection": {
+      "css": "--editor-selection",
+      "light": "blue/selection",
+      "dark": "blue/selection",
+      "resolved": {
+        "light": "#0D99FF",
+        "dark": "#0D99FF"
+      },
+      "primitive": {
+        "light": "blue/selection",
+        "dark": "blue/selection"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Selection handles and outlines on the canvas."
+    },
+    "accent/green": {
+      "css": "--accent-green",
+      "light": "green/slime",
+      "dark": "green/slime",
+      "resolved": {
+        "light": "#2BFFA3",
+        "dark": "#2BFFA3"
+      },
+      "primitive": {
+        "light": "green/slime",
+        "dark": "green/slime"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "SocialPaint green for charts, trends and brand moments. Keep interface chrome on the gray tokens."
+    },
+    "deep/green": {
+      "css": "--deep-green",
+      "light": "green/deep-moss",
+      "dark": "green/deep-moss",
+      "resolved": {
+        "light": "#123D34",
+        "dark": "#123D34"
+      },
+      "primitive": {
+        "light": "green/deep-moss",
+        "dark": "green/deep-moss"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Deep SocialPaint green for brand moments and template content."
+    },
+    "tint/green": {
+      "css": "--tint-green",
+      "light": "green/lime",
+      "dark": "green/lime",
+      "resolved": {
+        "light": "#BCFFDA",
+        "dark": "#BCFFDA"
+      },
+      "primitive": {
+        "light": "green/lime",
+        "dark": "green/lime"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Light SocialPaint green for brand moments and template content."
+    },
+    "wash/green": {
+      "css": "--wash-green",
+      "light": "green/mint",
+      "dark": "green/mint",
+      "resolved": {
+        "light": "#E6FFF1",
+        "dark": "#E6FFF1"
+      },
+      "primitive": {
+        "light": "green/mint",
+        "dark": "green/mint"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Pale green background for template content."
+    },
+    "accent/blue": {
+      "css": "--accent-blue",
+      "light": "blue/lapis",
+      "dark": "blue/lapis",
+      "resolved": {
+        "light": "#6EBBFF",
+        "dark": "#6EBBFF"
+      },
+      "primitive": {
+        "light": "blue/lapis",
+        "dark": "blue/lapis"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "SocialPaint blue for charts and brand moments."
+    },
+    "deep/blue": {
+      "css": "--deep-blue",
+      "light": "blue/ocean-tide",
+      "dark": "blue/ocean-tide",
+      "resolved": {
+        "light": "#113B5C",
+        "dark": "#113B5C"
+      },
+      "primitive": {
+        "light": "blue/ocean-tide",
+        "dark": "blue/ocean-tide"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Deep SocialPaint blue for brand moments and template content."
+    },
+    "tint/blue": {
+      "css": "--tint-blue",
+      "light": "blue/clouds",
+      "dark": "blue/clouds",
+      "resolved": {
+        "light": "#D8EDFF",
+        "dark": "#D8EDFF"
+      },
+      "primitive": {
+        "light": "blue/clouds",
+        "dark": "blue/clouds"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Light SocialPaint blue for brand moments and template content."
+    },
+    "accent/pink": {
+      "css": "--accent-pink",
+      "light": "pink/christina",
+      "dark": "pink/christina",
+      "resolved": {
+        "light": "#FF7FEE",
+        "dark": "#FF7FEE"
+      },
+      "primitive": {
+        "light": "pink/christina",
+        "dark": "pink/christina"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "SocialPaint pink for charts and brand moments."
+    },
+    "deep/pink": {
+      "css": "--deep-pink",
+      "light": "pink/orchid",
+      "dark": "pink/orchid",
+      "resolved": {
+        "light": "#53144B",
+        "dark": "#53144B"
+      },
+      "primitive": {
+        "light": "pink/orchid",
+        "dark": "pink/orchid"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Deep SocialPaint pink for brand moments and template content."
+    },
+    "tint/pink": {
+      "css": "--tint-pink",
+      "light": "pink/soft-pink",
+      "dark": "pink/soft-pink",
+      "resolved": {
+        "light": "#FFDEFC",
+        "dark": "#FFDEFC"
+      },
+      "primitive": {
+        "light": "pink/soft-pink",
+        "dark": "pink/soft-pink"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Light SocialPaint pink for brand moments and template content."
+    },
+    "accent/warm": {
+      "css": "--accent-warm",
+      "light": "warm/fire",
+      "dark": "warm/fire",
+      "resolved": {
+        "light": "#FF6A57",
+        "dark": "#FF6A57"
+      },
+      "primitive": {
+        "light": "warm/fire",
+        "dark": "warm/fire"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "SocialPaint orange for charts and brand moments."
+    },
+    "deep/warm": {
+      "css": "--deep-warm",
+      "light": "warm/choco",
+      "dark": "warm/choco",
+      "resolved": {
+        "light": "#4C2116",
+        "dark": "#4C2116"
+      },
+      "primitive": {
+        "light": "warm/choco",
+        "dark": "warm/choco"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Deep SocialPaint brown for brand moments and template content."
+    },
+    "tint/warm": {
+      "css": "--tint-warm",
+      "light": "warm/peach",
+      "dark": "warm/peach",
+      "resolved": {
+        "light": "#FFE2D4",
+        "dark": "#FFE2D4"
+      },
+      "primitive": {
+        "light": "warm/peach",
+        "dark": "warm/peach"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Light SocialPaint peach for brand moments and template content."
+    },
+    "wash/warm": {
+      "css": "--wash-warm",
+      "light": "warm/cream",
+      "dark": "warm/cream",
+      "resolved": {
+        "light": "#FFFEF1",
+        "dark": "#FFFEF1"
+      },
+      "primitive": {
+        "light": "warm/cream",
+        "dark": "warm/cream"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Pale cream background for template content."
+    },
+    "accent/purple": {
+      "css": "--accent-purple",
+      "light": "purple/violet",
+      "dark": "purple/violet",
+      "resolved": {
+        "light": "#B595FF",
+        "dark": "#B595FF"
+      },
+      "primitive": {
+        "light": "purple/violet",
+        "dark": "purple/violet"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "SocialPaint violet for charts and brand moments."
+    },
+    "deep/purple": {
+      "css": "--deep-purple",
+      "light": "purple/kara",
+      "dark": "purple/kara",
+      "resolved": {
+        "light": "#4B3383",
+        "dark": "#4B3383"
+      },
+      "primitive": {
+        "light": "purple/kara",
+        "dark": "purple/kara"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Deep SocialPaint purple for brand moments and template content."
+    },
+    "tint/purple": {
+      "css": "--tint-purple",
+      "light": "purple/lilac",
+      "dark": "purple/lilac",
+      "resolved": {
+        "light": "#F2E8FF",
+        "dark": "#F2E8FF"
+      },
+      "primitive": {
+        "light": "purple/lilac",
+        "dark": "purple/lilac"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Light SocialPaint lilac for brand moments and template content."
+    },
+    "plate/dark": {
+      "css": "--plate-dark",
+      "light": "gray/950",
+      "dark": "gray/950",
+      "resolved": {
+        "light": "#0A0A0A",
+        "dark": "#0A0A0A"
+      },
+      "primitive": {
+        "light": "gray/950",
+        "dark": "gray/950"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The dark ground a logo is proofed on. Stays dark in both themes."
+    },
+    "plate/light": {
+      "css": "--plate-light",
+      "light": "gray/50",
+      "dark": "gray/50",
+      "resolved": {
+        "light": "#FAFAFA",
+        "dark": "#FAFAFA"
+      },
+      "primitive": {
+        "light": "gray/50",
+        "dark": "gray/50"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The light ground a logo is proofed on. Stays light in both themes."
+    },
+    "logo/ink": {
+      "css": "--logo-ink",
+      "light": "neutral/850",
+      "dark": "neutral/50",
+      "resolved": {
+        "light": "#1C1F1E",
+        "dark": "#F9F9F8"
+      },
+      "primitive": {
+        "light": "neutral/850",
+        "dark": "neutral/50"
+      },
+      "scopes": ["SHAPE_FILL"],
+      "description": "The lockup’s wordmark. Near-black on Light and off-white on Dark. The mark beside it reads logo/mark (CJ, 2026-12-10)."
+    },
+    "logo/mark": {
+      "css": "--logo-mark",
+      "light": "green/slime",
+      "dark": "green/slime",
+      "resolved": {
+        "light": "#2BFFA3",
+        "dark": "#2BFFA3"
+      },
+      "primitive": {
+        "light": "green/slime",
+        "dark": "green/slime"
+      },
+      "scopes": ["SHAPE_FILL"],
+      "description": "The SocialPaint mark, in the lockup and alone: Slime in both themes (CJ, 2026-12-10). On a Slime or Mint ground the mark takes logo/ink instead."
+    },
+    "shadow/floating": {
+      "css": "--shadow-floating",
+      "light": "alpha/black-10",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#0000001A",
+        "dark": "#0000004D"
+      },
+      "primitive": {
+        "light": "alpha/black-10",
+        "dark": "alpha/black-30"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "Color of Elevation/Overlay and Elevation/Floating. Darker in Dark so floating things still separate."
+    },
+    "shadow/thumb": {
+      "css": "--shadow-thumb",
+      "light": "alpha/black-10",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#0000001A",
+        "dark": "#0000004D"
+      },
+      "primitive": {
+        "light": "alpha/black-10",
+        "dark": "alpha/black-30"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "Color of Elevation/Thumb."
+    },
+    "shadow/composer-near": {
+      "css": "--shadow-composer-near",
+      "light": "alpha/black-5",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#0000000D",
+        "dark": "#0000004D"
+      },
+      "primitive": {
+        "light": "alpha/black-5",
+        "dark": "alpha/black-30"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "Near layer of Elevation/Composer."
+    },
+    "shadow/composer-far": {
+      "css": "--shadow-composer-far",
+      "light": "alpha/black-3",
+      "dark": "alpha/transparent",
+      "resolved": {
+        "light": "#00000008",
+        "dark": "#FFFFFF00"
+      },
+      "primitive": {
+        "light": "alpha/black-3",
+        "dark": "alpha/transparent"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "Far layer of Elevation/Composer. Transparent in Dark."
+    }
+  },
+  "scale": {
+    "space/2": {
+      "css": "--space-2",
+      "type": "FLOAT",
+      "value": 2,
+      "scopes": ["GAP"],
+      "description": "Hairline gaps: badge and tag insides."
+    },
+    "space/4": {
+      "css": "--space-4",
+      "type": "FLOAT",
+      "value": 4,
+      "scopes": ["GAP"],
+      "description": "Icon to label in tags and pills; between stacked rows in a list card."
+    },
+    "space/6": {
+      "css": "--space-6",
+      "type": "FLOAT",
+      "value": 6,
+      "scopes": ["GAP"],
+      "description": "Stacked text inside a row (name over meta); icon to label in small controls."
+    },
+    "space/8": {
+      "css": "--space-8",
+      "type": "FLOAT",
+      "value": 8,
+      "scopes": ["GAP"],
+      "description": "Default gap between controls in a row, and inner padding of small controls and cards' thumbnails."
+    },
+    "space/12": {
+      "css": "--space-12",
+      "type": "FLOAT",
+      "value": 12,
+      "scopes": ["GAP"],
+      "description": "Control padding, gaps inside rows and rails, field stacks in rails."
+    },
+    "space/16": {
+      "css": "--space-16",
+      "type": "FLOAT",
+      "value": 16,
+      "scopes": ["GAP"],
+      "description": "Gaps between cards in a grid, field stacks in forms, card and rail padding."
+    },
+    "space/20": {
+      "css": "--space-20",
+      "type": "FLOAT",
+      "value": 20,
+      "scopes": ["GAP"],
+      "description": "Card padding."
+    },
+    "space/24": {
+      "css": "--space-24",
+      "type": "FLOAT",
+      "value": 24,
+      "scopes": ["GAP"],
+      "description": "Between groups inside a card or page section."
+    },
+    "space/32": {
+      "css": "--space-32",
+      "type": "FLOAT",
+      "value": 32,
+      "scopes": ["GAP"],
+      "description": "Between page sections; page top padding."
+    },
+    "space/40": {
+      "css": "--space-40",
+      "type": "FLOAT",
+      "value": 40,
+      "scopes": ["GAP"],
+      "description": "Page side padding at 1440."
+    },
+    "space/48": {
+      "css": "--space-48",
+      "type": "FLOAT",
+      "value": 48,
+      "scopes": ["GAP"],
+      "description": "Large empty-state and drop-zone padding."
+    },
+    "space/64": {
+      "css": "--space-64",
+      "type": "FLOAT",
+      "value": 64,
+      "scopes": ["GAP"],
+      "description": "Spacing inside wide grids and hero areas."
+    },
+    "space/96": {
+      "css": "--space-96",
+      "type": "FLOAT",
+      "value": 96,
+      "scopes": ["GAP"],
+      "description": "Top padding of a centered hero (Generate)."
+    },
+    "radius/xs": {
+      "css": "--radius-xs",
+      "type": "FLOAT",
+      "value": 4,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "4. Checkboxes, tags, tiny tiles in rails, keyboard hints."
+    },
+    "radius/sm": {
+      "css": "--radius-sm",
+      "type": "FLOAT",
+      "value": 5,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "5. Buttons, inputs, selects, nav items, menu rows, segmented tracks: every control."
+    },
+    "radius/md": {
+      "css": "--radius-md",
+      "type": "FLOAT",
+      "value": 6,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "6. Wells, thumbnails and tiles inside a card, alerts, the selection toolbar."
+    },
+    "radius/lg": {
+      "css": "--radius-lg",
+      "type": "FLOAT",
+      "value": 8,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "8. Cards, thumbnails that lead a card, panels, menus, pop-ups."
+    },
+    "radius/xl": {
+      "css": "--radius-xl",
+      "type": "FLOAT",
+      "value": 12,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "12. Dialogs and large floating surfaces."
+    },
+    "radius/full": {
+      "css": "--radius-full",
+      "type": "FLOAT",
+      "value": 999,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "Pills, badges, avatars, toggles, the Send button."
+    },
+    "radius/chip": {
+      "css": "--radius-chip",
+      "type": "FLOAT",
+      "value": 5,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "5. Chips and option tiles; same curve as controls."
+    },
+    "radius/tile": {
+      "css": "--radius-tile",
+      "type": "FLOAT",
+      "value": 6,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "6. Icon tiles inside option tiles and rows."
+    },
+    "radius/tag": {
+      "css": "--radius-tag",
+      "type": "FLOAT",
+      "value": 4,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "4. Tags."
+    },
+    "radius/composer": {
+      "css": "--radius-composer",
+      "type": "FLOAT",
+      "value": 12,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "12. The Generate and New template composers."
+    },
+    "radius/shell": {
+      "css": "--radius-shell",
+      "type": "FLOAT",
+      "value": 0,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "0. The shell runs flush to the window."
+    },
+    "size/control-xs": {
+      "css": "--size-control-xs",
+      "type": "FLOAT",
+      "value": 24,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "24. Icon buttons in rail and panel headers, tags."
+    },
+    "size/control-sm": {
+      "css": "--size-control-sm",
+      "type": "FLOAT",
+      "value": 28,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "28. Small buttons, chips, header icon buttons, menu rows."
+    },
+    "size/control-md": {
+      "css": "--size-control-md",
+      "type": "FLOAT",
+      "value": 32,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "32. The default height of buttons, inputs, selects, search, nav items and segmented controls (Figma-inspired restyle, 2026-12-11; it was 36)."
+    },
+    "size/control-lg": {
+      "css": "--size-control-lg",
+      "type": "FLOAT",
+      "value": 40,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "40. Sign-in and onboarding forms only."
+    },
+    "size/control-compact": {
+      "css": "--size-control-compact",
+      "type": "FLOAT",
+      "value": 30,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "30. Every control in the editor rails (Compact density). Never outside rails and dense editor surfaces."
+    },
+    "size/segment-default": {
+      "css": "--size-segment-default",
+      "type": "FLOAT",
+      "value": 28,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "28. A segment inside a 32 Segmented control."
+    },
+    "size/segment-compact": {
+      "css": "--size-segment-compact",
+      "type": "FLOAT",
+      "value": 26,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "26. A segment inside a 30 rail Segmented control."
+    },
+    "size/icon-sm": {
+      "css": "--size-icon-sm",
+      "type": "FLOAT",
+      "value": 16,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "16. Icons in compact controls, menus, chips and rows."
+    },
+    "size/icon-md": {
+      "css": "--size-icon-md",
+      "type": "FLOAT",
+      "value": 18,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "18. Icons in default controls and navigation."
+    },
+    "stroke/hairline": {
+      "css": "--stroke-hairline",
+      "type": "FLOAT",
+      "value": 1,
+      "scopes": ["STROKE_FLOAT"],
+      "description": "Borders and dividers."
+    },
+    "stroke/thin": {
+      "css": "--stroke-thin",
+      "type": "FLOAT",
+      "value": 0.5,
+      "scopes": ["STROKE_FLOAT"],
+      "description": "Deprecated. Drew the 0.5 card edge before cards went flat. No new uses."
+    },
+    "stroke/focus": {
+      "css": "--stroke-focus",
+      "type": "FLOAT",
+      "value": 2,
+      "scopes": ["STROKE_FLOAT"],
+      "description": "Width of the focus ring."
+    },
+    "stroke/icon": {
+      "css": "--stroke-icon",
+      "type": "FLOAT",
+      "value": 1.1,
+      "scopes": ["STROKE_FLOAT"],
+      "description": "1.1. The stroke of Solar icons at 16 and 18."
+    },
+    "stroke/shell-edge": {
+      "css": "--stroke-shell-edge",
+      "type": "FLOAT",
+      "value": 0,
+      "scopes": ["STROKE_FLOAT"],
+      "description": "Top, left and bottom edges of the sidebar. 0, so only the right edge shows."
+    },
+    "focus/offset": {
+      "css": "--focus-offset",
+      "type": "FLOAT",
+      "value": 2,
+      "scopes": [],
+      "description": "Gap between a control and its focus ring."
+    },
+    "layout/sidebar-width": {
+      "css": "--layout-sidebar-width",
+      "type": "FLOAT",
+      "value": 240,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "240. The expanded sidebar. Collapsed is 68."
+    },
+    "layout/shell-inset": {
+      "css": "--layout-shell-inset",
+      "type": "FLOAT",
+      "value": 0,
+      "scopes": ["GAP"],
+      "description": "Gap around and between the sidebar and the main area. 0, so the panels sit flush."
+    },
+    "type/size/8": {
+      "css": "--type-size-8",
+      "type": "FLOAT",
+      "value": 8,
+      "scopes": ["FONT_SIZE"],
+      "description": "Rail field labels only (Compact/Field label)."
+    },
+    "type/size/11": {
+      "css": "--type-size-11",
+      "type": "FLOAT",
+      "value": 11,
+      "scopes": ["FONT_SIZE"],
+      "description": "11px. Used by Label/XS, Caption/M, Caption/S, Compact/Section, Compact/Row label, Compact/Value, Compact/Value strong."
+    },
+    "type/size/12": {
+      "css": "--type-size-12",
+      "type": "FLOAT",
+      "value": 12,
+      "scopes": ["FONT_SIZE"],
+      "description": "12px. Used by Body/S, Label/S."
+    },
+    "type/size/13": {
+      "css": "--type-size-13",
+      "type": "FLOAT",
+      "value": 13,
+      "scopes": ["FONT_SIZE"],
+      "description": "13px. Used by Body/M, Label/M."
+    },
+    "type/size/14": {
+      "css": "--type-size-14",
+      "type": "FLOAT",
+      "value": 14,
+      "scopes": ["FONT_SIZE"],
+      "description": "14px. Used by Title/Card, Label/L, Body/L."
+    },
+    "type/size/16": {
+      "css": "--type-size-16",
+      "type": "FLOAT",
+      "value": 16,
+      "scopes": ["FONT_SIZE"],
+      "description": "16px. Used by Title/Group."
+    },
+    "type/size/18": {
+      "css": "--type-size-18",
+      "type": "FLOAT",
+      "value": 18,
+      "scopes": ["FONT_SIZE"],
+      "description": "18px. Used by Title/Section."
+    },
+    "type/size/20": {
+      "css": "--type-size-20",
+      "type": "FLOAT",
+      "value": 20,
+      "scopes": ["FONT_SIZE"],
+      "description": "20px. Used by Title/Page."
+    },
+    "type/size/32": {
+      "css": "--type-size-32",
+      "type": "FLOAT",
+      "value": 32,
+      "scopes": ["FONT_SIZE"],
+      "description": "32px. Used by Title/Display, Title/Metric."
+    },
+    "type/weight/regular": {
+      "css": "--type-weight-regular",
+      "type": "FLOAT",
+      "value": 400,
+      "scopes": ["FONT_WEIGHT"],
+      "description": "400. Body, captions and values."
+    },
+    "type/weight/medium": {
+      "css": "--type-weight-medium",
+      "type": "FLOAT",
+      "value": 500,
+      "scopes": ["FONT_WEIGHT"],
+      "description": "500. Labels, buttons, nav items, badges."
+    },
+    "type/weight/semibold": {
+      "css": "--type-weight-semibold",
+      "type": "FLOAT",
+      "value": 600,
+      "scopes": ["FONT_WEIGHT"],
+      "description": "600. Every Title style, Label/L and Compact/Section (Figma-inspired restyle, 2026-12-11)."
+    },
+    "font/sans": {
+      "css": "--font-sans",
+      "type": "STRING",
+      "value": "Inter",
+      "scopes": ["FONT_FAMILY"],
+      "description": "Inter, the only interface face (decision D19). Template content uses the tenant's fonts."
+    },
+    "motion/duration/instant": {
+      "css": "--motion-duration-instant",
+      "type": "FLOAT",
+      "value": 0,
+      "scopes": [],
+      "description": "No transition. Use for reduced motion and immediate state changes."
+    },
+    "motion/duration/fast": {
+      "css": "--motion-duration-fast",
+      "type": "FLOAT",
+      "value": 120,
+      "scopes": [],
+      "description": "Hover, press and focus changes."
+    },
+    "motion/duration/base": {
+      "css": "--motion-duration-base",
+      "type": "FLOAT",
+      "value": 200,
+      "scopes": [],
+      "description": "Menus, tooltips and panels opening."
+    },
+    "motion/duration/slow": {
+      "css": "--motion-duration-slow",
+      "type": "FLOAT",
+      "value": 320,
+      "scopes": [],
+      "description": "Dialogs and larger layout changes."
+    },
+    "motion/duration/pulse": {
+      "css": "--motion-duration-pulse",
+      "type": "FLOAT",
+      "value": 1500,
+      "scopes": [],
+      "description": "One cycle of the skeleton pulse and the indeterminate progress bar."
+    },
+    "motion/easing/standard": {
+      "css": "--motion-easing-standard",
+      "type": "STRING",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "scopes": [],
+      "description": "Movement between two on-screen states."
+    },
+    "motion/easing/enter": {
+      "css": "--motion-easing-enter",
+      "type": "STRING",
+      "value": "cubic-bezier(0, 0, 0.2, 1)",
+      "scopes": [],
+      "description": "Elements entering the screen."
+    },
+    "motion/easing/exit": {
+      "css": "--motion-easing-exit",
+      "type": "STRING",
+      "value": "cubic-bezier(0.4, 0, 1, 1)",
+      "scopes": [],
+      "description": "Elements leaving the screen."
+    }
+  },
+  "textStyles": {
+    "Title/Display": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 32,
+      "lineHeight": "38px",
+      "letterSpacing": "-3.0%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/32",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-title-display",
+      "description": "The one hero line on a page (Generate's question). At most one per page."
+    },
+    "Title/Metric": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 32,
+      "lineHeight": "38px",
+      "letterSpacing": "-3.0%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/32",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-title-metric",
+      "description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display; always tabular figures."
+    },
+    "Title/Page": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 20,
+      "lineHeight": "26px",
+      "letterSpacing": "-2.4%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/20",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-title-page",
+      "description": "The page title in Page header and Manager header. One per page."
+    },
+    "Title/Section": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 18,
+      "lineHeight": "24px",
+      "letterSpacing": "-2.2%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/18",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-title-section",
+      "description": "A section title inside a long page."
+    },
+    "Title/Group": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 16,
+      "lineHeight": "22px",
+      "letterSpacing": "-2.0%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/16",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-title-group",
+      "description": "Group titles and Section heading on long pages."
+    },
+    "Title/Card": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 14,
+      "lineHeight": "20px",
+      "letterSpacing": "-1.8%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/14",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-title-card",
+      "description": "The title of a Card, Settings card or dialog. Same metrics as Label/L."
+    },
+    "Label/L": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 14,
+      "lineHeight": "20px",
+      "letterSpacing": "-1.8%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/14",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-label-l",
+      "description": "Section heading titles and emphasized row labels. Same metrics as Title/Card; pick by role."
+    },
+    "Body/L": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 14,
+      "lineHeight": "22px",
+      "letterSpacing": "-1.8%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/14",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-body-l",
+      "description": "Lead paragraphs: the Insights summary, a Modal body, the composer text."
+    },
+    "Body/M": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 13,
+      "lineHeight": "20px",
+      "letterSpacing": "-1.7%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/13",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-body-m",
+      "description": "Default body text, input and select values, menu items."
+    },
+    "Body/S": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 12,
+      "lineHeight": "18px",
+      "letterSpacing": "-1.6%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/12",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-body-s",
+      "description": "Meta lines, breadcrumbs, secondary row text."
+    },
+    "Label/M": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "size": 13,
+      "lineHeight": "18px",
+      "letterSpacing": "-1.7%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/13",
+        "weight": "type/weight/medium",
+        "family": "font/sans"
+      },
+      "class": ".t-label-m",
+      "description": "Buttons, nav items, chips, tabs, segments, row names."
+    },
+    "Label/S": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "size": 12,
+      "lineHeight": "16px",
+      "letterSpacing": "-1.6%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/12",
+        "weight": "type/weight/medium",
+        "family": "font/sans"
+      },
+      "class": ".t-label-s",
+      "description": "Field labels in Default density, small buttons, emphasized meta."
+    },
+    "Label/XS": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "size": 11,
+      "lineHeight": "14px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/medium",
+        "family": "font/sans"
+      },
+      "class": ".t-label-xs",
+      "description": "Badges, nav group labels, table headers."
+    },
+    "Caption/M": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 11,
+      "lineHeight": "16px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-caption-m",
+      "description": "Captions, comparison text, keyboard hints."
+    },
+    "Caption/S": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 11,
+      "lineHeight": "14px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-caption-s",
+      "description": "The tightest meta: chart axes, timestamps under thumbnails."
+    },
+    "Compact/Section": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "weight": 600,
+      "size": 11,
+      "lineHeight": "16px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/semibold",
+        "family": "font/sans"
+      },
+      "class": ".t-compact-section",
+      "description": "Rail section titles (Position, Layout, Typography). Rails only."
+    },
+    "Compact/Row label": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 11,
+      "lineHeight": "16px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-compact-row-label",
+      "description": "Rail row labels beside a toggle or action. Rails only."
+    },
+    "Compact/Field label": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "size": 8,
+      "lineHeight": "12px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/8",
+        "weight": "type/weight/medium",
+        "family": "font/sans"
+      },
+      "class": ".t-compact-field-label",
+      "description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -1.5%, the start of the Inter scale (CJ, 2026-12-11)."
+    },
+    "Compact/Value": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 11,
+      "lineHeight": "16px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-compact-value",
+      "description": "Values inside rail inputs and selects. Rails only."
+    },
+    "Compact/Value strong": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "size": 11,
+      "lineHeight": "16px",
+      "letterSpacing": "-1.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/medium",
+        "family": "font/sans"
+      },
+      "class": ".t-compact-value-strong",
+      "description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only."
+    }
+  },
+  "effectStyles": {
+    "Elevation/Overlay": {
+      "description": "Menus, pop-ups, selects that are open, the Composer menu.",
+      "layers": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 3,
+          "spread": 0,
+          "colorVar": "shadow/floating"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 6,
+          "blur": 16,
+          "spread": 0,
+          "colorVar": "shadow/floating"
+        }
+      ]
+    },
+    "Elevation/Floating": {
+      "description": "Dialogs, toasts, the selection toolbar, dragged rows, floating stage controls.",
+      "layers": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 2,
+          "blur": 6,
+          "spread": 0,
+          "colorVar": "shadow/floating"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 10,
+          "blur": 28,
+          "spread": 0,
+          "colorVar": "shadow/floating"
+        }
+      ]
+    },
+    "Elevation/Thumb": {
+      "description": "The selected segment and the toggle knob.",
+      "layers": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "colorVar": "shadow/thumb"
+        }
+      ]
+    },
+    "Elevation/Composer": {
+      "description": "The Generate composer only.",
+      "layers": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "colorVar": "shadow/composer-near"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0,
+          "y": 4,
+          "blur": 16,
+          "spread": 0,
+          "colorVar": "shadow/composer-far"
+        }
+      ]
+    }
+  }
+}

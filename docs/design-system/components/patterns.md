@@ -1,0 +1,1369 @@
+<!-- GENERATED FILE. Edit docs/design-system/components.json, then run npm run ds:docs. -->
+
+# Patterns
+
+Organisms composed for one product area, with the route each one serves. 61 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+
+| Component | Group | Status | Code |
+|---|---|---|---|
+| [Studio section tile](#studio-section-tile) | Brand Studio | Spec | `BrandOverview` |
+| [Setup banner](#setup-banner) | Brand Studio | Spec | `BrandOverview` |
+| [Manager header](#manager-header) | Brand Studio | Spec | `BrandDetailHeader` |
+| [Asset grid](#asset-grid) | Brand Studio | Spec | `ColorsDetail` |
+| [Style list](#style-list) | Brand Studio | Spec | `FontsDetail` |
+| [Import source card](#import-source-card) | Brand Studio | Spec | `ImportDetail` |
+| [Template card](#template-card) | Brand Templates | Spec | `TemplateCard` |
+| [Template shelf](#template-shelf) | Brand Templates | Spec | `PlatformShelf` |
+| [Fill panel](#fill-panel) | Brand Templates | Spec | `TemplateFill` |
+| [Fill layout](#fill-layout) | Brand Templates | Spec | `TemplateUsePage` |
+| [Bulk fill drop zone](#bulk-fill-drop-zone) | Brand Templates | Spec | `BulkFillPage` |
+| [Filter bar](#filter-bar) | Create templates | Spec | `AdminTemplates` |
+| [Sources row](#sources-row) | Create templates | Spec | `NewTemplatePage` |
+| [Size tile](#size-tile) | Create templates | Spec | `NewTemplatePage` |
+| [Hub card/Sizes and variations](#hub-card-sizes-and-variations) | Create templates | Spec | `TemplateHubPage` |
+| [Hub card/What members fill](#hub-card-what-members-fill) | Create templates | Spec | `TemplateHubPage` |
+| [Hub card/Public links](#hub-card-public-links) | Create templates | Spec | `TemplateHubPage` |
+| [Editor top bar](#editor-top-bar) | Create templates | Spec | `TemplateBuilder` |
+| [Tool strip](#tool-strip) | Create templates | Spec | `TemplateBuilder` |
+| [Variation switcher](#variation-switcher) | Create templates | Spec | `VariationSwitch` |
+| [Size switcher](#size-switcher) | Create templates | Spec | `CanvasSizePicker` |
+| [Zoom control](#zoom-control) | Create templates | Spec | `TemplateBuilder` |
+| [Add panel](#add-panel) | Create templates | Spec | `ElementPalette` |
+| [Form panel](#form-panel) | Create templates | Spec | `FieldListPanel` |
+| [Selection toolbar](#selection-toolbar) | Create templates | Spec | `SelectionToolbar` |
+| [Inspector section/Canvas](#inspector-section-canvas) | Create templates | Spec | `InspectorControls` |
+| [Focused top bar](#focused-top-bar) | Create templates | Spec | `TemplateLinkPage` |
+| [Device preview](#device-preview) | Create templates | Spec | `DevicePreview` |
+| [Settings section](#settings-section) | Create templates | Spec | `LinkPageEditor` |
+| [Composer](#composer) | Generate | Spec | `ChatComposer` |
+| [Composer menu](#composer-menu) | Generate | Spec | `AttachMenu` |
+| [Generate home](#generate-home) | Generate | Spec | `GeneratePage` |
+| [Result card](#result-card) | Generate | Spec | `ResultCard` |
+| [Variation tile](#variation-tile) | Generate | Spec | `VariationTile` |
+| [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
+| [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
+| [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
+| [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
+| [Ranked list card](#ranked-list-card) | Insights | Spec | `TopTemplatesCard` |
+| [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
+| [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
+| [App shell](#app-shell) | Shell | Spec | `AppShell` |
+| [Brand Studio nav](#brand-studio-nav) | Brand Studio | Roadmap | None yet |
+| [Palette family](#palette-family) | Brand Studio | Roadmap | None yet |
+| [Color roles card](#color-roles-card) | Brand Studio | Roadmap | None yet |
+| [Pairings grid](#pairings-grid) | Brand Studio | Roadmap | None yet |
+| [Scheme card](#scheme-card) | Brand Studio | Roadmap | None yet |
+| [Type specimen card](#type-specimen-card) | Brand Studio | Roadmap | None yet |
+| [Type roles card](#type-roles-card) | Brand Studio | Roadmap | None yet |
+| [Element list](#element-list) | Brand Studio | Roadmap | None yet |
+| [Element rules](#element-rules) | Brand Studio | Roadmap | None yet |
+| [Proposed rules card](#proposed-rules-card) | Brand Studio | Roadmap | None yet |
+| [Learned card](#learned-card) | Brand Studio | Roadmap | None yet |
+| [Reference card](#reference-card) | Brand Studio | Roadmap | None yet |
+| [Draft card](#draft-card) | Create templates | Roadmap | None yet |
+| [Hub card/Checks](#hub-card-checks) | Create templates | Roadmap | None yet |
+| [Hub card/Activity](#hub-card-activity) | Create templates | Roadmap | None yet |
+| [Brand elements panel](#brand-elements-panel) | Create templates | Roadmap | None yet |
+| [Test samples panel](#test-samples-panel) | Create templates | Roadmap | None yet |
+| [Test issue panel](#test-issue-panel) | Create templates | Roadmap | None yet |
+| [Coverage card](#coverage-card) | Brand Studio | Exploration | None yet |
+
+## Brand Studio
+
+<a id="studio-section-tile"></a>
+
+### Studio section tile
+
+**Spec** · Figma `40:2559` · Code `BrandOverview` in `src/app/components/admin/brand/BrandOverview.tsx` · Route `/brand-studio`
+
+One Brand Studio section on its home page.
+
+**Use**
+
+- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid; the cover previews real content.
+
+**Avoid**
+
+- Decorative gradient covers.
+
+**Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).
+
+**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/lg; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.
+
+**Accessibility.** The tile is a link to its section.
+
+<a id="setup-banner"></a>
+
+### Setup banner
+
+**Spec** · Figma `40:2601` · Code `BrandOverview` in `src/app/components/admin/brand/BrandOverview.tsx` · Route `/brand-studio`
+
+Setup progress for Brand Studio.
+
+**Use**
+
+- Until every section is ready; the action jumps to the first missing section; Done can be dismissed for good.
+
+**Properties.** Progress Partial | Done.
+
+**States and look.** Five segments: accent/green when ready, border/strong when not; Done on wash/green.
+
+**Accessibility.** Announced with role=status (polite).
+
+**Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
+
+<a id="manager-header"></a>
+
+### Manager header
+
+**Spec** · Figma `40:2663` · Code `BrandDetailHeader` in `src/app/components/admin/brand/BrandDetailHeader.tsx` · Route `/brand-studio/:category`
+
+Header for a Brand Studio section page.
+
+**Use**
+
+- Breadcrumb, title, Save status, the Primary add action; Logos and Images add a filter row.
+
+**Properties.** Filter No | Yes.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Breadcrumb](molecules.md#breadcrumb), [Save status](molecules.md#save-status), [Button](atoms.md#button), [Segmented control](molecules.md#segmented-control)
+
+<a id="asset-grid"></a>
+
+### Asset grid
+
+**Spec** · Figma `40:2666` · Code `ColorsDetail` in `src/app/components/admin/brand/ColorsDetail.tsx` · Route `/brand-studio/colors, /logos, /images`
+
+Grid of Asset cards with Add last.
+
+**Use**
+
+- Gap 16, five per row at 1120.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Asset card](molecules.md#asset-card)
+
+**Code notes.** LogosDetail, ImagesDetail.
+
+<a id="style-list"></a>
+
+### Style list
+
+**Spec** · Figma `40:2819` · Code `FontsDetail` in `src/app/components/admin/brand/FontsDetail.tsx` · Route `/brand-studio/typography, /type-styles`
+
+The Fonts and Type styles list card.
+
+**Use**
+
+- Rows with a dashed Add row last.
+
+**Properties.** Kind Fonts | Type styles.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Font row](molecules.md#font-row), [Type style row](molecules.md#type-style-row)
+
+**Code notes.** TypeStylesDetail.
+
+<a id="import-source-card"></a>
+
+### Import source card
+
+**Spec** · Figma `40:2924` · Code `ImportDetail` in `src/app/components/admin/brand/ImportDetail.tsx` · Route `/brand-studio/import`
+
+One import source.
+
+**Use**
+
+- Figma (a file link) and Tokens (a JSON file); Imported reports what came in.
+
+**Avoid**
+
+- A link in a sentence: if Figma is not connected, the card shows Connect Figma.
+
+**Properties.** Source Figma | Tokens. State Ready | Imported.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Input](atoms.md#input), [Button](atoms.md#button)
+
+<a id="brand-studio-nav"></a>
+
+### Brand Studio nav
+
+**Roadmap** · Figma `24:465` · Code: none yet · Route `/brand-studio`
+
+Second-column nav for the Brand Studio roadmap.
+
+**Use**
+
+- Foundations, Library and System groups.
+
+**Avoid**
+
+- Building before its phase; shipping Brand Studio uses section tiles.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Sub nav item](molecules.md#sub-nav-item), [Nav group label](molecules.md#nav-group-label)
+
+**Code notes.** Roadmap.
+
+<a id="palette-family"></a>
+
+### Palette family
+
+**Roadmap** · Figma `24:509` · Code: none yet · Route `/brand-studio/colors`
+
+A color family column.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Palette swatch](molecules.md#palette-swatch)
+
+**Code notes.** Roadmap.
+
+<a id="color-roles-card"></a>
+
+### Color roles card
+
+**Roadmap** · Figma `24:524` · Code: none yet · Route `/brand-studio/colors`
+
+Each role a color plays.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Color role row](molecules.md#color-role-row)
+
+**Code notes.** Roadmap.
+
+<a id="pairings-grid"></a>
+
+### Pairings grid
+
+**Roadmap** · Figma `24:554` · Code: none yet · Route `/brand-studio/colors`
+
+Text on ground pairings with contrast.
+
+**Avoid**
+
+- Blocking a choice (D14).
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Pairing cell](molecules.md#pairing-cell)
+
+**Code notes.** Roadmap.
+
+<a id="scheme-card"></a>
+
+### Scheme card
+
+**Roadmap** · Figma `24:612` · Code: none yet · Route `/brand-studio/colors`
+
+A color scheme with usage.
+
+**Properties.** Name, Count (text).
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Code notes.** Roadmap.
+
+<a id="type-specimen-card"></a>
+
+### Type specimen card
+
+**Roadmap** · Figma `24:620` · Code: none yet · Route `/brand-studio/typography`
+
+The brand font with how it is used.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Code notes.** Roadmap.
+
+<a id="type-roles-card"></a>
+
+### Type roles card
+
+**Roadmap** · Figma `24:627` · Code: none yet · Route `/brand-studio/typography`
+
+Brand type roles on their scale.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Type role row](molecules.md#type-role-row)
+
+**Code notes.** Roadmap.
+
+<a id="element-list"></a>
+
+### Element list
+
+**Roadmap** · Figma `24:638` · Code: none yet · Route `/brand-studio`
+
+Brand elements with usage.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Element item](molecules.md#element-item)
+
+**Code notes.** Roadmap.
+
+<a id="element-rules"></a>
+
+### Element rules
+
+**Roadmap** · Figma `24:659` · Code: none yet · Route `/brand-studio`
+
+The rules of one brand element.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Spec row](molecules.md#spec-row)
+
+**Code notes.** Roadmap.
+
+<a id="proposed-rules-card"></a>
+
+### Proposed rules card
+
+**Roadmap** · Figma `24:675` · Code: none yet · Route `/brand-studio`
+
+Rules learned from edits.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Proposed rule row](molecules.md#proposed-rule-row)
+
+**Code notes.** Roadmap.
+
+<a id="learned-card"></a>
+
+### Learned card
+
+**Roadmap** · Figma `24:714` · Code: none yet · Route `/brand-studio`
+
+What Generate learned from references.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Measure row](molecules.md#measure-row)
+
+**Code notes.** Roadmap.
+
+<a id="reference-card"></a>
+
+### Reference card
+
+**Roadmap** · Figma `24:781` · Code: none yet · Route `/brand-studio`
+
+A reference graphic Generate learns from.
+
+**Properties.** Status Learned | Needs a look. Name (text).
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
+
+**Code notes.** Roadmap.
+
+<a id="coverage-card"></a>
+
+### Coverage card
+
+**Exploration** · Figma `24:737` · Code: none yet · Route `/brand-studio`
+
+References per use case.
+
+**Avoid**
+
+- Building it: Exploration is a direction only.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Measure row](molecules.md#measure-row), [Button](atoms.md#button)
+
+**Code notes.** Exploration.
+
+## Brand Templates
+
+<a id="template-card"></a>
+
+### Template card
+
+**Spec** · Figma `21:45` · Code `TemplateCard` in `src/app/components/templates/TemplateCard.tsx` · Route `/templates, /template-builder`
+
+A template in a card grid.
+
+**Use**
+
+- Members: details show pixel size and variation count; exports and variation dots hidden.
+- Admins: details show use case and sizes, variation dots and exports.
+- Grid gaps 16; four across at 1440, three under 1280.
+
+**Avoid**
+
+- A card frame around the thumbnail: the thumbnail leads and carries the border.
+
+**Properties.** State Default | Hover | Loading. Name, Details, Exports (text).
+
+**States and look.** Thumbnail first: Preview well with a border/raised hairline at radius/lg (border/card-hover on hover, More revealed); name Label/M and details Caption/M under it. Loading shows skeletons of the same shape.
+
+**Accessibility.** The card is a link to the template; More is a labelled Icon button.
+
+**Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
+
+**Code notes.** BuilderTemplateCard for admins.
+
+<a id="template-shelf"></a>
+
+### Template shelf
+
+**Spec** · Figma `37:1825` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx` · Route `/templates`
+
+One size group on Brand Templates.
+
+**Use**
+
+- Section heading with the format name and count, View all, up to four cards in a row.
+
+**Avoid**
+
+- More than one row per group.
+
+**Properties.** No properties.
+
+**States and look.** Cards scroll sideways past four.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Section heading](molecules.md#section-heading), [Template card](#template-card)
+
+<a id="fill-panel"></a>
+
+### Fill panel
+
+**Spec** · Figma `37:1904` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx` · Route `/templates/:id`
+
+The member fill panel on a template page.
+
+**Use**
+
+- Size and variation first, then fields in Form order, then the caption with Copy on its label row.
+- Download with its format pinned to the bottom.
+
+**Avoid**
+
+- Helper text; placeholders come from the template.
+
+**Properties.** No properties.
+
+**States and look.** Switching size or variation keeps everything typed.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
+
+**Code notes.** TemplateUsePage.
+
+<a id="fill-layout"></a>
+
+### Fill layout
+
+**Spec** · Figma `37:1996` · Code `TemplateUsePage` in `src/app/components/TemplateUsePage.tsx` · Route `/templates/:id`
+
+The member template page body.
+
+**Use**
+
+- Live preview fills the remaining width on surface/stage; Fill panel 380 on the right.
+- Bulk fill and Public link are Secondary buttons in the page header.
+
+**Properties.** No properties.
+
+**States and look.** The graphic is centered at its real aspect; it is tenant content.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Fill panel](#fill-panel)
+
+<a id="bulk-fill-drop-zone"></a>
+
+### Bulk fill drop zone
+
+**Spec** · Figma `37:2112` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
+
+The CSV drop target for Bulk fill.
+
+**Use**
+
+- Choose CSV and Download starter CSV; after a drop, each row becomes a draft with its own errors.
+
+**Properties.** State Default | Drag over.
+
+**States and look.** Default dashed; Drag over wash/green with an accent/green border.
+
+**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
+
+**Built from.** [Button](atoms.md#button)
+
+## Create templates
+
+<a id="filter-bar"></a>
+
+### Filter bar
+
+**Spec** · Figma `21:89` · Code `AdminTemplates` in `src/app/components/admin/AdminTemplates.tsx` · Route `/template-builder`
+
+Filters a card grid.
+
+**Use**
+
+- Search icon that expands to a Search field, then status, size and sort Selects, then grid or list.
+- Filters apply at once and live in the URL.
+
+**Avoid**
+
+- Use-case chips until the library has use cases (the live app filters by status, size and sort).
+
+**Properties.** No properties.
+
+**States and look.** When a filter empties the grid, the Empty state offers to clear it.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Chip](atoms.md#chip), [Select](atoms.md#select), [Segmented control](molecules.md#segmented-control)
+
+<a id="sources-row"></a>
+
+### Sources row
+
+**Spec** · Figma `21:200` · Code `NewTemplatePage` in `src/app/components/admin/NewTemplatePage.tsx` · Route `/template-builder/start`
+
+Import sources under the New template composer.
+
+**Use**
+
+- Figma frame and Upload an image or PDF.
+
+**Avoid**
+
+- Canva design before its Roadmap phase.
+
+**Properties.** No properties.
+
+**States and look.** Each opens its import dialog.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Button](atoms.md#button)
+
+<a id="size-tile"></a>
+
+### Size tile
+
+**Spec** · Figma `21:228` · Code `NewTemplatePage` in `src/app/components/admin/NewTemplatePage.tsx` · Route `/template-builder/start`
+
+Starts a blank template at a size.
+
+**Use**
+
+- Portrait, Square, Story, Landscape, Custom size; five in a row.
+
+**Properties.** Name, Pixels (text).
+
+**States and look.** A 64 well with the true aspect drawn inside.
+
+**Accessibility.** Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.
+
+**Built from.** [Preview well](atoms.md#preview-well)
+
+<a id="hub-card-sizes-and-variations"></a>
+
+### Hub card/Sizes and variations
+
+**Spec** · Figma `23:165` · Code `TemplateHubPage` in `src/app/components/admin/TemplateHubPage.tsx` · Route `/template-builder/:id/overview`
+
+Every size and variation as real renders.
+
+**Use**
+
+- One column per size, one row per variation; Add size and Add variation in the header.
+
+**Properties.** No properties.
+
+**States and look.** Cells render through SchemaRenderer.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Button](atoms.md#button), [Variation item](molecules.md#variation-item), [Preview well](atoms.md#preview-well)
+
+<a id="hub-card-what-members-fill"></a>
+
+### Hub card/What members fill
+
+**Spec** · Figma `23:219` · Code `TemplateHubPage` in `src/app/components/admin/TemplateHubPage.tsx` · Route `/template-builder/:id/overview`
+
+The fields members fill and the caption.
+
+**Use**
+
+- Edit form opens the editor in Form mode.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Button](atoms.md#button), [Member field row](molecules.md#member-field-row), [Caption box](molecules.md#caption-box)
+
+<a id="hub-card-public-links"></a>
+
+### Hub card/Public links
+
+**Spec** · Figma `23:299` · Code `TemplateHubPage` in `src/app/components/admin/TemplateHubPage.tsx` · Route `/template-builder/:id/overview`
+
+The template public links and Bulk fill.
+
+**Use**
+
+- New link opens the public link focused flow.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Button](atoms.md#button), [Link row](molecules.md#link-row), [Row link](molecules.md#row-link)
+
+**Code notes.** TemplateLinksDialog.
+
+<a id="editor-top-bar"></a>
+
+### Editor top bar
+
+**Spec** · Figma `23:391` · Code `TemplateBuilder` in `src/app/components/builder/TemplateBuilder.tsx` · Route `/template-builder/:id`
+
+The top of the editor.
+
+**Use**
+
+- Back, template name, change status Badge; Design and Form at the center; undo, redo, Preview, Publish changes.
+
+**Avoid**
+
+- Test in the switch before Test mode.
+
+**Properties.** No properties.
+
+**States and look.** 48 tall on surface/raised with a border/subtle bottom edge.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Icon button](atoms.md#icon-button), [Badge](atoms.md#badge), [Segmented control](molecules.md#segmented-control), [Button](atoms.md#button)
+
+**Code notes.** PublishDialog.
+
+<a id="tool-strip"></a>
+
+### Tool strip
+
+**Spec** · Figma `23:441` · Code `TemplateBuilder` in `src/app/components/builder/TemplateBuilder.tsx` · Route `/template-builder/:id`
+
+Floating insert tools on the stage.
+
+**Use**
+
+- Select, text, shape, image, element; the active tool shows Pressed.
+
+**Properties.** No properties.
+
+**States and look.** surface/raised, Elevation/Floating.
+
+**Accessibility.** A toolbar (role=toolbar) with arrow-key movement.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+<a id="variation-switcher"></a>
+
+### Variation switcher
+
+**Spec** · Figma `23:482` · Code `VariationSwitch` in `src/app/components/builder/VariationSwitch.tsx` · Route `/template-builder/:id`
+
+The variations of the template.
+
+**Use**
+
+- Top center of the stage, with Add.
+
+**Avoid**
+
+- Naming variations.
+
+**Properties.** No properties.
+
+**Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
+
+**Built from.** [Variation item](molecules.md#variation-item), [Icon button](atoms.md#icon-button)
+
+<a id="size-switcher"></a>
+
+### Size switcher
+
+**Spec** · Figma `23:503` · Code `CanvasSizePicker` in `src/app/components/builder/CanvasSizePicker.tsx` · Route `/template-builder/:id`
+
+The sizes of the template.
+
+**Use**
+
+- Bottom center of the stage, with Add.
+
+**Properties.** No properties.
+
+**Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
+
+**Built from.** [Size item](molecules.md#size-item), [Icon button](atoms.md#icon-button)
+
+**Code notes.** SizeGallery.
+
+<a id="zoom-control"></a>
+
+### Zoom control
+
+**Spec** · Figma `23:533` · Code `TemplateBuilder` in `src/app/components/builder/TemplateBuilder.tsx` · Route `/template-builder/:id`
+
+Zoom level.
+
+**Use**
+
+- Bottom right; opens Zoom to fit, 50%, 100%, 200%.
+
+**Properties.** No properties.
+
+**Accessibility.** Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.
+
+<a id="add-panel"></a>
+
+### Add panel
+
+**Spec** · Figma `39:2147` · Code `ElementPalette` in `src/app/components/builder/ElementPalette.tsx` · Route `/template-builder/:id`
+
+Element insertion grid.
+
+**Use**
+
+- Twelve Element tiles in three columns, then Import (Figma, Auto build).
+- Collapses to give Layers room once a template is built.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Icon button](atoms.md#icon-button), [Element tile](molecules.md#element-tile)
+
+<a id="form-panel"></a>
+
+### Form panel
+
+**Spec** · Figma `39:2267` · Code `FieldListPanel` in `src/app/components/builder/FieldListPanel.tsx` · Route `/template-builder/:id`
+
+The editor left panel in Form mode.
+
+**Use**
+
+- Form field rows in fill order with a count.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Form field row](molecules.md#form-field-row)
+
+<a id="selection-toolbar"></a>
+
+### Selection toolbar
+
+**Spec** · Figma `39:2432` · Code `SelectionToolbar` in `src/app/components/builder/SelectionToolbar.tsx` · Route `/template-builder/:id`
+
+Floats 8 above the selected element.
+
+**Use**
+
+- Text adds a style chip that opens the type style list; order, duplicate and delete for every element.
+
+**Avoid**
+
+- Repeating rail controls beyond the style shortcut.
+
+**Properties.** Kind Text | Shape.
+
+**States and look.** surface/raised, border/raised, radius/md, Elevation/Floating.
+
+**Accessibility.** A toolbar (role=toolbar) labelled Selection.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+<a id="inspector-section-canvas"></a>
+
+### Inspector section/Canvas
+
+**Spec** · Figma `39:2435` · Code `InspectorControls` in `src/app/components/builder/InspectorControls.tsx` · Route `/template-builder/:id`
+
+The rail when nothing is selected.
+
+**Use**
+
+- Size Select, Background fills, background image with Replace and remove, Effects.
+
+**Avoid**
+
+- A separate Gradient section: gradient is a fill type.
+
+**Properties.** No properties.
+
+**States and look.** Compact density.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Section header](molecules.md#section-header), [Select](atoms.md#select), [Fill row](molecules.md#fill-row), [Icon button](atoms.md#icon-button)
+
+<a id="focused-top-bar"></a>
+
+### Focused top bar
+
+**Spec** · Figma `23:624` · Code `TemplateLinkPage` in `src/app/components/admin/TemplateLinkPage.tsx` · Route `/template-builder/:id/links/:linkId`
+
+The top of a focused flow.
+
+**Use**
+
+- Close, breadcrumb and step title, the one Primary.
+
+**Properties.** Title (text).
+
+**States and look.** Esc closes when nothing is unsaved; otherwise it asks first.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Icon button](atoms.md#icon-button), [Breadcrumb](molecules.md#breadcrumb), [Button](atoms.md#button)
+
+<a id="device-preview"></a>
+
+### Device preview
+
+**Spec** · Figma `23:703` · Code `DevicePreview` in `src/app/components/admin/DevicePreview.tsx` · Route `/template-builder/:id/links/:linkId`
+
+Live preview of a public page at device size.
+
+**Use**
+
+- Phone and Desktop switch; updates as settings change.
+
+**Properties.** Device Phone | Desktop.
+
+**States and look.** Content uses the tenant logo, colors and fonts.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Preview well](atoms.md#preview-well), [Field](molecules.md#field)
+
+**Code notes.** LinkPageEditor.
+
+<a id="settings-section"></a>
+
+### Settings section
+
+**Spec** · Figma `24:782` · Code `LinkPageEditor` in `src/app/components/admin/LinkPageEditor.tsx` · Route `/template-builder/:id/links/:linkId`
+
+A titled group of fields in a focused flow.
+
+**Use**
+
+- Title Label/L, fields 16 apart, sections 32 apart.
+
+**Avoid**
+
+- Settings pages: use Settings card.
+
+**Properties.** Title (text).
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Field](molecules.md#field), [Toggle](atoms.md#toggle)
+
+<a id="draft-card"></a>
+
+### Draft card
+
+**Roadmap** · Figma `21:88` · Code: none yet · Route `/template-builder`
+
+A template still in progress.
+
+**Use**
+
+- Up to three, most recent first, in an In progress section.
+
+**Avoid**
+
+- Building before the drafts phase.
+
+**Properties.** Status Ready | Warning | Info. Name, Edited (text).
+
+**States and look.** 88 thumbnail, name, when edited, Status line.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
+
+**Code notes.** Roadmap.
+
+<a id="hub-card-checks"></a>
+
+### Hub card/Checks
+
+**Roadmap** · Figma `23:261` · Code: none yet · Route `/template-builder/:id/overview`
+
+Results of the last Test run.
+
+**Use**
+
+- Issues first, then passes.
+
+**Avoid**
+
+- Building before Test mode.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Button](atoms.md#button), [Issue callout](molecules.md#issue-callout), [Check row](molecules.md#check-row)
+
+**Code notes.** Roadmap: Test mode.
+
+<a id="hub-card-activity"></a>
+
+### Hub card/Activity
+
+**Roadmap** · Figma `23:357` · Code: none yet · Route `/template-builder/:id/overview`
+
+Exports over 30 days.
+
+**Use**
+
+- Metric with accent/green bars.
+
+**Avoid**
+
+- Building before its phase.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Metric](molecules.md#metric)
+
+**Code notes.** Roadmap.
+
+<a id="brand-elements-panel"></a>
+
+### Brand elements panel
+
+**Roadmap** · Figma `23:537` · Code: none yet · Route `/template-builder/:id`
+
+Brand elements to drag onto the canvas.
+
+**Use**
+
+- Foot of the Layers panel.
+
+**Avoid**
+
+- Building before its phase.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Preview well](atoms.md#preview-well)
+
+**Code notes.** Roadmap.
+
+<a id="test-samples-panel"></a>
+
+### Test samples panel
+
+**Roadmap** · Figma `23:558` · Code: none yet · Route `/template-builder/:id`
+
+Test mode left panel.
+
+**Use**
+
+- Each sample renders across every size and variation.
+
+**Avoid**
+
+- Building before Test mode.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Sample row](molecules.md#sample-row), [Button](atoms.md#button)
+
+**Code notes.** Roadmap: Test mode.
+
+<a id="test-issue-panel"></a>
+
+### Test issue panel
+
+**Roadmap** · Figma `23:595` · Code: none yet · Route `/template-builder/:id`
+
+Test mode right panel.
+
+**Use**
+
+- The selected issue, its fixes, Apply fix.
+
+**Avoid**
+
+- Building before Test mode.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Status line](molecules.md#status-line), [Fix option](molecules.md#fix-option), [Button](atoms.md#button)
+
+**Code notes.** Roadmap: Test mode.
+
+## Generate
+
+<a id="composer"></a>
+
+### Composer
+
+**Spec** · Figma `21:199` · Code `ChatComposer` in `src/app/components/chat/ChatComposer.tsx` · Route `/generate, /template-builder/start`
+
+Where a request starts.
+
+**Use**
+
+- Generate: the chat composer with Detail tags, the template Select, the inline Stepper (1 to 4, default 2) and Send. Enter sends; Shift Enter adds a line.
+- New template: the paste target for a Figma link.
+
+**Avoid**
+
+- Describe-to-create, Canva links and the size Select on New template before their Roadmap phase.
+
+**Properties.** Kind New template | Generate.
+
+**States and look.** surface/field, border/field, radius/composer; Generate adds Elevation/Composer.
+
+**Accessibility.** A form; the text area is labelled by the page question; Send is a labelled button.
+
+**Built from.** [Icon button](atoms.md#icon-button), [Select](atoms.md#select), [Stepper](atoms.md#stepper), [Send button](atoms.md#send-button)
+
+**Code notes.** NewTemplatePage for New template.
+
+<a id="composer-menu"></a>
+
+### Composer menu
+
+**Spec** · Figma `38:2015` · Code `AttachMenu` in `src/app/components/chat/AttachMenu.tsx` · Route `/generate`
+
+The plus menu of the Generate composer.
+
+**Use**
+
+- Output (Platform), Upload (Photo, File), Details (Headline, Date and time, Location).
+- A set detail shows as a Detail tag in the composer and as the row value.
+
+**Properties.** No properties.
+
+**States and look.** Dark Menu surface; scrolls past its max height.
+
+**Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
+
+**Built from.** [Menu label](molecules.md#menu-label), [Menu row](molecules.md#menu-row), [Menu item](molecules.md#menu-item)
+
+<a id="generate-home"></a>
+
+### Generate home
+
+**Spec** · Figma `38:2131` · Code `GeneratePage` in `src/app/components/generate/GeneratePage.tsx` · Route `/generate`
+
+The Generate landing page.
+
+**Use**
+
+- One Title/Display question, the Composer about a third down the viewport, then Recent with the last four chats.
+
+**Avoid**
+
+- A second heading or explainer.
+
+**Properties.** No properties.
+
+**States and look.** Recent hides when there are no chats.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Composer](#composer), [Section heading](molecules.md#section-heading), [Chat card](molecules.md#chat-card)
+
+**Code notes.** RecentChats.
+
+<a id="result-card"></a>
+
+### Result card
+
+**Spec** · Figma `21:311` · Code `ResultCard` in `src/app/components/primitives/Previews.tsx` · Route `/generate/c/:id`
+
+A generated post.
+
+**Use**
+
+- Size switcher, pixel meta, Edit and Download on top; the render; the caption; Copy caption and Download all.
+
+**Properties.** State Ready | Loading.
+
+**States and look.** Icons swap to a check for 2 seconds after copy or download; Loading shows a skeleton stage.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Segmented control](molecules.md#segmented-control), [Icon button](atoms.md#icon-button), [Preview well](atoms.md#preview-well), [Button](atoms.md#button)
+
+<a id="variation-tile"></a>
+
+### Variation tile
+
+**Spec** · Figma `21:327` · Code `VariationTile` in `src/app/components/primitives/Previews.tsx` · Route `/templates/:id/chat`
+
+One variation in the template chat picker.
+
+**Use**
+
+- The template drawn in that variation and its number.
+
+**Properties.** State Default | Hover | Selected. Name (text).
+
+**States and look.** Hover rings the thumbnail border/strong, selected text/primary.
+
+**Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Built from.** [Preview well](atoms.md#preview-well)
+
+## Insights
+
+<a id="insights-summary"></a>
+
+### Insights summary
+
+**Spec** · Figma `41:2646` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx` · Route `/insights`
+
+A written summary of the period.
+
+**Use**
+
+- Three sentences built from the numbers on the page; figures in Medium weight.
+
+**Avoid**
+
+- A photo behind text.
+- Claims the data does not support.
+
+**Properties.** No properties.
+
+**States and look.** wash/green surface with a tint/green edge.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+<a id="insights-filters"></a>
+
+### Insights filters
+
+**Spec** · Figma `41:2657` · Code `FilterMenu` in `src/app/components/admin/insights/FilterMenu.tsx` · Route `/insights`
+
+Period, template, member and platform filters.
+
+**Use**
+
+- Export CSV at the end of the row.
+
+**Properties.** No properties.
+
+**States and look.** Filters change every card at once and live in the URL.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Select](atoms.md#select), [Button](atoms.md#button)
+
+**Code notes.** exportCsv.
+
+<a id="stat-row"></a>
+
+### Stat row
+
+**Spec** · Figma `41:2686` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx` · Route `/insights`
+
+Four Stat cards.
+
+**Use**
+
+- Exports, Opens, Posted to LinkedIn, Active members.
+
+**Properties.** No properties.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Stat card](molecules.md#stat-card)
+
+**Code notes.** kpis.ts.
+
+<a id="chart-card"></a>
+
+### Chart card
+
+**Spec** · Figma `41:2758` · Code `TrendCard` in `src/app/components/admin/insights/TrendCard.tsx` · Route `/insights`
+
+Daily bars for the chosen metric.
+
+**Use**
+
+- Metric switch (Exports, Opens, Posted); range on the right; Tooltip on hover.
+
+**Properties.** No properties.
+
+**States and look.** Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary; gridlines border/subtle.
+
+**Accessibility.** The chart has an aria-label summary and a visually hidden data table.
+
+**Built from.** [Segmented control](molecules.md#segmented-control), [Tooltip](atoms.md#tooltip)
+
+<a id="ranked-list-card"></a>
+
+### Ranked list card
+
+**Spec** · Figma `41:2812` · Code `TopTemplatesCard` in `src/app/components/admin/insights/TopTemplatesCard.tsx` · Route `/insights`
+
+A ranked list with share bars.
+
+**Use**
+
+- Top templates, Top members.
+
+**Properties.** No properties.
+
+**States and look.** Bars scale to the top item.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Built from.** [Button](atoms.md#button)
+
+## Settings
+
+<a id="settings-nav"></a>
+
+### Settings nav
+
+**Spec** · Figma `43:2732` · Code `SettingsAdmin` in `src/app/components/admin/SettingsAdmin.tsx` · Route `/settings/:section`
+
+The Settings section navigation.
+
+**Use**
+
+- Workspace, People, Sharing, Integrations, Plan and usage; then Account and Advanced apart.
+
+**Properties.** No properties.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Built from.** [Nav item](molecules.md#nav-item)
+
+**Code notes.** settingsSections.ts, SettingsRailItem.
+
+<a id="settings-card"></a>
+
+### Settings card
+
+**Spec** · Figma `43:3178` · Code `SettingsCard` in `src/app/components/primitives/Containers.tsx` · Route `/settings/:section`
+
+One card per topic on a Settings page.
+
+**Use**
+
+- Workspaces, Details, Brand rules, People, Sharing (1000 wide), Usage, Preferences, Danger zone.
+- Header with the title and at most one action.
+
+**Avoid**
+
+- Sentences that explain a setting.
+
+**Properties.** Kind Workspaces | Details | Brand rules | People | Sharing | Usage | Preferences | Danger zone.
+
+**States and look.** Danger zone has a feedback/error-surface edge; destructive buttons stay on the right. Transfer is disabled while you are the only member; its Tooltip says why.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Button](atoms.md#button), [Workspace row](molecules.md#workspace-row), [Field](molecules.md#field), [Setting row](molecules.md#setting-row), [Invite bar](molecules.md#invite-bar), [Member row](molecules.md#member-row), [Link table row](molecules.md#link-table-row), [Metric](molecules.md#metric)
+
+**Code notes.** each section file in admin/settings/.
+
+## Shell
+
+<a id="app-shell"></a>
+
+### App shell
+
+**Spec** · Figma `24:1943` · Code `AppShell` in `src/app/components/AppShell.tsx` · Route `Every route`
+
+How organisms combine into each kind of page.
+
+**Use**
+
+- Sidebar: Brand Templates, Generate, Create templates, Insights.
+- Sidebar and sub nav: Brand Studio Roadmap and Settings.
+- Editor: the template editor (no Sidebar).
+- Focused: one-task flows such as a public link (no Sidebar).
+- Main is padded 32 top and 40 sides; content 1120 wide at 1440; sections 32 apart; the page scrolls, the Sidebar stays.
+
+**Avoid**
+
+- Gray page backgrounds: the app sits on surface/shell; only the editor stage is gray.
+
+**Properties.** Layout Sidebar | Sidebar and sub nav | Editor | Focused.
+
+**States and look.** White shell (surface/shell) with border/subtle hairlines between regions.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/shell, border/subtle, space/32, space/40.
+
+**Built from.** [Sidebar](organisms.md#sidebar), [Page header](organisms.md#page-header)
+
+**Code notes.** layout/Page.tsx for the main column.

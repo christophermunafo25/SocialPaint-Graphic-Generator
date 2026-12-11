@@ -1,117 +1,69 @@
-# Patterns
+# Patterns and product areas
 
-How components combine into the layouts the screens repeat. Each pattern names its frames in the Studio file, its parts, its measures and its rules. Status follows `components.md`: *Spec* builds as drawn, *Roadmap* waits for its phase, *Carried* keeps today's behavior in the new look.
+How the components come together in each part of SocialPaint: every route, the App shell layout it uses, the patterns and shared parts it is built from, what is Roadmap there, and the implementation phase that builds it (`docs/design/component-library/`). The patterns themselves, with their measures and states, are in the generated reference, [components/patterns.md](components/patterns.md).
 
-## 1. App shell (Spec)
+## 1. Layouts
 
-**Frames.** Every Creator screen except the editor and the public link flow; the Sidebar component `8:30`.
+Every route uses one of the App shell's four layouts ([App shell](components/patterns.md#app-shell)).
 
-- **Sidebar.** 240 wide on `surface/shell` with a `border/subtle` hairline on its right, `space/12` padding, rows `space/2` apart. Top to bottom: the lockup at 18 with Collapse; the workspace switcher (the mark on `plate/dark`, the workspace name and its domain, a chevron); Search with its ⌘K shortcut (Roadmap, R5: left out until command search exists); Brand Templates and Generate; a "Studio" group label in Label/XS with Creator, Brand Studio and Insights; a spacer; the account row (avatar, name and role, Settings).
-- **Main.** On `surface/page`, padded `space/32` at the top and `space/40` on the sides and bottom, content 1120 wide at 1440. Sections stack `space/32` apart. The page scrolls as one; the sidebar stays put.
-- **Behavior.** Collapse turns the sidebar into a rail of icons with tooltips, and the choice is remembered. Below 1024 the sidebar becomes the mobile bar. Settings opens from the account row and its nav item disappears from the list.
-- **Routes keep their paths.** Creator lives at `/template-builder` and Brand Studio at `/brand-studio`; only labels change (`decisions.md`, judgement call 5).
+| Layout | Regions | Used by |
+|---|---|---|
+| Sidebar | Sidebar (240, or 68 collapsed) and the main column (padded 32 top and 40 sides, content 1120 at 1440) | Brand Templates, Generate, Create templates (library, New template, template page), Insights |
+| Sidebar and sub nav | Sidebar, a second-column nav, the main column | Settings (Settings nav); Brand Studio's Roadmap navigation |
+| Editor | The Editor top bar (48), a left panel (264), the stage, the Inspector (300). No Sidebar | The template editor |
+| Focused | The Focused top bar (48) with Close and one Primary; the content. No Sidebar | The public link page editor and other one-task flows |
 
-## 2. Page header (Spec)
+Everything sits on `surface/shell`; only the editor stage and the member preview sit on `surface/stage`. Regions are separated by `border/subtle` hairlines, never by shadows or gray page backgrounds.
 
-**Frames.** 01 `10:2`, 02 `11:254`, 03 `12:378`.
+**Page rules that hold everywhere.** One Page header per page, with at most two actions and one Primary. Sections are `space/32` apart with no dividers, each led by a Section heading `space/16` above its content. A Page footer with Terms of Service and Privacy Policy ends every Sidebar page. Lists, grids and previews load as skeletons of their own shape; an empty list is an Empty state with one action; a failed load is an Error state with Retry.
 
-- A breadcrumb one level up (Body/S on `text/secondary`, a 14 chevron, the parent links back) when the page sits under another; none on a top-level page.
-- The title in Title/Page, `space/12` under the breadcrumb. A status badge may sit `space/12` after the title.
-- A meta line in Body/S on `text/secondary`, `space/8` under the title, built from counts and dates joined by a middle dot: "21 templates · 3 in progress", "Hiring · Edited 2 days ago by CJ Munafo".
-- Actions on the right, `space/8` apart and centered on the title row: a ghost More first, neutral buttons, then the one primary last.
-- The area icon no longer leads the header; it lives in the sidebar. `PageHeader` changes in the shell phase.
+## 2. Routes
 
-## 3. Section (Spec)
+| Route | Area | Layout | Built from | Roadmap here | Phase |
+|---|---|---|---|---|---|
+| `/templates` | Brand Templates library | Sidebar | Page header, Platform chip filters, [Template shelf](components/patterns.md#template-shelf) of [Template card](components/patterns.md#template-card)s (member details), Search field | Community starters | L5 |
+| `/templates/:id` | Template page (member fill) | Sidebar | Page header with Bulk fill and Public link as Secondary, [Fill layout](components/patterns.md#fill-layout) with the [Fill panel](components/patterns.md#fill-panel) (Field, Upload field, Select, Caption box) | | L5 |
+| `/templates/:id/bulk` | Bulk fill | Sidebar | Page header, [Bulk fill drop zone](components/patterns.md#bulk-fill-drop-zone), Table row, Progress bar | | L5 |
+| `/templates/:id/chat` and `/chat/:threadId` | Template chat | Sidebar | [Composer](components/patterns.md#composer), [Variation tile](components/patterns.md#variation-tile)s, [Result card](components/patterns.md#result-card) | | L6 |
+| `/generate` | Generate home | Sidebar | [Generate home](components/patterns.md#generate-home): Title/Display question, Composer with [Composer menu](components/patterns.md#composer-menu), Recent [Chat card](components/molecules.md#chat-card)s | | L6 |
+| `/generate/c/:id` | Generate chat | Sidebar | Messages, Detail tags, [Result card](components/patterns.md#result-card), Composer | | L6 |
+| `/generate/history` | History | Sidebar | Page header, Search field, Platform chips, Chat card grid | | L6 |
+| `/template-builder` | Create templates library | Sidebar | Page header with New template as Primary, [Filter bar](components/patterns.md#filter-bar), Template card grid (admin details) or [Template list row](components/molecules.md#template-list-row)s | [Draft card](components/patterns.md#draft-card)s in an In progress section | L7 |
+| `/template-builder/start` | New template | Sidebar | Title/Display question, Composer (Kind=New template), [Sources row](components/patterns.md#sources-row), [Size tile](components/patterns.md#size-tile)s | Describe-to-create, Canva links, the size Select | L7 |
+| `/template-builder/:id/overview` | Template page (admin) | Sidebar | Page header, [Hub card/Sizes and variations](components/patterns.md#hub-card-sizes-and-variations), [Hub card/What members fill](components/patterns.md#hub-card-what-members-fill), [Hub card/Public links](components/patterns.md#hub-card-public-links) | [Hub card/Checks](components/patterns.md#hub-card-checks), [Hub card/Activity](components/patterns.md#hub-card-activity) | L7 |
+| `/template-builder/:id/links/:linkId` | Public link page editor | Focused | [Focused top bar](components/patterns.md#focused-top-bar), [Settings section](components/patterns.md#settings-section)s, [Device preview](components/patterns.md#device-preview) | | L7 |
+| `/template-builder/:id`, `/template-builder/new` | The editor | Editor | [Editor top bar](components/patterns.md#editor-top-bar), [Add panel](components/patterns.md#add-panel) and [Layers panel](components/organisms.md#layers-panel) (Design) or [Form panel](components/patterns.md#form-panel) (Form), the stage with [Tool strip](components/patterns.md#tool-strip), [Variation switcher](components/patterns.md#variation-switcher), [Size switcher](components/patterns.md#size-switcher), [Zoom control](components/patterns.md#zoom-control) and [Selection toolbar](components/patterns.md#selection-toolbar), the [Inspector](components/organisms.md#inspector) with its sections and [Pop-up](components/organisms.md#pop-up)s | Test mode ([Test samples panel](components/patterns.md#test-samples-panel), [Test issue panel](components/patterns.md#test-issue-panel)), [Brand elements panel](components/patterns.md#brand-elements-panel) | L8 |
+| `/brand-studio` | Brand Studio overview | Sidebar | Page header, [Setup banner](components/patterns.md#setup-banner), [Studio section tile](components/patterns.md#studio-section-tile)s | [Brand Studio nav](components/patterns.md#brand-studio-nav), element rules, proposed rules, References | L9 |
+| `/brand-studio/:category` (colors, logos, images, typography, type-styles, import) | Brand Studio managers | Sidebar | [Manager header](components/patterns.md#manager-header) with Save status, [Asset grid](components/patterns.md#asset-grid) (colors, logos, images), [Style list](components/patterns.md#style-list) (typography, type-styles), [Import source card](components/patterns.md#import-source-card)s (import) | Palette families, color roles, pairings, schemes, type roles | L9 |
+| `/insights` | Insights | Sidebar | Page header, [Insights filters](components/patterns.md#insights-filters), [Insights summary](components/patterns.md#insights-summary), [Stat row](components/patterns.md#stat-row), [Chart card](components/patterns.md#chart-card), [Ranked list card](components/patterns.md#ranked-list-card)s, Link table rows | | L10 |
+| `/settings/:section` (workspace, people, sharing, integrations, usage, account, advanced) | Settings | Sidebar and sub nav | [Settings nav](components/patterns.md#settings-nav), [Settings card](components/patterns.md#settings-card)s with Setting rows, Workspace rows, Member rows, Invite bar, Link table rows | | L11 |
+| `/onboarding`, sign in | Onboarding and sign in | Focused | Field, Button and Select at `size/control-lg` (40), the logo at 24 | | L11 |
+| `/l/:token` | Public fill page | Its own frame | Field, Upload field, Button, the graphic through `SchemaRenderer`. The library has no pattern for it (Q10) | | L5 |
 
-- A section header in Label/L (or Title/Group on long pages) with an optional count in Label/M on `text/secondary` `space/8` after it, and the section's actions on the right.
-- Its content starts `space/16` below. Sections are `space/32` apart and carry no dividers; spacing groups them.
-- Text that belongs together sits closer than the blocks around it: a title and its description `space/8` apart, then `space/20` to the next block (CJ, 2026-12-10).
-- An empty section is hidden unless its emptiness is information, and then it is an Empty State with one action.
+The `/dev/*` routes are internal tools and follow the system without a pattern of their own.
 
-## 4. Filter bar (Spec)
+## 3. Area rules
 
-**Frames.** 01 `10:2`, All templates.
+**Brand Templates.** Members see pixel size and variation count on a card; admins see use case, sizes, variation dots and exports. The template page leads with size and variation, then fields in Form order, then the caption with Copy, with Download pinned to the bottom. Switching size or variation keeps everything typed. The graphic is tenant content and renders at its true aspect.
 
-- Left: use case Chips with counts, single select, "All" first. Right: Selects for size and sort, then a Segmented Control for grid or list, `space/8` apart, all 36 tall.
-- Filters change the grid at once, keep their state in the URL, and show their result count in the chip.
-- No filter hides the only way out: when a filter empties the grid, the Empty State offers to clear it.
+**Generate.** One question in Title/Display, the Composer about a third down the viewport, then Recent (hidden when empty). Enter sends, Shift Enter adds a line. The Stepper sets 1 to 4 variations (default 2). Details added from the plus menu show as Detail tags in the Composer and as Default Tags once sent.
 
-## 5. Card grid and template card (Spec)
+**Create templates.** The library filters by status, size and sort, in the URL. New template starts from a Figma frame, an upload or a blank size. The template page shows real renders of every size and variation. In the editor, member-editable elements get Design and Form tabs (D29): Design holds position, layout, typography, fill, stroke and effects; Form holds Members fill this in, Required, Field name, Answer type, Placeholder and the type settings. Shape type is chosen at insertion, never from the rail; pop-ups never repeat a rail control; Fit and Fill (images) and Shrink, Wrap and Grow (text) are Design controls; the placeholder does not change when Members fill this in flips; a member's logo is an Image field named Logo. The rails use Compact density, nothing else does (D28). Color in the editor is free (D14).
 
-**Frames.** 01 template grid, 02 starters.
+**Brand Studio.** Keeps today's layout and function (D10): an overview of section tiles and a manager page per section that saves as you go with Save status and a live Undo. Asset cards lead with their thumbnail; logos preview on `plate/light` or `plate/dark`. Its Roadmap parts wait for their phase.
 
-- Cards are 268 wide with `space/16` gaps, four across at 1440 and three under 1280.
-- A card is flat: `surface/card`, a `border/raised` hairline, `radius/lg`, `space/8` padding. Its preview well is 252 by 236 on `surface/stage` at `radius/sm`, with the template rendered through `SchemaRenderer` and centered with its true aspect. A `border/raised` hairline outlines the graphic so a light or dark design never melts into the well.
-- Under the well, `space/8` in: the name in Label/M and a meta line in Caption/M on `text/secondary` ("Hiring · 4 sizes · 3 variations", "Product · 4 sizes").
-- The whole card is the link. Hover turns its edge to `border/card-hover`; nothing moves. Its More menu sits in the meta row and shows on hover and focus.
-- While loading, the grid shows skeleton cards of the same shape.
+**Insights.** Filters change every card at once and live in the URL. The summary is three sentences built only from the numbers on the page. Charts use the brand families as data marks; the hovered day is `accent/green`.
 
-## 6. Draft card (Spec)
+**Settings.** One card per topic, a header with at most one action, Setting rows with no description lines. Danger zone sits last with its destructive buttons on the right. Members reach Account only.
 
-**Frames.** 01, In progress.
+## 4. Not in the library
 
-- A flat card 363 wide in a row of three, `space/16` gaps, padded `space/12`: an 88 thumbnail well on `surface/stage`, then the name in Label/M, "Edited 2 hours ago" in Caption/M, and a status line of an icon and words that say what is left or that it is ready ("Ready to publish").
-- The row shows at most three drafts, most recent first. With none, the section is hidden.
+These parts of the product have no library pattern yet. Until CJ adds one, a phase builds them from library atoms and molecules, keeps today's layout, and lists the result in its pull request for review.
 
-## 7. Composer and sources (Spec, with Roadmap parts)
-
-**Frames.** 02 `11:254`, Start.
-
-- The New template composer is a 1120 field on `surface/field` with a `border/field` hairline at `radius/xl`, padded `space/20`, with no shadow (`Elevation/Composer` stays with the chat composer in Generate): Body/L text, an attach Icon Button on the left, a size Select and the send button on the right.
-- Under it, the sources row: neutral sm buttons for Figma frame, Canva design and Upload an image or PDF, each opening today's import dialog.
-- **Roadmap.** Typing a description to create a template, and pasting a Canva link into the composer, wait for their phase. Until then the composer is the paste target for a Figma link only, and the Canva button keeps its plan gate.
-
-## 8. Size tiles (Spec)
-
-**Frames.** 02, Start blank.
-
-- Five flat cards 211 wide, `space/16` apart, padded `space/12`: a 64 well on `surface/stage` with the size's true aspect drawn inside, then the name in Label/M and its pixel size in Caption/M. Custom size draws a plus in the well.
-- Picking one creates a blank template at that size and opens the editor.
-
-## 9. Content card with header (Spec, with Roadmap parts)
-
-**Frames.** 03 `12:378`: Sizes and variations, What members fill, Sharing (Spec); Checks and Activity (Roadmap).
-
-- `surface/card`, `border/raised`, `radius/lg`, `space/20` padding, like every card. A card header: title in Label/L, an optional count, and actions (ghost sm buttons or Icon Buttons) on the right. Content starts `space/16` below.
-- **Sizes and variations.** A matrix with one column per size and one row per variation, each cell a real render on `surface/stage`, column headers in Label/XS.
-- **What members fill.** One row per member field: its type icon, name, kind and limits, `Optional` where it is, and the caption with its `{Field}` tokens shown as chips.
-- **Sharing.** Each public link with its name, address and visits, a copy Icon Button, and a row into Bulk fill.
-- **Roadmap.** Checks (issues and passes from Test mode) and Activity (exports over 30 days with `accent/green` bars and the most exported size) wait for their phases.
-- Columns: a 728 main column and a 376 side column, `space/16` apart.
-
-## 10. Editor frame (Spec, with Roadmap parts)
-
-**Frames.** 04 Design `13:970`, 04 Dark `25:2645`, 05 Test `14:1131` (Roadmap).
-
-- **Top bar** (56, `surface/raised`, a `border/subtle` bottom edge): back, the template name in Label/M, a status Badge ("3 changes not live"); the Design, Form and Test modes in a Segmented Control at the center; undo, redo, Preview (neutral) and Publish changes (primary) on the right.
-- **Layers panel** (264): a header with Add; group labels "Members fill" and "Locked" in Label/XS with counts; layer rows 32 tall in Label/M on `text/item`, each with its element icon at 16, "Optional" in Caption/M and a lock mark on locked layers. Brand elements sit at the bottom as a tile grid. Today's grouping of layers is kept; the group labels name what members can edit.
-- **Stage** (fills the rest, `surface/stage`): the variation switcher at top left, the canvas rendered through `SchemaRenderer`, member areas outlined, the selection in `editor/selection` with handles and a label chip ("Role · members fill"), a floating tool strip on the left, the size switcher at bottom center and zoom at bottom right.
-- **Inspector** (300): a header with the element's icon, name and kind, and More; then sections (Members can edit, Type, Color, Position) `space/16` padded with `space/12` between rows, labels 12 above controls.
-- **Color stays free** (D14). The Color section is today's fill row (a swatch, the value and its opacity) that opens today's fill picker: any color, solid or gradient, with the brand's colors and recent colors as suggestions. Nothing limits, flags or corrects the choice, and the colors stay baked hex.
-- **Form mode** shows what members fill as they will see it. **Test mode** (Roadmap) renders long, short and missing copy across every size and variation and lists the failures with fixes.
-
-## 11. Focused flow (Spec)
-
-**Frames.** 06 New public link `18:1316`.
-
-- No sidebar. A 56 top bar: Close, then the breadcrumb (template name, chevron, "New public link"), and the one primary action on the right ("Create link").
-- A 560 settings column on `surface/raised` padded `space/32` and `space/40`, sections `space/32` apart (Link, Page, What visitors make, Limits), fields `space/16` apart with labels 12 above.
-- A live preview fills the rest on `surface/stage`, with a Phone and Desktop Segmented Control and the visitor's page drawn at device size.
-- Leaving with unsaved changes asks before discarding. Esc closes when nothing is unsaved.
-
-## 12. Live preview (Spec)
-
-- The public page, a member's fill page or an export, drawn with the real renderer at the device's size, centered on `surface/stage`. Template content inside uses the tenant's fonts and colors and is never restyled by chrome tokens.
-- The preview updates as fields change, and shows a skeleton while a render is pending.
-
-## 13. States in every pattern
-
-- **Loading.** Skeletons shaped like the content, on `surface/skeleton`, pulsing at `motion/duration/pulse`; none under 400 ms.
-- **Empty.** An Empty State with the area icon, a title in Label/L and one action. No helper line under it. Keep the title and action the area already has in code; a new string is proposed copy.
-- **Error.** An Alert in place of the failed content, with what failed in words and a retry. Field errors sit under the field in `feedback/error-text`.
-- **Success.** A Toast for actions that finish out of view ("Link copied"); nothing for actions whose result is on screen.
-
-## 14. Brand Studio (Carried layout, Roadmap additions)
-
-- Brand Studio keeps today's layout and function (CJ, 2026-12-10) and takes the new tokens, components, icons and logo.
-- The Brand Studio · Roadmap page holds explorations and roadmap frames: Overview `21:1403` (Exploration), Color roles and pairings `22:1531`, Type rules `23:1687`, Element rules `24:1885` and References `25:1988`. They show what each addition contains (roles with their provenance, pairings with their contrast, rules per element, references with what was learned and proposed rules), never where it goes. Each addition fits inside today's layout in its own phase.
+| Part | Where | Default |
+|---|---|---|
+| The public fill page | `/l/:token` | Today's layout with library components; CJ's reimagined exploration lives in a separate file and waits for his call (Q10) |
+| Sign in and onboarding screens | Auth, `/onboarding` | Today's layouts with library components at `size/control-lg` (Q12) |
+| The mobile bar | Below 1024 | Today's behavior, restyled with Nav item and the Sidebar's tokens |
+| Generate chat messages | `/generate/c/:id` | Today's message layout with library text styles, Tags and Avatar |
+| Image cropper, icon picker, gradient editor internals | The editor | Today's behavior inside the Pop-up shell |

@@ -1,70 +1,108 @@
 # Operating model
 
-How the system is released, used, changed and retired. This is the light version of the guide's Adopt and Evolve stages (`decisions.md`, D6): enough for one owner and the Claude Code sessions that build with him. It grows when more people do.
+How the system is released, communicated, learned, changed, governed, measured, maintained, retired and prioritized: the Adopt and Evolve stages of the roadmap. It is sized for one owner, CJ, and the Claude Code sessions that build with him, and it grows when more people do.
 
 ## Adopt
 
-**Release.** A merged phase is a release. Its pull request lists every token, style, component, pattern and icon it adds, changes or removes, what reads each one, and the judgement calls it relied on. The Studio file gets a named version on the same day ("DS 2026-12-10 · Studio foundations"). The Releases table at the end of this file gets one line per release. Nothing reaches `main` with `npm run verify` red.
+### 1. Release
 
-**Status.** Every asset carries one status, in Figma on its frame or component description and in the docs beside it:
+- **A merged phase is a release.** Its pull request lists every token, style, component, pattern and icon it adds, changes or removes, what reads each one, the decisions and judgement calls it relied on, and any proposed copy. Nothing reaches `main` with `npm run verify` red.
+- **Versions.** The system is versioned by date and name, `DS <yyyy-mm-dd> · <name>`. The library file gets a named version in Figma on the same day (File, Save to version history), and the release table at the end of this file gets one line.
+- **Breaking changes.** A change that renames or removes a token, a text style, an effect style, a component, a variant value or a prop is breaking. It ships in the same pull request as every reader's move to the replacement, or it waits; a deprecated name never lingers without a replacement (section 9).
+- **Generated files** are regenerated and checked in the same commit as their source (`ds:tokens`, `ds:docs`, `tokens`, `icons`).
 
-| Status | Means |
-|---|---|
-| Spec | Drawn and decided. Build it as drawn |
-| Carried | Not redrawn yet. Today's behavior and its ElevenLabs board stand, restyled through tokens |
-| Roadmap | Decided to build later, in its own phase with CJ's go-ahead. Never build it early |
-| Exploration | A direction, not a decision. Never build it |
-| Deprecated | Still in the code, with a replacement. No new uses |
+### 2. Communication
 
-**Communication.** A change that reaches existing screens says so in the pull request in four lines: what changed, why, what it reaches, what a reader has to do. Facts come from the diff and `decisions.md`, never from memory.
+- **Every pull request** that reaches existing screens says so in four lines at the top: what changed, why, what it reaches, what a reader has to do.
+- **Facts come from the diff**, `decisions.md` and the generated reference, never from memory.
+- **Status is visible where people look**: on each component's Figma description, in its reference entry, and in `components.json`.
+- **The library's Read me page** carries a short note of the latest release (what changed, dated) so someone opening Figma sees it first.
 
-**Enablement.** A session starts at `README.md`, which gives the read order, and the `design-system` skill loads the files a task needs. Each phase prompt names the frames to build from.
+### 3. Enablement
 
-**Contribution.** Anyone, Claude Code included, can propose. A proposal names the need, the screens that share it (two or more for a component or pattern), the closest existing token or component, and what it would reach. Claude Code proposes in the pull request and never adds a token, component or variant on its own (`define.md`, section 5).
+- **Start here.** A session starts at `README.md`, which gives the read order; the `design-system` skill loads the files a task needs (`ai-readiness.md` section 1).
+- **Phase prompts** in `docs/design/component-library/` name the components, node ids, files and checks for each step, so a session needs no other briefing.
+- **Examples are real.** Every reference entry names real product uses, and every pattern its route.
+- **The readiness tests** in `ai-readiness.md` section 3 are the onboarding check for a new model or a new kind of task: if a test fails, the docs change.
 
-**Governance.** CJ decides tokens, styles, the logo, components, patterns, screens and copy. An exception records its reason, its scope and when it is reviewed, as a row in `decisions.md`. Anything that cannot be undone stops for CJ.
+### 4. Contribution
+
+- **Anyone can propose**, Claude Code included. A proposal is a section of a pull request, or the whole pull request, that names:
+  1. the need and the screens that share it (two or more for a component or pattern);
+  2. the closest existing token, component, variant or prop, and why it falls short;
+  3. the exact shape proposed (name, values in both themes, properties and states);
+  4. what it reaches.
+- **Claude Code never adds** a token, style, component, variant, prop or icon on its own. It builds with the closest existing option, marks the place, and proposes.
+- **Accepted proposals** land in the library first (CJ draws or approves), then in `components.json` and the code.
+
+### 5. Governance
+
+- **CJ decides** tokens, styles, the logo, icons, components, patterns, screens and copy (`define.md` section 5). Each decision is a row in `decisions.md`.
+- **Judgement calls** are Claude's, made where nothing decided the question. Each is a row that stands until CJ changes it; a pull request that relies on one names it.
+- **Open questions** get a row with a default that holds until CJ answers, so no phase waits.
+- **Exceptions** record their reason, scope and review point (`design-code.md` section 6).
+- **Reviews**: the `phase-reviewer` subagent before every pull request, the `fidelity-checker` when rendering, export, import or template types change, then CJ. Anything that cannot be undone stops for CJ.
 
 ## Evolve
 
-**Measure** what the goals in `define.md` ask for, from sources that exist:
+### 6. Metrics
+
+Measure what the goals in `define.md` ask for, from sources that exist:
 
 | Signal | Source | Target |
 |---|---|---|
-| Screens on the new shell and kit | Route list against the screen map in `docs/design/studio/PLAN.md` | Every route |
-| Rule breaks | `phase-reviewer` findings, `npm run verify` | None |
-| Invented tokens, components or strings | Pull request "proposed" lists | None unplanned |
-| Drift between Figma and code | `npm run shots` beside the frames, both themes | Matches |
+| Routes built only from library components | The route table in `patterns.md` against merged phases | Every route by L11 |
+| Known drift items open | `design-code.md` section 4 | Falling every phase; none after L12 except planned ones |
+| Rule breaks | `phase-reviewer` findings, `npm run verify` | None at merge |
+| Unplanned tokens, components or strings | Pull request proposal lists | None unplanned |
+| Clipped text | `shots.mjs fit` glyph check, `figma-text-audit.js` | Zero, always |
+| Accessibility | `shots.mjs a11y`, the contrast table in `foundations.md` | No failures outside recorded exceptions |
+| Readiness | `ai-readiness.md` tests | 20 of 20 |
 | Templates published that later broke for members | Test mode results, once it lands | Falling |
 
-**Feedback.** CJ's comments in Figma and on pull requests are the feedback channel. Each one ends as a fix, a row in `decisions.md`, or an open question with a default.
+### 7. Feedback
 
-**Maintain** on a cadence: after every phase, compare its screens with their frames in both themes; at every token change, export and run `npm run tokens:check`; once a month, check that every Spec frame still matches its route and that no Deprecated item gained a use.
+- **Channels**: CJ's comments in Figma and on pull requests, findings from the reviewers and checks, and what members and admins report.
+- **Every piece of feedback ends** as a fix, a row in `decisions.md`, or an open question with a default. Nothing stays only in a conversation.
+- **Repeated feedback** (the same correction twice) becomes a rule in the file it belongs to, and a readiness test if an AI made the mistake.
 
-**Deprecate** with a replacement and a removal condition, never by deleting first:
+### 8. Maintenance
+
+| Cadence | Task |
+|---|---|
+| Every phase | Compare the phase's routes with their components in both themes (`shots.mjs capture`, `compare`, `fit`); update `design-code.md` section 4 |
+| Every token change | Export, `npm run ds:tokens`, check the counts, list the change in `tokens.md` section 7 |
+| Every component spec change | `npm run ds:docs`, push the Figma descriptions |
+| Every text style or text-holding component change | Run `figma-text-audit.js` |
+| Monthly | Check that every Spec component still matches its route, that no Deprecated item gained a use, and that every open question still has a sensible default |
+
+### 9. Deprecation
+
+Deprecate with a replacement and a removal condition, never by deleting first. Status moves Spec to Deprecated to removed.
 
 | Deprecated | Use instead | Removed when | State |
 |---|---|---|---|
-| Lucide icons | Solar roles in `icons.md` | The icon swap lands; then `lucide-react` leaves `package.json` | Gone from the interface in S1 (#243). `lucide-react` stays for the builder's icon picker (`src/lib/icons/catalog.ts`), which puts its glyphs into templates as icon fields, so it leaves only on CJ's call |
-| Mono styles, `font/mono`, `.t-mono-*` | J7 replacements | Their last use is gone (the foundation phase) | Removed in S1 (#243) |
-| `Elevation/Card`, `shadow/card`, `--elevation-card` | Flat cards on `border/raised` | The foundation phase | Removed in S1 (#243) |
-| `stroke/thin` | `stroke/hairline` | Its last use is gone | Nothing reads it since S1 (#243). `--stroke-thin` leaves `tokens.css` when the variable is deleted in the Studio file and the tokens are exported again |
-| The floating 280 sidebar, `radius/shell` 16 | The 240 flush sidebar | The shell phase | Square corners (`radius/shell` 0) and a hairline in place of the shadow in S1 (#243), 240 wide in S2 (#244) |
-| The 64 header row with the area icon | The page header pattern | The shell phase | Removed in S2 (#244) |
-| The older mark (`MARK` in `brandArt.ts`, ElevenLabs node `61:467`) | The new mark on `logo/mark` | The foundation phase | Removed in S1 (#243) |
-| The Slime "Brand" button style | Primary, Secondary or Ghost | It has no use left | Gone: Button has no Brand kind |
-| The ElevenLabs master as a token source | The Studio file | Done on 2026-12-10; its boards stay a reference for Carried components | Done |
-| The older names: the theme layer in `socialpaint.css` (`--bg-*`, `--fill-*`, `--state-primary` and the rest), the shadcn names in `theme.css` and the editor's names. Most pointed at a token; some held a value of their own (`--ink`, `--editor-accent`, `--purple-legacy`, `--fill-warning` and others) | The token for the same role, so a reader of a name with its own value takes the token's value (S7's pull request lists each one) | Nothing reads them | Removed in S7 |
-| Geist Mono's `@import` in `socialpaint.css` | Nothing: a template that names Geist Mono loads it from css2 like any Google family | The fidelity harness shows nothing renders with it (J9) | Removed in S7 |
+| The Studio file as the source of truth, `design/tokens/master.tokens.json`, `design/tokens/figma-export/code.js` | The library file and `design/tokens/library/` | Phase L1 points `npm run tokens` at the library JSON | Deprecated 2026-12-11 (D23) |
+| `--elevation-1-raised`, `--elevation-2-overlay`, `--elevation-3-floating`, `--shadow-raised`, `--glow-accent`, `--bevel-*`, `--type-size-24`, `30`, `40`, `44` | `tokens.md` section 6 | L1 | Deprecated 2026-12-11 |
+| The 36 default control height (`size/control-md` 36) and 44 large | 32 and 40 | L1 changes the value; L2 checks every control | Deprecated 2026-12-11 |
+| Outlined inputs on `surface/field` | Filled fields on `field/fill` | L2 | Deprecated 2026-12-11 |
+| Light menus, Tooltips and Toasts | `menu/*` | L3 | Deprecated 2026-12-11 |
+| Main on `surface/page` | `surface/shell` | L4 | Deprecated 2026-12-11 |
+| The 56 top bars | 48 | L7, L8 | Deprecated 2026-12-11 |
+| "Creator" as a label | "Create templates" (D26) | L4 (Sidebar) and L7 (titles, breadcrumbs) | Deprecated 2026-12-11 |
+| Named variations | Variation 1, Variation 2 (D27) | L8 | Deprecated 2026-12-11 |
+| `stroke/thin` | `stroke/hairline` | Its last reader is gone and the variable is deleted | Nothing reads it |
+| Inter Tight, Lucide in the interface, Geist Mono's import, the mono styles | Inter, Solar, nothing | Done | Removed in DS 1 (S1 to S7) |
+| `lucide-react` in the builder's icon picker | Nothing yet: the picker puts Lucide glyphs into templates as icon fields | CJ's call | Kept |
 
-**Prioritize** by the goals first, then by what blocks other work. The restyle phases landed with S7, which also ran the readiness tests (`ai-readiness.md` section 4). The next gaps, in order:
+### 10. Prioritization
 
-1. Redraw the Carried components in the Studio file, so Figma holds every component.
-2. A Patterns board in Figma beside the components, drawn from `patterns.md`.
-3. Roadmap phases, each with CJ's go-ahead.
+Rank work by the goals first (one product, no guessing, quiet precision, templates that don't break), then by what blocks other work, then by how many routes it reaches. That gives the phase order in `docs/design/component-library/PLAN.md`: tokens and the clip check first because every phase reads them; atoms, molecules and the shell next because every route is built from them; then the areas by traffic (Brand Templates, Generate, Create templates, Brand Studio, Insights, Settings); then the sweep. Roadmap features wait for CJ's go-ahead after the restyle lands (D2).
 
 ## Releases
 
 | Date | Release | Notes |
 |---|---|---|
-| 2026-12-10 | DS 0 · Studio system | The Studio file becomes the source; the kit in `docs/design-system/`; no code changes yet |
-| 2026-12-11 | DS 1 · Studio restyle | S1 (#243) to S7: tokens from the Studio file, Solar icons, flat cards and the new logo; the 240 shell and the page header; Creator, the editor, the public link page, Brand Studio and the inherited areas on the kit; every deprecated name gone from use; the readiness tests pass 15 of 15 |
+| 2026-12-10 | DS 0 · Studio system | The Studio file becomes the source; the kit in `docs/design-system/`; no code changes |
+| 2026-12-11 | DS 1 · Studio restyle | S1 (#243) to S7: tokens from the Studio file, Solar icons, flat cards and the new logo; the 240 shell and the page header; every area on the kit; the readiness tests pass 15 of 15 |
+| 2026-12-11 | DS 2 · Component library | The library copy becomes the source (D23): the Figma-inspired restyle (D20), 169 components with specs in `components.json`, library token outputs, the size-based tracking scale (D33), the 20-area docs and the L1 to L12 program. No app code changes yet |

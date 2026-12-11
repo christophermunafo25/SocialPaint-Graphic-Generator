@@ -1,0 +1,33 @@
+# Phase L5: Brand Templates
+
+Part of the component library program. Run it the way `IMPLEMENT.md` says: read section 1 there first, then this prompt, then build straight through.
+
+## Goal
+
+The member side matches the library: the library of templates, the template page with its fill panel, bulk fill, and the public fill page.
+
+## Build
+
+| Component | Layer | Status | Figma | Code |
+|---|---|---|---|---|
+| [Caption box](../../design-system/components/molecules.md#caption-box) | Molecule | Spec | `18:329` | `CaptionEditor` |
+| [Upload field](../../design-system/components/molecules.md#upload-field) | Molecule | Spec | `36:715` | `TemplateFill` |
+| [Template card](../../design-system/components/patterns.md#template-card) | Pattern | Spec | `21:45` | `TemplateCard` |
+| [Template shelf](../../design-system/components/patterns.md#template-shelf) | Pattern | Spec | `37:1825` | `PlatformShelf` |
+| [Fill panel](../../design-system/components/patterns.md#fill-panel) | Pattern | Spec | `37:1904` | `TemplateFill` |
+| [Fill layout](../../design-system/components/patterns.md#fill-layout) | Pattern | Spec | `37:1996` | `TemplateUsePage` |
+| [Bulk fill drop zone](../../design-system/components/patterns.md#bulk-fill-drop-zone) | Pattern | Spec | `37:2112` | `BulkFillPage` |
+
+- **Template card** (member): thumbnail first, the Preview well carries the border at `radius/lg` and `border/card-hover` on hover; name in Label/M and details (pixel size, variation count) in Caption/M under it, no card frame. Four across at 1440, three under 1280. Loading as skeletons of the same shape.
+- **Template shelf**: one per size group with a Section heading, count and View all, up to four cards, sideways past four.
+- **Fill layout and Fill panel**: preview on `surface/stage` filling the width, panel 380 on the right; size and variation first (Variation 1, Variation 2, D27), then fields in Form order, then the caption with Copy on its label row; Download pinned to the bottom. Switching size or variation keeps everything typed. No helper text; placeholders come from the template.
+- **Upload field, Caption box, Bulk fill drop zone**: match their entries.
+- **The public fill page** (`/l/:token`): no library pattern (Q10). Rebuild today's layout from library atoms and molecules, keep its behavior, and list it in the pull request for CJ.
+
+## Leave out
+
+Community starters. Any change to how templates render or export.
+
+## Done when
+
+`/templates`, `/templates/:id`, `/templates/:id/bulk` and `/l/:token` match in both themes with `fit` clean, and the `fidelity-checker` passes.

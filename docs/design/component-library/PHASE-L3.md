@@ -1,0 +1,51 @@
+# Phase L3: Molecules, menus and overlays
+
+Part of the component library program. Run it the way `IMPLEMENT.md` says: read section 1 there first, then this prompt, then build straight through.
+
+## Goal
+
+The shared molecules and organisms every area uses match the library: filled fields with their labels, raised segmented controls, dark menus and Toasts, flat cards, dialogs on `Elevation/Floating`, and the shared feedback states.
+
+## Build
+
+| Component | Layer | Status | Figma | Code |
+|---|---|---|---|---|
+| [Field](../../design-system/components/molecules.md#field) | Molecule | Spec | `8:62` | `Field` |
+| [Segmented control](../../design-system/components/molecules.md#segmented-control) | Molecule | Spec | `8:105` | `SegmentedControl` |
+| [Tabs](../../design-system/components/molecules.md#tabs) | Molecule | Spec | `8:106` | `Tabs` |
+| [Search field](../../design-system/components/molecules.md#search-field) | Molecule | Spec | `8:130` | `SearchField` |
+| [Menu item](../../design-system/components/molecules.md#menu-item) | Molecule | Spec | `8:243` | `MenuItem` |
+| [Menu row](../../design-system/components/molecules.md#menu-row) | Molecule | Spec | `36:807` | `AttachMenu` |
+| [Menu label](../../design-system/components/molecules.md#menu-label) | Molecule | Spec | `36:808` | `MenuLabel` |
+| [Breadcrumb](../../design-system/components/molecules.md#breadcrumb) | Molecule | Spec | `8:252` | `Breadcrumb` |
+| [Alert](../../design-system/components/molecules.md#alert) | Molecule | Spec | `9:303` | `Alert` |
+| [Toast](../../design-system/components/molecules.md#toast) | Molecule | Spec | `9:304` | `Toast` |
+| [Option tile](../../design-system/components/molecules.md#option-tile) | Molecule | Spec | `9:328` | `OptionTile` |
+| [Table row](../../design-system/components/molecules.md#table-row) | Molecule | Spec | `9:356` | `TableRow` |
+| [Upload](../../design-system/components/molecules.md#upload) | Molecule | Spec | `9:369` | `Upload` |
+| [Metric](../../design-system/components/molecules.md#metric) | Molecule | Spec | `9:370` | `Metric` |
+| [Empty state](../../design-system/components/molecules.md#empty-state) | Molecule | Spec | `9:375` | `EmptyState` |
+| [Platform chip](../../design-system/components/molecules.md#platform-chip) | Molecule | Spec | `18:208` | `PlatformChip` |
+| [Section heading](../../design-system/components/molecules.md#section-heading) | Molecule | Spec | `18:238` | `PlatformShelf` |
+| [Save status](../../design-system/components/molecules.md#save-status) | Molecule | Spec | `34:375` | `BrandDetailHeader` |
+| [Error state](../../design-system/components/molecules.md#error-state) | Molecule | Spec | `34:408` | `ErrorState` |
+| [Menu](../../design-system/components/organisms.md#menu) | Organism | Spec | `10:214` | `Menu` |
+| [Modal](../../design-system/components/organisms.md#modal) | Organism | Spec | `10:290` | `Modal` |
+| [Card](../../design-system/components/organisms.md#card) | Organism | Spec | `10:346` | `Card` |
+
+- **Field**: Default (Label/S on `text/primary`, 12 above, fields 16 apart) and Compact (Compact/Field label on `text/field-label`, 8 above). No helper text; errors under the control in Caption/M.
+- **Segmented control**: options, selectedId, onSelect, aria-label; the thumb slides on pointer and lands at once from the keyboard and under reduced motion; Default 32 and Compact 30.
+- **Menu, Menu item, Menu row, Menu label**: dark on `menu/*` in both themes, `radius/lg`, 4 padding, `Elevation/Overlay`, rows 28 tall, Danger last after a Divider. Add `MenuRow` to `Menu.tsx` and move `AttachMenu` onto it. Select's open list uses the Menu surface.
+- **Toast**: dark, bottom center, one at a time, 5 seconds or until its action, waits while hovered or focused.
+- **Modal**: `surface/raised` over `surface/scrim`, `radius/xl`, `Elevation/Floating`, close top right, focus trapped and returned.
+- **Card**: flat on `border/raised`, `radius/lg`, padding 20, header in Title/Card.
+- **Section heading**: a shared component (out of `PlatformShelf` and the other places that draw one), Label/L with an optional count and actions, content 16 below.
+- **Alert, Empty state, Error state, Save status, Table row, Option tile, Upload, Metric, Search field, Breadcrumb, Tabs, Platform chip**: match the entries. Save status keeps Undo live after save only in L9 where its behavior changes.
+
+## Leave out
+
+Banner and Sub nav item (Roadmap, L9). Area patterns.
+
+## Done when
+
+Every menu, open Select, Tooltip and Toast is dark in both themes; every field is filled; every card is flat; every dialog floats on `Elevation/Floating`; `fit` passes on every route that renders a changed component.

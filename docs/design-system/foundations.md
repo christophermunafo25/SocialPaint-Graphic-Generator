@@ -1,164 +1,219 @@
 # Foundations
 
-What each foundation means, the tokens that carry it, how to use them and the limits every decision keeps. Token names are Figma names; the CSS name swaps each slash for a dash. Values are in `src/styles/tokens.css`, and the reasons behind each token are in its Figma description and in `design/tokens/master.tokens.json`.
+What each foundation means, the tokens that carry it, how to use them, and the limits every decision keeps. Token names are Figma names; the CSS name swaps each slash for a dash. Values and the reason behind each token are in `design/tokens/library/library.tokens.json` (its `description` fields are the Figma descriptions word for word).
 
 ## 1. Color
 
-**Meaning.** The interface is neutral gray so a tenant's templates carry the color. Brand color is for data marks, the logo mark and template content.
+**Meaning.** The interface is neutral gray so a tenant's templates carry the color. Brand color is for data marks, the logo mark and template content. Floating layers that hold actions (menus, tooltips, toasts) are dark in both themes, so they read as one layer above the page.
 
 **Roles**
 
 | Role | Tokens | Use |
 |---|---|---|
-| Page and shell | `surface/page`, `surface/shell` | The app background; the sidebar, a step lighter than the page |
-| Raised | `surface/raised`, `surface/card` | Panels, top bars, menus and dialogs on `surface/raised`; cards on `surface/card` |
-| Fields | `surface/field` | Inputs, selects, text areas, uploads |
-| Insets | `surface/sunken`, `surface/soft`, `surface/stage` | Wells inside a raised surface; icon tiles, tracks and progress tracks; the stage behind a template preview |
-| Inverse and overlays | `surface/inverse`, `surface/overlay`, `surface/scrim`, `surface/skeleton` | Ink fills; tags on images; the dimmer behind a dialog; skeleton loaders |
-| Text | `text/primary`, `text/secondary`, `text/item`, `text/disabled`, `text/inverse`, `text/on-color` | Default text and icons; supporting text and quiet icons; nav, menu and layer rows at rest; disabled; on ink; on dark fills that stay dark |
-| Edges | `border/subtle`, `border/raised`, `border/strong`, `border/field`, `border/field-hover`, `border/control`, `border/card`, `border/focus` | Dividers; cards and panels; controls; fields; a field under the pointer; off checkboxes, radios and switches; marks inside a card; the focus ring |
-| Actions | `action/primary`, `action/neutral`, `action/accent`, `action/danger`, `action/disabled`, each with `-hover`, `-pressed` and `on-` | The one primary button; every other button; the send button; destructive buttons; disabled controls |
-| States | `state/hover`, `state/selected`, `state/pressed` | Rows, ghost buttons and menu items. Selected rows, nav items and chips use `state/selected`, never a brand tint |
-| Controls | `control/track`, `control/thumb`, `control/on`, `control/on-mark` | Segmented control tracks; the selected segment and the switch knob; on switches, checked boxes; their marks |
-| Status and feedback | `status/*`, `feedback/error*`, `feedback/warning*` | Badges that name a state; errors; warnings |
+| Shell and page | `surface/shell`, `surface/page` | `surface/shell` is the app: the Sidebar, the main column, top bars and rails. `surface/page` is the gray ground the editor's panels and dialogs sit near; it is not a page background (patterns use `surface/shell`) |
+| Raised | `surface/raised`, `surface/card` | Panels, top bars, pop-ups and dialogs on `surface/raised`; cards on `surface/card` |
+| Insets | `surface/sunken`, `surface/soft`, `surface/stage` | Type tiles and wells inside a raised surface; icon tiles, tracks and element tiles; the stage behind a template preview and the editor canvas |
+| Fields | `field/fill`, `field/fill-hover`, `surface/field` | Inputs, text areas and search are filled (`field/fill`) with no border at rest. `surface/field` is the outlined Stepper and the Composer |
+| Selects | `select/fill`, `select/border`, `select/border-hover` | Selects are outlined. In Dark the fill is transparent so only the border shows |
+| Segmented controls | `segment/track`, `segment/thumb`, `segment/thumb-border`, `segment/hover` | The track is the field color in both themes; the selected segment is a raised thumb |
+| Inverse and overlays | `surface/inverse`, `surface/overlay`, `surface/scrim`, `surface/skeleton` | Ink fills; tags on photos; the dimmer behind a dialog; skeletons |
+| Text | `text/primary`, `text/secondary`, `text/tertiary`, `text/item`, `text/field-label`, `text/disabled`, `text/inverse`, `text/on-color` | Default text; supporting text and meta; the quietest meta, drawn in five components and held back in code until Q9 is answered; nav, menu and layer rows at rest; the 8px rail field labels; disabled; on ink; on fills that stay dark |
+| Icons | `icon/default`, `icon/active`, `icon/disabled` | At rest; on hover, press, focus and selection; disabled |
+| Edges | `border/subtle`, `border/raised`, `border/strong`, `border/card`, `border/card-hover`, `border/control`, `border/field`, `border/field-hover`, `border/focus`, `focus/ring` | Dividers; cards, thumbnails and panels; neutral buttons and chips; marks inside a card; a whole-card link on hover; off checkboxes, radios and toggles; outlined fields (Stepper, Composer) and their hover; the focus ring |
+| Actions | `action/primary`, `action/neutral`, `action/accent`, `action/danger`, `action/disabled`, each with `-hover` and `-pressed`, and the `action/on-*` labels | The one Primary button; Secondary buttons; the Send button; Danger buttons; disabled controls |
+| States | `state/hover`, `state/selected`, `state/pressed` | Rows, ghost buttons, nav items, chips and options. Selected is `state/selected` under `text/primary`, never a brand tint |
+| Controls | `control/track`, `control/thumb`, `control/on`, `control/on-mark` | Toggle tracks and progress tracks; the toggle knob; on toggles and checked boxes; their marks |
+| Menus | `menu/surface`, `menu/text`, `menu/text-secondary`, `menu/text-disabled`, `menu/hover`, `menu/border`, `menu/danger-text` | Menus, open Selects, the Composer menu, Tooltips and Toasts. Dark in both themes |
+| Status and feedback | `status/positive-*`, `status/active-*`, `status/neutral-surface`, `feedback/error*`, `feedback/warning*` | Badges that name a state; errors; warnings |
 | Canvas | `editor/selection` | Selection outlines, handles and labels in the editor |
-| Logo | `logo/mark`, `logo/ink`, `plate/dark`, `plate/light` | The Slime mark; the wordmark; logo proof grounds that stay one color in both themes |
-| Brand families | `accent/*`, `deep/*`, `tint/*`, `wash/*` | Charts, trends and brand moments, and template content |
+| Logo | `logo/mark`, `logo/ink`, `plate/dark`, `plate/light` | The Slime mark; the wordmark; logo proof grounds that keep one color in both themes |
+| Brand families | `accent/*`, `deep/*`, `tint/*`, `wash/*` for green, blue, pink, warm and purple | Chart bars and trend lines, the Insights summary, setup progress, and template content |
+| Shadows | `shadow/floating`, `shadow/thumb`, `shadow/composer-near`, `shadow/composer-far` | Only inside effect styles (section 5) |
 
 **Usage rules**
 
-- Chrome reads gray tokens only. A brand family token in chrome is limited to data marks (chart bars, trend lines) and the logo.
-- One `action/primary` per view. Every other button is `action/neutral` or ghost.
+- Chrome reads gray tokens only. A brand family token in chrome is limited to data marks (Bar, Chart card, Stat card sparkline), the Insights summary, the Setup banner and the logo.
+- One `action/primary` per view. Every other button is Secondary (`action/neutral` with `border/strong`) or Ghost.
 - Selected is `state/selected` under `text/primary`. Never mark selection with a brand color or a colored stripe.
 - Errors use `feedback/error*` and warnings `feedback/warning*`, always with an icon and words, never color alone.
-- Cards are flat: `surface/card` with a `border/raised` hairline and no shadow (CJ, 2026-12-10).
-- No hex values in TSX, and no primitive read by a component. A color that has no token is a gap to flag.
-- Template content is the admin's to color. In Creator the fill picker takes any color, with the brand's colors as suggestions, and no rule limits the choice (D14). These rules govern chrome only.
+- Cards are flat: `surface/card` with a `border/raised` hairline and no shadow (D12).
+- **Dark mode: fields are lighter than the surface they sit on** (CJ, 2026-12-11, D24). `field/fill` is `gray/850` on a `gray/890` shell and `gray/880` raised surfaces; `surface/field` and `segment/track` follow. In Light, fields are a step darker than white (`gray/100`), so a field always sits on `surface/shell`, `surface/card` or `surface/raised`, never on `surface/page`, where it would vanish.
+- **Dark mode: outlined controls keep only their border** (Select, Secondary chips). Their fill is transparent or the surface itself.
+- **Menus, Tooltips and Toasts are dark in both themes** (J16) on `menu/*`. Pop-ups that hold settings (the Color picker, Type settings) are panels on `surface/raised`, not menus.
+- No hex values in TSX, and no primitive read by a component. A color without a token is a gap to flag.
+- Template content is the admin's to color. In the editor the fill picker takes any color, with the brand's colors as suggestions, and no rule limits the choice (D14, D18). These rules govern chrome only.
 
-**Contrast** (WCAG 2.2 AA, measured on the token values)
+**Contrast** (WCAG 2.2 AA, measured on the token values; text needs 4.5, large text and UI marks 3)
 
 | Pair | Light | Dark |
 |---|---|---|
-| `text/primary` on `surface/page` | 17.6 | 19.0 |
-| `text/secondary` on `surface/page` | 4.9 | 7.9 |
-| `text/secondary` on white surfaces | 5.3 | 7.2 (on `surface/raised`) |
-| `feedback/warning-text` on `feedback/warning-surface` | 5.8 | 9.7 |
+| `text/primary` on `surface/shell` | 19.2 | 17.9 |
+| `text/secondary` on `surface/shell` | 5.3 | 7.4 |
+| `text/secondary` on `field/fill` | 4.9 | 6.5 |
+| `text/field-label` on `surface/shell` | 5.3 | 7.4 |
+| `text/tertiary` on `surface/shell` | 3.3 | 5.6 |
+| `text/item` on `surface/shell` | 12.6 | 12.6 |
+| `menu/text` on `menu/surface` | 16.5 | 16.5 |
+| `menu/text-secondary` on `menu/surface` | 6.7 | 6.7 |
+| `menu/danger-text` on `menu/surface` | 7.8 | 7.8 |
+| `action/on-primary` on `action/primary` | 19.2 | 18.4 |
+| `action/on-danger` on `action/danger` | 5.5 | 5.5 |
 | `feedback/error-text` on `feedback/error-surface` | 4.8 | 7.8 |
-| `action/on-primary` on `action/primary` | 19.2 | 19.2 |
-| White label on `action/danger` | 5.6 | 5.6 |
+| `feedback/warning-text` on `feedback/warning-surface` | 5.8 | 9.7 |
+| `status/positive-text` on `status/positive-surface` | 9.1 | 11.5 |
+| `status/active-text` on `status/active-surface` | 10.6 | 11.5 |
+| `border/control` on `surface/shell` | 3.2 | 4.5 |
 
-`text/disabled` (2.5 on white) is only for disabled controls. `accent/green` on a light surface is 1.3, so it never carries meaning alone in Light. `editor/selection` is 3.0 on white and 2.6 on the stage, a recorded exception: handles and a label chip mark a selection along with the outline. The logo mark is exempt as a logotype, and the wordmark beside it carries the name at 16.6.
+Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library draws it on the Chart card axes, the Type style row metrics, the Member row, the Form field row and the Form panel count. Until CJ answers Q9, code reads `text/secondary` in those places (principle 1 wins), and the token stays as exported so the answer is one alias change in Figma. `text/disabled` (2.5) and `menu/text-disabled` (4.4) mark disabled controls, which WCAG exempts. `editor/selection` is 3.0 on white and 2.6 on the stage (J4). The logo mark is exempt as a logotype. Fields are told apart from their surface by shape and position, not by fill contrast (1.1 to 1.2), the way Figma draws them; every field has a visible label and a 1px `focus/ring` when focused.
 
 ## 2. Typography
 
-**Meaning.** One family, Inter, in Regular and Medium. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
+**Meaning.** One family, Inter, in Regular, Medium and Semi Bold. Hierarchy comes from weight before size: titles are Semi Bold and small, body text is 13. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
 
-| Style | Size / line | Weight | Use | Class |
-|---|---|---|---|---|
-| Title/Display | 40 / 110% | Medium, -1.5% | Rare hero moments | `.t-title-display` |
-| Title/Metric | 40 / 110% | Medium, -2% | Headline numbers | `.t-title-metric` |
-| Title/Page | 24 / 120% | Medium, -0.5% | The page title in the page header | `.t-title-page` |
-| Title/Section | 24 / 120% | Medium, -0.5% | Section titles on long pages | `.t-title-section` |
-| Title/Group | 18 / 125% | Medium | Section and group titles inside a page or card | `.t-title-group` |
-| Title/Card | 18 / 125% | Medium | Card titles | `.t-title-card` |
-| Label/L | 16 / 24 | Medium | Card and panel titles, editor bar titles | `.t-label-l` |
-| Label/M | 14 / 20 | Medium | Buttons, nav items, field labels, row titles | `.t-label-m` |
-| Label/S | 14 / 20 | Medium | Compact labels | `.t-label-s` |
-| Label/XS | 12 / 16 | Medium, +1% | Badges, group labels, captions that name something | `.t-label-xs` |
-| Body/L | 16 / 24 | Regular | The New template composer, long reading | `.t-body-l` |
-| Body/M | 14 / 20 | Regular | Default text and field values | `.t-body-m` |
-| Body/S | 14 / 20 | Regular | Meta lines and supporting text | `.t-body-s` |
-| Caption/M | 12 / 16 | Regular | Counts, timestamps, units | `.t-caption-m` |
-| Caption/S | 12 / 16 | Regular | The smallest meta | `.t-caption-s` |
+| Style | Size / line | Weight | Tracking | Use | Class |
+|---|---|---|---|---|---|
+| Title/Display | 32 / 38 | Semi Bold | -3% | The one hero line on a page (Generate's question) | `.t-title-display` |
+| Title/Metric | 32 / 38 | Semi Bold | -3% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
+| Title/Page | 20 / 26 | Semi Bold | -2.4% | The page title in Page header and Manager header | `.t-title-page` |
+| Title/Section | 18 / 24 | Semi Bold | -2.2% | A section title inside a long page | `.t-title-section` |
+| Title/Group | 16 / 22 | Semi Bold | -2% | Group titles; Section heading on long pages | `.t-title-group` |
+| Title/Card | 14 / 20 | Semi Bold | -1.8% | Card, Settings card and dialog titles | `.t-title-card` |
+| Label/L | 14 / 20 | Semi Bold | -1.8% | Section heading titles and emphasized row labels | `.t-label-l` |
+| Body/L | 14 / 22 | Regular | -1.8% | Lead paragraphs: the Insights summary, a Modal body, composer text | `.t-body-l` |
+| Body/M | 13 / 20 | Regular | -1.7% | Default body text, field values, menu items | `.t-body-m` |
+| Body/S | 12 / 18 | Regular | -1.6% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
+| Label/M | 13 / 18 | Medium | -1.7% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
+| Label/S | 12 / 16 | Medium | -1.6% | Field labels in Default density, small buttons | `.t-label-s` |
+| Label/XS | 11 / 14 | Medium | -1.5% | Badges, nav group labels, table headers | `.t-label-xs` |
+| Caption/M | 11 / 16 | Regular | -1.5% | Captions, comparison text, keyboard hints | `.t-caption-m` |
+| Caption/S | 11 / 14 | Regular | -1.5% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
+| Compact/Section | 11 / 16 | Semi Bold | -1.5% | Rail section titles. Rails only | `.t-compact-section` |
+| Compact/Row label | 11 / 16 | Regular | -1.5% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
+| Compact/Field label | 8 / 12 | Medium | -1.5% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
+| Compact/Value | 11 / 16 | Regular | -1.5% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
+| Compact/Value strong | 11 / 16 | Medium | -1.5% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
 
-**Rules.** Numbers use tabular figures. Text is sentence case. Nothing in the interface is smaller than 12. The mono styles are retired (CJ, 2026-12-10): what used Mono/Eyebrow takes Label/XS in sentence case, Mono/S and Mono/Code take Caption/M, Mono/M takes Body/M, and Mono/Display takes Title/Metric, all with tabular figures. Template artwork, font specimens and previews use the tenant's fonts and are content, never a text style.
+**Rules**
 
-**Trimmed text never clips.** Trimming to cap height lets ascenders, descenders and accents draw outside the text box, so anything that clips cuts them off. In Figma, layout frames never clip content; only screens, preview wells, image frames and device previews do (checked on every page, 2026-12-10). In code, text that truncates widens its clip box past the descenders with `padding-block: 0.3em; margin-block: -0.3em`, the pattern `primitives.css` and `brand-templates.css` already use, and no other rule puts `overflow: hidden` on trimmed text.
+- Tracking is set by size and is never a flat 0% (D21, D33): -1.5% at 8 and 11, -1.6% at 12, -1.7% at 13, -1.8% at 14, -2% at 16, -2.2% at 18, -2.4% at 20, -3% at 32. A new size takes its place on this scale, and text set outside a style (a one-off label in code) follows it too.
+- Body text is 13 (Body/M) and rail field labels are 8 (Compact/Field label); CJ kept both on 2026-12-11 (D22). Outside the rails nothing is smaller than 11.
+- Numbers that line up or change (metrics, counts in tables, the Stepper) use tabular figures.
+- Text is sentence case everywhere, including labels, badges and table headers.
+- Compact styles are for the editor rails only (Inspector, Layers panel, Form panel, Pop-ups). A page never uses them.
+- Template artwork, font specimens and brand previews use the tenant's fonts and are content, never a text style.
+
+**Text never clips, anywhere** (CJ, 2026-12-11, D34). Trimming to cap height lets ascenders, descenders and accents draw outside the text box, so anything that clips at the box cuts them off.
+
+- No glyph is ever cut: not by a frame, a container with `overflow: hidden`, a fixed height, a line clamp, a scroll area or a parent that is too narrow.
+- Long text either wraps (titles, descriptions, captions, messages) or truncates on one line with an ellipsis and keeps its full text in a Tooltip (names in cards, rows, menus and tabs). Which one a component does is in its spec. Nothing truncates mid-glyph.
+- In Figma, layout frames never clip content; only preview wells, image frames and device previews do, and no text sits at their edge. `scripts/design-system/figma-text-audit.js` checks every text layer (section 5 of `design-code.md`); on 2026-12-11 it found none clipped, overflowing or stale across 2,037 rendered text layers.
+- In code, text that truncates widens its clip box past the descenders with `padding-block: 0.3em; margin-block: -0.3em`, the pattern `primitives.css` already uses, and nothing else puts `overflow: hidden` on an element that holds text. Containers size to their content or scroll; they never cut text to keep a fixed height. Phase L1 adds a browser check that fails when any rendered glyph is cut (`design-code.md` section 5), and every phase runs it in both themes.
 
 ## 3. Spacing
 
-**Scale.** `space/2`, `4`, `6`, `8`, `12`, `16`, `20`, `24`, `32`, `40`, `48`, `64`, `96`. Every gap and padding is one of these, bound to its variable in Figma. These values are read from the Studio screens as CJ left them on 2026-12-10, his own spacing changes included, with the page spacing normalized (D16).
+**Scale.** `space/2`, `4`, `6`, `8`, `12`, `16`, `20`, `24`, `32`, `40`, `48`, `64`, `96`. Every padding and gap in the library is bound to one of these (1,584 bindings, none raw, checked 2026-12-11). Values between steps (3, 5, 7, 10, 14, 18) do not exist; the library was snapped to the scale on 2026-12-11 (J19).
 
 | Where | Value |
 |---|---|
-| Main content inset | `space/32` top, `space/40` sides and bottom |
+| Main column inset | `space/32` top, `space/40` sides and bottom |
 | Between page sections | `space/32` |
-| Page section header to its content | `space/16` |
-| Page title to its meta line | `space/8` |
-| A card title to its meta line | `space/4` in the library's template and draft cards (CJ set the drafts to 4); `space/6` in other cards and rows |
-| A card's title block to its description | `space/8` (CJ grouped the coverage card's header this way) |
-| Between blocks inside a card | `space/20` in content cards, `space/16` by default, `space/12` in a short list of checks, `space/8` between rows of links |
-| Field label to its control | `space/12` |
-| Between fields | `space/16` in forms, `space/12` in the editor's inspector |
-| Card padding | `space/8` around a preview well (template and starter cards), `space/12` in compact cards (drafts, size tiles), `space/20` in content cards (the hub), `space/20` and `space/16` in the New template composer |
-| Between buttons and controls in a row | `space/8`; `space/8` between an icon and its label |
+| Section heading to its content | `space/16` |
+| Page header: breadcrumb to title, title to meta line | `space/12` |
+| Page header to its actions | `space/16`; actions `space/8` apart |
+| Card padding | `space/20` (Card, Settings card, Chart card); `space/24` in a Modal |
+| Card header to its content | `space/16` |
+| Between blocks inside a card | `space/12` by default, `space/16` between rows that carry their own padding |
+| Grid gaps (cards, tiles, stats) | `space/16` |
+| Thumbnail to its meta line | `space/8` |
+| Field label to its control | `space/12` in Default density, `space/8` in Compact |
+| Between fields | `space/16` in forms, `space/12` in rails; paired fields (X and Y) `space/8` apart |
+| Rail section | `space/12` top and bottom, `space/16` at the sides, rows `space/12` apart |
+| Controls in a row; icon to label | `space/8` |
+| Sidebar | `space/12` padding, `space/24` between groups, `space/16` inside the nav, rows `space/2` apart |
+| Menu | `space/4` padding, items `space/2` apart, `space/8` inside an item |
+| Empty state | `space/32` top and bottom, `space/24` sides, `space/12` between parts |
+| Generate home | `space/96` above the question, `space/32` between blocks |
 
 ## 4. Radius
 
-Radii follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric. One exception: wells inside a 12 card padded 8 keep 8 corners, as drawn (D15).
+Corners are crisp and follow nesting: an inner corner equals the outer corner minus the padding where that stays above zero, so curves stay concentric.
 
 | Token | Value | Use |
 |---|---|---|
-| `radius/xs` | 6 | Checkboxes and the smallest marks |
-| `radius/sm`, `radius/md`, `radius/chip`, `radius/tile`, `radius/tag` | 8 | Buttons, fields, chips, tags, icon tiles, wells and thumbnails inside a card |
-| `radius/lg` | 12 | Cards and panels on the page, menus, popovers, toasts (CJ, 2026-12-10) |
-| `radius/xl` | 16 | Dialogs and large surfaces that float |
-| `radius/full` | 999 | Switches, avatars and dots |
-| `radius/composer` | 27 | The chat composer |
-| `radius/shell` | 0 | The sidebar, which runs flush |
+| `radius/xs` | 4 | Checkboxes, Kbd, tiny tiles in rails, Tooltips |
+| `radius/tag` | 4 | Tags |
+| `radius/sm` | 5 | Every control: buttons, inputs, selects, nav items, menu rows, segmented tracks |
+| `radius/chip` | 5 | Chips and option tiles |
+| `radius/md` | 6 | Wells, thumbnails and tiles inside a card, alerts, Toasts, the selection toolbar |
+| `radius/tile` | 6 | Icon tiles inside option tiles and rows |
+| `radius/lg` | 8 | Cards, thumbnails that lead a card, panels, menus, pop-ups |
+| `radius/xl` | 12 | Dialogs |
+| `radius/composer` | 12 | The Generate and New template composers |
+| `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
+| `radius/shell` | 0 | The shell, which runs flush to the window |
 
 ## 5. Borders and elevation
 
 **Meaning.** Surfaces are flat and separated by hairlines. Only things that float cast a shadow.
 
-- Hairlines are `stroke/hairline` (1): `border/raised` around cards and panels, `border/subtle` for dividers, `border/strong` around neutral controls, `border/field` around fields.
-- Focus is a `border/focus` ring of `stroke/focus` (2), `focus/offset` (2) outside the control, on every interactive element.
-- Shadows: `Elevation/2 Overlay` under menus, popovers and toasts; `Elevation/3 Floating` under dialogs; `Elevation/Thumb` under the selected segment and the switch knob; `Elevation/Composer` under the composer in Light. Nothing else casts a shadow. Cards and the sidebar do not (CJ, 2026-12-10).
-- `Elevation/1 Raised` and `Glow/Accent` resolve to transparent and stay only so code keeps one shape for elevation.
+- Hairlines are `stroke/hairline` (1): `border/raised` around cards, thumbnails and panels, `border/subtle` for dividers, `border/strong` around Secondary buttons and chips.
+- Focus is a `focus/ring` of `stroke/focus` (2), `focus/offset` (2) outside the control, on every interactive element. Fields show a 1px `focus/ring` edge inside instead, since they have no border at rest.
+- Effect styles, and nothing else casts a shadow:
+
+| Style | Layers | Use |
+|---|---|---|
+| `Elevation/Overlay` | 0 1 3, 0 6 16 on `shadow/floating` | Menus, pop-ups, open Selects, the Composer menu |
+| `Elevation/Floating` | 0 2 6, 0 10 28 on `shadow/floating` | Dialogs, Toasts, the selection toolbar, the tool strip, dragged rows |
+| `Elevation/Thumb` | 0 1 2 on `shadow/thumb` | The selected segment and the toggle knob |
+| `Elevation/Composer` | 0 1 2 on `shadow/composer-near`, 0 4 16 on `shadow/composer-far` | The Generate composer only |
+
+Cards, the Sidebar, Tooltips and the New template composer cast no shadow.
 
 ## 6. Layout
 
-- **Shell.** The sidebar is `layout/sidebar-width` (240) on `surface/shell` with a `border/subtle` hairline on its right, flush to the window (`radius/shell` 0). Main sits on `surface/page` and scrolls as one page. Below 1024 the sidebar becomes the mobile bar.
-- **Page header.** Breadcrumb (one level up only) over the page title in Title/Page, a meta line in Body/S on `text/secondary`, and the page's actions on the right with the primary last.
-- **Grids.** The Creator library is four 268 cards with `space/16` gaps at 1440, three under 1280. The template hub is a 728 main column beside a 376 side column, `space/16` apart, at 1440.
-- **Editor.** A 56 top bar, a 264 layers panel, the stage on `surface/stage`, a 300 inspector.
-- **Focused flows** (New public link): a 56 top bar with Close, the breadcrumb and the one primary action, a 560 settings column and a live preview. No sidebar.
-- Pages can scroll. Never cram or shrink content to fit one screen.
+- **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Sidebar becomes the mobile bar.
+- **Main column.** 1120 wide at 1440 (1200 minus the `space/40` sides). Grids: four template cards (268) across at 1440, three under 1280; Brand Studio tiles three across (352); asset grids five across; Stat cards four across.
+- **Page header.** Breadcrumb (one level up only), the title in Title/Page, a meta line in Body/S on `text/secondary`, and up to two actions on the right with the Primary last.
+- **Template page (member).** Live preview on `surface/stage` filling the width, the Fill panel 380 on the right, `space/24` apart.
+- **Editor.** No Sidebar. A 48 top bar, a 264 left panel (Add, Layers, Form), the stage on `surface/stage`, a 300 inspector. Pop-ups open 256 wide beside the rail.
+- **Focused flows** (the public link page): a 48 top bar with Close, the breadcrumb and the one Primary; a 480 settings column; a live Device preview (Phone 388, Desktop 880).
+- **Settings.** A 216 Settings nav beside 760 cards; Sharing's table card is 1000.
+- Pages can scroll. Never cram or shrink content to fit one screen height.
 
-## 7. Motion
+## 7. Density
 
-Tokens: `motion/duration/fast` (120) for hover, press and focus, `base` (200) for menus, tooltips and panels, `slow` (320) for dialogs, `pulse` (1500) for skeletons. Easing: `standard`, `enter`, `exit`.
+Two densities, never mixed in one surface (D28).
+
+| Density | Control height | Field label | Where |
+|---|---|---|---|
+| Default | `size/control-md` 32 (segments 28) | Label/S, `space/12` above | Everywhere outside the editor rails |
+| Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
+
+Other sizes: `size/control-sm` 28 (small buttons, chips, header icon buttons, menu rows), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
+
+## 8. Motion
+
+Tokens: `motion/duration/instant` (0), `fast` (120) for hover, press and focus, `base` (200) for menus, tooltips and panels, `slow` (320) for dialogs and layout changes, `pulse` (1500) for skeletons. Easing: `standard` between two states, `enter` for things arriving, `exit` for things leaving.
 
 - Hover changes color only and never moves, scales or animates an arrow.
-- A pressed button, icon button, send button or chip shrinks to 0.97.
-- The Segmented Control's thumb travels with a liquid drop on a pointer click, and lands at once from the keyboard or under reduced motion.
-- Toasts ease in, wait while the pointer or focus is on them, and ease out. Results and uploads develop in from a 4 px blur. Changed digits roll.
-- Reduced motion sets every duration to 0. Nothing animates on first paint.
+- A pressed Button, Icon button, Send button or Chip shrinks to 0.97.
+- The Segmented control's thumb slides on a pointer click and lands at once from the keyboard or under reduced motion.
+- Toasts ease in, wait while the pointer or focus is on them, and ease out after 5 seconds. Tooltips appear after 500 ms.
+- Reduced motion sets every duration to `instant`. Nothing animates on first paint.
 
-The interaction specs and their reference builds are in `docs/design/elevenlabs/PROMPT.md` section 7 and `docs/design/elevenlabs/reference/`.
+## 9. Iconography
 
-## 8. Iconography
+Solar, Linear style: a 24 grid drawn at 1.5, which renders about 1.1 at 16 and 18 (`stroke/icon`), round caps and joins, drawn on `currentColor`. At rest icons are `icon/default`; hovered, pressed, focused or selected they are `icon/active`; disabled `icon/disabled`. Inside nav, menu and layer rows they follow the row's text color. A nav icon keeps its shape when selected. No sparkle icons, no emoji, no Lucide (D7). The roles and the library icons not yet in code are in `icons.md`.
 
-Solar, Linear style: a 24 grid, 1.5 stroke, round caps and joins, drawn on `currentColor`. 16 (`size/icon-sm`) in chips, tags and compact controls, 18 (`size/icon-md`) everywhere else. At rest icons are `text/secondary`, or `text/item` inside nav and menu rows; selected and hovered they are `text/primary`. Where Solar has no glyph, draw one locally on the same grid and stroke. No sparkle icons, no emoji, no Lucide (CJ, 2026-12-10). The full map is `icons.md`.
+## 10. Logo
 
-## 9. Logo
-
-- The lockup is the mark beside the wordmark. The mark reads `logo/mark` (Slime, both themes), and the wordmark reads `logo/ink` (near-black in Light, off-white in Dark).
-- Heights: 18 in the sidebar, 24 on sign in. The mark alone is 21.16 in the collapsed rail and draws Generate's byline and the public link page's footer (CJ, 2026-12-10, the new mark everywhere).
+- The lockup is the mark beside the wordmark. The mark reads `logo/mark` (Slime, both themes) and the wordmark `logo/ink` (near-black in Light, off-white in Dark).
+- Heights: 18 in the Sidebar, 24 on sign in. The mark alone sits in the collapsed Sidebar, Generate's byline and the public link page's footer (D8).
 - On a Slime or Mint ground the mark takes `logo/ink`. On a photo the lockup sits on a plate (`plate/dark` or `plate/light`). The workspace tile is the mark on `plate/dark`.
 - Keep clear space of half the mark's height. Never recolor, stretch or outline it. The lockup's accessible name is SocialPaint.
-- The favicon is the mark in Slime at 20 on a 32 black tile (`plate/dark`, 8 corners), with no grain (D17); the Components page holds it as Logo/Favicon.
-- Path data lives in `src/app/components/brandArt.ts` (`LOCKUP_MARK`, `LOCKUP_WORDMARK`). The older `MARK` is retired.
-
-## 10. Voice and copy
-
-- Sentence case, second person, plain verbs. Buttons are a verb and an object: Publish changes, Create link, Add a sample.
-- No exclamation points, no em dashes, no helper lines, no "it's not X, it's Y", no "From X to Y".
-- The product word is "variations". Sizes are Portrait, Square, Story and Landscape, with their ratio in Caption.
-- Counts and dates are meta: "21 templates · 3 in progress", "Ends Dec 20". Numbers carry their unit.
-- A confirmation names the result in a few words, "Link copied", in a Toast when the action finishes out of view (`patterns.md` section 13).
-- Product copy never presents sample data as real. Any string a frame does not show is proposed copy, listed in the pull request for CJ.
+- The favicon is the Slime mark at 20 on a 32 black tile (`plate/dark`, 8 corners), with no grain (D17).
+- Path data lives in `src/app/components/brandArt.ts` (`LOCKUP_MARK`, `LOCKUP_WORDMARK`).
 
 ## 11. Accessibility
 
-WCAG 2.2 AA on every screen in both themes. Every interactive element has a visible focus ring, a keyboard path and a name. Targets are at least 24 by 24 and 36 for primary controls. Color is never the only signal. Motion respects reduced motion. Moving content can be paused. Terms of Service and Privacy Policy stay at the bottom of every page.
+WCAG 2.2 AA on every screen in both themes. Every interactive element has a visible focus ring, a keyboard path and an accessible name; icon-only controls take their name from `label`, which is also their Tooltip. Targets are at least 24 by 24 (Compact 30 and Default 32 controls pass). Color is never the only signal: states pair color with an icon, a word or a shape. Motion respects reduced motion, and moving content can be paused. Focus moves into dialogs and menus on open and returns to the trigger on close. Terms of Service and Privacy Policy stay in the Page footer of every app shell page. The baseline each component meets is in `components.md` section 5.

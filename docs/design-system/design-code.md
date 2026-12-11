@@ -1,0 +1,103 @@
+# Design and code alignment
+
+How a Figma component maps to its React component, what must match between them, how the two stay in step, how drift is found, and the exceptions that are allowed.
+
+## 1. Mapping
+
+| Figma | Code | Where the link is written |
+|---|---|---|
+| A main component (node id) | A React component and its file | `components.json` (`figma.node`, `code.component`, `code.file`), each reference entry, each Figma description ("React:") |
+| A variant property and its values | A prop and its values | The entry's Code notes and section 4 of `components.md` (`Style=Primary` is `kind="primary"`) |
+| A text property | `children` or a named string prop | Code notes |
+| An instance swap for an icon | An `icon` prop taking a component from `@/app/components/icons` | `icons.md` |
+| A variable | A CSS custom property with the same name, slashes as dashes | The variable's Web code syntax |
+| A text style | A `.t-*` class and `--type-*` properties | `foundations.md` section 2 |
+| An effect style | An `--elevation-*` property | `foundations.md` section 5 |
+| An icon component `Icon/<role>` | `<Role>Icon` from `solar.generated.tsx` or `local.tsx` | `icons.json` |
+
+Where one Figma component maps to a helper inside a larger React component (Kbd inside `SearchField`, Spinner as `Button`'s busy state), the entry says so. Where code has no component yet, the entry says "None yet" or names the phase that adds it. Code Connect is not set up; `components.json` carries the same mapping in a form both the docs and Figma read.
+
+## 2. Parity
+
+**Must match** between the library and the code, in both themes:
+
+- Every token value, read through its CSS name, never re-typed.
+- Sizes, padding, gaps and radii of every component, from the tokens the Figma layers are bound to.
+- Text styles, including tracking and trimming.
+- Every state the component draws in Figma, and no state Figma does not draw (a state code needs that Figma lacks is a proposal).
+- Strings the library shows as product copy (labels, button text, empty state titles), unless `content.md` section 4 keeps an existing string.
+- Icon roles.
+
+**May differ, by design:**
+
+- Motion and interaction timing, which code defines (`foundations.md` section 8).
+- Responsive behavior below the widths the library draws (1440 and the 1024 Sidebar breakpoint).
+- Data: the library's sample content never reaches the product (`content.md` section 5).
+- Behavior Figma cannot draw (keyboard paths, focus management, announcements), which follows `components.md` section 5.
+
+## 3. Sync
+
+| Change | Starts in | Reaches the other side by |
+|---|---|---|
+| A token, text style or effect style | The library file | `design/tokens/library/export.js`, `library.tokens.json`, `npm run ds:tokens` (and `npm run tokens` after L1). `tokens.md` section 5 |
+| A component's look or structure | The library file | The phase that owns the component reads it through the Figma MCP server and builds it; the pull request names the node ids |
+| A component's spec (purpose, use, avoid, states, mapping) | `components.json` | `npm run ds:docs` writes the reference; `node scripts/design-system/build-docs.mjs --figma` prints the Plugin API code that writes the same text into each Figma description, run through `use_figma` in chunks of about 55 components |
+| A new component | A proposal in a pull request (`operating-model.md` section 4) | CJ draws or approves it in the library; it gets an entry in `components.json` with its node id; `npm run ds:docs` |
+| An icon | `icons.json` | `npm run icons`; the same glyph added to the library as `Icon/<role>` |
+| A behavior or API change in code | The React component | Its entry's Code notes in `components.json`, then `npm run ds:docs` and the Figma push |
+
+Nothing is copied by hand from one side to the other. When the library and `components.json` disagree, the library wins on look and `components.json` on rules, and the pull request that finds the disagreement fixes the loser.
+
+## 4. Known drift
+
+What differs between the library and the code on 2026-12-11, and the phase that closes each item. The whole app also differs by the token values in `tokens.md` section 6 until Phase L1 lands.
+
+| Drift | Library | Code today | Closed in |
+|---|---|---|---|
+| Token source | The library file | The Studio export (`master.tokens.json`) | L1 |
+| Text styles | Semi Bold titles, 13 body, the size-based tracking scale, five Compact styles | Medium titles at larger sizes, Studio tracking, no Compact styles | L1 |
+| Effect names | `Elevation/Overlay`, `Elevation/Floating` | `--elevation-2-overlay`, `--elevation-3-floating` | L1 |
+| Fields | Filled, no border, Default and Compact densities | Outlined on `surface/field`, one density | L2 |
+| Icon button sizes | 32, 30, 28, 24 | `md` (36) and `sm` (28) | L2 |
+| Chip count | A Count text property | No count prop | L2 |
+| Color dot | Its own atom | Drawn inside `VariationTile` | L2 |
+| Badge Inverse | A Style value | No tone for it; Figma only until a screen needs it | Not planned |
+| Library icon roles | 13 roles that components use, drawn in the library (`icons.md` section 5) | Not in `icons.json` | L2 |
+| Menus, Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
+| Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
+| Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |
+| App shell | White shell (`surface/shell`) for Sidebar and main, hairlines between regions | Main on `surface/page` | L4 |
+| Top bars | 48 tall | 56 | L7, L8 |
+| Cards | Thumbnail first, the preview carries the border | Framed cards with the preview inset | L5, L7 |
+| Stat card | A molecule with sparkline and Delta pill | KPI cards in `Dashboard` | L10 |
+| Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
+| Save status | Undo stays live after save | Undo disabled after save | L9 |
+| `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
+
+## 5. Checks
+
+| Check | What it catches | When |
+|---|---|---|
+| `npm run ds:tokens:check` | Library token outputs out of step with the JSON | Every commit (`npm run verify`) |
+| `npm run ds:docs:check` | The component reference out of step with `components.json` | Every commit |
+| `npm run tokens:check` | `src/styles/tokens.css` out of step with its JSON, or a stylesheet that shadows a token | Every commit |
+| `npm run icons:check` | Icons out of step with `icons.json` | Every commit |
+| `scripts/design-system/figma-text-audit.js` through `use_figma` | Text in the library cut by a clipping frame, text past its parent, stale text boxes, tracking off the size scale | After any change to text styles or to a component that holds text; before each release |
+| The export counts (`tokens.md` section 5) | Tokens added or removed in Figma without a note | Every export |
+| `node scripts/new-look/shots.mjs capture` and `compare` | Visual drift between a route and its components, both themes, 1440, 1024 and 390 | Every phase |
+| `node scripts/new-look/shots.mjs fit`, with the glyph check L1 adds | Text truncated, spilling, squeezed or clipped by its own box, and (after L1) any glyph cut by an ancestor that clips: `overflow` hidden, clip, auto or scroll, `contain: paint`, `clip-path` or a line clamp, measured on the text's line boxes through a Range so descenders count. Ellipsis truncation passes only when the element carries its full text in a Tooltip or `title` | Every phase, both themes; zero clipped findings to merge |
+| `shots.mjs a11y` | Focus order, names and contrast on every route | L12, and any phase that adds controls |
+| `phase-reviewer` subagent | Rule breaks against this folder | Before every pull request |
+| `fidelity-checker` subagent | Changes to how graphics render or export | When a phase touches rendering, export, import or template types |
+
+## 6. Exceptions
+
+An exception is a recorded difference that is allowed. Each one is a row in `decisions.md` with its reason, scope and review point; nothing else is an exception.
+
+| Exception | Scope | Record |
+|---|---|---|
+| `editor/selection` below 3:1 on white and the stage | Selection outlines in the editor, always with handles and a label chip | J4 |
+| `text/tertiary` held at `text/secondary` in code | The five components that draw it | Q9 |
+| Template content uses tenant fonts and colors | Everything rendered by `SchemaRenderer` | `define.md` section 3 |
+| Pop-ups that hold settings stay light | Color picker, Type settings and the other rail pop-ups, while menus are dark | J16 |

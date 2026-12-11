@@ -1,0 +1,1802 @@
+<!-- GENERATED FILE. Edit docs/design-system/components.json, then run npm run ds:docs. -->
+
+# Molecules
+
+Rows, fields and items built only from atoms. 66 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+
+| Component | Group | Status | Code |
+|---|---|---|---|
+| [Asset card](#asset-card) | Brand Studio | Spec | `ColorsDetail` |
+| [Font row](#font-row) | Brand Studio | Spec | `FontsDetail` |
+| [Type style row](#type-style-row) | Brand Studio | Spec | `TypeStylesDetail` |
+| [Table row](#table-row) | Content | Spec | `TableRow` |
+| [Metric](#metric) | Content | Spec | `Metric` |
+| [Section heading](#section-heading) | Content | Spec | `PlatformShelf` |
+| [Member field row](#member-field-row) | Content | Spec | `TemplateHubPage` |
+| [Link row](#link-row) | Content | Spec | `TemplateHubPage` |
+| [Row link](#row-link) | Content | Spec | `TemplateHubPage` |
+| [Caption box](#caption-box) | Content | Spec | `CaptionEditor` |
+| [Platform chip](#platform-chip) | Controls | Spec | `PlatformChip` |
+| [Template list row](#template-list-row) | Create templates | Spec | `AdminTemplates` |
+| [Variation item](#variation-item) | Editor | Spec | `VariationSwitch` |
+| [Size item](#size-item) | Editor | Spec | `SizeGallery` |
+| [Element tile](#element-tile) | Editor | Spec | `ElementPalette` |
+| [Form field row](#form-field-row) | Editor | Spec | `FieldListPanel` |
+| [Alert](#alert) | Feedback | Spec | `Alert` |
+| [Toast](#toast) | Feedback | Spec | `Toast` |
+| [Empty state](#empty-state) | Feedback | Spec | `EmptyState` |
+| [Status line](#status-line) | Feedback | Spec | None yet |
+| [Save status](#save-status) | Feedback | Spec | `BrandDetailHeader` |
+| [Error state](#error-state) | Feedback | Spec | `ErrorState` |
+| [Field](#field) | Forms | Spec | `Field` |
+| [Segmented control](#segmented-control) | Forms | Spec | `SegmentedControl` |
+| [Search field](#search-field) | Forms | Spec | `SearchField` |
+| [Option tile](#option-tile) | Forms | Spec | `OptionTile` |
+| [Upload](#upload) | Forms | Spec | `Upload` |
+| [Detail tag](#detail-tag) | Forms | Spec | `DetailTag` |
+| [Upload field](#upload-field) | Forms | Spec | `TemplateFill` |
+| [Chat card](#chat-card) | Generate | Spec | `RecentCard` |
+| [Stat card](#stat-card) | Insights | Spec | `Dashboard` |
+| [Menu item](#menu-item) | Menus | Spec | `MenuItem` |
+| [Menu row](#menu-row) | Menus | Spec | `AttachMenu` |
+| [Menu label](#menu-label) | Menus | Spec | `MenuLabel` |
+| [Tabs](#tabs) | Navigation | Spec | `Tabs` |
+| [Nav item](#nav-item) | Navigation | Spec | `NavItem` |
+| [Nav group label](#nav-group-label) | Navigation | Spec | `Sidebar` |
+| [Breadcrumb](#breadcrumb) | Navigation | Spec | `Breadcrumb` |
+| [Account row](#account-row) | Navigation | Spec | `Sidebar` |
+| [Workspace switcher](#workspace-switcher) | Navigation | Spec | `Sidebar` |
+| [Inspector header](#inspector-header) | Rails | Spec | `InspectorHeader` |
+| [Section header](#section-header) | Rails | Spec | `InspectorControls` |
+| [Switch row](#switch-row) | Rails | Spec | `FieldInspector` |
+| [Applied style](#applied-style) | Rails | Spec | `InspectorControls` |
+| [Layer row](#layer-row) | Rails | Spec | `LayersPanel` |
+| [Fill row](#fill-row) | Rails | Spec | `FillPicker` |
+| [Setting row](#setting-row) | Settings | Spec | `settingsShared` |
+| [Workspace row](#workspace-row) | Settings | Spec | `WorkspacesCard` |
+| [Member row](#member-row) | Settings | Spec | `PeopleSection` |
+| [Invite bar](#invite-bar) | Settings | Spec | `PeopleSection` |
+| [Link table row](#link-table-row) | Settings | Spec | `SharingSection` |
+| [Page footer](#page-footer) | Shell | Spec | `FooterLinks` |
+| [Palette swatch](#palette-swatch) | Brand Studio | Roadmap | None yet |
+| [Color role row](#color-role-row) | Brand Studio | Roadmap | None yet |
+| [Pairing cell](#pairing-cell) | Brand Studio | Roadmap | None yet |
+| [Type role row](#type-role-row) | Brand Studio | Roadmap | None yet |
+| [Element item](#element-item) | Brand Studio | Roadmap | None yet |
+| [Proposed rule row](#proposed-rule-row) | Brand Studio | Roadmap | None yet |
+| [Measure row](#measure-row) | Brand Studio | Roadmap | None yet |
+| [Spec row](#spec-row) | Content | Roadmap | None yet |
+| [Check row](#check-row) | Editor | Roadmap | None yet |
+| [Issue callout](#issue-callout) | Editor | Roadmap | `StageChecks` |
+| [Sample row](#sample-row) | Editor | Roadmap | None yet |
+| [Fix option](#fix-option) | Editor | Roadmap | None yet |
+| [Banner](#banner) | Feedback | Roadmap | None yet |
+| [Sub nav item](#sub-nav-item) | Navigation | Roadmap | None yet |
+
+## Brand Studio
+
+<a id="asset-card"></a>
+
+### Asset card
+
+**Spec** · Figma `35:485` · Code `ColorsDetail` in `src/app/components/admin/brand/ColorsDetail.tsx`
+
+One color, logo or image in a Brand Studio manager grid.
+
+**Use**
+
+- Colors, Logos, Images; Add is the last tile of every grid.
+
+**Avoid**
+
+- Mixing card heights in one grid.
+
+**Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
+
+**States and look.** Thumbnail first: the preview carries a border/raised hairline at radius/lg (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
+
+**Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
+
+**Tokens.** border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/lg.
+
+**Built from.** [Icon button](atoms.md#icon-button), [Tag](atoms.md#tag)
+
+**Code notes.** LogosDetail, ImagesDetail draw their own cards today; unify (Phase L9).
+
+<a id="font-row"></a>
+
+### Font row
+
+**Spec** · Figma `35:516` · Code `FontsDetail` in `src/app/components/admin/brand/FontsDetail.tsx`
+
+One uploaded font family.
+
+**Use**
+
+- Fonts page; rows 4 apart in one card.
+
+**Avoid**
+
+- Showing the file name; show weights and format.
+
+**Properties.** State Default | Hover. Family, Detail (text).
+
+**States and look.** Aa tile and sample render in the family itself.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** surface/soft, state/hover, Label/M, Caption/M, Body/L.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+<a id="type-style-row"></a>
+
+### Type style row
+
+**Spec** · Figma `35:563` · Code `TypeStylesDetail` in `src/app/components/admin/brand/TypeStylesDetail.tsx`
+
+One brand type style.
+
+**Use**
+
+- Type styles page.
+
+**Avoid**
+
+- Unlabeled metrics (Auto / 100 / -3px).
+- Flat 0% tracking.
+
+**Properties.** State Default | Hover. Name, Font (text).
+
+**States and look.** Specimen in the style; source family and weight; role Badge; Size, Line and Tracking labeled.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** state/hover, Title/Section (specimen stand-in), Caption/S, Label/S.
+
+**Built from.** [Badge](atoms.md#badge), [Icon button](atoms.md#icon-button)
+
+<a id="palette-swatch"></a>
+
+### Palette swatch
+
+**Roadmap** · Figma `20:276` · Code: none yet
+
+One brand color in a palette family.
+
+**Use**
+
+- Palette family columns.
+
+**Avoid**
+
+- The shipping Colors page: use Asset card (Color).
+
+**Properties.** Name, Hex (text).
+
+**States and look.** Fill is the brand color; labels text/primary or text/on-color by contrast.
+
+**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+
+**Tokens.** text/primary, text/on-color.
+
+**Code notes.** Roadmap.
+
+<a id="color-role-row"></a>
+
+### Color role row
+
+**Roadmap** · Figma `20:297` · Code: none yet
+
+A color role with where it was learned.
+
+**Use**
+
+- Color roles card.
+
+**Avoid**
+
+- Building before its phase.
+
+**Properties.** Status Learned | Proposed. Role, Color, Hex, Provenance (text).
+
+**States and look.** Proposed carries an Outline badge until approved.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** border/subtle.
+
+**Code notes.** Roadmap: Color roles.
+
+<a id="pairing-cell"></a>
+
+### Pairing cell
+
+**Roadmap** · Figma `20:319` · Code: none yet
+
+One text and ground pairing with its contrast.
+
+**Use**
+
+- Pairings grid.
+
+**Avoid**
+
+- Blocking a choice: it informs only (D14).
+
+**Properties.** Result Pass | Fail | Same.
+
+**States and look.** Fails reads in feedback/warning-text.
+
+**Accessibility.** The ratio and result are text.
+
+**Tokens.** feedback/warning-text.
+
+**Code notes.** Roadmap: Color roles.
+
+<a id="type-role-row"></a>
+
+### Type role row
+
+**Roadmap** · Figma `20:320` · Code: none yet
+
+A brand type role with a specimen.
+
+**Use**
+
+- Type roles card.
+
+**Avoid**
+
+- Setting the specimen in the chrome font.
+
+**Properties.** Name, Spec, Specimen (text).
+
+**States and look.** Specimen in the tenant font.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** border/subtle.
+
+**Code notes.** Roadmap: Type rules.
+
+<a id="element-item"></a>
+
+### Element item
+
+**Roadmap** · Figma `20:340` · Code: none yet
+
+A brand element with its usage.
+
+**Use**
+
+- Element list.
+
+**Avoid**
+
+- Building before its phase.
+
+**Properties.** State Default | Hover | Selected. Name, Meta (text).
+
+**States and look.** Selected state/selected.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** state/selected.
+
+**Code notes.** Roadmap: Element rules.
+
+<a id="proposed-rule-row"></a>
+
+### Proposed rule row
+
+**Roadmap** · Figma `20:352` · Code: none yet
+
+A rule learned from edits, with its evidence.
+
+**Use**
+
+- Proposed rules card.
+
+**Avoid**
+
+- Building before its phase.
+
+**Properties.** Rule, Evidence (text).
+
+**States and look.** Approve and Dismiss.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** border/subtle.
+
+**Built from.** [Button](atoms.md#button)
+
+**Code notes.** Roadmap: References.
+
+<a id="measure-row"></a>
+
+### Measure row
+
+**Roadmap** · Figma `20:379` · Code: none yet
+
+A labeled measure with a Bar.
+
+**Use**
+
+- Learned card, Coverage card.
+
+**Avoid**
+
+- Insights: use Ranked list card.
+
+**Properties.** Layout Stacked | Inline. Label, Count (text).
+
+**States and look.** Zero shows None yet in feedback/warning-text.
+
+**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+
+**Tokens.** feedback/warning-text.
+
+**Built from.** [Bar](atoms.md#bar)
+
+**Code notes.** Roadmap.
+
+## Content
+
+<a id="table-row"></a>
+
+### Table row
+
+**Spec** · Figma `9:356` · Code `TableRow` in `src/app/components/primitives/TableRow.tsx`
+
+A row in a list table.
+
+**Use**
+
+- Header and rows of plain tables.
+
+**Avoid**
+
+- Purpose-built rows exist for links, templates and members: use those.
+
+**Properties.** Type Header | Row. State Default | Hover | Selected.
+
+**States and look.** Header Label/XS on text/secondary; rows with a border/subtle hairline; hover state/hover; selected state/selected. Rows load as skeletons.
+
+**Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
+
+**Tokens.** border/subtle, state/hover, state/selected, Label/XS, Body/M.
+
+**Code notes.** Table, TableCell.
+
+<a id="metric"></a>
+
+### Metric
+
+**Spec** · Figma `9:370` · Code `Metric` in `src/app/components/primitives/Containers.tsx`
+
+A number with its label and change, inside a card.
+
+**Use**
+
+- Plan and usage, hub Activity.
+
+**Avoid**
+
+- Insights headline numbers: use Stat card.
+
+**Properties.** Label, Value, Delta (text).
+
+**States and look.** Title/Metric with tabular figures; changed digits roll in code.
+
+**Accessibility.** The label and value are read together; the change is read in words.
+
+**Tokens.** Title/Metric, Body/S, text/secondary.
+
+**Code notes.** Stat.
+
+<a id="section-heading"></a>
+
+### Section heading
+
+**Spec** · Figma `18:238` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx`
+
+Heads a section of a page.
+
+**Use**
+
+- Size groups on Brand Templates, Recent in Generate, In progress.
+- An optional count and section actions on the right.
+
+**Avoid**
+
+- Dividers between sections: 32 of space separates them.
+
+**Properties.** Action None | Button. Title, Count (text). Show count (boolean).
+
+**States and look.** Label/L (Title/Group on long pages); count Label/M on text/secondary 8 after it; content starts 16 below.
+
+**Accessibility.** A heading (h2) for its section.
+
+**Tokens.** Label/L, Label/M, text/secondary.
+
+**Code notes.** no shared component yet; add SectionHeading (Phase L3).
+
+<a id="member-field-row"></a>
+
+### Member field row
+
+**Spec** · Figma `18:276` · Code `TemplateHubPage` in `src/app/components/admin/TemplateHubPage.tsx`
+
+One field members fill, on the template page.
+
+**Use**
+
+- What members fill card.
+
+**Avoid**
+
+- Editing the field here; Edit form opens the editor in Form mode.
+
+**Properties.** Need Required | Optional. Name, Meta (text). Type icon (swap).
+
+**States and look.** Type tile, name, kind and limits, Required or Optional; border/subtle between rows.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** surface/sunken, border/subtle, Label/M, Body/S.
+
+<a id="link-row"></a>
+
+### Link row
+
+**Spec** · Figma `18:281` · Code `TemplateHubPage` in `src/app/components/admin/TemplateHubPage.tsx`
+
+A public link in the template page Public links card.
+
+**Use**
+
+- Name, opens, exports, end date and Copy.
+
+**Avoid**
+
+- The full table: use Link table row in Settings and Insights.
+
+**Properties.** Name, Meta (text).
+
+**States and look.** Copy confirms with a Toast (Link copied).
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** Label/M, Body/S, text/secondary.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+<a id="row-link"></a>
+
+### Row link
+
+**Spec** · Figma `18:295` · Code `TemplateHubPage` in `src/app/components/admin/TemplateHubPage.tsx`
+
+A row that opens another place.
+
+**Use**
+
+- Bulk fill from the template page.
+
+**Avoid**
+
+- Actions: use a Button.
+
+**Properties.** Name, Meta (text). Icon (swap).
+
+**States and look.** Icon tile, name, meta, chevron; the whole row is the link; hover state/hover.
+
+**Accessibility.** Native <a> or router link; Enter activates. Never a <button> for navigation.
+
+**Tokens.** surface/sunken, state/hover.
+
+<a id="caption-box"></a>
+
+### Caption box
+
+**Spec** · Figma `18:329` · Code `CaptionEditor` in `src/app/components/builder/CaptionEditor.tsx`
+
+The post caption with its field tokens.
+
+**Use**
+
+- Template page, Fill panel (read only, with Copy on the label row).
+
+**Avoid**
+
+- Editing the caption here; it is edited in the editor.
+
+**Properties.** Caption (text).
+
+**States and look.** field/fill well; {Field} tokens render as Tag chips in code.
+
+**Accessibility.** Read-only text; Copy is a labelled button beside its label.
+
+**Tokens.** field/fill, Body/M, radius/sm.
+
+**Code notes.** read-only display on the fill page.
+
+<a id="spec-row"></a>
+
+### Spec row
+
+**Roadmap** · Figma `20:351` · Code: none yet
+
+A label and value in a definition list.
+
+**Use**
+
+- Element rules.
+
+**Properties.** Learned No | Yes. Label, Value (text).
+
+**States and look.** Learned values marked.
+
+**Accessibility.** A <dl> pair.
+
+**Tokens.** text/secondary.
+
+**Code notes.** Roadmap.
+
+## Controls
+
+<a id="platform-chip"></a>
+
+### Platform chip
+
+**Spec** · Figma `18:208` · Code `PlatformChip` in `src/app/components/primitives/Chips.tsx`
+
+Picks a platform.
+
+**Use**
+
+- Brand Templates and History filters; All first.
+
+**Avoid**
+
+- Use-case filters: use Chip.
+
+**Properties.** State Default | Hover | Selected. Label (text).
+
+**States and look.** 32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16.
+
+**Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
+
+**Tokens.** action/neutral, border/strong, state/selected, radius/sm.
+
+**Code notes.** platform, selected; PlatformLogo.
+
+## Create templates
+
+<a id="template-list-row"></a>
+
+### Template list row
+
+**Spec** · Figma `36:672` · Code `AdminTemplates` in `src/app/components/admin/AdminTemplates.tsx`
+
+List view of the Create templates library.
+
+**Use**
+
+- Grid or list switch.
+
+**Avoid**
+
+- Hiding data the card shows.
+
+**Properties.** Status Published | Draft. State Default | Hover.
+
+**States and look.** Thumbnail, name, use case and size, sizes, exports, last edit, status, More.
+
+**Accessibility.** The row is a link; More is a labelled Icon button.
+
+**Tokens.** state/hover, surface/stage, Label/M, Body/S.
+
+**Built from.** [Badge](atoms.md#badge), [Icon button](atoms.md#icon-button)
+
+**Code notes.** view=list.
+
+## Editor
+
+<a id="variation-item"></a>
+
+### Variation item
+
+**Spec** · Figma `18:340` · Code `VariationSwitch` in `src/app/components/builder/VariationSwitch.tsx`
+
+One variation in the editor variation switcher.
+
+**Use**
+
+- Variation 1, Variation 2: variations are numbered, never named.
+
+**Avoid**
+
+- Naming variations.
+
+**Properties.** State Default | Selected. Name (text).
+
+**States and look.** Color dot 12 and the name; selected state/selected.
+
+**Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Tokens.** state/selected, Label/M.
+
+**Built from.** [Color dot](atoms.md#color-dot)
+
+<a id="size-item"></a>
+
+### Size item
+
+**Spec** · Figma `18:351` · Code `SizeGallery` in `src/app/components/builder/SizeGallery.tsx`
+
+One size in the editor size switcher.
+
+**Use**
+
+- Shape, name and ratio.
+
+**Properties.** State Default | Selected. Name, Ratio (text).
+
+**States and look.** Selected state/selected; ratio in text/secondary.
+
+**Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Tokens.** state/selected, Label/M, Caption/M.
+
+<a id="element-tile"></a>
+
+### Element tile
+
+**Spec** · Figma `34:464` · Code `ElementPalette` in `src/app/components/builder/ElementPalette.tsx`
+
+One element type in the editor Add grid.
+
+**Use**
+
+- Text, Paragraph, Dropdown, Image, Logo, Pill, Rectangle, Ellipse, Line, Triangle, Star, Icon; Import: Figma, Auto build.
+- Click inserts at the center of the view; drag drops where released.
+
+**Avoid**
+
+- Choosing a shape type later from the rail.
+
+**Properties.** State Default | Hover | Pressed. Label (text). Icon (swap).
+
+**States and look.** 72 by 64 on surface/soft; hover state/hover; pressed state/pressed.
+
+**Accessibility.** Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.
+
+**Tokens.** surface/soft, state/hover, state/pressed, Caption/M, radius/md.
+
+<a id="form-field-row"></a>
+
+### Form field row
+
+**Spec** · Figma `36:780` · Code `FieldListPanel` in `src/app/components/builder/FieldListPanel.tsx`
+
+One field in the editor Form tab.
+
+**Use**
+
+- In the order members fill them; drag by the handle to reorder.
+
+**Avoid**
+
+- Logo as its own question: it is an Image field named Logo.
+
+**Properties.** State Default | Hover | Selected | Dragging. Name, Type, Number (text). Show optional (boolean). Type icon (swap).
+
+**States and look.** Dragging lifts with Elevation/Floating.
+
+**Accessibility.** A reorderable list: the handle is a button with keyboard move (Alt plus arrow).
+
+**Tokens.** state/hover, state/selected, Compact/Value, Compact/Value strong.
+
+<a id="check-row"></a>
+
+### Check row
+
+**Roadmap** · Figma `18:309` · Code: none yet
+
+A passed check in the Checks card or Test panel.
+
+**Use**
+
+- Test mode results.
+
+**Avoid**
+
+- Building before the Test mode phase.
+
+**Properties.** Label (text).
+
+**States and look.** check-circle icon and Body/S.
+
+**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+
+**Tokens.** text/secondary, Body/S.
+
+**Code notes.** Roadmap: Test mode.
+
+<a id="issue-callout"></a>
+
+### Issue callout
+
+**Roadmap** · Figma `18:314` · Code `StageChecks` in `src/app/components/builder/StageChecks.tsx`
+
+A failed check with where it happens and one action.
+
+**Use**
+
+- Test mode, template page Checks.
+
+**Avoid**
+
+- Building before the Test mode phase.
+
+**Properties.** Title, Body (text).
+
+**States and look.** feedback/warning-surface under feedback/warning-text.
+
+**Accessibility.** role=alert for errors that need attention now; role=status otherwise.
+
+**Tokens.** feedback/warning-surface, feedback/warning-text.
+
+**Built from.** [Button](atoms.md#button)
+
+**Code notes.** Roadmap: Test mode.
+
+<a id="sample-row"></a>
+
+### Sample row
+
+**Roadmap** · Figma `18:376` · Code: none yet
+
+A sample in the Test panel.
+
+**Use**
+
+- Your sample, Longest copy, Optional fields empty, No photo.
+
+**Avoid**
+
+- Building before the Test mode phase.
+
+**Properties.** Result Pass | Issue. State Default | Selected. Name (text).
+
+**States and look.** Selected state/selected.
+
+**Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Tokens.** state/selected.
+
+**Code notes.** Roadmap: Test mode.
+
+<a id="fix-option"></a>
+
+### Fix option
+
+**Roadmap** · Figma `18:384` · Code: none yet
+
+One proposed fix for a failed check.
+
+**Use**
+
+- Chosen with a Radio; Apply fix commits it.
+
+**Avoid**
+
+- Building before the Test mode phase.
+
+**Properties.** State Default | Selected. Label (text).
+
+**States and look.** Selected edge text/primary.
+
+**Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Tokens.** surface/field, border/control.
+
+**Built from.** [Radio](atoms.md#radio)
+
+**Code notes.** Roadmap: Test mode.
+
+## Feedback
+
+<a id="alert"></a>
+
+### Alert
+
+**Spec** · Figma `9:303` · Code `Alert` in `src/app/components/primitives/Alert.tsx`
+
+An inline message about the state of what is on screen.
+
+**Use**
+
+- 3 changes are not live; a missing font; a plan limit reached.
+
+**Avoid**
+
+- Confirming a finished action: use Toast.
+- Load failures: use Error state.
+
+**Properties.** Tone Info | Positive | Warning | Danger. Title, Body (text). Show body (boolean).
+
+**States and look.** Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/md.
+
+**Accessibility.** role=alert for errors that need attention now; role=status otherwise.
+
+**Tokens.** status/*, feedback/*, radius/md, Label/M, Body/S.
+
+<a id="toast"></a>
+
+### Toast
+
+**Spec** · Figma `9:304` · Code `Toast` in `src/app/components/primitives/Overlays.tsx`
+
+Confirms a finished action and offers one undo.
+
+**Use**
+
+- Bottom center, one at a time, leaves after 5 seconds or on its action.
+
+**Avoid**
+
+- Errors that need action: use Alert or Error state.
+
+**Properties.** Message, Action (text). Show action (boolean).
+
+**States and look.** menu/surface under menu/text, radius/md, Elevation/Floating; dark in both themes.
+
+**Accessibility.** Announced with role=status (polite).
+
+**Tokens.** menu/surface, menu/text, Elevation/Floating, Body/M.
+
+<a id="empty-state"></a>
+
+### Empty state
+
+**Spec** · Figma `9:375` · Code `EmptyState` in `src/app/components/primitives/EmptyState.tsx`
+
+What an empty list or grid looks like.
+
+**Use**
+
+- An icon, a short title and one Primary action.
+
+**Avoid**
+
+- Explainer copy.
+
+**Properties.** Title (text).
+
+**States and look.** Centered in the area the content would fill.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** text/primary, Label/L.
+
+**Built from.** [Button](atoms.md#button)
+
+<a id="status-line"></a>
+
+### Status line
+
+**Spec** · Figma `18:257` · Code: none yet
+
+One line that says what is left or that something is ready.
+
+**Use**
+
+- Draft cards, Reference cards, Test issues.
+
+**Avoid**
+
+- Full messages: use Alert.
+
+**Properties.** Tone Ready | Warning | Info. Label (text). Icon (swap).
+
+**States and look.** Icon 16 and Body/S; Warning uses feedback/warning-text.
+
+**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+
+**Tokens.** text/secondary, feedback/warning-text, Body/S.
+
+**Code notes.** no code yet.
+
+<a id="save-status"></a>
+
+### Save status
+
+**Spec** · Figma `34:375` · Code `BrandDetailHeader` in `src/app/components/admin/brand/BrandDetailHeader.tsx`
+
+Autosave status with Undo.
+
+**Use**
+
+- Top right of every Brand Studio manager and any page that saves as you go.
+
+**Avoid**
+
+- A Save button beside it.
+
+**Properties.** State Saved | Saving | Unsaved | Failed.
+
+**States and look.** Saved: check and Undo (live). Saving: Spinner, Undo disabled. Unsaved: warning dot. Failed: error icon and Retry.
+
+**Accessibility.** Announced with role=status (polite).
+
+**Tokens.** text/secondary, feedback/warning, feedback/error-text, Caption/M.
+
+**Built from.** [Button](atoms.md#button)
+
+**Code notes.** Undo is disabled after save today; keep it live.
+
+<a id="error-state"></a>
+
+### Error state
+
+**Spec** · Figma `34:408` · Code `ErrorState` in `src/app/components/ErrorState.tsx`
+
+What a card, dialog or page shows when its data fails to load.
+
+**Use**
+
+- Panel replaces the content area (Settings integrations, Public links); Inline sits inside a card above what did load.
+
+**Avoid**
+
+- Empty results: use Empty state.
+
+**Properties.** Layout Inline | Panel. Title, Detail (text).
+
+**States and look.** Title says what failed; Detail says what to do; Retry re-runs the request and keeps the last good data on screen.
+
+**Accessibility.** role=alert for errors that need attention now; role=status otherwise.
+
+**Tokens.** feedback/error-surface, feedback/error-text, Label/M, Body/S.
+
+**Built from.** [Button](atoms.md#button)
+
+<a id="banner"></a>
+
+### Banner
+
+**Roadmap** · Figma `20:260` · Code: none yet
+
+A page-level prompt that something waits for the admin.
+
+**Use**
+
+- Learned rules ready to review.
+
+**Avoid**
+
+- Errors: use Alert. Setup progress: use Setup banner.
+
+**Properties.** Message (text).
+
+**States and look.** Under the page header with one action.
+
+**Accessibility.** Announced with role=status (polite).
+
+**Tokens.** surface/card, border/raised.
+
+**Built from.** [Button](atoms.md#button)
+
+**Code notes.** Roadmap: References.
+
+## Forms
+
+<a id="field"></a>
+
+### Field
+
+**Spec** · Figma `8:62` · Code `Field` in `src/app/components/primitives/Field.tsx`
+
+A label above a control, with the error under it when invalid.
+
+**Use**
+
+- Every Input and Select in a form or rail.
+- Default in pages and dialogs; Compact in rails.
+
+**Avoid**
+
+- Helper text under the control.
+- Placeholder text as the only label.
+
+**Properties.** Density Default | Compact. Control Input | Select. Error No | Yes. Label (text).
+
+**States and look.** Default: Label/S on text/primary, 12 above the control, fields 16 apart. Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Error: feedback/error-text in Caption/M under the control.
+
+**Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
+
+**Tokens.** text/primary, text/field-label, feedback/error-text, Label/S, Compact/Field label, Caption/M.
+
+**Built from.** [Input](atoms.md#input), [Select](atoms.md#select)
+
+**Code notes.** label, error, children; focusFirstInvalid on submit.
+
+<a id="segmented-control"></a>
+
+### Segmented control
+
+**Spec** · Figma `8:105` · Code `SegmentedControl` in `src/app/components/primitives/Toggles.tsx`
+
+Chooses one of two to four options that stay visible, or groups related one-shot actions.
+
+**Use**
+
+- View switches (grid or list, Design or Form, Phone or Desktop), Appearance, text sizing, alignment groups.
+
+**Avoid**
+
+- Five or more options: use Select.
+- Switching views of an object with their own content: use Tabs.
+
+**Properties.** Density Default | Compact. Count 2 | 3 | 4.
+
+**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default 32 track, Compact 30.
+
+**Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
+
+**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.
+
+**Built from.** [Segment](atoms.md#segment)
+
+**Code notes.** options, selectedId, onSelect, aria-label. The thumb slides on pointer; keyboard and reduced motion move it at once.
+
+<a id="search-field"></a>
+
+### Search field
+
+**Spec** · Figma `8:130` · Code `SearchField` in `src/app/components/primitives/SearchField.tsx`
+
+Search with its shortcut hint.
+
+**Use**
+
+- Library search (opens from the search icon on Brand Templates and Create templates), History search.
+- In the Sidebar it opens command search (Roadmap R5).
+
+**Avoid**
+
+- Filtering a short list that fits on screen.
+
+**Properties.** State Default | Focus.
+
+**States and look.** Filled like Input; focus adds focus/ring and hides the Kbd.
+
+**Accessibility.** Native input type=search with a label; results count announced with role=status.
+
+**Tokens.** field/fill, focus/ring, Body/M.
+
+**Built from.** [Kbd](atoms.md#kbd)
+
+**Code notes.** Search for the inline library variant.
+
+<a id="option-tile"></a>
+
+### Option tile
+
+**Spec** · Figma `9:328` · Code `OptionTile` in `src/app/components/primitives/OptionTile.tsx`
+
+A large choice with an icon.
+
+**Use**
+
+- Format, size or starter choices in a dialog.
+
+**Avoid**
+
+- Long lists: use Select.
+
+**Properties.** State Default | Hover | Selected. Title, Meta (text). Icon (swap).
+
+**States and look.** Selected gets a text/primary edge and state/selected.
+
+**Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/chip.
+
+**Code notes.** OptionRadioGroup, OptionCheckboxGroup.
+
+<a id="upload"></a>
+
+### Upload
+
+**Spec** · Figma `9:369` · Code `Upload` in `src/app/components/primitives/Upload.tsx`
+
+A file drop zone for import dialogs.
+
+**Use**
+
+- Import an image or PDF, upload fonts or logos from a dialog.
+
+**Avoid**
+
+- Member image fields: use Upload field.
+
+**Properties.** State Default | Drag over. Title, Meta (text).
+
+**States and look.** Dashed border/strong; drag over state/selected with a text/primary dash. Meta lists real limits only.
+
+**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
+
+**Tokens.** border/strong, state/selected.
+
+<a id="detail-tag"></a>
+
+### Detail tag
+
+**Spec** · Figma `18:209` · Code `DetailTag` in `src/app/components/primitives/Chips.tsx`
+
+A detail attached in the Generate composer.
+
+**Use**
+
+- A link, a date, a name set from the plus menu.
+
+**Avoid**
+
+- After sending: it becomes a Default Tag in the message.
+
+**Properties.** Value (text).
+
+**States and look.** Chip look around the value (which edits it) and a remove button.
+
+**Accessibility.** The value is a button that edits it; remove is labelled Remove <value>.
+
+**Tokens.** action/neutral, border/strong, radius/chip.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+**Code notes.** state "editable" | "sent".
+
+<a id="upload-field"></a>
+
+### Upload field
+
+**Spec** · Figma `36:715` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx`
+
+An image field members fill.
+
+**Use**
+
+- Fill panel, public link page.
+
+**Avoid**
+
+- Import dialogs: use Upload.
+
+**Properties.** State Empty | Hover | Filled.
+
+**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor.
+
+**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
+
+**Tokens.** field/fill, field/fill-hover, border/field, border/control.
+
+**Code notes.** ImageSourceChooser, ImageCropper.
+
+## Generate
+
+<a id="chat-card"></a>
+
+### Chat card
+
+**Spec** · Figma `36:591` · Code `RecentCard` in `src/app/components/generate/RecentCard.tsx`
+
+One past Generate chat.
+
+**Use**
+
+- Recent on Generate, History.
+
+**Avoid**
+
+- Empty gray previews: show the image glyph.
+
+**Properties.** State Ready | No preview | Generating. Title, Detail (text).
+
+**States and look.** Thumbnail first; Generating shows progress in the tile.
+
+**Accessibility.** The card is a link to the chat.
+
+**Tokens.** surface/stage, border/raised, Label/M, Caption/M, radius/lg.
+
+**Code notes.** HistoryCard.
+
+## Insights
+
+<a id="stat-card"></a>
+
+### Stat card
+
+**Spec** · Figma `34:323` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx`
+
+A headline number for Insights.
+
+**Use**
+
+- Four in a row at the top of Insights, equal widths.
+- The series dot matches the chart metric.
+
+**Avoid**
+
+- Numbers inside other cards: use Metric.
+
+**Properties.** Series Green | Blue | Purple | None. Label, Value, Comparison (text). Show sparkline (boolean).
+
+**States and look.** Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
+
+**Built from.** [Delta pill](atoms.md#delta-pill)
+
+**Code notes.** KPI cards today; add StatCard (Phase L10).
+
+## Menus
+
+<a id="menu-item"></a>
+
+### Menu item
+
+**Spec** · Figma `8:243` · Code `MenuItem` in `src/app/components/primitives/Menu.tsx`
+
+One action or option in a Menu.
+
+**Use**
+
+- Row menus, more menus, Select lists, the composer menu.
+- Danger last, after a Divider.
+
+**Avoid**
+
+- Items that lead to a submenu or show a value: use Menu row.
+
+**Properties.** Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).
+
+**States and look.** 28 tall on menu/surface; hover menu/hover; Selected shows a check on the right; Danger menu/danger-text; disabled menu/text-disabled. Body/M, icon 16.
+
+**Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
+
+**Tokens.** menu/surface, menu/text, menu/text-secondary, menu/hover, menu/danger-text, radius/xs.
+
+<a id="menu-row"></a>
+
+### Menu row
+
+**Spec** · Figma `36:807` · Code `AttachMenu` in `src/app/components/chat/AttachMenu.tsx`
+
+A menu row that leads somewhere or shows its current value.
+
+**Use**
+
+- Generate plus menu: Platform, Headline, Date and time, Location.
+
+**Avoid**
+
+- Plain actions: use Menu item.
+
+**Properties.** State Default | Hover. Label, Value (text). Show value, Show chevron (boolean). Icon (swap).
+
+**States and look.** As Menu item; Value in menu/text-secondary; chevron 14.
+
+**Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
+
+**Tokens.** menu/*.
+
+**Code notes.** add a MenuRow to Menu.tsx (Phase L3).
+
+<a id="menu-label"></a>
+
+### Menu label
+
+**Spec** · Figma `36:808` · Code `MenuLabel` in `src/app/components/primitives/Menu.tsx`
+
+Heads a group inside a menu.
+
+**Use**
+
+- Output, Upload, Details in the composer menu.
+
+**Avoid**
+
+- Making it clickable.
+
+**Properties.** Label (text).
+
+**States and look.** Caption/S on menu/text-secondary; a Divider above every group after the first.
+
+**Accessibility.** role=presentation; the group is role=group with aria-label.
+
+**Tokens.** menu/text-secondary, Caption/S.
+
+## Navigation
+
+<a id="tabs"></a>
+
+### Tabs
+
+**Spec** · Figma `8:106` · Code `Tabs` in `src/app/components/primitives/Toggles.tsx`
+
+A row of Tab atoms for views of one object.
+
+**Use**
+
+- Object pages with several views.
+
+**Avoid**
+
+- Page-level navigation: use the Sidebar or Sub nav.
+
+**Properties.** No properties; swap Tab instances.
+
+**States and look.** Tabs 20 apart over a border/subtle hairline.
+
+**Accessibility.** role=tablist with role=tab items and aria-selected; arrow keys move, panels are role=tabpanel labelled by their tab.
+
+**Tokens.** border/subtle.
+
+**Built from.** [Tab](atoms.md#tab)
+
+<a id="nav-item"></a>
+
+### Nav item
+
+**Spec** · Figma `8:164` · Code `NavItem` in `src/app/components/primitives/Navigation.tsx`
+
+A destination in the Sidebar or Settings nav.
+
+**Use**
+
+- Expanded with icon and label; Collapsed as a 32 square with the label in a Tooltip.
+
+**Avoid**
+
+- Actions: Nav items only navigate.
+- Changing the icon when selected.
+
+**Properties.** Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).
+
+**States and look.** Rest text/item; hover state/hover; selected state/selected under text/primary. 32 tall, radius/sm, Label/M, icon 18.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Tokens.** text/item, text/primary, state/hover, state/selected, radius/sm, Label/M.
+
+**Code notes.** selected, icon, children; showLabel={false} when collapsed; SettingsRailItem in Settings.
+
+<a id="nav-group-label"></a>
+
+### Nav group label
+
+**Spec** · Figma `8:165` · Code `Sidebar` in `src/app/components/Sidebar.tsx`
+
+Heads a group of Nav items.
+
+**Use**
+
+- Content, Studio in the Sidebar; group labels in Sub navs.
+
+**Avoid**
+
+- Showing it when the Sidebar is collapsed.
+
+**Properties.** Label (text).
+
+**States and look.** Label/XS on text/secondary, sentence case.
+
+**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+
+**Tokens.** text/secondary, Label/XS.
+
+<a id="breadcrumb"></a>
+
+### Breadcrumb
+
+**Spec** · Figma `8:252` · Code `Breadcrumb` in `src/app/components/primitives/PageHeader.tsx`
+
+One level up, above the page title.
+
+**Use**
+
+- Every page below an area root.
+
+**Avoid**
+
+- Repeating the current page; it is the title.
+
+**Properties.** Parent (text).
+
+**States and look.** Body/S on text/secondary and a chevron; hover text/primary.
+
+**Accessibility.** Native <a> or router link; Enter activates. Never a <button> for navigation.
+
+**Tokens.** text/secondary, Body/S.
+
+<a id="account-row"></a>
+
+### Account row
+
+**Spec** · Figma `8:256` · Code `Sidebar` in `src/app/components/Sidebar.tsx`
+
+The signed-in person at the foot of the Sidebar.
+
+**Use**
+
+- Expanded Sidebar only; Settings is selected while a Settings page shows.
+
+**Avoid**
+
+- Workspace switching: that is the Workspace switcher at the top.
+
+**Properties.** Name, Role (text).
+
+**States and look.** Avatar 30, name Label/M, role Caption/M on text/secondary, Settings Icon button.
+
+**Accessibility.** The settings button is labelled Settings; the name is text.
+
+**Tokens.** text/primary, text/secondary.
+
+**Built from.** [Avatar](atoms.md#avatar), [Icon button](atoms.md#icon-button)
+
+<a id="workspace-switcher"></a>
+
+### Workspace switcher
+
+**Spec** · Figma `8:280` · Code `Sidebar` in `src/app/components/Sidebar.tsx`
+
+Shows and switches the current workspace.
+
+**Use**
+
+- Top of the Sidebar, under the logo.
+
+**Avoid**
+
+- Putting it in the footer; switching changes everything below it.
+
+**Properties.** State Default | Hover. Workspace (text).
+
+**States and look.** Outlined like a Select; opens the dark Menu of workspaces with Current checked and Workspace settings last.
+
+**Accessibility.** Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.
+
+**Tokens.** select/fill, select/border, Label/M.
+
+<a id="sub-nav-item"></a>
+
+### Sub nav item
+
+**Roadmap** · Figma `20:259` · Code: none yet
+
+A page in the Brand Studio second-column nav.
+
+**Use**
+
+- Brand Studio Roadmap navigation.
+
+**Avoid**
+
+- Settings: it uses Nav item with icons (Settings nav).
+
+**Properties.** State Default | Hover | Selected. Label, Count (text). Show count (boolean).
+
+**States and look.** Text only; selected state/selected under text/primary.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Tokens.** state/selected, Label/M.
+
+**Code notes.** Roadmap: Brand Studio nav.
+
+## Rails
+
+<a id="inspector-header"></a>
+
+### Inspector header
+
+**Spec** · Figma `9:110` · Code `InspectorHeader` in `src/app/components/builder/InspectorHeader.tsx`
+
+Top of every editor rail: what is selected.
+
+**Use**
+
+- Element type tile, element name (the field name members see), more menu.
+
+**Avoid**
+
+- Showing form settings here.
+
+**Properties.** Title (text). Type icon (swap).
+
+**States and look.** Compact/Section title; 32 type tile on surface/sunken.
+
+**Accessibility.** The name is a heading (h2) for the rail region; more is a labelled Icon button.
+
+**Tokens.** surface/sunken, Compact/Section.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+<a id="section-header"></a>
+
+### Section header
+
+**Spec** · Figma `9:150` · Code `InspectorControls` in `src/app/components/builder/InspectorControls.tsx`
+
+Titles a rail section with up to two actions.
+
+**Use**
+
+- Position, Layout, Typography, Fill, Stroke, Effects, Canvas.
+
+**Avoid**
+
+- More than two actions.
+
+**Properties.** Action None | One | Two. Title (text).
+
+**States and look.** Compact/Section; actions are 24 Icon buttons. Sections pad 12 top and bottom and 16 at the sides, rows 12 apart, a border/subtle hairline below.
+
+**Accessibility.** A heading (h3) inside the rail.
+
+**Tokens.** Compact/Section, border/subtle.
+
+<a id="switch-row"></a>
+
+### Switch row
+
+**Spec** · Figma `9:159` · Code `FieldInspector` in `src/app/components/builder/FieldInspector.tsx`
+
+A rail setting that applies at once.
+
+**Use**
+
+- Members fill this in, Required.
+
+**Avoid**
+
+- Settings on pages: use Setting row.
+
+**Properties.** Value On | Off. Label (text).
+
+**States and look.** Compact/Row label and a Toggle on one 20 row; rows 12 apart.
+
+**Accessibility.** role=switch with aria-checked. Space toggles. Takes effect at once, so no Save.
+
+**Tokens.** Compact/Row label.
+
+**Built from.** [Toggle](atoms.md#toggle)
+
+<a id="applied-style"></a>
+
+### Applied style
+
+**Spec** · Figma `9:180` · Code `InspectorControls` in `src/app/components/builder/InspectorControls.tsx`
+
+Shows the brand type style applied to a text element.
+
+**Use**
+
+- Replaces the font controls while a style is applied; Detach brings them back.
+
+**Avoid**
+
+- Picking styles from a dropdown: the section action opens Text styles.
+
+**Properties.** State Default | Hover. Style name, Spec (text).
+
+**States and look.** A filled 30 field with Ag, the style name and its size spec; Detach Icon button.
+
+**Accessibility.** Button that opens Text styles, labelled with the style name; Detach is a labelled Icon button.
+
+**Tokens.** field/fill, Compact/Value, Compact/Value strong.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+<a id="layer-row"></a>
+
+### Layer row
+
+**Spec** · Figma `9:253` · Code `LayersPanel` in `src/app/components/builder/LayersPanel.tsx`
+
+One element in the Layers panel.
+
+**Use**
+
+- Indent 16 per nesting level.
+
+**Avoid**
+
+- Showing hide and lock at rest: they appear on hover, except a lock that is on.
+
+**Properties.** State Default | Hover | Selected. Locked No | Yes. Name (text). Icon (swap).
+
+**States and look.** 30 tall; hover state/hover; selected state/selected; text/item at rest.
+
+**Accessibility.** role=treeitem in a tree; arrow keys move, Enter selects; hide and lock are labelled toggle buttons.
+
+**Tokens.** text/item, state/hover, state/selected, Compact/Value.
+
+<a id="fill-row"></a>
+
+### Fill row
+
+**Spec** · Figma `9:254` · Code `FillPicker` in `src/app/components/builder/FillPicker.tsx`
+
+One fill, stroke or effect in a rail list.
+
+**Use**
+
+- Fill, Stroke, Effects and Canvas sections; newest on top, 8 apart.
+
+**Avoid**
+
+- Separate sections for gradients: a gradient is a fill type.
+
+**Properties.** Hex, Opacity (text).
+
+**States and look.** Swatch, hex and opacity in a 30 filled field (opens the Color picker), then visibility and remove.
+
+**Accessibility.** The field is a button labelled with the color; visibility and remove are labelled Icon buttons.
+
+**Tokens.** field/fill, Compact/Value.
+
+**Built from.** [Swatch](atoms.md#swatch), [Icon button](atoms.md#icon-button)
+
+## Settings
+
+<a id="setting-row"></a>
+
+### Setting row
+
+**Spec** · Figma `34:448` · Code `settingsShared` in `src/app/components/admin/settings/settingsShared.tsx`
+
+One setting per row in a settings card.
+
+**Use**
+
+- Toggle for rules, Select for a choice, Button for an action, Segmented for 2 to 4 options (Theme).
+
+**Avoid**
+
+- A description line under the label.
+
+**Properties.** Control Toggle | Select | Button | Segmented. Label (text). Show divider (boolean).
+
+**States and look.** Label/M on the left, control on the right, a border/subtle hairline under it; hide the divider on the last row.
+
+**Accessibility.** The control is labelled by the row label (aria-labelledby).
+
+**Tokens.** border/subtle, Label/M.
+
+**Built from.** [Toggle](atoms.md#toggle)
+
+<a id="workspace-row"></a>
+
+### Workspace row
+
+**Spec** · Figma `35:585` · Code `WorkspacesCard` in `src/app/components/admin/settings/WorkspacesCard.tsx`
+
+One workspace in Settings.
+
+**Use**
+
+- Workspaces card.
+
+**Properties.** Current Yes | No.
+
+**States and look.** Current: dark initials mark and a Current badge. Others: Switch.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** surface/inverse, surface/soft, Label/M, Caption/M.
+
+**Built from.** [Badge](atoms.md#badge)
+
+<a id="member-row"></a>
+
+### Member row
+
+**Spec** · Figma `35:654` · Code `PeopleSection` in `src/app/components/admin/settings/PeopleSection.tsx`
+
+One person in Settings People.
+
+**Use**
+
+- You (role locked), Member, Invited (Resend).
+
+**Avoid**
+
+- Changing your own role.
+
+**Properties.** Kind You | Member | Invited.
+
+**States and look.** Avatar, name and email, role Select, More (Remove, Transfer ownership).
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** Label/M, Caption/M.
+
+**Built from.** [Avatar](atoms.md#avatar), [Select](atoms.md#select), [Icon button](atoms.md#icon-button)
+
+<a id="invite-bar"></a>
+
+### Invite bar
+
+**Spec** · Figma `35:697` · Code `PeopleSection` in `src/app/components/admin/settings/PeopleSection.tsx`
+
+Invites people by email with a role.
+
+**Use**
+
+- Top of Settings People; several emails separated by commas invite them all.
+
+**Properties.** State Empty | Ready.
+
+**States and look.** Invite is disabled until the email is valid.
+
+**Accessibility.** A form with a labelled email input and role select.
+
+**Tokens.** field/fill.
+
+**Built from.** [Input](atoms.md#input), [Select](atoms.md#select), [Button](atoms.md#button)
+
+<a id="link-table-row"></a>
+
+### Link table row
+
+**Spec** · Figma `36:567` · Code `SharingSection` in `src/app/components/admin/settings/SharingSection.tsx`
+
+One public link in the links table.
+
+**Use**
+
+- Settings Sharing and Insights.
+- Expiring warns before a link stops; Revoked keeps its numbers and offers Restore.
+
+**Properties.** Kind Header | Active | Expiring | Revoked.
+
+**States and look.** Name with status Badge, template, opens, exports, last used, expiry, Copy, Revoke, More.
+
+**Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
+
+**Tokens.** border/subtle, Label/M, Body/S, Caption/M.
+
+**Built from.** [Badge](atoms.md#badge), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
+
+**Code notes.** PublicLinksCard in Insights.
+
+## Shell
+
+<a id="page-footer"></a>
+
+### Page footer
+
+**Spec** · Figma `34:409` · Code `FooterLinks` in `src/app/components/primitives/PageHeader.tsx`
+
+Legal links at the bottom of every scrolling page.
+
+**Use**
+
+- Every app shell page; not the editor or focused flows.
+
+**Properties.** No properties.
+
+**States and look.** Caption/M links on text/secondary, centered under the main column.
+
+**Accessibility.** <footer> with links.
+
+**Tokens.** text/secondary, Caption/M.
