@@ -95,8 +95,8 @@
   color: var(--text-primary);
 }
 
-/* The filter bar: the use case chips on the left; search, size, sort and
-   grid or list on the right, 8 apart. */
+/* The filter bar: search, status, size and sort on the left, 8 apart;
+   grid or list on the right. */
 .sp-tb-filterbar {
   display: flex;
   flex-wrap: wrap;
@@ -104,21 +104,12 @@
   justify-content: space-between;
   gap: var(--space-12) var(--space-8);
 }
-.sp-tb-chips {
+/* Search and the selects start at the left; grid or list sits at the end. */
+.sp-tb-filterbar__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
-}
-/* A chip's count, after its label on text/secondary. */
-.sp-tb-chip__count {
-  margin-left: var(--space-2);
-  color: var(--text-secondary);
-}
-.sp-tb-filterbar__end {
-  display: flex;
   align-items: center;
   gap: var(--space-8);
-  margin-left: auto;
 }
 /* The grid: cards 16 apart, four across at 1440 and three under 1280. The
    library's one grid reuses it (.sp-lib-onegrid, brand-templates.css). */

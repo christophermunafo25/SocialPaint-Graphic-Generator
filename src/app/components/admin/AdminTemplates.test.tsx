@@ -121,7 +121,7 @@ describe("Creator's library (Studio 01)", () => {
     route.current = { name: "adminTemplates", status: "draft" };
     stores.templates.listAll.mockResolvedValue([tpl("a"), tpl("d1", { status: "draft" })]);
     renderList();
-    expect(await screen.findByRole("button", { name: "All 1" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "d1" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "a" })).toBeNull();
   });
 
@@ -132,28 +132,12 @@ describe("Creator's library (Studio 01)", () => {
     expect(screen.queryByRole("region", { name: /In progress/ })).toBeNull();
   });
 
-  it("filters by use case through the address, counting each chip", async () => {
-    stores.templates.listAll.mockResolvedValue([
-      tpl("a"),
-      tpl("b"),
-      tpl("c", { category: "Events" }),
-    ]);
-    renderList();
-    const events = await screen.findByRole("button", { name: "Events 1" });
-    expect(screen.getByRole("button", { name: "All 3" }).getAttribute("aria-pressed")).toBe("true");
-    await userEvent.click(events);
-    expect(navigate).toHaveBeenCalledWith(
-      { name: "adminTemplates", useCase: "Events" },
-      { replace: true },
-    );
-  });
-
-  it("shows only the use case the address names", async () => {
-    route.current = { name: "adminTemplates", useCase: "Events" };
+  it("has no use case chips, only search and the selects", async () => {
     stores.templates.listAll.mockResolvedValue([tpl("a"), tpl("c", { category: "Events" })]);
     renderList();
-    expect(await screen.findByRole("button", { name: "c" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "a" })).toBeNull();
+    await screen.findByRole("button", { name: "c" });
+    expect(screen.queryByRole("group", { name: "Filter by use case" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^All / })).toBeNull();
   });
 
   it("opens a template's hub from its card, with its meta line and exports", async () => {
@@ -180,16 +164,16 @@ describe("Creator's library (Studio 01)", () => {
   });
 
   it("offers to clear the filters when they leave nothing", async () => {
-    route.current = { name: "adminTemplates", useCase: "Hiring", size: "1080x1080" };
+    route.current = { name: "adminTemplates", status: "draft", size: "1080x1080" };
     stores.templates.listAll.mockResolvedValue([
-      tpl("a"),
-      tpl("b", { category: "Events", canvasWidth: 1080, canvasHeight: 1080 }),
+      tpl("a", { status: "draft" }),
+      tpl("b", { canvasWidth: 1080, canvasHeight: 1080 }),
     ]);
     renderList();
     expect(await screen.findByText("No templates match these filters")).toBeTruthy();
     await userEvent.click(await screen.findByRole("button", { name: "Clear filters" }));
     expect(navigate).toHaveBeenCalledWith(
-      { name: "adminTemplates", useCase: undefined, size: undefined, status: undefined },
+      { name: "adminTemplates", size: undefined, status: undefined },
       { replace: true },
     );
   });
