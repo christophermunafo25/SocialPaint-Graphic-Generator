@@ -269,7 +269,13 @@ export function GenerateChat({
     onChange: observe,
     template: templateRef,
   });
+  // The saved chat this page shows, by id: the one it opened on, then the
+  // one its first save named, and none once New chat empties it. A route
+  // marked savedInPlace that names another chat is not this page's own
+  // (the route effect below).
+  const onScreenId = useRef(initial?.id ?? null);
   onFirstSave.current = (id) => {
+    onScreenId.current = id;
     assignId(id);
     // An Edit details already open keeps its address (edit, field).
     const editing = route.name === "templateChat" ? { edit: route.edit, field: route.field } : {};
@@ -555,6 +561,7 @@ export function GenerateChat({
       setRecentSettled(false);
     }
     reset();
+    onScreenId.current = null;
     setText("");
     setPhoto(null);
     setDoc(null);
@@ -586,10 +593,27 @@ export function GenerateChat({
   // page starts the new chat itself, as the breadcrumb does. New chat's own
   // navigation lands here too, on a thread it has already emptied, and so
   // does back from a chat saved in place to an earlier new chat's address.
+  //
+  // Back and Forward onto a chat saved in place keep this page too (its
+  // entry is marked, which gives it the new-chat key), whatever chat this
+  // page now shows: an emptied one, or another chat it has saved since.
+  // That entry's own chat opens instead, as a page of its own: the entry
+  // loses its mark, and the route without it remounts the page on that
+  // chat (generatePageKey).
   const seenRoute = useRef(route);
   useEffect(() => {
     if (route === seenRoute.current) return;
     seenRoute.current = route;
+    if (
+      (route.name === "generate" || route.name === "templateChat") &&
+      route.threadId &&
+      route.savedInPlace &&
+      route.threadId !== onScreenId.current
+    ) {
+      window.history.replaceState(null, "", window.location.href);
+      navigate({ ...route, savedInPlace: undefined }, { replace: true });
+      return;
+    }
     if (
       (route.name === "generate" || route.name === "templateChat") &&
       !route.threadId &&
@@ -597,7 +621,7 @@ export function GenerateChat({
     ) {
       clearChat();
     }
-  }, [route, inThread, clearChat]);
+  }, [route, inThread, clearChat, navigate]);
 
   /** History (§11.2). The button that was pressed unmounts with this page,
    * so the History page takes focus on its title (§9.10). */
