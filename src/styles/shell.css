@@ -385,10 +385,10 @@
 }
 
 /* The workspace switcher (8:30, Workspace): 44 tall on action/neutral with
-   a border/strong hairline at radius/sm, 6 in (8 on the right), its parts
-   12 apart. The tile is 30 on plate/dark with the 17 mark centred; the
-   name in Label/S over the domain in Caption/M, 4 apart; a 16 chevron on
-   text/secondary. Collapsed, the tile alone, centred. */
+   a border/strong hairline at radius/sm, 12 in (8 on the right), its parts
+   12 apart. No mark or website (CJ, 2026-12-10): the name in Label/S and
+   a 16 chevron on text/secondary. Collapsed, a 20 workspace icon on
+   text/secondary, centred. */
 .sp-shell-switcher {
   box-sizing: border-box;
   display: flex;
@@ -398,7 +398,7 @@
   width: 100%;
   height: var(--size-control-lg);
   margin-bottom: var(--space-6);
-  padding: var(--space-6) var(--space-8) var(--space-6) var(--space-6);
+  padding: var(--space-6) var(--space-8) var(--space-6) var(--space-12);
   border: var(--stroke-hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
   --_fill: var(--action-neutral);
@@ -418,16 +418,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   --_fill: transparent;
-}
-.sp-shell-switcher__tile {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 30px; /* as drawn (8:30) */
-  height: 30px;
-  border-radius: var(--radius-xs);
-  background: var(--plate-dark);
+  --_fg: var(--text-secondary);
 }
 .sp-shell-switcher__text {
   flex: 1;
@@ -443,7 +434,6 @@
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
-.sp-shell-switcher__domain,
 .sp-shell-switcher__chevron {
   color: var(--text-secondary);
 }

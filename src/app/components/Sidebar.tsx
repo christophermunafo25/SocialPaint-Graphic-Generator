@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  BuildingIcon,
   ChevronDownIcon,
   MoonIcon,
   SettingsIcon,
@@ -119,11 +120,11 @@ function useAccount() {
   return { initials, name, detail: ROLE_LABEL[role] };
 }
 
-/** The workspace switcher (Studio 8:30, Workspace): the mark on plate/dark
- * in a 30 tile, the workspace's name in Label/S over its domain in
- * Caption/M, and a chevron. It opens a Menu of the account's workspaces,
- * switching the way Settings › Workspaces does, then Workspace settings.
- * Collapsed, the tile alone opens the same menu. */
+/** The workspace switcher (Studio 8:30, Workspace): the workspace's name in
+ * Label/S and a chevron. No mark or website (CJ, 2026-12-10). It opens a Menu
+ * of the account's workspaces, switching the way Settings › Workspaces
+ * does, then Workspace settings. Collapsed, a workspace icon opens the
+ * same menu. */
 function WorkspaceSwitcher({
   collapsed,
   onOpenWorkspaceSettings,
@@ -139,19 +140,13 @@ function WorkspaceSwitcher({
     canSwitchWorkspace: companies.length > 1 || isDevAuth,
   }).some((s) => s.key === "workspace");
   const name = company?.name ?? "Workspace";
-  const domain = company?.website?.split("/")[0];
-  const tile = (
-    <span className="sp-shell-switcher__tile" aria-hidden>
-      <BrandLockupMark size={17} />
-    </span>
-  );
   const trigger = collapsed ? (
     <button
       type="button"
       className="ui-reset ui-fill ui-ring sp-shell-switcher sp-shell-switcher--tile"
       aria-label={`Workspace: ${name}`}
     >
-      {tile}
+      <BuildingIcon size={20} className="ui-icon" aria-hidden />
     </button>
   ) : (
     <button
@@ -159,16 +154,10 @@ function WorkspaceSwitcher({
       className="ui-reset ui-fill ui-ring sp-shell-switcher"
       aria-label={`Workspace: ${name}`}
     >
-      {tile}
       <span className="sp-shell-switcher__text">
         <span className="t-label-s sp-shell-switcher__name" title={name}>
           {name}
         </span>
-        {domain && (
-          <span className="t-caption-m sp-shell-switcher__domain" title={domain}>
-            {domain}
-          </span>
-        )}
       </span>
       <ChevronDownIcon size={16} className="ui-icon sp-shell-switcher__chevron" aria-hidden />
     </button>

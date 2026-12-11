@@ -118,12 +118,12 @@ describe("Sidebar", () => {
     ).toEqual(["Creator", "Brand Studio", "Insights"]);
   });
 
-  it("shows the workspace and its domain on the switcher", () => {
+  it("shows the workspace name alone on the switcher", () => {
     render(<Sidebar />);
     const switcher = screen.getByRole("button", { name: "Workspace: Example" });
-    expect(switcher.textContent).toContain("example.com");
-    expect(switcher.textContent).not.toContain("/about");
+    expect(switcher.textContent).toBe("Example");
     expect(switcher.getAttribute("aria-haspopup")).toBe("menu");
+    expect(switcher.querySelector(".sp-brand-lockup-mark")).toBeNull();
   });
 
   it("switches to another workspace from the menu, and leaves the current one alone", async () => {
