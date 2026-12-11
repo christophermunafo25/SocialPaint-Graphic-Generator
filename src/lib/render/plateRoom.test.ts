@@ -94,11 +94,13 @@ describe("a pill held at its left edge", () => {
     // beside the plate, which has its own 200 and no slack.
     expect(room(pill(), [at("logo", 300, 400, 100, 60)])).toBe(200);
     expect(room(pill(), [at("logo", 299.6, 400, 100, 60)])).toBe(200);
+    expect(room(pill(), [at("logo", 299.5, 400, 100, 60)])).toBe(200);
     // Further in than that, it is under the plate.
     expect(room(pill(), [at("art", 299.4, 400, 100, 60)])).toBe(800);
     // Held right, the same on the other side.
     const held = pill({ x: 700, align: "right" });
     expect(room(held, [at("mark", 600, 400, 100.4, 60)])).toBe(200);
+    expect(room(held, [at("mark", 600, 400, 100.5, 60)])).toBe(200);
     expect(room(held, [at("art", 600, 400, 100.6, 60)])).toBe(800);
     // And a hair of rounding where two edges meet.
     expect(room(held, [at("mark", 600, 400, 100 + 1e-9, 60)])).toBe(200);
