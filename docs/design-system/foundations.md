@@ -156,6 +156,7 @@ Solar, Linear style: a 24 grid, 1.5 stroke, round caps and joins, drawn on `curr
 - No exclamation points, no em dashes, no helper lines, no "it's not X, it's Y", no "From X to Y".
 - The product word is "variations". Sizes are Portrait, Square, Story and Landscape, with their ratio in Caption.
 - Counts and dates are meta: "21 templates · 3 in progress", "Ends Dec 20". Numbers carry their unit.
+- A confirmation names the result in a few words, "Link copied", in a Toast when the action finishes out of view (`patterns.md` section 13).
 - Product copy never presents sample data as real. Any string a frame does not show is proposed copy, listed in the pull request for CJ.
 
 ## 11. Accessibility

@@ -56,8 +56,8 @@ Every component the platform uses, where it is drawn, where it lives in code, ho
 ### Tab (`6:113`) and Segment (`6:118`)
 
 - **Tabs** switch between views of one object. The selected tab is `text/primary` with an ink underline; others are `text/secondary`. Tabs change at once.
-- **Segmented Control** chooses one option among two to four. Track `control/track`, selected thumb `control/thumb` under `Elevation/Thumb`, `radius/sm`. The thumb travels with the liquid selection on a pointer click (`docs/design/elevenlabs/PROMPT.md` 7.1). Mapping: `options`, `selectedId`, `onSelect`.
-- Used for the editor's Design, Form and Test modes, the link page's Visitor picks and Pinned, and Phone and Desktop.
+- **Segmented Control** chooses one option among two to four. Track `control/track`, selected thumb `control/thumb` under `Elevation/Thumb`, `radius/sm`. The thumb travels with the liquid selection on a pointer click (`docs/design/elevenlabs/PROMPT.md` 7.1); the keyboard, reduced motion and first paint place it at once. Mapping: `options`, `selectedId`, `onSelect`, and `aria-label` or `aria-labelledby` for its name.
+- Used for the editor's Design and Form modes (Test joins in its Roadmap phase), the link page's Visitor picks and Pinned, and Phone and Desktop.
 
 ### Chip (`6:125`)
 
@@ -68,7 +68,7 @@ Every component the platform uses, where it is drawn, where it lives in code, ho
 ### Badge (`6:136`)
 
 - **Purpose.** Names a state in a few words: Published, 3 changes not live, Optional, Proposed.
-- **Mapping.** Style=Neutral is `Badge tone="neutral"`, Warning is `tone="warning"`, Danger is `tone="error"`. Outline is `Tag kind="outline"`. Inverse has no code twin and is used only for status labels in the Figma file.
+- **Mapping.** Style=Neutral is `Badge tone="neutral"`, Warning is `tone="warning"`, Danger is `tone="error"`. Code also carries `tone="positive"` and `tone="active"` (`status/positive-*`, `status/active-*`), which the Figma component has no style for yet. Outline is `Tag kind="outline"`. Inverse has no code twin and is used only for status labels in the Figma file.
 - **Tokens.** `status/neutral-surface`, `feedback/warning-surface` under `feedback/warning-text`, `feedback/error-surface` under `feedback/error-text`. `radius/tag`, Label/XS.
 
 ### Toggle (`6:141`)

@@ -24,7 +24,7 @@ Start from the role, never from the color you see.
 | You need | Use |
 |---|---|
 | The background of a page | `surface/page` |
-| A card on the page | `surface/card` with `border/raised` |
+| A card on the page | `surface/card` with `border/raised` (`border/card-hover` on hover when the whole card is a link) |
 | A panel, top bar, menu or dialog | `surface/raised` with `border/raised` |
 | An input, select or text area | `surface/field` with `border/field` (`border/field-hover` on hover, `border/focus` when focused) |
 | A well inside a card, or the canvas | `surface/sunken`, or `surface/stage` behind a template preview |
@@ -36,6 +36,7 @@ Start from the role, never from the color you see.
 | A nav, menu or layer row at rest | `text/item` |
 | A divider | `border/subtle` |
 | An error or warning | `feedback/error*` or `feedback/warning*` with an icon and words |
+| A badge that names a state (Published, Live, Connected) | `Badge tone`: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other, never a primitive |
 | A chart bar or trend line | `accent/green` first, then `accent/blue`, `accent/purple`, `accent/pink`, `accent/warm` |
 | The logo | `logo/mark` for the mark, `logo/ink` for the wordmark |
 
@@ -73,5 +74,5 @@ Do not use these in new work. Each has a replacement and leaves when its last us
 |---|---|
 | `stroke/thin` | `stroke/hairline` |
 | `--font-mono`, `.t-mono-*` | Label/XS, Caption/M, Body/M or Title/Metric with tabular figures |
-| `--elevation-card`, `--shadow-card` | Nothing: cards are flat |
+| `--elevation-card`, `--shadow-card` | Nothing: cards are flat. Menus, popovers and toasts take `Elevation/2 Overlay` and dialogs `Elevation/3 Floating` (`foundations.md` section 5) |
 | The draft Studio variables (`bg/*`, `border/default`, `accent/brand`) | Their tokens in `foundations.md` section 1; they no longer exist in the file |
