@@ -598,7 +598,9 @@ button.sp-tcard {
 /* The form's type, as the frame sets it (7:117), on this page only: field
    labels 16 semibold on text/item, 12 apart from their control; entries
    and placeholders 14 on a 20 line (the frame's 12, made bigger by CJ on
-   2026-12-11); inputs 40 tall. The
+   2026-12-11), entries on text/item, lighter than text/primary (CJ, the
+   same day; the face loads 400 to 600, so lighter is the colour); inputs
+   40 tall. The
    frame's text/tertiary and field/fill have no token here, so placeholders
    keep text/secondary and the wells take surface/page (the same F5 gray in
    Light). */
@@ -611,6 +613,7 @@ button.sp-tcard {
 .sp-pub .ui-input {
   font: 400 14px/20px var(--font-sans);
   letter-spacing: -0.01em;
+  --_fg: var(--text-item);
 }
 .sp-pub .ui-input:not([data-size="multiline"]) {
   height: 40px;
