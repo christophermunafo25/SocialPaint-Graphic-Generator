@@ -493,8 +493,9 @@ button.sp-tcard {
 
 /* ── The public link's page (Public Link Reimagined, 11:80;
    src/app/public/PublicFillView.tsx) ──
-   The fill panel, 400 wide on surface/shell with border/strong at its end,
-   held to the window: whose page it is (22 over it, 24 in), the heading
+   The fill panel, 480 wide (the frame's 400, widened by CJ on
+   2026-12-11) on surface/shell with border/strong at its end, held to the
+   window: whose page it is (22 over it, 24 in), the heading
    and a divider 24 apart, then Style and the fields, which scroll, and
    Download in a footer under border/strong. The stage takes the rest, a
    dark ground in both themes (#181818 in the frame, gray 870 here): the
@@ -516,7 +517,7 @@ button.sp-tcard {
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 400px;
+  width: 480px;
   height: 100vh;
   height: 100dvh;
   box-sizing: border-box;
