@@ -51,7 +51,7 @@ What each foundation means, the tokens that carry it, how to use them and the li
 
 ## 2. Typography
 
-**Meaning.** One family, Inter Tight, in Regular and Medium. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
+**Meaning.** One family, Inter, in Regular and Medium. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
 
 | Style | Size / line | Weight | Use | Class |
 |---|---|---|---|---|

@@ -1764,8 +1764,13 @@
   gap: var(--space-4);
   min-width: 0;
 }
+/* A detail wraps rather than running past its tile. At 1440, five across,
+   the text has 111 and Inter sets "Any width and height" at 121, so it
+   reads in full on two lines, as the size covers' names do. The Studio
+   file's tile wraps it the same way (11:494). */
 .sp-size-tile__detail {
   color: var(--text-secondary);
+  white-space: normal; /* the tile's button sets nowrap */
 }
 
 /* ==========================================================================

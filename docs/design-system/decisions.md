@@ -24,6 +24,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | D16 | 2026-12-10 | Page spacing is normalized: `space/32` at the top of every page, `space/32` between page sections, `space/16` from a section's header to its content. 01 and 02 were changed to match. Answers Q2 | Every page's main inset and sections |
 | D17 | 2026-12-10 | The favicon is the Slime mark on a black tile (`plate/dark`, 8 corners at 32), with no grain | `src/assets/socialpaint/favicon.svg`, `index.html` |
 | D18 | 2026-12-10 | The optional palette lock in Settings › Workspace stays as it is today: color in Creator is free unless a workspace turns the lock on | Settings › Workspace, `resolveStyle.ts` |
+| D19 | 2026-12-11 | Inter replaces Inter Tight as the one family, in the same roles: Regular for reading text, Medium for controls and titles. Sizes, line heights and tracking stay as the text styles set them | `font/sans` and the 15 text styles in the Studio file, `--font-sans`, the chrome's font files in `src/assets/fonts/inter/` |
 
 ## Judgement calls
 
