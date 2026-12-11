@@ -527,13 +527,14 @@ button.sp-tcard {
 .sp-pub__brand {
   display: flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 48px;
   padding: var(--space-20) var(--space-24) var(--space-6);
 }
 .sp-pub__workspace {
   margin: 0;
 }
-/* The workspace's logo, 32 tall. One made for a single ground sits on
+/* The workspace's logo, 48 tall (the frame's 33, made bigger by CJ on
+   2026-12-11), up to 280 wide. One made for a single ground sits on
    that ground's plate when the panel is the other. */
 .sp-pub__logo {
   display: inline-flex;
@@ -543,8 +544,8 @@ button.sp-tcard {
 .sp-pub__logo img {
   display: block;
   width: auto;
-  max-width: 240px;
-  height: 32px;
+  max-width: 280px;
+  height: 48px;
   object-fit: contain;
 }
 [data-theme="light"] .sp-pub__logo[data-surfaces="dark"],
@@ -594,13 +595,72 @@ button.sp-tcard {
 .sp-pub .ui-field__row {
   justify-content: space-between;
 }
+/* The form's type, as the frame sets it (7:117), on this page only: field
+   labels 16 semibold on text/item, 12 apart from their control; entries
+   and placeholders in its Body/M, 12 on a 20 line; inputs 40 tall. The
+   frame's text/tertiary and field/fill have no token here, so placeholders
+   keep text/secondary and the wells take surface/page (the same F5 gray in
+   Light). */
+.sp-pub .ui-field__label {
+  font: 600 16px/16px var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--text-item);
+  text-box: trim-both cap alphabetic;
+}
+.sp-pub .ui-input {
+  font: 400 12px/20px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.sp-pub .ui-input:not([data-size="multiline"]) {
+  height: 40px;
+  padding: 0 var(--space-12);
+}
 .sp-pub .ui-input[data-size="multiline"] {
   field-sizing: content;
-  min-height: var(--size-control-md);
+  min-height: 40px;
   resize: none;
+}
+/* Caption: its text on text/item in a filled well with no edge, 8 under
+   its label row. */
+.sp-pub__caption-field {
+  gap: var(--space-8);
 }
 .sp-pub .sp-details__caption.ui-input[data-size="multiline"] {
   min-height: 96px;
+  padding: var(--space-12);
+  --_fill: var(--surface-page);
+  --_hover: var(--surface-page);
+  --_pressed: var(--surface-page);
+  --_fg: var(--text-item);
+  box-shadow: none;
+}
+/* A photo field: a dashed border/card outline on the filled well, the
+   tile on surface/raised, and its action in Label/M as the frame sets it
+   (13 medium on text/primary). */
+.sp-pub .ui-upload {
+  --_fill: var(--surface-page);
+  --_hover: var(--surface-page);
+  --_pressed: var(--surface-page);
+  box-shadow: none;
+  outline: var(--stroke-hairline) dashed var(--border-card);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+}
+.sp-pub .ui-upload[aria-invalid="true"] {
+  outline-color: var(--feedback-error);
+  outline-style: solid;
+}
+.sp-pub .ui-upload:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.sp-pub .ui-upload__tile {
+  background: var(--surface-raised);
+}
+.sp-pub .ui-upload__placeholder,
+.sp-pub .ui-upload__name {
+  font: 500 13px/18px var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 /* Style: one tile per look, 72 by 88 at radius 10 with 4 inside (the
    frame's 3, on the scale), the chosen one ringed in text/primary. Each draws the visitor's graphic in

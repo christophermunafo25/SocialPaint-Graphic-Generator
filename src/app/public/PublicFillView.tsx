@@ -119,8 +119,8 @@ export function PublicFillView({
                   edited={false}
                 />
               ))}
-              {caption && <CaptionField value={caption.value} onChange={caption.onChange} />}
             </div>
+            {caption && <CaptionField value={caption.value} onChange={caption.onChange} />}
           </form>
         </div>
         <div className="sp-pub__foot">
@@ -314,7 +314,7 @@ function CaptionField({ value, onChange }: { value: string; onChange(next: strin
     timer.current = window.setTimeout(() => setCopied(false), CONFIRM_MS);
   };
   return (
-    <div className="ui-field">
+    <div className="ui-field sp-pub__caption-field">
       <div className="ui-field__row">
         <label htmlFor={id} className="t-label-xs ui-field__label">
           Caption
