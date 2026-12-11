@@ -3,7 +3,7 @@ import { PlusIcon } from "@/app/components/icons";
 import { useFileDrop } from "@/lib/useFileDrop";
 
 interface AddSlotProps {
-  /** Rendered after a plus — pass "Add color", "Add logo", … */
+  /** Rendered after a plus: "Add color", "Add logo" and so on. */
   label: string;
   /** Optional detail line, e.g. "SVG or PNG". */
   detail?: string;
