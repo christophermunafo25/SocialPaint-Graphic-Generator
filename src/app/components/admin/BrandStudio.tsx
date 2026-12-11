@@ -29,8 +29,8 @@ export function BrandStudio({
   const bindings = useBrandBindings(brand.kit);
 
   // Autosave trails the keystroke; closing the tab inside that window would
-  // drop the last edit.
-  useUnsavedChangesWarning(brand.pending || brand.saving);
+  // drop the last edit, and so would closing it after a save that failed.
+  useUnsavedChangesWarning(brand.pending || brand.saving || brand.saveFailed);
 
   return (
     <Page
