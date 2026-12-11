@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // holds up the next.
 let templateSavesSettled: typeof import("./templateSaves").templateSavesSettled;
 let trackTemplateSave: typeof import("./templateSaves").trackTemplateSave;
+let SAVE_HUNG_AFTER_MS: number;
 
 beforeEach(async () => {
   vi.resetModules();
-  ({ templateSavesSettled, trackTemplateSave } = await import("./templateSaves"));
+  ({ templateSavesSettled, trackTemplateSave, SAVE_HUNG_AFTER_MS } =
+    await import("./templateSaves"));
 });
 
 afterEach(() => {
@@ -62,22 +64,38 @@ describe("templateSavesSettled", () => {
     expect(done).toBe(true);
   });
 
-  it("waits on a save at most the limit from when it began", async () => {
+  it("waits for a slow save that began a while before the page asked", async () => {
+    // Left at 0s, Edit pressed on the hub at 5s, the save landing at 6s: the
+    // editor opens on what it wrote.
     vi.useFakeTimers();
-    void trackTemplateSave(new Promise(() => {}));
-    await vi.advanceTimersByTimeAsync(1000);
+    const slow = save();
+    void trackTemplateSave(slow.promise);
+    await vi.advanceTimersByTimeAsync(5000);
     let done = false;
     void templateSavesSettled(4000).then(() => (done = true));
-    await vi.advanceTimersByTimeAsync(2999);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(done).toBe(false);
+    slow.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(done).toBe(true);
+  });
+
+  it("waits on a save no longer than it can still count as under way", async () => {
+    vi.useFakeTimers();
+    void trackTemplateSave(new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(SAVE_HUNG_AFTER_MS - 2000);
+    let done = false;
+    void templateSavesSettled(4000).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(1999);
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(done).toBe(true);
   });
 
-  it("no longer holds pages up once a hanging save is past the limit", async () => {
+  it("no longer holds pages up once a save has hung past that", async () => {
     vi.useFakeTimers();
     void trackTemplateSave(new Promise(() => {}));
-    await vi.advanceTimersByTimeAsync(4000);
+    await vi.advanceTimersByTimeAsync(SAVE_HUNG_AFTER_MS);
     let done = false;
     void templateSavesSettled(4000).then(() => (done = true));
     await vi.advanceTimersByTimeAsync(0);

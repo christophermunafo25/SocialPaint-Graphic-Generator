@@ -287,8 +287,9 @@ export function templateChatPageKey(route: Extract<Route, { name: "templateChat"
  * brand-new template's editor keeps the key "new" once its first save has
  * put the template's address in place (savedInPlace): it is still on screen
  * with its undo history, its open panels and an open Publish, which a
- * remount would lose. Back and forward onto that address, and a reload,
- * read it as the template's and load it. */
+ * remount would lose. The mark rides in that history entry, so Back and
+ * Forward onto it, and a reload of it, give the key "new" too, and the
+ * editor they mount loads the template the address names. */
 export function builderPageKey(route: Extract<Route, { name: "builder" }>): string {
   return route.templateId && !route.savedInPlace ? route.templateId : "new";
 }
@@ -483,9 +484,14 @@ export function screenFor(route: Route, role: "admin" | "member"): Route["name"]
 }
 
 export function RouterProvider({ children }: { children: React.ReactNode }) {
-  const [route, setRoute] = useState<Route>(() =>
-    urlToRoute(window.location.pathname, window.location.search),
-  );
+  const [route, setRoute] = useState<Route>(() => {
+    const first = urlToRoute(window.location.pathname, window.location.search);
+    // The template editor reads its entry's mark on a reload too, as on Back
+    // and Forward, so it mounts with the key they give that entry and its
+    // Back guard's own entry never remounts it (builderPageKey). Generate's
+    // chats still read the mark on Back and Forward only.
+    return first.name === "builder" ? withHistoryState(first, window.history.state) : first;
+  });
 
   const navigate = useCallback((next: Route, options?: NavigateOptions) => {
     const url = routeToUrl(next);

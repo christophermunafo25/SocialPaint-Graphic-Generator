@@ -69,9 +69,8 @@ function Pages() {
   return <span data-testid="page">{route.name}</span>;
 }
 
-/** The template's hub, then its editor, loaded. */
-async function openEditor(route: Route = { name: "builder", templateId: "t1" }) {
-  window.history.pushState(null, "", "/template-builder/t1/overview");
+/** The app, on the address and history entry the page has now. */
+function renderApp() {
   render(
     <AuthContext.Provider
       value={{ company: { id: "c1", name: "Acme" } as Company } as unknown as AuthState}
@@ -85,9 +84,22 @@ async function openEditor(route: Route = { name: "builder", templateId: "t1" }) 
       </RouterProvider>
     </AuthContext.Provider>,
   );
+}
+
+/** The template's hub, then its editor, loaded. */
+async function openEditor(route: Route = { name: "builder", templateId: "t1" }) {
+  window.history.pushState(null, "", "/template-builder/t1/overview");
+  renderApp();
   act(() => go(route));
   await screen.findByRole("list", { name: "Layers" });
 }
+
+/** The browser's Back, once its popstate has run. */
+const browserBack = () =>
+  act(async () => {
+    window.history.back();
+    await new Promise((r) => setTimeout(r, 30));
+  });
 
 const page = () => screen.queryByTestId("page")?.textContent ?? "builder";
 
@@ -209,10 +221,7 @@ describe("Leaving the template editor", () => {
     stores.templates.get.mockResolvedValue({ ...draftTemplate, status: "published" });
     await openEditor();
     nudge();
-    await act(async () => {
-      window.history.back();
-      await new Promise((r) => setTimeout(r, 30));
-    });
+    await browserBack();
     expect(page()).toBe("builder");
     expect(
       screen.getByText("The changes you made to this template haven't been published."),
@@ -221,25 +230,96 @@ describe("Leaving the template editor", () => {
     await waitFor(() => expect(page()).toBe("templateHub"));
     expect(stores.templates.update).not.toHaveBeenCalled();
   });
+
+  it("asks on Back after a reload of a template first saved from New template", async () => {
+    // Its first save marked the entry (savedInPlace), and the mark outlives
+    // the reload, so Back lands on an entry that carries it.
+    stores.templates.get.mockResolvedValue({ ...draftTemplate, status: "published" });
+    window.history.pushState(null, "", "/template-builder/t1/overview");
+    window.history.pushState({ savedInPlace: true }, "", "/template-builder/t1");
+    renderApp();
+    await screen.findByRole("list", { name: "Layers" });
+    nudge();
+    await browserBack();
+    expect(
+      screen.getByText("The changes you made to this template haven't been published."),
+    ).toBeTruthy();
+    // The same editor asking, not a new one loading the template again.
+    expect(stores.templates.get).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes no version once the editor has gone while it saved", async () => {
+    stores.templates.get.mockResolvedValue({
+      ...draftTemplate,
+      // A background image, so a different shape becomes a version.
+      backgroundUrl:
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+    });
+    await openEditor();
+    const saving = held();
+    stores.templates.update.mockImplementationOnce(async (id: string, input: TemplateSchema) => {
+      await saving.promise;
+      return { ...draftTemplate, ...input, id };
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: /1080 × 1080/ })[0]);
+    const version = screen
+      .getAllByRole("button")
+      .find((b) => b.textContent?.includes("new version"));
+    fireEvent.click(version!);
+    expect(stores.templates.update).toHaveBeenCalledTimes(1);
+    await browserBack();
+    expect(page()).toBe("templateHub");
+    await saving.land();
+    await act(async () => {});
+    expect(stores.templates.duplicate).not.toHaveBeenCalled();
+    expect(page()).toBe("templateHub");
+  });
+});
+
+describe("Saving in the template editor", () => {
+  it("keeps a change made while Publish was out as unsaved", async () => {
+    await openEditor();
+    const publishing = held();
+    stores.templates.update.mockImplementationOnce(async (id: string, input: TemplateSchema) => {
+      await publishing.promise;
+      return { ...draftTemplate, ...input, id };
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = await screen.findByRole("dialog", { name: "Publish template" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Publish" }));
+    expect(stores.templates.update).toHaveBeenCalledTimes(1);
+    fireEvent.change(within(dialog).getByLabelText("Name"), {
+      target: { value: "Spring sale two" },
+    });
+    await publishing.land();
+    expect(await screen.findByRole("dialog", { name: "Template published" })).toBeTruthy();
+    expect((stores.templates.update.mock.calls[0][1] as TemplateSchema).name).toBe("Spring sale");
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+  });
+
+  it("clears a failed save on Try again once an undo has gone back to what's saved", async () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    await openEditor();
+    fakeTime();
+    stores.templates.update.mockRejectedValueOnce(new Error("offline"));
+    nudge();
+    await pass(2000);
+    expect(screen.getByText("Not saved")).toBeTruthy();
+    undo();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await pass(0);
+    expect(screen.queryByText("Not saved")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(stores.templates.update).toHaveBeenCalledTimes(1);
+    quiet.mockRestore();
+  });
 });
 
 describe("Opening the template editor", () => {
   it("says a template is gone, with the way back to Creator", async () => {
     stores.templates.get.mockResolvedValue(null);
     window.history.pushState(null, "", "/template-builder/t1/overview");
-    render(
-      <AuthContext.Provider
-        value={{ company: { id: "c1", name: "Acme" } as Company } as unknown as AuthState}
-      >
-        <RouterProvider>
-          <BrandProvider>
-            <ChromeProvider>
-              <Pages />
-            </ChromeProvider>
-          </BrandProvider>
-        </RouterProvider>
-      </AuthContext.Provider>,
-    );
+    renderApp();
     act(() => go({ name: "builder", templateId: "t1" }));
     expect(await screen.findByText("This template is gone")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back to Creator" }));
@@ -249,19 +329,7 @@ describe("Opening the template editor", () => {
   it("treats another workspace's template as gone", async () => {
     stores.templates.get.mockResolvedValue({ ...draftTemplate, companyId: "c2" });
     window.history.pushState(null, "", "/template-builder/t1/overview");
-    render(
-      <AuthContext.Provider
-        value={{ company: { id: "c1", name: "Acme" } as Company } as unknown as AuthState}
-      >
-        <RouterProvider>
-          <BrandProvider>
-            <ChromeProvider>
-              <Pages />
-            </ChromeProvider>
-          </BrandProvider>
-        </RouterProvider>
-      </AuthContext.Provider>,
-    );
+    renderApp();
     act(() => go({ name: "builder", templateId: "t1" }));
     expect(await screen.findByText("This template is gone")).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Layers" })).toBeNull();

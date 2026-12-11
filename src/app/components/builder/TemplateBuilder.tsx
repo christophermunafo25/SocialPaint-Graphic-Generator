@@ -2249,19 +2249,14 @@ export function TemplateBuilder({
       setLastSavedAt(Date.now());
       setSaveFailed(false);
       setError(null);
-      if (quiet) {
-        // Autosave: the store now matches what was sent; history stays —
-        // undoing past an autosave is safe because the undone state simply
-        // autosaves again (field rows are replaced wholesale on save).
-        savedSnapshotRef.current = JSON.stringify({ ...snapshot, status: saved.status });
-      } else {
-        // A deliberate save/publish is a history boundary.
-        resetHistory((d) => {
-          const next = { ...d, status: saved.status };
-          savedSnapshotRef.current = JSON.stringify(next);
-          return next;
-        });
-      }
+      // The store now holds what was sent. An edit made while it was out
+      // (a name typed while Publish runs) isn't in it, so it stays unsaved,
+      // whichever kind of save this was.
+      savedSnapshotRef.current = JSON.stringify({ ...snapshot, status: saved.status });
+      // An autosave keeps the undo history: undoing past one is safe, as the
+      // undone state simply autosaves again (field rows are replaced
+      // wholesale on save). A deliberate save or Publish is a history boundary.
+      if (!quiet) resetHistory((d) => ({ ...d, status: saved.status }));
       return saved;
     } catch (e) {
       console.error("Save failed", e);
@@ -2308,6 +2303,17 @@ export function TemplateBuilder({
 
   const save = (status?: "draft" | "published") => doSave(status, false);
 
+  /** Try again on a failed save. With nothing left to write (an undo went
+   * back to what the store holds), the failure no longer stands. */
+  const retrySave = () => {
+    if (!saveInFlight.current && !unsaved(draftRef.current)) {
+      setSaveFailed(false);
+      setError(null);
+      return;
+    }
+    void doSave(undefined, true);
+  };
+
   /** Create a version for another platform: save (so the copy carries the
    * latest edits), duplicate — the original is never touched — and open the
    * copy with the reflow handoff in the route. The reflow itself happens on
@@ -2316,8 +2322,11 @@ export function TemplateBuilder({
     setSizeMenuAt(null);
     const saved = await save();
     if (!saved) return; // save() already surfaced the error
+    // Left while it saved: no copy, and nothing pulls the admin back here.
+    if (!mountedRef.current || guard.left) return;
     try {
       const copy = await stores.templates.duplicate(saved.id, versionName(saved.name, next));
+      if (!mountedRef.current || guard.left) return;
       go({
         name: "builder",
         templateId: copy.id,
@@ -3508,7 +3517,7 @@ export function TemplateBuilder({
                         : null}
               </span>
               {saveFailed && !saving && (
-                <Button kind="ghost" size="sm" onClick={() => void doSave(undefined, true)}>
+                <Button kind="ghost" size="sm" onClick={retrySave}>
                   Try again
                 </Button>
               )}
