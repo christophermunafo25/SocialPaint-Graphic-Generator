@@ -456,133 +456,22 @@ button.sp-tcard {
   .sp-fill[data-place="member"] .sp-fill__art {
     width: min(100cqw, 100cqh * var(--art-ratio, 1));
   }
-  /* Outside the frame nothing holds the page to the window, so the graphic
-     stops at the window's height less the page's top padding, the stage's
-     40 and the links (192, two 96s), the header row when there is one, and
-     the link's own words when it has them (PublicFrame measures them into
-     --_public-intro), so Download PNG stays in the first screen. In
-     Customize page the window is shorter by the editor's bar
-     (--_public-chrome). */
-  .sp-fill[data-place="public"] .sp-fill__art {
-    max-width: calc(
-      (
-          100dvh - 2 * var(--space-96) - var(--_public-chrome, 0px) - var(--_public-head, 0px) -
-            var(--_public-intro, 0px)
-        ) *
-        var(--art-ratio, 1)
-    );
-  }
 }
-/* The public link page's chrome (src/app/public/PublicFrame.tsx): the page
-   ground, the column, and the attribution under a hairline. A link can set
-   its own page color and stage color (migration 0053, pageLook.ts), which
-   stand in for surface/page and surface/sunken here. */
+/* A public link that cannot open (src/app/public/PublicFrame.tsx): the
+   page ground, the column, and the credit under a hairline. */
 .sp-public {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--_public-page, var(--surface-page));
+  background: var(--surface-page);
   font-family: var(--font-sans);
   color: var(--text-primary);
-}
-.sp-public .sp-fill__stage {
-  background: var(--_public-stage, var(--surface-sunken));
-}
-/* On a link's own page color the theme already follows the color. The
-   words set straight on it take the exact ink pageLook measured, as
-   text/primary, and as text/secondary that ink eased toward the color
-   while it still reads at 4.5:1; the attribution's hairline is a wash of
-   the same ink. */
-.sp-public[data-page-color]
-  :is(
-    .sp-public__head,
-    .sp-public__intro,
-    .sp-fill__note,
-    .sp-fill__legal,
-    .sp-public__attribution
-  ) {
-  --text-primary: var(--_public-ink);
-  --text-secondary: var(--_public-muted);
-}
-.sp-public[data-page-color] .sp-public__attribution {
-  border-top-color: var(--_public-hairline);
-}
-/* The link's own words (migration 0053): its heading in Title/Page and its
-   message in Body/L, 12 apart and no wider than a comfortable line, 32
-   over the form. The message keeps the line breaks it was written with. */
-.sp-public__intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  max-width: 640px;
-  margin-bottom: var(--space-32);
-}
-.sp-public__heading {
-  margin: 0;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-.sp-public__message {
-  margin: 0;
-  color: var(--text-secondary);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 .sp-public__main {
   flex: 1;
   min-width: 0;
 }
-/* Whose page this is (premium polish D19, CJ, 2026-11-25): the workspace's
-   logo, 24 tall on its plate with 8 around it, or its name in Label/M, on a
-   row as tall as the plate and 24 over the form. */
-.sp-public:has(.sp-public__head) {
-  --_public-head: calc(24px + 2 * var(--space-8) + var(--space-24));
-}
-.sp-public__head {
-  display: flex;
-  align-items: center;
-  min-height: calc(24px + 2 * var(--space-8));
-  margin-bottom: var(--space-24);
-}
-.sp-public__name {
-  margin: 0;
-  color: var(--text-primary);
-}
-/* The plate: a logo tagged for one surface sits on that surface's ground,
-   which never inverts with the theme; a logo for both sits on the page's. */
-.sp-public__plate {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-8);
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
-}
-.sp-public__plate[data-surfaces="dark"],
-[data-theme="dark"] .sp-public__plate[data-surfaces="dark light"] {
-  background: var(--plate-dark);
-}
-.sp-public__plate[data-surfaces="light"],
-[data-theme="light"] .sp-public__plate[data-surfaces="dark light"] {
-  background: var(--plate-light);
-}
-/* A page held to one theme inside another (a link's page color, and the
-   page in Customize page) takes the nearer theme's plate. */
-[data-theme="light"] [data-theme="dark"] .sp-public__plate[data-surfaces="dark light"] {
-  background: var(--plate-dark);
-}
-[data-theme="dark"] [data-theme="light"] .sp-public__plate[data-surfaces="dark light"] {
-  background: var(--plate-light);
-}
-.sp-public__plate img {
-  display: block;
-  width: auto;
-  max-width: 240px;
-  height: 24px;
-  object-fit: contain;
-}
-/* The column: the page gutters and padding of .sp-page, stopping at 1720
-   on a very wide window. */
 .sp-public__column {
   max-width: 1720px;
 }
@@ -600,6 +489,324 @@ button.sp-tcard {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* ── The public link's page (Public Link Reimagined, 11:80;
+   src/app/public/PublicFillView.tsx) ──
+   The fill panel, 400 wide on surface/shell with border/strong at its end,
+   held to the window: whose page it is (22 over it, 24 in), the heading
+   and a divider 24 apart, then Style and the fields, which scroll, and
+   Download in a footer under border/strong. The stage takes the rest, a
+   dark ground in both themes (#181818 in the frame, gray 870 here): the
+   post 480 wide, 80 from the top, and the credit and legal links 24 in
+   from its foot. Under 1024 it is one column: the heading, the post on
+   its stage, the fields, and Download held to the window's foot. */
+.sp-pub {
+  --_pub-stage: var(--gray-870);
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface-shell);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+.sp-pub__panel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 400px;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  border-right: var(--stroke-hairline) solid var(--border-strong);
+  background: var(--surface-shell);
+}
+.sp-pub__brand {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: var(--space-20) var(--space-24) var(--space-6);
+}
+.sp-pub__workspace {
+  margin: 0;
+}
+/* The workspace's logo, 32 tall. One made for a single ground sits on
+   that ground's plate when the panel is the other. */
+.sp-pub__logo {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+.sp-pub__logo img {
+  display: block;
+  width: auto;
+  max-width: 240px;
+  height: 32px;
+  object-fit: contain;
+}
+[data-theme="light"] .sp-pub__logo[data-surfaces="dark"],
+[data-theme="dark"] .sp-pub__logo[data-surfaces="light"] {
+  padding: var(--space-8);
+}
+[data-theme="light"] .sp-pub__logo[data-surfaces="dark"] {
+  background: var(--plate-dark);
+}
+[data-theme="dark"] .sp-pub__logo[data-surfaces="light"] {
+  background: var(--plate-light);
+}
+.sp-pub__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-32) var(--space-24) var(--space-24);
+}
+.sp-pub__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin-bottom: var(--space-24);
+}
+.sp-pub__title {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sp-pub__divider {
+  width: 100%;
+  height: var(--stroke-hairline);
+  margin: 0;
+  border: 0;
+  background: var(--border-subtle);
+}
+.sp-pub__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+}
+.sp-pub__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.sp-pub .ui-field__row {
+  justify-content: space-between;
+}
+.sp-pub .ui-input[data-size="multiline"] {
+  field-sizing: content;
+  min-height: var(--size-control-md);
+  resize: none;
+}
+.sp-pub .sp-details__caption.ui-input[data-size="multiline"] {
+  min-height: 96px;
+}
+/* Style: one tile per look, 72 by 88 at radius 10 with 4 inside (the
+   frame's 3, on the scale), the chosen one ringed in text/primary. Each draws the visitor's graphic in
+   its look, whole, on surface/stage. */
+.sp-pub__looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.sp-pub__look {
+  box-sizing: border-box;
+  display: flex;
+  width: 72px;
+  height: 88px;
+  padding: var(--space-4);
+  border-radius: calc(var(--radius-xs) + var(--space-4));
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+  cursor: pointer;
+}
+.sp-pub__look[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--text-primary);
+}
+.sp-pub__lookwell {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--surface-stage);
+  container-type: size;
+}
+.sp-pub__lookart {
+  display: block;
+  width: min(100cqw, 100cqh * var(--art-ratio, 1));
+  aspect-ratio: var(--art-ratio, 1);
+  pointer-events: none;
+}
+.sp-pub__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24);
+  border-top: var(--stroke-hairline) solid var(--border-strong);
+  background: var(--surface-shell);
+}
+.sp-pub__actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.sp-pub__stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: calc(var(--space-64) + var(--space-16)) var(--space-24) var(--space-24);
+  background: var(--_pub-stage);
+}
+/* The post, as the visitor's network will see it: their photo, name and
+   title, the caption to three lines, and the graphic edge to edge. */
+.sp-pub__post {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+  border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.sp-pub__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-16) var(--space-12);
+}
+.sp-pub__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+}
+.sp-pub__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-pub__who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.sp-pub__name,
+.sp-pub__role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-pub__role {
+  color: var(--text-secondary);
+}
+.sp-pub__name[data-empty],
+.sp-pub__role[data-empty] {
+  color: var(--text-secondary);
+}
+.sp-pub__caption {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0 var(--space-16) var(--space-12);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: pre-line;
+  text-box: none;
+  line-height: 20px;
+}
+.sp-pub__art {
+  width: 100%;
+  aspect-ratio: var(--art-ratio, 1);
+}
+.sp-pub__note {
+  max-width: 480px;
+  margin: var(--space-16) 0 0;
+  color: var(--text-secondary);
+}
+/* The credit and the legal links, on the stage's own dark ground in both
+   themes: 24 from the stage's foot, across its width. */
+.sp-pub__credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: var(--space-48);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.sp-pub__made {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-pub__lockup {
+  display: inline-flex;
+  border-radius: var(--radius-xs);
+}
+.sp-pub__legal {
+  padding: 0;
+}
+
+@media (max-width: 1023px) {
+  .sp-pub {
+    flex-direction: column;
+  }
+  .sp-pub__panel,
+  .sp-pub__scroll {
+    display: contents;
+  }
+  .sp-pub__brand {
+    order: 1;
+    padding: var(--space-20) var(--space-16) var(--space-6);
+  }
+  .sp-pub__intro {
+    order: 2;
+    margin: 0;
+    padding: var(--space-24) var(--space-16);
+  }
+  .sp-pub__stage {
+    order: 3;
+    padding: var(--space-24) var(--space-16);
+  }
+  .sp-pub__credit {
+    padding-top: var(--space-24);
+  }
+  .sp-pub__form {
+    order: 4;
+    padding: var(--space-24) var(--space-16) var(--space-32);
+  }
+  .sp-pub__fields {
+    order: 4;
+  }
+  .sp-pub__foot {
+    position: sticky;
+    bottom: var(--dev-banner-h, 0px);
+    z-index: 1;
+    order: 5;
+    padding: var(--space-12) var(--space-16)
+      calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+  }
+  html:has(.sp-pub) {
+    scroll-padding-bottom: calc(var(--size-control-lg) + var(--space-64));
+  }
+  html:has(.sp-pub) .sp-fill-toast {
+    bottom: calc(var(--size-control-lg) + var(--space-48) + var(--dev-banner-h, 0px));
+  }
 }
 /* Today's export messages, at the foot of the viewport. */
 .sp-fill-toast {
@@ -1086,257 +1293,4 @@ button.sp-tcard {
   .sp-links__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-/* ── Customize page (migration 0053; CJ, 2026-12-09): the link's page
-   itself, full screen over Public links, edited where it stands. A bar on
-   the app's own page, 64 tall with a hairline at its foot and the page's
-   gutters at its sides: the title, then Cancel and the save. Under it the
-   page scrolls in the link's colors and theme, as tall as the window
-   leaves it at least. ── */
-.sp-pageedit {
-  position: fixed;
-  inset: 0;
-  z-index: 401; /* the modal layer, as .ui-modal's; z-index is not a Figma token */
-  display: flex;
-  flex-direction: column;
-  background: var(--surface-page);
-  color: var(--text-primary);
-  /* It covers the local backend's banner, so the sticky footer below 1024
-     keeps no room for it. */
-  --dev-banner-h: 0px;
-}
-.sp-pageedit:focus {
-  outline: none;
-}
-/* Its picture in /dev/ui: in the sheet's flow, at a window's height. */
-.sp-pageedit--static {
-  position: relative;
-  inset: auto;
-  z-index: auto;
-  height: 720px;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-}
-.sp-pageedit__bar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-12);
-  box-sizing: border-box;
-  min-height: var(--space-64);
-  padding: 0 var(--page-pad);
-  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
-}
-.sp-pageedit__title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-.sp-pageedit__error {
-  margin: 0;
-  color: var(--feedback-error-text);
-}
-.sp-pageedit__canvas {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  overflow-y: auto;
-  container-type: size;
-}
-.sp-pageedit__canvas > .sp-public {
-  flex: 1 0 auto;
-  min-height: 0;
-}
-
-/* The page being edited. Its parts sit over the control for the page's
-   own color and let the pointer through to it wherever they have nothing
-   to edit; what can be edited takes the pointer back. That control lies
-   under the part of the page in view, wherever the page scrolls: as tall
-   as the view and held to its top, taking no room of its own. So it never
-   moves the page when it takes focus, and its ring outlines what you
-   see. */
-.sp-public[data-editing] {
-  --_public-chrome: var(--space-64);
-  position: relative;
-  isolation: isolate;
-}
-.sp-public[data-editing] > :is(main, footer) {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-}
-.sp-pageedit__ground {
-  position: sticky;
-  top: 0;
-  z-index: 0;
-  flex: none;
-  height: 100cqh;
-  margin-bottom: -100cqh;
-  background: transparent;
-  cursor: pointer;
-}
-.sp-pageedit__anchor {
-  position: absolute;
-  pointer-events: none;
-}
-.sp-pageedit__logo,
-.sp-pageedit__text,
-.sp-pageedit__shield,
-.sp-pageedit__target {
-  pointer-events: auto;
-}
-
-/* What heads the page, as a control: the plate or the name as the page
-   draws them, or, with neither, its empty place, 40 tall like the plate. */
-.sp-pageedit__logo {
-  display: inline-flex;
-  align-items: center;
-  min-height: calc(24px + 2 * var(--space-8));
-  border-radius: var(--radius-sm);
-  background: transparent;
-  cursor: pointer;
-}
-.sp-pageedit__logo[data-empty] {
-  padding: 0 var(--space-12);
-}
-.sp-pageedit__placeholder {
-  color: var(--text-secondary);
-}
-
-/* The heading and the message, typed in their own styles. The field and
-   an unseen copy of its words share one cell, so the copy sets the
-   height and the field grows as it fills. */
-.sp-pageedit__text {
-  position: relative;
-  display: grid;
-  /* The page's cap trim, which the field can't take, as LinkPageEditor's
-     useTextTrim measures it: the words sit where the page sets them. */
-  margin-block: calc(-1 * var(--_trim-top, 0px)) calc(-1 * var(--_trim-bottom, 0px));
-}
-/* The words' outline: around their ink, from the ascenders to the
-   descenders, so at the page's spacing it never crosses the words beside
-   them. */
-.sp-pageedit__text::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--_trim-top, 0px) - var(--_ink-over, 0px)) 0
-    calc(var(--_trim-bottom, 0px) - var(--_ink-under, 0px));
-  border-radius: var(--radius-xs);
-  pointer-events: none;
-}
-.sp-pageedit__text::after {
-  content: attr(data-value) " ";
-  grid-area: 1 / 1;
-  visibility: hidden;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.sp-pageedit__input {
-  grid-area: 1 / 1;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  font-feature-settings: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  overflow: hidden;
-  resize: none;
-  outline: none;
-}
-.sp-pageedit__input::placeholder {
-  color: var(--text-secondary);
-  opacity: 1;
-}
-
-/* The form's colors: a control over the stage and one over Download PNG,
-   in their shapes, and a shield over the rest of the panel, placed where
-   FillSlot measures them. They sit over the panel's footer, which sticks
-   on z 1 below 1024, so Download PNG's ring shows there too. */
-.sp-pageedit__fill {
-  position: relative;
-}
-.sp-pageedit__shield,
-.sp-pageedit__target {
-  position: absolute;
-  z-index: 2;
-}
-.sp-pageedit__target {
-  background: transparent;
-  cursor: pointer;
-}
-.sp-pageedit__target[data-part="stage"] {
-  border-radius: var(--radius-lg);
-}
-.sp-pageedit__target[data-part="action"] {
-  border-radius: var(--radius-sm);
-}
-
-/* What can be edited shows on approach, on the page's own focus color,
-   which the page's theme sets against its color: a hairline around it on
-   hover, the focus ring while it has focus or its editor is open. An empty
-   heading, message or logo is outlined dashed in the page's secondary
-   ink, so its place shows. The page's own outline sits inside its edge. */
-.sp-pageedit__text::before,
-.sp-pageedit__logo,
-.sp-pageedit__target {
-  outline-offset: var(--focus-offset);
-}
-.sp-pageedit__text[data-empty]::before,
-.sp-pageedit__logo[data-empty] {
-  outline: var(--stroke-hairline) dashed var(--text-secondary);
-}
-@media (hover: hover) {
-  .sp-pageedit__text:hover::before,
-  .sp-pageedit__logo:hover,
-  .sp-pageedit__target:hover {
-    outline: var(--stroke-hairline) solid var(--border-focus);
-  }
-  .sp-pageedit__ground:hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-focus);
-  }
-}
-.sp-pageedit__text:focus-within::before,
-.sp-pageedit__logo:focus-visible,
-.sp-pageedit__logo[data-state="open"],
-.sp-pageedit__target:focus-visible,
-.sp-pageedit__target[data-active] {
-  outline: var(--stroke-focus) solid var(--border-focus);
-}
-.sp-pageedit__ground:focus-visible,
-.sp-pageedit__ground[data-active] {
-  outline: none;
-  box-shadow: inset 0 0 0 var(--stroke-focus) var(--border-focus);
-}
-
-/* A color's editor: the app's color popover with the color's name and
-   Clear over the picker, the hex field filling its row, and the brand's
-   colors under it. */
-.sp-pageedit__pophead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  min-height: var(--size-control-sm);
-  margin-bottom: var(--space-8);
-}
-.sp-pageedit__hex {
-  flex: 1;
-  min-width: 0;
-}
-.sp-pageedit__brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-6);
-  margin-top: var(--space-12);
 }

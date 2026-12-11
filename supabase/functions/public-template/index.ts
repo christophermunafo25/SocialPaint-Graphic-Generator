@@ -59,7 +59,6 @@ import {
   pickLinkLogo,
   type Row,
 } from "../_shared/publicTemplate.ts";
-import { readPageStyle } from "../_shared/publicPage.ts";
 
 /** The one refusal. Same body, same status, every cause. */
 const REFUSAL = { error: "unavailable" } as const;
@@ -249,15 +248,10 @@ Deno.serve(async (req) => {
         .eq("company_id", link.company_id)
         .eq("kind", "logo")
         .order("created_at", { ascending: true }),
-      // The link's own page (migration 0053): its admin's words and the
-      // look around the form. Keyed by the link id the gate resolved, like
+      // The link's own page (migration 0053): its heading. Keyed by the link id the gate resolved, like
       // every read past the gate, and through buildPublicPayload's
       // allowlist like everything else that leaves.
-      db
-        .from("template_links")
-        .select("heading, message, page_style")
-        .eq("id", link.link_id)
-        .maybeSingle(),
+      db.from("template_links").select("heading").eq("id", link.link_id).maybeSingle(),
     ]);
 
     const template = templateResult.data as Row | null;
@@ -276,11 +270,10 @@ Deno.serve(async (req) => {
     if (pageResult.error) logError("public-template", pageResult.error);
     const company = (companyResult.data as Row | null) ?? null;
     const linkPage = pageResult.error ? null : ((pageResult.data as Row | null) ?? null);
-    const logo = pickLinkLogo(
-      readPageStyle(linkPage?.page_style),
-      brandKit,
-      (logosResult.data as Row[] | null) ?? [],
-    );
+    // Every link's page is the same page: the workspace's primary logo and
+    // the link's heading. A style or message stored before that (0053) is
+    // left in its row and never read.
+    const logo = pickLinkLogo(null, brandKit, (logosResult.data as Row[] | null) ?? []);
 
     const pinnedVariantId = link.pinned_variant_id ?? null;
     const { own: refs, foreign } = payloadAssetRefs({
@@ -338,9 +331,7 @@ Deno.serve(async (req) => {
       assetTtlSeconds: PUBLIC_SIGNED_URL_TTL_S,
       pinnedVariantId,
       workspace: { name: company?.name, logo },
-      page: linkPage
-        ? { heading: linkPage.heading, message: linkPage.message, style: linkPage.page_style }
-        : null,
+      page: linkPage ? { heading: linkPage.heading, message: null, style: null } : null,
     });
 
     // Belt and braces on the allowlist: if anything that still parses as one

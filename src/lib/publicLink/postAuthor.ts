@@ -1,0 +1,54 @@
+import type { FieldValues, TemplateField } from "@/lib/types";
+
+/** Who the post preview on a public link's page says posted it: the
+ * visitor's own name, title and photo, read from the fields that ask for
+ * them. A field is found by its label or key, so a template that asks for
+ * no name shows the preview's placeholders instead. */
+export interface PostAuthor {
+  name: string | null;
+  title: string | null;
+  /** The placeholder the title line shows while it is empty, or null when
+   * the template asks for no title. */
+  titlePlaceholder: string | null;
+  photo: string | null;
+}
+
+const words = (f: TemplateField) => `${f.label} ${f.fieldKey}`.toLowerCase();
+
+const NAME_RE = /\bname\b|\bfull[\s_-]?name\b|first[\s_-]?and[\s_-]?last/;
+const NOT_A_PERSON_RE = /company|event|business|organi[sz]ation|brand|product|team|venue|file/;
+const TITLE_RE = /\btitle\b|\brole\b|position|\bjob\b|company|organi[sz]ation/;
+const NOT_A_JOB_RE = /\bevent\b|headline|session|talk|post|\bname\b/;
+const PHOTO_RE = /head[\s_-]?shot|portrait|avatar|profile|\bphoto\b|\bpicture\b|\bheadshot\b/;
+
+const isText = (f: TemplateField) => f.type === "text" || f.type === "multiline";
+
+/** The member fields that say who the visitor is, as the preview reads
+ * them. */
+export function authorFields(fields: TemplateField[]): {
+  name: TemplateField | null;
+  title: TemplateField | null;
+  photo: TemplateField | null;
+} {
+  const member = fields.filter((f) => !f.static);
+  const name =
+    member.find((f) => isText(f) && NAME_RE.test(words(f)) && !NOT_A_PERSON_RE.test(words(f))) ??
+    null;
+  const title =
+    member.find(
+      (f) => f !== name && isText(f) && TITLE_RE.test(words(f)) && !NOT_A_JOB_RE.test(words(f)),
+    ) ?? null;
+  const photo = member.find((f) => f.type === "image" && PHOTO_RE.test(words(f))) ?? null;
+  return { name, title, photo };
+}
+
+export function postAuthor(fields: TemplateField[], values: FieldValues): PostAuthor {
+  const found = authorFields(fields);
+  const value = (f: TemplateField | null) => (f ? values[f.fieldKey]?.trim() || null : null);
+  return {
+    name: value(found.name),
+    title: value(found.title),
+    titlePlaceholder: found.title ? found.title.placeholder || found.title.label : null,
+    photo: value(found.photo),
+  };
+}
