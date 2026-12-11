@@ -1173,7 +1173,7 @@ input[type="radio"] {
   pointer-events: none;
 }
 .sp-chat-marker[data-kind="image"] {
-  border: var(--marker-edge, 1px) dashed var(--text-on-color);
+  border: var(--marker-edge, var(--stroke-hairline)) dashed var(--text-on-color);
 }
 .sp-chat-marker__tag {
   display: inline-flex;

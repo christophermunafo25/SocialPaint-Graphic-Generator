@@ -950,7 +950,9 @@ function GradientBar({
             borderRadius: "50%",
             background: stop.color.slice(0, 7),
             border:
-              i === stopIndex ? "2px solid var(--border-focus)" : "2px solid var(--text-on-color)",
+              i === stopIndex
+                ? "var(--stroke-focus) solid var(--border-focus)"
+                : "2px solid var(--text-on-color)",
             boxShadow: "0 0 0 1px var(--border-strong)",
             cursor: disabled ? "default" : "ew-resize",
             touchAction: "none",

@@ -103,7 +103,7 @@ function BrandAssetGrid({
             className="t-caption-m flex flex-col items-center gap-1 relative"
             style={{
               padding: compact ? 4 : 6,
-              border: selected ? "1px solid var(--border-focus)" : "1px solid var(--border-subtle)",
+              border: `var(--stroke-hairline) solid ${selected ? "var(--border-focus)" : "var(--border-subtle)"}`,
               borderRadius: "var(--radius-sm)",
               background: "var(--surface-raised)",
               color: "var(--text-secondary)",

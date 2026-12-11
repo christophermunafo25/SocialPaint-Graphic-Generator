@@ -2007,7 +2007,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             // The artboard against the pasteboard: surface colour plus a
             // hairline. An outline, not a border — the box is sized in exact
             // scaled pixels and must not grow by two.
-            outline: "1px solid var(--border-strong)",
+            outline: "var(--stroke-hairline) solid var(--border-strong)",
             cursor: spacePan
               ? panning
                 ? "grabbing"

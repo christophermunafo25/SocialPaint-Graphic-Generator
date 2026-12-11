@@ -706,7 +706,8 @@
 
 /* A toast the app frame raises (the Canva connection's result): the Toast
    primitive, centred 32 above the window's foot and above the local
-   backend's warning bar where it shows. */
+   backend's warning bar where it shows, as the fill page's and the
+   builder's toasts sit. */
 .sp-shell-toast {
   position: fixed;
   left: 50%;
