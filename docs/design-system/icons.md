@@ -178,4 +178,24 @@ Solar has no glyph for these five, so `local.tsx` draws them on the Solar grid: 
 
 ## 5. In Figma
 
-The Components page holds every glyph the screens use in its Icons frame (`3:2`) as `Icon/<role>` components, each a 24 frame with the Solar vector bound to `text/primary`. Screens use instances and swap them through the component's icon property, never a detached vector. Code carries more roles than Figma (the alignment and flip controls, the categories); when a screen needs one, add it to the frame first. The Figma names of three area icons follow the code roles: `Icon/brand-templates` (was `Icon/library`), `Icon/creator` (was `Icon/templates`) and `Icon/brand-studio` (was `Icon/brand`).
+The library file holds 88 icons as `Icon/<role>` components on its Atoms page, each 18 by default (16 in compact controls) with the Solar vector on `icon/default` and a rendered stroke of about 1.1 (`stroke/icon`, the 24-grid 1.5 drawn at 16 and 18). Code keeps drawing at `strokeWidth` 1.5 on the 24 viewBox, which renders the same. Components carry icons through instance swap properties (`Icon`, `Leading icon`, `Type icon`), never a variant per icon and never a detached vector. Code carries more roles than the library (the alignment and flip controls, the categories); when a component needs one, it is added to the library first. The area icons keep the code roles: `Icon/brand-templates`, `Icon/generate`, `Icon/creator` (the Create templates nav item), `Icon/brand-studio`, `Icon/insights`.
+
+**Library roles not yet in `icons.json`.** The library draws 29 roles that code does not have (checked 2026-12-11). Phase L2 handles the ones a component uses: for each, it first looks for an `icons.json` role that does the same job and maps to it, and only otherwise adds the role with the Solar Linear glyph that matches its Figma drawing (read the vector through the Figma MCP server; J23, Q11). It lists every choice for CJ.
+
+| Library role | Used in |
+|---|---|
+| `bolt` | Add panel |
+| `carousel` | Option tile |
+| `close-circle` | Alert, Pairing cell, Pairings grid |
+| `database` | Studio section tile, Import source card |
+| `graph-up` | Insights summary, Settings nav |
+| `hashtag` | Add panel |
+| `info` | Alert |
+| `layers` | Menu, Selection toolbar |
+| `paperclip` | Composer, Composer menu, Generate home |
+| `reorder` | Form field row, Form panel |
+| `ruler` | Add panel |
+| `share` | Settings nav |
+| `tag` | Add panel |
+
+The other 16 (`add-circle`, `bell`, `bold`, `clock`, `command`, `crop`, `dropper`, `filter`, `maximize`, `phone`, `pipette`, `play`, `question`, `sort`, `text-square`, `unlock`) sit in the Icons frame but no component uses them yet. They stay out of code until a component does.

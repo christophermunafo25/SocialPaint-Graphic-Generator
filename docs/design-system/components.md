@@ -1,113 +1,156 @@
 # Components
 
-Every component the platform uses, where it is drawn, where it lives in code, how its Figma properties map to React props, and how it behaves. Figma nodes are in the Studio file (`YrOEt4BJQa1T45FBZ56TWr`), Components page. Read a component on its main component, not from an instance on a screen.
+The rules every component follows, and the index into the reference. The reference itself is generated: one entry per main component in the library file, in `components/atoms.md`, `molecules.md`, `organisms.md` and `patterns.md`, built from `components.json` by `npm run ds:docs`. This file holds what is true of all of them, so each entry only adds what is specific to it.
 
-**Status.** *Spec*: drawn in the Studio file; build it as drawn. *Carried*: not redrawn yet; its ElevenLabs board (`docs/design/elevenlabs/PROMPT.md` section 5) and its code stand, restyled through tokens. *Planned*: needed by a roadmap phase; not built yet.
+## 1. Layers
 
-## 1. Inventory
+| Layer | Holds | Built from | Count | Reference |
+|---|---|---|---|---|
+| Atom | Controls and display parts bound straight to tokens | Tokens and styles | 29 | [atoms.md](components/atoms.md) |
+| Molecule | Rows, fields and items | Atoms | 66 (14 Roadmap) | [molecules.md](components/molecules.md) |
+| Organism | Shared structures: the shell, menus, dialogs, cards, the editor rails | Molecules and atoms | 13 | [organisms.md](components/organisms.md) |
+| Pattern | Organisms composed for one product area, each tied to its route | Organisms, molecules and atoms | 61 (18 Roadmap, 1 Exploration) | [patterns.md](components/patterns.md) |
 
-| Component | Status | Figma | React (file) |
-|---|---|---|---|
-| Button | Spec | `6:64` | `Button` (`primitives/Button.tsx`) |
-| Icon Button | Spec | `6:89` | `IconButton` (`primitives/IconButton.tsx`) |
-| Nav Item | Spec | `6:106` | `NavItem` (`primitives/Navigation.tsx`) |
-| Tab | Spec | `6:113` | `Tab`, `Tabs` (`primitives/Toggles.tsx`) |
-| Segment | Spec | `6:118` | `Segment`, `SegmentedControl` (`primitives/Toggles.tsx`) |
-| Chip | Spec | `6:125` | `Chip` (`primitives/Chips.tsx`) |
-| Badge | Spec | `6:136` | `Badge`, `Tag` (`primitives/Chips.tsx`) |
-| Toggle | Spec | `6:141` | `Switch` (`primitives/Toggles.tsx`) |
-| Input | Spec | `6:154` | `Input`, `Select`, `Field` (`primitives/Field.tsx`, `primitives/Select.tsx`) |
-| Sidebar | Spec | `8:30` | `Sidebar` (`components/Sidebar.tsx`) |
-| Logo/Lockup | Spec | `6:2` | `BrandLockup` (`components/BrandMark.tsx`) |
-| Logo/Mark | Spec | `6:3` | `BrandLockupMark`, and `BrandMark` once it draws the new mark (`components/BrandMark.tsx`) |
-| Icons | Spec | `3:2` | The local Solar set (`icons.md`) |
-| Card | Spec, drawn in screens | Creator `10:2`, `12:378` | `Card` (`primitives/Containers.tsx`) |
-| Page header and Breadcrumb | Spec, drawn in screens | Creator `10:2`, `12:378` | `PageHeader`, `Breadcrumb` (`primitives/PageHeader.tsx`) |
-| Metric | Spec, drawn in screens | Creator `12:378` (Activity) | `Metric` (`primitives/Containers.tsx`) |
-| Checkbox, Radio | Carried | ElevenLabs | `Checkbox`, `Radio` (`primitives/Toggles.tsx`) |
-| Text Area, Upload, Search, Search Field | Carried | ElevenLabs | `TextArea` (`Field.tsx`), `Upload`, `Search`, `SearchField` |
-| Menu, Tooltip, Toast | Carried | ElevenLabs | `Menu`, `Tooltip`, `Toast` |
-| Modal, Progress Bar, Stat | Carried | ElevenLabs | `Modal`, `ProgressBar`, `Stat` (`primitives/Containers.tsx`) |
-| Avatar, Alert, Empty State, Skeleton, Table Row, Option Tile, Stepper | Carried | ElevenLabs | Their files in `primitives/` |
-| Send Button, Result Card, Variation Tile, Platform Chip | Carried | ElevenLabs | `primitives/Button.tsx`, `Previews.tsx`, `Chips.tsx` |
-| Test results, family card, size and variation grid, link preview | Planned or Spec in patterns | Creator screens | `patterns.md` |
+A component may only contain components from its own layer or below. A pattern is used only in its own area; a second area that needs it makes the case for an organism (`define.md` section 4, placement rules).
 
-## 2. Spec components
+## 2. Naming and properties
 
-### Button (`6:64`)
+- **Component names** are nouns in sentence case and match across Figma, `components.json` and the docs (`Icon button`, `Section heading`). Families share a slash prefix (`Inspector section/Fill`). The React name sits beside it in each entry.
+- **Variant properties** read Property=Value with capitalized values. The library uses one vocabulary:
 
-- **Purpose.** Every action that is not a link. One Primary per view.
-- **Mapping.** Style=Primary is `kind="primary"`, Secondary is `kind="neutral"`, Ghost is `kind="ghost"`, Danger is `kind="destructive"`. Size=M is `size="md"` (36), S is `size="sm"` (28); `lg` (44) is for sign in only. Label is `children`. Show icon and Icon are `icon` (16, leading).
-- **Tokens.** `action/primary` under `action/on-primary`; `action/neutral` with a `border/strong` hairline; ghost on `state/hover` only when hovered; `action/danger` under `action/on-danger`. `radius/sm`. Label/M.
-- **States.** Rest, hover (`-hover`), pressed (`-pressed`, and a 0.97 shrink), focus ring, disabled (`action/disabled` under `text/disabled`), busy (a spinner after 400 ms, `aria-busy`).
-- **Don't.** No Slime or brand-colored button (the Brand style is retired). Never two Primary buttons in a view. Never a button for navigation.
+| Property | Values | Means |
+|---|---|---|
+| State | Default, Hover, Pressed, Focus, Selected, Disabled, Error, plus the component's own (Open, Loading, Empty, Filled, Dragging, Drag over, Saved, Saving, Unsaved, Failed, Ready, Generating) | One interaction or data state per variant |
+| Size | M, S (Button); 32, 30, 28, 24 (Icon button); pixel sizes for Avatar, Swatch and Color dot | Height or diameter; `foundations.md` section 7 |
+| Density | Default, Compact (Input, Select, Segment, Segmented control, Field) | 32 controls everywhere, 30 in the editor rails only |
+| Style | Primary, Secondary, Ghost, Danger (Button); Ghost, Secondary (Icon button); Neutral, Positive, Active, Warning, Danger, Outline, Inverse (Badge) | Emphasis, or the state a Badge names |
+| Tone | Info, Positive, Warning, Danger (Alert); Default, Danger (Menu item); Accent, Ink, Warning (Bar); Ready, Warning, Info (Status line) | The meaning of a message or mark |
+| Kind | The variety of one component (Kind=Text, Kind=Workspaces) | Content shape, never emphasis |
+| Layout | Expanded, Collapsed (Sidebar, Nav item); Sidebar, Sidebar and sub nav, Editor, Focused (App shell); Inline, Panel (Error state) | Arrangement |
+| Status | Published, Draft; Learned, Proposed; Ready, Warning, Info | The data state a row or card shows |
+| Action | Send, Stop (Send button); None, One, Two (Section header) | Which actions are present |
 
-### Icon Button (`6:89`)
+- **Text properties** carry the strings a designer changes in an instance (`Label`, `Name`, `Value`, `Title`, `Meta`, `Count`, `Detail`). **Boolean properties** show or hide an optional part (`Show icon`, `Show count`). **Instance swap properties** carry icons (`Icon`, `Leading icon`, `Type icon`); a component never has one variant per icon.
 
-- **Mapping.** Style=Ghost is `variant="ghost"`, Secondary is `variant="filled"` (on `action/neutral` with `border/strong`). Size=M (36) is `size="md"`, S (28) is `size="sm"`. Icon is `icon`, and `label` is required: it is the accessible name and the tooltip.
-- **Don't.** No icon button without a label. No icon that needs a sentence to explain it.
+## 3. States
 
-### Nav Item (`6:106`)
+Every interactive component draws the states that apply to it, in both themes, with these meanings:
 
-- **Mapping.** State=Selected is `selected`. Label is `children`, Icon is `icon`. The collapsed rail hides the label (`showLabel={false}`).
-- **Tokens.** Rest is `text/item` for label and icon; hover is `state/hover`; selected is `state/selected` with `text/primary`. `radius/sm`, Label/M, icon 18.
-- **Behavior.** The current page sets `aria-current="page"`. Icons do not change shape when selected.
+| State | Looks like | Notes |
+|---|---|---|
+| Default | Its tokens at rest | |
+| Hover | `state/hover`, or the `-hover` sibling of its action token; icons `icon/active`; menus `menu/hover` | Color only. Nothing moves, scales or animates an arrow |
+| Pressed | `state/pressed` or `-pressed`, and a 0.97 shrink in code for buttons and chips | |
+| Focus | A 2px `focus/ring` 2px outside the control; fields add a 1px `focus/ring` edge inside | Keyboard focus only (`:focus-visible`) |
+| Selected | `state/selected` under `text/primary` | Never a brand tint or a colored stripe. Icons keep their shape |
+| Disabled | `action/disabled` under `text/disabled` (`menu/text-disabled` in menus) | Disabled controls that need a reason show it in a Tooltip |
+| Error | A 1px `feedback/error` edge and the message under the control in Caption/M on `feedback/error-text` | Words always, never color alone |
+| Loading | Skeletons shaped like the content for lists, cards and previews; a Spinner inside the button for a short action after 400 ms | Never a spinner in place of a list |
+| Empty | The Empty state molecule where content would be | One action |
 
-### Tab (`6:113`) and Segment (`6:118`)
+## 4. React API
 
-- **Tabs** switch between views of one object. The selected tab is `text/primary` with an ink underline; others are `text/secondary`. Tabs change at once.
-- **Segmented Control** chooses one option among two to four. Track `control/track`, selected thumb `control/thumb` under `Elevation/Thumb`, `radius/sm`. The thumb travels with the liquid selection on a pointer click (`docs/design/elevenlabs/PROMPT.md` 7.1); the keyboard, reduced motion and first paint place it at once. Mapping: `options`, `selectedId`, `onSelect`, and `aria-label` or `aria-labelledby` for its name.
-- Used for the editor's Design and Form modes (Test joins in its Roadmap phase), the link page's Visitor picks and Pinned, and Phone and Desktop.
+- **Figma properties map to props one to one**, and each entry lists the mapping (`Style=Primary` is `kind="primary"`). A Figma property with no prop, or a prop with no Figma property, is drift (`design-code.md` section 4).
+- **Strings are `children`** or a named prop (`label`, `title`); booleans that show a part become optional props (`icon`, `count`), not `show*` flags.
+- **Icons are components** from `@/app/components/icons` passed as a prop (`icon={DuplicateIcon}`), sized by the component, never by the caller.
+- **Every interactive primitive** forwards its ref, spreads the rest of its native props (so `aria-*`, `data-*`, `onKeyDown` reach the element), and accepts `className` for layout only. Color, type and spacing come from tokens inside the component, never from the caller.
+- **Density** is a prop (`density="compact"`) on Input, Select, Field and Segmented control, and Icon button takes its rail sizes (30, 24) through `size`. The rails set them; pages never do.
+- **Controlled by default.** Inputs take `value` and `onChange`; selection takes `selected` or `selectedId` and an `onSelect`. Components hold no product state.
+- **No new prop, variant or component without a proposal** (`operating-model.md` section 4). When a phase needs one, it proposes the exact shape in the pull request with the closest existing option.
+- **No hex literals, no off-scale spacing, no inline styles** for anything a token covers (`CLAUDE.md`).
 
-### Chip (`6:125`)
+## 5. Accessibility baseline
 
-- **Purpose.** A filter or a choice in a row of options.
-- **Mapping.** State=Selected is `selected`. Label is `children`. Count and Show count render a count after the label in Label/XS on `text/secondary`; the code has no count prop yet, so pass it inside `children` until a phase adds one.
-- **Tokens.** Rest `action/neutral` with `border/strong`; selected `state/selected` under `text/primary` with its edge in its own fill. `radius/chip` (8), 28 tall, Label/M.
+Every component meets these. Its entry adds the behavior of its role: button, icon button, link, textbox, combobox, checkbox, radio, switch, radio group, tab list, menu, dialog, status, alert, image, list, navigation, table, region or drop target.
 
-### Badge (`6:136`)
+- **Native first.** A `<button>` for actions, an `<a>` or router link for navigation, real `<input>`, `<select>`-like comboboxes with listbox semantics, real tables.
+- **Names.** Every control has an accessible name. Icon-only controls take it from `label`, which is also their Tooltip. Fields are labelled by their visible label (Field), never by a placeholder.
+- **Keyboard.** Tab reaches every action in reading order. Enter and Space activate. Arrow keys move inside groups (segmented controls, tabs, radios, menus, toolbars). Escape closes menus, pop-ups and dialogs and returns focus to the trigger.
+- **Focus.** Visible on every interactive element (`:focus-visible`). Dialogs and menus move focus in on open, trap it while open (dialogs), and return it on close.
+- **Announcements.** Toasts and Save status use `role="status"`; blocking errors use `role="alert"`. Busy controls set `aria-busy`. Invalid fields set `aria-invalid` and tie their error with `aria-describedby`. The current nav item sets `aria-current="page"`.
+- **Targets.** At least 24 by 24; Default (32) and Compact (30) controls pass.
+- **Contrast.** Text 4.5:1, large text and UI marks 3:1, measured on the tokens (`foundations.md` section 1).
+- **Motion.** Every transition respects reduced motion.
+- **Text never clips** (`foundations.md` section 2, D34): text wraps or truncates with an ellipsis and a Tooltip.
 
-- **Purpose.** Names a state in a few words: Published, 3 changes not live, Optional, Proposed.
-- **Mapping.** Style=Neutral is `Badge tone="neutral"`, Warning is `tone="warning"`, Danger is `tone="error"`. Code also carries `tone="positive"` and `tone="active"` (`status/positive-*`, `status/active-*`), which the Figma component has no style for yet. Outline is `Tag kind="outline"`. Inverse has no code twin and is used only for status labels in the Figma file.
-- **Tokens.** `status/neutral-surface`, `feedback/warning-surface` under `feedback/warning-text`, `feedback/error-surface` under `feedback/error-text`. `radius/tag`, Label/XS.
+## 6. How each entry is written
 
-### Toggle (`6:141`)
+Every entry in the reference has the same parts, in the same order, generated from the same fields of `components.json`:
 
-- **Mapping.** `Switch` with `checked`, `onChange`, and `label` or `ariaLabel`.
-- **Tokens.** On `control/on`; off `control/track` with a `border/control` edge; knob `control/thumb` under `Elevation/Thumb`. `radius/full`.
+| Part | Field | What it says |
+|---|---|---|
+| Status line | `status`, `figma.node`, `code` | Spec, Roadmap or Exploration; the main component's node id in the library file; the React component and its file |
+| Purpose | `purpose` | One sentence: what it is for |
+| Use | `use` | Where and how it is used, with real product examples |
+| Avoid | `avoid` | The misuses that have happened or are likely, each with what to use instead |
+| Properties | `api` | The Figma properties and their values |
+| States and look | `states` | The states it draws and the tokens and styles each uses |
+| Accessibility | `accessibility` | The role behavior on top of section 5 |
+| Tokens | `tokens` | Every token and style it reads |
+| Built from | `composedOf` | The components inside it, linked |
+| Code notes | `code.notes` | Mapping details, gaps to close and the phase that closes them |
+| Route | `route` (patterns) | The route the pattern serves |
 
-### Input (`6:154`)
+The same text, shortened to purpose, use, avoid, states, React mapping and a link back to the entry, is the component's description in Figma, so the file and the docs never disagree.
 
-- **Mapping.** Kind=Text is `Input`, Kind=Select is `Select` (with `options`, `value`, `ariaLabel`). State=Focus is the focus state, not a prop. Value is the value. Wrap either in `Field` for its label, error and help.
-- **Tokens.** `surface/field` with `border/field`, `border/field-hover` on hover, `border/focus` when focused, `feedback/error` when invalid. 36 tall, `radius/sm`, Body/M.
-- **Rules.** The label sits 12 above the control; fields are 16 apart in forms and 12 in the inspector. No helper text under fields. Errors are text in `feedback/error-text`.
+## 7. Composition
 
-### Sidebar (`8:30`)
+- **Instances, never copies.** A pattern holds instances of the molecules and atoms it uses, never detached copies or redrawn look-alikes. Overrides are limited to text, instance swaps, booleans and variants.
+- **Auto layout everywhere.** Every component and every frame inside it uses auto layout with padding and gaps bound to `space/*`. Absolute positioning is limited to overlays (badges on thumbnails, handles on the canvas).
+- **Fill, hug, fixed.** Text that wraps has a fixed or fill width and hugs its height; labels hug. Cards fill their grid column. Nothing is sized to a magic number when its parent can size it.
+- **Roadmap parts stay out.** A Roadmap or Exploration component never appears inside a Spec component.
 
-- **Anatomy.** The lockup and Collapse; the workspace switcher (the mark on `plate/dark`, the workspace name and its domain); Search with its ⌘K shortcut (Roadmap, R5); Brand Templates and Generate; the Studio group with Creator, Brand Studio and Insights; the account row (avatar, name, role) with Settings.
-- **Tokens.** `surface/shell`, a `border/subtle` hairline on the right, `layout/sidebar-width` (240), `radius/shell` (0). Group labels are Label/XS on `text/secondary`.
-- **Behavior.** Collapses to a rail of icons with tooltips; becomes the mobile bar below 1024. Settings opens from the account row and is selected while Settings shows.
+## 8. Index
 
-### Logo/Lockup (`6:2`) and Logo/Mark (`6:3`)
+Each name links to its entry. Roadmap and Exploration components are marked.
 
-- The mark path reads `logo/mark` and the wordmark paths read `logo/ink`. `BrandLockup` takes `height` and an optional `scheme` for surfaces that keep one theme. `BrandLockupMark` draws the mark at 21.16. See `foundations.md` section 9.
+### Atoms (29)
 
-### Card
+| Group | Components |
+|---|---|
+| Controls | [Button](components/atoms.md#button), [Icon button](components/atoms.md#icon-button), [Input](components/atoms.md#input), [Select](components/atoms.md#select), [Text area](components/atoms.md#text-area), [Checkbox](components/atoms.md#checkbox), [Radio](components/atoms.md#radio), [Toggle](components/atoms.md#toggle), [Segment](components/atoms.md#segment), [Tab](components/atoms.md#tab), [Chip](components/atoms.md#chip), [Send button](components/atoms.md#send-button), [Stepper](components/atoms.md#stepper) |
+| Display | [Badge](components/atoms.md#badge), [Avatar](components/atoms.md#avatar), [Kbd](components/atoms.md#kbd), [Divider](components/atoms.md#divider), [Swatch](components/atoms.md#swatch), [Tag](components/atoms.md#tag), [Color dot](components/atoms.md#color-dot), [Preview well](components/atoms.md#preview-well), [Bar](components/atoms.md#bar), [Delta pill](components/atoms.md#delta-pill) |
+| Feedback | [Skeleton](components/atoms.md#skeleton), [Progress bar](components/atoms.md#progress-bar), [Tooltip](components/atoms.md#tooltip), [Spinner](components/atoms.md#spinner) |
+| Brand | [Logo/Lockup](components/atoms.md#logo-lockup), [Logo/Mark](components/atoms.md#logo-mark) |
 
-- `surface/card`, a `border/raised` hairline, `radius/lg` (12), `space/16` to `space/24` padding, no shadow. A card's header is Label/L or Title/Group with its actions on the right. `Card` takes `title`, `description`, `action`, `loading` and `children`.
+### Molecules (66)
 
-### Page header and Breadcrumb
+| Group | Components |
+|---|---|
+| Forms | [Field](components/molecules.md#field), [Segmented control](components/molecules.md#segmented-control), [Search field](components/molecules.md#search-field), [Option tile](components/molecules.md#option-tile), [Upload](components/molecules.md#upload), [Detail tag](components/molecules.md#detail-tag), [Upload field](components/molecules.md#upload-field) |
+| Navigation | [Tabs](components/molecules.md#tabs), [Nav item](components/molecules.md#nav-item), [Nav group label](components/molecules.md#nav-group-label), [Breadcrumb](components/molecules.md#breadcrumb), [Account row](components/molecules.md#account-row), [Workspace switcher](components/molecules.md#workspace-switcher), [Sub nav item](components/molecules.md#sub-nav-item) (Roadmap) |
+| Menus | [Menu item](components/molecules.md#menu-item), [Menu row](components/molecules.md#menu-row), [Menu label](components/molecules.md#menu-label) |
+| Rails | [Inspector header](components/molecules.md#inspector-header), [Section header](components/molecules.md#section-header), [Switch row](components/molecules.md#switch-row), [Applied style](components/molecules.md#applied-style), [Layer row](components/molecules.md#layer-row), [Fill row](components/molecules.md#fill-row) |
+| Feedback | [Alert](components/molecules.md#alert), [Toast](components/molecules.md#toast), [Empty state](components/molecules.md#empty-state), [Status line](components/molecules.md#status-line), [Banner](components/molecules.md#banner) (Roadmap), [Save status](components/molecules.md#save-status), [Error state](components/molecules.md#error-state) |
+| Content | [Table row](components/molecules.md#table-row), [Metric](components/molecules.md#metric), [Section heading](components/molecules.md#section-heading), [Member field row](components/molecules.md#member-field-row), [Link row](components/molecules.md#link-row), [Row link](components/molecules.md#row-link), [Caption box](components/molecules.md#caption-box), [Spec row](components/molecules.md#spec-row) (Roadmap) |
+| Controls | [Platform chip](components/molecules.md#platform-chip) |
+| Editor | [Variation item](components/molecules.md#variation-item), [Size item](components/molecules.md#size-item), [Check row](components/molecules.md#check-row) (Roadmap), [Issue callout](components/molecules.md#issue-callout) (Roadmap), [Sample row](components/molecules.md#sample-row) (Roadmap), [Fix option](components/molecules.md#fix-option) (Roadmap), [Element tile](components/molecules.md#element-tile), [Form field row](components/molecules.md#form-field-row) |
+| Brand Studio | [Palette swatch](components/molecules.md#palette-swatch) (Roadmap), [Color role row](components/molecules.md#color-role-row) (Roadmap), [Pairing cell](components/molecules.md#pairing-cell) (Roadmap), [Type role row](components/molecules.md#type-role-row) (Roadmap), [Element item](components/molecules.md#element-item) (Roadmap), [Proposed rule row](components/molecules.md#proposed-rule-row) (Roadmap), [Measure row](components/molecules.md#measure-row) (Roadmap), [Asset card](components/molecules.md#asset-card), [Font row](components/molecules.md#font-row), [Type style row](components/molecules.md#type-style-row) |
+| Insights | [Stat card](components/molecules.md#stat-card) |
+| Shell | [Page footer](components/molecules.md#page-footer) |
+| Settings | [Setting row](components/molecules.md#setting-row), [Workspace row](components/molecules.md#workspace-row), [Member row](components/molecules.md#member-row), [Invite bar](components/molecules.md#invite-bar), [Link table row](components/molecules.md#link-table-row) |
+| Generate | [Chat card](components/molecules.md#chat-card) |
+| Create templates | [Template list row](components/molecules.md#template-list-row) |
 
-- The Creator screens move the page title out of the 64 header row and into the content: an optional Breadcrumb (one level up, Body/S on `text/secondary` with a chevron), the title in Title/Page, a meta line in Body/S on `text/secondary` 8 below it, and the actions on the right. The area icon no longer leads the header (it stays in the sidebar). `PageHeader` changes to draw this in the Studio program's shell phase.
+### Organisms (13)
 
-### Metric
+| Group | Components |
+|---|---|
+| Shell | [Sidebar](components/organisms.md#sidebar), [Page header](components/organisms.md#page-header) |
+| Menus | [Menu](components/organisms.md#menu) |
+| Rails | [Pop-up](components/organisms.md#pop-up), [Inspector section/Position](components/organisms.md#inspector-section-position), [Inspector section/Layout](components/organisms.md#inspector-section-layout), [Inspector section/Typography](components/organisms.md#inspector-section-typography), [Inspector section/Fill](components/organisms.md#inspector-section-fill), [Inspector section/Form](components/organisms.md#inspector-section-form), [Inspector](components/organisms.md#inspector), [Layers panel](components/organisms.md#layers-panel) |
+| Feedback | [Modal](components/organisms.md#modal) |
+| Content | [Card](components/organisms.md#card) |
 
-- A number in Title/Metric with its unit, a label, and a delta in Body/S. Data marks beside it may use `accent/green`. The changed digits roll (`PROMPT.md` 7.7 in the ElevenLabs folder).
+### Patterns (61)
 
-## 3. Rules for every component
+| Group | Components |
+|---|---|
+| Shell | [App shell](components/patterns.md#app-shell) |
+| Brand Templates | [Template card](components/patterns.md#template-card), [Template shelf](components/patterns.md#template-shelf), [Fill panel](components/patterns.md#fill-panel), [Fill layout](components/patterns.md#fill-layout), [Bulk fill drop zone](components/patterns.md#bulk-fill-drop-zone) |
+| Generate | [Composer](components/patterns.md#composer), [Composer menu](components/patterns.md#composer-menu), [Generate home](components/patterns.md#generate-home), [Result card](components/patterns.md#result-card), [Variation tile](components/patterns.md#variation-tile) |
+| Create templates | [Filter bar](components/patterns.md#filter-bar), [Draft card](components/patterns.md#draft-card) (Roadmap), [Sources row](components/patterns.md#sources-row), [Size tile](components/patterns.md#size-tile), [Hub card/Sizes and variations](components/patterns.md#hub-card-sizes-and-variations), [Hub card/What members fill](components/patterns.md#hub-card-what-members-fill), [Hub card/Public links](components/patterns.md#hub-card-public-links), [Hub card/Checks](components/patterns.md#hub-card-checks) (Roadmap), [Hub card/Activity](components/patterns.md#hub-card-activity) (Roadmap), [Editor top bar](components/patterns.md#editor-top-bar), [Tool strip](components/patterns.md#tool-strip), [Variation switcher](components/patterns.md#variation-switcher), [Size switcher](components/patterns.md#size-switcher), [Zoom control](components/patterns.md#zoom-control), [Add panel](components/patterns.md#add-panel), [Form panel](components/patterns.md#form-panel), [Selection toolbar](components/patterns.md#selection-toolbar), [Inspector section/Canvas](components/patterns.md#inspector-section-canvas), [Brand elements panel](components/patterns.md#brand-elements-panel) (Roadmap), [Test samples panel](components/patterns.md#test-samples-panel) (Roadmap), [Test issue panel](components/patterns.md#test-issue-panel) (Roadmap), [Focused top bar](components/patterns.md#focused-top-bar), [Device preview](components/patterns.md#device-preview), [Settings section](components/patterns.md#settings-section) |
+| Brand Studio | [Studio section tile](components/patterns.md#studio-section-tile), [Setup banner](components/patterns.md#setup-banner), [Manager header](components/patterns.md#manager-header), [Asset grid](components/patterns.md#asset-grid), [Style list](components/patterns.md#style-list), [Import source card](components/patterns.md#import-source-card), [Brand Studio nav](components/patterns.md#brand-studio-nav) (Roadmap), [Palette family](components/patterns.md#palette-family) (Roadmap), [Color roles card](components/patterns.md#color-roles-card) (Roadmap), [Pairings grid](components/patterns.md#pairings-grid) (Roadmap), [Scheme card](components/patterns.md#scheme-card) (Roadmap), [Type specimen card](components/patterns.md#type-specimen-card) (Roadmap), [Type roles card](components/patterns.md#type-roles-card) (Roadmap), [Element list](components/patterns.md#element-list) (Roadmap), [Element rules](components/patterns.md#element-rules) (Roadmap), [Proposed rules card](components/patterns.md#proposed-rules-card) (Roadmap), [Learned card](components/patterns.md#learned-card) (Roadmap), [Coverage card](components/patterns.md#coverage-card) (Exploration), [Reference card](components/patterns.md#reference-card) (Roadmap) |
+| Insights | [Insights summary](components/patterns.md#insights-summary), [Insights filters](components/patterns.md#insights-filters), [Stat row](components/patterns.md#stat-row), [Chart card](components/patterns.md#chart-card), [Ranked list card](components/patterns.md#ranked-list-card) |
+| Settings | [Settings nav](components/patterns.md#settings-nav), [Settings card](components/patterns.md#settings-card) |
 
-- Use the primitive that exists before building anything new. A one-off component is a gap to flag.
-- Every interactive component has a visible focus ring, a keyboard path and an accessible name.
-- Every component works in Light and Dark through tokens alone.
-- Lists and cards load as skeletons shaped like what they replace.
-- Do not add variants, properties or states that the Figma component does not show. If a screen needs one, flag it.

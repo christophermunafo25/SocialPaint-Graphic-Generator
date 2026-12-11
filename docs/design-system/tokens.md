@@ -1,90 +1,164 @@
 # Tokens
 
-The token model, how to pick a token, and how a token changes. `foundations.md` says what each role means; this file says how the data works.
+The token model, how to pick a token, how tokens move from Figma to code, and exactly what the library changes in code. `foundations.md` says what each role means; this file says how the data works.
 
 ## 1. Model
 
 | Collection | Modes | Count | Holds |
 |---|---|---|---|
-| Primitives | Value | 65 | Raw colors. Scopes are empty so they never appear in a picker, and no component reads one |
-| Color | Light, Dark | 91 | Semantic colors. Every value is an alias to a primitive in both modes |
-| Scale | Value | 60 | Space, radius, size, stroke, focus, type sizes and weights, the sans family, motion and layout |
+| Primitives | Value | 68 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
+| Color | Light, Dark | 109 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
+| Scale | Value | 62 | Space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion durations and easings |
 
-Plus 15 text styles bound to `type/size/*`, `type/weight/*` and `font/sans`, and 7 effect styles whose colors are bound to Color tokens.
+Plus 20 text styles bound to `type/size/*`, `type/weight/*` and `font/sans`, and 4 effect styles whose colors are bound to `shadow/*` tokens.
 
-- **Names carry purpose.** Semantic names say what a token is for (`border/field`), never what it looks like. Primitive names follow their ramp (`gray/600`).
+- **Names carry purpose.** Semantic names say what a token is for (`field/fill`), never what it looks like. Primitive names follow their ramp (`gray/600`).
 - **References are controlled.** Semantic tokens alias primitives and never repeat a raw value. Components read semantic tokens only.
 - **Modes change values, not names.** Light and Dark are modes of one Color collection, so a frame or a theme switches every token at once. Scale has one mode.
-- **Data is portable.** Every variable carries its CSS name as Web code syntax, and the exporter writes plain JSON (`design/tokens/master.tokens.json`) that `scripts/build-tokens.mjs` turns into `src/styles/tokens.css`.
+- **Every token is described.** Each variable and style carries a description that says where it is used and why, dated where a decision set it. The descriptions travel into `library.tokens.json`.
+- **Every variable has Web code syntax**, its CSS name wrapped in `var()`, and the exporter refuses a variable without one.
 
-## 2. Picking a token
+## 2. Naming
+
+- Color: `role/variant` (`surface/raised`, `text/field-label`, `action/primary-hover`, `menu/text-secondary`). Hover, pressed and on-color siblings use `-hover`, `-pressed` and `on-` (`action/on-primary`).
+- Scale: `kind/step` (`space/16`, `radius/lg`, `size/control-md`, `stroke/focus`, `type/size/13`, `type/weight/semibold`, `motion/duration/base`).
+- Brand families: `accent/`, `deep/`, `tint/`, `wash/` plus the family (`accent/green`, `tint/purple`).
+- CSS: the Figma name with slashes turned into dashes, lowercase (`--surface-raised`, `--type-size-13`). Text styles become `--type-<style>` (the font shorthand) and `--type-<style>-tracking`, plus a `.t-<style>` class. Effect styles become `--elevation-<job>` (`--elevation-overlay`).
+
+## 3. Picking a token
 
 Start from the role, never from the color you see.
 
 | You need | Use |
 |---|---|
-| The background of a page | `surface/page` |
-| A card on the page | `surface/card` with `border/raised` (`border/card-hover` on hover when the whole card is a link) |
-| A panel, top bar, menu or dialog | `surface/raised` with `border/raised` |
-| An input, select or text area | `surface/field` with `border/field` (`border/field-hover` on hover, `border/focus` when focused) |
+| The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
+| A card | `surface/card` with `border/raised` (`border/card-hover` on hover when the whole card is a link) |
+| A thumbnail that leads a card | A `surface/stage` well with a `border/raised` hairline at `radius/lg`, no card frame around it |
+| A panel, pop-up or dialog | `surface/raised` with `border/raised` |
+| A menu, open Select, Tooltip or Toast | `menu/surface` with `menu/border`, text on `menu/text` and `menu/text-secondary`, hover `menu/hover` |
+| An input, text area or search field | `field/fill` with no border, `field/fill-hover` on hover, a 1px `focus/ring` when focused, a 1px `feedback/error` when invalid |
+| A Select | `select/fill` with `select/border` (`select/border-hover` on hover) |
+| A segmented control | `segment/track`; the selected segment `segment/thumb` with `segment/thumb-border` and `Elevation/Thumb`; hover `segment/hover` |
+| A toggle, checkbox or radio | Off `control/track` (toggle) or `surface/field` (box, radio) with `border/control`; on `control/on` with `control/on-mark`; knob `control/thumb` |
 | A well inside a card, or the canvas | `surface/sunken`, or `surface/stage` behind a template preview |
-| A track, icon tile or progress track | `surface/soft` |
+| A track, icon tile or element tile | `surface/soft` |
 | The main action | `action/primary` under `action/on-primary` |
-| Any other button | `action/neutral` with `border/strong`, or ghost |
+| Any other button | `action/neutral` with `border/strong` (Secondary), or Ghost: no fill, `state/hover` on hover |
+| The Send button | `action/accent` under `action/on-accent` |
+| A destructive action | `action/danger` under `action/on-danger`; inside a menu, `menu/danger-text` |
 | A selected row, nav item, chip or option | `state/selected` under `text/primary` |
-| Supporting text or a quiet icon | `text/secondary` |
+| Supporting text, meta | `text/secondary` |
 | A nav, menu or layer row at rest | `text/item` |
-| A divider | `border/subtle` |
+| The 8px label above a rail control | `text/field-label` |
+| An icon | `icon/default`, `icon/active` when its control is hovered, pressed, focused or selected, `icon/disabled` |
+| A divider | `border/subtle` (`menu/border` inside menus) |
 | An error or warning | `feedback/error*` or `feedback/warning*` with an icon and words |
-| A badge that names a state (Connected, a live link) | `Badge tone`: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other, never a primitive |
-| A chart bar or trend line | `accent/green` first, then `accent/blue`, `accent/purple`, `accent/pink`, `accent/warm` |
-| The logo | `logo/mark` for the mark, `logo/ink` for the wordmark |
+| A badge that names a state | The Badge tone: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other |
+| A chart bar or trend line | `accent/green` for the hovered or only series and `tint/green` for the rest, then `accent/blue`, `accent/purple`, `accent/pink`, `accent/warm` for further series |
+| The logo | `logo/mark` for the mark, `logo/ink` for the wordmark, `plate/*` behind it on photos |
+| A shadow | An effect style, never a shadow token on its own |
 
 If no row fits, do not pick the nearest-looking color. Flag the gap in the pull request with the closest token you used and why.
 
-## 3. How a token changes
+## 4. Format
 
-1. CJ changes the variable in the Studio file, with its description saying what changed and why, dated. A description set through the Plugin API stores a typed apostrophe as `&#39;`, so write ’ there (the exporter unescapes either way).
-2. The exporter runs against the Studio file: `design/tokens/figma-export/code.js` is plain Plugin API code, so a Claude session with the Figma connector runs `exportTokens()` through `use_figma`, one section at a time, and merges the result into `design/tokens/master.tokens.json`. CJ can also run it as a development plugin in Figma.
-3. `npm run tokens` regenerates `src/styles/tokens.css`, and `npm run tokens:check` keeps them in step (CI runs it through `npm run verify`).
-4. The pull request lists every token added, changed or removed and what reads it.
+| File | What it is | Edited by |
+|---|---|---|
+| `design/tokens/library/library.tokens.json` | Every primitive, color (with both modes, the resolved hex and the primitive it lands on), scale value, text style and effect style, with descriptions and scopes | The exporter, then `prettier` |
+| `design/tokens/library/tokens.css` | The CSS the app loads after Phase L1: `:root` (primitives, scale, text styles), a reduced-motion block, `[data-theme="light"]`, `[data-theme="dark"]`, `[data-theme]` composites (elevation), and one `.t-*` class per text style, trimmed to cap height | `npm run ds:tokens` |
+| `design/tokens/library/tokens.dtcg.json` | The same tokens in the W3C Design Tokens Community Group format, for any tool other than this repo | `npm run ds:tokens` |
+| `design/tokens/library/export.js` | Plain Plugin API code that reads the library file and returns one section of `library.tokens.json` | By hand, rarely |
+| `src/styles/tokens.css` | What the app loads today, from the Studio export. Phase L1 regenerates it from the library JSON | `npm run tokens` |
 
-Never edit `tokens.css` or `master.tokens.json` by hand.
+`font/sans` holds the public family name, Inter. The generators write the private stack `"Inter Platform"` that the chrome registers its self-hosted Inter under (J14), so template content that names Inter still loads its own copy.
 
-**The first export from the Studio file** (checked 2026-12-10: 65 primitives, 91 colors, 60 scale values, 15 text styles, 7 effect styles, no errors) changes `master.tokens.json` by exactly the 2026-12-10 rows in section 4 and nothing else. In `tokens.css` that adds `--logo-mark` and `--layout-sidebar-width`, sets `--radius-shell` to 0, and removes `--shadow-card`, `--elevation-card`, `--font-mono` and the five `.t-mono-*` classes. Every reader of a removed name moves to its replacement in the same pull request (section 5), or `npm run verify` fails.
+## 5. How a token changes
 
-## 4. Changes
+1. CJ changes the variable or style in the library file, with its description saying what changed and why, dated. Write ’ for an apostrophe in a description set through the Plugin API; a typed `'` is stored as `&#39;` (the exporter unescapes either way).
+2. A Claude session with the Figma connector runs `design/tokens/library/export.js` through `use_figma`: paste the file and end it with `return await exportSection("primitives")`, then the same for `"color"`, `"scale"`, `"textStyles"` and `"effectStyles"`, one call each, because long results are truncated. Merge the five results into `library.tokens.json`, keep `$description` and `source`, and set `source.exported` to the day.
+3. `npx prettier --write design/tokens/library/library.tokens.json`, then `npm run ds:tokens`. After Phase L1, `npm run tokens` also regenerates `src/styles/tokens.css`.
+4. `npm run ds:tokens:check` (and `tokens:check` after L1, both in `npm run verify`) keeps the outputs in step with the JSON.
+5. The pull request lists every token added, changed or removed, its old and new values in both modes, and what reads it (`grep` the CSS name in `src`).
 
-### 2026-12-11
+Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 68 primitives, 109 colors, 62 scale values, 20 text styles and 4 effect styles on 2026-12-11. A different count is a change to list, not a failure to hide.
+
+## 6. What the library changes in code (Phase L1)
+
+Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) with `design/tokens/library/tokens.css`. Light color values are unchanged; the differences are new tokens, the Figma-inspired scale, the text styles and the effects.
+
+**Added** (no reader yet; the phases that build each component start reading them)
+
+| Group | Names |
+|---|---|
+| Fields and selects | `--field-fill`, `--field-fill-hover`, `--select-fill`, `--select-border`, `--select-border-hover` |
+| Segmented controls | `--segment-track`, `--segment-thumb`, `--segment-thumb-border`, `--segment-hover`, `--size-segment-default` (28), `--size-segment-compact` (26) |
+| Menus | `--menu-surface`, `--menu-text`, `--menu-text-secondary`, `--menu-text-disabled`, `--menu-hover`, `--menu-border`, `--menu-danger-text` |
+| Text and icons | `--text-tertiary`, `--text-field-label`, `--icon-default`, `--icon-active`, `--icon-disabled`, `--focus-ring` |
+| Scale | `--size-control-compact` (30), `--stroke-icon` (1.1), `--type-size-8`, `--type-weight-semibold` (600) |
+| Primitives | `--gray-500`, `--alpha-white-10`, `--alpha-white-60` |
+| Text styles | `--type-compact-section`, `--type-compact-row-label`, `--type-compact-field-label`, `--type-compact-value`, `--type-compact-value-strong` (each with `-tracking`), and the five `.t-compact-*` classes |
+| Effects | `--elevation-overlay`, `--elevation-floating` |
+
+**Removed**, with every reader in `src` on 2026-12-11 and what it moves to
+
+| Removed | Readers | Moves to |
+|---|---|---|
+| `--elevation-2-overlay` | 10, in `primitives.css`, `socialpaint.css`, `template-builder.css`, `brand-studio.css`, `builder/IconPicker.tsx` | `--elevation-overlay` |
+| `--elevation-3-floating` | 2, in `primitives.css`, `auth.css` | `--elevation-floating` |
+| `--elevation-1-raised` | 2, in `template-builder.css` | Nothing: it resolved to transparent. Delete the declaration |
+| `--shadow-raised` | 2, in `brand-templates.css`, `socialpaint.css` | Nothing: cards are flat. Delete the declaration |
+| `--glow-accent`, `--glow-accent-shadow`, `--bevel-top`, `--bevel-bottom` | none | Nothing |
+| `--type-size-24`, `--type-size-30`, `--type-size-40`, `--type-size-44` | none | Nothing; the text styles carry their sizes |
+
+**Changed** (same name, new value; every reader takes the new value)
+
+| Name | Studio | Library |
+|---|---|---|
+| `--radius-xs` / `-sm` / `-md` / `-lg` / `-xl` | 6 / 8 / 8 / 12 / 16 | 4 / 5 / 6 / 8 / 12 |
+| `--radius-chip` / `-tile` / `-tag` | 8 / 8 / 8 | 5 / 6 / 4 |
+| `--radius-composer` | 27 | 12 |
+| `--size-control-md` / `-lg` | 36 / 44 | 32 / 40 (34 readers of `-md`) |
+| Titles (Display, Metric, Page, Section, Group, Card) | Medium 500 at 40, 40, 24, 24, 18, 18 | Semi Bold 600 at 32, 32, 20, 18, 16, 14 |
+| Labels (L, M, S, XS) | Medium 16, 14, 14, 12 | Semi Bold 14; Medium 13, 12, 11 |
+| Body (L, M, S) | 16, 14, 14 | 14, 13, 12 |
+| Captions (M, S) | 12, 12 | 11, 11 |
+| Every `-tracking` | 0 or ±1.5% | -1.5% at 11 tightening to -3% at 32 (`foundations.md` section 2, D33) |
+| `--surface-field` (Dark) | `gray/950` | `gray/850`, lighter than the shell (D24) |
+| `--shadow-composer-near` (Dark) | transparent | `alpha/black-30` |
+| `--elevation-composer` | 0 1 6 -1, 0 6 88 2 | 0 1 2 0, 0 4 16 0 |
+| `--elevation-thumb` | 0 1 3 0 | 0 1 2 0 |
+
+Phase L1 changes these names in one pull request so `npm run verify` stays green, and leaves component restyling (fields filled instead of outlined, dark menus) to the phases that own each component.
+
+## 7. Changes
+
+### 2026-12-11 · the library becomes the source (D23)
 
 | Token | Change | Reason |
 |---|---|---|
-| `font/sans` | Inter Tight to Inter, its description dated | CJ moved the interface to Inter (D19) |
-| The 15 text styles | Inter Regular and Medium through `font/sans`; sizes, line heights and tracking unchanged (J14) | Each binds its family to `font/sans` |
+| Radius, size, segment and type scales | The Figma-inspired values in section 6 | D20 |
+| `type/weight/semibold` | Added, 600 | Titles and Label/L lead by weight |
+| `type/size/8`, the five Compact styles | Added | The editor rails (D22, D28) |
+| Every text style's tracking | -1.5% at 8 and 11, then -1.6, -1.7, -1.8, -2, -2.2, -2.4 and -3% at 12, 13, 14, 16, 18, 20 and 32 | CJ's Inter scale (D33) |
+| `field/*`, `select/*`, `segment/*`, `icon/*`, `focus/ring`, `text/field-label` | Added | Filled fields, outlined selects, raised segments, icon states, the rail labels (D31) |
+| `menu/*`, `alpha/white-10`, `alpha/white-60` | Added | Dark menus, Tooltips and Toasts (J16) |
+| `gray/500`, `text/tertiary` | Added; `text/tertiary` aliases `gray/500` in both modes | The quietest meta (Q9) |
+| `field/fill`, `field/fill-hover`, `surface/field`, `segment/track` (Dark) | `gray/850`, `gray/800`, `gray/850`, alias of `field/fill` | Dark fields lighter than the background (D24) |
+| `shadow/composer-near` (Dark) | `alpha/black-30` | Every shadow token resolves in both modes |
+| `tracking/*` (6), `shadow/raised`, `bevel/top`, `bevel/bottom`, `glow/accent`, `type/size/24`, `30`, `40`, `44` | Removed | Unused or resolved to nothing (J20) |
+| `Elevation/1 Raised`, `Elevation/2 Overlay`, `Elevation/3 Floating`, `Glow/Accent`, `Grain/Coarse` | Replaced by `Elevation/Overlay`, `Elevation/Floating`, `Elevation/Thumb`, `Elevation/Composer`, each bound to `shadow/*` | Only what floats casts a shadow |
+| 171 variables, 20 text styles, 4 effect styles | Descriptions written | Every token says where it is used |
 
-In `tokens.css` only `--font-sans` changes, to `"Inter Platform"`, the private name the chrome registers its self-hosted Inter under (`scripts/build-tokens.mjs` maps the family).
+The Studio file's history (2026-12-10 and the Inter switch on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19.
 
-### 2026-12-10
+## 8. Deprecated
 
-| Token | Change | Reason |
-|---|---|---|
-| `logo/mark` | Added, `green/slime` in both themes | CJ made the mark Slime; the wordmark stays on `logo/ink` |
-| `layout/sidebar-width` | Added, 240 | The Studio sidebar (it was 280 in CSS) |
-| `radius/shell` | 16 to 0 | The sidebar runs flush |
-| `radius/lg`, `radius/xl` | Descriptions: cards and panels on `radius/lg`, dialogs on `radius/xl` | The Studio screens |
-| `surface/card`, `border/raised`, `border/card` | Descriptions: cards are flat on a `border/raised` hairline | CJ chose flat cards |
-| `shadow/card`, `Elevation/Card` | Removed | Flat cards, no drop shadows |
-| `font/mono`, Mono/Display, Mono/M, Mono/S, Mono/Eyebrow, Mono/Code | Removed | Inter Tight only |
-| `stroke/thin` | Deprecated, kept until its last use in code is gone | Cards no longer draw a 0.5 edge |
-
-## 5. Deprecated
-
-Do not use these in new work. Each has a replacement and leaves when its last use is gone.
+Do not use these in new work. Each has a replacement and leaves when its last use is gone (`operating-model.md` section 9).
 
 | Deprecated | Use instead |
 |---|---|
+| `design/tokens/master.tokens.json`, `design/tokens/figma-export/code.js`, the Studio file as a token source | `design/tokens/library/` and the library file (Phase L1 retires them) |
+| `--elevation-1-raised`, `--elevation-2-overlay`, `--elevation-3-floating`, `--shadow-raised`, `--glow-accent`, `--bevel-*` | Section 6 |
 | `stroke/thin` | `stroke/hairline` |
-| `--font-mono`, `.t-mono-*` | Label/XS, Caption/M, Body/M or Title/Metric with tabular figures |
-| `--elevation-card`, `--shadow-card` | Nothing: cards are flat. Menus, popovers and toasts take `Elevation/2 Overlay` and dialogs `Elevation/3 Floating` (`foundations.md` section 5) |
-| The draft Studio variables (`bg/*`, `border/default`, `accent/brand`) | Their tokens in `foundations.md` section 1; they no longer exist in the file |
-| The older names (`--bg-*`, `--fill-*`, `--state-primary`, `--ink`, `--background`, `--muted-foreground`, `--editor-accent` and the rest), most of them aliases of a token and some holding a value of their own | The token for the same role in section 2. They were removed in Studio S7, so they draw nothing |
+| `size/control-lg` outside sign in and onboarding | `size/control-md` |
+| The Compact styles and `size/control-compact` outside the editor rails | Default density (`foundations.md` section 7) |
