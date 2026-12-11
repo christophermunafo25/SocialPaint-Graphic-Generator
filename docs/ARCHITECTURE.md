@@ -306,21 +306,23 @@ isolation, the lifecycle, the cascades, and cap concurrency.
 
 ## App shell
 
-At 1024 and wider the window is the app frame (ElevenLabs, Phase E2; every product frame
-of `dQ8bQq3V7Bue5pvFrI2g9X`): `AppShell` lays the Sidebar flush against the window and Main
-beside it on surface/page, with no inset (`--layout-shell-inset`), stops above the local
-backend's banner, and the document does not scroll. The Sidebar
-(`src/app/components/Sidebar.tsx`, component `2218:679`) runs on surface/shell with a
-hairline on its right, 301 wide or a 76 rail, with CJ's lockup on `--logo-ink`, the theme
-toggle and Collapse, five role-gated destinations (members see the first two) and the
-account row, whose Settings button is the avatar when collapsed. Each area's icon comes
-from `areas.ts`, which the nav and the page headers share. Below 1024 a sticky mobile bar with a drop-down nav
-takes its place and the document scrolls.
+At 1024 and wider the window is the app frame (Studio, Phase S2; the Sidebar component
+`8:30` of `YrOEt4BJQa1T45FBZ56TWr`): `AppShell` lays the Sidebar flush against the window
+and Main beside it on surface/page, with no inset (`--layout-shell-inset`), stops above the
+local backend's banner, and the document does not scroll. The Sidebar
+(`src/app/components/Sidebar.tsx`) runs on surface/shell with square corners and a
+border/subtle hairline on its right, 240 wide (`layout/sidebar-width`) or a rail of icons.
+Top to bottom it holds CJ's lockup on `--logo-ink` with the theme toggle and Collapse, the
+workspace switcher, Brand Templates and Generate, the "Studio" group (Creator, Brand Studio
+and Insights, which members don't see) and the account row, whose Settings button is the
+avatar when collapsed. Each area's icon comes from `areas.ts`. Below 1024 a sticky mobile
+bar with a drop-down nav takes its place and the document scrolls.
 
-Main is `layout/Page.tsx`: the page's header in a 64 header row with a hairline under it
-(the `PageHeader` leads with the area's icon), the content under it and Footer Links at
-the foot, each with a 32 gutter. Most pages scroll inside Main as one
-page, header row and links included, with nothing sticky ("scroll"); the Generate thread and History scroll their own region
+Main is `layout/Page.tsx`: the page header (the `PageHeader` primitive: a title or a
+breadcrumb, a status badge, a meta line and the actions; `docs/design-system/patterns.md`
+section 2) 32 from the top and 40 in from the sides, the content 32 under it, and Footer
+Links at the foot. Most pages scroll inside Main as one page, header and links included,
+with nothing sticky ("scroll"); the Generate thread and History scroll their own region
 ("self"); the builder editor fills Main ("bare"). Page Up and Down from the sidebar or the
 page itself reach the content (`layout/useFrameKeys.ts`), and the content returns to the
 top when the route's path changes. The shell reads tokens and the two measures it
@@ -330,24 +332,27 @@ bar's height `--chrome-top`); tenant brand kits never re-color it.
 ## Theming
 
 The platform chrome is styled by the SocialPaint design system
-(`src/styles/socialpaint.css`) and is never re-themed per tenant.
+(`docs/design-system/`, built in `src/styles/`) and is never re-themed per tenant.
 `applyBrandTheme` (src/lib/theme.ts) exposes the active kit's palette as
 `--brand-*` CSS variables for template-adjacent surfaces only; tenant brand
 expression lives in the template graphics. Fonts load via the Google Fonts css2 API or
 runtime `@font-face` with data URLs for uploads (export-safe — see
 `src/lib/render/fonts.ts`).
 
-Token values come from the Figma file "Master UX-UI New Brand Eleven Labs Inspired"
-(`dQ8bQq3V7Bue5pvFrI2g9X`), which replaced "Master UX UI New Brand (Copy)" in the
-ElevenLabs program's Phase E1 (`docs/design/elevenlabs/`), itself the successor of
-"Master UX-UI" (`docs/design/new-brand/`). `design/tokens/master.tokens.json` is its export
+Token values come from the Figma file "SocialPaint · Studio Reimagined"
+(`YrOEt4BJQa1T45FBZ56TWr`), the source of truth since 2026-12-10
+(`docs/design-system/decisions.md`, D5). It replaced "Master UX-UI New Brand Eleven Labs
+Inspired" (`dQ8bQq3V7Bue5pvFrI2g9X`, `docs/design/elevenlabs/`), whose boards stay a
+reference for the Carried components. `design/tokens/master.tokens.json` is its export
 (made with the development plugin in `design/tokens/figma-export/`), and
 `npm run tokens` generates `src/styles/tokens.css` from it with `scripts/build-tokens.mjs`.
 Nobody edits either file by hand. Stylesheets read the semantic tokens and markup uses
-the trimmed `.t-*` text classes; the bridge that pointed older names at them was deleted
-in ElevenLabs Phase E9. `src/styles/socialpaint.css` still holds the first stylesheet's own
-theme layer for the builder popovers and dialogs no frame draws (its header lists what
-is left). `npm run tokens:check`, part of `npm run verify` and CI, fails when
+the trimmed `.t-*` text classes. The older names (the theme layer in `src/styles/socialpaint.css`, the shadcn names in
+`src/styles/theme.css` and the canvas editor's names, most of them aliases of a token)
+were removed in Studio Phase S7, so color, type, space, radius, elevation and motion come
+only from the names `tokens.css` declares; a stylesheet declares only a few layout
+measures of its own, such as the page gutter, the mobile bar's height and the z-index
+steps. `npm run tokens:check`, part of `npm run verify` and CI, fails when
 `tokens.css` is out of date or when a stylesheet redeclares a token it owns, and
 `npm run lint` fails a style prop holding a hex string literal or inline type, outside
 the exempt and ratchet lists in `eslint.config.js`.
@@ -360,8 +365,9 @@ microinteractions built in (`docs/design/elevenlabs/PROMPT.md` section 7) and te
 the happy-dom Vitest project. In development, `/dev/ui` draws those six pages from
 `src/app/dev/boards.json`, one board a page and every component in every variant and
 state in its own Light and Dark panel, then a working sheet of live controls. Screens
-move onto the primitives in the phase that rebuilds them (`docs/design/elevenlabs/PLAN.md`); the
-`.sp-btn`, `.sp-input` and `.sp-chat-*` classes stay until nothing uses them.
+moved onto the primitives in the phases that rebuilt them (`docs/design/elevenlabs/PLAN.md`,
+then `docs/design/studio/PLAN.md`); `.sp-btn` and `.sp-input` are gone, and the
+`.sp-chat-*` classes lay out Generate's thread around the primitives.
 
 The shell is the sidebar (`src/app/components/Sidebar.tsx`: the Figma Sidebar component,
 expanded or collapsed, built on the primitives and styled in `src/styles/shell.css`) and

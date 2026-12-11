@@ -55,9 +55,9 @@ export function TemplateThumbnail({
         fallback={() => (
           <div
             className="w-full h-full flex items-center justify-center"
-            style={{ background: "var(--bg-hover)" }}
+            style={{ background: "var(--surface-sunken)" }}
           >
-            <span style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+            <span className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
               Preview unavailable
             </span>
           </div>

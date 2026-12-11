@@ -104,7 +104,7 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-6"
-      style={{ background: "color-mix(in srgb, var(--text-on-accent) 45%, transparent)" }}
+      style={{ background: "var(--surface-scrim)" }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -123,15 +123,7 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
         }}
       >
         <header className="flex items-center justify-between gap-4 mb-4">
-          <h2
-            style={{
-              fontFamily: "var(--font-head)",
-              fontWeight: "var(--weight-head)",
-              fontSize: "var(--type-cardtitle-size)",
-              letterSpacing: "var(--track-head)",
-              color: "var(--text-primary)",
-            }}
-          >
+          <h2 className="t-title-card" style={{ color: "var(--text-primary)" }}>
             Keyboard shortcuts
           </h2>
           <Button kind="ghost" size="sm" onClick={onClose}>
@@ -144,30 +136,26 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
         >
           {sections(isMac).map((section) => (
             <section key={section.title}>
-              <h3 className="sp-eyebrow" style={{ marginBottom: "var(--space-8)" }}>
+              <h3
+                className="t-label-xs"
+                style={{ marginBottom: "var(--space-8)", color: "var(--text-secondary)" }}
+              >
                 {section.title}
               </h3>
               <dl className="space-y-1">
                 {section.rows.map((row) => (
                   <div key={row.keys + row.what} className="flex items-baseline gap-3">
                     <dt
-                      className="flex-shrink-0 text-right"
+                      className="t-label-xs flex-shrink-0 text-right"
                       style={{
-                        fontFamily: "var(--font-sans)",
                         fontVariantNumeric: "tabular-nums",
-                        fontSize: 11,
                         color: "var(--text-primary)",
                         minWidth: 96,
                       }}
                     >
                       {row.keys}
                     </dt>
-                    <dd
-                      style={{
-                        fontSize: "var(--type-caption-size)",
-                        color: "var(--text-secondary)",
-                      }}
-                    >
+                    <dd className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
                       {row.what}
                     </dd>
                   </div>

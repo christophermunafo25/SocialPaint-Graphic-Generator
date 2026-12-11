@@ -62,13 +62,13 @@ export function RootCrashScreen() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-6"
-      style={{ background: "var(--background)" }}
+      style={{ background: "var(--surface-page)" }}
     >
       <div className="text-center space-y-3" style={{ maxWidth: 420 }}>
-        <p style={{ fontSize: 15, fontWeight: 500, color: "var(--text-primary)" }}>
+        <p className="t-label-l" style={{ color: "var(--text-primary)" }}>
           SocialPaint ran into a problem it couldn't recover from.
         </p>
-        <p style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.6 }}>
+        <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
           Reloading brings you back to your last saved work. Published templates and saved drafts
           aren't affected.
         </p>
