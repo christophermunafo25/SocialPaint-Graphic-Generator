@@ -60,7 +60,7 @@ Never edit `tokens.css` or `master.tokens.json` by hand.
 | Token | Change | Reason |
 |---|---|---|
 | `font/sans` | Inter Tight to Inter, its description dated | CJ moved the interface to Inter (D19) |
-| The 15 text styles | Inter Regular and Medium through `font/sans`; sizes, line heights and tracking unchanged | Each binds its family to `font/sans` |
+| The 15 text styles | Inter Regular and Medium through `font/sans`; sizes, line heights and tracking unchanged (J14) | Each binds its family to `font/sans` |
 
 In `tokens.css` only `--font-sans` changes, to `"Inter Platform"`, the private name the chrome registers its self-hosted Inter under (`scripts/build-tokens.mjs` maps the family).
 

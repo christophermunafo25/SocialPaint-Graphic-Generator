@@ -52,8 +52,9 @@
    direction), in the same roles: Regular (400) for reading text, Medium
    (500) for controls, titles and every heading step. The latin and
    latin-ext files are Google Fonts' Inter v20 subsets (Inter 4.001, wght
-   100 to 900 at the text optical size), the bytes css2 serves tenants,
-   copied from the fidelity harness's recording. Google's subsets lack the
+   100 to 900 at the text optical size), the variable files css2 serves a
+   page that asks for more than one weight of Inter, copied from the
+   fidelity harness's recording. Google's subsets lack the
    change chip's arrows, so the arrows file (U+2190 to 2199) is cut from
    the same build with fontTools, its optical size pinned to text (14)
    like Google's. The faces still declare 400 to 600, and chrome asks for

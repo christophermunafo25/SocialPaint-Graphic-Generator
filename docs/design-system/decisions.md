@@ -24,7 +24,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | D16 | 2026-12-10 | Page spacing is normalized: `space/32` at the top of every page, `space/32` between page sections, `space/16` from a section's header to its content. 01 and 02 were changed to match. Answers Q2 | Every page's main inset and sections |
 | D17 | 2026-12-10 | The favicon is the Slime mark on a black tile (`plate/dark`, 8 corners at 32), with no grain | `src/assets/socialpaint/favicon.svg`, `index.html` |
 | D18 | 2026-12-10 | The optional palette lock in Settings › Workspace stays as it is today: color in Creator is free unless a workspace turns the lock on | Settings › Workspace, `resolveStyle.ts` |
-| D19 | 2026-12-11 | Inter replaces Inter Tight as the one family, in the same roles: Regular for reading text, Medium for controls and titles. Sizes, line heights and tracking stay as the text styles set them | `font/sans` and the 15 text styles in the Studio file, `--font-sans`, the chrome's font files in `src/assets/fonts/inter/` |
+| D19 | 2026-12-11 | Inter replaces Inter Tight as the one family, in the same roles: Regular for reading text, Medium for controls and titles. It replaces the family half of D13; the mono styles stay retired | `font/sans` and the 15 text styles in the Studio file, `--font-sans`, the chrome's font files in `src/assets/fonts/inter/` |
 
 ## Judgement calls
 
@@ -43,6 +43,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | J11 | 2026-12-10 | Screens in the Studio file carry a status label: Spec, Roadmap or Exploration, and roadmap parts inside a Spec screen are flagged on the frame | An AI session must not build a roadmap part by accident | The Creator and Brand Studio · Roadmap pages |
 | J12 | 2026-12-10 | The New template composer has no shadow; `Elevation/Composer` stays with Generate's chat composer | Flat surfaces, shadows only on what floats | Composer styles |
 | J13 | 2026-12-11 | Geist Mono's `@import` leaves `socialpaint.css`, which closes J9 | No fidelity fixture names it, and the harness ran all 112 rows (28 fixtures in four engines) without it with no number moving. A template that names it loads it from css2 like any Google family, and the export embeds it the same way | `socialpaint.css`, `scripts/build-tokens.mjs` |
+| J14 | 2026-12-11 | With Inter (D19) the text styles keep their sizes, line heights and tracking, every size uses Inter's text optical size (14) the way Figma's Inter does, and the faces declare 400 to 600 over files that span 100 to 900 | CJ asked for the family only. Inter Tight is Inter set tighter, so the interface reads roomier at the same tracking, and tracking stays the text styles' call in the Studio file | The 15 text styles, `src/assets/fonts/inter/`, `socialpaint.css` |
 
 ## Open questions
 
