@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Skeleton } from "../primitives";
 
 /** The two sizes a public link's page is previewed at (patterns.md section
  * 12): a phone at 390 by 844 and a desktop window at 1280 by 800. */
@@ -75,6 +76,11 @@ export function DevicePreview({
           className="sp-device__window"
           style={{ width, height, transform: `scale(${scale})` }}
         />
+        {!body && (
+          <div className="sp-device__pending" role="status" aria-label="Loading the preview">
+            <Skeleton width="100%" height="100%" radius="lg" />
+          </div>
+        )}
       </div>
       {body && createPortal(children, body)}
     </div>
@@ -94,35 +100,37 @@ function mirrorDocument(from: Document, to: Document): () => void {
   };
   from.head.childNodes.forEach(copy);
   const copyRoot = () => {
+    const root = to.documentElement;
+    for (const { name } of Array.from(root.attributes)) {
+      if (!from.documentElement.hasAttribute(name)) root.removeAttribute(name);
+    }
     for (const { name, value } of Array.from(from.documentElement.attributes)) {
-      to.documentElement.setAttribute(name, value);
+      root.setAttribute(name, value);
     }
   };
   copyRoot();
+  // Styles added or removed, and a style whose text changes in place (Vite
+  // replaces a style's text while developing).
   const heads = new MutationObserver((records) => {
     for (const r of records) {
-      r.addedNodes.forEach(copy);
-      r.removedNodes.forEach((n) => {
-        copied.get(n)?.parentNode?.removeChild(copied.get(n)!);
-        copied.delete(n);
-      });
+      if (r.target === from.head) {
+        r.addedNodes.forEach(copy);
+        r.removedNodes.forEach((n) => {
+          copied.get(n)?.parentNode?.removeChild(copied.get(n)!);
+          copied.delete(n);
+        });
+        continue;
+      }
+      const style = r.target instanceof Element ? r.target : r.target.parentNode;
+      const clone = style && copied.get(style);
+      if (clone && style) clone.textContent = style.textContent;
     }
   });
-  heads.observe(from.head, { childList: true });
-  // A Vite style updates its text in place while developing.
-  const texts = new MutationObserver((records) => {
-    for (const r of records) {
-      const style = r.target.parentNode ?? r.target;
-      const clone = copied.get(style);
-      if (clone) clone.textContent = style.textContent;
-    }
-  });
-  texts.observe(from.head, { characterData: true, subtree: true });
+  heads.observe(from.head, { childList: true, characterData: true, subtree: true });
   const root = new MutationObserver(copyRoot);
   root.observe(from.documentElement, { attributes: true });
   return () => {
     heads.disconnect();
-    texts.disconnect();
     root.disconnect();
   };
 }

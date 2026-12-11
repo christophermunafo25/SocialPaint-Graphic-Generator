@@ -21,6 +21,7 @@ import { Page } from "../layout/Page";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { elementIcon } from "../builder/elementIcons";
 import { linkState } from "./TemplateLinksDialog";
+import { rememberLinkPageReturn } from "./TemplateLinkPage";
 import { useTemplateActions } from "./useTemplateActions";
 import {
   Badge,
@@ -198,6 +199,11 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
       ? linksState.data.filter((l) => l.templateId === template.id && linkState(l).live)
       : [];
 
+  const openLink = (linkId: string | null) => {
+    rememberLinkPageReturn({ name: "templateHub", templateId: template.id });
+    navigate({ name: "templateLink", templateId: template.id, linkId });
+  };
+
   const copyLink = (token: string) => {
     void navigator.clipboard
       .writeText(publicLinkUrl(window.location.origin, token))
@@ -352,14 +358,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
               </h2>
               {linksReady && published && (
                 <div className="sp-hub-card__actions">
-                  <Button
-                    kind="ghost"
-                    size="sm"
-                    icon={PlusIcon}
-                    onClick={() =>
-                      navigate({ name: "templateLink", templateId: template.id, linkId: null })
-                    }
-                  >
+                  <Button kind="ghost" size="sm" icon={PlusIcon} onClick={() => openLink(null)}>
                     New link
                   </Button>
                 </div>
@@ -372,9 +371,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                     <button
                       type="button"
                       className="ui-reset ui-ring t-label-m sp-hub-link__name"
-                      onClick={() =>
-                        navigate({ name: "templateLink", templateId: template.id, linkId: l.id })
-                      }
+                      onClick={() => openLink(l.id)}
                     >
                       {l.name.trim() || "Untitled link"}
                     </button>

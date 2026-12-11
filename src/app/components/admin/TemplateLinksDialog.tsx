@@ -7,6 +7,7 @@ import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { publicLinkUrl } from "@/lib/publicLink/route";
 import { useRouter } from "../../router";
+import { rememberLinkPageReturn } from "./TemplateLinkPage";
 import { ErrorState } from "../ErrorState";
 import {
   Badge,
@@ -26,8 +27,7 @@ import {
  * P3), where a link is made and its settings and page are edited. One dialog, opened from the fill page, the template chat and
  * Settings › Sharing.
  *
- * A new or regenerated link's address shows here right away, with Copy
- * link. Since migration 0033 (CJ, 2026-09-15) the token is also stored, so
+ * A regenerated link's address shows here right away, with Copy link. Since migration 0033 (CJ, 2026-09-15) the token is also stored, so
  * Settings › Sharing and Insights can copy the link again later. Links made
  * before 0033 have no stored token; New address gives them one. */
 export function TemplateLinksDialog({
@@ -91,8 +91,9 @@ export function TemplateLinksDialog({
     }
   };
 
-  const { navigate } = useRouter();
+  const { route, navigate } = useRouter();
   const open = (linkId: string | null) => {
+    rememberLinkPageReturn(route);
     onClose();
     navigate({ name: "templateLink", templateId: template.id, linkId });
   };

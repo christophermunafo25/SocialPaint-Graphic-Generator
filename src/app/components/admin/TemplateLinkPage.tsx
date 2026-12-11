@@ -23,7 +23,7 @@ import {
   type PageStyle,
 } from "@/lib/publicLink/pageStyle";
 import { resolveImageUrl } from "@/lib/stores/supabase/signedUrls";
-import { useRouter } from "../../router";
+import { useRouter, type Route } from "../../router";
 import { ColorControl } from "../ColorControl";
 import { ErrorState } from "../ErrorState";
 import { SignedImg } from "../SignedImg";
@@ -73,6 +73,7 @@ export function TemplateLinkPage({
   linkId: string | null;
 }) {
   const { company } = useAuth();
+  const { navigate } = useRouter();
   const available = stores.publicLinks.isAvailable();
   const templateState = useAsync(() => stores.templates.get(templateId), [templateId]);
   const companyId = company?.id ?? null;
@@ -99,7 +100,9 @@ export function TemplateLinkPage({
             <Skeleton width="100%" height={36} radius="sm" />
             <Skeleton width="100%" height={36} radius="sm" />
           </div>
-          <div className="sp-linkpage__preview" />
+          <div className="sp-linkpage__preview">
+            <Skeleton width={390} height={600} radius="lg" />
+          </div>
         </div>
       </LinkShell>
     );
@@ -127,18 +130,34 @@ export function TemplateLinkPage({
     return (
       <LinkShell templateId={templateId} templateName={null} title={title}>
         <div className="sp-linkpage__state">
-          <EmptyState icon={LinkIcon} title="This template no longer exists" />
+          <EmptyState
+            icon={LinkIcon}
+            title="This template no longer exists"
+            action={
+              <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
+                Back to Creator
+              </Button>
+            }
+          />
         </div>
       </LinkShell>
     );
   }
   const found = linkState.status === "ready" ? linkState.data : null;
-  if (linkId && !found) {
+  if (linkId && (!found || found.link.revokedAt)) {
     return (
       <LinkShell templateId={templateId} templateName={template.name} title={title}>
         <div className="sp-linkpage__state">
-          <EmptyState icon={LinkIcon} title="This link isn't available">
-            {available ? "It may have been revoked and removed." : UNAVAILABLE}
+          <EmptyState
+            icon={LinkIcon}
+            title={found ? "This link was revoked" : "This link isn't available"}
+            action={
+              <Button kind="neutral" onClick={() => navigate({ name: "templateHub", templateId })}>
+                Back to the template
+              </Button>
+            }
+          >
+            {available ? undefined : UNAVAILABLE}
           </EmptyState>
         </div>
       </LinkShell>
@@ -166,52 +185,64 @@ const NO_DEFAULTS: CompanyLinkDefaults = { allowUploads: true, expiryDays: null,
 /** The link a page just made, so the page it lands on can say so. */
 let justCreated: string | null = null;
 
-/** The top bar and the page under it, without the sidebar (shell.css). */
+/** Where Close goes: the page that opened the link's page, or the
+ * template's hub. Kept across the new link's page becoming its own. */
+let returnTo: Route | null = null;
+/** Remembers the page a link's page was opened from, for Close. */
+export function rememberLinkPageReturn(route: Route): void {
+  returnTo = route;
+}
+const backFrom = (templateId: string): Route => returnTo ?? { name: "templateHub", templateId };
+
+/** The top bar and the page under it, without the sidebar (shell.css):
+ * Close, then the breadcrumb, then the page's action. */
 function LinkShell({
   templateId,
   templateName,
   title,
-  onClose,
+  onLeave,
   action,
   children,
 }: {
   templateId: string;
   templateName: string | null;
   title: string;
-  /** Close, when leaving needs a word first; otherwise it opens the hub. */
-  onClose?(): void;
+  /** Leaving, when it needs a word first; otherwise it simply goes. */
+  onLeave?(to: Route): void;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { navigate } = useRouter();
-  const toHub = () => navigate({ name: "templateHub", templateId });
+  const leave = onLeave ?? ((to: Route) => navigate(to));
   return (
     <div className="sp-linkpage">
       <header className="sp-linkpage__bar">
-        <nav className="sp-linkpage__crumbs" aria-label="Breadcrumb">
+        <div className="sp-linkpage__lead">
           <IconButton
             variant="ghost"
             size="sm"
             icon={CloseIcon}
             label="Close"
-            onClick={onClose ?? toHub}
+            onClick={() => leave(backFrom(templateId))}
           />
-          {templateName !== null && (
-            <>
-              <button
-                type="button"
-                className="ui-reset ui-ring t-label-m sp-linkpage__crumb"
-                onClick={onClose ?? toHub}
-              >
-                {templateName || "Untitled template"}
-              </button>
-              <ChevronRightIcon size={14} className="ui-icon sp-linkpage__chevron" aria-hidden />
-            </>
-          )}
-          <span className="t-label-m sp-linkpage__here" aria-current="page">
-            {title}
-          </span>
-        </nav>
+          <nav className="sp-linkpage__crumbs" aria-label="Breadcrumb">
+            {templateName !== null && (
+              <>
+                <button
+                  type="button"
+                  className="ui-reset ui-ring t-label-m sp-linkpage__crumb"
+                  onClick={() => leave({ name: "templateHub", templateId })}
+                >
+                  {templateName || "Untitled template"}
+                </button>
+                <ChevronRightIcon size={14} className="ui-icon sp-linkpage__chevron" aria-hidden />
+              </>
+            )}
+            <span className="t-label-m sp-linkpage__here" aria-current="page">
+              {title}
+            </span>
+          </nav>
+        </div>
         <div className="sp-linkpage__end">{action}</div>
       </header>
       {children}
@@ -427,45 +458,98 @@ function LinkEditor({
 
   /** Set once the page leaves on purpose, so leaving does not ask. */
   const leaving = useRef(false);
-  const [asking, setAsking] = useState(false);
-  const toHub = () => {
+  /** Where leaving was headed when it stopped to ask. */
+  const [asking, setAsking] = useState<Route | null>(null);
+  const go = (to: Route) => {
     leaving.current = true;
-    navigate({ name: "templateHub", templateId: template.id });
+    returnTo = null;
+    navigate(to);
   };
-  const close = () => (dirty ? setAsking(true) : toHub());
+  const leave = (to: Route) => (dirty ? setAsking(to) : go(to));
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
 
   useEffect(() => {
     if (!dirty) return;
     const hold = (e: BeforeUnloadEvent) => {
-      if (leaving.current) return;
       e.preventDefault();
+      e.returnValue = "";
     };
     window.addEventListener("beforeunload", hold);
     return () => window.removeEventListener("beforeunload", hold);
   }, [dirty]);
-  const closeRef = useRef(close);
-  closeRef.current = close;
+  // Back asks too. The router cannot refuse a step back, so while there are
+  // changes the page stands on a second history entry of its own address:
+  // Back lands on the same page, which puts the entry back and asks.
+  const guarded = useRef(false);
+  useEffect(() => {
+    if (!dirty || guarded.current) return;
+    window.history.pushState(window.history.state, "", window.location.href);
+    guarded.current = true;
+  }, [dirty]);
+  const templateId = template.id;
+  useEffect(() => {
+    const onPop = () => {
+      if (!guarded.current || leaving.current) return;
+      guarded.current = false;
+      if (!dirtyRef.current) return;
+      window.history.pushState(window.history.state, "", window.location.href);
+      guarded.current = true;
+      setAsking(backFrom(templateId));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [templateId]);
+  const leaveRef = useRef(leave);
+  leaveRef.current = leave;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || asking) return;
       if (document.querySelector("[role=dialog], [role=listbox], [role=menu]")) return;
-      if (!dirtyRef.current) closeRef.current();
+      if (!dirtyRef.current) leaveRef.current(backFrom(templateId));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [asking]);
-  const dirtyRef = useRef(dirty);
-  dirtyRef.current = dirty;
+  }, [asking, templateId]);
 
   const capId = "sp-linkpage-cap";
-  const address = token ? publicLinkUrl(window.location.origin, token) : "";
+  const addressId = "sp-linkpage-address";
+  const [liveToken, setLiveToken] = useState(token);
+  const address = liveToken ? publicLinkUrl(window.location.origin, liveToken) : "";
   const [copied, setCopied] = useState(false);
   const copy = () => {
     if (!address) return;
-    void navigator.clipboard.writeText(address).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard.writeText(address).then(
+      () => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      },
+      () => setError("Couldn't copy the link. Try again."),
+    );
+  };
+  // A link just made: focus lands on its address, ready to copy.
+  useEffect(() => {
+    if (status === "Link created") document.getElementById(addressId)?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [confirming, setConfirming] = useState<"regenerate" | "revoke" | null>(null);
+  const act = async (kind: "regenerate" | "revoke") => {
+    if (!link || !companyId) return;
+    setConfirming(null);
+    setError(null);
+    try {
+      if (kind === "regenerate") {
+        const made = await stores.publicLinks.regenerate(companyId, link.id);
+        setLiveToken(made.token);
+        setStatus("New address made");
+      } else {
+        await stores.publicLinks.revoke(companyId, link.id);
+        go(backFrom(template.id));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't work. Try again.");
+    }
   };
 
   const logos = logoOptions(context);
@@ -481,8 +565,8 @@ function LinkEditor({
     <LinkShell
       templateId={template.id}
       templateName={template.name}
-      title={link ? link.name.trim() || "Untitled link" : "New public link"}
-      onClose={close}
+      title={link ? opened.name.trim() || "Untitled link" : "New public link"}
+      onLeave={leave}
       action={
         <>
           {error && (
@@ -505,17 +589,52 @@ function LinkEditor({
       }
     >
       <Modal
-        open={asking}
-        onOpenChange={(next) => !next && setAsking(false)}
+        open={asking !== null}
+        onOpenChange={(next) => !next && setAsking(null)}
         title="Discard your changes?"
       >
         <ModalBody>The changes you made to this link haven't been saved.</ModalBody>
         <ModalActions>
-          <Button kind="neutral" onClick={() => setAsking(false)}>
+          <Button kind="neutral" onClick={() => setAsking(null)}>
             Keep editing
           </Button>
-          <Button kind="primary" onClick={toHub}>
+          <Button kind="destructive" onClick={() => asking && go(asking)}>
             Discard changes
+          </Button>
+        </ModalActions>
+      </Modal>
+      <Modal
+        open={confirming === "regenerate"}
+        onOpenChange={(next) => !next && setConfirming(null)}
+        title="Make a new address?"
+      >
+        <ModalBody>
+          You'll get a new address to share, and the old one stops working straight away.
+        </ModalBody>
+        <ModalActions>
+          <Button kind="neutral" onClick={() => setConfirming(null)}>
+            Cancel
+          </Button>
+          <Button kind="primary" onClick={() => void act("regenerate")}>
+            New address
+          </Button>
+        </ModalActions>
+      </Modal>
+      <Modal
+        open={confirming === "revoke"}
+        onOpenChange={(next) => !next && setConfirming(null)}
+        title="Revoke this link?"
+      >
+        <ModalBody>
+          Anyone who opens it from here on gets a page saying the link no longer works. This cannot
+          be undone.
+        </ModalBody>
+        <ModalActions>
+          <Button kind="neutral" onClick={() => setConfirming(null)}>
+            Cancel
+          </Button>
+          <Button kind="destructive" onClick={() => void act("revoke")}>
+            Revoke link
           </Button>
         </ModalActions>
       </Modal>
@@ -544,8 +663,18 @@ function LinkEditor({
             </Field>
             {address && (
               <Field label="Address" action={{ label: copied ? "Copied" : "Copy", onClick: copy }}>
-                <Input readOnly value={address} />
+                <Input id={addressId} readOnly value={address} />
               </Field>
+            )}
+            {link && (
+              <div className="sp-linkpage__linkactions">
+                <Button kind="neutral" size="sm" onClick={() => setConfirming("regenerate")}>
+                  New address
+                </Button>
+                <Button kind="neutral" size="sm" onClick={() => setConfirming("revoke")}>
+                  Revoke link
+                </Button>
+              </div>
             )}
           </section>
 
@@ -569,19 +698,17 @@ function LinkEditor({
               />
             </Field>
             <div className="ui-field">
-              <span className="t-label-xs ui-field__label" id="sp-linkpage-logo">
-                Logo
-              </span>
+              <span className="t-label-xs ui-field__label">Logo</span>
               <div className="sp-linkpage__logo">
                 <span className="sp-linkpage__logotile" aria-hidden>
                   {header && "logo" in header ? (
                     <SignedImg src={header.logo.url} alt="" />
-                  ) : (
+                  ) : header ? (
                     <span className="t-label-m">{(context.workspaceName || "?").slice(0, 1)}</span>
-                  )}
+                  ) : null}
                 </span>
                 <Select<string>
-                  ariaLabel="What heads the page"
+                  ariaLabel="Logo"
                   value={logoValue}
                   options={logos}
                   onSelect={(next) =>

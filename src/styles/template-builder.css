@@ -2026,7 +2026,9 @@
   background: var(--surface-raised);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
-/* Close, the template's name, a chevron and the page's own name, 8 apart. */
+/* Close, then the template's name, a chevron and the page's own name, 8
+   apart. */
+.sp-linkpage__lead,
 .sp-linkpage__crumbs {
   display: flex;
   align-items: center;
@@ -2172,10 +2174,10 @@
 .sp-linkpage__swatch[data-default] > span {
   background: linear-gradient(
     135deg,
-    var(--surface-field) calc(50% - 1px),
-    var(--border-strong) calc(50% - 1px),
-    var(--border-strong) calc(50% + 1px),
-    var(--surface-field) calc(50% + 1px)
+    var(--surface-field) calc(50% - var(--stroke-hairline)),
+    var(--border-strong) calc(50% - var(--stroke-hairline)),
+    var(--border-strong) calc(50% + var(--stroke-hairline)),
+    var(--surface-field) calc(50% + var(--stroke-hairline))
   );
 }
 .sp-linkpage__swatch[aria-pressed="true"],
@@ -2186,6 +2188,11 @@
   margin-left: var(--space-4);
   color: var(--text-primary);
   white-space: nowrap;
+}
+/* New address and Revoke link, under the address. */
+.sp-linkpage__linkactions {
+  display: flex;
+  gap: var(--space-8);
 }
 .sp-linkpage__toggle {
   display: flex;
@@ -2226,8 +2233,32 @@
   background: var(--surface-page);
   box-shadow: var(--elevation-1-raised);
 }
+.sp-device__pending {
+  position: absolute;
+  inset: 0;
+}
 .sp-device__window {
   display: block;
   border: 0;
   transform-origin: 0 0;
+}
+/* Below 1024 the settings and the preview stack and the page scrolls as
+   one, the preview 24 under the settings at the room it has. */
+@media (max-width: 1023px) {
+  .sp-linkpage {
+    height: auto;
+  }
+  .sp-linkpage__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-linkpage__settings {
+    overflow: visible;
+    padding: var(--space-24) var(--space-20);
+  }
+  .sp-linkpage__preview {
+    padding: var(--space-24) var(--space-20);
+  }
+  .sp-linkpage__preview .sp-device {
+    height: 70svh;
+  }
 }

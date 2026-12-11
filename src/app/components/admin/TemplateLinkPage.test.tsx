@@ -4,7 +4,7 @@
 
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { TemplateLink, TemplateSchema } from "@/lib/types";
 
@@ -16,6 +16,8 @@ const stores = vi.hoisted(() => ({
     listAll: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    revoke: vi.fn(),
+    regenerate: vi.fn(),
   },
 }));
 vi.mock("@/lib/stores", () => ({ stores }));
@@ -93,6 +95,8 @@ beforeEach(() => {
   stores.publicLinks.listAll.mockResolvedValue([{ ...link, templateId: "t1", token: "tok" }]);
   stores.publicLinks.create.mockResolvedValue({ link: { ...link, id: "l2" }, token: "new" });
   stores.publicLinks.update.mockResolvedValue(link);
+  stores.publicLinks.revoke.mockResolvedValue(link);
+  stores.publicLinks.regenerate.mockResolvedValue({ link, token: "fresh" });
 });
 
 describe("TemplateLinkPage", () => {
@@ -172,5 +176,71 @@ describe("TemplateLinkPage", () => {
   it("says a link that is gone is not available", async () => {
     render(<TemplateLinkPage templateId="t1" linkId="missing" />);
     expect(await screen.findByText("This link isn't available")).toBeTruthy();
+  });
+  it("ends a link on the last moment of the day chosen, in the admin's timezone", async () => {
+    render(<TemplateLinkPage templateId="t1" linkId={null} />);
+    const day = (await screen.findByLabelText(/^Stops working/)) as HTMLInputElement;
+    await userEvent.type(day, "2031-03-14");
+    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
+    await waitFor(() => expect(stores.publicLinks.create).toHaveBeenCalled());
+    const sent = stores.publicLinks.create.mock.calls[0][2];
+    expect(sent.expiresAt).toBe(new Date("2031-03-14T23:59:59").toISOString());
+  });
+
+  it("leaves an existing link's end date out of a save that did not touch it", async () => {
+    stores.publicLinks.list.mockResolvedValue([
+      { ...link, expiresAt: new Date("2031-03-14T23:59:59").toISOString() },
+    ]);
+    render(<TemplateLinkPage templateId="t1" linkId="l1" />);
+    await userEvent.type(await screen.findByLabelText(/^Open limit/), "20");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(stores.publicLinks.update).toHaveBeenCalledWith("c1", "l1", { useCap: 20 }),
+    );
+  });
+
+  it("shows the new name in the top bar once it is saved", async () => {
+    render(<TemplateLinkPage templateId="t1" linkId="l1" />);
+    const name = await screen.findByLabelText("Name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Spring fair");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByText("Saved");
+    expect(screen.getByText("Spring fair", { selector: "[aria-current=page]" })).toBeTruthy();
+  });
+
+  it("closes on Escape while nothing changed, and stays once something has", async () => {
+    render(<TemplateLinkPage templateId="t1" linkId={null} />);
+    const name = await screen.findByLabelText("Name");
+    await userEvent.type(name, "Spring fair");
+    await userEvent.keyboard("{Escape}");
+    expect(navigate).not.toHaveBeenCalled();
+    await userEvent.clear(name);
+    await userEvent.keyboard("{Escape}");
+    expect(navigate).toHaveBeenCalledWith({ name: "templateHub", templateId: "t1" });
+  });
+
+  it("asks when Back would throw changes away", async () => {
+    render(<TemplateLinkPage templateId="t1" linkId={null} />);
+    await userEvent.type(await screen.findByLabelText("Name"), "Spring fair");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(await screen.findByRole("dialog", { name: "Discard your changes?" })).toBeTruthy();
+  });
+
+  it("revokes a link after asking, and leaves its page", async () => {
+    render(<TemplateLinkPage templateId="t1" linkId="l1" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Revoke link" }));
+    expect(stores.publicLinks.revoke).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog", { name: "Revoke this link?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Revoke link" }));
+    await waitFor(() => expect(stores.publicLinks.revoke).toHaveBeenCalledWith("c1", "l1"));
+    expect(navigate).toHaveBeenCalledWith({ name: "templateHub", templateId: "t1" });
+  });
+
+  it("does not edit a revoked link", async () => {
+    stores.publicLinks.list.mockResolvedValue([{ ...link, revokedAt: T0 }]);
+    render(<TemplateLinkPage templateId="t1" linkId="l1" />);
+    expect(await screen.findByText("This link was revoked")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
   });
 });
