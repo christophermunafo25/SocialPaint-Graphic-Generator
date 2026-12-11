@@ -20,7 +20,7 @@ import { ErrorState } from "../ErrorState";
 import { Page } from "../layout/Page";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { elementIcon } from "../builder/elementIcons";
-import { linkState, TemplateLinksDialog } from "./TemplateLinksDialog";
+import { linkState } from "./TemplateLinksDialog";
 import { useTemplateActions } from "./useTemplateActions";
 import {
   Badge,
@@ -103,12 +103,10 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
     [company],
   );
   const linksReady = stores.publicLinks.isAvailable();
-  const [linksVersion, setLinksVersion] = useState(0);
   const linksState = useAsync<CompanyTemplateLink[]>(
     () => (company && linksReady ? stores.publicLinks.listAll(company.id) : Promise.resolve([])),
-    [company, linksReady, linksVersion],
+    [company, linksReady],
   );
-  const [sharing, setSharing] = useState(false);
 
   const editButton = useRef<HTMLButtonElement>(null);
   const actions = useTemplateActions({
@@ -255,15 +253,6 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   return (
     <Page header={header}>
       {actions.elements}
-      {sharing && (
-        <TemplateLinksDialog
-          template={template}
-          onClose={() => {
-            setSharing(false);
-            setLinksVersion((v) => v + 1);
-          }}
-        />
-      )}
       <div className="sp-hub">
         <div className="sp-hub__main">
           <section className="sp-hub-card" aria-labelledby="sp-hub-sizes">
@@ -363,7 +352,14 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
               </h2>
               {linksReady && published && (
                 <div className="sp-hub-card__actions">
-                  <Button kind="ghost" size="sm" icon={PlusIcon} onClick={() => setSharing(true)}>
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    icon={PlusIcon}
+                    onClick={() =>
+                      navigate({ name: "templateLink", templateId: template.id, linkId: null })
+                    }
+                  >
                     New link
                   </Button>
                 </div>
@@ -376,7 +372,9 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                     <button
                       type="button"
                       className="ui-reset ui-ring t-label-m sp-hub-link__name"
-                      onClick={() => setSharing(true)}
+                      onClick={() =>
+                        navigate({ name: "templateLink", templateId: template.id, linkId: l.id })
+                      }
                     >
                       {l.name.trim() || "Untitled link"}
                     </button>

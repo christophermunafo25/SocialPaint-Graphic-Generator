@@ -1,6 +1,7 @@
-// The Public links dialog's body (new look, 168:758): the form, the rows,
-// the confirmations that guard Revoke and New address, and Customize page
-// (migration 0053), which edits the link's page where it stands.
+// The Public links dialog's body (new look, 168:758): the rows, the way to
+// a link's own page (Studio 06), and the confirmations that guard Revoke
+// and New address. Then Customize page (migration 0053), the in-place
+// editor, which no part of the product opens since Studio S5.
 
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -33,6 +34,8 @@ vi.mock("../SchemaRenderer", () => ({
 }));
 
 const { PublicLinksBody } = await import("./TemplateLinksDialog");
+const { LinkPageEditor } = await import("./LinkPageEditor");
+const { NO_PAGE_CONTEXT, isCustomPage } = await import("./linkPage");
 
 const LINK: TemplateLink = {
   id: "link-1",
@@ -91,7 +94,6 @@ const KIT = { colors: [{ key: "ink", name: "Ink", hex: "#13233A" }] } as unknown
 function setup(over: Partial<React.ComponentProps<typeof PublicLinksBody>> = {}) {
   const props: React.ComponentProps<typeof PublicLinksBody> = {
     state: "ready",
-    defaults: { allowUploads: true, expiryDays: null, useCap: null },
     links: [LINK],
     loadError: false,
     onRetryLoad: vi.fn(),
@@ -99,12 +101,10 @@ function setup(over: Partial<React.ComponentProps<typeof PublicLinksBody>> = {})
     error: null,
     freshUrl: null,
     missingAssets: null,
-    onCreate: vi.fn(),
     onRevoke: vi.fn(),
     onRegenerate: vi.fn(),
-    onPin: vi.fn(),
-    onToggleUploads: vi.fn(),
-    onSavePage: vi.fn(async () => {}),
+    onNew: vi.fn(),
+    onEdit: vi.fn(),
     ...over,
   };
   render(<PublicLinksBody {...props} />);
@@ -112,13 +112,21 @@ function setup(over: Partial<React.ComponentProps<typeof PublicLinksBody>> = {})
 }
 
 describe("PublicLinksBody", () => {
-  it("creates a link from the form", async () => {
+  it("opens the page for a new link", async () => {
     const props = setup();
-    await userEvent.type(screen.getByLabelText("Name"), "Speakers");
-    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
-    expect(props.onCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Speakers", allowUploads: true, useCap: null }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "New link" }));
+    expect(props.onNew).toHaveBeenCalled();
+  });
+
+  it("opens a link's own page from Edit", async () => {
+    const props = setup();
+    await userEvent.click(screen.getByRole("button", { name: "Edit Recruiting partners" }));
+    expect(props.onEdit).toHaveBeenCalledWith(LINK);
+  });
+
+  it("offers no Edit on a revoked link", () => {
+    setup({ links: [{ ...LINK, revokedAt: "2026-09-20T12:00:00.000Z" }] });
+    expect(screen.queryByRole("button", { name: "Edit Recruiting partners" })).toBeNull();
   });
 
   it("shows a link's state and stats", () => {
@@ -144,57 +152,57 @@ describe("PublicLinksBody", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy link" }));
   });
 
-  it("shows Customize on a link whose page is the default", () => {
-    setup();
-    const customize = screen.getByRole("button", {
-      name: "Customize the page for Recruiting partners",
-    });
-    const row = customize.closest(".sp-links__toggle") as HTMLElement;
-    expect(within(row).getByText("Page")).toBeTruthy();
-    expect(screen.queryByText("Customized")).toBeNull();
-  });
-
-  it("marks a link with a page of its own Customized, with Edit", () => {
-    setup({ links: [{ ...LINK, heading: "Tell people you're going" }] });
-    expect(screen.getAllByText("Customized")).toHaveLength(1);
-    expect(
-      screen.getByRole("button", { name: "Edit the page for Recruiting partners" }),
-    ).toBeTruthy();
-  });
-
-  it("sends a new link's page with Create link", async () => {
-    const props = setup();
-    await userEvent.click(screen.getByRole("button", { name: "Customize the page" }));
-    const dialog = await screen.findByRole("dialog", { name: "Customize page" });
-    await userEvent.type(within(dialog).getByLabelText("Heading"), "Show you're speaking");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Customize page" })).toBeNull(),
-    );
-    expect(screen.getByRole("button", { name: "Edit the page" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
-    expect(props.onCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ heading: "Show you're speaking", message: null, pageStyle: null }),
-    );
-    // The form starts the next link on the default page.
-    expect(screen.getByRole("button", { name: "Customize the page" })).toBeTruthy();
-  });
-
-  it("creates a link without a page when none was set", async () => {
-    const props = setup();
-    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
-    const input = vi.mocked(props.onCreate).mock.calls[0][0];
-    expect("heading" in input).toBe(false);
-    expect("pageStyle" in input).toBe(false);
-  });
-
   it("explains a backend with no links", () => {
     setup({ state: "unavailable" });
-    expect(screen.queryByRole("button", { name: "Create link" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "New link" })).toBeNull();
   });
 });
 
+/** Customize page on one link, opened as the dialog's rows opened it. */
+function setupEditor(
+  over: {
+    links?: TemplateLink[];
+    pageContext?: PageContext;
+    onSavePage?: (link: TemplateLink, page: import("./linkPage").LinkPage) => Promise<void>;
+  } = {},
+) {
+  const props = {
+    links: over.links ?? [LINK],
+    pageContext: over.pageContext ?? NO_PAGE_CONTEXT,
+    onSavePage: over.onSavePage ?? vi.fn(async () => {}),
+  };
+  const link = props.links[0];
+  function Harness() {
+    const [open, setOpen] = React.useState(false);
+    const page = { heading: link.heading, message: link.message, pageStyle: link.pageStyle };
+    const action = isCustomPage(page) ? "Edit" : "Customize";
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          {`${action} the page for ${link.name}`}
+        </button>
+        <LinkPageEditor
+          open={open}
+          page={page}
+          context={props.pageContext}
+          variantId={link.pinnedVariantId}
+          allowUploads={link.allowUploads}
+          confirmLabel="Save page"
+          onCancel={() => setOpen(false)}
+          onConfirm={async (next) => {
+            await props.onSavePage(link, next);
+            setOpen(false);
+          }}
+        />
+      </>
+    );
+  }
+  render(<Harness />);
+  return props;
+}
+
 describe("Customize page", () => {
+  const setup = setupEditor;
   const openCustomize = async (name = "Customize the page for Recruiting partners") => {
     await userEvent.click(screen.getByRole("button", { name }));
     return screen.findByRole("dialog", { name: "Customize page" });

@@ -147,6 +147,14 @@ describe("A template's hub (Studio 03)", () => {
     expect(navigate).toHaveBeenCalledWith({ name: "bulk", templateId: "t1" });
   });
 
+  it("opens a link's own page from its name, and a new one from New link", async () => {
+    renderHub();
+    await userEvent.click(await screen.findByRole("button", { name: "Career fair" }));
+    expect(navigate).toHaveBeenCalledWith({ name: "templateLink", templateId: "t1", linkId: "l1" });
+    await userEvent.click(screen.getByRole("button", { name: "New link" }));
+    expect(navigate).toHaveBeenCalledWith({ name: "templateLink", templateId: "t1", linkId: null });
+  });
+
   it("keeps Edit off its More menu, since Edit design is right there", async () => {
     renderHub();
     await userEvent.click(

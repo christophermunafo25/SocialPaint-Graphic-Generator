@@ -34,6 +34,8 @@ const TABLE: Array<[url: string, admin: string, member: string]> = [
   ["/template-builder/start", "newTemplate", "portal"],
   ["/template-builder/t1", "builder", "portal"],
   ["/template-builder/t1/overview", "templateHub", "portal"],
+  ["/template-builder/t1/links/new", "templateLink", "portal"],
+  ["/template-builder/t1/links/l1", "templateLink", "portal"],
   ["/template-builder?size=1080x1350&sort=name&view=list", "adminTemplates", "portal"],
   ["/insights", "dashboard", "portal"],
   ["/brand-studio", "brandStudio", "portal"],
@@ -72,6 +74,14 @@ describe("every address, for each role", () => {
     expect(routeToUrl({ name: "templateHub", templateId: "t1" })).toBe(
       "/template-builder/t1/overview",
     );
+    expect(routeToUrl({ name: "templateLink", templateId: "t1", linkId: null })).toBe(
+      "/template-builder/t1/links/new",
+    );
+    expect(urlToRoute("/template-builder/t1/links/l1", "")).toEqual({
+      name: "templateLink",
+      templateId: "t1",
+      linkId: "l1",
+    });
   });
 
   it("rewrites the old People addresses to Settings › People", () => {

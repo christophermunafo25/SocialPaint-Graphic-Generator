@@ -104,6 +104,9 @@ export type Route =
   /** A template's hub (Studio 03, PLAN.md P1): what it is, its sizes and
    * variations, what members fill and how it is shared. */
   | { name: "templateHub"; templateId: string }
+  /** A public link's focused page (Studio 06, PLAN.md P3): a new link when
+   * `linkId` is null, otherwise that link's settings. */
+  | { name: "templateLink"; templateId: string; linkId: string | null }
   /** `reflow` ("1080x1920") is the create-a-version handoff: the builder
    * loads the (freshly duplicated) template and reflows it to this size as
    * an unsaved change for review, then strips the param so a refresh after
@@ -204,6 +207,10 @@ export function routeToUrl(route: Route): string {
       return "/template-builder/start";
     case "templateHub":
       return `/template-builder/${encodeURIComponent(route.templateId)}/overview`;
+    case "templateLink":
+      return `/template-builder/${encodeURIComponent(route.templateId)}/links/${
+        route.linkId ? encodeURIComponent(route.linkId) : "new"
+      }`;
     case "builder": {
       const base = route.templateId
         ? `/template-builder/${encodeURIComponent(route.templateId)}`
@@ -286,7 +293,7 @@ const parsePlatform = (raw: string | null): PlatformId | undefined =>
  * dead end. */
 export function urlToRoute(pathname: string, search: string): Route {
   const params = new URLSearchParams(search);
-  const [head, tail, third] = pathname.split("/").filter(Boolean);
+  const [head, tail, third, fourth] = pathname.split("/").filter(Boolean);
 
   switch (head) {
     case "onboarding":
@@ -333,6 +340,12 @@ export function urlToRoute(pathname: string, search: string): Route {
         };
       }
       if (tail === "start") return { name: "newTemplate" };
+      if (third === "links" && fourth)
+        return {
+          name: "templateLink",
+          templateId: decodeURIComponent(tail),
+          linkId: fourth === "new" ? null : decodeURIComponent(fourth),
+        };
       if (third === "overview")
         return { name: "templateHub", templateId: decodeURIComponent(tail) };
       return {
@@ -437,6 +450,7 @@ const ADMIN_ONLY: ReadonlySet<Route["name"]> = new Set([
   "adminTemplates",
   "newTemplate",
   "templateHub",
+  "templateLink",
   "builder",
   "brandStudio",
   "dashboard",

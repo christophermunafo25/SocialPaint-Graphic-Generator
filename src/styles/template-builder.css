@@ -2004,3 +2004,230 @@
   padding: var(--space-16);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
+
+/* ── A public link's page (Studio 06 `18:1316`, patterns.md sections 11 and
+   12): the 56 top bar, then a 560 settings column on surface/raised beside
+   the live preview on surface/stage. The Sidebar steps out (shell.css). ── */
+.sp-linkpage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.sp-linkpage__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  height: 56px; /* as drawn */
+  padding: 0 var(--space-12);
+  background: var(--surface-raised);
+  box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
+}
+/* Close, the template's name, a chevron and the page's own name, 8 apart. */
+.sp-linkpage__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.sp-linkpage__crumb {
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-linkpage__crumb:hover {
+  color: var(--text-primary);
+}
+.sp-linkpage__chevron {
+  flex: none;
+  color: var(--text-secondary);
+}
+.sp-linkpage__here {
+  overflow: hidden;
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-linkpage__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-12);
+}
+.sp-linkpage__status {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.sp-linkpage__status:empty {
+  display: none;
+}
+.sp-linkpage__error {
+  margin: 0;
+  color: var(--feedback-error-text);
+}
+
+.sp-linkpage__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 560px minmax(0, 1fr); /* as drawn */
+  min-height: 0;
+}
+.sp-linkpage__state {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: var(--space-40);
+}
+/* Sections 32 apart, 32 from the top and 40 in from the sides; fields 16
+   apart inside a section, under its Label/L title. */
+.sp-linkpage__settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  min-height: 0;
+  padding: var(--space-32) var(--space-40);
+  overflow-y: auto;
+  background: var(--surface-raised);
+}
+.sp-linkpage__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.sp-linkpage__section > h2 {
+  margin: 0;
+  color: var(--text-primary);
+}
+.sp-linkpage__note {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.sp-linkpage__logo,
+.sp-linkpage__variation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.sp-linkpage__logotile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+.sp-linkpage__logotile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sp-linkpage__logoselect,
+.sp-linkpage__variant {
+  flex: 1;
+  min-width: 0;
+}
+/* The three colors side by side where they fit, 40 apart. */
+.sp-linkpage__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-40);
+}
+.sp-linkpage__color {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.sp-linkpage__colorlabel {
+  color: var(--text-secondary);
+}
+.sp-linkpage__swatches {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+/* A 24 dot in a 32 target; the chosen one wears a 2 ring around it. */
+.sp-linkpage__swatch,
+.sp-linkpage__custom {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: var(--radius-full);
+}
+.sp-linkpage__swatch > span {
+  width: var(--space-24);
+  height: var(--space-24);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+}
+.sp-linkpage__swatch[data-default] > span {
+  background: linear-gradient(
+    135deg,
+    var(--surface-field) calc(50% - 1px),
+    var(--border-strong) calc(50% - 1px),
+    var(--border-strong) calc(50% + 1px),
+    var(--surface-field) calc(50% + 1px)
+  );
+}
+.sp-linkpage__swatch[aria-pressed="true"],
+.sp-linkpage__custom[data-chosen] {
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--text-primary);
+}
+.sp-linkpage__colorname {
+  margin-left: var(--space-4);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.sp-linkpage__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  color: var(--text-primary);
+}
+.sp-linkpage__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+/* The preview: Phone or Desktop 64 from the top, the visitor's page 24
+   under it at the device's size, scaled down when the room is smaller. */
+.sp-linkpage__preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  min-height: 0;
+  padding: var(--space-64) var(--space-40) var(--space-40);
+  background: var(--surface-stage);
+}
+.sp-device {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 0;
+}
+.sp-device__frame {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--surface-page);
+  box-shadow: var(--elevation-1-raised);
+}
+.sp-device__window {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}

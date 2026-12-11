@@ -28,6 +28,7 @@ export function PublicFrame({
   workspace = null,
   page = null,
   edit,
+  preview = false,
   children,
 }: {
   /** "loading" holds the header's place with a bone while the link opens,
@@ -37,10 +38,13 @@ export function PublicFrame({
   page?: PublicPage | null;
   /** Customize page's controls, when the frame is being edited. */
   edit?: PublicFrameEdit;
+  /** Drawn as a preview inside the app (a public link's page): the app's
+   * own theme stays as it is around it and the attribution is not a link. */
+  preview?: boolean;
   children: React.ReactNode;
 }) {
   const look = useMemo(() => pageLook(page), [page]);
-  useHeldColorScheme(edit ? null : look.theme);
+  useHeldColorScheme(edit || preview ? null : look.theme);
   const rootRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const hasIntro = Boolean(edit) || Boolean(page && (page.heading || page.message));
@@ -74,7 +78,7 @@ export function PublicFrame({
           {children}
         </div>
       </main>
-      <PublicAttribution linked={!edit} />
+      <PublicAttribution linked={!edit && !preview} />
     </div>
   );
 }
