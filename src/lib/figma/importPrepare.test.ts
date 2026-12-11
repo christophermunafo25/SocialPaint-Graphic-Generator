@@ -287,6 +287,38 @@ describe("measureLimits, more", () => {
     expect(limitOverflows({ fields: beside, ...CANVAS }, {}, null, measure)).toEqual([]);
   });
 
+  it("measures a pill on the canvas it was given, wide or tall", () => {
+    const on = (canvasWidth: number, canvasHeight: number) =>
+      measureLimits([pill({ y: 100 })], {
+        limits: [],
+        kit: null,
+        measure,
+        canvasWidth,
+        canvasHeight,
+      }).fields[0].maxLength;
+    // Held left 100 in on a canvas 1000 wide and 400 tall, it may run to
+    // 900, as on a square one.
+    expect(on(1000, 400)).toBe(68);
+    // On one 400 wide it has the 200 to the margin it keeps: 16 fit.
+    expect(on(400, 1000)).toBe(14);
+  });
+
+  it("measures a pill with the kit's type styles, as the template paints with them", () => {
+    // The kit's style sets 40px where the layer said 20, so "One two three"
+    // shows a 300px plate. Centred with no room beside it, the limit is
+    // measured from that plate, as it is at 20px: 12.
+    const kit: BrandKit = {
+      id: "k",
+      companyId: "co-1",
+      colors: [],
+      guidelines: [],
+      typeStyles: [{ key: "cta", name: "Call to action", fontSizePx: 40 }],
+    };
+    const bound = pill({ x: 450, width: 100, align: "center", typeStyleKey: "cta" });
+    const out = measureLimits([bound], { limits: [], kit, measure, ...CANVAS });
+    expect(out.fields[0].maxLength).toBe(12);
+  });
+
   it("sees what is already on the canvas when a layer is pasted", () => {
     const logo = text({ id: "l1", type: "image", x: 600, y: 800, width: 100, height: 60 });
     const out = measureLimits([pill()], {

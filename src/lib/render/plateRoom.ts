@@ -2,13 +2,20 @@
 //
 // A plate hugs its text, so the box it was drawn in is not what stops it: a
 // pill's width and a plated paragraph's height are not something an admin
-// can set (the inspector shows both as "hugs its text"). What stops it is
-// what is in its way. The measurement holds a plate outside a stack to this
-// room (measureProposal.ts), and the import reads a pill's character limit
-// from that same measurement (importPrepare.ts), so the two are one answer.
+// can see or set (the builder shows and resizes only the plate, and the
+// inspector reads "hugs its text"). An imported pill's box is its plate, a
+// pill made in the builder keeps the wider box of the text it was made
+// from, and a new design's box is drawn around the copy. So the room is
+// read from what shows: the plate as the template shows it, and what is in
+// its way. The box still counts as room, but never past something in the
+// plate's way or past the canvas edge.
 //
-// Pure: rects in, a length out. The caller supplies the other elements as
-// the template paints them as designed.
+// The measurement holds a plate outside a stack to this room
+// (measureProposal.ts), and the import reads a pill's character limit from
+// that same measurement (importPrepare.ts).
+//
+// Pure: rects in, a length out. The caller supplies every element as the
+// template paints it as designed.
 
 import type { TemplateField } from "../types";
 import { authoredRect, platePad, type Rect } from "./layout";
@@ -33,22 +40,30 @@ export const ROOM_SLACK_PER_FONT_PX = 0.25;
 
 /** How far a plate may reach along the axis it grows on, paddings included.
  *
- * A pill (a single line) grows sideways from the edge its `align` holds; a
- * plated paragraph keeps its width and grows up or down from the edge its
- * `verticalAlign` holds. Either may run to the next element in its way,
- * less a gap as wide as its own padding on that axis so the two never
- * touch. With nothing there, a plate held at one edge keeps the margin it
- * already keeps on that side, and a centred one grows both ways to the
- * margin the template's other text and images keep from the canvas edge.
+ * A pill (a single line) grows along its line from the edge its `align`
+ * holds; a plated paragraph keeps its width and grows up or down from the
+ * edge its `verticalAlign` holds. A centred one grows both ways. Either may
+ * run to the next element in its way, less a gap as wide as its own padding
+ * on that axis so the two never touch. With nothing there, a plate held at
+ * one edge keeps the margin it already keeps on that side, and a centred
+ * one grows to the margin the template's other text and images keep from
+ * the canvas edge.
  *
- * Three things always count as room. The box it was drawn in. The plate as
- * the template shows it (`shown`: its placeholder at its set size), since a
- * browser's text can be a fraction wider than the box a design tool drew
- * around the same words. And a little slack past that: a quarter of the
- * font size, never more than half the space the design left to the nearest
- * element in its way or to the canvas edge.
+ * All of that is read from `shown`, the plate as the template shows it (its
+ * placeholder at its set size, where the layout paints it), since the box
+ * it was drawn in is not something an admin sees.
  *
- * `others` may include the field itself; it is left out by id. */
+ * Two more things count as room. The plate as shown always does, with a
+ * little slack past it: a quarter of the font size, never more than half
+ * the space the design left to the nearest element in its way or to the
+ * canvas edge. So a field's own sample always fits, and so does a word a
+ * few pixels wider. And the box it was drawn in does, as far as it is on
+ * the canvas and nothing is in the plate's way inside it: a pill alone may
+ * fill the box it was given, but one made in the builder never runs over
+ * the pill set beside it because its hidden box reaches under that pill.
+ *
+ * `others` may include the field itself; it is left out by id. Without
+ * `shown` the box stands in for the plate. */
 export function plateRoom(
   field: TemplateField,
   fontSizePx: number,
@@ -58,8 +73,10 @@ export function plateRoom(
 ): number {
   const horizontal = field.type !== "multiline";
   const box = authoredRect(field);
-  const own = along(box, horizontal);
-  const plate = shown ? along(shown, horizontal) : own;
+  const drawn = along(box, horizontal);
+  // The plate sits where its box holds it, so its own edges are the edge it
+  // holds and the edges it grows from.
+  const plate = along(shown ?? box, horizontal);
   // What sits in the plate's row (or, for a paragraph, its column) is what
   // the plate as it paints would run into.
   const band = along(shown ?? box, !horizontal);
@@ -85,43 +102,57 @@ export function plateRoom(
       return across.lo < band.hi && across.hi > band.lo;
     })
     .map((o) => along(o.rect, horizontal));
-  // Only what lies wholly past an edge of the box is in the plate's way.
-  // Whatever overlaps the box (a panel it sits on, artwork behind it) is
-  // under it, not beside it.
-  const after = inRow.filter((m) => m.lo >= own.hi);
-  const before = inRow.filter((m) => m.hi <= own.lo);
+  // In the plate's way: what lies wholly past the plate as shown. A pill
+  // made in the builder has a box wider than its plate, and a neighbour set
+  // beside the pill sits inside that box. Where the plate shows wider than
+  // its box (a new design's), what starts past the box is in its way too,
+  // though the plate already reaches it. Whatever overlaps both (a panel
+  // it sits on, artwork behind it) is under it, not beside it.
+  const nearHi = Math.min(drawn.hi, plate.hi);
+  const nearLo = Math.max(drawn.lo, plate.lo);
+  const after = inRow.filter((m) => m.lo >= nearHi);
+  const before = inRow.filter((m) => m.hi <= nearLo);
   const afterEdges = after.map((m) => m.lo - gap);
   const beforeEdges = before.map((m) => m.hi + gap);
 
+  // `span` is the room to what is in the way or to the margin. `boxed` is
+  // the drawn box, cut short by what is in the way and by the canvas edge.
+  const boxHi = Math.min(drawn.hi, canvasMain, ...afterEdges);
+  const boxLo = Math.max(drawn.lo, 0, ...beforeEdges);
   let span: number;
+  let boxed: number;
   if (hold === "start") {
-    span = Math.min(canvasMain - Math.max(0, own.lo), ...afterEdges) - own.lo;
+    span = Math.min(canvasMain - Math.max(0, plate.lo), ...afterEdges) - plate.lo;
+    boxed = boxHi - plate.lo;
   } else if (hold === "end") {
-    span = own.hi - Math.max(Math.max(0, canvasMain - own.hi), ...beforeEdges);
+    span = plate.hi - Math.max(Math.max(0, canvasMain - plate.hi), ...beforeEdges);
+    boxed = plate.hi - boxLo;
   } else {
-    // The margin the template's content keeps: the narrowest one any other
-    // text or image keeps, short of running to the edge. Shapes are left
-    // out, as a panel or a background reaches past the content it holds.
+    // The margin the template's content keeps: the narrowest one the plate
+    // itself or any other text or image keeps, short of running to the
+    // edge. Shapes are left out, as a panel or a background reaches past
+    // the content it holds. A plate at or past the edge keeps none, and
+    // its span is then no wider than itself.
     const content = rest
       .filter((o) => o.type !== "shape")
       .map((o) => along(o.rect, horizontal))
       .filter((m) => m.lo > 0.5 && m.hi < canvasMain - 0.5)
       .map((m) => Math.min(m.lo, canvasMain - m.hi));
-    const margin = Math.min(Math.max(0, Math.min(own.lo, canvasMain - own.hi)), ...content);
-    const centre = (own.lo + own.hi) / 2;
+    const margin = Math.min(plate.lo, canvasMain - plate.hi, ...content);
+    const centre = (plate.lo + plate.hi) / 2;
     const hiEdge = Math.min(canvasMain - margin, ...afterEdges);
     const loEdge = Math.max(margin, ...beforeEdges);
     span = 2 * Math.min(hiEdge - centre, centre - loEdge);
+    boxed = 2 * Math.min(boxHi - centre, centre - boxLo);
   }
 
   // The plate as shown, and a little past it.
-  const reach = { lo: Math.min(own.lo, plate.lo), hi: Math.max(own.hi, plate.hi) };
   const nearest = Math.min(
-    reach.lo,
-    canvasMain - reach.hi,
-    ...after.map((m) => m.lo - reach.hi),
-    ...before.map((m) => reach.lo - m.hi),
+    plate.lo,
+    canvasMain - plate.hi,
+    ...after.map((m) => m.lo - plate.hi),
+    ...before.map((m) => plate.lo - m.hi),
   );
   const slack = Math.max(0, Math.min(fontSizePx * ROOM_SLACK_PER_FONT_PX, nearest / 2));
-  return Math.max(own.hi - own.lo, span, plate.hi - plate.lo + slack);
+  return Math.max(span, boxed, plate.hi - plate.lo + slack);
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { LayoutGroup, TemplateField, TemplateSchema } from "../types";
+import type { BrandKit, LayoutGroup, TemplateField, TemplateSchema } from "../types";
 import { groupChildRef } from "../types";
 import { NO_BREAK_SPACE, type LineMeasurer } from "../render/autoFit";
-import { characterBudget, measureProposal } from "./measureProposal";
+import { characterBudget, fitsInContext, measureProposal } from "./measureProposal";
 import { repairProposal } from "./repairProposal";
 import { resolveFieldStyle } from "../brand/resolveStyle";
 import { mergeCaption } from "../caption";
@@ -800,6 +800,13 @@ describe("plates and stacks", () => {
       expect(looseFit([edge], "Label").fit).toBe("fits");
       const grouped = measureProposal(schema([edge], [plain]), { tag: "Label" }, null, measure);
       expect(grouped.fields[0].fit).toBe("overflows");
+      // No shorter value brings the group back: its budget is none, and
+      // Publish's check says the same.
+      expect(grouped.fields[0].characterBudget).toBe(0);
+      const style = resolveFieldStyle(edge, null);
+      const held = schema([edge], [plain]);
+      expect(fitsInContext(held, {}, null, measure, edge, style, "Label", {})).toBe(false);
+      expect(fitsInContext(schema([edge]), {}, null, measure, edge, style, "Label", {})).toBe(true);
     });
 
     it("measures a plate in a plain group exactly as a loose one, whichever way it points", () => {
@@ -814,6 +821,168 @@ describe("plates and stacks", () => {
         const grouped = measureProposal(schema([pill, para, mark], [plain]), values, null, measure);
         expect(grouped.fields, direction).toEqual(loose.fields);
       }
+    });
+
+    // Pills as the builder makes them keep a box wider than the plate that
+    // shows, and nobody sees that box: the Pill tile is centred in 220px,
+    // and a text element given a plate keeps its 480.
+    const tile = (over: Partial<TemplateField> = {}) =>
+      tag({ width: 220, align: "center", ...over });
+    const headline = mkField({
+      fieldKey: "headline",
+      type: "multiline",
+      static: true,
+      staticValue: "We are hiring",
+      x: 40,
+      y: 400,
+      width: 1360,
+      height: 200,
+    });
+
+    it("stops a pill made in the builder at the pill set beside it, inside its own box", () => {
+      // "Label" shows 136 to 284 in a box that runs 100 to 320. The second
+      // pill shows from 296, 12px on and inside that box. The first has no
+      // room but its plate and half those 12px: 154.
+      const pair = [tile({ fieldKey: "type" }), tile({ fieldKey: "where", x: 260 })];
+      expect(looseFit(pair, "Label").fit).toBe("fits");
+      expect(looseFit(pair, "Lamel", wideM).fit).toBe("fits"); // 152
+      expect(looseFit(pair, "mamel", wideM).fit).toBe("overflows"); // 156
+      // Seven characters would paint 116 to 304, over the second pill.
+      const over = looseFit(pair, "x".repeat(7));
+      expect(over.fit).toBe("overflows");
+      expect(over.characterBudget).toBe(4);
+      // The margin the rest of the template keeps does not change that.
+      expect(looseFit([...pair, headline], "Label").fit).toBe("fits");
+      expect(looseFit([...pair, headline], "x".repeat(7)).fit).toBe("overflows");
+      // Two text elements given plates, 480 wide and held left: the second
+      // shows from 260, inside the first one's box.
+      const texts = [
+        tag({ fieldKey: "type", width: 480 }),
+        tag({ fieldKey: "where", x: 260, width: 480 }),
+      ];
+      expect(looseFit(texts, "Label").fit).toBe("fits");
+      expect(looseFit(texts, "x".repeat(7)).fit).toBe("overflows");
+    });
+
+    it("lets a pill made in the builder fill its box where nothing is in its way", () => {
+      // Alone and centred on its own margin, the plate has nothing to go
+      // by but the 220px box it was given: eight characters make 208.
+      expect(looseFit([tile()], "x".repeat(8)).fit).toBe("fits");
+      expect(looseFit([tile()], "x".repeat(9)).fit).toBe("overflows");
+      // Never past the canvas edge. Set 30 off the left, the plate shows 6
+      // to 154 and may reach 0 to 160.
+      const edge = tile({ x: -30 });
+      expect(looseFit([edge], "mmmel", wideM).fit).toBe("fits"); // 160
+      expect(looseFit([edge], "x".repeat(6)).fit).toBe("overflows"); // 168
+    });
+
+    it("reads what is in its way as the template paints it, not as it was drawn", () => {
+      // A second pill made from a 480px text element and held at its right
+      // edge: its box starts at 300 and its plate shows 632 to 780. The
+      // first may run to 608, 24 short of that plate.
+      const far = tag({ fieldKey: "far", x: 300, width: 480, align: "right" });
+      expect(looseFit([tag(), far], "x".repeat(23)).fit).toBe("fits"); // 508
+      expect(looseFit([tag(), far], "x".repeat(24)).fit).toBe("overflows");
+      // A stack places what it holds: this badge was drawn at 300 and its
+      // row paints it at 700.
+      const badge = mkField({
+        fieldKey: "badge",
+        static: true,
+        staticValue: "New",
+        x: 300,
+        y: 200,
+        width: 120,
+        height: 64,
+      });
+      const row = mkGroup({
+        direction: "horizontal",
+        x: 700,
+        y: 200,
+        crossSize: 64,
+        children: ["badge"],
+      });
+      const beside = (value: string) =>
+        measureProposal(schema([tag(), badge], [row]), { tag: value }, null, measure).fields[0].fit;
+      expect(beside("x".repeat(26))).toBe("fits"); // 568 of 576
+      expect(beside("x".repeat(27))).toBe("overflows");
+    });
+
+    it("counts an optional neighbour a value leaves empty, however the surface paints it", () => {
+      // The room belongs to the template: the badge may be filled in on the
+      // next row, so it is in the way even where an empty one is left off.
+      const badge = mkField({
+        fieldKey: "badge",
+        placeholder: "New",
+        optional: true,
+        x: 400,
+        y: 200,
+        width: 200,
+        height: 64,
+      });
+      for (const emptyFields of [undefined, "hideOptional"] as const) {
+        const fit = (value: string) =>
+          measureProposal(schema([tag(), badge]), { tag: value }, null, measure, { emptyFields })
+            .fields[0].fit;
+        // 400, less 24 of gap and the pill's own 100: a 276px plate.
+        expect(fit("x".repeat(11)), String(emptyFields)).toBe("fits"); // 268
+        expect(fit("x".repeat(12)), String(emptyFields)).toBe("overflows");
+      }
+      // An optional pill's own room is read the same way: drawn narrower
+      // than its plate, its sample still fits where empty ones are left off.
+      const own = centred({ x: 670, width: 100, optional: true });
+      const alone = measureProposal(schema([own]), { tag: "Label" }, null, measure, {
+        emptyFields: "hideOptional",
+      });
+      expect(alone.fields[0].fit).toBe("fits");
+    });
+
+    it("measures on a canvas that is not square, a pill across it and a paragraph down it", () => {
+      const wide = (fields: TemplateField[]) => ({ fields, canvasWidth: 1440, canvasHeight: 600 });
+      const fit = (fields: TemplateField[], value: string) =>
+        measureProposal(wide(fields), { [fields[0].fieldKey]: value }, null, measure).fields[0].fit;
+      // 100 from the left of 1440, so 100 from the right, as on a square.
+      expect(fit([tag()], "x".repeat(59))).toBe("fits");
+      expect(fit([tag()], "x".repeat(60))).toBe("overflows");
+      // 200 from the top of 600, so 200 from the bottom: four lines make
+      // 184 of that 200, and five make 224.
+      expect(fit([quote()], words(12))).toBe("fits");
+      expect(fit([quote()], words(15))).toBe("overflows");
+    });
+
+    it("reads the room with the kit's type styles, as the template paints with them", () => {
+      // The kit's Tag style sets 20px where the field says 40: "Label"
+      // shows a 98px plate. Centred on its own margin in a box that wide,
+      // it has that and 5 of slack.
+      const kit: BrandKit = {
+        id: "k",
+        companyId: "co-1",
+        colors: [],
+        guidelines: [],
+        typeStyles: [{ key: "tag", name: "Tag", fontSizePx: 20 }],
+      };
+      const bound = centred({ x: 671, width: 98, typeStyleKey: "tag" });
+      const s = schema([bound]);
+      const fit = (value: string) => measureProposal(s, { tag: value }, kit, measure).fields[0];
+      expect(fit("Label").fit).toBe("fits");
+      const over = fit("Labels"); // 108
+      expect(over.fit).toBe("overflows");
+      expect(over.characterBudget).toBe(4);
+      // Publish's check and the budget read the same room.
+      const style = resolveFieldStyle(bound, kit);
+      expect(fitsInContext(s, {}, kit, measure, bound, style, "Label", {})).toBe(true);
+      expect(fitsInContext(s, {}, kit, measure, bound, style, "Labels", {})).toBe(false);
+      expect(characterBudget(s, {}, kit, measure, bound, style, "Labels and more")).toBe(4);
+    });
+
+    it("sizes the slack to the font", () => {
+      // At 80px the slack is 20: the plate shows 248 and may be 268.
+      const big = centred({ fontSizePx: 80, x: 596, width: 248 });
+      expect(looseFit([big], "mmmel", wideM).fit).toBe("fits"); // 260
+      expect(looseFit([big], "Labels", wideM).fit).toBe("overflows"); // 288
+      // At 20px it is 5: the plate shows 98 and may be 103.
+      const small = centred({ fontSizePx: 20, x: 671, width: 98 });
+      expect(looseFit([small], "Lamel", wideM).fit).toBe("fits"); // 102
+      expect(looseFit([small], "mamel", wideM).fit).toBe("overflows"); // 106
     });
   });
 });

@@ -132,10 +132,17 @@ export const LIMIT_FLOOR_SCALE = 0.75;
  * glyphs measure nothing.
  *
  * A pill has no box to fit. It hugs its copy at the designed size and grows
- * from the edge it holds, so its limit is the most that fits the room it
- * has (plateRoom) among everything the import lands and whatever is already
- * on the canvas. That is read from the measurement every surface runs, so a
- * value inside the limit is one bulk fill, Edit details and Publish accept. */
+ * from the edge it holds, so its limit is the most of its own copy that
+ * fits the room it has (plateRoom) among everything the import lands and
+ * the fields already on the canvas. That is the measurement every surface
+ * runs, so the limit and the checks on a value agree about the room: copy
+ * as long as the limit, in the sample's own letters, is copy bulk fill,
+ * Edit details and Publish accept. A limit counts characters and the room
+ * is in pixels, so a value inside it in wider letters can still measure
+ * too long.
+ *
+ * The fields already on the canvas come without the template's groups, so
+ * one that a stack has moved is read where it was drawn. */
 export function measureLimits(
   fields: TemplateField[],
   opts: {

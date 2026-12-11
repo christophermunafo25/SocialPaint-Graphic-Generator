@@ -640,15 +640,26 @@ measured the way it paints, at its set size with its paddings, and never
 counts as shrinking. In a stack it is held to its box across the stack.
 Outside a stack its box is not what stops it, because a plate hugs its text
 and grows from the edge it holds: it is too long when it outgrows the room
-it has (`plateRoom` in `src/lib/render/plateRoom.ts`). That room runs to the
-next element in its way, less a gap as wide as the plate's own padding, or
-to the margin the plate keeps from the canvas edge; a pill grows sideways
-and a plated paragraph down the page. The box it was drawn in, the plate as
-the template shows it, and a little slack past that (a quarter of the font
-size) always count as room. The room is read from the template as designed,
-so one field's value never moves another field's answer. The import reads a
-pill's character limit from this same measurement, so a value inside the
-limit is one the measurement accepts.
+it has (`plateRoom` in `src/lib/render/plateRoom.ts`). That room is read
+from what shows, the plate as the template shows it, because the box it was
+drawn in is not something an admin sees. It runs to the next element in the
+plate's way, less a gap as wide as the plate's own padding, or to the margin
+the plate keeps from the canvas edge. A pill grows along its line from the
+edge its `align` holds, and a plated paragraph up or down from the edge its
+`verticalAlign` holds (its middle by default, so both ways). The plate as
+the template shows it always counts as room, with a little slack past it: a
+quarter of the font size, never more than half the space to the nearest
+element in its way or to the canvas edge. The box it was drawn in counts
+too, as far as it is on the canvas and nothing is in the plate's way inside
+it, so a pill made in the builder never runs over the pill set beside it
+under its wider, hidden box. The room is read from the template as designed,
+so one field's value never moves another field's room; a group that holds
+the plate is still checked against the canvas with every value in place.
+The import reads a pill's character limit from this same measurement, so
+the two agree about the room: copy as long as the limit, in the sample's
+own letters, is copy the measurement accepts. A limit counts characters and
+the room is in pixels, so a value inside it in wider letters can still
+measure too long.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that
 measurement, the server rewrites only those, and the result is measured
