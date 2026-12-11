@@ -173,7 +173,7 @@
   color: var(--text-secondary);
 }
 
-/* The "+ Add" slot that ends every collection (13:9455). */
+/* The Add slot that ends every collection (13:9455). */
 .sp-bs-add {
   box-sizing: border-box;
   display: flex;
@@ -202,10 +202,15 @@ label.sp-bs-add:focus-within {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
 }
+/* The plus 8 before its label. The plus overflows the label's trimmed line
+   instead of heightening it, so the label keeps the place its text held. */
 .sp-bs-add__label {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-8);
+}
+.sp-bs-add__label > .ui-icon {
+  margin-block: calc(var(--size-icon-sm) / -2);
 }
 .sp-bs-add__detail {
   color: var(--text-secondary);
@@ -896,7 +901,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   gap: var(--space-24);
 }
-/* Two equal raised cards, 24 apart; stacked under 768. */
+/* Two equal cards, 24 apart; stacked under 768. */
 .sp-bs-import {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -942,21 +947,11 @@ label.sp-bs-add:focus-within {
   flex: 1;
   min-width: 0;
 }
-/* Choose tokens.json: a neutral md button that is also the file picker and
-   a drop target, so it stays a label around the input. */
+/* Choose tokens.json: the neutral md Button, drawn on a label because it is
+   also the file picker and a drop target. A file held over it lights it as
+   a hover does. */
 .sp-bs-import__choose {
-  box-sizing: border-box;
-  display: inline-flex;
   align-self: flex-start;
-  align-items: center;
-  height: var(--size-control-md);
-  padding: 0 var(--space-16);
-  border-radius: var(--radius-sm);
-  --_fill: var(--action-neutral);
-  --_hover: var(--action-neutral-hover);
-  --_pressed: var(--action-neutral-pressed);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
-  color: var(--text-primary);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -965,7 +960,7 @@ label.sp-bs-add:focus-within {
   outline-offset: var(--focus-offset);
 }
 .sp-bs-import__choose[data-active="true"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--text-secondary);
+  --_fill: var(--action-neutral-hover);
 }
 .sp-bs-import__note {
   color: var(--text-secondary);

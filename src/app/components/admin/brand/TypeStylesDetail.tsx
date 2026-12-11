@@ -565,7 +565,7 @@ function StyleEditor({
         <div className="sp-bs-style__rules">
           {rules.map((r) => (
             <p key={r} className="t-body-s sp-bs-style__rule">
-              <LockIcon size={12} className="ui-icon" aria-hidden />
+              <LockIcon size={14} className="ui-icon" aria-hidden />
               {r}
             </p>
           ))}

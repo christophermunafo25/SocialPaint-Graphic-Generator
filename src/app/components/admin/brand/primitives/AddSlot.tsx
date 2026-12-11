@@ -34,9 +34,9 @@ export function AddSlot({
 
   const body = (
     <>
-      <span className="t-label-m sp-bs-add__label">
+      <span className="sp-bs-add__label">
         <PlusIcon size={16} className="ui-icon" aria-hidden />
-        {label}
+        <span className="t-label-m">{label}</span>
       </span>
       {detail && <span className="t-caption-m sp-bs-add__detail">{detail}</span>}
     </>

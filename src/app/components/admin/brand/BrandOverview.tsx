@@ -151,6 +151,21 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
           </section>
         )}
 
+        {/* While the kit loads, a strip that hasn't been dismissed will
+            show, so its shape holds the grid's place. */}
+        {loading && !dismissed && (
+          <div className="sp-bs-strip" aria-hidden>
+            <div className="sp-bs-strip__progress">
+              <div className="sp-bs-strip__status">
+                <Skeleton width={128} height={10} />
+                <Skeleton width={112} height={10} />
+              </div>
+              <Skeleton width={176} height={4} radius="full" />
+            </div>
+            <Skeleton width={104} height="var(--size-control-md)" radius="sm" />
+          </div>
+        )}
+
         {loading ? (
           <div
             className="sp-bs-overview__grid"

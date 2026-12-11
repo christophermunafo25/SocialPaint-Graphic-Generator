@@ -275,7 +275,7 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
             />
             <RowMenu groups={groups} label={label} />
           </span>
-          <span className="t-caption-m sp-bs-image__size">{meta}</span>
+          <span className="t-caption-m tabular-nums sp-bs-image__size">{meta}</span>
           {blocked && (
             <span role="alert" className="sp-bs-image__blocked">
               <span className="t-caption-m sp-bs-error-line">{blocked}</span>
