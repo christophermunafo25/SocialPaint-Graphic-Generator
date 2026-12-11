@@ -14,6 +14,7 @@ import { openLinkedInComposer } from "@/lib/share/linkedin";
 import { DownloadIcon } from "@/app/components/icons";
 import { DetailsPanel } from "./details/DetailsPanel";
 import { Button, FooterLinks, Toast, focusFirstInvalid } from "./primitives";
+import { PublicFillView, type PublicHead } from "../public/PublicFillView";
 
 interface TemplateFillProps {
   template: TemplateSchema;
@@ -43,6 +44,8 @@ interface TemplateFillProps {
   /** Where the form sits: the fill page in the app frame, which holds it to
    * the window, or the public link page, which scrolls. */
   variant?: "member" | "public";
+  /** The public page's head: whose page it is and its heading. */
+  head?: PublicHead;
 }
 
 type ToastKind = "downloaded" | "shared" | "error" | "linkedin" | "popup-blocked";
@@ -64,9 +67,10 @@ const TOAST_COPY: Record<ToastKind, string> = {
  * field at once, then Caption, with Download PNG at the panel's foot. Once
  * a file exists, Download again and Post to LinkedIn take its place.
  *
- * Used unchanged by the signed-in member page and by the public link page,
- * so a fix in one is a fix in both, and the PNG a stranger exports from a
- * link is byte-identical to the one a member exports from the library.
+ * The public link page draws the same state in its own layout
+ * (PublicFillView: the fill panel beside the graphic in a post), so a fix
+ * in one is a fix in both, and the PNG a stranger exports from a link is
+ * byte-identical to the one a member exports from the library.
  * Fillers change field CONTENT only; every guardrail the admin locked
  * travels with the schema and applies here regardless of who is filling. */
 export function TemplateFill({
@@ -80,6 +84,7 @@ export function TemplateFill({
   allowUploads = true,
   footer,
   variant: place = "member",
+  head,
 }: TemplateFillProps) {
   /** Variations (looks in the schema). The chosen one changes nothing about
    * the VALUES: they are keyed by fieldKey, which every variation shares,
@@ -251,21 +256,55 @@ export function TemplateFill({
       aria-disabled={exporting || undefined}
       aria-busy={exporting || undefined}
     >
-      {exporting ? "Generating…" : "Download PNG"}
+      {exporting ? "Generating…" : place === "public" ? "Download" : "Download PNG"}
     </Button>
   );
 
+  const toastRegion = (
+    <div className="sp-fill-toast" aria-live={toastKind === "error" ? "assertive" : "polite"}>
+      <Toast
+        open={toast !== null}
+        message={toast ? (toast.detail ?? TOAST_COPY[toast.kind]) : undefined}
+        messageKey={toast?.n}
+        duration={toastKind === "error" || toastKind === "popup-blocked" ? 6000 : 4000}
+        onTimeout={() => setToast(null)}
+      />
+    </div>
+  );
+
+  if (place === "public") {
+    return (
+      <>
+        {toastRegion}
+        <PublicFillView
+          head={head ?? { workspace: null, heading: template.name }}
+          template={template}
+          paintSchema={paintSchema}
+          values={values}
+          brandKit={brandKit}
+          instrument={instrument}
+          variantId={variantId}
+          lookId={multiLook ? (look?.id ?? null) : null}
+          onSelectLook={setVariantId}
+          formFields={formFields}
+          onValueChange={setValue}
+          maxLengthFor={(field) => resolveFieldStyle(field, brandKit).maxLength}
+          errors={errors}
+          caption={template.captionTemplate ? { value: shownCaption, onChange: setCaption } : null}
+          formRef={formRef}
+          rendererRef={rendererRef}
+          onWarnings={setLayoutWarnings}
+          layoutWarning={layoutWarnings[0] ?? null}
+          footerLead={footer}
+          actions={actions}
+        />
+      </>
+    );
+  }
+
   return (
     <>
-      <div className="sp-fill-toast" aria-live={toastKind === "error" ? "assertive" : "polite"}>
-        <Toast
-          open={toast !== null}
-          message={toast ? (toast.detail ?? TOAST_COPY[toast.kind]) : undefined}
-          messageKey={toast?.n}
-          duration={toastKind === "error" || toastKind === "popup-blocked" ? 6000 : 4000}
-          onTimeout={() => setToast(null)}
-        />
-      </div>
+      {toastRegion}
 
       <div className="sp-fill" data-place={place}>
         {/* The stage (2322:931), with Terms and Privacy under it, here and

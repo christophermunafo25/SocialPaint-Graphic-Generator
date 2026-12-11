@@ -1,11 +1,11 @@
-// The public link page renders the fill page's form in its public
-// configuration (new look, Phase 4). It reads an Edge Function, so it
-// cannot render on the local backend; this test stands in for the
-// screenshot loop there.
+// The public link page (Public Link Reimagined, 11:80): the fill panel
+// beside the graphic in a post. It reads an Edge Function, so it cannot
+// render on the local backend; this test stands in for the screenshot loop
+// there.
 
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BrandKit, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicPage, PublicTemplate } from "@/lib/publicLink/client";
@@ -111,43 +111,43 @@ afterEach(() => {
 });
 
 describe("PublicFillPage", () => {
-  it("renders the Details panel with every field at once and no header buttons", async () => {
+  it("renders the fill panel with every field at once and no header buttons", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
-    expect(await screen.findByRole("heading", { name: "Details" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Product launch" })).toBeTruthy();
     for (const name of ["Use AI to assist", "Bulk fill", "Public link"]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
-    // The headline and the photo together, then Download PNG.
+    // The headline and the photo together, then Download.
     expect(screen.getByLabelText("Headline")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Photo: Add a photo/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Download PNG/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
   });
 
-  it("draws Download PNG as an enabled primary before the headline is in, and an early press marks it", async () => {
+  it("draws Download as an enabled primary before the headline is in, and an early press marks it", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
-    const download = await screen.findByRole("button", { name: /Download PNG/ });
+    const download = await screen.findByRole("button", { name: "Download" });
     expect(download.getAttribute("data-kind")).toBe("primary");
     expect(download.getAttribute("aria-disabled")).toBeNull();
     await userEvent.click(download);
     const headline = screen.getByLabelText("Headline");
     expect(headline.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(headline);
-    // No file was made, so the button is still Download PNG, still enabled.
+    // No file was made, so the button is still Download, still enabled.
     expect(download.isConnected).toBe(true);
     expect(download.getAttribute("aria-disabled")).toBeNull();
     await userEvent.type(headline, "Meet Acme Pro");
     expect(headline.getAttribute("aria-invalid")).not.toBe("true");
   });
 
-  it("marks Download PNG aria-disabled only while the file is being made", async () => {
+  it("marks Download aria-disabled only while the file is being made", async () => {
     let release!: () => void;
     exportGate.wait = new Promise<void>((resolve) => (release = resolve));
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
     await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
-    const download = screen.getByRole("button", { name: /Download PNG/ });
+    const download = screen.getByRole("button", { name: "Download" });
     expect(download.getAttribute("aria-disabled")).toBeNull();
     await userEvent.click(download);
     const busy = screen.getByRole("button", { name: /Generating/ });
@@ -157,15 +157,15 @@ describe("PublicFillPage", () => {
     expect(await screen.findByRole("button", { name: "Download again" })).toBeTruthy();
   });
 
-  it("swaps Download PNG for Download again and Post to LinkedIn once a file exists", async () => {
+  it("swaps Download for Download again and Post to LinkedIn once a file exists", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
     await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
-    await userEvent.click(screen.getByRole("button", { name: /Download PNG/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Download" }));
     const again = await screen.findByRole("button", { name: "Download again" });
     expect(screen.getByRole("button", { name: "Post to LinkedIn" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Download PNG/ })).toBeNull();
-    // The person's place moves on to the button that took Download PNG's.
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
+    // The person's place moves on to the button that took Download's.
     expect(document.activeElement).toBe(again);
   });
 
@@ -176,7 +176,7 @@ describe("PublicFillPage", () => {
       vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
       render(<PublicFillPage token="tok" />);
       await user.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
-      await user.click(screen.getByRole("button", { name: /Download PNG/ }));
+      await user.click(screen.getByRole("button", { name: "Download" }));
       expect(await screen.findByText(/Graphic downloaded/)).toBeTruthy();
       act(() => {
         vi.advanceTimersByTime(3000);
@@ -205,7 +205,7 @@ describe("PublicFillPage", () => {
   it("offers no photo field when the link turns uploads off", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ allowUploads: false }));
     render(<PublicFillPage token="tok" />);
-    await screen.findByRole("heading", { name: "Details" });
+    await screen.findByRole("heading", { level: 1, name: "Product launch" });
     expect(screen.queryByRole("button", { name: /^Photo:/ })).toBeNull();
     expect(screen.getByLabelText("Headline")).toBeTruthy();
   });
@@ -221,7 +221,7 @@ describe("PublicFillPage", () => {
     expect(screen.getByText(SAVED)).toBeTruthy();
   });
 
-  it("says what it keeps in one status line by Download PNG, once there is something to keep (D19 c)", async () => {
+  it("says what it keeps in one status line by Download, once there is something to keep (D19 c)", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
     const headline = await screen.findByLabelText("Headline");
@@ -229,7 +229,7 @@ describe("PublicFillPage", () => {
     const status = savedLine();
     expect(status.getAttribute("role")).toBe("status");
     expect(status.textContent).toBe("");
-    expect(status.closest(".sp-details__footer")?.contains(downloadButton())).toBe(true);
+    expect(status.closest(".sp-pub__foot")?.contains(downloadButton())).toBe(true);
     // The two notes it replaces are gone.
     expect(screen.queryByText(/saved on this device only/)).toBeNull();
     expect(screen.queryByText(/so you can close the tab/)).toBeNull();
@@ -257,11 +257,11 @@ describe("PublicFillPage", () => {
     };
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: photoOnly }));
     render(<PublicFillPage token="tok" />);
-    await screen.findByRole("heading", { name: "Details" });
+    await screen.findByRole("heading", { level: 1, name: "Product launch" });
     expect(document.querySelector(".sp-fill__saved")).toBeNull();
   });
 
-  it("says whose page it is: the workspace's logo on the plate its tag asks for (D19 c)", async () => {
+  it("says whose page it is: the workspace's logo, at the top of the panel (D19 c)", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(
       payload({
         workspace: {
@@ -274,11 +274,9 @@ describe("PublicFillPage", () => {
     const logo = await screen.findByRole("img", { name: "Acme Studios" });
     expect(logo.getAttribute("src")).toBe("https://x.test/logo.png");
     expect(logo.getAttribute("referrerpolicy")).toBe("no-referrer");
-    expect(logo.closest(".sp-public__plate")?.getAttribute("data-surfaces")).toBe("light");
-    // At the top of the page, before the form.
-    const head = logo.closest(".sp-public__head");
-    const form = screen.getByRole("heading", { name: "Details" });
-    expect(head?.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(logo.closest(".sp-pub__logo")?.getAttribute("data-surfaces")).toBe("light");
+    const heading = screen.getByRole("heading", { level: 1, name: "Product launch" });
+    expect(logo.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("says the workspace's name when it has no logo", async () => {
@@ -288,102 +286,110 @@ describe("PublicFillPage", () => {
     render(<PublicFillPage token="tok" />);
     const name = await screen.findByText("Acme Studios");
     expect(name.classList.contains("t-label-m")).toBe(true);
-    expect(name.closest(".sp-public__head")).toBeTruthy();
+    expect(name.closest(".sp-pub__brand")).toBeTruthy();
   });
 
-  it("draws no header when the link's answer has no workspace", async () => {
+  it("leaves the brand row empty when the link's answer has no workspace", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
-    await screen.findByRole("heading", { name: "Details" });
-    expect(document.querySelector(".sp-public__head")).toBeNull();
+    await screen.findByRole("heading", { level: 1, name: "Product launch" });
+    expect(document.querySelector(".sp-pub__brand")?.childElementCount).toBe(0);
   });
 
-  it("holds the header's place while the link opens", () => {
+  it("draws the page's bones while the link opens", () => {
     vi.mocked(fetchPublicTemplate).mockReturnValue(new Promise(() => {}));
     render(<PublicFillPage token="tok" />);
-    const head = document.querySelector(".sp-public__head");
-    expect(head?.getAttribute("aria-hidden")).toBe("true");
-    expect(head?.querySelector(".ui-skeleton")).toBeTruthy();
+    const page = screen.getByRole("status", { name: "Opening your template" });
+    expect(page.getAttribute("aria-busy")).toBe("true");
+    expect(page.querySelector(".sp-pub__brand .ui-skeleton")).toBeTruthy();
   });
 
-  it("writes the link's heading and message between the header and the form (0053)", async () => {
+  it("heads the panel with the link's heading, and with the template's name without one", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(
-      payload({
-        workspace: { name: "Acme Studios", logo: null },
-        page: page({
-          heading: "Tell people you're going",
-          message: "Add your name and photo.\nThen post it.",
-        }),
-      }),
+      payload({ page: page({ heading: "Tell people you're going" }) }),
     );
-    render(<PublicFillPage token="tok" />);
+    const { unmount } = render(<PublicFillPage token="tok" />);
     const heading = await screen.findByRole("heading", {
       level: 1,
       name: "Tell people you're going",
     });
     expect(heading.classList.contains("t-title-page")).toBe(true);
-    const message = screen.getByText(/Add your name and photo/);
-    expect(message.textContent).toBe("Add your name and photo.\nThen post it.");
-    const head = screen.getByText("Acme Studios").closest(".sp-public__head");
-    const form = screen.getByRole("heading", { name: "Details" });
-    expect(head?.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(heading.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    // Their height goes to the graphic's cap, so Download PNG stays in view.
-    const root = document.querySelector(".sp-public") as HTMLElement;
-    expect(root.style.getPropertyValue("--_public-intro")).toMatch(/^\d+px$/);
+    unmount();
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok2" />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Product launch" })).toBeTruthy();
   });
 
-  it("draws no h1 when the link has no words of its own", async () => {
-    vi.mocked(fetchPublicTemplate).mockResolvedValue(
-      payload({ page: page({ pageColor: "#F5EBDD" }) }),
-    );
-    render(<PublicFillPage token="tok" />);
-    await screen.findByRole("heading", { name: "Details" });
-    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    expect(document.querySelector(".sp-public__intro")).toBeNull();
-    const root = document.querySelector(".sp-public") as HTMLElement;
-    expect(root.style.getPropertyValue("--_public-intro")).toBe("");
-  });
-
-  it("colors the page, the stage and the button, in the theme the page color needs (0053)", async () => {
+  it("draws no message and none of a link's stored colors: every link's page is the same", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(
       payload({
-        page: page({ pageColor: "#0F172A", stageColor: "#1E293B", buttonColor: "#FDE68A" }),
+        page: page({
+          message: "Add your name and photo.",
+          pageColor: "#0F172A",
+          stageColor: "#1E293B",
+          buttonColor: "#FDE68A",
+        }),
       }),
     );
     render(<PublicFillPage token="tok" />);
-    await screen.findByRole("heading", { name: "Details" });
-    const root = document.querySelector(".sp-public") as HTMLElement;
-    expect(root.getAttribute("data-theme")).toBe("dark");
-    expect(root.hasAttribute("data-page-color")).toBe(true);
-    expect(root.style.getPropertyValue("--_public-page")).toBe("#0F172A");
-    expect(root.style.getPropertyValue("--_public-ink")).toBe("#FFFFFF");
-    expect(root.style.getPropertyValue("--_public-stage")).toBe("#1E293B");
-    expect(root.style.getPropertyValue("--action-primary")).toBe("#FDE68A");
-    expect(root.style.getPropertyValue("--action-on-primary")).toBe("#000000");
-  });
-
-  it("keeps the visitor's own theme when the link sets no page color", async () => {
-    vi.mocked(fetchPublicTemplate).mockResolvedValue(
-      payload({ page: page({ buttonColor: "#1D4ED8" }) }),
-    );
-    render(<PublicFillPage token="tok" />);
-    await screen.findByRole("heading", { name: "Details" });
-    const root = document.querySelector(".sp-public") as HTMLElement;
+    await screen.findByRole("heading", { level: 1, name: "Product launch" });
+    expect(screen.queryByText(/Add your name and photo/)).toBeNull();
+    const root = document.querySelector(".sp-pub") as HTMLElement;
     expect(root.hasAttribute("data-theme")).toBe(false);
-    expect(root.hasAttribute("data-page-color")).toBe(false);
-    expect(root.style.getPropertyValue("--action-primary")).toBe("#1D4ED8");
+    expect(root.style.getPropertyValue("--action-primary")).toBe("");
+    expect(document.documentElement.style.getPropertyValue("color-scheme")).toBe("");
   });
 
-  it("gives Caption one copy control, Copy in its label row (D19 b)", async () => {
+  it("previews the graphic in a post under the visitor's name, title and caption", async () => {
+    const person: TemplateSchema = {
+      ...TEMPLATE,
+      fields: [
+        field("name", { label: "Name", placeholder: "First and last name" }),
+        field("role", { label: "Title and company", placeholder: "Title, Company" }),
+        field("headshot", { type: "image", label: "Headshot", optional: true }),
+      ],
+      captionTemplate: "I'm going, {name}",
+    };
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: person }));
+    render(<PublicFillPage token="tok" />);
+    const post = (await screen.findByText("Your name")).closest("article") as HTMLElement;
+    expect(within(post).getByText("Title, Company")).toBeTruthy();
+    expect(within(post).getByTestId("graphic")).toBeTruthy();
+    await userEvent.type(screen.getByLabelText("Name"), "Ada Lovelace");
+    await userEvent.type(screen.getByLabelText("Title and company"), "Engineer, Acme");
+    expect(within(post).getByText("Ada Lovelace")).toBeTruthy();
+    expect(within(post).getByText("Engineer, Acme")).toBeTruthy();
+    expect(within(post).getByText("I'm going, Ada Lovelace")).toBeTruthy();
+  });
+
+  it("offers each look as a Style tile and switches to the one pressed", async () => {
+    const looks: TemplateSchema = {
+      ...TEMPLATE,
+      variants: [
+        { id: "light", name: "Light", isDefault: true },
+        { id: "dark", name: "Dark" },
+      ] as TemplateSchema["variants"],
+    };
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: looks }));
+    render(<PublicFillPage token="tok" />);
+    const style = await screen.findByRole("radiogroup", { name: "Style" });
+    const light = within(style).getByRole("radio", { name: "Light" });
+    const dark = within(style).getByRole("radio", { name: "Dark" });
+    expect(light.getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(dark);
+    expect(dark.getAttribute("aria-checked")).toBe("true");
+    expect(light.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("gives Caption one copy control, an icon button in its label row (D19 b)", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
     await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
-    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Copy caption" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Copy caption" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
   });
 });
 
 const SAVED = "Saved on this device";
-const downloadButton = () => screen.getByRole("button", { name: /Download PNG/ });
+const downloadButton = () => screen.getByRole("button", { name: "Download" });
 const savedLine = () => document.querySelector(".sp-fill__saved") as HTMLElement;

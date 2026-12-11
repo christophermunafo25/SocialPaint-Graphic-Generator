@@ -1,37 +1,21 @@
-// Customize page's helpers: what a save sends, and which variation the
-// page it edits shows.
+// A link page's helpers: what a save sends, and which variation the
+// visitor's page shows.
 
 import { describe, expect, it } from "vitest";
 import type { TemplateSchema } from "@/lib/types";
 import { pageChanges, servedTemplate } from "./linkPage";
 
 describe("pageChanges", () => {
-  const page = { heading: "Hi", message: null, pageStyle: { pageColor: "#13233A", logo: "name" } };
+  const page = { heading: "Hi" };
 
   it("finds nothing when the save changes nothing", () => {
     expect(pageChanges(page, { ...page })).toEqual({});
-    // The same settings in another order are the same style.
-    expect(
-      pageChanges(page, { ...page, pageStyle: { logo: "name", pageColor: "#13233A" } }),
-    ).toEqual({});
-    // No style and an empty one are both the default.
-    expect(
-      pageChanges(
-        { heading: null, message: null, pageStyle: null },
-        { heading: null, message: null, pageStyle: {} },
-      ),
-    ).toEqual({});
+    expect(pageChanges({ heading: null }, { heading: null })).toEqual({});
   });
 
-  it("names only what moved", () => {
-    expect(pageChanges(page, { ...page, heading: "Hello" })).toEqual({ heading: "Hello" });
-    expect(pageChanges(page, { ...page, message: "Add your photo." })).toEqual({
-      message: "Add your photo.",
-    });
-    expect(pageChanges(page, { ...page, pageStyle: { pageColor: "#13233A" } })).toEqual({
-      pageStyle: { pageColor: "#13233A" },
-    });
-    expect(pageChanges(page, { ...page, pageStyle: null })).toEqual({ pageStyle: null });
+  it("names the heading when it moved", () => {
+    expect(pageChanges(page, { heading: "Hello" })).toEqual({ heading: "Hello" });
+    expect(pageChanges(page, { heading: null })).toEqual({ heading: null });
   });
 });
 
