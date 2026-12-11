@@ -69,7 +69,7 @@ function library(role: Role) {
 const renderLibrary = (role: Role) => render(library(role));
 
 describe("Portal, the empty library", () => {
-  it("gives an admin a way into Template Builder, and no search", async () => {
+  it("gives an admin a way into Creator, and no search", async () => {
     stores.templates.listPublished.mockResolvedValue([]);
     renderLibrary("admin");
     expect(await screen.findByText("Publish your first template")).toBeTruthy();
@@ -77,7 +77,7 @@ describe("Portal, the empty library", () => {
       screen.getByText("Published templates appear here for everyone on your team."),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Search templates" })).toBeNull();
-    const open = screen.getByRole("button", { name: "Open Template Builder" });
+    const open = screen.getByRole("button", { name: "Open Creator" });
     expect(open.getAttribute("data-kind")).toBe("primary");
     await userEvent.click(open);
     expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
@@ -89,7 +89,7 @@ describe("Portal, the empty library", () => {
     expect(await screen.findByText("No templates yet")).toBeTruthy();
     expect(screen.getByText("Templates show up here once your team publishes them.")).toBeTruthy();
     expect(screen.queryByText("Publish your first template")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Open Template Builder" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open Creator" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Search templates" })).toBeNull();
   });
 

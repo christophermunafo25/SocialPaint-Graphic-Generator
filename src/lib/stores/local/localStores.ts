@@ -612,7 +612,7 @@ export class LocalPeopleStore {
 }
 
 /** Dev mode has no Edge Functions, so Figma import is unavailable — the
- * Template Builder detects this and shows only the manual PNG path. */
+ * Creator detects this and shows only the manual PNG path. */
 /** Public links need a server: a token has to be minted and hashed where the
  * browser cannot reach, and the read path has to bypass RLS under the
  * service role. Neither exists on the localStorage backend, so this says so

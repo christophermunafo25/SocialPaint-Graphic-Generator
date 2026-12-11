@@ -1,4 +1,4 @@
-// Shared field operations for the Template Builder's Fields step: palette
+// Shared field operations for the Creator's Fields step: palette
 // element defaults, canvas layer (z) ordering, and the copy/paste clipboard.
 // The fields ARRAY order is the member form order; paint order is zIndex —
 // two separate concerns, never conflated.

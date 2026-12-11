@@ -69,7 +69,7 @@ const firstTemplate = devDb.templates[0].id;
 const resultThread = devDb.generateThreads[0].id;
 const questionThread = devDb.generateThreads[2].id;
 
-/** The Template Builder list's first card: open its row menu, choose. */
+/** The Creator list's first card: open its row menu, choose. */
 async function openRowMenuItem(page, item) {
   await page.locator(".sp-tbcard .ui-rowmenu").first().click();
   await page.getByRole("menuitem", { name: item }).click();

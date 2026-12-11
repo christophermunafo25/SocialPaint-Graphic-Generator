@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Template Builder (new brand, Phase 6a): the list and how a template
+   Creator (new brand, Phase 6a): the list and how a template
    starts, built from the primitives. Measurements are from the frames on
    the Template Builder page (8:675; docs/design/new-brand/PLAN.md, the
    screen map). Light only in the file; Dark follows the tokens. Tokens and
@@ -433,6 +433,14 @@ article.sp-tbcard {
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
+}
+/* The area's icon, 18 on text/secondary, as the page header drew it
+   before Studio S2; the editor's bar is S4's to rebuild. */
+.sp-builder__icon {
+  flex: none;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  color: var(--text-secondary);
 }
 .sp-builder__crumbs {
   min-width: 0;

@@ -722,7 +722,7 @@ optgroup {
   }
 }
 
-/* --- Canvas editor chrome (Template builder) ------------------------------
+/* --- Canvas editor chrome (Creator) ------------------------------
    Tokens for the design-canvas overlay: selection outlines, Moveable
    transform controls, label chips, and the dimension badge. The chrome
    paints over the template canvas — which stays paper-white in both app

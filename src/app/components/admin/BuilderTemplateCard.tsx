@@ -4,7 +4,7 @@ import { TemplateThumbnail } from "../TemplateThumbnail";
 import { Badge, RowMenu, Skeleton, type RowMenuGroup } from "../primitives";
 
 /**
- * A template in the Template Builder list (new brand, sp-template-card in
+ * A template in the Creator list (new brand, sp-template-card in
  * 328:1944): 8 around a square sunken well that fits the template at its
  * own ratio, then the meta row: the name in Label/M over its usage line in
  * Caption/M, and the row menu (Ghost Small) at the end. Only a draft says

@@ -1,6 +1,6 @@
 import type { AutoBuildResult, DesignImportResult } from "@/lib/types";
 
-/** How a new template starts, chosen on the Template Builder list (new
+/** How a new template starts, chosen on the Creator list (new
  * brand, Phase 6a): New template, then Choose a size or one of the import
  * dialogs. The list hands the choice to the builder, which takes it when it
  * opens on /template-builder/new.

@@ -65,7 +65,7 @@ interface SchemaRendererProps {
   brandKit: BrandKit | null;
   /** Record open/download usage events (default true; builder previews pass false). */
   instrument?: boolean;
-  /** Optional overlay painted in canvas space (Template Builder field boxes).
+  /** Optional overlay painted in canvas space (Creator field boxes).
    * A function gets the layout's field rects (by field id, canvas px) and
    * the live scale, for chrome that sits on laid-out fields and keeps its
    * on-screen size (the chat's Missing markers). Never exported. */

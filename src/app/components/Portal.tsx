@@ -24,7 +24,6 @@ import { PlatformShelf } from "./templates/PlatformShelf";
 import { TemplateCard } from "./templates/TemplateCard";
 import { LibraryShelfSkeleton } from "./templates/TemplateSkeleton";
 import { useCardsPerRow } from "./templates/useCardsPerRow";
-import { AREA_ICON } from "./areas";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -42,7 +41,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
  * one shape per section of the chosen platform. Grouping to the shape is what
  * lets every frame in a rail or result grid share one ratio, so nothing is
  * letterboxed and rows sit even. The one grid mixes shapes, so it fits each
- * template into the Template Builder list's square well instead. Platform,
+ * template into the Creator list's square well instead. Platform,
  * shape and ratio all derive from a template's canvas; see
  * lib/templates/platforms.ts. */
 export function Portal() {
@@ -183,7 +182,7 @@ export function Portal() {
 
   if (templatesState.status === "error") {
     return (
-      <Page bleed header={<PageHeader icon={AREA_ICON.brandTemplates} title="Brand Templates" />}>
+      <Page bleed header={<PageHeader title="Brand Templates" />}>
         <ErrorState
           title="We couldn't load your templates."
           detail="Check your connection and try again."
@@ -194,7 +193,7 @@ export function Portal() {
   }
 
   return (
-    <Page bleed header={<PageHeader icon={AREA_ICON.brandTemplates} title="Brand Templates" />}>
+    <Page bleed header={<PageHeader title="Brand Templates" />}>
       {!empty && (
         <div className="sp-lib-filterbar">
           <LibrarySearch value={query} onChange={(q) => setState({ q }, true)} />
@@ -228,7 +227,7 @@ export function Portal() {
             <LibraryShelfSkeleton />
           </>
         ) : catalog.length === 0 ? (
-          // An admin can publish, so the way forward is Template Builder; a
+          // An admin can publish, so the way forward is Creator; a
           // member waits for the team (CJ, 2026-11-25).
           role === "admin" ? (
             <div className="sp-lib-empty">
@@ -238,7 +237,7 @@ export function Portal() {
               </p>
               <div className="sp-lib-empty__actions">
                 <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
-                  Open Template Builder
+                  Open Creator
                 </Button>
               </div>
             </div>
@@ -251,7 +250,7 @@ export function Portal() {
             </div>
           )
         ) : browsing && browseLayout === "grid" ? (
-          // The Template Builder list's grid, every card's preview its square
+          // The Creator list's grid, every card's preview its square
           // well, so the rows stay even across shapes.
           <div className="sp-tb-grid sp-lib-onegrid">
             {allShelves.flatMap((g) =>

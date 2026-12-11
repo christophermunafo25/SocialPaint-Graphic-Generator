@@ -359,7 +359,7 @@ export interface StyleImportResult {
   typeStyles: import("../types").BrandTypeStyle[];
 }
 
-/** Swappable hook for the Template Builder's "Suggest fields" button.
+/** Swappable hook for the Creator's "Suggest fields" button.
  * v1 ships a stub; a vision-model implementation can drop in later. */
 export type DetectFields = (imageUrl: string) => Promise<import("../types").TemplateField[]>;
 

@@ -1,7 +1,7 @@
 import type { DetectFields } from "./stores/interfaces";
 
 /**
- * Swappable "Suggest fields" hook for the Template Builder.
+ * Swappable "Suggest fields" hook for the Creator.
  *
  * TODO(vision): replace with a vision-model call that inspects the uploaded
  * background and proposes TemplateField boxes for the admin to correct. The

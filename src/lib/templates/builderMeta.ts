@@ -1,4 +1,4 @@
-/** The usage line under a template in the Template Builder list (new brand,
+/** The usage line under a template in the Creator list (new brand,
  * 328:1944): a published template's downloads ("128 downloads", or "Not
  * used yet"), and a draft's last edit ("Edited 2 hours ago"). Empty for a
  * published template while its usage is still loading or failed to load,

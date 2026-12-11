@@ -208,7 +208,7 @@ interface ModalBodyProps {
   /** An icon before the title (the public links dialog). */
   icon?: IconComponent;
   /** The title's style: Title/Group, or Title/Card as a dialog with an icon
-   * draws it. The Template Builder's dialogs draw Title/Card with or
+   * draws it. The Creator's dialogs draw Title/Card with or
    * without an icon (329:2660, 329:2970). Absent, Card with an icon and
    * Group without. */
   titleStyle?: "group" | "card";
