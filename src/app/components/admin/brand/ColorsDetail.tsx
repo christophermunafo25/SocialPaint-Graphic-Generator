@@ -80,7 +80,7 @@ export function ColorsDetail({ brand, bindings }: { brand: BrandDraft; bindings:
                 </PreviewOverlay>
                 <span className="sp-bs-color__meta">
                   <span className="t-label-l sp-bs-color__name">{c.name}</span>
-                  <span className="t-label-xs sp-bs-color__hex">{c.hex}</span>
+                  <span className="t-caption-m sp-bs-color__hex">{c.hex}</span>
                 </span>
               </button>
               {open && (

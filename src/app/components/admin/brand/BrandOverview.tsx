@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { routeToUrl, useRouter, type BrandCategory } from "../../../router";
-import { Button, PreviewOverlay, Skeleton } from "../../primitives";
+import { Alert, Button, PreviewOverlay, Skeleton } from "../../primitives";
 import { roleStyle } from "@/lib/brand/fontRoles";
 import { requestAddFlow } from "./addFlow";
 import { CATEGORY_ORDER, CATEGORY_TITLES, categoryCount } from "./categories";
@@ -120,11 +120,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
   return (
     <>
       <div className="sp-bs-overview">
-        {brand.error && (
-          <p className="t-body-m sp-bs-error" role="alert">
-            {brand.error}
-          </p>
-        )}
+        {brand.error && <Alert tone="error" title={brand.error} className="sp-bs-error" />}
 
         {showStrip && (
           <section className="sp-bs-strip" aria-label="Setup">
@@ -134,7 +130,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
                   {allReady ? "All 5 sections ready" : `${readyCount} of 5 sections ready`}
                 </span>
                 {!allReady && (
-                  <span className="t-label-xs sp-bs-strip__reason">{firstUnfinished.reason}</span>
+                  <span className="t-body-s sp-bs-strip__reason">{firstUnfinished.reason}</span>
                 )}
               </p>
               <div className="sp-bs-strip__bars" aria-hidden>
@@ -164,7 +160,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
           >
             {CATEGORY_ORDER.map((category) => (
               <div key={category} className="sp-bs-cat" aria-hidden>
-                <span className="sp-bs-cat__cover" />
+                <Skeleton className="sp-bs-cat__cover" />
                 <span className="sp-bs-cat__meta">
                   <Skeleton width={64} height={10} />
                   <Skeleton width={48} height={8} />
@@ -189,7 +185,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
                   </PreviewOverlay>
                   <span className="sp-bs-cat__meta">
                     <span className="t-label-l sp-bs-cat__title">{CATEGORY_TITLES[category]}</span>
-                    <span className="t-label-xs sp-bs-cat__count">
+                    <span className="t-caption-m sp-bs-cat__count">
                       {categoryCount(category, draft, assets)}
                     </span>
                   </span>

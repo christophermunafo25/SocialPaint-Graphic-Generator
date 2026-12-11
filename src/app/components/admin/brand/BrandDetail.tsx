@@ -10,7 +10,7 @@ import { LogosDetail } from "./LogosDetail";
 import { TypeStylesDetail } from "./TypeStylesDetail";
 import type { BrandDraft, useBrandBindings } from "./kitPlumbing";
 import type { LogoSurface } from "./kitOps";
-import { Skeleton } from "../../primitives";
+import { Alert, Skeleton } from "../../primitives";
 
 interface BrandDetailProps {
   category: BrandCategory;
@@ -27,11 +27,7 @@ export function BrandDetail({ category, surface, brand, bindings }: BrandDetailP
   const { loading } = useBrand();
   return (
     <>
-      {brand.error && (
-        <p className="t-body-m sp-bs-error" role="alert">
-          {brand.error}
-        </p>
-      )}
+      {brand.error && <Alert tone="error" title={brand.error} className="sp-bs-error" />}
       {loading ? (
         <DetailSkeleton category={category} />
       ) : (

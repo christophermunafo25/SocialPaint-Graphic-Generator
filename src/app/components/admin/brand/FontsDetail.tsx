@@ -211,7 +211,7 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
             <InlineEdit
               value={asset.name}
               label={asset.name}
-              className="t-label-xs sp-bs-font__file"
+              className="t-caption-m sp-bs-font__file"
               editing={renaming}
               onEditingChange={setRenaming}
               onSave={rename}

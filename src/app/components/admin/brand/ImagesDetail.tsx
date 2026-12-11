@@ -9,8 +9,10 @@ import { routeToUrl } from "../../../router";
 import { MAX_UPLOAD_EDGE_PX } from "../../imageUpload";
 import { consumeAddFlow } from "./addFlow";
 import type { BrandDraft } from "./kitPlumbing";
+import { ImagesIcon } from "@/app/components/icons";
 import {
   Button,
+  EmptyState,
   ProgressBar,
   RowContextMenu,
   RowMenu,
@@ -121,10 +123,15 @@ export function ImagesDetail({ brand }: { brand: BrandDraft }) {
     return (
       <>
         <div {...drop.bind} data-active={drop.active} className="sp-bs-images-empty">
-          <p className="t-label-s">No images yet</p>
-          <Button kind="primary" size="lg" onClick={() => addInputRef.current?.click()}>
-            Upload images
-          </Button>
+          <EmptyState
+            icon={ImagesIcon}
+            title="No images yet"
+            action={
+              <Button kind="primary" onClick={() => addInputRef.current?.click()}>
+                Upload images
+              </Button>
+            }
+          />
         </div>
         {hiddenPicker}
       </>
@@ -268,7 +275,7 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
             />
             <RowMenu groups={groups} label={label} />
           </span>
-          <span className="t-label-xs sp-bs-image__size">{meta}</span>
+          <span className="t-caption-m sp-bs-image__size">{meta}</span>
           {blocked && (
             <span role="alert" className="sp-bs-image__blocked">
               <span className="t-caption-m sp-bs-error-line">{blocked}</span>
