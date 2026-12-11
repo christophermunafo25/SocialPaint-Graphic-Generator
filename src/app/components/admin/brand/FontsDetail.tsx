@@ -83,7 +83,7 @@ export function FontsDetail({ brand }: { brand: BrandDraft }) {
                 <span className="t-label-s sp-bs-font__family">{p.family}</span>
                 {p.done ? (
                   <span className="t-label-xs sp-bs-font__added" role="status">
-                    <CheckIcon size={12} className="ui-icon" aria-hidden />
+                    <CheckIcon size={16} className="ui-icon" aria-hidden />
                     Added
                   </span>
                 ) : (
@@ -211,7 +211,7 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
             <InlineEdit
               value={asset.name}
               label={asset.name}
-              className="t-label-xs sp-bs-font__file"
+              className="t-caption-m sp-bs-font__file"
               editing={renaming}
               onEditingChange={setRenaming}
               onSave={rename}
