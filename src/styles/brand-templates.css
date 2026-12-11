@@ -606,13 +606,13 @@ button.sp-tcard {
    Light). */
 .sp-pub .ui-field__label {
   font: 600 16px/16px var(--font-sans);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--type-label-l-tracking);
   color: var(--text-item);
   text-box: trim-both cap alphabetic;
 }
 .sp-pub .ui-input {
   font: 400 14px/20px var(--font-sans);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--type-body-m-tracking);
   --_fg: var(--text-item);
 }
 .sp-pub .ui-input:not([data-size="multiline"]) {
@@ -663,7 +663,7 @@ button.sp-tcard {
 .sp-pub .ui-upload__placeholder,
 .sp-pub .ui-upload__name {
   font: 500 13px/18px var(--font-sans);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.016em;
   color: var(--text-primary);
   padding-block: 0.5em;
   margin-block: -0.5em;

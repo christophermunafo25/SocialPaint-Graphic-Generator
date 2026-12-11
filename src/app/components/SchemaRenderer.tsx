@@ -260,6 +260,9 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
         className="relative w-full overflow-hidden"
         style={{
           aspectRatio: `${schema.canvasWidth} / ${schema.canvasHeight}`,
+          // A field with no letter-spacing of its own tracks at 0, never at
+          // the interface tracking of the element the graphic sits in.
+          letterSpacing: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

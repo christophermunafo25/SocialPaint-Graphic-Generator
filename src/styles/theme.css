@@ -2,7 +2,9 @@
    class styles it. It reads tokens.css only; the shadcn names that used to
    sit here (--background, --muted-foreground, --destructive and the rest)
    were removed in Studio S7. These rules are in @layer base, so Tailwind
-   utility classes (text-sm, text-lg) override them. */
+   utility classes (text-sm, text-lg) override them. Each size tracks on the
+   interface's ramp (tokens.css): 16 as Body/L, 18 as Title/Group, 24 as
+   Title/Page, and 20, which no style uses, between them. */
 
 /* Tailwind's dark: variant follows the app's theme (colorScheme.tsx sets the
    .dark class), not the system setting. */
@@ -22,36 +24,43 @@
   }
   h1 {
     font-size: var(--text-2xl);
+    letter-spacing: var(--type-title-page-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
   h2 {
     font-size: var(--text-xl);
+    letter-spacing: -0.023em;
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
   h3 {
     font-size: var(--text-lg);
+    letter-spacing: var(--type-title-group-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
   h4 {
     font-size: var(--text-base);
+    letter-spacing: var(--type-body-l-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
   label {
     font-size: var(--text-base);
+    letter-spacing: var(--type-body-l-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
   button {
     font-size: var(--text-base);
+    letter-spacing: var(--type-body-l-tracking);
     font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
   input {
     font-size: var(--text-base);
+    letter-spacing: var(--type-body-l-tracking);
     font-weight: var(--type-weight-regular);
     line-height: 1.5;
   }

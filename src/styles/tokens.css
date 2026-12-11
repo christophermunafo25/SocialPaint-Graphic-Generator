@@ -133,35 +133,35 @@
   --layout-sidebar-width: 240px;
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: 500 40px/1.1 var(--font-sans);
-  --type-title-display-tracking: -0.015em;
+  --type-title-display-tracking: -0.03em;
   --type-title-metric: 500 40px/1.1 var(--font-sans);
-  --type-title-metric-tracking: -0.02em;
+  --type-title-metric-tracking: -0.03em;
   --type-title-page: 500 24px/1.2 var(--font-sans);
-  --type-title-page-tracking: -0.005em;
+  --type-title-page-tracking: -0.025em;
   --type-title-section: 500 24px/1.2 var(--font-sans);
-  --type-title-section-tracking: -0.005em;
+  --type-title-section-tracking: -0.025em;
   --type-title-group: 500 18px/1.25 var(--font-sans);
-  --type-title-group-tracking: 0;
+  --type-title-group-tracking: -0.021em;
   --type-title-card: 500 18px/1.25 var(--font-sans);
-  --type-title-card-tracking: 0;
+  --type-title-card-tracking: -0.021em;
   --type-body-l: 400 16px/24px var(--font-sans);
-  --type-body-l-tracking: 0;
+  --type-body-l-tracking: -0.019em;
   --type-body-m: 400 14px/20px var(--font-sans);
-  --type-body-m-tracking: 0;
+  --type-body-m-tracking: -0.017em;
   --type-body-s: 400 14px/20px var(--font-sans);
-  --type-body-s-tracking: 0;
+  --type-body-s-tracking: -0.017em;
   --type-label-l: 500 16px/24px var(--font-sans);
-  --type-label-l-tracking: 0;
+  --type-label-l-tracking: -0.019em;
   --type-label-m: 500 14px/20px var(--font-sans);
-  --type-label-m-tracking: 0;
+  --type-label-m-tracking: -0.017em;
   --type-label-s: 500 14px/20px var(--font-sans);
-  --type-label-s-tracking: 0;
+  --type-label-s-tracking: -0.017em;
   --type-label-xs: 500 12px/16px var(--font-sans);
-  --type-label-xs-tracking: 0.01em;
+  --type-label-xs-tracking: -0.015em;
   --type-caption-m: 400 12px/16px var(--font-sans);
-  --type-caption-m-tracking: 0;
+  --type-caption-m-tracking: -0.015em;
   --type-caption-s: 400 12px/16px var(--font-sans);
-  --type-caption-s-tracking: 0;
+  --type-caption-s-tracking: -0.015em;
 }
 
 /* With reduced motion on, durations are zero. */
