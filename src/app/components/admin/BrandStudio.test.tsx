@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { BrandKit } from "@/lib/types";
@@ -271,5 +272,98 @@ describe("BrandStudio in a workspace with no kit", () => {
     expect(upsert).toHaveBeenCalledTimes(1);
     expect(upsert.mock.lastCall?.[0]).toBe("co-1");
     expect(upsert.mock.lastCall?.[1].colors).toHaveLength(1);
+  });
+});
+
+describe("BrandStudio's save status across a workspace switch", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    upsert.mockReset().mockResolvedValue(undefined);
+    auth = AUTH;
+    brand = BRAND;
+  });
+  afterEach(() => vi.useRealTimers());
+
+  /** The switch to co-2, its kit loaded. */
+  const switchToOther = (rerender: (ui: ReactElement) => void) => {
+    auth = { company: { id: "co-2" } };
+    brand = { ...BRAND, kit: OTHER_KIT, kitFor: "co-2" };
+    rerender(<BrandStudio category="colors" />);
+  };
+
+  it("doesn't carry a failed save into the next workspace", async () => {
+    upsert.mockRejectedValue(new Error("Storage full"));
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+    expect(screen.getByText("Not saved")).toBeTruthy();
+
+    switchToOther(rerender);
+    await settle();
+    expect(screen.queryByText("Not saved")).toBeNull();
+    expect(screen.getByText("All changes saved")).toBeTruthy();
+    expect(closingAsks()).toBe(false);
+  });
+
+  it("doesn't carry the last save's time into the next workspace", async () => {
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+    expect(screen.getByText(/^Saved /)).toBeTruthy();
+
+    switchToOther(rerender);
+    await settle();
+    expect(screen.getByText("All changes saved")).toBeTruthy();
+  });
+
+  it("keeps a write that fails after the switch out of the next workspace", async () => {
+    let fail: (e: Error) => void = () => {};
+    upsert.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+    expect(upsert).toHaveBeenCalledTimes(1);
+
+    switchToOther(rerender);
+    await settle();
+    await act(async () => fail(new Error("Storage full")));
+    await settle();
+    expect(screen.queryByText("Not saved")).toBeNull();
+    expect(closingAsks()).toBe(false);
+  });
+
+  it("drops the old workspace's undo toast, so its kit can't come back here", async () => {
+    brand = { ...BRAND, kit: { ...KIT, guidelines: ["Keep it calm"] } as BrandKit };
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    expect(screen.getByText(/^Added /)).toBeTruthy();
+
+    switchToOther(rerender);
+    // It starts leaving at once, and is gone once its exit runs.
+    const toast = screen.getByText(/^Added /).closest(".ui-toast");
+    expect(toast?.hasAttribute("data-leaving")).toBe(true);
+    await settle();
+    expect(screen.queryByText(/^Added /)).toBeNull();
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("keeps Undo after the first save makes a workspace's kit", async () => {
+    brand = { ...BRAND, kit: null, kitFor: "co-1" };
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+    expect(upsert).toHaveBeenCalledTimes(1);
+
+    // The refresh after that save brings the kit it made.
+    brand = { ...BRAND, kit: { ...KIT, id: "kit-new" } as BrandKit, kitFor: "co-1" };
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+    const undo = screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement;
+    expect(undo.disabled).toBe(false);
   });
 });
