@@ -81,7 +81,7 @@ import {
 } from "../primitives";
 import { InspectorHeader } from "./InspectorHeader";
 import { CROP_RATIOS, cropChoice, keepAlpha } from "./inspectorValues";
-import { elementIcon } from "./elementIcons";
+import { elementIcon, elementKind } from "./elementIcons";
 import {
   HexRow,
   InspectorSection,
@@ -1535,6 +1535,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         key={field.id}
         icon={elementIcon(field, isLogo)}
         name={field.label}
+        kind={elementKind(field, isLogo)}
         renameRequest={focusLabelFieldId === field.id ? field.id : null}
         onRename={(label) =>
           onChange({

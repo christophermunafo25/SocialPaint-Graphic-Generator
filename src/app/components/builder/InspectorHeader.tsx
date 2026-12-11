@@ -14,12 +14,15 @@ import { Input, RowMenu, type RowMenuGroup } from "../primitives";
 export function InspectorHeader({
   icon: Icon,
   name,
+  kind,
   onRename,
   renameRequest,
   actions,
 }: {
   icon: IconComponent;
   name: string;
+  /** What it is, in a word, under the name (Studio 04 `13:1260`). */
+  kind?: string;
   /** Present when the name can change. */
   onRename?(next: string): void;
   /** Changes when the builder opens the rename itself (a just-added
@@ -75,47 +78,52 @@ export function InspectorHeader({
 
   return (
     <header className="sp-insp-head">
-      <Icon size={18} strokeWidth={1.5} className="ui-icon sp-insp-head__icon" aria-hidden />
-      {editing ? (
-        <Input
-          ref={input}
-          size="sm"
-          aria-label="Name"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => finish(true, false)}
-          onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === "Enter") {
-              e.preventDefault();
-              finish(true, true);
-            } else if (e.key === "Escape") {
-              e.preventDefault();
-              finish(false, true);
-            }
-          }}
-          className="sp-insp-head__input"
-        />
-      ) : (
-        <h2 className="t-title-card sp-insp-head__title">
-          {onRename ? (
-            <button
-              ref={button}
-              type="button"
-              className="ui-reset ui-ring sp-insp-head__rename"
-              aria-label={`${name}, rename`}
-              onClick={() => {
-                setText(name);
-                setEditing(true);
-              }}
-            >
-              {name}
-            </button>
-          ) : (
-            name
-          )}
-        </h2>
-      )}
+      <span className="sp-insp-head__tile" aria-hidden>
+        <Icon size={16} className="ui-icon" />
+      </span>
+      <span className="sp-insp-head__text">
+        {editing ? (
+          <Input
+            ref={input}
+            size="sm"
+            aria-label="Name"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={() => finish(true, false)}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === "Enter") {
+                e.preventDefault();
+                finish(true, true);
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                finish(false, true);
+              }
+            }}
+            className="sp-insp-head__input"
+          />
+        ) : (
+          <h2 className="t-label-m sp-insp-head__title">
+            {onRename ? (
+              <button
+                ref={button}
+                type="button"
+                className="ui-reset ui-ring sp-insp-head__rename"
+                aria-label={`${name}, rename`}
+                onClick={() => {
+                  setText(name);
+                  setEditing(true);
+                }}
+              >
+                {name}
+              </button>
+            ) : (
+              name
+            )}
+          </h2>
+        )}
+        {kind && !editing && <span className="t-caption-m sp-insp-head__kind">{kind}</span>}
+      </span>
       {actions && actions.length > 0 && (
         <RowMenu label={`More actions for ${name}`} groups={actions} />
       )}

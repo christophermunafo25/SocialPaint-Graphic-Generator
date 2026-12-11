@@ -1,16 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeftIcon,
   BringToFrontIcon,
   ChevronDownIcon,
   CircleIcon,
   CopyIcon,
   CursorIcon,
   DuplicateIcon,
+  EyeIcon,
   FrameIcon,
   GroupIcon,
   ImageIcon,
   MinusIcon,
   MonitorIcon,
+  PenIcon,
+  PlusIcon,
   RectIcon,
   RedoIcon,
   SelectionIcon,
@@ -47,7 +51,7 @@ import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
 import { DetailsPanel } from "../details/DetailsPanel";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
 import { useUnsavedChangesWarning } from "@/lib/useUnsavedChangesWarning";
-import { routeToUrl, useRouter } from "../../router";
+import { useRouter } from "../../router";
 import { useChrome, useFullViewport } from "../layout/ChromeContext";
 import { SchemaRenderer, schemaBackgroundCss } from "../SchemaRenderer";
 import { GradientEditor } from "./GradientEditor";
@@ -183,7 +187,6 @@ import {
 } from "./alignOps";
 import { GroupInspector } from "./GroupInspector";
 import { roleFace } from "@/lib/brand/fontRoles";
-import { AREA_ICON } from "../areas";
 
 /** The tool strip, in the order every design tool puts it. Each one is
  * backed by an element the palette already offers. */
@@ -381,6 +384,9 @@ export function TemplateBuilder({
   /** Which list the left rail is showing. Two orderings, two tabs — the whole
    * point is that an admin can tell which one they are editing. */
   const [railTab, setRailTab] = useState<"layers" | "form">("layers");
+  /** The layers panel's Add: the element palette, open under its header. */
+  const [addOpen, setAddOpen] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   /** Lock and hide are EDITING AIDS, held for this session only. They never
    * reach the schema, the export, or the member form — so a template that
    * leaves this browser carries no trace of them. Persisting them would mean
@@ -3044,97 +3050,113 @@ export function TemplateBuilder({
         />
       </div>
 
-      {/* ── The header row (6075:3293): the area's icon and the trail, the
-          status and the save state, then Edit or Preview and Publish. ─── */}
+      {/* ── The top bar (Studio 04 `13:970`): back, the name and its
+          status, the Design and Form modes in the middle, then undo, redo,
+          Preview and Publish. ─── */}
       <header className="sp-builder__bar">
         <span className="sp-builder__lead">
-          <AREA_ICON.creator
-            size={18}
-            strokeWidth={1.5}
-            className="ui-icon sp-builder__icon"
-            aria-hidden
+          <IconButton
+            variant="ghost"
+            size="sm"
+            icon={ArrowLeftIcon}
+            label={savedId ? "Back to the template" : "Back to Creator"}
+            onClick={() =>
+              navigate(
+                savedId ? { name: "templateHub", templateId: savedId } : { name: "adminTemplates" },
+              )
+            }
           />
-          <nav aria-label="Breadcrumb" className="ui-breadcrumb sp-builder__crumbs">
-            <ol>
-              <li>
-                <a
-                  href={routeToUrl({ name: "adminTemplates" })}
-                  className="ui-reset ui-ring t-label-m ui-breadcrumb__link"
-                  onClick={(e) => {
-                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    navigate({ name: "adminTemplates" });
-                  }}
-                >
-                  Creator
-                </a>
-              </li>
-              <li>
-                <span className="t-label-m ui-breadcrumb__divider" aria-hidden>
-                  /
-                </span>
-                <CrumbRename
-                  value={draft.name}
-                  placeholder="Untitled template"
-                  onSave={(name) => setDraft((d) => ({ ...d, name }), "text:name")}
-                />
-              </li>
-            </ol>
-          </nav>
+          <CrumbRename
+            value={draft.name}
+            placeholder="Untitled template"
+            onSave={(name) => setDraft((d) => ({ ...d, name }), "text:name")}
+          />
+          {sourceChosen && (
+            <>
+              <Badge tone={draft.status === "published" ? "positive" : "neutral"}>
+                {draft.status === "published" ? "Published" : "Draft"}
+              </Badge>
+              <span
+                role="status"
+                className="t-caption-m sp-builder__save"
+                data-failed={saveFailed || undefined}
+                title={
+                  lastSavedAt && !dirty && !saving && !saveFailed
+                    ? savedAgo(lastSavedAt, nowTick)
+                    : undefined
+                }
+              >
+                {saving
+                  ? "Saving…"
+                  : saveFailed
+                    ? "Not saved"
+                    : dirty
+                      ? "Unsaved changes"
+                      : lastSavedAt
+                        ? "Saved"
+                        : null}
+              </span>
+              {saveFailed && !saving && (
+                <Button kind="ghost" size="sm" onClick={() => void doSave(undefined, true)}>
+                  Try again
+                </Button>
+              )}
+            </>
+          )}
         </span>
         {sourceChosen && (
-          <>
-            <Badge tone={draft.status === "published" ? "positive" : "neutral"}>
-              {draft.status === "published" ? "Published" : "Draft"}
-            </Badge>
-            <span
-              role="status"
-              className="t-caption-m sp-builder__save"
-              data-failed={saveFailed || undefined}
-              title={
-                lastSavedAt && !dirty && !saving && !saveFailed
-                  ? savedAgo(lastSavedAt, nowTick)
-                  : undefined
-              }
-            >
-              {saving
-                ? "Saving…"
-                : saveFailed
-                  ? "Not saved"
-                  : dirty
-                    ? "Unsaved changes"
-                    : lastSavedAt
-                      ? "Saved"
-                      : null}
-            </span>
-            {saveFailed && !saving && (
-              <Button kind="ghost" size="sm" onClick={() => void doSave(undefined, true)}>
-                Try again
+          <SegmentedControl
+            aria-label="Mode"
+            options={[
+              { id: "layers", label: "Design" },
+              { id: "form", label: "Form" },
+            ]}
+            selectedId={railTab}
+            onSelect={(id) => {
+              setRailTab(id as "layers" | "form");
+              setMode("edit");
+            }}
+            className="sp-builder__modes"
+          />
+        )}
+        <span className="sp-builder__end">
+          {sourceChosen && (
+            <>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                icon={UndoIcon}
+                label="Undo"
+                title={`Undo (${isMac ? "⌘" : "Ctrl+"}Z)`}
+                onClick={doUndo}
+                disabled={!canUndo || mode === "preview"}
+              />
+              <IconButton
+                variant="ghost"
+                size="sm"
+                icon={RedoIcon}
+                label="Redo"
+                title={`Redo (${isMac ? "⇧⌘" : "Ctrl+Shift+"}Z)`}
+                onClick={doRedo}
+                disabled={!canRedo || mode === "preview"}
+              />
+              <Button
+                kind="neutral"
+                icon={mode === "preview" ? PenIcon : EyeIcon}
+                onClick={() => setMode(mode === "preview" ? "edit" : "preview")}
+              >
+                {mode === "preview" ? "Back to editing" : "Preview"}
               </Button>
-            )}
-          </>
-        )}
-        <span className="sp-builder__spacer" />
-        {sourceChosen && (
-          <>
-            <SegmentedControl
-              aria-label="Mode"
-              options={[
-                { id: "edit", label: "Edit" },
-                { id: "preview", label: "Preview" },
-              ]}
-              selectedId={mode}
-              onSelect={(id) => setMode(id as "edit" | "preview")}
-            />
-            <Button
-              kind="primary"
-              onClick={() => setPublishOpen(true)}
-              disabled={!fieldsComplete || saving || publishState !== "idle"}
-            >
-              Publish
-            </Button>
-          </>
-        )}
+              <Button
+                kind="primary"
+                onClick={() => setPublishOpen(true)}
+                disabled={!fieldsComplete || saving || publishState !== "idle"}
+              >
+                {draft.status === "published" ? "Publish changes" : "Publish"}
+              </Button>
+            </>
+          )}
+        </span>
       </header>
       {error && (
         <Alert tone="error" title="Something went wrong" className="sp-builder__alert">
@@ -3158,36 +3180,61 @@ export function TemplateBuilder({
                 className="sp-builder__rail sp-builder__rail--left"
                 aria-label="Elements and fields"
               >
-                {/* Two orderings, two tabs: what paints over what, and what
-                your team fills in, in order. */}
-                <SegmentedControl
-                  aria-label="List"
-                  options={[
-                    { id: "layers", label: "Layers" },
-                    { id: "form", label: "Form" },
-                  ]}
-                  selectedId={railTab}
-                  onSelect={(id) => setRailTab(id as "layers" | "form")}
-                  className="sp-builder__rail-tabs"
-                />
+                <div className="sp-builder__rail-head">
+                  <h2 className="t-label-l sp-builder__rail-title">
+                    {railTab === "layers" ? "Layers" : "Form"}
+                  </h2>
+                  {railTab === "layers" && (
+                    <IconButton
+                      ref={addButtonRef}
+                      variant="ghost"
+                      size="sm"
+                      icon={PlusIcon}
+                      label="Add an element"
+                      aria-expanded={addOpen}
+                      aria-controls="sp-builder-add"
+                      selected={addOpen}
+                      onClick={() => setAddOpen((o) => !o)}
+                    />
+                  )}
+                </div>
                 <div className="sp-builder__rail-body sp-rail">
                   {railTab === "layers" ? (
                     <>
-                      <ElementPalette
-                        onAdd={(id) => addPaletteField(id)}
-                        onAddIcon={(name) => void addIconField(name)}
-                        logos={logoAssets}
-                        onOpenLogos={() => navigate({ name: "brandStudio", category: "logos" })}
-                        onImportFigma={
-                          stores.designImport.isConfigured() ? () => setFigmaOpen(true) : undefined
-                        }
-                        onAutoBuild={
-                          stores.designImport.isConfigured()
-                            ? () => setAutoBuildOpen(true)
-                            : undefined
-                        }
-                      />
-                      {draft.fields.length > 0 && <hr className="sp-rail__divider" />}
+                      {addOpen && (
+                        <div
+                          id="sp-builder-add"
+                          className="sp-builder__add"
+                          role="group"
+                          aria-label="Add an element"
+                          onKeyDown={(e) => {
+                            if (e.key !== "Escape") return;
+                            e.stopPropagation();
+                            setAddOpen(false);
+                            addButtonRef.current?.focus();
+                          }}
+                        >
+                          <ElementPalette
+                            onAdd={(id) => {
+                              addPaletteField(id);
+                              setAddOpen(false);
+                            }}
+                            onAddIcon={(name) => void addIconField(name)}
+                            logos={logoAssets}
+                            onOpenLogos={() => navigate({ name: "brandStudio", category: "logos" })}
+                            onImportFigma={
+                              stores.designImport.isConfigured()
+                                ? () => setFigmaOpen(true)
+                                : undefined
+                            }
+                            onAutoBuild={
+                              stores.designImport.isConfigured()
+                                ? () => setAutoBuildOpen(true)
+                                : undefined
+                            }
+                          />
+                        </div>
+                      )}
                       <LayersPanel
                         fields={draft.fields}
                         groups={groups}
@@ -3266,25 +3313,6 @@ export function TemplateBuilder({
                       />
                     ))}
                   </div>
-                  <span className="sp-builder__tools-divider" aria-hidden />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    icon={UndoIcon}
-                    label="Undo"
-                    title={`Undo (${isMac ? "⌘" : "Ctrl+"}Z)`}
-                    onClick={doUndo}
-                    disabled={!canUndo}
-                  />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    icon={RedoIcon}
-                    label="Redo"
-                    title={`Redo (${isMac ? "⇧⌘" : "Ctrl+Shift+"}Z)`}
-                    onClick={doRedo}
-                    disabled={!canRedo}
-                  />
                 </div>
               )}
               {/* The variations (322:403), over the top of the stage; the

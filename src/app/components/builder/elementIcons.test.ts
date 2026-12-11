@@ -51,3 +51,19 @@ describe("elementIcon", () => {
     expect(elementIcon(field({ type: "icon" }))).toBe(SmileIcon);
   });
 });
+
+describe("elementKind", () => {
+  it("names an element as the palette does", async () => {
+    const { elementKind } = await import("./elementIcons");
+    expect(elementKind(field({ type: "text" }))).toBe("Text");
+    expect(elementKind(field({ type: "text", plateColor: "#000000" }))).toBe("Pill");
+    expect(elementKind(field({ type: "multiline" }))).toBe("Paragraph");
+    expect(elementKind(field({ type: "image" }), true)).toBe("Logo");
+    expect(elementKind(field({ type: "shape", shape: "rect", width: 400, height: 4 }))).toBe(
+      "Line",
+    );
+    expect(elementKind(field({ type: "shape", shape: "rect", width: 400, height: 40 }))).toBe(
+      "Rectangle",
+    );
+  });
+});

@@ -1,6 +1,7 @@
 import React from "react";
 import { Sidebar } from "./Sidebar";
 import { ChromeProvider } from "./layout/ChromeContext";
+import { useRouter } from "../router";
 
 /** The app frame (every product frame of the ElevenLabs file, e.g.
  * 6010:2064; docs/design/elevenlabs/RULES.md section 10): the Sidebar and
@@ -14,9 +15,12 @@ import { ChromeProvider } from "./layout/ChromeContext";
  * full-viewport surface hangs its layout off `.sp-appshell`
  * (`[data-sp-fullscreen]` in socialpaint.css). */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  // The editor (Studio 04) takes the whole window at 1024 and wider: its
+  // own top bar leads back, so the Sidebar steps out (shell.css).
+  const { route } = useRouter();
   return (
     <ChromeProvider>
-      <div className="sp-appshell">
+      <div className="sp-appshell" data-editor={route.name === "builder" || undefined}>
         <Sidebar />
         <main className="sp-main">{children}</main>
       </div>

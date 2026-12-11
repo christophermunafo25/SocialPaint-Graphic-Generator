@@ -47,3 +47,31 @@ export function elementIcon(field: TemplateField, isLogo = false): IconComponent
       }
   }
 }
+
+/** What an element is, in a word, under its name in the inspector's header
+ * (Studio 04 `13:1260`): the palette's own names. */
+export function elementKind(field: TemplateField, isLogo = false): string {
+  switch (field.type) {
+    case "text":
+      return field.plateColor ? "Pill" : "Text";
+    case "multiline":
+      return "Paragraph";
+    case "select":
+      return "Dropdown";
+    case "image":
+      return isLogo ? "Logo" : "Image";
+    case "icon":
+      return "Icon";
+    case "shape":
+      switch (field.shape) {
+        case "ellipse":
+          return "Ellipse";
+        case "triangle":
+          return "Triangle";
+        case "star":
+          return "Star";
+        default:
+          return Math.min(field.width, field.height) <= RULE_MAX_PX ? "Line" : "Rectangle";
+      }
+  }
+}

@@ -82,6 +82,10 @@
     flex-direction: column;
     min-height: 0;
   }
+  /* The editor fills the window (Studio 04 `13:970`): no Sidebar beside it. */
+  .sp-appshell[data-editor] > .sp-shell-sidebar {
+    display: none;
+  }
 }
 
 /* ── Main: one page (Studio 01 `10:2`, patterns.md section 2) ──
