@@ -1,0 +1,26 @@
+# Phase L11: Settings, sign in and onboarding
+
+Part of the component library program. Run it the way `IMPLEMENT.md` says: read section 1 there first, then this prompt, then build straight through.
+
+## Goal
+
+Settings, sign in and onboarding match the library.
+
+## Build
+
+| Component | Layer | Status | Figma | Code |
+|---|---|---|---|---|
+| [Setting row](../../design-system/components/molecules.md#setting-row) | Molecule | Spec | `34:448` | `settingsShared` |
+| [Workspace row](../../design-system/components/molecules.md#workspace-row) | Molecule | Spec | `35:585` | `WorkspacesCard` |
+| [Member row](../../design-system/components/molecules.md#member-row) | Molecule | Spec | `35:654` | `PeopleSection` |
+| [Invite bar](../../design-system/components/molecules.md#invite-bar) | Molecule | Spec | `35:697` | `PeopleSection` |
+| [Settings nav](../../design-system/components/patterns.md#settings-nav) | Pattern | Spec | `43:2732` | `SettingsAdmin` |
+| [Settings card](../../design-system/components/patterns.md#settings-card) | Pattern | Spec | `43:3178` | `SettingsCard` |
+
+- **Settings nav** (216): Workspace, People, Sharing, Integrations, Plan and usage; then Account and Advanced apart. Members reach Account only.
+- **Settings card** (760; Sharing's table card 1000): header with the title and at most one action; Setting rows with no description lines; Workspace rows (current with a dark initials mark and a Current badge); Member rows (You locked, Member, Invited with Resend; More with Remove and Transfer ownership); the Invite bar (several emails at once, disabled until valid); Link table rows from L10. Danger zone last, on a `feedback/error-surface` edge, destructive buttons on the right. Transfer is disabled while you are the only member, with its reason in a Tooltip.
+- **Sign in and onboarding**: no library pattern (Q12). Today's layouts, rebuilt from library components at `size/control-lg` (40), the lockup at 24.
+
+## Done when
+
+`/settings/*`, sign in and `/onboarding` match in both themes with `fit` clean.
