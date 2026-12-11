@@ -41,6 +41,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | J10 | 2026-12-10 | Where one Lucide glyph did several jobs it splits by use (Paintbrush, PencilRuler, Frame), and five glyphs Solar lacks are drawn locally | One glyph per job reads clearer, and no second set is mixed in | `icons.json`, `local.tsx` |
 | J11 | 2026-12-10 | Screens in the Studio file carry a status label: Spec, Roadmap or Exploration, and roadmap parts inside a Spec screen are flagged on the frame | An AI session must not build a roadmap part by accident | The Creator and Brand Studio · Roadmap pages |
 | J12 | 2026-12-10 | The New template composer has no shadow; `Elevation/Composer` stays with Generate's chat composer | Flat surfaces, shadows only on what floats | Composer styles |
+| J13 | 2026-12-11 | Geist Mono's `@import` leaves `socialpaint.css`, which closes J9 | No fidelity fixture names it, and the harness ran all 112 rows (28 fixtures in four engines) without it with no number moving. A template that names it loads it from css2 like any Google family, and the export embeds it the same way | `socialpaint.css`, `scripts/build-tokens.mjs` |
 
 ## Open questions
 
