@@ -1618,6 +1618,12 @@ button.ui-detail-tag__value {
   background: var(--status-neutral-surface);
   color: var(--text-secondary);
 }
+/* Outline (Studio Badge 6:128): no fill and a border/strong edge, for a
+   badge on the page's own gray, where Neutral's fill would vanish. */
+.ui-badge[data-tone="outline"] {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-secondary);
+}
 .ui-badge[data-tone="error"] {
   background: var(--feedback-error-surface);
   color: var(--feedback-error-text);

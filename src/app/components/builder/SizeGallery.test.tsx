@@ -64,6 +64,14 @@ describe("Choose a size (329:2970)", () => {
     expect(await screen.findByText("No sizes match that search.")).toBeTruthy();
   });
 
+  it("opens on Custom size with Width focused, for New template's Custom size tile", () => {
+    render(<SizeGallery state={READY} startOnCustom onPick={() => {}} />);
+    expect(screen.getByRole("radio", { name: "Custom size" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    expect(document.activeElement).toBe(screen.getByLabelText("Width"));
+  });
+
   it("takes a custom size once both sides are in bounds", async () => {
     const onPick = renderGallery();
     await userEvent.click(screen.getByRole("radio", { name: "Custom size" }));

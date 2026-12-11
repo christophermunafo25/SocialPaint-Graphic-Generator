@@ -13,10 +13,12 @@ import { CanvaImportDialog } from "../builder/CanvaImportDialog";
 import { FigmaImportDialog } from "../builder/FigmaImportDialog";
 import { ChooseSizeDialog, type SizesState } from "../builder/SizeGallery";
 import { handOffStart, type BuilderStart } from "../builder/startHandoff";
+import { libraryRoute } from "./libraryReturn";
 import { Button, IconButton, PageHeader, SendButton } from "../primitives";
 
 /** Start blank's tiles (Studio 02, patterns.md section 8): the four sizes
- * the frame names, then Custom size, which opens Choose a size. */
+ * the frame names, then Custom size, which opens Choose a size on its
+ * Custom size pane. */
 export const BLANK_SIZES: Array<{ name: string; width: number; height: number }> = [
   { name: "Portrait", width: 1080, height: 1350 },
   { name: "Square", width: 1080, height: 1080 },
@@ -105,8 +107,8 @@ export function NewTemplatePage() {
       crumbs={[
         {
           label: "Creator",
-          href: routeToUrl({ name: "adminTemplates" }),
-          onClick: () => navigate({ name: "adminTemplates" }),
+          href: routeToUrl(libraryRoute()),
+          onClick: () => navigate(libraryRoute()),
         },
         { label: "New template" },
       ]}
@@ -233,6 +235,7 @@ export function NewTemplatePage() {
         open={opened === "size"}
         onOpenChange={(next) => !next && close()}
         state={sizes}
+        startOnCustom
         onPick={(size) => startWith({ kind: "blank", size })}
         returnFocus={opener}
       />

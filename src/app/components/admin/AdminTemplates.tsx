@@ -27,6 +27,7 @@ import { TemplateThumbnail } from "../TemplateThumbnail";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewportAtLeast";
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
 import { memberFields } from "./TemplateHubPage";
+import { rememberLibrary } from "./libraryReturn";
 import { useTemplateActions } from "./useTemplateActions";
 import { Button, EmptyState, PageHeader, SegmentedControl, Select } from "../primitives";
 
@@ -42,30 +43,36 @@ const DRAFTS_SHOWN = 3;
  * sections 2 to 6). The header: "Creator", a meta line counted from the
  * workspace's templates, and New template as the one primary. In
  * progress: the three most recently edited drafts, hidden when there are
- * none. Then every template under the filter bar (use case chips with
- * counts, size and sort, grid or list), each card opening the template's
- * hub (PLAN.md P1) with the row menu it always had. The filters live in
+ * none. Then every template under the filter bar (search, status, size
+ * and sort, grid or list), each card opening the template's hub (PLAN.md
+ * P1) with the row menu it always had. The filters and the search live in
  * the URL.
  *
- * Left out as Roadmap (P5): Community, and a draft's status line, which
+ * Left out as Roadmap (P5): Community, and a draft's readiness, which
  * needs Test mode (R1). */
 export function AdminTemplates() {
   const { company } = useAuth();
   const { route, navigate } = useRouter();
-  const filters: LibraryRoute =
-    route.name === "adminTemplates" ? route : { name: "adminTemplates" };
+  const filters: LibraryRoute = useMemo(
+    () => (route.name === "adminTemplates" ? route : { name: "adminTemplates" }),
+    [route],
+  );
   const sort: SortKey = filters.sort ?? "recent";
   const view = filters.view ?? "grid";
   /** A filter change is a navigation that replaces the address. */
   const setFilters = (patch: Partial<Omit<LibraryRoute, "name">>) =>
     navigate({ ...filters, ...patch, name: "adminTemplates" }, { replace: true });
+  // The ways back here return to the list as it was left.
+  useEffect(() => rememberLibrary(filters), [filters]);
 
-  /** Bumped after mutations so the list reloads through the same hook. */
+  /** Bumped after mutations so the list reloads through the same hook, in
+   * place: the cards stay, and so does the focus on them. */
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const templatesState = useAsync(
     () => (company ? stores.templates.listAll(company.id) : Promise.resolve([])),
-    [company, version],
+    [company],
+    version,
   );
   const templates = useMemo(
     () => (templatesState.status === "ready" ? templatesState.data : []),
@@ -76,7 +83,8 @@ export function AdminTemplates() {
   // slow or fails, cards render without the count.
   const usageState = useAsync<UsageSummary | null>(
     () => (company ? stores.usage.getUsageSummary(company.id) : Promise.resolve(null)),
-    [company, version],
+    [company],
+    version,
   );
   const exportsOf = useMemo(() => {
     if (usageState.status !== "ready") return () => null;
@@ -84,7 +92,7 @@ export function AdminTemplates() {
     return (id: string): number | null => rows.get(id) ?? 0;
   }, [usageState]);
 
-  const [query, setQuery] = useState("");
+  const query = filters.q ?? "";
 
   const drafts = useMemo(
     () =>
@@ -103,8 +111,8 @@ export function AdminTemplates() {
       .sort((a, b) => a[1].w / a[1].h - b[1].w / b[1].h || a[1].w - b[1].w)
       .map(([key, { w, h }]) => ({ value: key, label: `${sizeName(w, h)} ${w} × ${h}` }));
   }, [templates]);
-  // An address naming a size or use case the workspace no longer has
-  // reads as no filter, rather than as an empty page.
+  // An address naming a size the workspace no longer has reads as no
+  // filter, rather than as an empty page.
   const size =
     filters.size && sizeOptions.some((o) => o.value === filters.size) ? filters.size : undefined;
 
@@ -225,10 +233,7 @@ export function AdminTemplates() {
   );
 
   const filtered = !!(size || status || query.trim());
-  const clearFilters = () => {
-    setQuery("");
-    setFilters({ size: undefined, status: undefined });
-  };
+  const clearFilters = () => setFilters({ size: undefined, status: undefined, q: undefined });
 
   return (
     <Page header={header}>
@@ -293,7 +298,7 @@ export function AdminTemplates() {
               <div className="sp-tb-filterbar__filters">
                 <LibrarySearch
                   value={query}
-                  onChange={setQuery}
+                  onChange={(q) => setFilters({ q: q || undefined })}
                   label="Search templates"
                   placeholder="Search templates, platforms, or sizes"
                 />

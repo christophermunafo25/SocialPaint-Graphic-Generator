@@ -22,7 +22,9 @@ import { TemplateThumbnail } from "../TemplateThumbnail";
 import { elementIcon } from "../builder/elementIcons";
 import { linkState } from "./TemplateLinksDialog";
 import { rememberLinkPageReturn } from "./TemplateLinkPage";
+import { libraryRoute } from "./libraryReturn";
 import { useTemplateActions } from "./useTemplateActions";
+import { variationColor } from "./BuilderTemplateCard";
 import {
   Badge,
   Button,
@@ -92,12 +94,15 @@ function CaptionWithTokens({ caption, fields }: { caption: string; fields: Templ
 export function TemplateHubPage({ templateId }: { templateId: string }) {
   const { company } = useAuth();
   const { navigate } = useRouter();
+  // After an action the page loads again in place: it keeps showing the
+  // template, and the focus on its More button, until the new data lands.
   const [version, setVersion] = useState(0);
   const reload = () => setVersion((v) => v + 1);
-  const templateState = useAsync(() => stores.templates.get(templateId), [templateId, version]);
+  const templateState = useAsync(() => stores.templates.get(templateId), [templateId], version);
   const namesState = useAsync(
     () => (company ? stores.templates.listAll(company.id) : Promise.resolve([])),
-    [company, version],
+    [company],
+    version,
   );
   const usageState = useAsync<UsageSummary | null>(
     () => (company ? stores.usage.getUsageSummary(company.id) : Promise.resolve(null)),
@@ -113,15 +118,16 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   const actions = useTemplateActions({
     names: namesState.status === "ready" ? namesState.data.map((t) => t.name) : [],
     onChanged: reload,
-    onDeleted: () => navigate({ name: "adminTemplates" }),
+    // The hub's address names a template that is gone: Back skips it.
+    onDeleted: () => navigate(libraryRoute(), { replace: true }),
     returnFocus: editButton,
     edit: false,
   });
 
   const creator = {
     label: "Creator",
-    href: routeToUrl({ name: "adminTemplates" }),
-    onClick: () => navigate({ name: "adminTemplates" }),
+    href: routeToUrl(libraryRoute()),
+    onClick: () => navigate(libraryRoute()),
   };
 
   if (templateState.status === "loading") {
@@ -163,7 +169,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
             title="This template is gone"
             className="sp-tb-empty"
             action={
-              <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
+              <Button kind="neutral" onClick={() => navigate(libraryRoute())}>
                 Back to Creator
               </Button>
             }
@@ -194,8 +200,11 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
       ? [...variants].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault))
       : null;
   const fields = memberFields(template);
+  // A draft's links refuse whoever opens them (the server serves published
+  // templates only), so a draft lists none, as the links dialog says. They
+  // work again once it is published.
   const links =
-    linksState.status === "ready"
+    published && linksState.status === "ready"
       ? linksState.data.filter((l) => l.templateId === template.id && linkState(l).live)
       : [];
 
@@ -214,7 +223,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   const header = (
     <PageHeader
       crumbs={[creator, { label: name }]}
-      badge={<Badge tone="neutral">{published ? "Published" : "Draft"}</Badge>}
+      badge={<Badge tone="outline">{published ? "Published" : "Draft"}</Badge>}
       meta={meta || undefined}
       actions={
         <>
@@ -292,7 +301,14 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                 ? rows.map((v) => (
                     <React.Fragment key={v.id}>
                       <div className="sp-hub-matrix__variant">
-                        <span className="t-label-m">{v.name.trim() || "Untitled"}</span>
+                        <span className="sp-hub-matrix__name">
+                          <span
+                            className="sp-hub-matrix__dot"
+                            style={{ background: variationColor(template, v) }}
+                            aria-hidden
+                          />
+                          <span className="t-label-m">{v.name.trim() || "Untitled"}</span>
+                        </span>
                         {v.isDefault && (
                           <span className="t-caption-m sp-hub-matrix__default">Default</span>
                         )}
@@ -384,7 +400,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                       {[
                         plural(l.useCount, "open"),
                         l.expiresAt
-                          ? `Ends ${new Date(l.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+                          ? `Ends ${new Date(l.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`
                           : "No end date",
                       ].join(" · ")}
                     </span>

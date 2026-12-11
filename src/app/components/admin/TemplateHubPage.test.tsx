@@ -13,7 +13,7 @@ vi.mock("../TemplateThumbnail", () => ({
   ),
 }));
 const stores = vi.hoisted(() => ({
-  templates: { get: vi.fn(), listAll: vi.fn() },
+  templates: { get: vi.fn(), listAll: vi.fn(), setStatus: vi.fn(), delete: vi.fn() },
   usage: { getUsageSummary: vi.fn() },
   companies: { listCanvasSizes: vi.fn() },
   publicLinks: { isAvailable: vi.fn(() => true), listAll: vi.fn() },
@@ -145,6 +145,56 @@ describe("A template's hub (Studio 03)", () => {
     expect(screen.getByRole("button", { name: "Copy Career fair" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Bulk fill" }));
     expect(navigate).toHaveBeenCalledWith({ name: "bulk", templateId: "t1" });
+  });
+
+  it("lists no links for a draft, since a link to one refuses whoever opens it", async () => {
+    stores.templates.get.mockResolvedValue({ ...template, status: "draft" });
+    renderHub();
+    expect(await screen.findByText("Publish it to share it")).toBeTruthy();
+    expect(screen.getByText("Draft")).toBeTruthy();
+    expect(screen.queryByText("Career fair")).toBeNull();
+    expect(screen.queryByText("1 active")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Copy Career fair" })).toBeNull();
+  });
+
+  it("won't publish an untitled draft from its More menu, and says why", async () => {
+    stores.templates.get.mockResolvedValue({
+      ...template,
+      status: "draft",
+      name: "Untitled template",
+    });
+    renderHub();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "More actions for Untitled template" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Publish" }));
+    expect(await screen.findByText("Name the template before you publish.")).toBeTruthy();
+    expect(stores.templates.setStatus).not.toHaveBeenCalled();
+  });
+
+  it("says so when unpublishing fails, and leaves the badge as it was", async () => {
+    stores.templates.setStatus.mockRejectedValue(new Error("offline"));
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderHub();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "More actions for Now hiring" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Unpublish" }));
+    expect(await screen.findByText("Couldn't unpublish. Try again.")).toBeTruthy();
+    expect(screen.getByText("Published")).toBeTruthy();
+    quiet.mockRestore();
+  });
+
+  it("leaves a deleted template's address out of the history", async () => {
+    stores.templates.delete.mockResolvedValue(undefined);
+    renderHub();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "More actions for Now hiring" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete template" }));
+    expect(stores.templates.delete).toHaveBeenCalledWith("t1");
+    expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" }, { replace: true });
   });
 
   it("opens a link's own page from its name, and a new one from New link", async () => {

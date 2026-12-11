@@ -606,6 +606,7 @@ function ChipsGroup() {
         <Badge tone="positive">Connected</Badge>
         <Badge tone="active">Active</Badge>
         <Badge tone="neutral">Expired</Badge>
+        <Badge tone="outline">Published</Badge>
         <Badge tone="error">Failed</Badge>
         <Badge tone="warning">Expiring</Badge>
         <Badge tone="blue">Opens</Badge>

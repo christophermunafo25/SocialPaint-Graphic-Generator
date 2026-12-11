@@ -91,13 +91,15 @@ export type Route =
   | { name: "generateHistory"; platform?: PlatformId; q?: string }
   /** Creator's library (Studio 01). Its filter bar rides in the URL like
    * the Brand templates route's (patterns.md section 4): `size` a canvas size as "1080x1350", `sort` and
-   * `view` leave the defaults (recent, grid) off the address. */
+   * `view` leave the defaults (recent, grid) off the address, and `q` is
+   * the search. */
   | {
       name: "adminTemplates";
       size?: string;
       status?: "published" | "draft";
       sort?: LibrarySort;
       view?: "list";
+      q?: string;
     }
   /** New template, a page (Studio 02, PLAN.md P2). */
   | { name: "newTemplate" }
@@ -200,6 +202,7 @@ export function routeToUrl(route: Route): string {
       if (route.status) params.set("status", route.status);
       if (route.sort) params.set("sort", route.sort);
       if (route.view) params.set("view", route.view);
+      if (route.q) params.set("q", route.q);
       const qs = params.toString();
       return qs ? `/template-builder?${qs}` : "/template-builder";
     }
@@ -337,6 +340,7 @@ export function urlToRoute(pathname: string, search: string): Route {
             ? (rawSort as LibrarySort)
             : undefined,
           view: params.get("view") === "list" ? "list" : undefined,
+          q: params.get("q") || undefined,
         };
       }
       if (tail === "start") return { name: "newTemplate" };

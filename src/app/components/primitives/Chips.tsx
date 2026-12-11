@@ -216,12 +216,23 @@ export function DetailTag({
 }
 
 export type BadgeTone =
-  "positive" | "active" | "neutral" | "error" | "warning" | "blue" | "purple" | "pink" | "warm";
+  | "positive"
+  | "active"
+  | "neutral"
+  | "outline"
+  | "error"
+  | "warning"
+  | "blue"
+  | "purple"
+  | "pink"
+  | "warm";
 
 export interface BadgeProps {
   /** Positive for connected integrations, Active for live links, Neutral
-   * for everything else that names a state, Error and Warning for a
-   * problem. Blue, Purple, Pink and Warm stand for a chart series. */
+   * for everything else that names a state, Outline for one that sits on
+   * the page's own fill (Studio Badge 6:128, as a template's hub draws its
+   * status), Error and Warning for a problem. Blue, Purple, Pink and Warm
+   * stand for a chart series. */
   tone: BadgeTone;
   /** A leading icon, drawn at 16. */
   icon?: IconComponent;
