@@ -223,7 +223,7 @@ export function NewTemplatePage() {
             </span>
             <span className="sp-size-tile__text">
               <span className="t-label-m">Custom size</span>
-              <span className="t-caption-m sp-size-tile__detail">Any width and height</span>
+              <span className="t-caption-m sp-size-tile__detail">Any size</span>
             </span>
           </button>
         </div>

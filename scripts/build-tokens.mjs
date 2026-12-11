@@ -68,7 +68,7 @@ const cssVarOfScale = (name, owner) => {
 // (docs/design/elevenlabs/RULES.md section 5), so the font tokens are written
 // as these stacks. A family that is not here fails the build.
 const FAMILY_STACK = {
-  "Inter Tight": '"Inter Tight Platform", system-ui, -apple-system, sans-serif',
+  Inter: '"Inter Platform", system-ui, -apple-system, sans-serif',
 };
 const WEIGHT = { Regular: 400, Medium: 500 };
 const lineHeight = (v) =>

@@ -3,7 +3,7 @@
   "source": {
     "figmaFile": "YrOEt4BJQa1T45FBZ56TWr",
     "name": "SocialPaint · Studio Reimagined",
-    "exported": "2026-12-10"
+    "exported": "2026-12-11"
   },
   "primitives": {
     "neutral/0": {
@@ -1507,8 +1507,8 @@
     "font/sans": {
       "css": "--font-sans",
       "type": "STRING",
-      "value": "Inter Tight",
-      "description": "All interface text."
+      "value": "Inter",
+      "description": "All interface text (CJ, 2026-12-11). It was Inter Tight."
     },
     "motion/duration/instant": {
       "css": "--motion-duration-instant",
@@ -1609,7 +1609,7 @@
   },
   "textStyles": {
     "Title/Display": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 40,
       "lineHeight": "110%",
@@ -1623,7 +1623,7 @@
       }
     },
     "Title/Metric": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 40,
       "lineHeight": "110%",
@@ -1637,7 +1637,7 @@
       }
     },
     "Title/Page": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 24,
       "lineHeight": "120%",
@@ -1651,7 +1651,7 @@
       }
     },
     "Title/Section": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 24,
       "lineHeight": "120%",
@@ -1665,7 +1665,7 @@
       }
     },
     "Title/Group": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 18,
       "lineHeight": "125%",
@@ -1679,7 +1679,7 @@
       }
     },
     "Title/Card": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 18,
       "lineHeight": "125%",
@@ -1693,7 +1693,7 @@
       }
     },
     "Body/L": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 16,
       "lineHeight": "24px",
@@ -1707,7 +1707,7 @@
       }
     },
     "Body/M": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 14,
       "lineHeight": "20px",
@@ -1721,7 +1721,7 @@
       }
     },
     "Body/S": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 14,
       "lineHeight": "20px",
@@ -1735,7 +1735,7 @@
       }
     },
     "Label/L": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 16,
       "lineHeight": "24px",
@@ -1749,7 +1749,7 @@
       }
     },
     "Label/M": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 14,
       "lineHeight": "20px",
@@ -1763,7 +1763,7 @@
       }
     },
     "Label/S": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 14,
       "lineHeight": "20px",
@@ -1777,7 +1777,7 @@
       }
     },
     "Label/XS": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 12,
       "lineHeight": "16px",
@@ -1791,7 +1791,7 @@
       }
     },
     "Caption/M": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 12,
       "lineHeight": "16px",
@@ -1805,7 +1805,7 @@
       }
     },
     "Caption/S": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 12,
       "lineHeight": "16px",

@@ -51,9 +51,20 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 
 Never edit `tokens.css` or `master.tokens.json` by hand.
 
-**The first export from the Studio file** (checked 2026-12-10: 65 primitives, 91 colors, 60 scale values, 15 text styles, 7 effect styles, no errors) changes `master.tokens.json` by exactly the rows in section 4 and nothing else. In `tokens.css` that adds `--logo-mark` and `--layout-sidebar-width`, sets `--radius-shell` to 0, and removes `--shadow-card`, `--elevation-card`, `--font-mono` and the five `.t-mono-*` classes. Every reader of a removed name moves to its replacement in the same pull request (section 5), or `npm run verify` fails.
+**The first export from the Studio file** (checked 2026-12-10: 65 primitives, 91 colors, 60 scale values, 15 text styles, 7 effect styles, no errors) changes `master.tokens.json` by exactly the 2026-12-10 rows in section 4 and nothing else. In `tokens.css` that adds `--logo-mark` and `--layout-sidebar-width`, sets `--radius-shell` to 0, and removes `--shadow-card`, `--elevation-card`, `--font-mono` and the five `.t-mono-*` classes. Every reader of a removed name moves to its replacement in the same pull request (section 5), or `npm run verify` fails.
 
-## 4. Changes on 2026-12-10
+## 4. Changes
+
+### 2026-12-11
+
+| Token | Change | Reason |
+|---|---|---|
+| `font/sans` | Inter Tight to Inter, its description dated | CJ moved the interface to Inter (D19) |
+| The 15 text styles | Inter Regular and Medium through `font/sans`; sizes, line heights and tracking unchanged (J14) | Each binds its family to `font/sans` |
+
+In `tokens.css` only `--font-sans` changes, to `"Inter Platform"`, the private name the chrome registers its self-hosted Inter under (`scripts/build-tokens.mjs` maps the family).
+
+### 2026-12-10
 
 | Token | Change | Reason |
 |---|---|---|

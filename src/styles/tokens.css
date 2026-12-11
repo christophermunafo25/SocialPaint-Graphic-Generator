@@ -1,5 +1,5 @@
 /* GENERATED FILE. Do not edit.
-   Source: design/tokens/master.tokens.json, exported 2026-12-10 from the Figma
+   Source: design/tokens/master.tokens.json, exported 2026-12-11 from the Figma
    file "SocialPaint · Studio Reimagined" (YrOEt4BJQa1T45FBZ56TWr).
    Rebuild: npm run tokens. CI fails if this file and the JSON disagree. */
 
@@ -114,7 +114,7 @@
   --type-size-44: 44px;
   --type-weight-regular: 400;
   --type-weight-medium: 500;
-  --font-sans: "Inter Tight Platform", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter Platform", system-ui, -apple-system, sans-serif;
   --motion-duration-instant: 0ms;
   --motion-duration-fast: 120ms;
   --motion-duration-base: 200ms;

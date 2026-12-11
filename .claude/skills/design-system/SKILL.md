@@ -27,7 +27,7 @@ Read values from Figma through the MCP server (`get_design_context`, `get_variab
 - Chrome is gray. Brand and tenant colors appear only as data marks, the logo mark and template content.
 - One primary action per view. Selected is `state/selected` under `text/primary`.
 - Cards are flat: `surface/card`, a `border/raised` hairline, `radius/lg`. Shadows only on what floats.
-- Inter Tight only, through the `.t-*` classes. No mono. Nothing under 12.
+- Inter only, through the `.t-*` classes. No mono. Nothing under 12.
 - Solar icons from `@/app/components/icons`. No Lucide, sparkles or emoji.
 - The logo mark reads `--logo-mark`, the wordmark `--logo-ink`.
 - Spacing from `foundations.md` section 3, every value a `space/*` token. No hex in TSX.

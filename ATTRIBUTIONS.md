@@ -6,6 +6,6 @@ This app includes social media brand marks from [Social Media Icons 24x24](https
 
 This app self-hosts [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) by Mathieu Triay, used under the [SIL Open Font License 1.1](src/assets/fonts/bricolage/OFL.txt).
 
-This app self-hosts [Inter Tight](https://fonts.google.com/specimen/Inter+Tight), the tight cut of Rasmus Andersson's [Inter](https://github.com/rsms/inter) family via Google Fonts, used under the [SIL Open Font License 1.1](src/assets/fonts/inter-tight/OFL.txt).
+This app self-hosts [Inter](https://github.com/rsms/inter) by Rasmus Andersson and the Inter Project Authors, in the Google Fonts build, used under the [SIL Open Font License 1.1](src/assets/fonts/inter/OFL.txt).
 
 This app draws its interface icons from [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design (Linear style, via `@iconify-json/solar`), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See THIRD-PARTY-NOTICES.md.

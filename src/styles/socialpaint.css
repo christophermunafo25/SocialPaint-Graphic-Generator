@@ -18,12 +18,11 @@
    tenant's font upload can never shadow the chrome (@font-face is
    document-global; see the Neuething incident, 2026-08-05). They are
    self-hosted — a CDN @import would register the public family name and
-   break that policy. The rule matters more for Inter Tight than it did
-   for Raveo: Inter Tight is in the Google Fonts catalogue tenants pick
-   from, and src/lib/render/fonts.ts loads catalogue fonts under their
-   public names, so a chrome face registered as "Inter Tight" would
-   replace a tenant's Inter Tight inside their templates with this latin
-   subset at 400–600. The chrome registers only "Inter Tight Platform".
+   break that policy. The rule matters for Inter: it is in the Google
+   Fonts catalogue tenants pick from, and src/lib/render/fonts.ts loads
+   catalogue fonts under their public names, so a chrome face registered
+   as "Inter" would replace a tenant's Inter inside their templates with
+   these subsets at 400 to 600. The chrome registers only "Inter Platform".
 
    History: Plus Jakarta Sans SemiBold was the HEADING face (2026-08-31, at
    Chris's direction), every heading step tracking at −3%. Inter Tight was
@@ -47,10 +46,23 @@
    400–600) covers the Insights change chip's → ↗ ↘, which Raveo carried
    and the latin subset lacks. The files span 600, so a stray 600 would
    now render a real SemiBold: chrome still asks for 400 and 500 only.
-   The Raveo faces and files were removed the same day. */
+   The Raveo faces and files were removed the same day.
+
+   Inter replaces Inter Tight as the one chrome face (2026-12-11, at CJ's
+   direction), in the same roles: Regular (400) for reading text, Medium
+   (500) for controls, titles and every heading step. The latin and
+   latin-ext files are Google Fonts' Inter v20 subsets (Inter 4.001, wght
+   100 to 900 at the text optical size), the variable files css2 serves a
+   page that asks for more than one weight of Inter, copied from the
+   fidelity harness's recording. Google's subsets lack the
+   change chip's arrows, so the arrows file (U+2190 to 2199) is cut from
+   the same build with fontTools, its optical size pinned to text (14)
+   like Google's. The faces still declare 400 to 600, and chrome asks for
+   400 and 500 only. The Inter Tight faces and files were removed the
+   same day. */
 @font-face {
-  font-family: "Inter Tight Platform";
-  src: url("../assets/fonts/inter-tight/InterTight-wght400-600-latin.woff2") format("woff2");
+  font-family: "Inter Platform";
+  src: url("../assets/fonts/inter/Inter-wght100-900-latin.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
@@ -59,19 +71,19 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Inter Tight Platform";
-  src: url("../assets/fonts/inter-tight/InterTight-wght400-600-latin-ext.woff2") format("woff2");
+  font-family: "Inter Platform";
+  src: url("../assets/fonts/inter/Inter-wght100-900-latin-ext.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
 @font-face {
-  font-family: "Inter Tight Platform";
-  src: url("../assets/fonts/inter-tight/InterTight-wght400-600-arrows.woff2") format("woff2");
+  font-family: "Inter Platform";
+  src: url("../assets/fonts/inter/Inter-wght100-900-arrows.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
