@@ -105,8 +105,12 @@ html {
   color-scheme: light;
 }
 
+/* Text tracks at 0 unless a text style says otherwise. Template fields
+   with no letter-spacing of their own inherit it (SchemaRenderer), so it
+   stays 0 rather than falling back to normal. */
 html {
   font-family: var(--font-sans);
+  letter-spacing: 0;
   color: var(--text-primary);
   background: var(--surface-page);
   /* The page never scrolls horizontally — wide content (tables, canvases)
@@ -124,6 +128,7 @@ select,
 textarea,
 optgroup {
   font-family: var(--font-sans);
+  letter-spacing: 0;
 }
 
 /* Focus: a 2 px ring, 2 px outside the element, on every interactive
@@ -133,19 +138,12 @@ optgroup {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Platform UI primitives ─────────────────────────────────────────────── */
+/* ── Colour control (ColorControl.tsx): the swatch, its popover and the
+   picker inside it. ── */
 
-.sp-eyebrow {
-  font: var(--type-label-xs);
-  letter-spacing: var(--type-label-xs-tracking);
-  color: var(--text-secondary);
-}
-
-/* ── Colour control (ColorControl.tsx: the swatch, its popover and the
-
-/* The colour swatch (ColorControl): the veil with the pencil is always in
-   the tree and fades in on --dur-state — on hover, on keyboard focus, and
-   while its editor is open — so the affordance appears on approach. */
+/* The colour swatch: the veil with the pencil is always in the tree and
+   fades in on --motion-duration-fast (on hover, on keyboard focus, and
+   while its editor is open), so the affordance appears on approach. */
 
 .sp-color-swatch {
   position: relative;
@@ -323,7 +321,7 @@ body[data-sp-gesture] * {
 /* --- Mobile nav toggle -----------------------------------------------------
    Three bars that morph into an X. Movement only (stagger, hover width
    pulse, sprung rotation, reduced-motion fallback); colors and sizing stay
-   in this design system: bars ride currentColor, flipping to --state-primary when
+   in this design system: bars ride currentColor, flipping to text/primary when
    open. Hover rules come BEFORE open rules on purpose — the open state
    resets bar widths at equal specificity via source order. */
 .sp-nav-toggle__bar {
@@ -657,14 +655,11 @@ input[type="radio"] {
     padding: var(--space-24) 0
       calc(30px + var(--frame-inset-bottom, env(safe-area-inset-bottom, 0px)));
   }
-  .sp-page--bleed .sp-emptystate {
-    margin-inline: var(--space-16);
-  }
 }
 
 /* --- Reduced motion: the literal-timing holdouts -------------------------
-   Most of the system animates on --dur-* tokens, which zero out under
-   prefers-reduced-motion for free. These four predate that and carry literal
+   Most of the system animates on the --motion-duration-* tokens, which
+   zero out under prefers-reduced-motion for free. These four predate that and carry literal
    durations, so they need saying explicitly. The timings themselves are left
    alone — see the note in the report; normalising them onto the token ladder
    would change how they feel, which is a design call, not a cleanup. */
@@ -731,7 +726,7 @@ input[type="radio"] {
 /* The sheet (below 1180px, PROMPT §8.5 and §15 item 16): the same panel
    over the chat on the right, the viewport's full height less the 16
    gutter, on a surface/scrim that closes it on click. The panel
-   slides in 24 from the right as the scrim fades in, over --dur-panel
+   slides in 24 from the right as the scrim fades in, over --motion-duration-base
    (zeroed under reduced motion). No fill mode, so no transform outlives
    the entry: a fixed descendant (the toast) is placed against the
    viewport again once it lands. z-index 50, the app's modal layer (its
@@ -1057,7 +1052,7 @@ input[type="radio"] {
   padding: var(--space-24) 0 var(--space-48);
   overflow-y: auto;
 }
-.sp-chat-unavailable > .sp-emptystate {
+.sp-chat-unavailable > .ui-empty {
   width: 100%;
   max-width: 560px;
 }

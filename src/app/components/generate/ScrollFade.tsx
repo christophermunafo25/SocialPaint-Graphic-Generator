@@ -6,7 +6,7 @@ import React from "react";
  * at the pinned edge to nothing, and a backdrop blur eases out along the
  * same direction, so content reads as sliding under the header rather
  * than being cut off by it. `visible` fades it in and out over
- * --dur-state (zeroed under reduced motion).
+ * --motion-duration-fast (zeroed under reduced motion).
  *
  * Placement: it is absolutely positioned, so put it in a non-scrolling
  * `position: relative` frame BESIDE the scrolling element, not inside it
