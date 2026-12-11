@@ -1,0 +1,2107 @@
+{
+  "$description": "SocialPaint design tokens, read from the Figma file \"SocialPaint · Component Library (Copy)\" (8K6iN4Sdy9B7CeXeyPFm73), the design system's source of truth since 2026-12-11. Color values are aliases: `light` and `dark` name the token or primitive each mode points at, `primitive` is where the chain ends, `resolved` is the hex. Do not edit by hand: change Figma, re-export with design/tokens/library/export.js, then run `npm run ds:tokens`.",
+  "primitive": {
+    "neutral": {
+      "0": { "$type": "color", "$value": "#FFFFFF" },
+      "50": { "$type": "color", "$value": "#F9F9F8" },
+      "100": { "$type": "color", "$value": "#F1F1EF" },
+      "200": { "$type": "color", "$value": "#ECECEC" },
+      "850": { "$type": "color", "$value": "#1C1F1E" },
+      "900": { "$type": "color", "$value": "#0B0B0C" }
+    },
+    "gray": {
+      "0": { "$type": "color", "$value": "#FFFFFF" },
+      "50": { "$type": "color", "$value": "#FAFAFA" },
+      "100": { "$type": "color", "$value": "#F5F5F5" },
+      "150": { "$type": "color", "$value": "#EFEFEF" },
+      "200": { "$type": "color", "$value": "#E8E8E8" },
+      "300": { "$type": "color", "$value": "#D4D4D4" },
+      "400": { "$type": "color", "$value": "#A3A3A3" },
+      "500": { "$type": "color", "$value": "#8D8D8D" },
+      "600": { "$type": "color", "$value": "#6B6B6B" },
+      "700": { "$type": "color", "$value": "#333333" },
+      "750": { "$type": "color", "$value": "#2A2A2A" },
+      "800": { "$type": "color", "$value": "#262626" },
+      "850": { "$type": "color", "$value": "#1F1F1F" },
+      "870": { "$type": "color", "$value": "#1A1A1A" },
+      "880": { "$type": "color", "$value": "#161616" },
+      "890": { "$type": "color", "$value": "#121212" },
+      "900": { "$type": "color", "$value": "#0F0F0F" },
+      "950": { "$type": "color", "$value": "#0A0A0A" }
+    },
+    "alpha": {
+      "ink-45": { "$type": "color", "$value": "#0B0B0C73" },
+      "ink-50": { "$type": "color", "$value": "#0B0B0C80" },
+      "ink-72": { "$type": "color", "$value": "#0B0B0CB8" },
+      "white-10": { "$type": "color", "$value": "#FFFFFF1A" },
+      "white-45": { "$type": "color", "$value": "#FFFFFF73" },
+      "white-60": { "$type": "color", "$value": "#FFFFFF99" },
+      "black-3": { "$type": "color", "$value": "#00000008" },
+      "black-4": { "$type": "color", "$value": "#0000000A" },
+      "black-5": { "$type": "color", "$value": "#0000000D" },
+      "black-6": { "$type": "color", "$value": "#00000010" },
+      "black-7": { "$type": "color", "$value": "#00000012" },
+      "black-9": { "$type": "color", "$value": "#00000017" },
+      "black-10": { "$type": "color", "$value": "#0000001A" },
+      "black-30": { "$type": "color", "$value": "#0000004D" },
+      "transparent": { "$type": "color", "$value": "#FFFFFF00" }
+    },
+    "green": {
+      "slime": { "$type": "color", "$value": "#2BFFA3" },
+      "deep-moss": { "$type": "color", "$value": "#123D34" },
+      "lime": { "$type": "color", "$value": "#BCFFDA" },
+      "mint": { "$type": "color", "$value": "#E6FFF1" }
+    },
+    "blue": {
+      "lapis": { "$type": "color", "$value": "#6EBBFF" },
+      "ocean-tide": { "$type": "color", "$value": "#113B5C" },
+      "clouds": { "$type": "color", "$value": "#D8EDFF" },
+      "selection": { "$type": "color", "$value": "#0D99FF" }
+    },
+    "pink": {
+      "christina": { "$type": "color", "$value": "#FF7FEE" },
+      "orchid": { "$type": "color", "$value": "#53144B" },
+      "soft-pink": { "$type": "color", "$value": "#FFDEFC" }
+    },
+    "warm": {
+      "fire": { "$type": "color", "$value": "#FF6A57" },
+      "choco": { "$type": "color", "$value": "#4C2116" },
+      "peach": { "$type": "color", "$value": "#FFE2D4" },
+      "cream": { "$type": "color", "$value": "#FFFEF1" }
+    },
+    "purple": {
+      "violet": { "$type": "color", "$value": "#B595FF" },
+      "kara": { "$type": "color", "$value": "#4B3383" },
+      "lilac": { "$type": "color", "$value": "#F2E8FF" }
+    },
+    "red": {
+      "50": { "$type": "color", "$value": "#FFEBEB" },
+      "300": { "$type": "color", "$value": "#FF9594" },
+      "600": { "$type": "color", "$value": "#FA3030" },
+      "700": { "$type": "color", "$value": "#D0121C" },
+      "800": { "$type": "color", "$value": "#A40B13" },
+      "950": { "$type": "color", "$value": "#3D1011" }
+    },
+    "amber": {
+      "50": { "$type": "color", "$value": "#FFF4DC" },
+      "300": { "$type": "color", "$value": "#F8CB6B" },
+      "400": { "$type": "color", "$value": "#F5B73D" },
+      "700": { "$type": "color", "$value": "#8A5300" },
+      "950": { "$type": "color", "$value": "#33260A" }
+    }
+  },
+  "color": {
+    "surface": {
+      "page": {
+        "$type": "color",
+        "$value": "{primitive.gray.100}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.100}",
+            "dark": "{primitive.gray.950}"
+          },
+          "ai.socialpaint.css": "--surface-page"
+        },
+        "$description": "The app's back layer and the light-mode field color. Since the Figma-inspired restyle (2026-12-11) every page sits on surface/shell; surface/page shows through filled fields (field/fill) and segmented tracks in Light."
+      },
+      "shell": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.890}" },
+          "ai.socialpaint.css": "--surface-shell"
+        },
+        "$description": "The ground of the whole app: sidebar, sub nav and main area. White in Light, gray/890 in Dark. Regions are separated by border/subtle hairlines, never by a change of gray."
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.880}" },
+          "ai.socialpaint.css": "--surface-raised"
+        },
+        "$description": "Light surfaces that float: pop-ups, open selects, dialogs, the editor top bar and stage controls. Menus are dark (menu/surface), not raised."
+      },
+      "card": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.890}" },
+          "ai.socialpaint.css": "--surface-card"
+        },
+        "$description": "Cards, settings cards, panels inside a page. Flat: a border/raised hairline and no shadow."
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{primitive.gray.150}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.150}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--surface-sunken"
+        },
+        "$description": "Wells and tiles inside a card (avatar ground, icon tiles in rows) and the Light hover of a filled field."
+      },
+      "soft": {
+        "$type": "color",
+        "$value": "{primitive.gray.150}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.150}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--surface-soft"
+        },
+        "$description": "Icon tiles, element tiles, the Aa tile and other quiet fills inside rows and panels."
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "{primitive.gray.150}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.150}",
+            "dark": "{primitive.gray.890}"
+          },
+          "ai.socialpaint.css": "--surface-stage"
+        },
+        "$description": "The stage behind a template render: the editor canvas, preview wells, the fill page stage. The only large gray area in the app."
+      },
+      "field": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.850}" },
+          "ai.socialpaint.css": "--surface-field"
+        },
+        "$description": "Controls that read as an input but are not a filled text field: checkbox and radio when off, the outlined stepper, the composer. Lighter than the page in Dark (CJ, 2026-12-11)."
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{primitive.gray.900}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.900}",
+            "dark": "{primitive.gray.50}"
+          },
+          "ai.socialpaint.css": "--surface-inverse"
+        },
+        "$description": "Inverted fills, such as Primary’s ink and the marks drawn on it. Selected Chips and Platform Chips moved to state/selected (CJ, 2026-11-25)."
+      },
+      "overlay": {
+        "$type": "color",
+        "$value": "{primitive.alpha.ink-72}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.ink-72}",
+            "dark": "{primitive.alpha.ink-72}"
+          },
+          "ai.socialpaint.css": "--surface-overlay"
+        },
+        "$description": "Tags and labels that sit on an image or graphic. Dark in both themes."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{primitive.alpha.ink-50}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.ink-50}",
+            "dark": "{primitive.alpha.ink-50}"
+          },
+          "ai.socialpaint.css": "--surface-scrim"
+        },
+        "$description": "The dimmer behind a dialog."
+      },
+      "skeleton": {
+        "$type": "color",
+        "$value": "{primitive.gray.150}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.150}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--surface-skeleton"
+        },
+        "$description": "Skeleton loaders while content loads."
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{primitive.gray.900}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.900}",
+            "dark": "{primitive.gray.50}"
+          },
+          "ai.socialpaint.css": "--text-primary"
+        },
+        "$description": "Default text and icons."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{primitive.gray.600}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.600}",
+            "dark": "{primitive.gray.400}"
+          },
+          "ai.socialpaint.css": "--text-secondary"
+        },
+        "$description": "Supporting text, placeholders and quiet icons."
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{primitive.gray.500}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.500}",
+            "dark": "{primitive.gray.500}"
+          },
+          "ai.socialpaint.css": "--text-tertiary"
+        },
+        "$description": "Counts beside a label, keyboard hints, chart axes and other text that repeats information shown elsewhere. 3.3:1 on white, below AA for text: never the only place a fact appears (open decision O1)."
+      },
+      "item": {
+        "$type": "color",
+        "$value": "{primitive.gray.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.700}",
+            "dark": "{primitive.gray.300}"
+          },
+          "ai.socialpaint.css": "--text-item"
+        },
+        "$description": "Nav items, menu items and the builder’s Layer and Form Rows at rest, their icons included. Hover and selected lift them to text/primary."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{primitive.gray.400}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.400}",
+            "dark": "{primitive.gray.600}"
+          },
+          "ai.socialpaint.css": "--text-disabled"
+        },
+        "$description": "Text and icons on disabled controls."
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.900}" },
+          "ai.socialpaint.css": "--text-inverse"
+        },
+        "$description": "Text and icons on surface/inverse."
+      },
+      "on-color": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.0}" },
+          "ai.socialpaint.css": "--text-on-color"
+        },
+        "$description": "Text and icons on surface/overlay and other fills that stay dark in both themes."
+      },
+      "field-label": {
+        "$type": "color",
+        "$value": "{color.text.secondary}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.text.secondary}",
+            "dark": "{color.text.secondary}"
+          },
+          "ai.socialpaint.css": "--text-field-label"
+        },
+        "$description": "Field labels in rails (Compact/Field label). Aliases text/secondary for 5.3:1 instead of the 3.3:1 of text/tertiary (CJ, 2026-12-11)."
+      }
+    },
+    "border": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{primitive.gray.150}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.150}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--border-subtle"
+        },
+        "$description": "Dividers and quiet outlines."
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{primitive.gray.200}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.200}",
+            "dark": "{primitive.gray.750}"
+          },
+          "ai.socialpaint.css": "--border-strong"
+        },
+        "$description": "Outlines that need to read as an edge."
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.gray.200}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.200}",
+            "dark": "{primitive.gray.800}"
+          },
+          "ai.socialpaint.css": "--border-raised"
+        },
+        "$description": "The edge of cards, panels, menus and dialogs, at stroke/hairline. Cards are flat, so this hairline is their only edge (CJ, 2026-12-10)."
+      },
+      "card": {
+        "$type": "color",
+        "$value": "{primitive.gray.300}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.300}",
+            "dark": "{primitive.gray.700}"
+          },
+          "ai.socialpaint.css": "--border-card"
+        },
+        "$description": "A stronger hairline for marks inside a card, such as chart axes. Cards themselves take border/raised since they went flat (CJ, 2026-12-10)."
+      },
+      "card-hover": {
+        "$type": "color",
+        "$value": "{primitive.gray.400}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.400}",
+            "dark": "{primitive.gray.600}"
+          },
+          "ai.socialpaint.css": "--border-card-hover"
+        },
+        "$description": "A card’s edge while the pointer is over a card you click as a whole."
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{primitive.alpha.ink-45}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.ink-45}",
+            "dark": "{primitive.alpha.white-45}"
+          },
+          "ai.socialpaint.css": "--border-control"
+        },
+        "$description": "The edge of a checkbox, radio or switch that is off. Passes 3:1."
+      },
+      "field": {
+        "$type": "color",
+        "$value": "{primitive.gray.200}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.200}",
+            "dark": "{primitive.gray.750}"
+          },
+          "ai.socialpaint.css": "--border-field"
+        },
+        "$description": "The edge of inputs, selects, text areas and upload fields."
+      },
+      "field-hover": {
+        "$type": "color",
+        "$value": "{primitive.gray.300}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.300}",
+            "dark": "{primitive.gray.700}"
+          },
+          "ai.socialpaint.css": "--border-field-hover"
+        },
+        "$description": "The edge of a field under the pointer, one step darker than border/field."
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{primitive.gray.900}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.900}",
+            "dark": "{primitive.gray.50}"
+          },
+          "ai.socialpaint.css": "--border-focus"
+        },
+        "$description": "The focus ring."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{color.border.focus}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.border.focus}",
+            "dark": "{color.border.focus}"
+          },
+          "ai.socialpaint.css": "--focus-ring"
+        },
+        "$description": "The 2px focus ring, drawn 2 outside the control (focus/offset) after a surface/raised gap so it reads on any fill."
+      }
+    },
+    "field": {
+      "fill": {
+        "$type": "color",
+        "$value": "{color.surface.page}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.surface.page}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--field-fill"
+        },
+        "$description": "Fill of type-in fields (Input, Text area, Search field, Upload field). Light: the page color. Dark: gray/850, a step lighter than the background, so fields read as raised wells (CJ, 2026-12-11). No border at rest."
+      },
+      "fill-hover": {
+        "$type": "color",
+        "$value": "{color.surface.sunken}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.surface.sunken}",
+            "dark": "{primitive.gray.800}"
+          },
+          "ai.socialpaint.css": "--field-fill-hover"
+        },
+        "$description": "A type-in field under the pointer. Light surface/sunken, Dark gray/800, one step lighter than field/fill."
+      }
+    },
+    "select": {
+      "fill": {
+        "$type": "color",
+        "$value": "{color.surface.field}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.surface.field}",
+            "dark": "{primitive.alpha.transparent}"
+          },
+          "ai.socialpaint.css": "--select-fill"
+        },
+        "$description": "Fill of a Select. White in Light; transparent in Dark, where an outlined control keeps only its border (CJ, 2026-12-11)."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.field}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.border.field}",
+            "dark": "{color.border.field}"
+          },
+          "ai.socialpaint.css": "--select-border"
+        },
+        "$description": "The outline of a Select at rest."
+      },
+      "border-hover": {
+        "$type": "color",
+        "$value": "{color.border.field-hover}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.border.field-hover}",
+            "dark": "{color.border.field-hover}"
+          },
+          "ai.socialpaint.css": "--select-border-hover"
+        },
+        "$description": "The outline of a Select under the pointer."
+      }
+    },
+    "segment": {
+      "track": {
+        "$type": "color",
+        "$value": "{color.field.fill}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{color.field.fill}", "dark": "{color.field.fill}" },
+          "ai.socialpaint.css": "--segment-track"
+        },
+        "$description": "The track of a Segmented control. Always the same color as a filled field (CJ: tracks are the page color, not sunken), so it follows field/fill in Dark too."
+      },
+      "thumb": {
+        "$type": "color",
+        "$value": "{color.control.thumb}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.control.thumb}",
+            "dark": "{color.control.thumb}"
+          },
+          "ai.socialpaint.css": "--segment-thumb"
+        },
+        "$description": "The selected segment's raised thumb."
+      },
+      "thumb-border": {
+        "$type": "color",
+        "$value": "{color.border.raised}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.border.raised}",
+            "dark": "{color.border.raised}"
+          },
+          "ai.socialpaint.css": "--segment-thumb-border"
+        },
+        "$description": "The hairline around the selected segment's thumb."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.state.hover}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{color.state.hover}", "dark": "{color.state.hover}" },
+          "ai.socialpaint.css": "--segment-hover"
+        },
+        "$description": "A segment under the pointer."
+      }
+    },
+    "icon": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.text.secondary}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.text.secondary}",
+            "dark": "{color.text.secondary}"
+          },
+          "ai.socialpaint.css": "--icon-default"
+        },
+        "$description": "Icons at rest in controls and rows."
+      },
+      "active": {
+        "$type": "color",
+        "$value": "{color.text.primary}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.text.primary}",
+            "dark": "{color.text.primary}"
+          },
+          "ai.socialpaint.css": "--icon-active"
+        },
+        "$description": "Icons on hover, press, focus and selection."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.text.disabled}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{color.text.disabled}",
+            "dark": "{color.text.disabled}"
+          },
+          "ai.socialpaint.css": "--icon-disabled"
+        },
+        "$description": "Icons on disabled controls."
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": "{primitive.gray.900}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.900}",
+            "dark": "{primitive.gray.50}"
+          },
+          "ai.socialpaint.css": "--action-primary"
+        },
+        "$description": "Fill of the primary button."
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "{primitive.gray.800}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.800}",
+            "dark": "{primitive.gray.200}"
+          },
+          "ai.socialpaint.css": "--action-primary-hover"
+        },
+        "$description": "Primary button on hover."
+      },
+      "primary-pressed": {
+        "$type": "color",
+        "$value": "{primitive.gray.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.700}",
+            "dark": "{primitive.gray.300}"
+          },
+          "ai.socialpaint.css": "--action-primary-pressed"
+        },
+        "$description": "Primary button while pressed."
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.900}" },
+          "ai.socialpaint.css": "--action-on-primary"
+        },
+        "$description": "Text and icons on the primary button."
+      },
+      "neutral": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.880}" },
+          "ai.socialpaint.css": "--action-neutral"
+        },
+        "$description": "Fill of the neutral button. Works on the page and on raised surfaces, so one neutral button covers both."
+      },
+      "neutral-hover": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-4}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-4}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--action-neutral-hover"
+        },
+        "$description": "Neutral button on hover. Translucent in Light, so it darkens whatever it sits on by the same step."
+      },
+      "neutral-pressed": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-6}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-6}",
+            "dark": "{primitive.gray.800}"
+          },
+          "ai.socialpaint.css": "--action-neutral-pressed"
+        },
+        "$description": "Neutral button while pressed. Translucent in Light, so it darkens whatever it sits on by the same step."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{primitive.gray.900}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.900}",
+            "dark": "{primitive.gray.50}"
+          },
+          "ai.socialpaint.css": "--action-accent"
+        },
+        "$description": "The Send button. Same value as action/primary today; kept as its own role so Send can change without touching Primary."
+      },
+      "accent-hover": {
+        "$type": "color",
+        "$value": "{primitive.gray.800}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.800}",
+            "dark": "{primitive.gray.200}"
+          },
+          "ai.socialpaint.css": "--action-accent-hover"
+        },
+        "$description": "Accent action on hover."
+      },
+      "accent-pressed": {
+        "$type": "color",
+        "$value": "{primitive.gray.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.700}",
+            "dark": "{primitive.gray.300}"
+          },
+          "ai.socialpaint.css": "--action-accent-pressed"
+        },
+        "$description": "Accent action while pressed."
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.900}" },
+          "ai.socialpaint.css": "--action-on-accent"
+        },
+        "$description": "Text and icons on an accent action."
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{primitive.red.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.700}", "dark": "{primitive.red.700}" },
+          "ai.socialpaint.css": "--action-danger"
+        },
+        "$description": "Fill of destructive buttons, like delete."
+      },
+      "danger-hover": {
+        "$type": "color",
+        "$value": "{primitive.red.800}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.800}", "dark": "{primitive.red.800}" },
+          "ai.socialpaint.css": "--action-danger-hover"
+        },
+        "$description": "Danger button on hover."
+      },
+      "danger-pressed": {
+        "$type": "color",
+        "$value": "{primitive.red.950}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.950}", "dark": "{primitive.red.800}" },
+          "ai.socialpaint.css": "--action-danger-pressed"
+        },
+        "$description": "Danger button while pressed."
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.0}" },
+          "ai.socialpaint.css": "--action-on-danger"
+        },
+        "$description": "Text and icons on a danger button."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-4}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-4}",
+            "dark": "{primitive.gray.870}"
+          },
+          "ai.socialpaint.css": "--action-disabled"
+        },
+        "$description": "Fill of a disabled control. Translucent in Light, so it darkens whatever it sits on by the same step."
+      }
+    },
+    "state": {
+      "hover": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-4}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-4}",
+            "dark": "{primitive.gray.870}"
+          },
+          "ai.socialpaint.css": "--state-hover"
+        },
+        "$description": "Hover on rows, ghost buttons and items. Translucent in Light, so it darkens whatever it sits on by the same step."
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-6}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-6}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--state-selected"
+        },
+        "$description": "The current row, item or nav entry. Translucent in Light, so it darkens whatever it sits on by the same step."
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-9}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-9}",
+            "dark": "{primitive.gray.800}"
+          },
+          "ai.socialpaint.css": "--state-pressed"
+        },
+        "$description": "Rows, ghost buttons and items while pressed. Translucent in Light, so it darkens whatever it sits on by the same step."
+      }
+    },
+    "control": {
+      "track": {
+        "$type": "color",
+        "$value": "{primitive.gray.150}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.150}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--control-track"
+        },
+        "$description": "The track of a toggle that is off and of a progress bar. Segmented controls use segment/track."
+      },
+      "thumb": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.700}" },
+          "ai.socialpaint.css": "--control-thumb"
+        },
+        "$description": "The selected segment and the switch thumb."
+      },
+      "on": {
+        "$type": "color",
+        "$value": "{primitive.gray.900}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.900}",
+            "dark": "{primitive.gray.50}"
+          },
+          "ai.socialpaint.css": "--control-on"
+        },
+        "$description": "A switch that is on, a checked checkbox or radio."
+      },
+      "on-mark": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.900}" },
+          "ai.socialpaint.css": "--control-on-mark"
+        },
+        "$description": "The check or dot inside a checked control."
+      }
+    },
+    "menu": {
+      "surface": {
+        "$type": "color",
+        "$value": "{primitive.gray.850}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.850}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--menu-surface"
+        },
+        "$description": "Menus, the composer menu, tooltips and toasts. Dark in both themes (Figma-inspired restyle, 2026-12-11)."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{primitive.gray.0}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.0}" },
+          "ai.socialpaint.css": "--menu-text"
+        },
+        "$description": "Labels and icons on menu/surface."
+      },
+      "text-secondary": {
+        "$type": "color",
+        "$value": "{primitive.alpha.white-60}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.white-60}",
+            "dark": "{primitive.alpha.white-60}"
+          },
+          "ai.socialpaint.css": "--menu-text-secondary"
+        },
+        "$description": "Shortcuts, values, group labels and quiet icons on menu/surface."
+      },
+      "text-disabled": {
+        "$type": "color",
+        "$value": "{primitive.alpha.white-45}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.white-45}",
+            "dark": "{primitive.alpha.white-45}"
+          },
+          "ai.socialpaint.css": "--menu-text-disabled"
+        },
+        "$description": "Disabled items on menu/surface."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{primitive.gray.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.700}",
+            "dark": "{primitive.gray.700}"
+          },
+          "ai.socialpaint.css": "--menu-hover"
+        },
+        "$description": "A menu row under the pointer or keyboard focus."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{primitive.alpha.white-10}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.white-10}",
+            "dark": "{primitive.alpha.white-10}"
+          },
+          "ai.socialpaint.css": "--menu-border"
+        },
+        "$description": "The hairline edge of a menu and the dividers inside it."
+      },
+      "danger-text": {
+        "$type": "color",
+        "$value": "{primitive.red.300}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.300}", "dark": "{primitive.red.300}" },
+          "ai.socialpaint.css": "--menu-danger-text"
+        },
+        "$description": "Destructive items on menu/surface (Delete)."
+      }
+    },
+    "status": {
+      "positive-surface": {
+        "$type": "color",
+        "$value": "{primitive.green.deep-moss}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.deep-moss}",
+            "dark": "{primitive.gray.800}"
+          },
+          "ai.socialpaint.css": "--status-positive-surface"
+        },
+        "$description": "Fill of a Positive badge (Published). Deep Moss in Light."
+      },
+      "positive-text": {
+        "$type": "color",
+        "$value": "{primitive.green.slime}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.slime}",
+            "dark": "{primitive.green.slime}"
+          },
+          "ai.socialpaint.css": "--status-positive-text"
+        },
+        "$description": "Text on a Positive badge."
+      },
+      "active-surface": {
+        "$type": "color",
+        "$value": "{primitive.green.lime}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.lime}",
+            "dark": "{primitive.gray.800}"
+          },
+          "ai.socialpaint.css": "--status-active-surface"
+        },
+        "$description": "Fill of an Active badge (Live, Current)."
+      },
+      "active-text": {
+        "$type": "color",
+        "$value": "{primitive.green.deep-moss}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.deep-moss}",
+            "dark": "{primitive.green.slime}"
+          },
+          "ai.socialpaint.css": "--status-active-text"
+        },
+        "$description": "Text and dot on an active badge."
+      },
+      "neutral-surface": {
+        "$type": "color",
+        "$value": "{primitive.gray.100}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.100}",
+            "dark": "{primitive.gray.850}"
+          },
+          "ai.socialpaint.css": "--status-neutral-surface"
+        },
+        "$description": "Fill of neutral badges, default tags and alerts."
+      }
+    },
+    "feedback": {
+      "error": {
+        "$type": "color",
+        "$value": "{primitive.red.600}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.600}", "dark": "{primitive.red.600}" },
+          "ai.socialpaint.css": "--feedback-error"
+        },
+        "$description": "Error icons and the edge of a field in an error state."
+      },
+      "error-surface": {
+        "$type": "color",
+        "$value": "{primitive.red.50}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.50}", "dark": "{primitive.red.950}" },
+          "ai.socialpaint.css": "--feedback-error-surface"
+        },
+        "$description": "Fill of an error badge or alert."
+      },
+      "error-text": {
+        "$type": "color",
+        "$value": "{primitive.red.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.red.700}", "dark": "{primitive.red.300}" },
+          "ai.socialpaint.css": "--feedback-error-text"
+        },
+        "$description": "Error messages and text on feedback/error-surface."
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{primitive.amber.400}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.amber.400}",
+            "dark": "{primitive.amber.400}"
+          },
+          "ai.socialpaint.css": "--feedback-warning"
+        },
+        "$description": "Warning icons and the edge of a field that needs attention."
+      },
+      "warning-surface": {
+        "$type": "color",
+        "$value": "{primitive.amber.50}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.amber.50}",
+            "dark": "{primitive.amber.950}"
+          },
+          "ai.socialpaint.css": "--feedback-warning-surface"
+        },
+        "$description": "Fill of a warning badge or alert."
+      },
+      "warning-text": {
+        "$type": "color",
+        "$value": "{primitive.amber.700}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.amber.700}",
+            "dark": "{primitive.amber.300}"
+          },
+          "ai.socialpaint.css": "--feedback-warning-text"
+        },
+        "$description": "Warning messages and text on feedback/warning-surface."
+      }
+    },
+    "editor": {
+      "selection": {
+        "$type": "color",
+        "$value": "{primitive.blue.selection}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.blue.selection}",
+            "dark": "{primitive.blue.selection}"
+          },
+          "ai.socialpaint.css": "--editor-selection"
+        },
+        "$description": "Selection handles and outlines on the canvas."
+      }
+    },
+    "accent": {
+      "green": {
+        "$type": "color",
+        "$value": "{primitive.green.slime}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.slime}",
+            "dark": "{primitive.green.slime}"
+          },
+          "ai.socialpaint.css": "--accent-green"
+        },
+        "$description": "SocialPaint green for charts, trends and brand moments. Keep interface chrome on the gray tokens."
+      },
+      "blue": {
+        "$type": "color",
+        "$value": "{primitive.blue.lapis}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.blue.lapis}",
+            "dark": "{primitive.blue.lapis}"
+          },
+          "ai.socialpaint.css": "--accent-blue"
+        },
+        "$description": "SocialPaint blue for charts and brand moments."
+      },
+      "pink": {
+        "$type": "color",
+        "$value": "{primitive.pink.christina}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.pink.christina}",
+            "dark": "{primitive.pink.christina}"
+          },
+          "ai.socialpaint.css": "--accent-pink"
+        },
+        "$description": "SocialPaint pink for charts and brand moments."
+      },
+      "warm": {
+        "$type": "color",
+        "$value": "{primitive.warm.fire}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.warm.fire}",
+            "dark": "{primitive.warm.fire}"
+          },
+          "ai.socialpaint.css": "--accent-warm"
+        },
+        "$description": "SocialPaint orange for charts and brand moments."
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "{primitive.purple.violet}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.purple.violet}",
+            "dark": "{primitive.purple.violet}"
+          },
+          "ai.socialpaint.css": "--accent-purple"
+        },
+        "$description": "SocialPaint violet for charts and brand moments."
+      }
+    },
+    "deep": {
+      "green": {
+        "$type": "color",
+        "$value": "{primitive.green.deep-moss}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.deep-moss}",
+            "dark": "{primitive.green.deep-moss}"
+          },
+          "ai.socialpaint.css": "--deep-green"
+        },
+        "$description": "Deep SocialPaint green for brand moments and template content."
+      },
+      "blue": {
+        "$type": "color",
+        "$value": "{primitive.blue.ocean-tide}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.blue.ocean-tide}",
+            "dark": "{primitive.blue.ocean-tide}"
+          },
+          "ai.socialpaint.css": "--deep-blue"
+        },
+        "$description": "Deep SocialPaint blue for brand moments and template content."
+      },
+      "pink": {
+        "$type": "color",
+        "$value": "{primitive.pink.orchid}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.pink.orchid}",
+            "dark": "{primitive.pink.orchid}"
+          },
+          "ai.socialpaint.css": "--deep-pink"
+        },
+        "$description": "Deep SocialPaint pink for brand moments and template content."
+      },
+      "warm": {
+        "$type": "color",
+        "$value": "{primitive.warm.choco}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.warm.choco}",
+            "dark": "{primitive.warm.choco}"
+          },
+          "ai.socialpaint.css": "--deep-warm"
+        },
+        "$description": "Deep SocialPaint brown for brand moments and template content."
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "{primitive.purple.kara}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.purple.kara}",
+            "dark": "{primitive.purple.kara}"
+          },
+          "ai.socialpaint.css": "--deep-purple"
+        },
+        "$description": "Deep SocialPaint purple for brand moments and template content."
+      }
+    },
+    "tint": {
+      "green": {
+        "$type": "color",
+        "$value": "{primitive.green.lime}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.lime}",
+            "dark": "{primitive.green.lime}"
+          },
+          "ai.socialpaint.css": "--tint-green"
+        },
+        "$description": "Light SocialPaint green for brand moments and template content."
+      },
+      "blue": {
+        "$type": "color",
+        "$value": "{primitive.blue.clouds}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.blue.clouds}",
+            "dark": "{primitive.blue.clouds}"
+          },
+          "ai.socialpaint.css": "--tint-blue"
+        },
+        "$description": "Light SocialPaint blue for brand moments and template content."
+      },
+      "pink": {
+        "$type": "color",
+        "$value": "{primitive.pink.soft-pink}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.pink.soft-pink}",
+            "dark": "{primitive.pink.soft-pink}"
+          },
+          "ai.socialpaint.css": "--tint-pink"
+        },
+        "$description": "Light SocialPaint pink for brand moments and template content."
+      },
+      "warm": {
+        "$type": "color",
+        "$value": "{primitive.warm.peach}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.warm.peach}",
+            "dark": "{primitive.warm.peach}"
+          },
+          "ai.socialpaint.css": "--tint-warm"
+        },
+        "$description": "Light SocialPaint peach for brand moments and template content."
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "{primitive.purple.lilac}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.purple.lilac}",
+            "dark": "{primitive.purple.lilac}"
+          },
+          "ai.socialpaint.css": "--tint-purple"
+        },
+        "$description": "Light SocialPaint lilac for brand moments and template content."
+      }
+    },
+    "wash": {
+      "green": {
+        "$type": "color",
+        "$value": "{primitive.green.mint}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.mint}",
+            "dark": "{primitive.green.mint}"
+          },
+          "ai.socialpaint.css": "--wash-green"
+        },
+        "$description": "Pale green background for template content."
+      },
+      "warm": {
+        "$type": "color",
+        "$value": "{primitive.warm.cream}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.warm.cream}",
+            "dark": "{primitive.warm.cream}"
+          },
+          "ai.socialpaint.css": "--wash-warm"
+        },
+        "$description": "Pale cream background for template content."
+      }
+    },
+    "plate": {
+      "dark": {
+        "$type": "color",
+        "$value": "{primitive.gray.950}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.gray.950}",
+            "dark": "{primitive.gray.950}"
+          },
+          "ai.socialpaint.css": "--plate-dark"
+        },
+        "$description": "The dark ground a logo is proofed on. Stays dark in both themes."
+      },
+      "light": {
+        "$type": "color",
+        "$value": "{primitive.gray.50}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "light": "{primitive.gray.50}", "dark": "{primitive.gray.50}" },
+          "ai.socialpaint.css": "--plate-light"
+        },
+        "$description": "The light ground a logo is proofed on. Stays light in both themes."
+      }
+    },
+    "logo": {
+      "ink": {
+        "$type": "color",
+        "$value": "{primitive.neutral.850}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.neutral.850}",
+            "dark": "{primitive.neutral.50}"
+          },
+          "ai.socialpaint.css": "--logo-ink"
+        },
+        "$description": "The lockup’s wordmark. Near-black on Light and off-white on Dark. The mark beside it reads logo/mark (CJ, 2026-12-10)."
+      },
+      "mark": {
+        "$type": "color",
+        "$value": "{primitive.green.slime}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.slime}",
+            "dark": "{primitive.green.slime}"
+          },
+          "ai.socialpaint.css": "--logo-mark"
+        },
+        "$description": "The SocialPaint mark, in the lockup and alone: Slime in both themes (CJ, 2026-12-10). On a Slime or Mint ground the mark takes logo/ink instead."
+      }
+    },
+    "shadow": {
+      "floating": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-10}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-10}",
+            "dark": "{primitive.alpha.black-30}"
+          },
+          "ai.socialpaint.css": "--shadow-floating"
+        },
+        "$description": "Color of Elevation/Overlay and Elevation/Floating. Darker in Dark so floating things still separate."
+      },
+      "thumb": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-10}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-10}",
+            "dark": "{primitive.alpha.black-30}"
+          },
+          "ai.socialpaint.css": "--shadow-thumb"
+        },
+        "$description": "Color of Elevation/Thumb."
+      },
+      "composer-near": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-5}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-5}",
+            "dark": "{primitive.alpha.black-30}"
+          },
+          "ai.socialpaint.css": "--shadow-composer-near"
+        },
+        "$description": "Near layer of Elevation/Composer."
+      },
+      "composer-far": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-3}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-3}",
+            "dark": "{primitive.alpha.transparent}"
+          },
+          "ai.socialpaint.css": "--shadow-composer-far"
+        },
+        "$description": "Far layer of Elevation/Composer. Transparent in Dark."
+      }
+    }
+  },
+  "scale": {
+    "space": {
+      "2": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$extensions": { "ai.socialpaint.css": "--space-2" },
+        "$description": "Hairline gaps: badge and tag insides."
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": { "ai.socialpaint.css": "--space-4" },
+        "$description": "Icon to label in tags and pills; between stacked rows in a list card."
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$extensions": { "ai.socialpaint.css": "--space-6" },
+        "$description": "Stacked text inside a row (name over meta); icon to label in small controls."
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": { "ai.socialpaint.css": "--space-8" },
+        "$description": "Default gap between controls in a row, and inner padding of small controls and cards' thumbnails."
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": { "ai.socialpaint.css": "--space-12" },
+        "$description": "Control padding, gaps inside rows and rails, field stacks in rails."
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": { "ai.socialpaint.css": "--space-16" },
+        "$description": "Gaps between cards in a grid, field stacks in forms, card and rail padding."
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$extensions": { "ai.socialpaint.css": "--space-20" },
+        "$description": "Card padding."
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$extensions": { "ai.socialpaint.css": "--space-24" },
+        "$description": "Between groups inside a card or page section."
+      },
+      "32": {
+        "$type": "dimension",
+        "$value": "32px",
+        "$extensions": { "ai.socialpaint.css": "--space-32" },
+        "$description": "Between page sections; page top padding."
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$extensions": { "ai.socialpaint.css": "--space-40" },
+        "$description": "Page side padding at 1440."
+      },
+      "48": {
+        "$type": "dimension",
+        "$value": "48px",
+        "$extensions": { "ai.socialpaint.css": "--space-48" },
+        "$description": "Large empty-state and drop-zone padding."
+      },
+      "64": {
+        "$type": "dimension",
+        "$value": "64px",
+        "$extensions": { "ai.socialpaint.css": "--space-64" },
+        "$description": "Spacing inside wide grids and hero areas."
+      },
+      "96": {
+        "$type": "dimension",
+        "$value": "96px",
+        "$extensions": { "ai.socialpaint.css": "--space-96" },
+        "$description": "Top padding of a centered hero (Generate)."
+      }
+    },
+    "radius": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": { "ai.socialpaint.css": "--radius-xs" },
+        "$description": "4. Checkboxes, tags, tiny tiles in rails, keyboard hints."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "5px",
+        "$extensions": { "ai.socialpaint.css": "--radius-sm" },
+        "$description": "5. Buttons, inputs, selects, nav items, menu rows, segmented tracks: every control."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$extensions": { "ai.socialpaint.css": "--radius-md" },
+        "$description": "6. Wells, thumbnails and tiles inside a card, alerts, the selection toolbar."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": { "ai.socialpaint.css": "--radius-lg" },
+        "$description": "8. Cards, thumbnails that lead a card, panels, menus, pop-ups."
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": { "ai.socialpaint.css": "--radius-xl" },
+        "$description": "12. Dialogs and large floating surfaces."
+      },
+      "full": {
+        "$type": "dimension",
+        "$value": "999px",
+        "$extensions": { "ai.socialpaint.css": "--radius-full" },
+        "$description": "Pills, badges, avatars, toggles, the Send button."
+      },
+      "chip": {
+        "$type": "dimension",
+        "$value": "5px",
+        "$extensions": { "ai.socialpaint.css": "--radius-chip" },
+        "$description": "5. Chips and option tiles; same curve as controls."
+      },
+      "tile": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$extensions": { "ai.socialpaint.css": "--radius-tile" },
+        "$description": "6. Icon tiles inside option tiles and rows."
+      },
+      "tag": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": { "ai.socialpaint.css": "--radius-tag" },
+        "$description": "4. Tags."
+      },
+      "composer": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": { "ai.socialpaint.css": "--radius-composer" },
+        "$description": "12. The Generate and New template composers."
+      },
+      "shell": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$extensions": { "ai.socialpaint.css": "--radius-shell" },
+        "$description": "0. The shell runs flush to the window."
+      }
+    },
+    "size": {
+      "control-xs": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-xs" },
+        "$description": "24. Icon buttons in rail and panel headers, tags."
+      },
+      "control-sm": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-sm" },
+        "$description": "28. Small buttons, chips, header icon buttons, menu rows."
+      },
+      "control-md": {
+        "$type": "dimension",
+        "$value": "32px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-md" },
+        "$description": "32. The default height of buttons, inputs, selects, search, nav items and segmented controls (Figma-inspired restyle, 2026-12-11; it was 36)."
+      },
+      "control-lg": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-lg" },
+        "$description": "40. Sign-in and onboarding forms only."
+      },
+      "control-compact": {
+        "$type": "dimension",
+        "$value": "30px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-compact" },
+        "$description": "30. Every control in the editor rails (Compact density). Never outside rails and dense editor surfaces."
+      },
+      "segment-default": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$extensions": { "ai.socialpaint.css": "--size-segment-default" },
+        "$description": "28. A segment inside a 32 Segmented control."
+      },
+      "segment-compact": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$extensions": { "ai.socialpaint.css": "--size-segment-compact" },
+        "$description": "26. A segment inside a 30 rail Segmented control."
+      },
+      "icon-sm": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": { "ai.socialpaint.css": "--size-icon-sm" },
+        "$description": "16. Icons in compact controls, menus, chips and rows."
+      },
+      "icon-md": {
+        "$type": "dimension",
+        "$value": "18px",
+        "$extensions": { "ai.socialpaint.css": "--size-icon-md" },
+        "$description": "18. Icons in default controls and navigation."
+      }
+    },
+    "stroke": {
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$extensions": { "ai.socialpaint.css": "--stroke-hairline" },
+        "$description": "Borders and dividers."
+      },
+      "thin": {
+        "$type": "dimension",
+        "$value": "0.5px",
+        "$extensions": { "ai.socialpaint.css": "--stroke-thin" },
+        "$description": "Deprecated. Drew the 0.5 card edge before cards went flat. No new uses."
+      },
+      "focus": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$extensions": { "ai.socialpaint.css": "--stroke-focus" },
+        "$description": "Width of the focus ring."
+      },
+      "icon": {
+        "$type": "dimension",
+        "$value": "1.1px",
+        "$extensions": { "ai.socialpaint.css": "--stroke-icon" },
+        "$description": "1.1. The stroke of Solar icons at 16 and 18."
+      },
+      "shell-edge": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$extensions": { "ai.socialpaint.css": "--stroke-shell-edge" },
+        "$description": "Top, left and bottom edges of the sidebar. 0, so only the right edge shows."
+      }
+    },
+    "focus": {
+      "offset": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$extensions": { "ai.socialpaint.css": "--focus-offset" },
+        "$description": "Gap between a control and its focus ring."
+      }
+    },
+    "layout": {
+      "sidebar-width": {
+        "$type": "dimension",
+        "$value": "240px",
+        "$extensions": { "ai.socialpaint.css": "--layout-sidebar-width" },
+        "$description": "240. The expanded sidebar. Collapsed is 68."
+      },
+      "shell-inset": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$extensions": { "ai.socialpaint.css": "--layout-shell-inset" },
+        "$description": "Gap around and between the sidebar and the main area. 0, so the panels sit flush."
+      }
+    },
+    "type": {
+      "size": {
+        "8": {
+          "$type": "dimension",
+          "$value": "8px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-8" },
+          "$description": "Rail field labels only (Compact/Field label)."
+        },
+        "11": {
+          "$type": "dimension",
+          "$value": "11px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-11" },
+          "$description": "11px. Used by Label/XS, Caption/M, Caption/S, Compact/Section, Compact/Row label, Compact/Value, Compact/Value strong."
+        },
+        "12": {
+          "$type": "dimension",
+          "$value": "12px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-12" },
+          "$description": "12px. Used by Body/S, Label/S."
+        },
+        "13": {
+          "$type": "dimension",
+          "$value": "13px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-13" },
+          "$description": "13px. Used by Body/M, Label/M."
+        },
+        "14": {
+          "$type": "dimension",
+          "$value": "14px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-14" },
+          "$description": "14px. Used by Title/Card, Label/L, Body/L."
+        },
+        "16": {
+          "$type": "dimension",
+          "$value": "16px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-16" },
+          "$description": "16px. Used by Title/Group."
+        },
+        "18": {
+          "$type": "dimension",
+          "$value": "18px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-18" },
+          "$description": "18px. Used by Title/Section."
+        },
+        "20": {
+          "$type": "dimension",
+          "$value": "20px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-20" },
+          "$description": "20px. Used by Title/Page."
+        },
+        "32": {
+          "$type": "dimension",
+          "$value": "32px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-32" },
+          "$description": "32px. Used by Title/Display, Title/Metric."
+        }
+      },
+      "weight": {
+        "regular": {
+          "$type": "fontWeight",
+          "$value": 400,
+          "$extensions": { "ai.socialpaint.css": "--type-weight-regular" },
+          "$description": "400. Body, captions and values."
+        },
+        "medium": {
+          "$type": "fontWeight",
+          "$value": 500,
+          "$extensions": { "ai.socialpaint.css": "--type-weight-medium" },
+          "$description": "500. Labels, buttons, nav items, badges."
+        },
+        "semibold": {
+          "$type": "fontWeight",
+          "$value": 600,
+          "$extensions": { "ai.socialpaint.css": "--type-weight-semibold" },
+          "$description": "600. Every Title style, Label/L and Compact/Section (Figma-inspired restyle, 2026-12-11)."
+        }
+      }
+    },
+    "font": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "Inter",
+        "$extensions": { "ai.socialpaint.css": "--font-sans" },
+        "$description": "Inter, the only interface face (decision D19). Template content uses the tenant's fonts."
+      }
+    },
+    "motion": {
+      "duration": {
+        "instant": {
+          "$type": "duration",
+          "$value": "0ms",
+          "$extensions": { "ai.socialpaint.css": "--motion-duration-instant" },
+          "$description": "No transition. Use for reduced motion and immediate state changes."
+        },
+        "fast": {
+          "$type": "duration",
+          "$value": "120ms",
+          "$extensions": { "ai.socialpaint.css": "--motion-duration-fast" },
+          "$description": "Hover, press and focus changes."
+        },
+        "base": {
+          "$type": "duration",
+          "$value": "200ms",
+          "$extensions": { "ai.socialpaint.css": "--motion-duration-base" },
+          "$description": "Menus, tooltips and panels opening."
+        },
+        "slow": {
+          "$type": "duration",
+          "$value": "320ms",
+          "$extensions": { "ai.socialpaint.css": "--motion-duration-slow" },
+          "$description": "Dialogs and larger layout changes."
+        },
+        "pulse": {
+          "$type": "duration",
+          "$value": "1500ms",
+          "$extensions": { "ai.socialpaint.css": "--motion-duration-pulse" },
+          "$description": "One cycle of the skeleton pulse and the indeterminate progress bar."
+        }
+      },
+      "easing": {
+        "standard": {
+          "$type": "cubicBezier",
+          "$value": [0.2, 0, 0, 1],
+          "$extensions": { "ai.socialpaint.css": "--motion-easing-standard" },
+          "$description": "Movement between two on-screen states."
+        },
+        "enter": {
+          "$type": "cubicBezier",
+          "$value": [0, 0, 0.2, 1],
+          "$extensions": { "ai.socialpaint.css": "--motion-easing-enter" },
+          "$description": "Elements entering the screen."
+        },
+        "exit": {
+          "$type": "cubicBezier",
+          "$value": [0.4, 0, 1, 1],
+          "$extensions": { "ai.socialpaint.css": "--motion-easing-exit" },
+          "$description": "Elements leaving the screen."
+        }
+      }
+    }
+  },
+  "typography": {
+    "Title": {
+      "Display": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "32px",
+          "lineHeight": "38px",
+          "letterSpacing": "-3.0%"
+        },
+        "$description": "The one hero line on a page (Generate's question). At most one per page.",
+        "$extensions": { "ai.socialpaint.class": ".t-title-display" }
+      },
+      "Metric": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "32px",
+          "lineHeight": "38px",
+          "letterSpacing": "-3.0%"
+        },
+        "$description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display; always tabular figures.",
+        "$extensions": { "ai.socialpaint.class": ".t-title-metric" }
+      },
+      "Page": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "20px",
+          "lineHeight": "26px",
+          "letterSpacing": "-2.4%"
+        },
+        "$description": "The page title in Page header and Manager header. One per page.",
+        "$extensions": { "ai.socialpaint.class": ".t-title-page" }
+      },
+      "Section": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "18px",
+          "lineHeight": "24px",
+          "letterSpacing": "-2.2%"
+        },
+        "$description": "A section title inside a long page.",
+        "$extensions": { "ai.socialpaint.class": ".t-title-section" }
+      },
+      "Group": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "16px",
+          "lineHeight": "22px",
+          "letterSpacing": "-2.0%"
+        },
+        "$description": "Group titles and Section heading on long pages.",
+        "$extensions": { "ai.socialpaint.class": ".t-title-group" }
+      },
+      "Card": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "letterSpacing": "-1.8%"
+        },
+        "$description": "The title of a Card, Settings card or dialog. Same metrics as Label/L.",
+        "$extensions": { "ai.socialpaint.class": ".t-title-card" }
+      }
+    },
+    "Label": {
+      "L": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "letterSpacing": "-1.8%"
+        },
+        "$description": "Section heading titles and emphasized row labels. Same metrics as Title/Card; pick by role.",
+        "$extensions": { "ai.socialpaint.class": ".t-label-l" }
+      },
+      "M": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "letterSpacing": "-1.7%"
+        },
+        "$description": "Buttons, nav items, chips, tabs, segments, row names.",
+        "$extensions": { "ai.socialpaint.class": ".t-label-m" }
+      },
+      "S": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "letterSpacing": "-1.6%"
+        },
+        "$description": "Field labels in Default density, small buttons, emphasized meta.",
+        "$extensions": { "ai.socialpaint.class": ".t-label-s" }
+      },
+      "XS": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontSize": "11px",
+          "lineHeight": "14px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "Badges, nav group labels, table headers.",
+        "$extensions": { "ai.socialpaint.class": ".t-label-xs" }
+      }
+    },
+    "Body": {
+      "L": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "letterSpacing": "-1.8%"
+        },
+        "$description": "Lead paragraphs: the Insights summary, a Modal body, the composer text.",
+        "$extensions": { "ai.socialpaint.class": ".t-body-l" }
+      },
+      "M": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "letterSpacing": "-1.7%"
+        },
+        "$description": "Default body text, input and select values, menu items.",
+        "$extensions": { "ai.socialpaint.class": ".t-body-m" }
+      },
+      "S": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "12px",
+          "lineHeight": "18px",
+          "letterSpacing": "-1.6%"
+        },
+        "$description": "Meta lines, breadcrumbs, secondary row text.",
+        "$extensions": { "ai.socialpaint.class": ".t-body-s" }
+      }
+    },
+    "Caption": {
+      "M": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "11px",
+          "lineHeight": "16px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "Captions, comparison text, keyboard hints.",
+        "$extensions": { "ai.socialpaint.class": ".t-caption-m" }
+      },
+      "S": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "11px",
+          "lineHeight": "14px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "The tightest meta: chart axes, timestamps under thumbnails.",
+        "$extensions": { "ai.socialpaint.class": ".t-caption-s" }
+      }
+    },
+    "Compact": {
+      "Section": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontSize": "11px",
+          "lineHeight": "16px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "Rail section titles (Position, Layout, Typography). Rails only.",
+        "$extensions": { "ai.socialpaint.class": ".t-compact-section" }
+      },
+      "Row label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "11px",
+          "lineHeight": "16px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "Rail row labels beside a toggle or action. Rails only.",
+        "$extensions": { "ai.socialpaint.class": ".t-compact-row-label" }
+      },
+      "Field label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontSize": "8px",
+          "lineHeight": "12px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -1.5%, the start of the Inter scale (CJ, 2026-12-11).",
+        "$extensions": { "ai.socialpaint.class": ".t-compact-field-label" }
+      },
+      "Value": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "11px",
+          "lineHeight": "16px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "Values inside rail inputs and selects. Rails only.",
+        "$extensions": { "ai.socialpaint.class": ".t-compact-value" }
+      },
+      "Value strong": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontSize": "11px",
+          "lineHeight": "16px",
+          "letterSpacing": "-1.5%"
+        },
+        "$description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only.",
+        "$extensions": { "ai.socialpaint.class": ".t-compact-value-strong" }
+      }
+    }
+  },
+  "shadow": {
+    "Elevation": {
+      "Overlay": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0px",
+            "offsetY": "1px",
+            "blur": "3px",
+            "spread": "0px",
+            "color": "{color.shadow.floating}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "6px",
+            "blur": "16px",
+            "spread": "0px",
+            "color": "{color.shadow.floating}"
+          }
+        ],
+        "$description": "Menus, pop-ups, selects that are open, the Composer menu."
+      },
+      "Floating": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0px",
+            "offsetY": "2px",
+            "blur": "6px",
+            "spread": "0px",
+            "color": "{color.shadow.floating}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "10px",
+            "blur": "28px",
+            "spread": "0px",
+            "color": "{color.shadow.floating}"
+          }
+        ],
+        "$description": "Dialogs, toasts, the selection toolbar, dragged rows, floating stage controls."
+      },
+      "Thumb": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0px",
+            "offsetY": "1px",
+            "blur": "2px",
+            "spread": "0px",
+            "color": "{color.shadow.thumb}"
+          }
+        ],
+        "$description": "The selected segment and the toggle knob."
+      },
+      "Composer": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0px",
+            "offsetY": "1px",
+            "blur": "2px",
+            "spread": "0px",
+            "color": "{color.shadow.composer-near}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "4px",
+            "blur": "16px",
+            "spread": "0px",
+            "color": "{color.shadow.composer-far}"
+          }
+        ],
+        "$description": "The Generate composer only."
+      }
+    }
+  }
+}
