@@ -28,7 +28,7 @@ import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewp
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
 import { memberFields } from "./TemplateHubPage";
 import { useTemplateActions } from "./useTemplateActions";
-import { Button, Chip, EmptyState, PageHeader, SegmentedControl, Select } from "../primitives";
+import { Button, EmptyState, PageHeader, SegmentedControl, Select } from "../primitives";
 
 type LibraryRoute = Extract<Route, { name: "adminTemplates" }>;
 type SortKey = "recent" | LibrarySort;
@@ -118,25 +118,8 @@ export function AdminTemplates() {
       ),
     [templates, size, status],
   );
-  /** The use case chips: every category in use, most templates first,
-   * each counting the templates the size filter leaves. */
-  const useCases = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const t of templates) {
-      const c = t.category.trim();
-      if (c) counts.set(c, 0);
-    }
-    for (const t of bySize) {
-      const c = t.category.trim();
-      if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [templates, bySize]);
-  const useCase =
-    filters.useCase && useCases.some(([c]) => c === filters.useCase) ? filters.useCase : undefined;
-
   const visible = useMemo(() => {
-    let list = useCase ? bySize.filter((t) => t.category.trim() === useCase) : bySize;
+    let list = bySize;
     if (query.trim()) {
       // Same index the member gallery uses, so "1200x627", "li" or "4:5"
       // all work here too.
@@ -152,7 +135,7 @@ export function AdminTemplates() {
       sorted.sort((a, b) => (exportsOf(b.id) ?? 0) - (exportsOf(a.id) ?? 0));
     // "recent" keeps the store order (updatedAt desc on both backends).
     return sorted;
-  }, [bySize, useCase, query, sort, exportsOf]);
+  }, [bySize, query, sort, exportsOf]);
 
   const newButton = useRef<HTMLButtonElement>(null);
   const actions = useTemplateActions({
@@ -241,10 +224,10 @@ export function AdminTemplates() {
     />
   );
 
-  const filtered = !!(useCase || size || status || query.trim());
+  const filtered = !!(size || status || query.trim());
   const clearFilters = () => {
     setQuery("");
-    setFilters({ useCase: undefined, size: undefined, status: undefined });
+    setFilters({ size: undefined, status: undefined });
   };
 
   return (
@@ -307,17 +290,7 @@ export function AdminTemplates() {
 
           <section className="sp-tb-section" aria-label="All templates">
             <div className="sp-tb-filterbar">
-              <div className="sp-tb-chips" role="group" aria-label="Filter by use case">
-                <Chip selected={!useCase} onClick={() => setFilters({ useCase: undefined })}>
-                  All <span className="sp-tb-chip__count">{bySize.length}</span>
-                </Chip>
-                {useCases.map(([c, n]) => (
-                  <Chip key={c} selected={useCase === c} onClick={() => setFilters({ useCase: c })}>
-                    {c} <span className="sp-tb-chip__count">{n}</span>
-                  </Chip>
-                ))}
-              </div>
-              <div className="sp-tb-filterbar__end">
+              <div className="sp-tb-filterbar__filters">
                 <LibrarySearch
                   value={query}
                   onChange={setQuery}
@@ -353,16 +326,16 @@ export function AdminTemplates() {
                   ]}
                   onSelect={(v) => setFilters({ sort: v === "recent" ? undefined : v })}
                 />
-                <SegmentedControl
-                  aria-label="Layout"
-                  options={[
-                    { id: "grid", label: "Grid", icon: GridIcon },
-                    { id: "list", label: "List", icon: ListIcon },
-                  ]}
-                  selectedId={view}
-                  onSelect={(id) => setFilters({ view: id === "list" ? "list" : undefined })}
-                />
               </div>
+              <SegmentedControl
+                aria-label="Layout"
+                options={[
+                  { id: "grid", label: "Grid", icon: GridIcon },
+                  { id: "list", label: "List", icon: ListIcon },
+                ]}
+                selectedId={view}
+                onSelect={(id) => setFilters({ view: id === "list" ? "list" : undefined })}
+              />
             </div>
 
             {visible.length === 0 ? (

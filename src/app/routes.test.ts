@@ -34,7 +34,7 @@ const TABLE: Array<[url: string, admin: string, member: string]> = [
   ["/template-builder/start", "newTemplate", "portal"],
   ["/template-builder/t1", "builder", "portal"],
   ["/template-builder/t1/overview", "templateHub", "portal"],
-  ["/template-builder?use=Hiring&size=1080x1350&sort=name&view=list", "adminTemplates", "portal"],
+  ["/template-builder?size=1080x1350&sort=name&view=list", "adminTemplates", "portal"],
   ["/insights", "dashboard", "portal"],
   ["/brand-studio", "brandStudio", "portal"],
   ["/brand-studio/colors", "brandStudio", "portal"],
@@ -61,11 +61,13 @@ describe("every address, for each role", () => {
   });
 
   it("keeps the library's filters in its address, and drops what it does not know", () => {
-    const url = "/template-builder?use=Hiring&size=1080x1350&status=draft&sort=name&view=list";
+    const url = "/template-builder?size=1080x1350&status=draft&sort=name&view=list";
     const [path, query] = url.split("?");
     expect(routeToUrl(urlToRoute(path, `?${query}`))).toBe(url);
     expect(
-      routeToUrl(urlToRoute("/template-builder", "?size=big&status=gone&sort=loud&view=table")),
+      routeToUrl(
+        urlToRoute("/template-builder", "?use=Hiring&size=big&status=gone&sort=loud&view=table"),
+      ),
     ).toBe("/template-builder");
     expect(routeToUrl({ name: "templateHub", templateId: "t1" })).toBe(
       "/template-builder/t1/overview",

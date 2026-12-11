@@ -90,12 +90,10 @@ export type Route =
    * query IS a navigation, and an unknown platform reads as no filter. */
   | { name: "generateHistory"; platform?: PlatformId; q?: string }
   /** Creator's library (Studio 01). Its filter bar rides in the URL like
-   * the Brand templates route's (patterns.md section 4): `useCase` is a
-   * template category, `size` a canvas size as "1080x1350", `sort` and
+   * the Brand templates route's (patterns.md section 4): `size` a canvas size as "1080x1350", `sort` and
    * `view` leave the defaults (recent, grid) off the address. */
   | {
       name: "adminTemplates";
-      useCase?: string;
       size?: string;
       status?: "published" | "draft";
       sort?: LibrarySort;
@@ -195,7 +193,6 @@ export function routeToUrl(route: Route): string {
     }
     case "adminTemplates": {
       const params = new URLSearchParams();
-      if (route.useCase) params.set("use", route.useCase);
       if (route.size) params.set("size", route.size);
       if (route.status) params.set("status", route.status);
       if (route.sort) params.set("sort", route.sort);
@@ -327,7 +324,6 @@ export function urlToRoute(pathname: string, search: string): Route {
         const rawStatus = params.get("status");
         return {
           name: "adminTemplates",
-          useCase: params.get("use") || undefined,
           size: rawSize && /^\d+x\d+$/.test(rawSize) ? rawSize : undefined,
           status: rawStatus === "published" || rawStatus === "draft" ? rawStatus : undefined,
           sort: (LIBRARY_SORTS as readonly string[]).includes(rawSort ?? "")
