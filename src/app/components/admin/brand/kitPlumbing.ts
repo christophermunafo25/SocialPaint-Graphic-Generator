@@ -124,6 +124,8 @@ export function useBrandDraft() {
   const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);
 
   const pendingRef = useRef(false);
+  /** The workspace whose last write failed, while that write stands. */
+  const failedInRef = useRef<string | null>(null);
 
   const flush = useCallback(async () => {
     window.clearTimeout(saveTimer.current);
@@ -144,6 +146,7 @@ export function useBrandDraft() {
       // Only a write that didn't land leaves a change unsaved, not a refresh
       // failing after one. Every write carries the whole draft, so the next
       // write to land takes the failed change with it.
+      failedInRef.current = stored ? null : company.id;
       setSaveFailed(!stored);
       setSaving(false);
     }
@@ -160,6 +163,10 @@ export function useBrandDraft() {
   // edit — in-app navigation just unmounts us, with no unload to warn on.
   const flushRef = useRef(flush);
   flushRef.current = flush;
+  // The workspace that flush writes to. A switch moves it at once, while the
+  // draft keeps the old kit until the new one loads.
+  const companyIdRef = useRef(company?.id ?? null);
+  companyIdRef.current = company?.id ?? null;
 
   const showUndo = useCallback((offer: UndoOffer | null) => {
     setUndoOffer(offer);
@@ -266,10 +273,15 @@ export function useBrandDraft() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo]);
 
+  // A write that failed goes out once more on the way out too, since the
+  // page that says "Not saved" is going away. Only in the workspace it
+  // failed in: right after a switch, the draft still holds the old kit.
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current);
-      if (pendingRef.current) void flushRef.current();
+      const failedIn = failedInRef.current;
+      const retry = failedIn !== null && failedIn === companyIdRef.current;
+      if (pendingRef.current || retry) void flushRef.current();
     },
     [],
   );
