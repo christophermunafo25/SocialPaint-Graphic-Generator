@@ -635,18 +635,29 @@ function can only count characters. `measureProposal` lays every value out
 against real glyphs through the same autofit and layout code that paints.
 Inside a stack, growth along the stack's direction belongs to the stack, so
 a value is too long there only when the stack leaves the canvas; growth
-across the stack still has to fit the field's own box. A plated field in a
-stack is measured the way it paints, at its set size with its paddings, and
-never counts as shrinking. A plated field outside a stack keeps the older
-measure until its rule is decided: its set sizing mode against its own box,
-with the paddings left out, though it paints at its set size.
+across the stack still has to fit the field's own box. A plated field is
+measured the way it paints, at its set size with its paddings, and never
+counts as shrinking. In a stack it is held to its box across the stack.
+Outside a stack its box is not what stops it, because a plate hugs its text
+and grows from the edge it holds: it is too long when it outgrows the room
+it has (`plateRoom` in `src/lib/render/plateRoom.ts`). That room runs to the
+next element in its way, less a gap as wide as the plate's own padding, or
+to the margin the plate keeps from the canvas edge; a pill grows sideways
+and a plated paragraph down the page. The box it was drawn in, the plate as
+the template shows it, and a little slack past that (a quarter of the font
+size) always count as room. The room is read from the template as designed,
+so one field's value never moves another field's answer. The import reads a
+pill's character limit from this same measurement, so a value inside the
+limit is one the measurement accepts.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that
 measurement, the server rewrites only those, and the result is measured
 again); one that still overflows is dropped with a warning. A freestyle
 proposal becomes a complete `TemplateSchema` (`designToSchema`) and is
 measured; the server shrink-sizes its text, so there is no repair round and
-an overflow drops it. A member never sees text off the edge.
+an overflow drops it. A plate never shrinks, and the copy a design was drawn
+with always fits its own plate, so a plated field is never what drops a
+design. A member never sees text off the edge.
 
 **Line breaks.** Member text in a multiline field never ends a paragraph on
 one stray word (`typesetFieldText` in `src/lib/render/layout.ts`; the

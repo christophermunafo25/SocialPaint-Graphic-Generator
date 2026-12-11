@@ -366,6 +366,32 @@ describe("runChat", () => {
     expect(h.turn().warnings).toEqual([overflowingDesignWarning("Far too long")]);
   });
 
+  it("keeps a new design whose pill paints wider than the box the model drew", async () => {
+    // The model sizes a box to its copy (ten characters at 40px, 200 wide)
+    // and the plate paints its paddings around that: 248. Centred with
+    // nothing to go by, the pill has no room past its own box, but a plate
+    // hugs, so the copy it was drawn with always fits. No floor is lowered.
+    const pill = {
+      ...HEADLINE,
+      x: 440,
+      width: 200,
+      align: "center" as const,
+      placeholder: FITS,
+      textSizing: "shrink" as const,
+      minFontScale: 0.75,
+      plateColor: "#112233",
+      platePaddingX: 24,
+      platePaddingY: 12,
+    };
+    const base = designProposal("Pill");
+    const proposal: GeneratedProposal = { ...base, design: { ...base.design!, fields: [pill] } };
+    const h = harness({ generate: vi.fn(() => Promise.resolve(result([proposal]))) });
+    await h.start();
+    const [draft] = h.turn().drafts;
+    expect(h.turn().warnings).toEqual([]);
+    expect(draft.schema?.fields[0]).toEqual(pill);
+  });
+
   it("builds a freestyle design's template, numbered in proposal order", async () => {
     const h = harness(
       {

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ImportIntentReport as ServerIntentReport } from "../../../supabase/functions/_shared/importIntent.ts";
 import type { BrandKit, ImportIntentReport, TemplateField } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
+import { measureProposal } from "../generate/measureProposal";
+import { limitOverflows, limitSample } from "../templates/publishChecks";
 import {
   asSentence,
   correctCapTrim,
@@ -230,7 +232,8 @@ describe("measureLimits, more", () => {
     });
 
   it("grows a centred pill both ways, to the margin the content keeps", () => {
-    const centred = pill({ x: 450, width: 100, align: "center" });
+    // "Apply" paints a 90px plate in its 100px box.
+    const centred = pill({ x: 450, width: 100, align: "center", placeholder: "Apply" });
     // Alone there is nothing to go by: it keeps its own width, 60px of copy.
     expect(limitOf(centred)).toBe(5);
     // A headline keeps 100px from the edges: the pill may run 100 to 900,
@@ -238,6 +241,50 @@ describe("measureLimits, more", () => {
     const headline = text({ id: "h1", x: 100, y: 200, width: 800, height: 300 });
     const out = measureLimits([centred, headline], { limits: [], kit: null, measure, ...CANVAS });
     expect(out.fields[0].maxLength).toBe(68);
+  });
+
+  it("leaves a plated paragraph to its keys: it hugs its height", () => {
+    const quote = text({ id: "q1", plateColor: "#FFFFFF" });
+    const opts = { kit: null, measure, ...CANVAS };
+    expect(measureLimits([quote], { ...opts, limits: [] }).fields[0].maxLength).toBeUndefined();
+    // Not even the lines a layer names bound it.
+    expect(
+      measureLimits([quote], { ...opts, limits: [{ fieldId: "q1", lines: 2 }] }).fields[0]
+        .maxLength,
+    ).toBeUndefined();
+  });
+
+  it("always leaves a pill room for the copy it was designed with", () => {
+    // "One two three" paints a 170px plate, wider than its 100px box and
+    // with no room beside it. The plate as the template shows it counts as
+    // room, so the limit is measured from it: 13 characters fit, 12 kept.
+    const centred = pill({ x: 450, width: 100, align: "center" });
+    expect(limitOf(centred)).toBe(12);
+  });
+
+  it("gives a pill a limit the measurement accepts", () => {
+    // Alone at the left margin the pill may run to 900: a limit of 68, far
+    // past the 200px box it was drawn in.
+    const landed = measureLimits([pill()], { limits: [], kit: null, measure, ...CANVAS }).fields;
+    const cta = landed[0];
+    expect(cta.maxLength).toBe(68);
+    const template = { fields: landed, ...CANVAS };
+    // Publish names nothing: copy as long as the limit fits where the
+    // import measured it.
+    expect(limitOverflows(template, {}, null, measure)).toEqual([]);
+    const atLimit = limitSample(cta, 68);
+    const fit = measureProposal(template, { [cta.fieldKey]: atLimit }, null, measure).fields[0];
+    expect(fit.fit).toBe("fits");
+    // And with a logo in its way, the lower limit holds the same way.
+    const logo = text({ id: "l1", fieldKey: "logo", type: "image", x: 600, y: 800, width: 100 });
+    const beside = measureLimits([pill(), { ...logo, height: 60 }], {
+      limits: [],
+      kit: null,
+      measure,
+      ...CANVAS,
+    }).fields;
+    expect(beside[0].maxLength).toBe(39);
+    expect(limitOverflows({ fields: beside, ...CANVAS }, {}, null, measure)).toEqual([]);
   });
 
   it("sees what is already on the canvas when a layer is pasted", () => {

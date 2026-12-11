@@ -106,7 +106,7 @@ Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It de
 - **The auto layout around a layer:** a hug-width pill's `align` is the edge its row holds, its `platePaddingY` comes from its container's height, and a member text box takes the height its fixed-height parent leaves it.
 - **One model pass** for what the names leave open: `label`, `fieldKey`, `static` on unkeyed layers, `type: "select"` with `options` on a member's single line, `placeholder` where the layer has no copy of its own, and `typeStyleKey` only when the layer is drawn in that style exactly (limit included). It never sets geometry, color or a limit.
 - **A keyed logo** (`variant=primary` with a `surface`) lands as an `image` with the kit's primary logo for that surface as its `staticValue`, `objectFit: "contain"`.
-- **In the browser, as the import lands:** `maxLength` is measured from real glyphs at the field's shrink floor, or at three quarters of its set size when it has none, and text on a cap-trimmed layer is re-placed from the loaded face's metrics (`src/lib/figma/importPrepare.ts`).
+- **In the browser, as the import lands:** `maxLength` is measured from real glyphs at the field's shrink floor, or at three quarters of its set size when it has none (a pill never shrinks, so its limit is the most that fits the room it has to grow into, `src/lib/render/plateRoom.ts`), and text on a cap-trimmed layer is re-placed from the loaded face's metrics (`src/lib/figma/importPrepare.ts`).
 
 The fields array is the form's order, and `zIndex` keeps the frame's paint order.
 

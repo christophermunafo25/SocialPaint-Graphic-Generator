@@ -115,56 +115,6 @@ function longSample(field: TemplateField): string {
   return out;
 }
 
-/** How wide a single-line pill's copy may run. The pill hugs its text and
- * grows from the edge it holds, up to the next element on that side, less
- * a gap as wide as its own side padding so the two never touch. With
- * nothing there, a pill held at one edge keeps the margin it already keeps
- * on that side, and a centred pill grows both ways to the margin the
- * frame's other text and images keep from the canvas edge. */
-function pillRoom(field: TemplateField, others: TemplateField[], canvasWidth: number): number {
-  const left = field.x;
-  const right = field.x + field.width;
-  const padX = field.platePaddingX ?? 0;
-  const beside = others.filter(
-    (o) =>
-      o.id !== field.id &&
-      o.anchor !== "center" &&
-      o.y < field.y + field.height &&
-      o.y + o.height > field.y &&
-      // Whatever it sits on is behind it, not beside it.
-      !(o.x <= left && o.x + o.width >= right),
-  );
-  const toRight = beside.filter((o) => o.x >= right).map((o) => o.x - padX);
-  const toLeft = beside.filter((o) => o.x + o.width <= left).map((o) => o.x + o.width + padX);
-  const align = field.align ?? "left";
-  let span: number;
-  if (align === "left") {
-    span = Math.min(canvasWidth - Math.max(0, left), ...toRight) - left;
-  } else if (align === "right") {
-    span = right - Math.max(Math.max(0, canvasWidth - right), ...toLeft);
-  } else {
-    // The margin the frame's content keeps: the narrowest one any other text
-    // or image keeps, short of running to the edge. Shapes are left out, as
-    // a plate or a background reaches past the content it holds.
-    const content = others
-      .filter(
-        (o) =>
-          o.id !== field.id &&
-          o.anchor !== "center" &&
-          o.type !== "shape" &&
-          o.x > 0.5 &&
-          o.x + o.width < canvasWidth - 0.5,
-      )
-      .map((o) => Math.min(o.x, canvasWidth - (o.x + o.width)));
-    const margin = Math.min(Math.max(0, Math.min(left, canvasWidth - right)), ...content);
-    const centre = (left + right) / 2;
-    const rightEdge = Math.min(canvasWidth - margin, ...toRight);
-    const leftEdge = Math.max(margin, ...toLeft);
-    span = 2 * Math.min(rightEdge - centre, centre - leftEdge);
-  }
-  return Math.max(field.width, span) - 2 * padX;
-}
-
 /** The floor a character limit is measured at when a field has no floor of
  * its own. Such a field shrinks to the 18px default (CJ, 2026-10-04), which
  * fits a member's longer copy, but a limit measured there would let a
@@ -176,10 +126,16 @@ export const LIMIT_FLOOR_SCALE = 0.75;
  *
  * The limit is the most of the designer's own copy that fits the box at the
  * field's shrink floor (LIMIT_FLOOR_SCALE when it has none), inside `lines`
- * when the layer names them. A keyed
- * `max` that is lower wins; one that can't fit is lowered, and the import
- * says so. A field in a face this workspace can't draw keeps what its keys
- * gave it, since a fallback's glyphs measure nothing. */
+ * when the layer names them. A keyed `max` that is lower wins; one that
+ * can't fit is lowered, and the import says so. A field in a face this
+ * workspace can't draw keeps what its keys gave it, since a fallback's
+ * glyphs measure nothing.
+ *
+ * A pill has no box to fit. It hugs its copy at the designed size and grows
+ * from the edge it holds, so its limit is the most that fits the room it
+ * has (plateRoom) among everything the import lands and whatever is already
+ * on the canvas. That is read from the measurement every surface runs, so a
+ * value inside the limit is one bulk fill, Edit details and Publish accept. */
 export function measureLimits(
   fields: TemplateField[],
   opts: {
@@ -194,7 +150,12 @@ export function measureLimits(
     context?: TemplateField[];
   },
 ): { fields: TemplateField[]; issues: ImportIssue[] } {
-  const neighbours = [...fields, ...(opts.context ?? [])];
+  // Everything a pill could grow into.
+  const scene = {
+    fields: [...fields, ...(opts.context ?? [])],
+    canvasWidth: opts.canvasWidth,
+    canvasHeight: opts.canvasHeight,
+  };
   const declaredById = new Map(opts.limits.map((l) => [l.fieldId, l]));
   const missing = new Set(opts.missingFonts ?? []);
   const issues: ImportIssue[] = [];
@@ -204,40 +165,35 @@ export function measureLimits(
     const style = resolveFieldStyle(field, opts.kit);
     if (style.fontFamily && missing.has(style.fontFamily)) return field;
 
-    let probe: TemplateField;
-    let probeStyle =
-      style.minFontScale === undefined && style.minFontSizePx === undefined
-        ? { ...style, minFontScale: LIMIT_FLOOR_SCALE }
-        : style;
+    let budget: number;
     if (field.plateColor) {
       // A multiline plate hugs its height, so only its keys bound it.
       if (field.type === "multiline") return field;
-      probe = {
-        ...field,
-        plateColor: undefined,
-        width: pillRoom(field, neighbours, opts.canvasWidth),
-      };
-      // A pill never shrinks: it grows with its copy at the designed size.
-      probeStyle = { ...probeStyle, textSizing: "free" };
-    } else if (declared?.lines !== undefined && field.type === "multiline") {
-      const base = style.fontSizePx ?? DEFAULT_FONT_SIZE;
-      const shrinks = style.textSizing === "shrink" || style.textSizing === "fill";
-      const size = shrinks ? minFontSizeFor(probeStyle, base) : base;
-      const lineBox = size * (style.lineHeight ?? DEFAULT_LINE_HEIGHT);
-      probe = { ...field, height: Math.min(field.height, declared.lines * lineBox + 0.5) };
+      // A pill never shrinks: measured where it stands, as it paints.
+      budget = characterBudget(scene, {}, opts.kit, opts.measure, field, style, longSample(field));
     } else {
-      probe = field;
+      const probeStyle =
+        style.minFontScale === undefined && style.minFontSizePx === undefined
+          ? { ...style, minFontScale: LIMIT_FLOOR_SCALE }
+          : style;
+      let probe = field;
+      if (declared?.lines !== undefined && field.type === "multiline") {
+        const base = style.fontSizePx ?? DEFAULT_FONT_SIZE;
+        const shrinks = style.textSizing === "shrink" || style.textSizing === "fill";
+        const size = shrinks ? minFontSizeFor(probeStyle, base) : base;
+        const lineBox = size * (style.lineHeight ?? DEFAULT_LINE_HEIGHT);
+        probe = { ...field, height: Math.min(field.height, declared.lines * lineBox + 0.5) };
+      }
+      budget = characterBudget(
+        { fields: [probe], canvasWidth: opts.canvasWidth, canvasHeight: opts.canvasHeight },
+        {},
+        opts.kit,
+        opts.measure,
+        probe,
+        probeStyle,
+        longSample(field),
+      );
     }
-
-    const budget = characterBudget(
-      { fields: [probe], canvasWidth: opts.canvasWidth, canvasHeight: opts.canvasHeight },
-      {},
-      opts.kit,
-      opts.measure,
-      probe,
-      probeStyle,
-      longSample(field),
-    );
     if (budget < 1) return field;
     if (declared?.max === undefined) return { ...field, maxLength: budget };
     if (declared.max <= budget) return { ...field, maxLength: declared.max };
