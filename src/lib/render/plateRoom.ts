@@ -8,7 +8,7 @@
 // from, and a new design's box is drawn around the copy. So the room is
 // read from what shows: the plate as the template shows it, and what is in
 // its way. The box still counts as room, but never past something in the
-// plate's way or past the canvas edge.
+// plate's way inside it, or past the canvas edge.
 //
 // The measurement holds a plate outside a stack to this room
 // (measureProposal.ts), and the import reads a pill's character limit from
@@ -58,9 +58,9 @@ export const ROOM_SLACK_PER_FONT_PX = 0.25;
  * the space the design left to the nearest element in its way or to the
  * canvas edge. So a field's own sample always fits, and so does a word a
  * few pixels wider. And the box it was drawn in does, as far as it is on
- * the canvas and nothing is in the plate's way inside it: a pill alone may
- * fill the box it was given, but one made in the builder never runs over
- * the pill set beside it because its hidden box reaches under that pill.
+ * the canvas and nothing is in the plate's way inside it: a pill may fill
+ * the box it was given, but one made in the builder never runs over the
+ * pill set beside it because its hidden box reaches under that pill.
  *
  * `others` may include the field itself; it is left out by id. Without
  * `shown` the box stands in for the plate. */
@@ -116,9 +116,19 @@ export function plateRoom(
   const beforeEdges = before.map((m) => m.hi + gap);
 
   // `span` is the room to what is in the way or to the margin. `boxed` is
-  // the drawn box, cut short by what is in the way and by the canvas edge.
-  const boxHi = Math.min(drawn.hi, canvasMain, ...afterEdges);
-  const boxLo = Math.max(drawn.lo, 0, ...beforeEdges);
+  // the drawn box, as far as it is on the canvas and stopped at whatever is
+  // in the plate's way inside it. What is in the way past the box leaves
+  // the box whole: the box was drawn that wide beside it.
+  const boxHi = Math.min(
+    drawn.hi,
+    canvasMain,
+    ...after.filter((m) => m.lo < drawn.hi).map((m) => m.lo - gap),
+  );
+  const boxLo = Math.max(
+    drawn.lo,
+    0,
+    ...before.filter((m) => m.hi > drawn.lo).map((m) => m.hi + gap),
+  );
   let span: number;
   let boxed: number;
   if (hold === "start") {

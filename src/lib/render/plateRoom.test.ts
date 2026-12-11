@@ -222,6 +222,22 @@ describe("a pill whose box is wider than its plate, as one made in the builder i
     expect(roomAs(wide, plate, [at("logo", 700, 400, 100, 60)])).toBe(580);
   });
 
+  it("keeps its whole box beside what was set just past it", () => {
+    // A logo 10px past the box: the lane stops a gap short of it, at 470,
+    // and the box was drawn 480 wide beside it.
+    expect(roomAs(wide, plate, [at("logo", 590, 400, 100, 60)])).toBe(480);
+    // One that starts exactly where the box ends is past it too, and one
+    // a pixel inside is in the way: 579 less the gap, less 100.
+    expect(roomAs(wide, plate, [at("logo", 580, 400, 100, 60)])).toBe(480);
+    expect(roomAs(wide, plate, [at("logo", 579, 400, 100, 60)])).toBe(459);
+    // Held right, a mark ending 10px before the box, which runs 420 to 900.
+    const held = pill({ x: 420, width: 480, align: "right" });
+    const short = { x: 730, y: 400, width: 170, height: 60 };
+    expect(roomAs(held, short, [at("mark", 350, 400, 60, 60)])).toBe(480);
+    expect(roomAs(held, short, [at("mark", 360, 400, 60, 60)])).toBe(480);
+    expect(roomAs(held, short, [at("mark", 361, 400, 60, 60)])).toBe(459);
+  });
+
   // The builder's Pill tile: centred in a 220px box, 100 to 320.
   const tile = pill({ width: 220, align: "center" });
   const label = { x: 125, y: 400, width: 170, height: 60 };
@@ -229,6 +245,9 @@ describe("a pill whose box is wider than its plate, as one made in the builder i
   it("may fill its box where nothing is in its way", () => {
     // On its own margin the lane is the plate itself, 170. The box is 220.
     expect(roomAs(tile, label)).toBe(220);
+    // And with a mark 5px past the box on either side.
+    expect(roomAs(tile, label, [at("mark", 325, 400, 60, 60)])).toBe(220);
+    expect(roomAs(tile, label, [at("mark", 35, 400, 60, 60)])).toBe(220);
     // Held right, 380 from the right edge, so no further left than 380: a
     // lane of 240. The box, 300 to 620, is 320.
     const held = pill({ x: 300, width: 320, align: "right" });
