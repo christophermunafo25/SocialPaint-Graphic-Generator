@@ -104,6 +104,27 @@ describe("Creator's library (Studio 01)", () => {
     expect(names.map((n) => n?.slice(0, 2))).toEqual(["d2", "d3", "d1"]);
   });
 
+  it("says how many fields members fill on a draft's card", async () => {
+    stores.templates.listAll.mockResolvedValue([
+      tpl("d1", {
+        status: "draft",
+        fields: [
+          { id: "f", fieldKey: "f", label: "F", type: "text" } as TemplateSchema["fields"][0],
+        ],
+      }),
+    ]);
+    renderList();
+    expect(await screen.findByText("1 field for members")).toBeTruthy();
+  });
+
+  it("lists drafts alone through the status filter in the address", async () => {
+    route.current = { name: "adminTemplates", status: "draft" };
+    stores.templates.listAll.mockResolvedValue([tpl("a"), tpl("d1", { status: "draft" })]);
+    renderList();
+    expect(await screen.findByRole("button", { name: "All 1" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "a" })).toBeNull();
+  });
+
   it("hides In progress when nothing is a draft", async () => {
     stores.templates.listAll.mockResolvedValue([tpl("a")]);
     renderList();
@@ -168,7 +189,7 @@ describe("Creator's library (Studio 01)", () => {
     expect(await screen.findByText("No templates match these filters")).toBeTruthy();
     await userEvent.click(await screen.findByRole("button", { name: "Clear filters" }));
     expect(navigate).toHaveBeenCalledWith(
-      { name: "adminTemplates", useCase: undefined, size: undefined },
+      { name: "adminTemplates", useCase: undefined, size: undefined, status: undefined },
       { replace: true },
     );
   });

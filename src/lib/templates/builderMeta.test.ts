@@ -1,29 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { builderUsageLine, editedAgo } from "./builderMeta";
+import { editedAgo, sizeName, templateMetaLine } from "./builderMeta";
 
 // Local time, mid-afternoon, so "the same day" has hours on both sides.
 const NOW = new Date(2026, 10, 16, 15, 0, 0);
 const at = (days: number, hours = 15, minutes = 0) =>
   new Date(2026, 10, 16 - days, hours, minutes, 0).toISOString();
-
-describe("builderUsageLine", () => {
-  it("counts a published template's downloads", () => {
-    const published = { status: "published" as const, updatedAt: at(3) };
-    expect(builderUsageLine(published, 128, NOW)).toBe("128 downloads");
-    expect(builderUsageLine(published, 1, NOW)).toBe("1 download");
-    expect(builderUsageLine(published, 0, NOW)).toBe("Not used yet");
-  });
-
-  it("says nothing about usage it has not loaded", () => {
-    expect(builderUsageLine({ status: "published", updatedAt: at(0) }, null, NOW)).toBe("");
-  });
-
-  it("dates a draft's last edit", () => {
-    expect(builderUsageLine({ status: "draft", updatedAt: at(0, 13) }, 40, NOW)).toBe(
-      "Edited 2 hours ago",
-    );
-  });
-});
 
 describe("editedAgo", () => {
   it("counts minutes, then hours within the day", () => {
@@ -38,6 +19,29 @@ describe("editedAgo", () => {
     expect(editedAgo(at(3), NOW)).toBe("3 days ago");
     expect(editedAgo(at(40), NOW)).toBe(
       new Date(at(40)).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+    );
+  });
+});
+
+describe("sizeName", () => {
+  it("names each band, near-square included", () => {
+    expect(sizeName(1080, 1080)).toBe("Square");
+    expect(sizeName(1440, 1436)).toBe("Square");
+    expect(sizeName(1080, 1350)).toBe("Portrait");
+    expect(sizeName(1000, 1500)).toBe("Portrait");
+    expect(sizeName(1080, 1920)).toBe("Story");
+    expect(sizeName(600, 1000)).toBe("Story");
+    expect(sizeName(1200, 627)).toBe("Landscape");
+  });
+});
+
+describe("templateMetaLine", () => {
+  it("joins the category and the size, and drops an empty category", () => {
+    expect(templateMetaLine({ category: "Hiring", canvasWidth: 1080, canvasHeight: 1350 })).toBe(
+      "Hiring · Portrait",
+    );
+    expect(templateMetaLine({ category: " ", canvasWidth: 1080, canvasHeight: 1920 })).toBe(
+      "Story",
     );
   });
 });

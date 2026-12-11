@@ -129,7 +129,8 @@ describe("A template's hub (Studio 03)", () => {
     renderHub();
     expect(await screen.findByText("2 fields")).toBeTruthy();
     expect(screen.getByText("Text · up to 32 characters")).toBeTruthy();
-    expect(screen.getByText("Optional")).toBeTruthy();
+    expect(screen.getAllByText("Optional")).toHaveLength(1);
+    expect(screen.queryByText("Required")).toBeNull();
     expect(screen.queryByText("Rule")).toBeNull();
     expect(document.querySelector(".sp-hub-token")?.textContent).toBe("Role");
   });
@@ -140,6 +141,7 @@ describe("A template's hub (Studio 03)", () => {
     expect(screen.queryByText("Old one")).toBeNull();
     expect(screen.getByText("1 active")).toBeTruthy();
     expect(screen.getByText("41 opens · No end date")).toBeTruthy();
+    expect(screen.getByText(/\/tok$/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy Career fair" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Bulk fill" }));
     expect(navigate).toHaveBeenCalledWith({ name: "bulk", templateId: "t1" });
@@ -152,6 +154,12 @@ describe("A template's hub (Studio 03)", () => {
     );
     const items = (await screen.findAllByRole("menuitem")).map((i) => i.textContent);
     expect(items).toEqual(["Duplicate", "Make another size", "Unpublish", "Delete"]);
+  });
+
+  it("offers a retry when the template fails to load", async () => {
+    stores.templates.get.mockRejectedValue(new Error("offline"));
+    renderHub();
+    expect(await screen.findByText("We couldn't load this template.")).toBeTruthy();
   });
 
   it("says a template is gone when it is", async () => {

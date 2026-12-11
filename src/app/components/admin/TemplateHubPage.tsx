@@ -16,6 +16,7 @@ import { publicLinkUrl } from "@/lib/publicLink/route";
 import { aspectRatioOf } from "@/lib/templates/platforms";
 import { editedAgo, exportsLine, sizeName } from "@/lib/templates/builderMeta";
 import { routeToUrl, useRouter } from "../../router";
+import { ErrorState } from "../ErrorState";
 import { Page } from "../layout/Page";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { elementIcon } from "../builder/elementIcons";
@@ -151,26 +152,24 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   if (!template || (company && template.companyId !== company.id)) {
     return (
       <Page header={<PageHeader crumbs={[creator, { label: "Template" }]} />}>
-        <EmptyState
-          icon={CreatorIcon}
-          title={
-            templateState.status === "error"
-              ? "We couldn't load this template"
-              : "This template is gone"
-          }
-          className="sp-tb-empty"
-          action={
-            templateState.status === "error" ? (
-              <Button kind="neutral" onClick={templateState.retry}>
-                Try again
-              </Button>
-            ) : (
+        {templateState.status === "error" ? (
+          <ErrorState
+            title="We couldn't load this template."
+            detail="Check your connection and try again."
+            onRetry={templateState.retry}
+          />
+        ) : (
+          <EmptyState
+            icon={CreatorIcon}
+            title="This template is gone"
+            className="sp-tb-empty"
+            action={
               <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
                 Back to Creator
               </Button>
-            )
-          }
-        />
+            }
+          />
+        )}
       </Page>
     );
   }
@@ -284,15 +283,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                   icon={PlusIcon}
                   onClick={(e) => actions.makeAnotherSize(template, e.currentTarget)}
                 >
-                  Add size
-                </Button>
-                <Button
-                  kind="ghost"
-                  size="sm"
-                  icon={PlusIcon}
-                  onClick={() => navigate({ name: "builder", templateId: template.id })}
-                >
-                  Add variation
+                  Make another size
                 </Button>
               </div>
             </div>
@@ -326,16 +317,6 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                   {plural(fields.length, "field")}
                 </span>
               </h2>
-              <div className="sp-hub-card__actions">
-                <Button
-                  kind="ghost"
-                  size="sm"
-                  icon={PenIcon}
-                  onClick={() => navigate({ name: "builder", templateId: template.id })}
-                >
-                  Edit form
-                </Button>
-              </div>
             </div>
             {fields.length > 0 ? (
               <ul className="sp-hub-fields">
@@ -350,9 +331,9 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                         <span className="t-label-m">{f.label.trim() || f.fieldKey}</span>
                         <span className="t-caption-m sp-hub-field__kind">{fieldKindLine(f)}</span>
                       </span>
-                      <span className="t-caption-m sp-hub-field__need">
-                        {f.optional ? "Optional" : "Required"}
-                      </span>
+                      {f.optional && (
+                        <span className="t-caption-m sp-hub-field__need">Optional</span>
+                      )}
                     </li>
                   );
                 })}
@@ -382,7 +363,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
               </h2>
               {linksReady && published && (
                 <div className="sp-hub-card__actions">
-                  <Button kind="neutral" size="sm" icon={PlusIcon} onClick={() => setSharing(true)}>
+                  <Button kind="ghost" size="sm" icon={PlusIcon} onClick={() => setSharing(true)}>
                     New link
                   </Button>
                 </div>
@@ -399,6 +380,11 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                     >
                       {l.name.trim() || "Untitled link"}
                     </button>
+                    {l.token && (
+                      <span className="t-caption-m sp-hub-link__address">
+                        {publicLinkUrl(window.location.origin, l.token).replace(/^https?:\/\//, "")}
+                      </span>
+                    )}
                     <span className="t-caption-m sp-hub-link__detail">
                       {[
                         plural(l.useCount, "open"),

@@ -97,6 +97,7 @@ export type Route =
       name: "adminTemplates";
       useCase?: string;
       size?: string;
+      status?: "published" | "draft";
       sort?: LibrarySort;
       view?: "list";
     }
@@ -196,6 +197,7 @@ export function routeToUrl(route: Route): string {
       const params = new URLSearchParams();
       if (route.useCase) params.set("use", route.useCase);
       if (route.size) params.set("size", route.size);
+      if (route.status) params.set("status", route.status);
       if (route.sort) params.set("sort", route.sort);
       if (route.view) params.set("view", route.view);
       const qs = params.toString();
@@ -322,10 +324,12 @@ export function urlToRoute(pathname: string, search: string): Route {
       if (!tail) {
         const rawSort = params.get("sort");
         const rawSize = params.get("size");
+        const rawStatus = params.get("status");
         return {
           name: "adminTemplates",
           useCase: params.get("use") || undefined,
           size: rawSize && /^\d+x\d+$/.test(rawSize) ? rawSize : undefined,
+          status: rawStatus === "published" || rawStatus === "draft" ? rawStatus : undefined,
           sort: (LIBRARY_SORTS as readonly string[]).includes(rawSort ?? "")
             ? (rawSort as LibrarySort)
             : undefined,

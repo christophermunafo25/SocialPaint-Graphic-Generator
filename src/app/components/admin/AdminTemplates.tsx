@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ChecklistIcon,
   CreatorIcon,
   GridIcon,
   ListIcon,
@@ -25,6 +26,7 @@ import { ErrorState } from "../ErrorState";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewportAtLeast";
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
+import { memberFields } from "./TemplateHubPage";
 import { useTemplateActions } from "./useTemplateActions";
 import { Button, Chip, EmptyState, PageHeader, SegmentedControl, Select } from "../primitives";
 
@@ -106,10 +108,15 @@ export function AdminTemplates() {
   const size =
     filters.size && sizeOptions.some((o) => o.value === filters.size) ? filters.size : undefined;
 
+  const status = filters.status;
   const bySize = useMemo(
     () =>
-      size ? templates.filter((t) => sizeKey(t.canvasWidth, t.canvasHeight) === size) : templates,
-    [templates, size],
+      templates.filter(
+        (t) =>
+          (!size || sizeKey(t.canvasWidth, t.canvasHeight) === size) &&
+          (!status || (status === "published") === (t.status === "published")),
+      ),
+    [templates, size, status],
   );
   /** The use case chips: every category in use, most templates first,
    * each counting the templates the size filter leaves. */
@@ -234,10 +241,10 @@ export function AdminTemplates() {
     />
   );
 
-  const filtered = !!(useCase || size || query.trim());
+  const filtered = !!(useCase || size || status || query.trim());
   const clearFilters = () => {
     setQuery("");
-    setFilters({ useCase: undefined, size: undefined });
+    setFilters({ useCase: undefined, size: undefined, status: undefined });
   };
 
   return (
@@ -254,7 +261,13 @@ export function AdminTemplates() {
       />
 
       {templatesState.status === "loading" ? (
-        <div className="sp-tb-grid" role="status" aria-busy="true" aria-label="Loading templates">
+        <div
+          className="sp-tb-grid"
+          data-view={view}
+          role="status"
+          aria-busy="true"
+          aria-label="Loading templates"
+        >
           {Array.from({ length: 8 }, (_, i) => (
             <BuilderTemplateCardSkeleton key={i} view={view} />
           ))}
@@ -271,7 +284,7 @@ export function AdminTemplates() {
           title="Create your first template"
           className="sp-tb-empty"
           action={
-            <Button kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
+            <Button kind="neutral" icon={PlusIcon} onClick={openNewTemplate}>
               New template
             </Button>
           }
@@ -310,6 +323,17 @@ export function AdminTemplates() {
                   onChange={setQuery}
                   label="Search templates"
                   placeholder="Search templates, platforms, or sizes"
+                />
+                <Select<"any" | "published" | "draft">
+                  ariaLabel="Filter by status"
+                  hug
+                  value={status ?? "any"}
+                  options={[
+                    { value: "any", label: "Any status" },
+                    { value: "published", label: "Published" },
+                    { value: "draft", label: "Drafts" },
+                  ]}
+                  onSelect={(v) => setFilters({ status: v === "any" ? undefined : v })}
                 />
                 <Select<string>
                   ariaLabel="Filter by size"
@@ -377,10 +401,13 @@ export function AdminTemplates() {
 
 /** A draft in In progress (patterns.md section 6): a flat card, an 88
  * well holding the template, then its name in Label/M over when it was
- * last edited in Caption/M. The whole card opens the hub. */
+ * last edited in Caption/M, and a status line of what the app knows today
+ * (P5): how many fields members fill. Readiness waits for Test mode (R1).
+ * The whole card opens the hub. */
 function DraftCard({ template, onOpen }: { template: TemplateSchema; onOpen(): void }) {
   const name = template.name.trim() || "Untitled template";
   const ago = editedAgo(template.updatedAt, new Date());
+  const fills = memberFields(template).length;
   return (
     <button type="button" className="ui-reset ui-ring sp-tb-draft" onClick={onOpen}>
       <span className="sp-tb-draft__well" aria-hidden>
@@ -398,6 +425,10 @@ function DraftCard({ template, onOpen }: { template: TemplateSchema; onOpen(): v
       <span className="sp-tb-draft__text">
         <span className="t-label-m sp-tb-draft__name">{name}</span>
         {ago && <span className="t-caption-m sp-tb-draft__detail">Edited {ago}</span>}
+        <span className="t-body-s sp-tb-draft__status">
+          <ChecklistIcon size={16} className="ui-icon" aria-hidden />
+          {fills === 0 ? "No member fields yet" : `${plural(fills, "field")} for members`}
+        </span>
       </span>
     </button>
   );
