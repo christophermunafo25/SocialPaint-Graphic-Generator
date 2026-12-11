@@ -78,8 +78,13 @@ describe("a pill held at its left edge", () => {
   });
 
   it("is not stopped by what it sits on, or by what is behind the edge it holds", () => {
-    // A panel that spans the whole pill is behind it.
+    // A panel that spans the whole pill is under it, and so is artwork that
+    // overlaps its box from either side.
     expect(span(pill(), [at("panel", 50, 380, 900, 100, "shape")])).toBe(800);
+    expect(span(pill(), [at("art", 250, 400, 150, 60)])).toBe(800);
+    expect(span(pill(), [at("art", 40, 400, 150, 60)])).toBe(800);
+    const held = pill({ x: 700, align: "right" });
+    expect(span(held, [at("art", 600, 400, 150, 60)])).toBe(800);
     // Something to its left is not on the side it grows toward.
     expect(span(pill(), [at("mark", 20, 400, 60, 60)])).toBe(800);
   });
