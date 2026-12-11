@@ -27,6 +27,8 @@ import { GenerateHistoryPage } from "./components/generate/GenerateHistoryPage";
 import { OnboardingFlow } from "./components/onboarding/OnboardingFlow";
 import { useOnboardingServices } from "./components/onboarding/services";
 import { AdminTemplates } from "./components/admin/AdminTemplates";
+import { NewTemplatePage } from "./components/admin/NewTemplatePage";
+import { TemplateHubPage } from "./components/admin/TemplateHubPage";
 import { TemplateBuilder } from "./components/builder/TemplateBuilder";
 import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
@@ -292,6 +294,10 @@ function Screen() {
         )}
         {route.name === "generateHistory" && <GenerateHistoryPage />}
         {!gated && route.name === "adminTemplates" && <AdminTemplates />}
+        {!gated && route.name === "newTemplate" && <NewTemplatePage />}
+        {!gated && route.name === "templateHub" && (
+          <TemplateHubPage key={route.templateId} templateId={route.templateId} />
+        )}
         {!gated && route.name === "builder" && (
           // The editor fills Main with its own bar and regions. Keyed: the
           // builder's saved-id and wizard state assume one template per

@@ -1279,6 +1279,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   --_fg: var(--text-secondary);
   --_fg-hover: var(--text-primary);
 }
+/* An icon segment is square: the 28 row, the icon centred. */
+.ui-segment[data-icon] {
+  width: var(--size-control-sm);
+  padding: 0;
+}
 .ui-segment[data-selected],
 .ui-segment[data-demo-state="selected"] {
   box-shadow:

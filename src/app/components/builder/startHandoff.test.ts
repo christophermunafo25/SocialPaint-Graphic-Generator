@@ -1,15 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  clearStart,
-  handOffStart,
-  peekStart,
-  requestNewTemplate,
-  takeNewTemplateRequest,
-} from "./startHandoff";
+import { clearStart, handOffStart, peekStart } from "./startHandoff";
 
 afterEach(() => {
   clearStart();
-  takeNewTemplateRequest();
 });
 
 describe("the start handoff", () => {
@@ -27,12 +20,5 @@ describe("the start handoff", () => {
     handOffStart({ kind: "blank", size: { width: 1080, height: 1080 } });
     handOffStart({ kind: "blank", size: { width: 1080, height: 1920 } });
     expect(peekStart()).toEqual({ kind: "blank", size: { width: 1080, height: 1920 } });
-  });
-
-  it("gives the list a request for New template once", () => {
-    expect(takeNewTemplateRequest()).toBe(false);
-    requestNewTemplate();
-    expect(takeNewTemplateRequest()).toBe(true);
-    expect(takeNewTemplateRequest()).toBe(false);
   });
 });

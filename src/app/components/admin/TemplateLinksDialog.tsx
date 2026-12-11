@@ -717,7 +717,9 @@ function PageRow({
  * admin absolutely can, and this is the one place the distinction belongs.
  * Exported: the builder's resize confirmation counts live links with the
  * same definition, so the two surfaces can never disagree. */
-export function linkState(link: TemplateLink): { label: string; live: boolean } {
+export function linkState(
+  link: Pick<TemplateLink, "revokedAt" | "expiresAt" | "useCap" | "useCount">,
+): { label: string; live: boolean } {
   if (link.revokedAt) return { label: `Revoked ${shortDate(link.revokedAt)}`, live: false };
   if (link.expiresAt && Date.parse(link.expiresAt) <= Date.now()) {
     return { label: `Expired ${shortDate(link.expiresAt)}`, live: false };

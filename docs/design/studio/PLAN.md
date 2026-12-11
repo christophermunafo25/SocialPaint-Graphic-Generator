@@ -34,8 +34,8 @@ Run them in order, one pull request each. `IMPLEMENT.md` says how.
 |---|---|---|---|---|
 | S0 | Kit | `docs/design-system/`, this folder, the `design-system` skill, the exporter on the Studio file, the `CLAUDE.md` pointer | CJ merges it | Done (#242) |
 | S1 | Foundation | Tokens re-exported from the Studio file, mono and card elevation retired, cards on `radius/lg`, Solar icons in place of Lucide, the new logo everywhere (`PHASE-S1.md`) | No Lucide import, no `.t-mono-*`, no `--elevation-card`; every route renders in both themes | Done (#243) |
-| S2 | Shell | The 240 sidebar with the workspace switcher and the Studio group, the page header pattern, Creator as the area's label (`PHASE-S2.md`) | Every page sits in the new shell and header | In review |
-| S3 | Creator | The library (01), the New template page (02) and the template hub (03) | 01 to 03 match their frames, Light and Dark | Not started |
+| S2 | Shell | The 240 sidebar with the workspace switcher and the Studio group, the page header pattern, Creator as the area's label (`PHASE-S2.md`) | Every page sits in the new shell and header | Done (#244) |
+| S3 | Creator | The library (01), the New template page (02) and the template hub (03) | 01 to 03 match their frames, Light and Dark | In review |
 | S4 | Editor | The editor's top bar, layers panel, stage and inspector in Design and Form modes (04) | 04 matches its frames in both themes; fidelity checker passes | Not started |
 | S5 | Public link | The focused New public link and Edit link pages with the live preview (06) | 06 matches its frame; links work end to end | Not started |
 | S6 | Brand Studio | The new look on Brand Studio's current layout and function | Every Brand Studio route restyled, nothing moved | Not started |

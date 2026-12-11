@@ -153,6 +153,7 @@
    with no shelf headers, every card's preview the builder's square well.
    40 under the bar, like the first shelf's header. */
 .sp-tb-grid.sp-lib-onegrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   margin-top: 0;
   padding-inline: var(--_lib-gutter);
 }
