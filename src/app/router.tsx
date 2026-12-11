@@ -112,8 +112,11 @@ export type Route =
   /** `reflow` ("1080x1920") is the create-a-version handoff: the builder
    * loads the (freshly duplicated) template and reflows it to this size as
    * an unsaved change for review, then strips the param so a refresh after
-   * saving cannot reflow the already-reflowed copy a second time. */
-  | { name: "builder"; templateId: string | null; reflow?: string }
+   * saving cannot reflow the already-reflowed copy a second time.
+   * `savedInPlace` is the Generate route's: the editor's own address change
+   * once a brand-new template's first save gives it an id, never in the URL
+   * (builderPageKey). */
+  | { name: "builder"; templateId: string | null; reflow?: string; savedInPlace?: boolean }
   /** Two-step Brand Studio: no category is the overview, a category is
    * that detail page. `surface` is the Logos page's filter — in the URL
    * so the view is shareable, ignored on every other category. */
@@ -279,6 +282,17 @@ export function templateChatPageKey(route: Extract<Route, { name: "templateChat"
   return `template:${route.templateId}:${chat}`;
 }
 
+/** What App keys the template editor on: one template per mount, so
+ * opening another template (create-a-version included) starts fresh. A
+ * brand-new template's editor keeps the key "new" once its first save has
+ * put the template's address in place (savedInPlace): it is still on screen
+ * with its undo history, its open panels and an open Publish, which a
+ * remount would lose. Back and forward onto that address, and a reload,
+ * read it as the template's and load it. */
+export function builderPageKey(route: Extract<Route, { name: "builder" }>): string {
+  return route.templateId && !route.savedInPlace ? route.templateId : "new";
+}
+
 /** The route state a navigation sets: always a fresh object, so going to
  * the address already on screen is still a change the page sees. The
  * sidebar hands over the same route object on every click, which React
@@ -433,7 +447,8 @@ export function urlToRoute(pathname: string, search: string): Route {
 const HISTORY_SAVED_IN_PLACE = { savedInPlace: true } as const;
 
 /** A route read back from a history entry, with the savedInPlace mark the
- * entry was written with (navigate). Only a chat's own address takes it. */
+ * entry was written with (navigate). Only a chat's own address and a
+ * template editor's take it. */
 export function withHistoryState(route: Route, state: unknown): Route {
   const marked =
     typeof state === "object" &&
@@ -443,6 +458,7 @@ export function withHistoryState(route: Route, state: unknown): Route {
   if ((route.name === "generate" || route.name === "templateChat") && route.threadId) {
     return { ...route, savedInPlace: true };
   }
+  if (route.name === "builder" && route.templateId) return { ...route, savedInPlace: true };
   return route;
 }
 
@@ -474,8 +490,9 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   const navigate = useCallback((next: Route, options?: NavigateOptions) => {
     const url = routeToUrl(next);
     // savedInPlace never reaches the URL, but it rides in the history entry,
-    // so back and forward within a chat saved in place (Edit details' own
-    // entries) find the page they left and do not remount it.
+    // so back and forward within a chat or an editor saved in place (Edit
+    // details' own entries, the editor's Back guard) find the page they left
+    // and do not remount it.
     const state = "savedInPlace" in next && next.savedInPlace ? HISTORY_SAVED_IN_PLACE : null;
     if (url !== window.location.pathname + window.location.search) {
       window.history[options?.replace ? "replaceState" : "pushState"](state, "", url);
@@ -510,17 +527,6 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<RouterState>(() => ({ route, navigate }), [route, navigate]);
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
-}
-
-/** Writes a route into the address bar without changing the screen: the
- * current history entry is replaced and nothing re-renders. For a page whose
- * own state already shows that route, as the editor does once a brand-new
- * template gets its id on its first save. */
-export function replaceAddress(route: Route): void {
-  const url = routeToUrl(route);
-  if (url !== window.location.pathname + window.location.search) {
-    window.history.replaceState(window.history.state, "", url);
-  }
 }
 
 export function useRouter(): RouterState {

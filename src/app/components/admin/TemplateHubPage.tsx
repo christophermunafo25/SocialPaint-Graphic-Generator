@@ -11,6 +11,7 @@ import {
 import type { CompanyTemplateLink, TemplateField, TemplateSchema, UsageSummary } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
+import { templateSavesSettled } from "@/lib/templateSaves";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { publicLinkUrl } from "@/lib/publicLink/route";
 import { aspectRatioOf } from "@/lib/templates/platforms";
@@ -25,15 +26,7 @@ import { rememberLinkPageReturn } from "./TemplateLinkPage";
 import { libraryRoute } from "./libraryReturn";
 import { useTemplateActions } from "./useTemplateActions";
 import { variationColor } from "./BuilderTemplateCard";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  RowMenu,
-  Skeleton,
-} from "../primitives";
+import { Button, EmptyState, IconButton, PageHeader, RowMenu, Skeleton, Tag } from "../primitives";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -63,11 +56,20 @@ export function fieldKindLine(f: TemplateField): string {
   }
 }
 
-/** The caption with each `{fieldKey}` drawn as a chip of the field's name
- * (patterns.md section 9). A key no field has stays as typed. */
-function CaptionWithTokens({ caption, fields }: { caption: string; fields: TemplateField[] }) {
-  const labels = new Map(fields.map((f) => [f.fieldKey, f.label.trim() || f.fieldKey]));
-  const parts = caption.split(/(\{[^{}]+\})/g);
+/** The caption with each `{fieldKey}` a member fills drawn as a chip of
+ * the field's name (patterns.md section 9). A locked field's key reads as
+ * its fixed text, as members get it (mergeCaption). A key no field has
+ * stays as typed. */
+function CaptionWithTokens({ template }: { template: TemplateSchema }) {
+  const labels = new Map(
+    memberFields(template).map((f) => [f.fieldKey, f.label.trim() || f.fieldKey]),
+  );
+  const fixed = new Map(
+    template.fields
+      .filter((f) => f.static && f.type !== "image")
+      .map((f) => [f.fieldKey, f.staticValue || "____"]),
+  );
+  const parts = template.captionTemplate.split(/(\{[^{}]+\})/g);
   return (
     <>
       {parts.map((part, i) => {
@@ -78,7 +80,7 @@ function CaptionWithTokens({ caption, fields }: { caption: string; fields: Templ
             {label}
           </span>
         ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
+          <React.Fragment key={i}>{(key && fixed.get(key)) ?? part}</React.Fragment>
         );
       })}
     </>
@@ -98,7 +100,12 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   // template, and the focus on its More button, until the new data lands.
   const [version, setVersion] = useState(0);
   const reload = () => setVersion((v) => v + 1);
-  const templateState = useAsync(() => stores.templates.get(templateId), [templateId], version);
+  // After the saves under way: the editor saves what's left as it closes.
+  const templateState = useAsync(
+    () => templateSavesSettled().then(() => stores.templates.get(templateId)),
+    [templateId],
+    version,
+  );
   const namesState = useAsync(
     () => (company ? stores.templates.listAll(company.id) : Promise.resolve([])),
     [company],
@@ -119,15 +126,15 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
     names: namesState.status === "ready" ? namesState.data.map((t) => t.name) : [],
     onChanged: reload,
     // The hub's address names a template that is gone: Back skips it.
-    onDeleted: () => navigate(libraryRoute(), { replace: true }),
+    onDeleted: () => navigate(libraryRoute(company?.id), { replace: true }),
     returnFocus: editButton,
     edit: false,
   });
 
   const creator = {
     label: "Creator",
-    href: routeToUrl(libraryRoute()),
-    onClick: () => navigate(libraryRoute()),
+    href: routeToUrl(libraryRoute(company?.id)),
+    onClick: () => navigate(libraryRoute(company?.id)),
   };
 
   if (templateState.status === "loading") {
@@ -169,7 +176,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
             title="This template is gone"
             className="sp-tb-empty"
             action={
-              <Button kind="neutral" onClick={() => navigate(libraryRoute())}>
+              <Button kind="neutral" onClick={() => navigate(libraryRoute(company?.id))}>
                 Back to Creator
               </Button>
             }
@@ -199,6 +206,10 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
     variants.length > 1
       ? [...variants].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault))
       : null;
+  // A variation's dot is its own background color. One with none (an image
+  // or a gradient) leaves the dot's space empty, as the library's card
+  // leaves its dot out, so a white variation is never mistaken for it.
+  const dotted = rows?.some((v) => variationColor(template, v)) ?? false;
   const fields = memberFields(template);
   // A draft's links refuse whoever opens them (the server serves published
   // templates only), so a draft lists none, as the links dialog says. They
@@ -223,7 +234,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   const header = (
     <PageHeader
       crumbs={[creator, { label: name }]}
-      badge={<Badge tone="outline">{published ? "Published" : "Draft"}</Badge>}
+      badge={<Tag kind="outline">{published ? "Published" : "Draft"}</Tag>}
       meta={meta || undefined}
       actions={
         <>
@@ -302,11 +313,14 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                     <React.Fragment key={v.id}>
                       <div className="sp-hub-matrix__variant">
                         <span className="sp-hub-matrix__name">
-                          <span
-                            className="sp-hub-matrix__dot"
-                            style={{ background: variationColor(template, v) }}
-                            aria-hidden
-                          />
+                          {dotted && (
+                            <span
+                              className="sp-hub-matrix__dot"
+                              data-empty={variationColor(template, v) ? undefined : ""}
+                              style={{ background: variationColor(template, v) }}
+                              aria-hidden
+                            />
+                          )}
                           <span className="t-label-m">{v.name.trim() || "Untitled"}</span>
                         </span>
                         {v.isDefault && (
@@ -356,7 +370,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
               <div className="sp-hub-caption">
                 <p className="t-caption-m sp-hub-caption__label">Caption</p>
                 <p className="t-body-m sp-hub-caption__text">
-                  <CaptionWithTokens caption={template.captionTemplate} fields={fields} />
+                  <CaptionWithTokens template={template} />
                 </p>
               </div>
             )}

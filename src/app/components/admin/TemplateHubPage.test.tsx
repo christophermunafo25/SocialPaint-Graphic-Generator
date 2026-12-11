@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -135,6 +135,31 @@ describe("A template's hub (Studio 03)", () => {
     expect(document.querySelector(".sp-hub-token")?.textContent).toBe("Role");
   });
 
+  it("reads a locked field in the caption as its fixed text", async () => {
+    stores.templates.get.mockResolvedValue({
+      ...template,
+      fields: [
+        ...template.fields,
+        field({
+          fieldKey: "company",
+          label: "Company",
+          type: "text",
+          static: true,
+          staticValue: "Acme",
+        }),
+      ],
+      captionTemplate: "Join {company} as a {role}.",
+    });
+    renderHub();
+    const caption = await waitFor(() => {
+      const el = document.querySelector(".sp-hub-caption__text");
+      if (!el) throw new Error("no caption yet");
+      return el;
+    });
+    expect(caption.textContent).toBe("Join Acme as a Role.");
+    expect(caption.querySelector(".sp-hub-token")?.textContent).toBe("Role");
+  });
+
   it("lists the live public links only, each with copy, and Bulk fill", async () => {
     renderHub();
     expect(await screen.findByText("Career fair")).toBeTruthy();
@@ -173,7 +198,7 @@ describe("A template's hub (Studio 03)", () => {
   });
 
   it("says so when unpublishing fails, and leaves the badge as it was", async () => {
-    stores.templates.setStatus.mockRejectedValue(new Error("offline"));
+    stores.templates.setStatus.mockRejectedValueOnce(new Error("offline"));
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
     renderHub();
     await userEvent.click(

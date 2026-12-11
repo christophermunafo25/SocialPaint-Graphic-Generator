@@ -107,8 +107,8 @@ export function NewTemplatePage() {
       crumbs={[
         {
           label: "Creator",
-          href: routeToUrl(libraryRoute()),
-          onClick: () => navigate(libraryRoute()),
+          href: routeToUrl(libraryRoute(company?.id)),
+          onClick: () => navigate(libraryRoute(company?.id)),
         },
         { label: "New template" },
       ]}

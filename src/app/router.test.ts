@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  builderPageKey,
   generatePageKey,
   routeState,
   routeToUrl,
@@ -159,6 +160,38 @@ describe("withHistoryState", () => {
     expect(withHistoryState(portal, { savedInPlace: true })).toBe(portal);
     const fresh = urlToRoute("/generate", "");
     expect(withHistoryState(fresh, { savedInPlace: true })).toBe(fresh);
+  });
+
+  it("restores savedInPlace on a template editor's address, and not on New template's", () => {
+    const editor = urlToRoute("/template-builder/t-1", "");
+    expect(withHistoryState(editor, { savedInPlace: true })).toEqual({
+      name: "builder",
+      templateId: "t-1",
+      savedInPlace: true,
+    });
+    expect(withHistoryState(editor, null)).toBe(editor);
+    const blank = urlToRoute("/template-builder/new", "");
+    expect(withHistoryState(blank, { savedInPlace: true })).toBe(blank);
+  });
+});
+
+describe("the template editor's key", () => {
+  it("stays the new template's through its first save, and is the template's otherwise", () => {
+    const fresh = builderPageKey({ name: "builder", templateId: null });
+    expect(builderPageKey({ name: "builder", templateId: "t-1", savedInPlace: true })).toBe(fresh);
+    expect(builderPageKey({ name: "builder", templateId: "t-1" })).not.toBe(fresh);
+    expect(builderPageKey({ name: "builder", templateId: "t-1", reflow: "1080x1920" })).toBe(
+      builderPageKey({ name: "builder", templateId: "t-1" }),
+    );
+    expect(builderPageKey({ name: "builder", templateId: "t-2" })).not.toBe(
+      builderPageKey({ name: "builder", templateId: "t-1" }),
+    );
+  });
+
+  it("never writes savedInPlace into the address", () => {
+    expect(routeToUrl({ name: "builder", templateId: "t-1", savedInPlace: true })).toBe(
+      "/template-builder/t-1",
+    );
   });
 });
 

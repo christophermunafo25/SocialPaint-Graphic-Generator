@@ -11,6 +11,7 @@ import {
 import type { TemplateSchema, UsageSummary } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
+import { templateSavesSettled } from "@/lib/templateSaves";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { seedStarterTemplates } from "@/lib/templates/starters/seed";
@@ -63,14 +64,20 @@ export function AdminTemplates() {
   const setFilters = (patch: Partial<Omit<LibraryRoute, "name">>) =>
     navigate({ ...filters, ...patch, name: "adminTemplates" }, { replace: true });
   // The ways back here return to the list as it was left.
-  useEffect(() => rememberLibrary(filters), [filters]);
+  useEffect(() => {
+    if (company) rememberLibrary(company.id, filters);
+  }, [company, filters]);
 
   /** Bumped after mutations so the list reloads through the same hook, in
    * place: the cards stay, and so does the focus on them. */
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const templatesState = useAsync(
-    () => (company ? stores.templates.listAll(company.id) : Promise.resolve([])),
+    // After the saves under way: the editor saves what's left as it closes.
+    () =>
+      company
+        ? templateSavesSettled().then(() => stores.templates.listAll(company.id))
+        : Promise.resolve([]),
     [company],
     version,
   );
