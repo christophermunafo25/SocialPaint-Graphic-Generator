@@ -864,6 +864,15 @@ describe("plates and stacks", () => {
       expect(looseFit(texts, "x".repeat(7)).fit).toBe("overflows");
     });
 
+    it("stops at a logo snapped flush against the plate, though it laps it by a hair", () => {
+      // The builder snaps to the plate as it shows and commits whole
+      // pixels, so a logo set flush can land a fraction of a pixel into
+      // the plate. "Label" shows 100 to 248.
+      expect(looseFit([tag(), logo(247.6)], "Label").fit).toBe("fits");
+      expect(looseFit([tag(), logo(247.6)], "Labels").fit).toBe("overflows");
+      expect(looseFit([tag(), logo(248)], "Labels").fit).toBe("overflows");
+    });
+
     it("lets a pill made in the builder fill its box where nothing is in its way", () => {
       // Alone and centred on its own margin, the plate has nothing to go
       // by but the 220px box it was given: eight characters make 208.

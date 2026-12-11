@@ -4,11 +4,11 @@
 // pill's width and a plated paragraph's height are not something an admin
 // can see or set (the builder shows and resizes only the plate, and the
 // inspector reads "hugs its text"). An imported pill's box is its plate, a
-// pill made in the builder keeps the wider box of the text it was made
-// from, and a new design's box is drawn around the copy. So the room is
-// read from what shows: the plate as the template shows it, and what is in
-// its way. The box still counts as room, but never past something in the
-// plate's way inside it, or past the canvas edge.
+// pill made in the builder keeps the wider box of the tile it came from,
+// and a new design's box is drawn around the copy. So the room is read
+// from what shows: the plate as the template shows it, and what is in its
+// way. The box still counts as room where nothing is: it stops the same
+// gap short of what is in the plate's way, and at the canvas edge.
 //
 // The measurement holds a plate outside a stack to this room
 // (measureProposal.ts), and the import reads a pill's character limit from
@@ -38,6 +38,10 @@ const along = (r: Rect, horizontal: boolean): Span =>
  * wider than its sample, and refuse "Part time" where it shows "Full Time". */
 export const ROOM_SLACK_PER_FONT_PX = 0.25;
 
+/** Boxes land on whole pixels and a plate hugs its text to a fraction of
+ * one, so two edges within half a pixel of each other are the same edge. */
+const EDGE_PX = 0.5;
+
 /** How far a plate may reach along the axis it grows on, paddings included.
  *
  * A pill (a single line) grows along its line from the edge its `align`
@@ -58,9 +62,10 @@ export const ROOM_SLACK_PER_FONT_PX = 0.25;
  * the space the design left to the nearest element in its way or to the
  * canvas edge. So a field's own sample always fits, and so does a word a
  * few pixels wider. And the box it was drawn in does, as far as it is on
- * the canvas and nothing is in the plate's way inside it: a pill may fill
- * the box it was given, but one made in the builder never runs over the
- * pill set beside it because its hidden box reaches under that pill.
+ * the canvas and the same gap short of what is in the plate's way: a pill
+ * alone may fill the box it was given, but one made in the builder never
+ * runs over the pill set beside it because its hidden box reaches under
+ * that pill.
  *
  * `others` may include the field itself; it is left out by id. Without
  * `shown` the box stands in for the plate. */
@@ -106,29 +111,22 @@ export function plateRoom(
   // made in the builder has a box wider than its plate, and a neighbour set
   // beside the pill sits inside that box. Where the plate shows wider than
   // its box (a new design's), what starts past the box is in its way too,
-  // though the plate already reaches it. Whatever overlaps both (a panel
-  // it sits on, artwork behind it) is under it, not beside it.
-  const nearHi = Math.min(drawn.hi, plate.hi);
-  const nearLo = Math.max(drawn.lo, plate.lo);
+  // though the plate already reaches it. What is snapped flush against the
+  // plate lands a fraction of a pixel into it and is still beside it.
+  // Whatever overlaps both by more (a panel it sits on, artwork behind it)
+  // is under it, not beside it.
+  const nearHi = Math.min(drawn.hi, plate.hi) - EDGE_PX;
+  const nearLo = Math.max(drawn.lo, plate.lo) + EDGE_PX;
   const after = inRow.filter((m) => m.lo >= nearHi);
   const before = inRow.filter((m) => m.hi <= nearLo);
   const afterEdges = after.map((m) => m.lo - gap);
   const beforeEdges = before.map((m) => m.hi + gap);
 
   // `span` is the room to what is in the way or to the margin. `boxed` is
-  // the drawn box, as far as it is on the canvas and stopped at whatever is
-  // in the plate's way inside it. What is in the way past the box leaves
-  // the box whole: the box was drawn that wide beside it.
-  const boxHi = Math.min(
-    drawn.hi,
-    canvasMain,
-    ...after.filter((m) => m.lo < drawn.hi).map((m) => m.lo - gap),
-  );
-  const boxLo = Math.max(
-    drawn.lo,
-    0,
-    ...before.filter((m) => m.hi > drawn.lo).map((m) => m.hi + gap),
-  );
+  // the drawn box, stopped the same gap short of what is in the way and at
+  // the canvas edge.
+  const boxHi = Math.min(drawn.hi, canvasMain, ...afterEdges);
+  const boxLo = Math.max(drawn.lo, 0, ...beforeEdges);
   let span: number;
   let boxed: number;
   if (hold === "start") {
@@ -146,7 +144,7 @@ export function plateRoom(
     const content = rest
       .filter((o) => o.type !== "shape")
       .map((o) => along(o.rect, horizontal))
-      .filter((m) => m.lo > 0.5 && m.hi < canvasMain - 0.5)
+      .filter((m) => m.lo > EDGE_PX && m.hi < canvasMain - EDGE_PX)
       .map((m) => Math.min(m.lo, canvasMain - m.hi));
     const margin = Math.min(plate.lo, canvasMain - plate.hi, ...content);
     const centre = (plate.lo + plate.hi) / 2;

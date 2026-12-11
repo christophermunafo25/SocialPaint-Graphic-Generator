@@ -66,9 +66,11 @@ describe("a pill held at its left edge", () => {
     expect(room(pill(), [at("below", 600, 460, 100, 60), at("above", 600, 340, 100, 60)])).toBe(
       800,
     );
-    // One pixel into the row is in its way.
+    // One pixel into the row is in its way, and so is a sliver.
     expect(room(pill(), [at("below", 600, 459, 100, 60)])).toBe(480);
     expect(room(pill(), [at("above", 600, 341, 100, 60)])).toBe(480);
+    expect(room(pill(), [at("below", 600, 459.6, 100, 60)])).toBe(480);
+    expect(room(pill(), [at("above", 600, 340.4, 100, 60)])).toBe(480);
   });
 
   it("is not stopped by what it sits on, or by what is behind the edge it holds", () => {
@@ -84,6 +86,23 @@ describe("a pill held at its left edge", () => {
   it("leaves itself out of what is in its way", () => {
     const self = at("p", 100, 400, 200, 60, "text");
     expect(room(pill(), [self, at("logo", 600, 400, 100, 60)])).toBe(480);
+  });
+
+  it("stops at what is snapped flush against it, to half a pixel", () => {
+    // The builder snaps to the plate as it shows and commits whole pixels,
+    // so a logo set flush lands up to half a pixel into the plate. It is
+    // beside the plate, which has its own 200 and no slack.
+    expect(room(pill(), [at("logo", 300, 400, 100, 60)])).toBe(200);
+    expect(room(pill(), [at("logo", 299.6, 400, 100, 60)])).toBe(200);
+    // Further in than that, it is under the plate.
+    expect(room(pill(), [at("art", 299.4, 400, 100, 60)])).toBe(800);
+    // Held right, the same on the other side.
+    const held = pill({ x: 700, align: "right" });
+    expect(room(held, [at("mark", 600, 400, 100.4, 60)])).toBe(200);
+    expect(room(held, [at("art", 600, 400, 100.6, 60)])).toBe(800);
+    // And a hair of rounding where two edges meet.
+    expect(room(held, [at("mark", 600, 400, 100 + 1e-9, 60)])).toBe(200);
+    expect(room(pill(), [at("logo", 300 - 1e-9, 400, 100, 60)])).toBe(200);
   });
 });
 
@@ -222,20 +241,14 @@ describe("a pill whose box is wider than its plate, as one made in the builder i
     expect(roomAs(wide, plate, [at("logo", 700, 400, 100, 60)])).toBe(580);
   });
 
-  it("keeps its whole box beside what was set just past it", () => {
-    // A logo 10px past the box: the lane stops a gap short of it, at 470,
-    // and the box was drawn 480 wide beside it.
-    expect(roomAs(wide, plate, [at("logo", 590, 400, 100, 60)])).toBe(480);
-    // One that starts exactly where the box ends is past it too, and one
-    // a pixel inside is in the way: 579 less the gap, less 100.
-    expect(roomAs(wide, plate, [at("logo", 580, 400, 100, 60)])).toBe(480);
-    expect(roomAs(wide, plate, [at("logo", 579, 400, 100, 60)])).toBe(459);
+  it("stops its box the same gap short of what is set just past it", () => {
+    // A logo 10px past the box, which runs to 580: the box is not a line
+    // anyone sees, so the plate keeps its gap from the logo there too.
+    expect(roomAs(wide, plate, [at("logo", 590, 400, 100, 60)])).toBe(470);
     // Held right, a mark ending 10px before the box, which runs 420 to 900.
     const held = pill({ x: 420, width: 480, align: "right" });
     const short = { x: 730, y: 400, width: 170, height: 60 };
-    expect(roomAs(held, short, [at("mark", 350, 400, 60, 60)])).toBe(480);
-    expect(roomAs(held, short, [at("mark", 360, 400, 60, 60)])).toBe(480);
-    expect(roomAs(held, short, [at("mark", 361, 400, 60, 60)])).toBe(459);
+    expect(roomAs(held, short, [at("mark", 350, 400, 60, 60)])).toBe(470);
   });
 
   // The builder's Pill tile: centred in a 220px box, 100 to 320.
@@ -245,9 +258,10 @@ describe("a pill whose box is wider than its plate, as one made in the builder i
   it("may fill its box where nothing is in its way", () => {
     // On its own margin the lane is the plate itself, 170. The box is 220.
     expect(roomAs(tile, label)).toBe(220);
-    // And with a mark 5px past the box on either side.
-    expect(roomAs(tile, label, [at("mark", 325, 400, 60, 60)])).toBe(220);
-    expect(roomAs(tile, label, [at("mark", 35, 400, 60, 60)])).toBe(220);
+    // A mark 5px past the box on either side stops it a gap short: 305
+    // on the right, 115 on the left, around a centre at 210.
+    expect(roomAs(tile, label, [at("mark", 325, 400, 60, 60)])).toBe(190);
+    expect(roomAs(tile, label, [at("mark", 35, 400, 60, 60)])).toBe(190);
     // Held right, 380 from the right edge, so no further left than 380: a
     // lane of 240. The box, 300 to 620, is 320.
     const held = pill({ x: 300, width: 320, align: "right" });

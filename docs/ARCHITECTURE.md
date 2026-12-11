@@ -644,17 +644,20 @@ it has (`plateRoom` in `src/lib/render/plateRoom.ts`). That room is read
 from what shows, the plate as the template shows it, because the box it was
 drawn in is not something an admin sees. It runs to the next element in the
 plate's way, less a gap as wide as the plate's own padding, or to the margin
-the plate keeps from the canvas edge. A pill grows along its line from the
+the plate keeps from the canvas edge. What is snapped flush against the
+plate is in its way even where it laps the plate by a fraction of a pixel,
+since the builder commits whole pixels. A pill grows along its line from the
 edge its `align` holds, and a plated paragraph up or down from the edge its
 `verticalAlign` holds (its middle by default, so both ways). The plate as
 the template shows it always counts as room, with a little slack past it: a
 quarter of the font size, never more than half the space to the nearest
 element in its way or to the canvas edge. The box it was drawn in counts
-too, as far as it is on the canvas and nothing is in the plate's way inside
-it, so a pill made in the builder never runs over the pill set beside it
-under its wider, hidden box. The room is read from the template as designed,
-so one field's value never moves another field's room; a group that holds
-the plate is still checked against the canvas with every value in place.
+too, as far as it is on the canvas and that same gap short of what is in
+the plate's way, so a pill made in the builder never runs over the pill set
+beside it under its wider, hidden box. The room is read from the template
+as designed, so one field's value never moves another field's room; a group
+that holds the plate is still checked against the canvas with every value
+in place.
 The import reads a pill's character limit from this same measurement, so
 the two agree about the room: copy as long as the limit, in the sample's
 own letters, is copy the measurement accepts. A limit counts characters and

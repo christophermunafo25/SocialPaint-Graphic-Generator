@@ -85,7 +85,7 @@ type Rooms = (field: TemplateField, fontSizePx: number) => number;
 /** The rooms of one template. They are read from the template as designed,
  * every field showing its placeholder or its fixed text, so a plate's room
  * belongs to the template and one field's value never moves another field's
- * answer. The designed layout is computed on first use and once, so a
+ * room. The designed layout is computed on first use and once, so a
  * template with no plate outside a stack never pays for it. */
 function roomsOf(schema: MeasurableSchema, kit: BrandKit | null, measure: LineMeasurer): Rooms {
   let designed: PlacedElement[] | undefined;
