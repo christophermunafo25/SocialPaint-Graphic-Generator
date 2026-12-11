@@ -76,3 +76,4 @@ Do not use these in new work. Each has a replacement and leaves when its last us
 | `--font-mono`, `.t-mono-*` | Label/XS, Caption/M, Body/M or Title/Metric with tabular figures |
 | `--elevation-card`, `--shadow-card` | Nothing: cards are flat. Menus, popovers and toasts take `Elevation/2 Overlay` and dialogs `Elevation/3 Floating` (`foundations.md` section 5) |
 | The draft Studio variables (`bg/*`, `border/default`, `accent/brand`) | Their tokens in `foundations.md` section 1; they no longer exist in the file |
+| The older names that pointed at tokens (`--bg-*`, `--fill-*`, `--state-primary`, `--ink`, `--background`, `--muted-foreground`, `--editor-accent` and the rest) | The token each one pointed at. They were removed in Studio S7, so they draw nothing |

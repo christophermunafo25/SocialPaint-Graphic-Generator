@@ -164,7 +164,7 @@ function tabbables(root: HTMLElement): HTMLElement[] {
  * `presentation` "inline" is the frame's: the page lays the panel beside
  * the narrowed chat and it fills the row's height. "sheet" (below 1180px)
  * lays the same panel over the chat on the right, full height, over a
- * --media-overlay scrim that closes it on click; the sheet is modal, so
+ * surface/scrim veil that closes it on click; the sheet is modal, so
  * Tab stays inside it. Both wrap the panel the same way, so crossing
  * 1180px while it is open (a tablet turning) moves it without remounting:
  * the field being typed in keeps focus, and nothing is opened again.

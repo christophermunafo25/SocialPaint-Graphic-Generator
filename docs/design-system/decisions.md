@@ -44,7 +44,11 @@ Every decision that shapes the system, in the order it was made, with who made i
 
 ## Open questions
 
-None open. When one comes up, it gets a row here with a default that holds until CJ answers, so no phase waits on it.
+Each gets a row here with a default that holds until CJ answers, so no phase waits on it.
+
+| # | Date | Question | Default until CJ answers |
+|---|---|---|---|
+| Q3 | 2026-12-11 | The Insights page is titled "Insights & Analytics" while its nav label has been "Insights" since S2. Should the title match the label? | The title stays "Insights & Analytics" |
 
 ## Earlier decisions that still stand
 

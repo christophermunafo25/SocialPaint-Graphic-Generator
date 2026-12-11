@@ -330,24 +330,25 @@ bar's height `--chrome-top`); tenant brand kits never re-color it.
 ## Theming
 
 The platform chrome is styled by the SocialPaint design system
-(`src/styles/socialpaint.css`) and is never re-themed per tenant.
+(`docs/design-system/`, built in `src/styles/`) and is never re-themed per tenant.
 `applyBrandTheme` (src/lib/theme.ts) exposes the active kit's palette as
 `--brand-*` CSS variables for template-adjacent surfaces only; tenant brand
 expression lives in the template graphics. Fonts load via the Google Fonts css2 API or
 runtime `@font-face` with data URLs for uploads (export-safe — see
 `src/lib/render/fonts.ts`).
 
-Token values come from the Figma file "Master UX-UI New Brand Eleven Labs Inspired"
-(`dQ8bQq3V7Bue5pvFrI2g9X`), which replaced "Master UX UI New Brand (Copy)" in the
-ElevenLabs program's Phase E1 (`docs/design/elevenlabs/`), itself the successor of
-"Master UX-UI" (`docs/design/new-brand/`). `design/tokens/master.tokens.json` is its export
+Token values come from the Figma file "SocialPaint · Studio Reimagined"
+(`YrOEt4BJQa1T45FBZ56TWr`), the source of truth since 2026-12-10
+(`docs/design-system/decisions.md`, D5). It replaced "Master UX-UI New Brand Eleven Labs
+Inspired" (`dQ8bQq3V7Bue5pvFrI2g9X`, `docs/design/elevenlabs/`), whose boards stay a
+reference for the Carried components. `design/tokens/master.tokens.json` is its export
 (made with the development plugin in `design/tokens/figma-export/`), and
 `npm run tokens` generates `src/styles/tokens.css` from it with `scripts/build-tokens.mjs`.
 Nobody edits either file by hand. Stylesheets read the semantic tokens and markup uses
-the trimmed `.t-*` text classes; the bridge that pointed older names at them was deleted
-in ElevenLabs Phase E9. `src/styles/socialpaint.css` still holds the first stylesheet's own
-theme layer for the builder popovers and dialogs no frame draws (its header lists what
-is left). `npm run tokens:check`, part of `npm run verify` and CI, fails when
+the trimmed `.t-*` text classes. The last older names that pointed at tokens (the theme
+layer in `src/styles/socialpaint.css`, the shadcn names in `src/styles/theme.css` and
+the canvas editor's names) were removed in Studio Phase S7, so everything reads the
+names `tokens.css` declares. `npm run tokens:check`, part of `npm run verify` and CI, fails when
 `tokens.css` is out of date or when a stylesheet redeclares a token it owns, and
 `npm run lint` fails a style prop holding a hex string literal or inline type, outside
 the exempt and ratchet lists in `eslint.config.js`.
