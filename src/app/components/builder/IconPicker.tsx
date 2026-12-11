@@ -88,6 +88,9 @@ export function IconPicker({ anchorRef, side, selected, onPick, onClose }: IconP
         e.stopImmediatePropagation();
         e.preventDefault();
         onClose();
+        // The search box goes with the picker, so focus goes back to what
+        // opened it rather than falling to the page.
+        anchorRef.current?.focus();
       }
     };
     window.addEventListener("pointerdown", onDown, true);

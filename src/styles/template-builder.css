@@ -620,10 +620,12 @@
 .sp-crumb-rename__input {
   width: 280px;
 }
+/* A notice clears the stage's foot (its size and zoom, 28 tall and 16 up)
+   by 16, so it never covers the size select under it. */
 .sp-builder__toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
+  bottom: calc(var(--space-32) + var(--size-control-sm) + var(--dev-banner-h, 0px));
   z-index: var(--z-sticky);
   transform: translateX(-50%);
   max-width: min(560px, calc(100vw - var(--space-32)));
@@ -660,13 +662,15 @@
   box-shadow: inset var(--stroke-hairline) 0 0 var(--border-subtle);
 }
 /* The layers panel's header (13:1031): its title in Label/L and Add, 16
-   down and 12 in, as the rows. */
+   down and 12 in, as the rows. The 28 row is the content's, so Form, which
+   has no Add, keeps the title and the list where Design has them. */
 .sp-builder__rail-head {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
+  box-sizing: content-box;
   min-height: var(--size-control-sm);
   padding: var(--space-16) var(--space-12) 0;
 }
@@ -703,6 +707,10 @@
 }
 /* The stage (13:1144): surface/stage edge to edge, the artboard in the
    middle and its controls floating over it. */
+/* The canvas stacks on its own: its selection toolbar sits at 10001 to clear
+   the artboard, and isolated it stays above the stage's chrome without
+   reaching the page's layers, so a dialog, a popover or the size picker
+   always covers it. */
 .sp-builder__canvas {
   position: relative;
   display: flex;
@@ -711,6 +719,7 @@
   min-height: 0;
   overflow: hidden;
   background: var(--surface-stage);
+  isolation: isolate;
 }
 
 /* What floats over the stage, above the canvas: the variations at the top,
@@ -836,14 +845,16 @@
 .sp-builder__details .sp-details__foot:empty {
   display: none;
 }
-/* The checks: a pill that opens a panel above it. */
+/* The checks: a pill that opens a panel above it, from its left edge, since
+   the pill sits at the stage's left (centred on it, the panel ran off the
+   stage and was cut). */
 .sp-stage-checks {
   position: relative;
 }
 .sp-stage-checks__panel {
   position: absolute;
   bottom: calc(100% + var(--space-8));
-  left: 50%;
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
@@ -854,7 +865,6 @@
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-2-overlay);
-  transform: translateX(-50%);
 }
 .sp-stage-checks__group,
 .sp-stage-checks__group ul {
@@ -1998,11 +2008,16 @@
   color: var(--text-secondary);
 }
 /* In the editor's inspector the header spans the panel with a border/subtle
-   edge under it (13:1254), and the panel's content starts 16 below. */
+   edge under it (13:1254), and the panel's content starts 16 below. As the
+   first thing in the inspector's column, the column's 20 gap already stands
+   under it, so the margin takes 4 back. */
 .sp-builder__rail--right .sp-insp-head {
   margin: calc(-1 * var(--space-16)) calc(-1 * var(--space-16)) var(--space-16);
   padding: var(--space-16);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
+}
+.sp-builder__rail--right .sp-insp > .sp-insp-head {
+  margin-bottom: calc(-1 * var(--space-4));
 }
 
 /* ── A public link's page (Studio 06 `18:1316`, patterns.md sections 11 and

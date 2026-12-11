@@ -51,7 +51,8 @@ import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
 import { DetailsPanel } from "../details/DetailsPanel";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
 import { useUnsavedChangesWarning } from "@/lib/useUnsavedChangesWarning";
-import { useRouter } from "../../router";
+import { replaceAddress, useRouter, type Route } from "../../router";
+import { libraryRoute } from "../admin/libraryReturn";
 import { useChrome, useFullViewport } from "../layout/ChromeContext";
 import { SchemaRenderer, schemaBackgroundCss } from "../SchemaRenderer";
 import { GradientEditor } from "./GradientEditor";
@@ -162,6 +163,9 @@ import {
   Button,
   EmptyState,
   IconButton,
+  Modal,
+  ModalActions,
+  ModalBody,
   SegmentedControl,
   Skeleton,
   Toast,
@@ -296,6 +300,8 @@ export function TemplateBuilder({
     [templateId],
   );
   const [savedId, setSavedId] = useState<string | null>(templateId);
+  /** The id a save writes to, current for a save that waited on another. */
+  const savedIdRef = useRef(savedId);
   // Draft state lives inside the history hook so EVERY mutation path —
   // setFields, patchField, deletes, background, name/caption/details — is
   // undoable. setDraft keeps the setState signature; the optional second
@@ -479,6 +485,10 @@ export function TemplateBuilder({
   const [sizeMenuAt, setSizeMenuAt] = useState<{ x: number; y: number; below?: boolean } | null>(
     null,
   );
+  /** The select that opened the size popover, which takes focus back. */
+  const sizeTriggerRef = useRef<HTMLElement | null>(null);
+  const sizePopoverRef = useRef<HTMLDivElement>(null);
+  const sizeMenuOpen = sizeMenuAt !== null;
   /** A resize waiting on the live-link confirmation: a published template
    * with active share links never changes size silently. */
   const [pendingResize, setPendingResize] = useState<{
@@ -607,9 +617,18 @@ export function TemplateBuilder({
   const sourceChosen = started || Boolean(draft.backgroundUrl);
   useEffect(() => {
     if (!sourceChosen || addOpenedForEmpty.current) return;
+    let empty: boolean;
+    if (templateId) {
+      // A saved template decides from what loaded. Until then the draft is
+      // the empty placeholder, which would open Add over every template.
+      if (templateState.status !== "ready") return;
+      empty = !templateState.data?.fields.length;
+    } else {
+      empty = draft.fields.length === 0;
+    }
     addOpenedForEmpty.current = true;
-    if (draft.fields.length === 0) setAddOpen(true);
-  }, [sourceChosen, draft.fields.length]);
+    if (empty) setAddOpen(true);
+  }, [sourceChosen, draft.fields.length, templateId, templateState]);
   /** Publishing needs a REAL name, not the placeholder default. */
   const hasRealName = Boolean(draft.name.trim()) && draft.name.trim() !== "Untitled template";
   const fieldsComplete = draft.fields.length > 0;
@@ -686,7 +705,52 @@ export function TemplateBuilder({
     () => draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
     [draft.fields],
   );
+  // Escape leaves Preview, as Back to editing does. A field, a dialog or a
+  // menu that has the key keeps it, the way the editing shortcuts do.
+  useEffect(() => {
+    if (mode !== "preview") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || isTypingTarget(e)) return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest("[role=dialog], [role=menu], [role=listbox]")
+      )
+        return;
+      setMode("edit");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode]);
+
   /** The artboard's scale in Preview, for the zoom readout. */
+  // The size popover takes focus when it opens, on the current size, so its
+  // keys stay its own: Escape closes it (the builder would clear the
+  // selection on Escape, and Delete would remove the selected element behind
+  // it). Closing hands focus back to the select that opened it, unless
+  // something else took it, as a confirmation does.
+  useEffect(() => {
+    if (!sizeMenuOpen) return;
+    const box = sizePopoverRef.current;
+    const first =
+      box?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+      box?.querySelector<HTMLElement>("button:not(:disabled), input:not(:disabled)");
+    first?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      setSizeMenuAt(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      const active = document.activeElement;
+      if (!active || active === document.body || box?.contains(active)) {
+        sizeTriggerRef.current?.focus();
+      }
+    };
+  }, [sizeMenuOpen]);
+
   const previewBoxRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState<number | null>(null);
   useEffect(() => {
@@ -1591,18 +1655,21 @@ export function TemplateBuilder({
       .then((c) => c.loadLucideVector(name))
       .catch(() => null);
     if (!vector) return;
-    const canvas = { width: draft.canvasWidth, height: draft.canvasHeight };
+    // The draft as it is now, not as it was at the click: an undo or an edit
+    // made while the icon loaded stays.
+    const current = draftRef.current;
+    const canvas = { width: current.canvasWidth, height: current.canvasHeight };
     const point = cascadePoint(
       { x: canvas.width / 2, y: canvas.height / 2 },
-      draft.fields,
+      current.fields,
       canvas,
       {
         width: ICON_SIZE,
         height: ICON_SIZE,
       },
     );
-    const field = iconFieldFromVector(vector, point, draft.fields, kit, canvas);
-    setFields([...draft.fields, field]);
+    const field = iconFieldFromVector(vector, point, current.fields, kit, canvas);
+    setFields([...current.fields, field]);
     setSelectedIds([field.id]);
   };
 
@@ -2086,9 +2153,18 @@ export function TemplateBuilder({
   /** Latest draft, readable from timer closures without staleness. */
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  /** One save at a time — also the guard against a double CREATE racing on a
-   * brand-new template. */
-  const saveInFlight = useRef(false);
+  /** The save under way. One save at a time: another waits for it, which is
+   * also the guard against a double CREATE racing on a brand-new template. */
+  const saveInFlight = useRef<Promise<unknown> | null>(null);
+  /** False once the editor has gone, so a save that lands later (the one
+   * leaving starts) leaves the address bar alone. */
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   // Keeps "Saved N minutes ago" honest without any other state changing.
@@ -2099,23 +2175,32 @@ export function TemplateBuilder({
     return () => window.clearInterval(iv);
   }, [lastSavedAt]);
 
-  const doSave = async (status: "draft" | "published" | undefined, quiet: boolean) => {
-    if (!company || saveInFlight.current) return null;
-    saveInFlight.current = true;
+  const saveNow = async (
+    companyId: string,
+    status: "draft" | "published" | undefined,
+    quiet: boolean,
+  ) => {
     setSaving(true);
     if (!quiet) setError(null);
     const snapshot = draftRef.current;
     try {
       const payload: NewTemplateInput = {
         ...snapshot,
-        companyId: company.id,
+        companyId,
         status: status ?? snapshot.status,
         name: snapshot.name.trim() || "Untitled template",
       };
-      const saved = savedId
-        ? await stores.templates.update(savedId, payload)
+      const id = savedIdRef.current;
+      const saved = id
+        ? await stores.templates.update(id, payload)
         : await stores.templates.create(payload);
+      savedIdRef.current = saved.id;
       setSavedId(saved.id);
+      // A new template's first save gives it an id, and the address takes
+      // it, so a reload or a copied link opens this template instead of New
+      // template. Replaced in place: navigating would remount the editor and
+      // drop its undo history.
+      if (!id && mountedRef.current) replaceAddress({ name: "builder", templateId: saved.id });
       setLastSavedAt(Date.now());
       setSaveFailed(false);
       setError(null);
@@ -2142,8 +2227,23 @@ export function TemplateBuilder({
       if (quiet) setSaveFailed(true);
       return null;
     } finally {
-      saveInFlight.current = false;
       setSaving(false);
+    }
+  };
+
+  /** Save the newest draft. A save asked for while another is under way
+   * (Publish during an autosave) waits for it rather than being dropped,
+   * then writes to the id that save may just have created. Resolves to the
+   * saved template, or null once the error is showing. */
+  const doSave = async (status: "draft" | "published" | undefined, quiet: boolean) => {
+    if (!company) return null;
+    while (saveInFlight.current) await saveInFlight.current;
+    const run = saveNow(company.id, status, quiet);
+    saveInFlight.current = run;
+    try {
+      return await run;
+    } finally {
+      if (saveInFlight.current === run) saveInFlight.current = null;
     }
   };
 
@@ -2196,6 +2296,71 @@ export function TemplateBuilder({
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, dirty, sourceChosen]);
+
+  /** Set once the editor leaves on purpose, so nothing else asks or saves. */
+  const leavingRef = useRef(false);
+  /** Where leaving was headed when it stopped to ask. */
+  const [asking, setAsking] = useState<Route | null>(null);
+  const go = (to: Route) => {
+    leavingRef.current = true;
+    navigate(to);
+  };
+  /** Leave the editor. A draft saves what's left first, and stays with the
+   * error if it can't. A published template's changes go live only with
+   * Publish changes, so leaving with any asks first, as the link page does. */
+  const leave = async (to: Route) => {
+    if (!dirty) return go(to);
+    if (draft.status !== "published") {
+      if (await doSave(undefined, true)) go(to);
+      return;
+    }
+    setAsking(to);
+  };
+  const backRoute: Route = savedId ? { name: "templateHub", templateId: savedId } : libraryRoute();
+
+  // A draft that leaves some other way (the browser's Back, the menu) saves
+  // what's left on its way out, as its autosave would have.
+  const flushOnLeave = useRef<() => void>(() => {});
+  flushOnLeave.current = () => {
+    if (!leavingRef.current && dirty && draftRef.current.status !== "published") {
+      void doSave(undefined, true);
+    }
+  };
+  useEffect(() => () => flushOnLeave.current(), []);
+
+  // Back asks too, for a published template's changes. The router can't
+  // refuse a step back, so while there are changes the editor stands on a
+  // second history entry of its own address: Back lands on the same page,
+  // which puts the entry back and asks. Once nothing is left to lose (the
+  // changes are published or undone), the extra entry goes, so the next
+  // Back leaves at once.
+  const holding = dirty && draft.status === "published";
+  const holdingRef = useRef(holding);
+  holdingRef.current = holding;
+  const backRouteRef = useRef(backRoute);
+  backRouteRef.current = backRoute;
+  const guarded = useRef(false);
+  useEffect(() => {
+    if (holding && !guarded.current) {
+      window.history.pushState(window.history.state, "", window.location.href);
+      guarded.current = true;
+    } else if (!holding && guarded.current && !leavingRef.current) {
+      guarded.current = false;
+      window.history.back();
+    }
+  }, [holding]);
+  useEffect(() => {
+    const onPop = () => {
+      if (!guarded.current || leavingRef.current) return;
+      guarded.current = false;
+      if (!holdingRef.current) return;
+      window.history.pushState(window.history.state, "", window.location.href);
+      guarded.current = true;
+      setAsking(backRouteRef.current);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   /** Publish from the Publish dialog, which has made sure of a real name:
    * save as published, then Template published, with the confetti. */
@@ -2925,7 +3090,7 @@ export function TemplateBuilder({
           icon={MonitorIcon}
           title="The builder needs a bigger screen"
           action={
-            <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
+            <Button kind="primary" onClick={() => navigate(libraryRoute())}>
               Back to Creator
             </Button>
           }
@@ -3045,9 +3210,15 @@ export function TemplateBuilder({
           {/* Click-away backdrop; the popover itself sits above it. */}
           <div className="fixed inset-0 z-40" onClick={() => setSizeMenuAt(null)} />
           <div
+            ref={sizePopoverRef}
             role="dialog"
             aria-label="Canvas size"
             className="sp-size-popover"
+            // Tabbing out of it closes it, as a click away does.
+            onBlur={(e) => {
+              const next = e.relatedTarget as Node | null;
+              if (next && !e.currentTarget.contains(next)) setSizeMenuAt(null);
+            }}
             style={{
               left: Math.max(8, Math.min(sizeMenuAt.x, window.innerWidth - SIZE_MENU_WIDTH - 8)),
               ...(sizeMenuAt.below
@@ -3100,6 +3271,22 @@ export function TemplateBuilder({
           }}
         />
       )}
+
+      <Modal
+        open={asking !== null}
+        onOpenChange={(next) => !next && setAsking(null)}
+        title="Discard your changes?"
+      >
+        <ModalBody>The changes you made to this template haven't been published.</ModalBody>
+        <ModalActions>
+          <Button kind="neutral" onClick={() => setAsking(null)}>
+            Keep editing
+          </Button>
+          <Button kind="destructive" onClick={() => asking && go(asking)}>
+            Discard changes
+          </Button>
+        </ModalActions>
+      </Modal>
 
       <ConfirmDialog
         open={pendingResize !== null}
@@ -3159,11 +3346,7 @@ export function TemplateBuilder({
             size="sm"
             icon={ArrowLeftIcon}
             label={savedId ? "Back to the template" : "Back to Creator"}
-            onClick={() =>
-              navigate(
-                savedId ? { name: "templateHub", templateId: savedId } : { name: "adminTemplates" },
-              )
-            }
+            onClick={() => void leave(backRoute)}
           />
           <CrumbRename
             value={draft.name}
@@ -3231,6 +3414,7 @@ export function TemplateBuilder({
                 title={`Undo (${isMac ? "⌘" : "Ctrl+"}Z)`}
                 onClick={doUndo}
                 disabled={!canUndo || mode === "preview"}
+                focusableWhenDisabled
               />
               <IconButton
                 variant="ghost"
@@ -3240,6 +3424,7 @@ export function TemplateBuilder({
                 title={`Redo (${isMac ? "⇧⌘" : "Ctrl+Shift+"}Z)`}
                 onClick={doRedo}
                 disabled={!canRedo || mode === "preview"}
+                focusableWhenDisabled
               />
               <Button
                 kind="neutral"
@@ -3248,10 +3433,11 @@ export function TemplateBuilder({
               >
                 {mode === "preview" ? "Back to editing" : "Preview"}
               </Button>
+              {/* Not held off by an autosave: publishing waits for it. */}
               <Button
                 kind="primary"
                 onClick={() => setPublishOpen(true)}
-                disabled={!fieldsComplete || saving || publishState !== "idle"}
+                disabled={!fieldsComplete || publishState !== "idle"}
               >
                 {draft.status === "published" ? "Publish changes" : "Publish"}
               </Button>
@@ -3325,7 +3511,9 @@ export function TemplateBuilder({
                               closeAddAfterAdding();
                             }}
                             logos={logoAssets}
-                            onOpenLogos={() => navigate({ name: "brandStudio", category: "logos" })}
+                            onOpenLogos={() =>
+                              void leave({ name: "brandStudio", category: "logos" })
+                            }
                             onImportFigma={
                               stores.designImport.isConfigured()
                                 ? () => setFigmaOpen(true)
@@ -3551,8 +3739,10 @@ export function TemplateBuilder({
                 data-size="sm"
                 data-hug
                 aria-haspopup="dialog"
+                aria-expanded={sizeMenuAt !== null && !sizeMenuAt.below}
                 onClick={(e) => {
                   const r = e.currentTarget.getBoundingClientRect();
+                  sizeTriggerRef.current = e.currentTarget;
                   setSizeMenuAt({ x: r.left, y: r.top });
                 }}
               >
@@ -3754,8 +3944,10 @@ export function TemplateBuilder({
                               className="ui-reset ui-fill ui-ring ui-select"
                               data-size="md"
                               aria-haspopup="dialog"
+                              aria-expanded={sizeMenuAt?.below === true}
                               onClick={(e) => {
                                 const r = e.currentTarget.getBoundingClientRect();
+                                sizeTriggerRef.current = e.currentTarget;
                                 setSizeMenuAt({
                                   x: r.right - SIZE_MENU_WIDTH,
                                   y: r.bottom,

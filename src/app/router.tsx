@@ -508,6 +508,17 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }
 
+/** Writes a route into the address bar without changing the screen: the
+ * current history entry is replaced and nothing re-renders. For a page whose
+ * own state already shows that route, as the editor does once a brand-new
+ * template gets its id on its first save. */
+export function replaceAddress(route: Route): void {
+  const url = routeToUrl(route);
+  if (url !== window.location.pathname + window.location.search) {
+    window.history.replaceState(window.history.state, "", url);
+  }
+}
+
 export function useRouter(): RouterState {
   const ctx = useContext(RouterContext);
   if (!ctx) throw new Error("useRouter must be used inside RouterProvider");
