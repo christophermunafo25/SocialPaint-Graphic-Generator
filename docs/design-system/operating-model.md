@@ -48,12 +48,12 @@ How the system is released, used, changed and retired. This is the light version
 | Mono styles, `font/mono`, `.t-mono-*` | J7 replacements | Their last use is gone (the foundation phase) | Removed in S1 (#243) |
 | `Elevation/Card`, `shadow/card`, `--elevation-card` | Flat cards on `border/raised` | The foundation phase | Removed in S1 (#243) |
 | `stroke/thin` | `stroke/hairline` | Its last use is gone | Nothing reads it since S1 (#243). `--stroke-thin` leaves `tokens.css` when the variable is deleted in the Studio file and the tokens are exported again |
-| The floating 280 sidebar, `radius/shell` 16 | The 240 flush sidebar | The shell phase | Removed in S2 (#244) |
+| The floating 280 sidebar, `radius/shell` 16 | The 240 flush sidebar | The shell phase | Square corners (`radius/shell` 0) and a hairline in place of the shadow in S1 (#243), 240 wide in S2 (#244) |
 | The 64 header row with the area icon | The page header pattern | The shell phase | Removed in S2 (#244) |
 | The older mark (`MARK` in `brandArt.ts`, ElevenLabs node `61:467`) | The new mark on `logo/mark` | The foundation phase | Removed in S1 (#243) |
 | The Slime "Brand" button style | Primary, Secondary or Ghost | It has no use left | Gone: Button has no Brand kind |
 | The ElevenLabs master as a token source | The Studio file | Done on 2026-12-10; its boards stay a reference for Carried components | Done |
-| The older names that pointed at tokens: the theme layer in `socialpaint.css` (`--bg-*`, `--fill-*`, `--state-primary` and the rest), the shadcn names in `theme.css` and the editor's names | The token each one pointed at | Nothing reads them | Removed in S7 |
+| The older names: the theme layer in `socialpaint.css` (`--bg-*`, `--fill-*`, `--state-primary` and the rest), the shadcn names in `theme.css` and the editor's names. Most pointed at a token; some held a value of their own (`--ink`, `--editor-accent`, `--purple-legacy`, `--fill-warning` and others) | The token for the same role, so a reader of a name with its own value takes the token's value (S7's pull request lists each one) | Nothing reads them | Removed in S7 |
 | Geist Mono's `@import` in `socialpaint.css` | Nothing: a template that names Geist Mono loads it from css2 like any Google family | The fidelity harness shows nothing renders with it (J9) | Removed in S7 |
 
 **Prioritize** by the goals first, then by what blocks other work. The restyle phases landed with S7, which also ran the readiness tests (`ai-readiness.md` section 4). The next gaps, in order:

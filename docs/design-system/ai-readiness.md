@@ -59,14 +59,14 @@ Run each with only its context pack loaded. A pass needs every point in its Pass
 
 | Date | Tests | Result | Fixes |
 |---|---|---|---|
-| 2026-12-10 (S7) | T1 to T15 | First run: 8 of 15 passed (T1, T2, T3, T6, T8, T11, T13, T15). T4, T7, T9, T10, T12 and T14 each missed a fact their pack did not carry, and T5's first ask named CJ as the asker, where recording his call is right. After the fixes, the seven re-runs passed: 15 of 15 | `tokens.md` 2: the clickable card's hover edge and a row for state badges. `tokens.md` 5: what floats where `--elevation-card` was. `components.md`: Segment places its thumb at once from the keyboard, the editor shows Design and Form until the Test phase, and its name prop; Badge's positive and active tones. `patterns.md` 13: keep the strings an area already has. `foundations.md` 10: a confirmation is a Toast. T5's ask names its asker, and T10's context adds the library's strings in code |
+| 2026-12-10 (S7) | T1 to T15 | First run: 8 of 15 passed (T1, T2, T3, T6, T8, T11, T13, T15). T4, T7, T9, T10, T12 and T14 each missed a fact their pack did not carry, and T5's first ask named no asker, so the run took it as CJ's and recorded his call, which is right when he is the one asking. After the fixes, the seven re-runs passed: 15 of 15 | `tokens.md` 2: the clickable card's hover edge and a row for state badges. `tokens.md` 5: what floats where `--elevation-card` was. `components.md`: Segment places its thumb at once from the keyboard, the editor shows Design and Form until the Test phase, and its name prop; Badge's positive and active tones. `patterns.md` 13: keep the strings an area already has. `foundations.md` 10: a confirmation is a Toast. T5's ask names its asker, and T10's context adds the library's strings in code |
 
 How they ran: each test in a fresh Claude Code subagent that read only its pack, written out from the Context column, and the Figma frame for T9. Every session also loads `CLAUDE.md` and the user's memory index, so those were present too; T7's run caught a stale card-hover note there, which has since been corrected. The packs and answers are not kept in the repository.
 
-Points the runs raised that the fixes leave to CJ:
+Points the runs raised that the fixes leave to CJ, each an open question in `decisions.md` with a default:
 
-- Card titles: the type table and the code (`Card`, `EmptyState`) use Title/Card, while the Card spec names Label/L or Title/Group and `patterns.md` 13 gives the Empty State's title Label/L (T6, T10).
-- "New template" is not a verb and an object, the shape `foundations.md` 10 asks of buttons (T10).
-- Which tone a Published badge takes: the editor's top bar shows positive, the template hub neutral (T4).
-- What a field shows when it is hovered and focused at once; the code draws the `border/focus` ring outside the hover edge, so both show (T7).
-- The logo's height on a banner, the plate's corners, and whether `logo/ink` on Slime stays near-black in Dark (T13).
+- Card titles: the type table and the code (`Card`, `EmptyState`) use Title/Card, while the Card spec names Label/L or Title/Group and `patterns.md` 13 gives the Empty State's title Label/L (T6, T10; Q4).
+- "New template" is not a verb and an object, the shape `foundations.md` 10 asks of buttons (T10; Q5).
+- Which tone a Published badge takes: the editor's top bar shows positive, the template hub neutral (T4; Q6).
+- What a field shows when it is hovered and focused at once; the code draws the `border/focus` ring outside the hover edge, so both show (T7; Q7).
+- The logo's height on a banner, the plate's corners, and whether `logo/ink` on Slime stays near-black in Dark (T13; Q8).

@@ -36,7 +36,7 @@ Start from the role, never from the color you see.
 | A nav, menu or layer row at rest | `text/item` |
 | A divider | `border/subtle` |
 | An error or warning | `feedback/error*` or `feedback/warning*` with an icon and words |
-| A badge that names a state (Published, Live, Connected) | `Badge tone`: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other, never a primitive |
+| A badge that names a state (Connected, a live link) | `Badge tone`: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other, never a primitive |
 | A chart bar or trend line | `accent/green` first, then `accent/blue`, `accent/purple`, `accent/pink`, `accent/warm` |
 | The logo | `logo/mark` for the mark, `logo/ink` for the wordmark |
 
@@ -76,4 +76,4 @@ Do not use these in new work. Each has a replacement and leaves when its last us
 | `--font-mono`, `.t-mono-*` | Label/XS, Caption/M, Body/M or Title/Metric with tabular figures |
 | `--elevation-card`, `--shadow-card` | Nothing: cards are flat. Menus, popovers and toasts take `Elevation/2 Overlay` and dialogs `Elevation/3 Floating` (`foundations.md` section 5) |
 | The draft Studio variables (`bg/*`, `border/default`, `accent/brand`) | Their tokens in `foundations.md` section 1; they no longer exist in the file |
-| The older names that pointed at tokens (`--bg-*`, `--fill-*`, `--state-primary`, `--ink`, `--background`, `--muted-foreground`, `--editor-accent` and the rest) | The token each one pointed at. They were removed in Studio S7, so they draw nothing |
+| The older names (`--bg-*`, `--fill-*`, `--state-primary`, `--ink`, `--background`, `--muted-foreground`, `--editor-accent` and the rest), most of them aliases of a token and some holding a value of their own | The token for the same role in section 2. They were removed in Studio S7, so they draw nothing |

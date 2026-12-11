@@ -50,6 +50,11 @@ Each gets a row here with a default that holds until CJ answers, so no phase wai
 | # | Date | Question | Default until CJ answers |
 |---|---|---|---|
 | Q3 | 2026-12-11 | The Insights page is titled "Insights & Analytics" while its nav label has been "Insights" since S2. Should the title match the label? | The title stays "Insights & Analytics" |
+| Q4 | 2026-12-11 | Which style do card and Empty State titles take? The type table and the code (`Card`, `EmptyState`) use Title/Card, the Card spec names Label/L or Title/Group, and `patterns.md` 13 gives the Empty State's title Label/L (`ai-readiness.md`, T6 and T10) | Title/Card, as the code draws them |
+| Q5 | 2026-12-11 | "New template" is not a verb and an object, the shape `foundations.md` 10 asks of buttons. Should the label change? (T10) | The label stays "New template" |
+| Q6 | 2026-12-11 | Which tone does a Published badge take? The editor's top bar shows positive, the template hub neutral (T4) | Each keeps the tone it shows today |
+| Q7 | 2026-12-11 | What does a field show when it is hovered and focused at once? The code draws the `border/focus` ring outside the hover edge, so both show (T7) | Both show, as the code draws them |
+| Q8 | 2026-12-11 | The logo on a banner: its height, the plate's corners, and whether `logo/ink` on Slime stays near-black in Dark (T13) | The logo stays as it is drawn today, and a banner placement waits for the answer |
 
 ## Earlier decisions that still stand
 

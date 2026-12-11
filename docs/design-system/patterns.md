@@ -107,7 +107,7 @@ How components combine into the layouts the screens repeat. Each pattern names i
 ## 13. States in every pattern
 
 - **Loading.** Skeletons shaped like the content, on `surface/skeleton`, pulsing at `motion/duration/pulse`; none under 400 ms.
-- **Empty.** An Empty State with the area icon, a title in Label/L and one action. No helper line under it. Keep the strings the area already has in code; a new string is proposed copy.
+- **Empty.** An Empty State with the area icon, a title in Label/L and one action. No helper line under it. Keep the title and action the area already has in code; a new string is proposed copy.
 - **Error.** An Alert in place of the failed content, with what failed in words and a retry. Field errors sit under the field in `feedback/error-text`.
 - **Success.** A Toast for actions that finish out of view ("Link copied"); nothing for actions whose result is on screen.
 
