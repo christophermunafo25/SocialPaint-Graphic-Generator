@@ -107,6 +107,12 @@ export function useBrandDraft() {
   const [error, setError] = useState<string | null>(null);
   const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
 
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  /** The workspace whose kit the draft holds. A switch moves `company` at
+   * once, and the draft follows only when the new kit loads. */
+  const draftInRef = useRef(kit?.companyId ?? company?.id ?? null);
+
   // Adopt a kit only when a DIFFERENT one arrives (first load, company
   // switch). Our own saves refresh the context, and re-adopting there would
   // fight whatever the user typed while the write was in flight.
@@ -114,12 +120,15 @@ export function useBrandDraft() {
   useEffect(() => {
     if (!kit || adoptedKitIdRef.current === kit.id) return;
     adoptedKitIdRef.current = kit.id;
-    setDraft(kitShape(kit));
+    const adopted = kitShape(kit);
+    setDraft(adopted);
+    // At once, not at the next render, so no write can pair the new
+    // workspace with the old draft.
+    draftRef.current = adopted;
+    draftInRef.current = kit.companyId;
     setHistory([]);
   }, [kit]);
 
-  const draftRef = useRef(draft);
-  draftRef.current = draft;
   const saveTimer = useRef<number | undefined>(undefined);
   const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);
 
@@ -132,6 +141,10 @@ export function useBrandDraft() {
     if (!company) return;
     pendingRef.current = false;
     setPending(false);
+    // Never into a workspace whose kit the draft doesn't hold: right after a
+    // switch, or from a timer set before the draft took the new kit. The
+    // change that write carried went with the old draft.
+    if (draftInRef.current !== company.id) return;
     setSaving(true);
     setError(null);
     let stored = false;
@@ -163,10 +176,6 @@ export function useBrandDraft() {
   // edit — in-app navigation just unmounts us, with no unload to warn on.
   const flushRef = useRef(flush);
   flushRef.current = flush;
-  // The workspace that flush writes to. A switch moves it at once, while the
-  // draft keeps the old kit until the new one loads.
-  const companyIdRef = useRef(company?.id ?? null);
-  companyIdRef.current = company?.id ?? null;
 
   const showUndo = useCallback((offer: UndoOffer | null) => {
     setUndoOffer(offer);
@@ -274,13 +283,13 @@ export function useBrandDraft() {
   }, [undo]);
 
   // A write that failed goes out once more on the way out too, since the
-  // page that says "Not saved" is going away. Only in the workspace it
-  // failed in: right after a switch, the draft still holds the old kit.
+  // page that says "Not saved" is going away, while the draft still holds
+  // the kit of the workspace it failed in.
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current);
       const failedIn = failedInRef.current;
-      const retry = failedIn !== null && failedIn === companyIdRef.current;
+      const retry = failedIn !== null && failedIn === draftInRef.current;
       if (pendingRef.current || retry) void flushRef.current();
     },
     [],

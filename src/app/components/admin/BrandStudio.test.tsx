@@ -10,18 +10,27 @@ const KIT = {
   typeStyles: [],
   guidelines: [],
 } as unknown as BrandKit;
+/** The kit of the workspace a test switches to. */
+const OTHER_KIT = {
+  id: "kit-2",
+  companyId: "co-2",
+  colors: [],
+  typeStyles: [],
+  guidelines: [],
+} as unknown as BrandKit;
 
 // The same objects on every render, as the real contexts give: a new company
 // each time would restart the bindings' template load on every render.
 const AUTH = { company: { id: "co-1" } };
 const BRAND = { kit: KIT, assets: [], loading: false, refresh: async () => {} };
 const ROUTER = { navigate: () => {}, route: { name: "brandStudio", category: "colors" } };
-/** Replaced to switch workspaces. */
+/** Replaced to switch workspaces, and to load the new one's kit. */
 let auth = AUTH;
+let brand = BRAND;
 
 const { upsert } = vi.hoisted(() => ({ upsert: vi.fn() }));
 vi.mock("@/lib/auth/AuthContext", () => ({ useAuth: () => auth }));
-vi.mock("@/lib/brand/BrandContext", () => ({ useBrand: () => BRAND }));
+vi.mock("@/lib/brand/BrandContext", () => ({ useBrand: () => brand }));
 vi.mock("@/lib/stores", () => ({
   stores: { brandKits: { upsert }, templates: { listAll: async () => [] } },
 }));
@@ -49,6 +58,7 @@ describe("BrandStudio after a failed save", () => {
     vi.useFakeTimers();
     upsert.mockReset().mockResolvedValue(undefined);
     auth = AUTH;
+    brand = BRAND;
   });
   afterEach(() => vi.useRealTimers());
 
@@ -107,6 +117,21 @@ describe("BrandStudio after a failed save", () => {
     expect(upsert).not.toHaveBeenCalledWith("co-2", expect.anything());
   });
 
+  it("doesn't retry a failed save once the draft holds another workspace's kit", async () => {
+    const { rerender, unmount } = render(<BrandStudio category="colors" />);
+    await settle();
+    upsert.mockRejectedValueOnce(new Error("Dev stall: brandKits.upsert"));
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+    await settle();
+
+    auth = { company: { id: "co-2" } };
+    brand = { ...BRAND, kit: OTHER_KIT };
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+    unmount();
+    expect(upsert).toHaveBeenCalledTimes(1);
+  });
+
   it("writes nothing more on the way out once the last save landed", async () => {
     const { unmount } = render(<BrandStudio category="colors" />);
     await settle();
@@ -116,5 +141,55 @@ describe("BrandStudio after a failed save", () => {
 
     unmount();
     expect(upsert).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("BrandStudio's waiting edit across a workspace switch", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    upsert.mockReset().mockResolvedValue(undefined);
+    auth = AUTH;
+    brand = BRAND;
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("still saves it in its own workspace while the new kit loads", async () => {
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+
+    // The switch lands inside the autosave delay.
+    auth = { company: { id: "co-2" } };
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert.mock.lastCall?.[0]).toBe("co-1");
+    expect(upsert.mock.lastCall?.[1].colors).toHaveLength(1);
+  });
+
+  it("writes nothing when you leave before the new kit loads", async () => {
+    const { rerender, unmount } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+
+    auth = { company: { id: "co-2" } };
+    rerender(<BrandStudio category="colors" />);
+    unmount();
+    await settle();
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("never writes the new workspace's kit into the old one", async () => {
+    const { rerender } = render(<BrandStudio category="colors" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+
+    // The new kit loads before the autosave set for the old workspace fires.
+    auth = { company: { id: "co-2" } };
+    brand = { ...BRAND, kit: OTHER_KIT };
+    rerender(<BrandStudio category="colors" />);
+    await settle();
+    expect(upsert).not.toHaveBeenCalled();
+    expect(closingAsks()).toBe(false);
   });
 });
