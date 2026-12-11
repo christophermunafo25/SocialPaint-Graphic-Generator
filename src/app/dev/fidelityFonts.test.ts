@@ -358,7 +358,8 @@ describe("test/fidelity/google-fonts", () => {
     const imports = [...sheet.matchAll(/@import\s+(?:url\(\s*)?["']?([^"')\s]+)/g)]
       .map((match) => match[1])
       .filter(isPinnedFontUrl);
-    // Today that is Geist Mono. Fewer is fine; more must be recorded.
+    // Today there are none (Geist Mono's left in Studio S7, J9); any added
+    // must be recorded.
     for (const url of imports) {
       const key = requestKey("GET", new URL(url).href);
       for (const engine of engines) {

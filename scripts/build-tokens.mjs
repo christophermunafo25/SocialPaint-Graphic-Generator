@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Builds src/styles/tokens.css from design/tokens/master.tokens.json.
  *
- * The JSON is exported from the Figma file "Master UX-UI New Brand Eleven Labs
- * Inspired" (dQ8bQq3V7Bue5pvFrI2g9X), which is the source of truth for the platform's
+ * The JSON is exported from the Figma file "SocialPaint · Studio Reimagined"
+ * (YrOEt4BJQa1T45FBZ56TWr), which is the source of truth for the platform's
  * tokens. Never edit tokens.css by hand: change Figma, re-export the JSON,
  * then run `npm run tokens`. `npm run tokens:check` fails when tokens.css is
  * out of date with the JSON, or when another stylesheet in src/styles
@@ -69,7 +69,6 @@ const cssVarOfScale = (name, owner) => {
 // as these stacks. A family that is not here fails the build.
 const FAMILY_STACK = {
   "Inter Tight": '"Inter Tight Platform", system-ui, -apple-system, sans-serif',
-  "Geist Mono": '"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace',
 };
 const WEIGHT = { Regular: 400, Medium: 500 };
 const lineHeight = (v) =>

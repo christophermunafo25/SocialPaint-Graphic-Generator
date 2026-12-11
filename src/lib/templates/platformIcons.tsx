@@ -289,4 +289,4 @@ export const WebMark: PlatformIcon = (props) => (
 );
 
 export const EmailColor = accent(EmailMark, "var(--accent-green)");
-export const WebColor = accent(WebMark, "var(--aqua)");
+export const WebColor = accent(WebMark, "var(--accent-blue)");

@@ -73,6 +73,8 @@ function downloadBlob(blob: Blob, fileName: string) {
 const secondary: React.CSSProperties = { color: "var(--text-secondary)" };
 const muted: React.CSSProperties = { color: "var(--text-secondary)" };
 const strong: React.CSSProperties = { color: "var(--text-primary)" };
+// A content card with a header (patterns.md section 9): the Card recipe at 20 in.
+const card: React.CSSProperties = { padding: "var(--space-20)" };
 
 export function BulkFillPage({ templateId }: { templateId: string }) {
   const { kit } = useBrand();
@@ -88,7 +90,7 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
       <Page header={header}>
         <div role="status" aria-busy="true" aria-label="Loading template">
           <Skeleton width={148} height={13} style={{ marginBottom: 20 }} />
-          <div className="sp-card p-5">
+          <div className="ui-card" style={card}>
             <SkeletonLines lines={4} label={null} />
           </div>
         </div>
@@ -315,9 +317,9 @@ function BulkFill({
       )}
 
       {step === "mapping" && csv && (
-        <div className="sp-card p-5 space-y-4">
+        <div className="ui-card" style={card}>
           <div className="space-y-1">
-            <h2 className="t-label-m" style={strong}>
+            <h2 className="t-label-l" style={strong}>
               Match columns to fields
             </h2>
             <p className="t-body-s" style={muted}>
@@ -336,7 +338,7 @@ function BulkFill({
                   style={{ borderBottom: "1px solid var(--border-subtle)" }}
                 >
                   {["Column", "First row", "Fills"].map((h) => (
-                    <th key={h} className="sp-eyebrow px-3 py-2">
+                    <th key={h} className="t-label-xs px-3 py-2" style={secondary}>
                       {h}
                     </th>
                   ))}
@@ -409,9 +411,9 @@ function BulkFill({
 
       {step === "review" && csv && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="sp-card p-5 space-y-4 lg:col-span-7">
+          <div className="ui-card lg:col-span-7" style={card}>
             <div className="space-y-1">
-              <h2 className="t-label-m" style={strong}>
+              <h2 className="t-label-l" style={strong}>
                 {readyLine(readyCount, checks.length)}
               </h2>
               {overCap ? (
@@ -460,7 +462,7 @@ function BulkFill({
                     style={{ borderBottom: "1px solid var(--border-subtle)" }}
                   >
                     {["Row", identifierField?.label ?? "Value", "Status"].map((h) => (
-                      <th key={h} className="sp-eyebrow px-3 py-2">
+                      <th key={h} className="t-label-xs px-3 py-2" style={secondary}>
                         {h}
                       </th>
                     ))}
@@ -539,8 +541,8 @@ function BulkFill({
       )}
 
       {step === "running" && (
-        <div className="sp-card p-5 space-y-4">
-          <h2 className="t-label-m" style={strong}>
+        <div className="ui-card" style={card}>
+          <h2 className="t-label-l" style={strong}>
             Rendering {Math.min(progress.done + 1, progress.total)} of {progress.total}
           </h2>
           <ProgressBar
@@ -551,15 +553,17 @@ function BulkFill({
             Each graphic goes through the same export as a single download. Stopping keeps
             everything rendered so far.
           </p>
-          <Button kind="neutral" onClick={() => abortRef.current?.abort()}>
-            Stop after this row
-          </Button>
+          <div>
+            <Button kind="neutral" onClick={() => abortRef.current?.abort()}>
+              Stop after this row
+            </Button>
+          </div>
         </div>
       )}
 
       {step === "done" && outcome && (
-        <div className="sp-card p-5 space-y-4">
-          <h2 className="t-label-m" style={strong}>
+        <div className="ui-card" style={card}>
+          <h2 className="t-label-l" style={strong}>
             {outcome.result.rendered === 0
               ? "Nothing rendered."
               : `${outcome.result.rendered} ${outcome.result.rendered === 1 ? "graphic" : "graphics"} rendered and downloaded as ${outcome.zipName}.`}
@@ -620,7 +624,7 @@ function UploadStep({
     if (files[0]) onFile(files[0]);
   });
   return (
-    <div className="sp-card p-5 space-y-4">
+    <div className="ui-card" style={card}>
       <label
         {...drop.bind}
         data-active={drop.active}
@@ -628,7 +632,7 @@ function UploadStep({
         style={{
           minHeight: 160,
           padding: "var(--space-24)",
-          border: "1.5px dashed var(--border-strong)",
+          border: "var(--stroke-hairline) dashed var(--text-secondary)",
           borderRadius: "var(--radius-sm)",
           color: "var(--text-secondary)",
         }}
@@ -673,9 +677,11 @@ function UploadStep({
         )}
       </div>
 
-      <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
-        Download a starter CSV
-      </Button>
+      <div>
+        <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
+          Download a starter CSV
+        </Button>
+      </div>
     </div>
   );
 }
@@ -692,12 +698,12 @@ function PreviewCard({
   row: number;
 }) {
   return (
-    <div className="sp-card p-5">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="t-label-m" style={strong}>
+    <div className="ui-card" style={card}>
+      <div className="flex items-center justify-between">
+        <h3 className="t-label-l" style={strong}>
           Row {row + 1}
         </h3>
-        <span className="sp-eyebrow">
+        <span className="t-label-xs" style={secondary}>
           {template.canvasWidth}×{template.canvasHeight} · live
         </span>
       </div>

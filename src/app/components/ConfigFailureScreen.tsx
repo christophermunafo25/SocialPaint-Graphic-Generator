@@ -8,17 +8,17 @@ export function ConfigFailureScreen() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-6"
-      style={{ background: "var(--surface-page)", fontFamily: "var(--font-sans)" }}
+      style={{ background: "var(--surface-page)" }}
     >
       <div className="text-center space-y-3" style={{ maxWidth: 440 }}>
-        <p style={{ fontSize: 16, fontWeight: "var(--weight-ui)", color: "var(--text-primary)" }}>
+        <p className="t-label-l" style={{ color: "var(--text-primary)" }}>
           This app isn't set up yet
         </p>
-        <p style={{ fontSize: 14, color: "var(--text-secondary)" }}>
+        <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
           The service is missing part of its deployment configuration, so it can't sign you in or
           save anything you make.
         </p>
-        <p style={{ fontSize: "var(--type-label-size)", color: "var(--text-secondary)" }}>
+        <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
           The deployment is missing its configuration. Your account and this device are fine. Please
           contact whoever runs this site.
         </p>

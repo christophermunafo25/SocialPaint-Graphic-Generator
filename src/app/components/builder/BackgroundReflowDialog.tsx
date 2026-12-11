@@ -18,7 +18,10 @@ function CropPreview({
   const r = size.width / size.height;
   return (
     <figure className="flex-1 min-w-0">
-      <figcaption className="sp-eyebrow" style={{ marginBottom: 4 }}>
+      <figcaption
+        className="t-label-xs"
+        style={{ marginBottom: "var(--space-4)", color: "var(--text-secondary)" }}
+      >
         {label}
       </figcaption>
       <div
@@ -28,7 +31,7 @@ function CropPreview({
           aspectRatio: `${size.width} / ${size.height}`,
           ...(r >= 1 ? { width: "100%", maxWidth: 200 } : { height: 150, width: 150 * r }),
           border: "1px solid var(--border-strong)",
-          background: "var(--bg-hover)",
+          background: "var(--surface-sunken)",
         }}
       >
         <SignedImg
@@ -82,7 +85,7 @@ export function BackgroundReflowDialog({
       role="dialog"
       aria-modal="true"
       aria-label="Background image at the new shape"
-      style={{ background: "color-mix(in srgb, var(--text-on-accent) 55%, transparent)" }}
+      style={{ background: "var(--surface-scrim)" }}
       onClick={onKeep}
     >
       <div
@@ -95,18 +98,10 @@ export function BackgroundReflowDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-1">
-          <h2
-            style={{
-              fontFamily: "var(--font-head)",
-              fontWeight: "var(--weight-head)",
-              fontSize: "var(--type-cardtitle-size)",
-              letterSpacing: "var(--track-head)",
-              color: "var(--text-primary)",
-            }}
-          >
+          <h2 className="t-title-card" style={{ color: "var(--text-primary)" }}>
             The background image can't change shape
           </h2>
-          <p style={{ fontSize: "var(--type-label-size)", color: "var(--text-secondary)" }}>
+          <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
             A {target.width}×{target.height} canvas crops the image differently. Pick what happens
             to it. Nothing is decided for you.
           </p>
@@ -126,7 +121,7 @@ export function BackgroundReflowDialog({
         </div>
 
         {hasFigmaProvenance && (
-          <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+          <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
             This template came from Figma. For a pixel-exact background, resize the source frame
             there and re-import it from the canvas footer. That re-renders the design instead of
             stretching pixels.

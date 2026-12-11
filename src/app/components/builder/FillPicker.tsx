@@ -69,10 +69,11 @@ export function pushRecentColor(companyId: string | undefined, hex: string): voi
 
 // --- Shared bits -----------------------------------------------------------
 
-/** Checkerboard under translucent color — on the never-inverting white
- * imagery plate so alpha reads the same in both themes. */
+/** Checkerboard under translucent color, on a white plate in both themes
+ * (text/on-color, which stays gray 0 in both), so alpha reads
+ * the same in each. */
 const checkerCss =
-  "repeating-conic-gradient(var(--border-strong) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px, var(--bg-plate)";
+  "repeating-conic-gradient(var(--border-strong) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px, var(--text-on-color)";
 
 /** A fill as a background LAYER STACK over the alpha checker.
  *
@@ -171,7 +172,7 @@ const sliderHandle: React.CSSProperties = {
   width: 12,
   height: 12,
   borderRadius: "50%",
-  border: "2px solid var(--bg-plate)",
+  border: "2px solid var(--text-on-color)",
   boxShadow: "0 0 0 1px var(--border-strong)",
   transform: "translate(-50%, -50%)",
   pointerEvents: "none",
@@ -341,7 +342,7 @@ export function FillPicker({
   const sortedCommit = (g: TextGradient) =>
     setGradient({ ...g, stops: [...g.stops].sort((a, b) => a.position - b.position) });
 
-  const sectionLabel: React.CSSProperties = { ...inspectorLabelStyle, fontSize: 10 };
+  const sectionLabel: React.CSSProperties = inspectorLabelStyle;
 
   return (
     <div
@@ -376,7 +377,7 @@ export function FillPicker({
       />
 
       {tab === "libraries" ? (
-        <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+        <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
           Library fills aren't connected yet. Brand colors live under Custom.
         </p>
       ) : (
@@ -560,7 +561,7 @@ export function FillPicker({
                   </div>
                 );
               })}
-              <p style={{ fontSize: 10, color: "var(--text-secondary)" }}>
+              <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
                 Editing stop {Math.min(stopIndex, gradient.stops.length - 1) + 1} below.
               </p>
             </>
@@ -697,11 +698,11 @@ export function FillPicker({
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+            <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
               No brand palette yet.{" "}
               <button
                 onClick={() => navigate({ name: "brandStudio" })}
-                style={{ color: "var(--state-primary)", textDecoration: "underline" }}
+                style={{ color: "var(--text-primary)", textDecoration: "underline" }}
               >
                 Set one up in Brand Studio
               </button>{" "}
@@ -948,7 +949,10 @@ function GradientBar({
             height: 14,
             borderRadius: "50%",
             background: stop.color.slice(0, 7),
-            border: i === stopIndex ? "2px solid var(--border-focus)" : "2px solid var(--bg-plate)",
+            border:
+              i === stopIndex
+                ? "var(--stroke-focus) solid var(--border-focus)"
+                : "2px solid var(--text-on-color)",
             boxShadow: "0 0 0 1px var(--border-strong)",
             cursor: disabled ? "default" : "ew-resize",
             touchAction: "none",

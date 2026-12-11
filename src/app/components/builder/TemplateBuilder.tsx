@@ -194,6 +194,7 @@ import {
   type Axis,
 } from "./alignOps";
 import { GroupInspector } from "./GroupInspector";
+import { GRADIENT_END_FALLBACK } from "./contentDefaults";
 import { roleFace } from "@/lib/brand/fontRoles";
 
 /** The tool strip, in the order every design tool puts it. Each one is
@@ -4129,7 +4130,7 @@ export function TemplateBuilder({
                                   },
                                   {
                                     position: 1,
-                                    color: kit?.colors[1]?.hex ?? platformPrimitive("--ink"),
+                                    color: kit?.colors[1]?.hex ?? GRADIENT_END_FALLBACK,
                                   },
                                 ]}
                                 onChange={(backgroundGradient) =>
@@ -4174,7 +4175,7 @@ export function TemplateBuilder({
                                 },
                                 {
                                   position: 1,
-                                  color: kit?.colors[1]?.hex ?? platformPrimitive("--ink"),
+                                  color: kit?.colors[1]?.hex ?? GRADIENT_END_FALLBACK,
                                 },
                               ]}
                               onChange={(backgroundGradient) =>

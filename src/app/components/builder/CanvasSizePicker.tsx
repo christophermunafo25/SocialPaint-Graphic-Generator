@@ -129,7 +129,7 @@ export function CanvasSizePicker({
       />
 
       {aspectLock && (
-        <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+        <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
           {aspectLock.reason}
         </p>
       )}
@@ -138,7 +138,10 @@ export function CanvasSizePicker({
         <div className="space-y-3" style={{ maxHeight: 360, overflowY: "auto", paddingRight: 2 }}>
           {groups.map(({ platform, sizes: groupSizes }) => (
             <div key={platform.id}>
-              <p className="sp-eyebrow flex items-center gap-1.5" style={{ marginBottom: 4 }}>
+              <p
+                className="t-label-xs flex items-center gap-1.5"
+                style={{ marginBottom: "var(--space-4)", color: "var(--text-secondary)" }}
+              >
                 <platform.Icon style={{ width: 12, height: 12 }} />
                 {platform.label}
               </p>
@@ -156,40 +159,44 @@ export function CanvasSizePicker({
                       }}
                       disabled={mode === "blocked"}
                       aria-pressed={current}
-                      className="w-full flex items-center gap-2 px-2 py-1.5 text-left"
+                      className="w-full flex items-center gap-2 px-2 py-3 text-left"
                       data-radius-control
                       style={{
                         border: `1px solid ${current ? "var(--border-strong)" : "transparent"}`,
-                        background: current ? "var(--bg-hover)" : "transparent",
+                        background: current ? "var(--state-selected)" : "transparent",
                         opacity: mode === "blocked" ? 0.45 : 1,
                         cursor: mode === "blocked" ? "default" : "pointer",
                       }}
                     >
                       <ShapeSwatch width={s.width} height={s.height} />
-                      <span className="min-w-0 flex-1">
+                      {/* The name over its size, 6 apart (a row's title and
+                          meta line, foundations.md section 3). The row's 12
+                          above and below take back what the trim removes, so
+                          the rows keep their height. */}
+                      <span
+                        className="min-w-0 flex-1 flex flex-col"
+                        style={{ gap: "var(--space-6)" }}
+                      >
+                        {/* The clip box takes back the line the trim removes,
+                            so a truncated name keeps its descenders. */}
                         <span
-                          className="block truncate"
+                          className="t-body-m truncate"
                           style={{
-                            fontSize: "var(--type-label-size)",
                             color: "var(--text-primary)",
+                            paddingBlock: "0.3em",
+                            marginBlock: "-0.3em",
                           }}
                         >
                           {s.assetType}
                         </span>
-                        <span
-                          className="block"
-                          style={{
-                            fontSize: "var(--type-caption-size)",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
+                        <span className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
                           {s.width}×{s.height} · {aspectRatioOf(s.width, s.height)}
                         </span>
                       </span>
                       {mode === "version" && (
                         <span
-                          className="sp-eyebrow flex-shrink-0"
-                          style={{ color: "var(--state-primary)" }}
+                          className="t-label-xs flex-shrink-0"
+                          style={{ color: "var(--text-primary)" }}
                         >
                           new version
                         </span>
@@ -203,7 +210,7 @@ export function CanvasSizePicker({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-end gap-1.5">
             {(
               [
                 ["Width", customW, setCustomW, (side: number) => side / linkRatio, setCustomH],
@@ -211,7 +218,10 @@ export function CanvasSizePicker({
               ] as const
             ).map(([label, val, setVal, other, setOther]) => (
               <label key={label} className="flex-1">
-                <span className="sp-eyebrow block" style={{ marginBottom: 2 }}>
+                <span
+                  className="t-label-xs block"
+                  style={{ marginBottom: "var(--space-12)", color: "var(--text-secondary)" }}
+                >
                   {label}
                 </span>
                 <Input
@@ -241,14 +251,13 @@ export function CanvasSizePicker({
               selected={linked}
               onClick={() => setLinked((v) => !v)}
               className="flex-shrink-0"
-              style={{ marginTop: "var(--space-16)" }}
             />
           </div>
 
           {/* Live verdicts: the ratio and orientation as they type, and the
               platform classification so a custom number that lands on a known
               size says so. */}
-          <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+          <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
             {customErr ??
               `${aspectRatioOf(w, h)} · ${orientationOf(w, h)}${
                 customMeaning && customMeaning.assetType !== "Custom size"
@@ -259,13 +268,13 @@ export function CanvasSizePicker({
               }`}
           </p>
           {!customErr && w * h > WARN_MEGAPIXELS && (
-            <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+            <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
               Over 4 megapixels: exporting a canvas this large can run a phone browser out of
               memory.
             </p>
           )}
           {customAspectBlocked && (
-            <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-secondary)" }}>
+            <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
               {onPickVersion
                 ? "That changes the aspect ratio, so it becomes a new version."
                 : "That changes the aspect ratio, so it can’t apply here."}
