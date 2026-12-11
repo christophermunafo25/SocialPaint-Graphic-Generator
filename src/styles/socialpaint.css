@@ -1,20 +1,17 @@
 /* ==========================================================================
-   socialpaint.css: the first stylesheet, from before the new brand.
+   socialpaint.css: the document's base and the recipes that came before the
+   primitives.
 
-   Token values come from the Figma file "Master UX-UI New Brand Eleven Labs
-   Inspired" (dQ8bQq3V7Bue5pvFrI2g9X) through src/styles/tokens.css, which
-   is generated (npm run tokens) and never edited by hand. The ElevenLabs
-   program (docs/design/elevenlabs/) rebuilt every screen on those tokens
-   and the primitives, and Phase E9 deleted legacy-bridge.css: every rule
-   here now reads a semantic token or one of this file's own names.
+   Token values come from the Studio file (YrOEt4BJQa1T45FBZ56TWr) through
+   src/styles/tokens.css, which is generated (npm run tokens) and never
+   edited by hand. Every rule here reads tokens.css. The older names that
+   pointed at tokens (the theme layer, the editor's names) were removed in
+   Studio S7; new code reads tokens.css and the primitives.
 
-   What is left in this file is the earlier system that screens the
-   ElevenLabs frames never drew still use: the icon picker's cells, the
-   upload chip, the dropzone, the toast, the card and empty-state recipes,
-   and the theme layer that feeds them (the --bg-*, --icon-btn-bg-hover and
-   edge names, some on raw values). The builder's popovers and dialogs read
-   the primitives since the follow-up to Phase E9. New code reads tokens.css
-   and the primitives, never this file's names. docs/design/elevenlabs/RULES.md wins where they disagree.
+   What is left: the chrome face, the document's base, the z layers, and
+   recipes screens still use: the colour control and its popover, the upload
+   chip, the dropzone, the icon picker's cells, the brand swatch, the page
+   column and the Generate chat's layout.
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap");
@@ -93,312 +90,25 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* ── Primitives ─────────────────────────────────────────────────────────────
-   The brand colours — locked 2026-09 (Figma "Brand colors" 284:481),
-   accent values refreshed 2026-09-15 to match Figma "UX-UI Designs" 106:2.
-   Identity only: none of these encodes state, and none may be used to
-   signal success, error, warning, or attention. These are the only tokens
-   without a category prefix — that is how you tell a primitive at a
-   glance. Never reach past the semantic tier to one of these in product
-   code. One cut per colour: the lockups, the platform marks, and the
-   working accent all draw from the same value, so there are no separate
-   "-logo" cuts any more. */
+/* ── Layers and theme ───────────────────────────────────────────────────────
+   The z layers and Tailwind's lg container are the app's own measures, which
+   no token holds. Native controls and scrollbars follow the theme. */
 :root {
-  --aqua: var(--accent-blue); /* the earlier name for accent/blue; new code reads --accent-blue */
-  --purple-legacy: #9f60ff; /* the earlier bright purple; --purple-kara is the new deep primitive */
-  --white: #ffffff;
-  --ink: #272727;
-
-  /* Typography — Inter Tight carries headings, body, and UI (2026-10-19,
-     at CJ's direction), after Raveo Display (2026-09-25 to 2026-10-19).
-     History: ONE heading face (2026-09-23, at CJ's direction) was Plus
-     Jakarta, carrying every step from display to cardtitle after the
-     Bricolage Grotesque display experiment was retired; body and UI were
-     Inter Tight. The display steps below were rescaled for Jakarta's width,
-     retuned for Raveo the same day as that switch, and carried to Inter
-     Tight unchanged (see the ramp note). */
-  --font-head: "Inter Tight Platform", system-ui, -apple-system, sans-serif;
-  --weight-head: 500; /* every heading step — Inter Tight Medium */
-  /* −1% on every heading step: one point looser than Raveo's −2%, because
-     Inter Tight Medium needs one more point of tracking than Raveo Medium
-     to set the same footprint (median width ratio 1.000 on the app's real
-     titles, 2026-10-19). The Figma text styles follow the same rule. */
-  --track-head: -0.01em;
-  --font-body: "Inter Tight Platform", system-ui, -apple-system, sans-serif;
-  --weight-ui: 500; /* controls and titles — Inter Tight Medium */
-
-  /* Display steps, kept as they are for Inter Tight (2026-10-19). Inter
-     Tight lands on Raveo's em box exactly: unitsPerEm 2048, ascent 0.969,
-     descent 0.241, no line gap, USE_TYPO_METRICS on both, and the same
-     0.728 em cap height, so line boxes, baselines and the cap-trim crop
-     do not move. With one point more tracking at Medium, it also sets the
-     same widths (within 0.2% on titles, labels and buttons; KPI digits
-     1.6% wider). Removing the ×1.04 below would shrink every display step
-     about 4% under the approved look, so it stays. Its x-height is taller
-     (0.546 vs 0.516 em), so lowercase reads a touch larger at equal px;
-     that is expected.
-
-     History — retuned for Raveo Display Medium (2026-09-25). Raveo
-     sets the real headlines ~5% narrower than Jakarta SemiBold at equal px
-     (median 1.049 across the hero, gate, and page titles; 7–10% on KPI
-     digits) and a little shorter (cap height 0.728 vs 0.745 em, x-height
-     0.516 vs 0.541). The Jakarta steps were tuned in-app for footprint, so
-     every step the display voice owns takes ×1.04 — between the width
-     match (~1.05) and the cap-height match (~1.02) — rounded to whole px:
-     64/40/32/32 → 67/42/33/33, and the gate's local 36/28/24 → 37/29/25.
-     The page title (30) and the shelf titles (20) are the Navigation
-     frames' own Raveo values and do not move.
-
-     History — rescaled for Jakarta (2026-09-23): the retired
-     Bricolage Headline cut ran condensed (wdth 79), and Jakarta sets the
-     same words ~1.35× wider at equal px (measured in-app on the real
-     titles). Height-for-height was far too loud, width-for-width too
-     small, so every step the display voice owned took ×0.8 — the middle
-     that keeps the drawn footprint. Old ramp 80/48/45/40/32; now
-     64/40/36/32/32 (h3 holds at 32 — the KPI number shares it in Jakarta
-     and never wore the condensed face; its one display consumer, the
-     gate title, steps down locally instead). display and h1/h2/h4 have
-     no consumers outside that voice, so only it moves.
-
-     Unread steps stay. Display and H1 have no reader today (H1's last one,
-     the old Generate hero, retired with the Generate chat, 2026-09-26);
-     they are steps of the ramp, not component tokens, so the scale stays
-     whole for the next display title. A component token with no reader is
-     deleted instead (the old composer's --type-composer-lh went that way). */
-  /* The page title on every route. The Jakarta rescale landed it at 36
-     (the Bricolage era's 45 through ×0.8); stepped down to 32 the same
-     day, at CJ's direction — "a little smaller" — which merged it with
-     the H2 step. 30 from 2026-09-25 (the Figma "Navigation" page title,
-     Display Medium), so it sits just under H2 again. */
-  --type-h4-size: 30px;
-  --type-h4-lh: 1.2;
-  --type-h4-track: var(--track-head); /* page titles */
-  --type-cardtitle-size: 20px;
-  --type-cardtitle-lh: 1.3;
-  --type-cardtitle-track: var(--track-head);
-  --type-body-size: 15px;
-  --type-body-lh: 1.5;
-  --type-body-track: 0; /* no added squeeze at body size */
-  --type-label-size: 13px;
-  --type-caption-size: 12px;
-  --type-composer-size: 16px; /* the Generate brief — one step above body, per Figma 72:27 */
-
-  /* Shape — hold the gap between soft containers and crisp controls. */
-  /* --radius-tag now comes from tokens.css (Figma Scale radius/tag, 8 since
-     premium polish D18), so it is no longer declared here. */
-  /* Media cards run a tighter pair than content panels — a small card
-     carries a small radius, a large panel a large one. Both values are set
-     explicitly and chosen optically: at 12px on an 8px frame the
-     outer-minus-inset arithmetic would give a 4px well, which is not the
-     pair that reads right. */
-  --radius-media: 12px; /* the media card itself */
-  --radius-media-inner: 9px; /* its thumbnail well */
-
-  /* ── The chats (Figma "Brand Templates · Chat", 2026-09-28) ──
-     The Missing marker on the template chat's stage is 28 tall and sits on
-     artwork, which never inverts, so its dark scrim and white edge are the
-     same in both themes. */
-  --gen-h-tag: 28px;
-  --gen-marker-bg: rgb(11 11 12 / 0.56);
-  --gen-marker-edge: rgb(255 255 255 / 0.6);
-  --gen-marker-fg: #ffffff;
-
-  /* Layout. The page gutter (--page-pad) and the mobile bar's height
-     (--chrome-top) are the shell's own measures, defined in shell.css. */
   /* Tailwind reads this as its max-w-lg (BackgroundReflowDialog), so it is
      live though no stylesheet reads it. */
   --container-lg: 1024px;
   --z-sticky: 100;
   --z-popover: 500;
-
-  /* Motion. The easing and the state and panel durations are tokens
-     (--motion-easing-standard, --motion-duration-fast and -base). */
-  --dur-reveal: 400ms;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --dur-reveal: 0ms;
-  }
-}
-
-/* ── Semantic: dark ─────────────────────────────────────────────────────────
-   The primary mode. #0B0B0C is the floor (lifted from #070708, 2026-09 Brand
-   Templates frames) and #171819 is THE lifted surface —
-   chrome, anything that floats or takes input, and content cards all share
-   it since the two-step Brand Studio frames (2026-09-15, at CJ's direction;
-   chrome sat one rung higher at #18191A before that; #161617 until
-   2026-09-25, the Figma "Navigation" page). Elevation is surface colour
-   plus the lit edge, and since 2026-09-25 a soft black shadow on the rail
-   and cards only (never on chips, the search trigger, or anything else in
-   this mode). One ladder: #0B0B0C canvas → #171819
-   card/surface/raised → #2a2a2a hover → #323232 border-on-surface. */
 [data-theme="dark"] {
-  /* The two-step Brand Studio frames flattened chrome onto the lifted fill
-     (2026-09-15): the rail, inputs, and menus no longer read lighter than
-     the cards beside them — surface, raised, and card are one rung, and
-     separation is the lit edge's job. */
-  --bg-raised: var(--state-pressed);
-  --bg-hover: #2a2a2a;
-  --bg-plate: #ffffff; /* imagery plate, never inverts */
-  /* The lit edge (2026-09-02, at Chris's direction): light from above.
-     Until 2026-09-25 it was a 1px top hairline at 20% white at rest (the
-     2026-09 frames drew 25%; softened 2026-09-15, at CJ's direction) and a
-     1px bottom hairline at 40% of that, nothing down the sides. The Figma
-     "Navigation" page (2026-09-25) draws all four sides, each weighted
-     (top 0.75, sides 0.25, bottom 0.55; cards 0.65 on top) — see the
-     assembly beside .sp-card. The colour is a bare channel triplet and an
-     alpha, not a finished rgba(): the surface assembles them, so a hover
-     can raise --edge-alpha on the surface itself and every hairline
-     follows. The gate panel and colour popover pin the old pair. */
-  --edge-rgb: 255 255 255;
-  --edge-alpha: 0.2;
-  /* Per-surface rest alphas. Each surface assigns its own to --edge-alpha
-     (.sp-card does it with the card rung), so a surface's edge can move
-     without dragging the others. The bare --edge-alpha / --edge-alpha-hover
-     above stay as they are: the import field and other surfaces read them
-     directly. Figma "Navigation" page (2026-09-25): cards 15% (down from
-     20%, D7 two-step frames), the rail 35%, chips and the search trigger
-     25% at rest and 35% on hover. */
-  --edge-alpha-card: 0.15;
-  /* The card's inner highlight (2026-09-25): two more 1px inset lines, top
-     15% and bottom 10% white, layered over the card edge. */
-  --card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.15), inset 0 -1px 0 rgb(255 255 255 / 0.1);
-
-  /* The native <select> chevron, drawn in --text-secondary. A background
-     image can't read a custom property, so the ink is baked per theme. */
-  --text-on-accent: #272727;
-
-  /* Interactive emphasis carries the brand (amended 2026-08-14, at
-     Chris's direction): Slime is the working accent, and on this canvas
-     it may carry text and borders. Aqua informs. Danger and warning stay
-     the functional hues — severity never rides a brand colour.
-
-     PAIRING RULE: --fill-primary/--fill-attention/--fill-info are BRAND
-     fills in both themes now — any glyph on them takes --text-on-accent
-     (Ink, both themes), never --text-on-action. The inverted
-     --text-on-action pairs exclusively with the neutral --fill-action;
-     on a brand fill it reads ~1.2:1 in light mode. */
-  --state-attention-on-surface: var(--accent-green);
-  --state-primary: var(--accent-green);
-  --fill-attention: var(--accent-green);
-
-  /* Functional signals, outside the brand palette. */
-  --state-warning: #ffd900;
-  --fill-warning: #ffd900;
-
-  --chip-raised: #252627;
-  /* Icon buttons (collapse, row menus, builder chrome): neutral hover. */
-  --icon-btn-bg-hover: var(--bg-hover);
-
-  /* Template card go button: filled at rest, inverts to white with an ink
-     arrow while the card is hovered or focused. */
-
-  /* Elevation (2026-09-25, the Figma "Navigation" page; reverses the
-     no-shadow rule for these surfaces only). A mode that draws no shadow
-     gets a no-op shadow, never `none`: these compose into comma-separated
-     box-shadow lists, and a `none` inside a list invalidates the whole
-     declaration — edge and focus ring with it. Dark chips and the search
-     trigger keep their edges only. */
-
   color-scheme: dark;
 }
-
-/* ── Semantic: light ────────────────────────────────────────────────────────
-   The brand board's pairing: an off-white field with #FFFFFF cards. The
-   field was #F1F1F1 until 2026-09-25; the Figma "Navigation" page moved it
-   to #F9F9F8. */
 [data-theme="light"] {
-  --accent-wash: color-mix(in srgb, var(--accent-green) 30%, transparent);
-  --accent-wash-strong: color-mix(in srgb, var(--accent-green) 48%, transparent);
-  --bg-raised: #e8e8e8;
-  --bg-hover: #e2e2e2;
-  --bg-plate: #ffffff;
-  /* The lit edge, light theme. White on a white card is invisible, so the
-     alphas ride the ink. Since 2026-09-25 the cards, rail, chips, and
-     search trigger draw no edge in light (the shadow separates them); the
-     ink alphas remain for the surfaces that still paint one — the gate
-     panel and colour popover (a 1px border at 15%), cards inside dialogs
-     and other cards, and the import field. */
-  --edge-rgb: 39 39 39;
-  --edge-alpha: 0.15;
-  /* Light cards keep the shared edge exactly — the card rung is a dark
-     idea (see the dark block). A literal, not var(--edge-alpha): .sp-card
-     assigns --edge-alpha FROM this token, and a var() back at it on the
-     same element would be a cycle that invalidates both. Keep in step
-     with --edge-alpha above. */
-  --edge-alpha-card: 0.15;
-  /* The per-surface rungs mirror today's light values; light never draws
-     these edges (see the assembly beside .sp-card). */
-  --card-highlight: 0 0 0 0 transparent; /* dark only */
-
-  /* See the dark block: the select chevron in this theme's --text-secondary. */
-  --text-on-accent: #272727;
-
-  /* On light the brand rides FILLS and washes only: no brand colour
-     clears 3:1 on this canvas, so text and information-bearing borders
-     stay ink while the fill tier carries Slime (ink glyphs on it read
-     at 11.13:1) and Aqua for info. */
-  --state-attention-on-surface: #272727;
-  --state-primary: #272727;
-  --fill-attention: var(--accent-green);
-
-  /* Functional signals, outside the brand palette. */
-  --state-warning: #756200;
-  --fill-warning: #ffd900;
-
-  --icon-btn-bg-hover: var(--state-hover);
-
-  /* Go button: sunken at rest; Deep Moss with a Slime arrow on card hover
-     (11.45:1). */
-
-  /* Elevation — see the dark block. Light draws no edges on these
-     surfaces, so the shadow alone lifts them. */
-
   color-scheme: light;
 }
 
-/* ── Component tier ─────────────────────────────────────────────────────────
-   Deliberately thin, per docs/02-tokens.md: this is a single-brand system,
-   so component indirection only earns its keep where a recipe genuinely
-   differs between themes. Everything here resolves to semantic tokens. */
-[data-theme] {
-  /* Focus — a --focus-width ring at --focus-offset. Where a box-shadow
-     stands in for an outline (inputs), the canvas-coloured first layer
-     creates the offset. */
-  --focus-ring-tight: 0 0 0 var(--stroke-focus) var(--border-focus);
-
-  /* Selection and active states tint with the brand green — a wash is a
-     fill, so it is legal in both themes. Density differs per theme: dark
-     needs less pigment to read against #0B0B0C than light does against
-     white. */
-  --accent-wash: color-mix(in srgb, var(--accent-green) 14%, transparent);
-  --accent-wash-strong: color-mix(in srgb, var(--accent-green) 24%, transparent);
-
-  /* Brand-moment surface — the sign-in and onboarding front doors. Flat
-     Slime since the 2026-09 brand refresh — the same value the lockup
-     above it is drawn in, because the earlier ramp read as a second green
-     against that lockup. Ink stays the fg, as on every brand fill. */
-
-  /* The scrim behind the chat editor's sheet. One scrim in both themes.
-     (Brand Studio's thumbnail edit overlay read it until Phase 6.) */
-  --media-overlay: rgba(11, 11, 12, 0.56);
-
-  /* Logo plates (D12) now come from tokens.css: plate/dark and plate/light
-     in the Figma Color collection, fixed in both themes. */
-}
-
-/* Selection is neutral system-wide, like every other selection surface. */
-::selection {
-  background: var(--accent-wash-strong);
-  color: var(--text-primary);
-}
-
-/* ── Base ───────────────────────────────────────────────────────────────── */
-
 html {
   font-family: var(--font-sans);
-  letter-spacing: var(--type-body-track);
   color: var(--text-primary);
   background: var(--surface-page);
   /* The page never scrolls horizontally — wide content (tables, canvases)
@@ -416,7 +126,6 @@ select,
 textarea,
 optgroup {
   font-family: var(--font-sans);
-  letter-spacing: var(--type-body-track);
 }
 
 /* Focus: a 2 px ring, 2 px outside the element, on every interactive
@@ -432,139 +141,6 @@ optgroup {
   font: var(--type-label-xs);
   letter-spacing: var(--type-label-xs-tracking);
   color: var(--text-secondary);
-}
-
-/* Content set at a display step is a HEADING; anything that is really a
-   data label — a template's name on a card, a field name — stays in the
-   UI face so the heading voice never lands on user content. */
-.sp-page-title {
-  font-family: var(--font-head);
-  font-size: var(--type-h4-size);
-  line-height: var(--type-h4-lh);
-  font-weight: var(--weight-head);
-  letter-spacing: var(--type-h4-track);
-  color: var(--text-primary);
-}
-
-/* THE surface recipe: lifted fill, the lit edge, a soft shadow, soft
-   radius. The 1px frame stays in the box for layout and for the states that
-   still colour it (the composer's focus-within), but at rest it is
-   transparent.
-
-   Dark: the edge lives in --edge-lit, four inset hairlines — the Figma
-   "Navigation" page (2026-09-25) draws these edges as INSIDE strokes of
-   sub-pixel width (top 0.75, sides 0.25, bottom 0.55), and a sub-pixel
-   stroke renders as a 1px line at that coverage, so each side is a 1px
-   inset line at --edge-alpha × its weight. It replaces the two-hairline
-   edge (top at --edge-alpha, bottom at 40% of it, nothing down the sides,
-   2026-09-02). Inset hairlines rather than border colours because they
-   follow the radius: an offset inset shadow tapers around the corner arc,
-   where a multi-colour border would meet in a hard mitre.
-
-   Light: no edges on these surfaces (the frames draw none); the white fill
-   and the elevation shadow alone separate them from the canvas. --edge-lit
-   and --card-highlight become no-op shadows rather than none, so every
-   state that composes them in a list stays valid.
-
-   Elevation (D2, 2026-09-25): the rail, cards, chips, and the search
-   trigger take the --shadow-* tokens (no-op in a mode that draws none).
-   Each surface paints its whole box-shadow list in one declaration, with
-   the state-dependent layer held in a custom property (--card-shadow-now,
-   --surface-shadow-now); hover swaps the property, never the list, so no
-   state can drop a layer. A rule that sets box-shadow for another reason
-   (focus, the Generate composer's halo) must compose the full list.
-
-   --edge-lit is assembled HERE, on the surface, not in the token tier: a
-   var() inside a custom property resolves where that property is
-   declared, so a hover that sets --edge-alpha on the surface can only
-   reach an edge assembled on the surface. */
-.sp-card,
-.sp-emptystate {
-  --edge-w-top: 0.75;
-  --edge-w-side: 0.25;
-  --edge-w-bottom: 0.55;
-  --edge-color-top: rgb(var(--edge-rgb) / calc(var(--edge-alpha) * var(--edge-w-top)));
-  --edge-color-bottom: rgb(var(--edge-rgb) / calc(var(--edge-alpha) * var(--edge-w-bottom)));
-  --edge-color-side: rgb(var(--edge-rgb) / calc(var(--edge-alpha) * var(--edge-w-side)));
-  --edge-lit:
-    inset 0 1px 0 var(--edge-color-top), inset 0 -1px 0 var(--edge-color-bottom),
-    inset 1px 0 0 var(--edge-color-side), inset -1px 0 0 var(--edge-color-side);
-}
-/* Content cards: the card rung, a lighter top weight, the inner highlight,
-   and the card shadow. Since the two-step Brand Studio frames (2026-09-15)
-   chrome — the rail, inputs, menus, modals, drawers, builder bars — sits
-   on the SAME fill rung (--bg-card resolves to --bg-surface in light); the
-   edge and the shadow separate a card from the ground and from the chrome
-   beside it. .sp-emptystate is a content card outside the .sp-card class
-   and takes the same recipe. */
-.sp-card,
-.sp-emptystate {
-  --edge-alpha: var(--edge-alpha-card);
-  --edge-w-top: 0.65;
-  --card-shadow-now: 0 2px 8px 0 var(--shadow-raised);
-  background: var(--surface-raised);
-  border: 1px solid transparent;
-  box-shadow: var(--edge-lit), var(--card-highlight), var(--card-shadow-now);
-}
-.sp-card {
-  border-radius: var(--radius-lg);
-}
-
-/* Light theme: no edge on these surfaces — see the recipe note. The 1px
-   frame stays transparent. (Until 2026-09-25 light painted that frame in
-   --edge-color, one solid border at 15% ink, because the two-hairline lit
-   edge read as a line across the top and nothing down the sides on a white
-   card; the chips and search took a 1px inset ring. The shadow replaces
-   both.) */
-[data-theme="light"] .sp-card,
-[data-theme="light"] .sp-emptystate {
-  --edge-lit: 0 0 0 0 transparent;
-  border-color: transparent;
-}
-
-/* ElevenLabs E1: raised surfaces are flat, so a card on the white page
-   draws a border/raised hairline (inside the box, so nothing moves) in
-   both themes, in place of the lit edge and the shadow. */
-.sp-card,
-.sp-emptystate {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-}
-
-/* Cards that sit on another surface — inside a dialog or popover, nested
-   in a card, or builder chrome panels (the builder's rule: separation is
-   colour plus a hairline, never a shadow) — take no drop shadow and keep a
-   visible edge in both modes. A white card with neither edge nor shadow
-   would vanish inside a white dialog or card. Dark keeps the four
-   hairlines and the highlight; light keeps the pre-2026-09-25 treatment,
-   a 1px border in --edge-rgb at the card rung (15%). */
-[role="dialog"] .sp-card,
-.sp-card .sp-card {
-  --card-shadow-now: 0 0 0 0 transparent;
-}
-[data-theme="light"] [role="dialog"] .sp-card,
-[data-theme="light"] .sp-card .sp-card {
-  border-color: rgb(var(--edge-rgb) / var(--edge-alpha));
-}
-
-/* Frozen surface: the colour editor popover keeps the pre-2026-09-25
-   recipe exactly (Phase 9 moves it to --elevation-small, PHASE-9 §9 D5). Their alphas are
-   pinned here so later edge changes cannot reach them. Dark: two inset
-   hairlines, top at 20% and bottom at 40% of that (8%), nothing down the
-   sides. Light: a 1px solid border at 15% ink — a border, not an inset
-   ring: an inset shadow starts inside the border and the white fill paints
-   under a transparent border, so a ring would sit one pixel in with a
-   white halo outside it. */
-.sp-color-pop {
-  --pinned-edge-top: 0.2;
-  --pinned-edge-bottom: 0.08;
-  --edge-lit:
-    inset 0 1px 0 rgb(var(--edge-rgb) / var(--pinned-edge-top)),
-    inset 0 -1px 0 rgb(var(--edge-rgb) / var(--pinned-edge-bottom));
-}
-[data-theme="light"] .sp-color-pop {
-  --pinned-edge-border: 0.15;
-  --edge-lit: 0 0 0 0 transparent;
-  border-color: rgb(var(--edge-rgb) / var(--pinned-edge-border));
 }
 
 /* ── Colour control (ColorControl.tsx: the swatch, its popover and the
@@ -586,7 +162,7 @@ optgroup {
 .sp-color-swatch:hover,
 .sp-color-swatch:focus-visible,
 .sp-color-swatch[data-state="open"] {
-  border-color: var(--state-primary);
+  border-color: var(--border-focus);
 }
 
 .sp-color-swatch__veil {
@@ -595,8 +171,8 @@ optgroup {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--white);
-  background: color-mix(in srgb, var(--text-on-accent) 35%, transparent);
+  color: var(--text-on-color);
+  background: var(--surface-scrim);
   opacity: 0;
   transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
 }
@@ -607,22 +183,21 @@ optgroup {
   opacity: 1;
 }
 
-/* The colour editor (ColorControl): an in-app popover in the card's own
-   language — the chip fill, the media radius, the lit edge — holding the
-   saturation/value area, the hue slider, and the hex field. It anchors to
-   the swatch and flips above when there is no room below; under --bp-lg
-   it is a bottom sheet, since a popover pinned to a two-column tile on a
-   phone has nowhere to go. No drop shadow: elevation is surface colour on
-   this system, and the lit edge carries the separation. */
+/* The colour editor (ColorControl): a popover on surface/raised with a
+   border/raised hairline at radius/lg under Elevation/2 Overlay, holding the
+   saturation/value area, the hue slider and the hex field. It anchors to the
+   swatch and flips above when there is no room below; under --bp-lg it is a
+   bottom sheet, since a popover pinned to a two-column tile on a phone has
+   nowhere to go. */
 
 .sp-color-pop {
   box-sizing: border-box;
   width: 240px;
   padding: var(--space-12);
-  background: var(--chip-raised, var(--bg-raised));
-  border: 1px solid transparent;
-  border-radius: var(--radius-media);
-  box-shadow: var(--edge-lit);
+  background: var(--surface-raised);
+  border: var(--stroke-hairline) solid var(--border-raised);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-2-overlay);
   z-index: var(--z-popover);
   outline: none;
 }
@@ -634,7 +209,7 @@ optgroup {
 }
 
 .sp-color-pop .react-colorful__saturation {
-  border-radius: var(--radius-media-inner);
+  border-radius: var(--radius-md);
   border-bottom: none;
 }
 
@@ -646,7 +221,7 @@ optgroup {
 .sp-color-pop .react-colorful__pointer {
   width: 18px;
   height: 18px;
-  border: 2px solid var(--white);
+  border: 2px solid var(--text-on-color);
 }
 
 /* The picker's two areas take the arrow keys; give them the system's ring
@@ -685,56 +260,12 @@ optgroup {
   }
   .sp-color-pop:not(.sp-pageedit__pop) {
     width: 100%;
-    border-radius: var(--radius-media) var(--radius-media) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
   }
   .sp-color-pop:not(.sp-pageedit__pop) .react-colorful {
     height: 200px;
   }
-}
-
-/* Toast — floating card with the DS's 3px semantic top bar. */
-.sp-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  z-index: 60;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 260px;
-  max-width: min(92vw, 420px);
-  padding: 12px 16px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-top: 3px solid var(--fill-attention);
-  border-radius: var(--radius-lg);
-  animation: sp-toast-in var(--motion-duration-base) var(--motion-easing-standard);
-}
-.sp-toast[data-tone="danger"] {
-  border-top-color: var(--feedback-error);
-}
-@keyframes sp-toast-in {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(8px);
-  }
-}
-
-/* --- Canvas editor chrome (Creator) ------------------------------
-   Tokens for the design-canvas overlay: selection outlines, Moveable
-   transform controls, label chips, and the dimension badge. The chrome
-   paints over the template canvas — which stays paper-white in both app
-   themes — so the accent holds a single value in both.
-
-   Selection handles sit on arbitrary user artwork, so they need a hue that
-   is never part of the artwork's own palette — a functional editor blue,
-   reserved from every UI fill and from the brand itself. */
-:root {
-  --editor-accent: #0d99ff; /* selection blue — functional, never brand; foreign to artwork by design */
-  --editor-line: 1px;
-  --editor-artboard-edge: var(--border-strong);
 }
 
 /* While a canvas gesture is live the body forces one cursor and everything
@@ -855,18 +386,16 @@ body[data-sp-gesture] * {
   }
 }
 
-/* Upload processing chip (FieldInput) — the BYQ drop-zone gem's chip
-   lifecycle on platform tokens: enter rides the existing sp-chip-in,
-   progress is a 3px Slime bar (no shimmer, no glow — the DS bans
-   gradient surfaces and shadows), done is the attention tone, and the
-   chip collapses out once the cropper takes over. */
+/* Upload processing chip (FieldInput): enter rides sp-chip-in, progress is a
+   3px bar in control/on on control/track (no shimmer, no glow), done is
+   text/primary, and the chip collapses out once the cropper takes over. */
 .sp-upload-chip {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 6px;
   padding: 8px 10px;
-  background: var(--bg-raised);
+  background: var(--surface-sunken);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -874,7 +403,7 @@ body[data-sp-gesture] * {
 .sp-upload-chip__name {
   flex: none;
   max-width: 45%;
-  font-size: var(--type-caption-size);
+  font: var(--type-caption-m);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -885,14 +414,14 @@ body[data-sp-gesture] * {
   position: relative;
   flex: 1;
   height: 3px;
-  background: var(--bg-hover);
+  background: var(--control-track);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
 .sp-upload-chip__bar {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--fill-attention);
+  background: var(--control-on);
   border-radius: var(--radius-full);
   transition: width 0.08s linear;
 }
@@ -900,11 +429,10 @@ body[data-sp-gesture] * {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-sans);
+  font: var(--type-caption-m);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
   line-height: 1;
-  color: var(--state-attention-on-surface);
+  color: var(--text-primary);
   animation: sp-upload-done-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes sp-upload-done-in {
@@ -933,18 +461,18 @@ body[data-sp-gesture] * {
   }
 }
 
-/* Native checks and radios ride the accent: Slime on dark, ink on
-   light (the browser derives the glyph colour, so contrast holds). */
+/* Native checks and radios take control/on (the browser derives the glyph
+   colour, so contrast holds). */
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: var(--state-primary);
+  accent-color: var(--control-on);
 }
 
 /* --- Upload interactions ---------------------------------------------------
    Shared motion for every file-upload surface (drop zones, file chips,
    upload progress). Interaction pattern from the BYQ drop-zone gem; colors,
-   type, and radii stay in this design system (--state-primary for the drag "pop",
-   --state-primary for done, --state-danger for remove). */
+   type, and radii stay in this design system (border/focus and
+   state/selected for the drag "pop"). */
 .sp-dropzone {
   transform: scale(1);
   transition:
@@ -954,11 +482,11 @@ input[type="radio"] {
     transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sp-dropzone[data-active="true"] {
-  border-color: var(--state-primary) !important;
+  border-color: var(--border-focus) !important;
   transform: scale(1.02);
-  /* Elevation is surface colour, never shadow — the active state steps the
-     fill and the border rather than casting a glow. */
-  background: var(--accent-wash);
+  /* The active state steps the fill and the border rather than casting a
+     glow. */
+  background: var(--state-selected);
 }
 .sp-dropzone__icon {
   transform: translateY(0);
@@ -1032,12 +560,6 @@ input[type="radio"] {
   }
 }
 
-/* ── Row menu (D9) ──────────────────────────────────────────────────────────
-   The 32px "More actions" trigger on rows without a thumbnail, and its
-   floating menu. The trigger shows on the ROW's hover (hover-capable
-   devices) and focus-within, and is always visible where hover doesn't
-   exist; the row carries .sp-menu-row. */
-
 /* --- Shell layout primitives (App Shell Reframe) ---------------------------
    One content column, one header pattern, one card recipe, two grids. Every
    page inherits these instead of defining its own container. */
@@ -1047,7 +569,7 @@ input[type="radio"] {
   transition: background var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .sp-icon-cell:hover {
-  background: var(--icon-btn-bg-hover);
+  background: var(--state-hover);
 }
 
 /* The page's content (layout/Page.tsx) and the public link page's column.
@@ -1084,7 +606,7 @@ input[type="radio"] {
 }
 .sp-swatch:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring-tight);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 .sp-swatch[data-selected="true"] {
   border-color: var(--border-focus);
@@ -1100,38 +622,6 @@ input[type="radio"] {
   }
 }
 
-/* --- Brand templates: search, filter bar, shelves -------------------------
-   The catalogue's browse chrome. Surfaces, radii and motion come from the
-   tokens above. The chips and the search trigger take the rest shadow in
-   light (2026-09-25); the pinned filter bar itself casts none and
-   separates with a hairline rather than lifting. */
-
-/* Brand-templates platform chips (Figma oMzk60i8cTNIedZrwH125n 141:329
-   dark, 141:858 light). A tile-and-text card, not a pill: the mark sits
-   on a 45px tile that lights to near-black on hover and stays lit once
-   selected, in BOTH themes — that dark backdrop is what lets the
-   full-colour mark read. The chip wears the page's lit edge like every
-   card; no state rides the border, so hover and selected move only the
-   fill, the text, and the tile. The frame is 259×80 with a 45px tile and
-   a 24px mark; 2026-09-02 (at Chris's direction — "smaller") took it to
-   208×64. The 2026-09 Brand Templates frames (1:28 / 1:184) tighten it
-   again to 152×50 with the count line REMOVED; this build renders 152×48
-   — 48 is the on-scale height that clears the 44px hit floor and leaves
-   the rail's 52px layout box 2px of breathing room each side (the one
-   deliberate drift from the frames; see the gate report's 48-vs-50
-   side-by-side). Tile 36, mark 20, chevron 14; the label moved to the
-   13px label step on 2026-09-25 (the Figma "Navigation" page). 152 is a
-   floor in both breakpoints, not a fixed width: a chip whose label needs
-   more grows by exactly that much (see min-width below). */
-:root {
-  /* Chip geometry (2026-09 frames, adjusted to the 4px scale — see the C1
-     mapping in the redesign brief). One knob per dimension; the filter
-     bar's collapsed search square borrows --chip-h, so the two never
-     drift apart. The frames draw 50 tall with 0 9 0 7 padding and a 7px
-     inner gap; 48 / 0 12 0 8 / 8 are the on-scale renderings, keeping the
-     tighter-left, looser-right ratio. */
-}
-
 /* Visually hidden live region. */
 .sp-live {
   position: absolute;
@@ -1140,37 +630,6 @@ input[type="radio"] {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-}
-
-/* Empty state — the DS pattern: a headline naming the way out, one line of
-   body, and the actions. No illustration. */
-.sp-emptystate {
-  /* Fill, edge, and shadow come from the card recipe (2026-09-25; a plain
-     1px --border card before). */
-  border-radius: var(--radius-lg);
-  padding: var(--space-64) var(--space-32);
-  text-align: center;
-}
-.sp-emptystate__title {
-  font-family: var(--font-head);
-  font-size: var(--type-cardtitle-size);
-  line-height: var(--type-cardtitle-lh);
-  font-weight: var(--weight-head);
-  letter-spacing: var(--type-cardtitle-track);
-  color: var(--text-primary);
-}
-.sp-emptystate__body {
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-lh);
-  color: var(--text-secondary);
-  margin-top: var(--space-8);
-}
-.sp-emptystate__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-8);
-  margin-top: var(--space-24);
 }
 
 /* --- Responsive -----------------------------------------------------------
@@ -1264,9 +723,7 @@ input[type="radio"] {
   margin: 0;
   padding: 0 var(--space-16);
   text-align: center;
-  font-family: var(--font-sans);
-  font-size: var(--type-label-size);
-  line-height: 1.25;
+  font: var(--type-body-s);
   color: var(--text-secondary);
 }
 .sp-chat-editor__fallback > p {
@@ -1275,7 +732,7 @@ input[type="radio"] {
 
 /* The sheet (below 1180px, PROMPT §8.5 and §15 item 16): the same panel
    over the chat on the right, the viewport's full height less the 16
-   gutter, on a --media-overlay scrim that closes it on click. The panel
+   gutter, on a surface/scrim that closes it on click. The panel
    slides in 24 from the right as the scrim fades in, over --dur-panel
    (zeroed under reduced motion). No fill mode, so no transform outlives
    the entry: a fixed descendant (the toast) is placed against the
@@ -1304,7 +761,7 @@ input[type="radio"] {
 .sp-chat-editor-sheet__scrim {
   position: absolute;
   inset: 0;
-  background: var(--media-overlay);
+  background: var(--surface-scrim);
   animation: sp-chat-editor-scrim-in var(--motion-duration-base) var(--motion-easing-standard);
 }
 @keyframes sp-chat-editor-in {
@@ -1667,29 +1124,8 @@ input[type="radio"] {
   border-color: var(--border-focus);
 }
 
-/* Functional signals (danger, warning) keep their hue. Success takes the
-   neutral emphasis fill — no brand colour, and no hue, means success. */
-.sp-toast[data-tone="danger"] {
-  border-top-color: var(--feedback-error);
-}
-.sp-toast[data-tone="warning"] {
-  border-top-color: var(--state-warning);
-}
-.sp-toast[data-tone="success"] {
-  border-top-color: var(--fill-attention);
-}
-
 /* ── Template chat (Figma "Brand Templates · Chat"; template-chat PROMPT
    §11.9, §11.10, §12.2, §12.5) ───────────────────────────────────────────── */
-
-/* A template that is gone or unpublished. */
-.sp-tchat-gone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-16);
-  text-align: center;
-}
 
 /* ── Template chat: Edit details (Figma "Brand Templates · Chat", frames
    04 and 05; template-chat PROMPT §12.7) ───────────────────────────────────
@@ -1739,28 +1175,26 @@ input[type="radio"] {
   pointer-events: none;
 }
 .sp-chat-marker[data-kind="image"] {
-  border: var(--marker-edge, 1px) dashed var(--gen-marker-edge);
+  border: var(--marker-edge, 1px) dashed var(--text-on-color);
 }
 .sp-chat-marker__tag {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-  height: var(--gen-h-tag);
+  gap: var(--space-4);
+  height: var(--size-control-sm);
   box-sizing: border-box;
-  padding: 0 9px 0 8px;
-  border: 1px dashed var(--gen-marker-edge);
+  padding: 0 var(--space-8);
+  border: var(--stroke-hairline) dashed var(--text-on-color);
   border-radius: var(--radius-tag);
-  background: var(--gen-marker-bg);
-  color: var(--gen-marker-fg);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.3;
+  background: var(--surface-scrim);
+  color: var(--text-on-color);
+  font: var(--type-caption-m);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
 }
 .sp-chat-marker__tag:focus-visible {
   outline: 2px solid transparent;
-  box-shadow: var(--focus-ring-tight);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }

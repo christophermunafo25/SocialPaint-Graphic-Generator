@@ -123,7 +123,14 @@ export function ImageCropper({
       aria-label="Crop image"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-4 animate-in fade-in duration-[var(--motion-duration-base)]"
     >
-      <div className="relative w-full max-w-2xl h-[60vh] overflow-hidden sp-card">
+      <div
+        className="relative w-full max-w-2xl h-[60vh] overflow-hidden"
+        style={{
+          borderRadius: "var(--radius-lg)",
+          background: "var(--surface-card)",
+          boxShadow: "inset 0 0 0 var(--stroke-hairline) var(--border-raised)",
+        }}
+      >
         <Cropper
           image={imageSrc}
           crop={crop}
@@ -149,7 +156,7 @@ export function ImageCropper({
             aria-labelledby="crop-zoom-label"
             onChange={(e) => setZoom(Number(e.target.value))}
             className="w-full h-2 appearance-none cursor-pointer accent-[var(--border-focus)]"
-            style={{ background: "var(--bg-hover)", borderRadius: "var(--radius-sm)" }}
+            style={{ background: "var(--control-track)", borderRadius: "var(--radius-sm)" }}
           />
         </div>
 

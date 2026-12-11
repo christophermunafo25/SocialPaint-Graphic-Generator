@@ -100,15 +100,12 @@ function BrandAssetGrid({
             aria-selected={selected}
             title={name}
             onClick={() => onPick(asset)}
-            className="flex flex-col items-center gap-1 relative"
+            className="t-caption-m flex flex-col items-center gap-1 relative"
             style={{
               padding: compact ? 4 : 6,
-              border: selected
-                ? "1px solid var(--state-primary)"
-                : "1px solid var(--border-subtle)",
+              border: selected ? "1px solid var(--border-focus)" : "1px solid var(--border-subtle)",
               borderRadius: "var(--radius-sm)",
               background: "var(--surface-raised)",
-              fontSize: 10.5,
               color: "var(--text-secondary)",
               minWidth: 0,
             }}
@@ -134,7 +131,7 @@ function BrandAssetGrid({
                   right: 3,
                   width: 12,
                   height: 12,
-                  color: "var(--state-primary)",
+                  color: "var(--text-primary)",
                 }}
               />
             )}

@@ -18,6 +18,7 @@ import { AppShell } from "./components/AppShell";
 import { Page } from "./components/layout/Page";
 import { DevBackendBanner } from "./components/DevBackendBanner";
 import { ErrorState } from "./components/ErrorState";
+import { Toast } from "./components/primitives";
 import { Portal } from "./components/Portal";
 import { TemplateUsePage } from "./components/TemplateUsePage";
 import { BulkFillPage } from "./components/bulk/BulkFillPage";
@@ -163,9 +164,9 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
-        <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
+        <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
           Loading…
         </p>
       </div>
@@ -178,7 +179,7 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
         <ErrorState
           title="We couldn't load your account."
@@ -202,7 +203,7 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
         <ErrorState
           title="We couldn't load your brand."
@@ -225,23 +226,12 @@ function Screen() {
   return (
     <AppShell>
       {canvaReturn.notice && (
-        <div className="sp-toast" role="status" aria-live="polite">
-          <span
-            style={{
-              fontSize: "var(--type-label-size)",
-              fontWeight: 500,
-              color: "var(--text-primary)",
-            }}
-          >
-            {canvaReturn.notice}
-          </span>
-          <button
-            onClick={canvaReturn.dismiss}
-            aria-label="Dismiss"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            ×
-          </button>
+        <div className="sp-shell-toast">
+          <Toast
+            message={canvaReturn.notice}
+            actionLabel="Dismiss"
+            onAction={canvaReturn.dismiss}
+          />
         </div>
       )}
       {/* The ROUTE boundary: a crash inside any screen leaves the shell and

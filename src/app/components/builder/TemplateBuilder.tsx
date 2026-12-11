@@ -3799,7 +3799,7 @@ export function TemplateBuilder({
                                   },
                                   {
                                     position: 1,
-                                    color: kit?.colors[1]?.hex ?? platformPrimitive("--ink"),
+                                    color: kit?.colors[1]?.hex ?? platformPrimitive("--gray-800"),
                                   },
                                 ]}
                                 onChange={(backgroundGradient) =>
@@ -3844,7 +3844,7 @@ export function TemplateBuilder({
                                 },
                                 {
                                   position: 1,
-                                  color: kit?.colors[1]?.hex ?? platformPrimitive("--ink"),
+                                  color: kit?.colors[1]?.hex ?? platformPrimitive("--gray-800"),
                                 },
                               ]}
                               onChange={(backgroundGradient) =>

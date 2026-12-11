@@ -29,13 +29,11 @@ describe("platform fonts", () => {
     }
   });
 
-  it("leads the head, body and sans stacks with a Platform family", () => {
+  it("leads the sans stack with a Platform family", () => {
     const sheet = (file: string) => sheets.find((s) => s.file === file)!.css;
     const declared = (css: string, name: string) =>
       new RegExp(`${name}:\\s*([^;]+);`).exec(css)?.[1].trim() ?? "";
     const stacks = [
-      ["--font-head", declared(sheet("socialpaint.css"), "--font-head")],
-      ["--font-body", declared(sheet("socialpaint.css"), "--font-body")],
       // The generated token. Figma holds the public family name and the
       // generator writes the private stack (scripts/build-tokens.mjs).
       ["--font-sans", declared(sheet("tokens.css"), "--font-sans")],

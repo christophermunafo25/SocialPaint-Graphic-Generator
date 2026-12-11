@@ -12,8 +12,9 @@ const ROLES = [
 /** Persistent warning whenever the app runs on the localStorage dev backend:
  * everything lives in this browser and dies with a cache clear. Fixed to the
  * viewport on every screen (portal, builder, onboarding) so the dev backend
- * can't be mistaken for a real deployment after ten minutes of use. Warning
- * tone per the DS — signals keep their hue. Sits under sp-toast (z 60).
+ * can't be mistaken for a real deployment after ten minutes of use. In the
+ * Alert's warning tone (feedback/warning-surface under feedback/warning-text);
+ * signals keep their hue. Toasts rise above it.
  *
  * It also carries the dev role switch (new look, Phase 3: it left the
  * sidebar), because the banner shows for both roles on every screen. The
@@ -44,6 +45,7 @@ export function DevBackendBanner() {
     <div
       ref={ref}
       data-dev-banner
+      className="t-label-xs"
       style={{
         position: "fixed",
         bottom: 0,
@@ -53,14 +55,11 @@ export function DevBackendBanner() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        gap: 16,
-        background: "var(--fill-warning)",
-        color: "var(--ink)",
+        gap: "var(--space-16)",
+        background: "var(--feedback-warning-surface)",
+        color: "var(--feedback-warning-text)",
         textAlign: "center",
-        padding: "6px 16px",
-        fontFamily: "var(--font-sans)",
-        fontSize: "var(--type-caption-size)",
-        fontWeight: "var(--weight-ui)",
+        padding: "var(--space-6) var(--space-16)",
       }}
     >
       <span role="status">

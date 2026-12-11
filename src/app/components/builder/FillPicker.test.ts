@@ -29,10 +29,10 @@ describe("fillSwatchCss", () => {
     expect(out).not.toContain("linear-gradient(linear-gradient");
   });
 
-  it("always ends on the checker, whose own final layer is the plate", () => {
+  it("always ends on the checker, whose own final layer is the white plate", () => {
     for (const css of [fillSwatchCss("#FFF"), fillSwatchCss("linear-gradient(#000, #FFF)", true)]) {
       expect(css).toContain("repeating-conic-gradient(");
-      expect(css.endsWith("var(--bg-plate)")).toBe(true);
+      expect(css.endsWith("var(--text-on-color)")).toBe(true);
     }
   });
 });

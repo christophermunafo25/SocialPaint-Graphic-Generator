@@ -30,13 +30,12 @@ export function PublicLinkUnavailable({
       style={{ minHeight: "60vh", gap: "var(--space-12)" }}
     >
       <div style={{ maxWidth: 440 }}>
-        <h1 className="sp-page-title">{copy.title}</h1>
+        <h1 className="t-title-page" style={{ color: "var(--text-primary)" }}>
+          {copy.title}
+        </h1>
         <p
-          style={{
-            fontSize: "var(--type-label-size)",
-            color: "var(--text-secondary)",
-            marginTop: "var(--space-8)",
-          }}
+          className="t-body-m"
+          style={{ color: "var(--text-secondary)", marginTop: "var(--space-8)" }}
         >
           {copy.detail}
         </p>

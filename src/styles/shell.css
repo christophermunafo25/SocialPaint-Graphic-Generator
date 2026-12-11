@@ -703,3 +703,15 @@
     width: 200px;
   }
 }
+
+/* A toast the app frame raises (the Canva connection's result): the Toast
+   primitive, centred 32 above the window's foot and above the local
+   backend's warning bar where it shows. */
+.sp-shell-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
+  z-index: var(--z-sticky);
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - var(--space-32)));
+}

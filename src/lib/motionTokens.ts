@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /** The design system's motion tokens, read from the cascade so `motion`
  * animates on exactly the durations and easing every CSS transition uses —
- * --motion-duration-fast / --motion-duration-base / --dur-reveal and
+ * --motion-duration-fast / --motion-duration-base / --motion-duration-slow and
  * --motion-easing-standard, and collapses to a
  * plain swap under prefers-reduced-motion, where the tokens themselves are
  * already 0ms. One source of timing; nothing hand-rolled. Durations are in
@@ -14,7 +14,7 @@ export interface MotionTokens {
   ease: [number, number, number, number];
 }
 
-const FALLBACK: MotionTokens = { state: 0.12, panel: 0.2, reveal: 0.4, ease: [0.2, 0, 0, 1] };
+const FALLBACK: MotionTokens = { state: 0.12, panel: 0.2, reveal: 0.32, ease: [0.2, 0, 0, 1] };
 
 const seconds = (raw: string, fallback: number) => {
   const v = raw.trim();
@@ -33,7 +33,7 @@ function readTokens(): MotionTokens {
   return {
     state: seconds(cs.getPropertyValue("--motion-duration-fast"), FALLBACK.state),
     panel: seconds(cs.getPropertyValue("--motion-duration-base"), FALLBACK.panel),
-    reveal: seconds(cs.getPropertyValue("--dur-reveal"), FALLBACK.reveal),
+    reveal: seconds(cs.getPropertyValue("--motion-duration-slow"), FALLBACK.reveal),
     ease: ease.length === 4 ? ease : FALLBACK.ease,
   };
 }

@@ -448,7 +448,7 @@ function ResizeHandles({
               width: 8,
               height: 8,
               background: "var(--surface-raised)",
-              border: "var(--editor-line) solid var(--editor-accent)",
+              border: "var(--stroke-hairline) solid var(--editor-selection)",
             }}
           />
         </div>
@@ -575,7 +575,7 @@ function InlineTextEditor({
             minWidth: 20,
             margin: 0,
             outline: "none",
-            caretColor: "var(--editor-accent)",
+            caretColor: "var(--editor-selection)",
             cursor: "text",
           }}
         >
@@ -2007,7 +2007,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             // The artboard against the pasteboard: surface colour plus a
             // hairline. An outline, not a border — the box is sized in exact
             // scaled pixels and must not grow by two.
-            outline: "1px solid var(--editor-artboard-edge)",
+            outline: "1px solid var(--border-strong)",
             cursor: spacePan
               ? panning
                 ? "grabbing"
@@ -2146,12 +2146,12 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   // its warning outline whether or not you are looking at it.
                   border:
                     isSel || flashGroupId === g.id
-                      ? "var(--editor-line) solid var(--editor-accent)"
+                      ? "var(--stroke-hairline) solid var(--editor-selection)"
                       : overflow
-                        ? "var(--editor-line) dashed color-mix(in srgb, var(--destructive) 55%, transparent)"
+                        ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--feedback-error) 55%, transparent)"
                         : hoveredGroupId === g.id
-                          ? "var(--editor-line) dashed color-mix(in srgb, var(--editor-accent) 55%, transparent)"
-                          : "var(--editor-line) solid transparent",
+                          ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--editor-selection) 55%, transparent)"
+                          : "var(--stroke-hairline) solid transparent",
                   background: "transparent",
                   cursor: isTop ? "move" : "default",
                 }}
@@ -2165,7 +2165,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   <span
                     className="absolute -top-4 left-0 rounded whitespace-nowrap"
                     style={{
-                      background: overflow ? "var(--destructive)" : "var(--editor-accent)",
+                      background: overflow ? "var(--feedback-error)" : "var(--editor-selection)",
                       color: "var(--text-inverse)",
                       fontSize: 9,
                       fontWeight: 500,
@@ -2401,11 +2401,11 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   // occupies no layout at all, and the negative offset puts it
                   // exactly where the border used to sit, so nothing moves.
                   outline: isSelected
-                    ? "var(--editor-line) solid var(--editor-accent)"
+                    ? "var(--stroke-hairline) solid var(--editor-selection)"
                     : hoveredId === f.id || hasOverride
-                      ? "var(--editor-line) dashed color-mix(in srgb, var(--editor-accent) 65%, transparent)"
-                      : "var(--editor-line) solid transparent",
-                  outlineOffset: "calc(var(--editor-line) * -1)",
+                      ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--editor-selection) 65%, transparent)"
+                      : "var(--stroke-hairline) solid transparent",
+                  outlineOffset: "calc(var(--stroke-hairline) * -1)",
                   // The outline follows the element's corner radius wherever the
                   // renderer honors one (images, rect shapes) — a square outline
                   // over a rounded element reads as "the radius didn't apply".
@@ -2506,8 +2506,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   <span
                     className="absolute -top-4 left-0 rounded whitespace-nowrap"
                     style={{
-                      background: "var(--editor-accent)",
-                      color: "#fff",
+                      background: "var(--editor-selection)",
+                      color: "var(--text-on-color)",
                       fontSize: 9,
                       fontWeight: 500,
                       padding: "1px 4px",
@@ -2569,8 +2569,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                       left: "50%",
                       transform: "translateX(-50%)",
                       marginTop: 6,
-                      background: "var(--editor-accent)",
-                      color: "#fff",
+                      background: "var(--editor-selection)",
+                      color: "var(--text-on-color)",
                       fontSize: 9,
                       fontWeight: 500,
                       padding: "1px 4px",
@@ -2625,11 +2625,10 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
               }}
             >
               <p
+                className="t-body-m"
                 style={{
                   maxWidth: 380,
                   textAlign: "center",
-                  fontSize: "var(--type-label-size)",
-                  lineHeight: 1.55,
                   color: "var(--text-secondary)",
                   background: "var(--surface-raised)",
                   border: "1px solid var(--border-strong)",
@@ -2655,7 +2654,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 top: selectionFrame.y * scale,
                 width: selectionFrame.width * scale,
                 height: selectionFrame.height * scale,
-                border: "var(--editor-line) solid var(--editor-accent)",
+                border: "var(--stroke-hairline) solid var(--editor-selection)",
                 pointerEvents: "none",
                 zIndex: 9997,
               }}
@@ -2683,8 +2682,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 top: marquee.y * scale,
                 width: marquee.w * scale,
                 height: marquee.h * scale,
-                border: "var(--editor-line) solid var(--editor-accent)",
-                background: "color-mix(in srgb, var(--editor-accent) 10%, transparent)",
+                border: "var(--stroke-hairline) solid var(--editor-selection)",
+                background: "color-mix(in srgb, var(--editor-selection) 10%, transparent)",
                 pointerEvents: "none",
                 zIndex: 9999,
               }}
@@ -2702,7 +2701,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   top: 0,
                   width: 1,
                   height: "100%",
-                  background: "var(--editor-accent)",
+                  background: "var(--editor-selection)",
                   pointerEvents: "none",
                   zIndex: 9998,
                 }}
@@ -2716,7 +2715,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   left: 0,
                   height: 1,
                   width: "100%",
-                  background: "var(--editor-accent)",
+                  background: "var(--editor-selection)",
                   pointerEvents: "none",
                   zIndex: 9998,
                 }}
@@ -2733,8 +2732,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 top: draw.y * scale,
                 width: draw.w * scale,
                 height: draw.h * scale,
-                border: "var(--editor-line) dashed var(--editor-accent)",
-                background: "color-mix(in srgb, var(--editor-accent) 8%, transparent)",
+                border: "var(--stroke-hairline) dashed var(--editor-selection)",
+                background: "color-mix(in srgb, var(--editor-selection) 8%, transparent)",
                 pointerEvents: "none",
                 zIndex: 10000,
               }}

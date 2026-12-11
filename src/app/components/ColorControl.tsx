@@ -204,7 +204,7 @@ export function ColorControl({
 
       {palette.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="sp-eyebrow" style={{ fontSize: 9 }}>
+          <span className="t-label-xs" style={{ color: "var(--text-secondary)" }}>
             Brand
           </span>
           {palette.map((c) => {

@@ -1,121 +1,53 @@
-@custom-variant dark (&:is(.dark *));
-
-:root {
-  --font-size: 16px;
-  --background: var(--surface-page);
-  --foreground: var(--text-primary);
-  --card: var(--surface-raised);
-  --popover: var(--surface-raised);
-  --popover-foreground: var(--text-primary);
-  /* The inverting neutral action fill — same value --text-primary resolved to,
-     repointed so the intent is legible in the source. */
-  --primary: var(--surface-inverse);
-  --primary-foreground: var(--text-inverse);
-  --secondary: var(--bg-hover);
-  --secondary-foreground: var(--text-primary);
-  --muted: var(--bg-hover);
-  --muted-foreground: var(--text-secondary);
-  --accent: var(--state-primary);
-  --accent-foreground: var(--text-inverse);
-  --destructive: var(--feedback-error);
-  /* The surface colour clears AA on the danger fill in both themes; a fixed
-     white fails on dark mode's lifted #E57373. */
-  --destructive-foreground: var(--surface-raised);
-  /* --border and --ring are design-system token names already — aliasing them
-     here would shadow (and, self-referentially, destroy) the real ones. */
-  --input: transparent;
-  --input-background: var(--surface-raised);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  /* Crisp controls — the soft 20px belongs to cards (.sp-card), and the DS
-     forbids the two meeting in the middle. */
-  --radius: var(--radius-sm);
-}
-
-/* Every mapping above resolves through a design-system semantic token, and
-   those flip inside socialpaint.css's [data-theme] blocks — so surfaces,
-   text, borders, and charts re-theme with no dark-mode overrides here. */
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border-subtle);
-  --color-input: var(--input);
-  --color-input-background: var(--input-background);
-  --color-switch-background: var(--border-control);
-  --color-ring: var(--border-focus);
-}
-
+/* The base layer: what an element starts from before a primitive or a .t-*
+   class styles it. It reads tokens.css only; the shadcn names that used to
+   sit here (--background, --muted-foreground, --destructive and the rest)
+   were removed in Studio S7. These rules are in @layer base, so Tailwind
+   utility classes (text-sm, text-lg) override them. */
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border-subtle);
+    @apply outline-(color:--border-focus)/50;
   }
-
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
   }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
   html {
-    font-size: var(--font-size);
+    font-size: 16px;
   }
-
   h1 {
     font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
-
   h2 {
     font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
-
   h3 {
     font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
-
   h4 {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
-
   label {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
-
   button {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--type-weight-medium);
     line-height: 1.5;
   }
-
   input {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-normal);
+    font-weight: var(--type-weight-regular);
     line-height: 1.5;
   }
 }
