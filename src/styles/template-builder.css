@@ -561,43 +561,32 @@
   height: 100%;
   min-height: 0;
 }
-/* The header row (6075:3293): 64 tall with no hairline under it (CJ,
-   2026-11-25), 32 at the sides, as every page's. The area's icon and the trail, then the
-   status Badge and the save state, 12 apart; Edit or Preview and Publish
-   at the end. */
+/* The top bar (Studio 04 `13:970`, patterns.md section 10): 56 tall on
+   surface/raised with a border/subtle edge under it, 12 at the sides. Back,
+   the name and its status at the start; the modes centred on the window;
+   undo, redo, Preview and Publish at the end. */
 .sp-builder__bar {
-  display: flex;
+  display: grid;
   flex: none;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-12);
   box-sizing: border-box;
-  min-height: var(--space-64);
-  min-width: 0;
-  padding: 0 var(--space-32);
+  height: 56px; /* as drawn */
+  padding: 0 var(--space-12);
+  background: var(--surface-raised);
+  box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
-.sp-builder__lead {
+.sp-builder__lead,
+.sp-builder__end {
   display: flex;
   align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.sp-builder__end {
+  justify-content: flex-end;
   gap: var(--space-8);
-  min-width: 0;
-}
-/* The area's icon, 18 on text/secondary, as the page header drew it
-   before Studio S2; the editor's bar is S4's to rebuild. */
-.sp-builder__icon {
-  flex: none;
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-  color: var(--text-secondary);
-}
-.sp-builder__crumbs {
-  min-width: 0;
-}
-.sp-builder__crumbs li:last-child {
-  min-width: 0;
-}
-.sp-builder__spacer {
-  flex: 1;
-  min-width: var(--space-8);
 }
 .sp-builder__save {
   flex: none;
@@ -640,39 +629,58 @@
   max-width: min(560px, calc(100vw - var(--space-32)));
 }
 
-/* The workspace (322:185): the rail, the stage and the inspector, 12 apart,
-   each a card. In Preview the rail goes and the Details panel, 380, takes
+/* The workspace (Studio 04): the layers panel (264), the stage and the
+   inspector (300), flush and edge to edge, parted by border/subtle
+   hairlines. In Preview the layers go and the Details panel, 380, takes
    the right (326:924). */
 .sp-builder__workspace {
   display: grid;
   flex: 1;
-  grid-template-columns: 260px minmax(0, 1fr) 320px; /* as drawn */
-  gap: var(--space-12);
+  grid-template-columns: 264px minmax(0, 1fr) 300px; /* as drawn */
   min-height: 0;
-  padding: var(--space-24) var(--space-32);
 }
 .sp-builder__workspace[data-mode="preview"] {
   grid-template-columns: minmax(0, 1fr) 380px; /* as drawn */
 }
-/* ElevenLabs E1: raised surfaces are flat, so a panel on the white page draws a border/raised hairline (inside the box, so nothing moves). Inspector 6227:2381. */
+/* A panel: surface/raised, square, with a hairline on the side that meets
+   the stage. */
 .sp-builder__rail {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
 }
-.sp-builder__rail-tabs {
+.sp-builder__rail--left {
+  box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--border-subtle);
+}
+.sp-builder__rail--right,
+.sp-builder__details {
+  box-shadow: inset var(--stroke-hairline) 0 0 var(--border-subtle);
+}
+/* The layers panel's header (13:1031): its title in Label/L and Add, 16
+   down and 12 in, as the rows. */
+.sp-builder__rail-head {
   display: flex;
   flex: none;
-  margin: var(--space-16) var(--space-16) 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--size-control-sm);
+  padding: var(--space-16) var(--space-12) 0;
 }
-.sp-builder__rail-tabs > * {
-  flex: 1 1 0;
-  min-width: 0;
+.sp-builder__rail-title {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+/* Add opens the element palette at the top of the list. */
+.sp-builder__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-bottom: var(--space-16);
+  box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
 /* A switch that spans its panel's width (the background's All variations
    or This variation). */
@@ -688,9 +696,12 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  padding: var(--space-16) var(--space-12);
+}
+.sp-builder__rail--right .sp-builder__rail-body {
   padding: var(--space-16);
 }
-/* The stage (6072:3701): surface/stage at radius/lg, the artboard in the
+/* The stage (13:1144): surface/stage edge to edge, the artboard in the
    middle and its controls floating over it. */
 .sp-builder__canvas {
   position: relative;
@@ -699,7 +710,6 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
   background: var(--surface-stage);
 }
 
@@ -732,8 +742,8 @@
   min-width: 0;
   overflow-x: auto;
 }
-/* The tools (322:428): Ghost Small buttons in a raised column on the left
-   edge, centred, Undo and Redo under a divider. */
+/* The tools (13:1200): Ghost Small buttons in a raised column on the left
+   edge, centred. Undo and Redo live in the top bar. */
 .sp-builder__tools {
   top: 50%;
   left: var(--space-16);
@@ -752,18 +762,13 @@
   flex-direction: column;
   gap: var(--space-2);
 }
-.sp-builder__tools-divider {
-  width: 20px; /* as drawn */
-  height: var(--stroke-hairline);
-  margin-block: var(--space-4);
-  background: var(--border-subtle);
-}
-/* The canvas size and the zoom, Small selects 16 in from the stage's foot
-   corners; the checks centred between them. */
+/* The foot of the stage (13:1223): the size centred, the zoom 16 in from
+   the right corner, the checks 16 in from the left. */
 .sp-stage__size {
   bottom: var(--space-16);
-  left: var(--space-16);
-  max-width: calc(50% - var(--space-64));
+  left: 50%;
+  max-width: 40%; /* leaves the foot's corners to the checks and the zoom */
+  transform: translateX(-50%);
 }
 .sp-stage__size > .ui-select__value {
   overflow: hidden;
@@ -776,11 +781,10 @@
 }
 .sp-stage__notes {
   bottom: var(--space-16);
-  left: 50%;
+  left: var(--space-16);
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  transform: translateX(-50%);
 }
 .sp-stage__status {
   display: flex;
@@ -824,6 +828,10 @@
 /* Preview's Details panel fills the right column; it has no footer. */
 .sp-builder__details {
   min-height: 0;
+}
+.sp-details.sp-builder__details {
+  border-radius: 0;
+  box-shadow: inset var(--stroke-hairline) 0 0 var(--border-subtle);
 }
 .sp-builder__details .sp-details__foot:empty {
   display: none;
@@ -942,7 +950,13 @@
 .sp-layers {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4);
+}
+/* Optional (13:1065): Caption/M on text/secondary at the row's end. */
+.sp-layer__note {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
 }
 /* Layer Row (321:30): 32 tall, its parts 8 apart and 8 in from each side.
    Hover takes state/hover and the selected row surface/sunken. The file
@@ -1177,17 +1191,34 @@
   gap: var(--space-20);
   min-width: 0;
 }
-/* Header (322:381): the element's 18 glyph, its name in Title/Card, and the
-   more menu, 8 apart, 28 tall. */
+/* The inspector's header (13:1254): the element's icon on a 32 tile, its
+   name in Label/M over its kind in Caption/M, then More. */
 .sp-insp-head {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   min-height: var(--size-control-sm);
 }
-.sp-insp-head__icon {
+.sp-insp-head__tile {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
   color: var(--text-primary);
+}
+.sp-insp-head__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.sp-insp-head__kind {
+  color: var(--text-secondary);
 }
 .sp-insp-head__title {
   flex: 1;
@@ -1965,4 +1996,11 @@
 }
 .sp-hub-bulk__chevron {
   color: var(--text-secondary);
+}
+/* In the editor's inspector the header spans the panel with a border/subtle
+   edge under it (13:1254), and the panel's content starts 16 below. */
+.sp-builder__rail--right .sp-insp-head {
+  margin: calc(-1 * var(--space-16)) calc(-1 * var(--space-16)) var(--space-16);
+  padding: var(--space-16);
+  box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }

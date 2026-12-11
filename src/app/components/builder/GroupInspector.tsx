@@ -137,6 +137,7 @@ export function GroupInspector({
         key={group.id}
         icon={free ? GroupIcon : vertical ? RowsIcon : ColumnsIcon}
         name={group.name}
+        kind={free ? "Group" : vertical ? "Stack, top to bottom" : "Stack, side by side"}
         onRename={(name) => onChange({ name: name.trim() || "Group" })}
         actions={[
           { items: [{ label: "Ungroup", icon: UngroupIcon, onSelect: onUngroup }] },

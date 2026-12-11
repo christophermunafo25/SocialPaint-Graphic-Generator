@@ -207,19 +207,19 @@ const ROUTES = [
   [
     "builder-editor-preview",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => page.getByRole("radio", { name: "Preview" }).click() },
+    { act: (page) => page.getByRole("button", { name: "Preview", exact: true }).click() },
   ],
   [
     "builder-editor-publish",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: "Publish", exact: true }).click() },
+    { act: (page) => page.getByRole("button", { name: /^Publish( changes)?$/ }).click() },
   ],
   [
     "builder-editor-published",
     `/template-builder/${firstTemplate}`,
     {
       act: async (page) => {
-        await page.getByRole("button", { name: "Publish", exact: true }).click();
+        await page.getByRole("button", { name: /^Publish( changes)?$/ }).click();
         await page
           .getByRole("dialog", { name: "Publish template" })
           .getByRole("button", { name: /^Publish/ })
