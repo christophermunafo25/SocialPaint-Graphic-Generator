@@ -172,7 +172,7 @@ Cards, the Sidebar, Tooltips and the New template composer cast no shadow.
 
 ## 6. Layout
 
-- **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Sidebar becomes the mobile bar.
+- **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Tab bar and Phone header replace it (section 12).
 - **Main column.** 1120 wide at 1440 (1200 minus the `space/40` sides). Grids: four template cards (268) across at 1440, three under 1280; Brand Studio tiles three across (352); asset grids five across; Stat cards four across.
 - **Page header.** Breadcrumb (one level up only), the title in Title/Page, a meta line in Body/S on `text/secondary`, and up to two actions on the right with the Primary last.
 - **Template page (member).** Live preview on `surface/stage` filling the width, the Fill panel 380 on the right, `space/24` apart.
@@ -183,12 +183,13 @@ Cards, the Sidebar, Tooltips and the New template composer cast no shadow.
 
 ## 7. Density
 
-Two densities, never mixed in one surface (D28).
+Three densities, never mixed in one surface (D28, J29).
 
 | Density | Control height | Field label | Where |
 |---|---|---|---|
 | Default | `size/control-md` 32 (segments 28) | Label/S, `space/12` above | Everywhere outside the editor rails |
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
+| Touch | `size/touch` 44, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 
 Other sizes: `size/control-sm` 28 (small buttons, chips, header icon buttons, menu rows), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
 
@@ -218,3 +219,18 @@ Solar, Linear style: a 24 grid drawn at 1.5, which renders about 1.1 at 16 and 1
 ## 11. Accessibility
 
 WCAG 2.2 AA on every screen in both themes. Every interactive element has a visible focus ring, a keyboard path and an accessible name; icon-only controls take their name from `label`, which is also their Tooltip. Targets are at least 24 by 24 (Compact 30 and Default 32 controls pass). Color is never the only signal: states pair color with an icon, a word or a shape. Motion respects reduced motion, and moving content can be paused. Focus moves into dialogs and menus on open and returns to the trigger on close. Terms of Service and Privacy Policy stay in the Page footer of every app shell page. The baseline each component meets is in `components.md` section 5.
+
+## 12. Phones and tablets
+
+The member side (Brand Templates, fill, public links, Generate) and the editor's quick edits are designed for phones (D37). Their components and patterns are on the library's Mobile page.
+
+- **Breakpoints.** Under 768 the phone layouts, drawn at 390 and working down to 360. From 768 to 1023 the same shell and patterns with grids three across (J33). From 1024 the desktop.
+- **Shell.** The Phone header (56) sits under the top safe area. The Tab bar (Brand Templates, Generate, More) sits over the bottom safe area on tab roots and the screens pushed from them. Focused flows (fill, public links, bulk fill, a Generate thread, quick edit) hide the Tab bar, show Back, and put their commit action in the Action bar. The page pads its bottom by whichever bar is fixed, so nothing sits under it.
+- **Safe areas.** `viewport-fit=cover` and `env(safe-area-inset-*)`. The library draws the bottom inset as 34.
+- **Targets.** 44 by 44 at least (`size/touch`). Fields, Selects, Text areas, the Stepper and Button grow to it (Touch density, Button L). Icon buttons (32), Chips (28) and Color dots (24) keep their drawn size with a 44 hit area padded around them, so they sit at least 12, 16 and 20 apart and no two hit areas overlap (J29).
+- **Type.** Field values are Touch/Value at 16, because iOS zooms the page when a field under 16 takes focus. Row labels in Touch rows are Body/L (14). Everything else keeps its desktop style and tracking.
+- **Menus and Selects** open as a Sheet from the bottom over `surface/scrim`, one Touch row per choice (J30). Nothing depends on hover, and there are no Tooltips on touch, so every control has a visible label or an `aria-label`.
+- **Grids.** Templates and chats are two across: Template card Size=Phone (173) with Preview well Size=Phone, 12 apart and 20 between rows, inside 16 of page padding (J31).
+- **The keyboard.** The docked composer and the Action bar rise above the on-screen keyboard (`visualViewport`), and the field in focus scrolls into view.
+- **Stays on desktop.** Building templates and every layout tool in the editor (D37), Brand Studio editing, and the admin areas' own layouts. Insights, Settings, Creator and Brand Studio reached from More are one column of Touch components with no clipped text until they get a phone pattern.
+

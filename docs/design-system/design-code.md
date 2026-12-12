@@ -74,6 +74,10 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
+| Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
+| Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |
+| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Sideways shelves, a sticky bar over the form, a squeezed composer | L13 |
+| Phone editor | Quick edit | "The builder needs a bigger screen" | L13 |
 
 ## 5. Checks
 

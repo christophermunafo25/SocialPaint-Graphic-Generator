@@ -7,11 +7,11 @@ The system follows the designsystems.surf "AI-ready design system roadmap": 20 a
 ## 1. Read order
 
 1. `define.md`: goals, principles and their order, scope, architecture, ownership.
-2. `foundations.md`: color, typography, spacing, radius, borders, elevation, layout, motion, icons, logo, accessibility.
+2. `foundations.md`: color, typography, spacing, radius, borders, elevation, layout, motion, icons, logo, accessibility, and phones and tablets (section 12).
 3. `content.md`: voice, the product glossary and the copy rules.
 4. `tokens.md`: the token model, how to pick a token, how a token changes, and what the library changes in code.
 5. `components.md`: the conventions every component follows, then the index into the generated reference in `components/`.
-6. `patterns.md`: the product areas, their routes and the patterns each one uses.
+6. `patterns.md`: the product areas, their routes and the patterns each one uses, on desktop and on phones (section 5).
 7. `design-code.md`: how Figma maps to React, how they stay in step, and the known drift.
 8. `icons.md` and `icons.json`: the Solar set, the roles and the library icons not yet in code.
 9. `decisions.md`: what CJ decided, the judgement calls, and the open questions with their defaults.

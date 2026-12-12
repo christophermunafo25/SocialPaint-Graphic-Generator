@@ -102,6 +102,7 @@
   --size-control-sm: 28px;
   --size-control-md: 32px;
   --size-control-lg: 40px;
+  --size-touch: 44px;
   --size-control-compact: 30px;
   --size-segment-default: 28px;
   --size-segment-compact: 26px;
@@ -177,6 +178,8 @@
   --type-compact-value-tracking: -0.02em;
   --type-compact-value-strong: var(--type-weight-medium) var(--type-size-11)/16px var(--font-sans);
   --type-compact-value-strong-tracking: -0.02em;
+  --type-touch-value: var(--type-weight-regular) var(--type-size-16)/22px var(--font-sans);
+  --type-touch-value-tracking: -0.025em;
 }
 
 /* With reduced motion on, durations are zero. */
@@ -540,5 +543,11 @@
 .t-compact-value-strong {
   font: var(--type-compact-value-strong);
   letter-spacing: var(--type-compact-value-strong-tracking);
+  text-box: trim-both cap alphabetic;
+}
+
+.t-touch-value {
+  font: var(--type-touch-value);
+  letter-spacing: var(--type-touch-value-tracking);
   text-box: trim-both cap alphabetic;
 }

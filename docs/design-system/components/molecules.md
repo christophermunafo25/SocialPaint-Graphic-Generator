@@ -2,7 +2,7 @@
 
 # Molecules
 
-Rows, fields and items built only from atoms. 66 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Rows, fields and items built only from atoms. 70 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -40,6 +40,10 @@ Rows, fields and items built only from atoms. 66 components. Read `../components
 | [Menu item](#menu-item) | Menus | Spec | `MenuItem` |
 | [Menu row](#menu-row) | Menus | Spec | `AttachMenu` |
 | [Menu label](#menu-label) | Menus | Spec | `MenuLabel` |
+| [Touch row](#touch-row) | Mobile | Spec | `TouchRow` |
+| [Tab bar item](#tab-bar-item) | Mobile | Spec | `TabBar` |
+| [Phone header](#phone-header) | Mobile | Spec | `PhoneHeader` |
+| [Action bar](#action-bar) | Mobile | Spec | `ActionBar` |
 | [Tabs](#tabs) | Navigation | Spec | `Tabs` |
 | [Nav item](#nav-item) | Navigation | Spec | `NavItem` |
 | [Nav group label](#nav-group-label) | Navigation | Spec | `Sidebar` |
@@ -1013,9 +1017,9 @@ A label above a control, with the error under it when invalid.
 - Helper text under the control.
 - Placeholder text as the only label.
 
-**Properties.** Density Default | Compact. Control Input | Select. Error No | Yes. Label (text).
+**Properties.** Density Default | Compact | Touch. Control Input | Select. Error No | Yes. Label (text).
 
-**States and look.** Default: Label/S on text/primary, 12 above the control, fields 16 apart. Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Error: feedback/error-text in Caption/M under the control.
+**States and look.** Default: Label/S on text/primary, 12 above the control, fields 16 apart. Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Touch: Label/M on text/primary, 8 above a 44 Touch control, fields 20 apart. Error: feedback/error-text in Caption/M under the control.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 
@@ -1322,6 +1326,124 @@ Heads a group inside a menu.
 **Accessibility.** role=presentation; the group is role=group with aria-label.
 
 **Tokens.** menu/text-secondary, Caption/S.
+
+## Mobile
+
+<a id="touch-row"></a>
+
+### Touch row
+
+**Spec** · Figma `2051:1838` · Code `TouchRow` in `src/app/components/mobile/TouchRow.tsx`
+
+One choice or destination in a phone list or sheet.
+
+**Use**
+
+- Sheet options (Trailing Check on the current one).
+- The More tab and phone Settings (Trailing Chevron).
+- Quick edit elements with their current value.
+
+**Avoid**
+
+- Desktop menus: use Menu item.
+- Explaining the row under its label.
+
+**Properties.** Trailing Chevron | Check | None. State Default | Pressed. Label, Value (text). Show icon, Show value (boolean). Icon (swap).
+
+**States and look.** 52 tall, 12 padding, 12 gap, radius/lg. Label Body/L on text/primary, Value Body/L on text/secondary. Pressed fills state/pressed. No hover: touch only.
+
+**Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/lg.
+
+**Code notes.** new in L13.
+
+<a id="tab-bar-item"></a>
+
+### Tab bar item
+
+**Spec** · Figma `2051:1855` · Code `TabBar` in `src/app/components/mobile/TabBar.tsx`
+
+One destination in the phone Tab bar.
+
+**Use**
+
+- Inside Tab bar only.
+
+**Avoid**
+
+- More than three items without a decision.
+- Color alone for the current tab.
+
+**Properties.** State Default | Selected. Label (text). Icon (swap).
+
+**States and look.** The icon (20) sits in a 48 by 28 indicator at radius/full; Selected fills it with state/selected and sets the Label/XS label on text/primary, Default leaves it clear on text/secondary. The whole column is the target, at least 56 tall.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Tokens.** state/selected, text/primary, text/secondary, Label/XS, radius/full.
+
+**Code notes.** one button per item, aria-current=page on the current one.
+
+<a id="phone-header"></a>
+
+### Phone header
+
+**Spec** · Figma `2052:155` · Code `PhoneHeader` in `src/app/components/mobile/PhoneHeader.tsx`
+
+The top of a phone screen.
+
+**Use**
+
+- Root on a tab root (Brand Templates, Generate, More): Title/Page.
+- Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.
+- At most two icon actions, 12 apart so each keeps a 44 target.
+
+**Avoid**
+
+- The logo or the theme toggle (Appearance lives in More).
+- A primary text button: commit actions go in the Action bar.
+
+**Properties.** Kind Root | Pushed. Title (text). Show action 1, Show action 2 (boolean); each action is an Icon button with its Icon swapped.
+
+**States and look.** 56 tall on surface/shell, padded by the top safe area (env(safe-area-inset-top)). Root pads 16 left, Pushed 8 so Back lines up with the 44 grid.
+
+**Accessibility.** The title is the screen h1. Back is a labelled button that returns to the tab root.
+
+**Tokens.** surface/shell, Title/Page, Title/Group, space/16, space/8.
+
+**Built from.** [Icon button](atoms.md#icon-button)
+
+**Code notes.** replaces the mobile bar in AppShell.tsx below 1024.
+
+<a id="action-bar"></a>
+
+### Action bar
+
+**Spec** · Figma `2052:194` · Code `ActionBar` in `src/app/components/mobile/ActionBar.tsx`
+
+The commit action on a phone, within thumb reach.
+
+**Use**
+
+- Download on fill and public links: Format Select (Touch, 96) and Download.
+- Primary for one action (Publish in quick edit).
+- Pair for a Secondary and a Primary.
+
+**Avoid**
+
+- More than one Primary.
+- Covering content: the scroll area pads its bottom by the bar height.
+
+**Properties.** Kind Download | Primary | Pair.
+
+**States and look.** surface/shell with a border/subtle hairline on top, 12 by 16 padding, Button L, then the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the bottom of the viewport.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/shell, border/subtle, size/touch, space/12, space/16.
+
+**Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 
 ## Navigation
 

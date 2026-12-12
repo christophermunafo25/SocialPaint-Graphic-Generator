@@ -1547,7 +1547,13 @@
         "$type": "dimension",
         "$value": "40px",
         "$extensions": { "ai.socialpaint.css": "--size-control-lg" },
-        "$description": "40. Sign-in and onboarding forms only."
+        "$description": "40. Sign-in and onboarding forms only; Attach and Send in the phone composer."
+      },
+      "touch": {
+        "$type": "dimension",
+        "$value": "44px",
+        "$extensions": { "ai.socialpaint.css": "--size-touch" },
+        "$description": "44. The smallest touch target on phones and tablets: Touch fields and selects, Button L, tab bar items, sheet and list rows. Smaller controls keep a 44 hit area."
       },
       "control-compact": {
         "$type": "dimension",
@@ -1670,7 +1676,7 @@
           "$type": "dimension",
           "$value": "16px",
           "$extensions": { "ai.socialpaint.css": "--type-size-16" },
-          "$description": "16px. Used by Title/Group."
+          "$description": "16px. Used by Title/Group, Touch/Value."
         },
         "18": {
           "$type": "dimension",
@@ -2024,6 +2030,20 @@
         },
         "$description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-value-strong" }
+      }
+    },
+    "Touch": {
+      "Value": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 400,
+          "fontSize": "16px",
+          "lineHeight": "22px",
+          "letterSpacing": "-2.5%"
+        },
+        "$description": "Values in Touch fields, selects and text areas, and the phone composer. 16 keeps iOS from zooming the page when a field takes focus.",
+        "$extensions": { "ai.socialpaint.class": ".t-touch-value" }
       }
     }
   },

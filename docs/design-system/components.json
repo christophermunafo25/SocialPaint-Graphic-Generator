@@ -14,14 +14,15 @@
       "use": [
         "One Primary per view; it is the action the view exists for.",
         "Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.",
-        "M (32) everywhere; S (28) inside cards, rows and Toasts."
+        "M (32) everywhere; S (28) inside cards, rows and Toasts.",
+        "L (44) on phones and tablets: the Action bar and sheets."
       ],
       "avoid": [
         "Two Primary buttons in one view.",
         "A button that navigates: use a link (Row link, Breadcrumb, Nav item).",
         "A label that is not a verb."
       ],
-      "api": "Style Primary | Secondary | Ghost | Danger. Size M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
+      "api": "Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
       "states": "Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.",
       "accessibility": "Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.",
       "tokens": "action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/sm; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).",
@@ -74,13 +75,14 @@
       "use": [
         "Default density (32) everywhere; Compact (30) only in editor rails.",
         "Prefix for rail axis letters (X, Y, W, H); Suffix for units.",
-        "Always inside a Field for its label and error."
+        "Always inside a Field for its label and error.",
+        "Touch (44, value at 16) on phones and tablets, so iOS never zooms."
       ],
       "avoid": [
         "Helper text under the field.",
         "A border at rest: fields are filled."
       ],
-      "api": "Density Default | Compact. State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).",
+      "api": "Density Default | Compact | Touch (44 tall, Touch/Value at 16, phones and tablets). State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).",
       "states": "Rest field/fill with no border; hover field/fill-hover; focus adds a 1px focus/ring; error a 1px feedback/error; disabled text/disabled. In Dark the fill is lighter than the page (CJ, 2026-12-11).",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
       "tokens": "field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/sm; padding 12 (Default) or 8 (Compact).",
@@ -103,13 +105,14 @@
       "purpose": "Chooses one value from a list that opens as a menu.",
       "use": [
         "More than four options, or options that do not need to be seen at once.",
-        "Default 32 on pages; Compact 30 in rails."
+        "Default 32 on pages; Compact 30 in rails.",
+        "Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet."
       ],
       "avoid": [
         "Two to four visible options: use Segmented control.",
         "A Select whose options are actions: use a Menu."
       ],
-      "api": "Density Default | Compact. State Default | Hover | Open | Error | Disabled. Value (text).",
+      "api": "Density Default | Compact | Touch (44 tall, Touch/Value at 16; opens a Sheet on phones). State Default | Hover | Open | Error | Disabled. Value (text).",
       "states": "Outlined: select/fill with a select/border hairline; hover select/border-hover; open swaps the border for focus/ring and shows the dark Menu below. In Dark the fill is transparent so only the border shows.",
       "accessibility": "Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.",
       "tokens": "select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/sm.",
@@ -132,12 +135,13 @@
       "purpose": "Multi-line type-in, same treatment as Input.",
       "use": [
         "Captions, descriptions, anything that can run past one line.",
-        "Grows with content up to its max height, then scrolls."
+        "Grows with content up to its max height, then scrolls.",
+        "Touch (value at 16) on phones and tablets."
       ],
       "avoid": [
         "Using it for a one-line value."
       ],
-      "api": "State Default | Hover | Focus | Error | Disabled. Value (text).",
+      "api": "Density Default | Touch (Touch/Value at 16). State Default | Hover | Focus | Error | Disabled. Value (text).",
       "states": "As Input.",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
       "tokens": "As Input; Body/M; padding 12.",
@@ -651,12 +655,13 @@
       },
       "purpose": "The stage a template render sits on.",
       "use": [
-        "Template card, draft card, size tile, the hub matrix."
+        "Template card, draft card, size tile, the hub matrix.",
+        "Phone in the two-column phone grid."
       ],
       "avoid": [
         "Restyling the render inside it: template content keeps the tenant fonts and colors."
       ],
-      "api": "Size Card | Draft | Tile | Cell. Aspect Portrait | Square | Story | Landscape: set it to the template size the well shows.",
+      "api": "Size Card | Draft | Tile | Cell | Phone (173 by 184, the two-column phone grid). Aspect Portrait | Square | Story | Landscape: set it to the template size the well shows.",
       "states": "surface/stage; the render is centered at its true aspect (4:5, 1:1, 9:16 or 1.91:1) at 84% of the well, with a border/raised hairline. Never a portrait frame for a square, story or landscape size.",
       "accessibility": "Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.",
       "tokens": "surface/stage, border/raised, radius/md.",
@@ -706,12 +711,13 @@
       "purpose": "Counts small whole numbers.",
       "use": [
         "How many variations Generate paints (1 to 4, default 2): Inline inside the composer.",
-        "Outlined as a standalone form control."
+        "Outlined as a standalone form control.",
+        "Touch (44 buttons) in the phone composer."
       ],
       "avoid": [
         "Free numbers or units: use Input."
       ],
-      "api": "Style Inline | Outlined. State Default | At min | At max. Value (text).",
+      "api": "Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).",
       "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field.",
       "accessibility": "role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.",
       "tokens": "surface/field, border/field, Label/M.",
@@ -821,8 +827,8 @@
         "Helper text under the control.",
         "Placeholder text as the only label."
       ],
-      "api": "Density Default | Compact. Control Input | Select. Error No | Yes. Label (text).",
-      "states": "Default: Label/S on text/primary, 12 above the control, fields 16 apart. Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Error: feedback/error-text in Caption/M under the control.",
+      "api": "Density Default | Compact | Touch. Control Input | Select. Error No | Yes. Label (text).",
+      "states": "Default: Label/S on text/primary, 12 above the control, fields 16 apart. Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Touch: Label/M on text/primary, 8 above a 44 Touch control, fields 20 apart. Error: feedback/error-text in Caption/M under the control.",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
       "tokens": "text/primary, text/field-label, feedback/error-text, Label/S, Compact/Field label, Caption/M.",
       "code": {
@@ -2658,6 +2664,129 @@
       "composedOf": []
     },
     {
+      "name": "Touch row",
+      "layer": "molecule",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2051:1838"
+      },
+      "purpose": "One choice or destination in a phone list or sheet.",
+      "use": [
+        "Sheet options (Trailing Check on the current one).",
+        "The More tab and phone Settings (Trailing Chevron).",
+        "Quick edit elements with their current value."
+      ],
+      "avoid": [
+        "Desktop menus: use Menu item.",
+        "Explaining the row under its label."
+      ],
+      "api": "Trailing Chevron | Check | None. State Default | Pressed. Label, Value (text). Show icon, Show value (boolean). Icon (swap).",
+      "states": "52 tall, 12 padding, 12 gap, radius/lg. Label Body/L on text/primary, Value Body/L on text/secondary. Pressed fills state/pressed. No hover: touch only.",
+      "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
+      "tokens": "size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/lg.",
+      "code": {
+        "component": "TouchRow",
+        "file": "src/app/components/mobile/TouchRow.tsx",
+        "notes": "new in L13."
+      },
+      "composedOf": []
+    },
+    {
+      "name": "Tab bar item",
+      "layer": "molecule",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2051:1855"
+      },
+      "purpose": "One destination in the phone Tab bar.",
+      "use": [
+        "Inside Tab bar only."
+      ],
+      "avoid": [
+        "More than three items without a decision.",
+        "Color alone for the current tab."
+      ],
+      "api": "State Default | Selected. Label (text). Icon (swap).",
+      "states": "The icon (20) sits in a 48 by 28 indicator at radius/full; Selected fills it with state/selected and sets the Label/XS label on text/primary, Default leaves it clear on text/secondary. The whole column is the target, at least 56 tall.",
+      "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
+      "tokens": "state/selected, text/primary, text/secondary, Label/XS, radius/full.",
+      "code": {
+        "component": "TabBar",
+        "file": "src/app/components/mobile/TabBar.tsx",
+        "notes": "one button per item, aria-current=page on the current one."
+      },
+      "composedOf": []
+    },
+    {
+      "name": "Phone header",
+      "layer": "molecule",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2052:155"
+      },
+      "purpose": "The top of a phone screen.",
+      "use": [
+        "Root on a tab root (Brand Templates, Generate, More): Title/Page.",
+        "Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.",
+        "At most two icon actions, 12 apart so each keeps a 44 target."
+      ],
+      "avoid": [
+        "The logo or the theme toggle (Appearance lives in More).",
+        "A primary text button: commit actions go in the Action bar."
+      ],
+      "api": "Kind Root | Pushed. Title (text). Show action 1, Show action 2 (boolean); each action is an Icon button with its Icon swapped.",
+      "states": "56 tall on surface/shell, padded by the top safe area (env(safe-area-inset-top)). Root pads 16 left, Pushed 8 so Back lines up with the 44 grid.",
+      "accessibility": "The title is the screen h1. Back is a labelled button that returns to the tab root.",
+      "tokens": "surface/shell, Title/Page, Title/Group, space/16, space/8.",
+      "code": {
+        "component": "PhoneHeader",
+        "file": "src/app/components/mobile/PhoneHeader.tsx",
+        "notes": "replaces the mobile bar in AppShell.tsx below 1024."
+      },
+      "composedOf": [
+        "Icon button"
+      ]
+    },
+    {
+      "name": "Action bar",
+      "layer": "molecule",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2052:194"
+      },
+      "purpose": "The commit action on a phone, within thumb reach.",
+      "use": [
+        "Download on fill and public links: Format Select (Touch, 96) and Download.",
+        "Primary for one action (Publish in quick edit).",
+        "Pair for a Secondary and a Primary."
+      ],
+      "avoid": [
+        "More than one Primary.",
+        "Covering content: the scroll area pads its bottom by the bar height."
+      ],
+      "api": "Kind Download | Primary | Pair.",
+      "states": "surface/shell with a border/subtle hairline on top, 12 by 16 padding, Button L, then the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the bottom of the viewport.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "surface/shell, border/subtle, size/touch, space/12, space/16.",
+      "code": {
+        "component": "ActionBar",
+        "file": "src/app/components/mobile/ActionBar.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Button",
+        "Select"
+      ]
+    },
+    {
       "name": "Sidebar",
       "layer": "organism",
       "group": "Shell",
@@ -2668,7 +2797,7 @@
       },
       "purpose": "The app navigation.",
       "use": [
-        "Expanded 240 on every app page; Collapsed 68 on demand; below 1024 it becomes the mobile bar.",
+        "Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).",
         "Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Brand Templates, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row."
       ],
       "avoid": [
@@ -3059,6 +3188,71 @@
       ]
     },
     {
+      "name": "Tab bar",
+      "layer": "organism",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2051:1964"
+      },
+      "purpose": "Phone and tablet navigation below 1024.",
+      "use": [
+        "Brand Templates, Generate and More on every tab root and on screens pushed from them.",
+        "More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account."
+      ],
+      "avoid": [
+        "Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.",
+        "A fourth tab without a decision."
+      ],
+      "api": "Active Brand Templates | Generate | More.",
+      "states": "surface/shell with a border/subtle hairline on top; three equal Tab bar items over the bottom safe area. Fixed; content pads its bottom by the bar.",
+      "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
+      "tokens": "surface/shell, border/subtle.",
+      "code": {
+        "component": "TabBar",
+        "file": "src/app/components/mobile/TabBar.tsx",
+        "notes": "AppShell.tsx renders it instead of the Sidebar below 1024."
+      },
+      "composedOf": [
+        "Tab bar item"
+      ]
+    },
+    {
+      "name": "Sheet",
+      "layer": "organism",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2053:197"
+      },
+      "purpose": "A panel that rises from the bottom of a phone screen.",
+      "use": [
+        "Options: every Menu and Select list on phones (platform filter, workspace switcher, format, size), one Touch row per choice.",
+        "Field: one quick edit (a headline, a name) with a Touch Text area and Done."
+      ],
+      "avoid": [
+        "Long forms: push a screen instead.",
+        "Dark menu styling: sheets are light panels in both themes, like pop-ups."
+      ],
+      "api": "Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).",
+      "states": "surface/raised, radius/xl on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/raised, surface/scrim, border/strong, radius/xl, Elevation/Floating, Title/Group.",
+      "code": {
+        "component": "Sheet",
+        "file": "src/app/components/mobile/Sheet.tsx",
+        "notes": "Menu and Select render as a Sheet when the pointer is coarse and the viewport is under 768."
+      },
+      "composedOf": [
+        "Touch row",
+        "Icon button",
+        "Text area",
+        "Button"
+      ]
+    },
+    {
       "name": "App shell",
       "layer": "pattern",
       "group": "Shell",
@@ -3106,12 +3300,13 @@
       "use": [
         "Members: details show pixel size and variation count; exports and variation dots hidden.",
         "Admins: details show use case and sizes, variation dots and exports.",
-        "Grid gaps 16; four across at 1440, three under 1280."
+        "Grid gaps 16; four across at 1440, three under 1280.",
+        "Size=Phone in the two-column phone grid (Phone/Brand Templates, Phone/Generate)."
       ],
       "avoid": [
         "A card frame around the thumbnail: the thumbnail leads and carries the border."
       ],
-      "api": "State Default | Hover | Loading. Name, Details, Exports (text).",
+      "api": "Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).",
       "states": "Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/lg; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.",
       "accessibility": "The card is a link to the template; More is a labelled Icon button.",
       "tokens": "",
@@ -3263,12 +3458,13 @@
       "purpose": "Where a request starts.",
       "use": [
         "Generate: the chat composer with Detail tags, the template Select, the inline Stepper (1 to 4, default 2) and Send. Enter sends; Shift Enter adds a line.",
-        "New template: the paste target for a Figma link."
+        "New template: the paste target for a Figma link.",
+        "Size=Phone docked at the bottom of Phone/Generate and the thread."
       ],
       "avoid": [
         "Describe-to-create, Canva links and the size Select on New template before their Roadmap phase."
       ],
-      "api": "Kind New template | Generate.",
+      "api": "Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).",
       "states": "surface/field, border/field, radius/composer; Generate adds Elevation/Composer.",
       "accessibility": "A form; the text area is labelled by the page question; Send is a labelled button.",
       "tokens": "",
@@ -4862,6 +5058,216 @@
         "Metric"
       ],
       "route": "/settings/:section"
+    },
+    {
+      "name": "Phone/Brand Templates",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2054:161"
+      },
+      "purpose": "The member library on a phone.",
+      "use": [
+        "Phone header Root with Search, platform chips, then each size as a section: Label/L title, View all, and a two-column grid of Template card Size=Phone, 12 apart and 20 between rows.",
+        "Tab bar with Brand Templates active."
+      ],
+      "avoid": [
+        "Sideways shelves and half-visible cards.",
+        "Chips that run past the content padding: the row scrolls and bleeds to the screen edge, or the extra platforms move into a Sheet."
+      ],
+      "api": "No properties.",
+      "states": "Search opens a full-width Touch Input under the header.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "space/12, space/16, space/20.",
+      "code": {
+        "component": "BrandTemplatesPage",
+        "file": "src/app/components/templates/",
+        "notes": "phone layout in L13."
+      },
+      "composedOf": [
+        "Phone header",
+        "Platform chip",
+        "Template card",
+        "Tab bar"
+      ],
+      "route": "/templates"
+    },
+    {
+      "name": "Phone/Fill",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2054:544"
+      },
+      "purpose": "Filling a template on a phone, signed in or from a public link.",
+      "use": [
+        "The graphic in a surface/stage well, then Variation as 24 Color dots 20 apart, Size as a Touch Select, then every field as a Touch Field and the Caption box.",
+        "Download stays fixed in the Action bar; the page pads its bottom so no field sits under it.",
+        "Member: Phone header Pushed with More (Bulk fill, Public link) in a Sheet. Public link: the workspace mark and name instead of Back."
+      ],
+      "avoid": [
+        "The tab bar: fill is a focused flow.",
+        "Helper lines under fields."
+      ],
+      "api": "Kind Member | Public link.",
+      "states": "No preview toggle: the graphic updates as fields change, and tapping it opens it full screen.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "surface/stage, radius/xl, space/16, space/20.",
+      "code": {
+        "component": "TemplateFillPage",
+        "file": "src/app/components/templates/",
+        "notes": "PublicLinkPage for Public link."
+      },
+      "composedOf": [
+        "Phone header",
+        "Field",
+        "Upload field",
+        "Caption box",
+        "Color dot",
+        "Action bar"
+      ],
+      "route": "/templates/:id, /l/:token"
+    },
+    {
+      "name": "Phone/Generate",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2055:382"
+      },
+      "purpose": "Generate home on a phone.",
+      "use": [
+        "Phone header Root with History, Recent as a two-column grid of Template card Size=Phone (the chat name and platform and date), and Composer Size=Phone docked above the Tab bar."
+      ],
+      "avoid": [
+        "A second heading above Recent: the header names the tab."
+      ],
+      "api": "No properties.",
+      "states": "With no chats, Recent hides and the composer moves up under the header.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "",
+      "code": {
+        "component": "GeneratePage",
+        "file": "src/app/components/generate/",
+        "notes": "phone layout in L13."
+      },
+      "composedOf": [
+        "Phone header",
+        "Template card",
+        "Composer",
+        "Tab bar"
+      ],
+      "route": "/generate"
+    },
+    {
+      "name": "Phone/Generate thread",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2055:550"
+      },
+      "purpose": "A Generate chat on a phone.",
+      "use": [
+        "Phone header Pushed with New chat; your message in a surface/sunken bubble on the right; the reply text, size Chips, the graphic in a stage well, Edit, Download and Copy as Icon buttons 12 apart, and the Caption box.",
+        "Composer Size=Phone docked at the bottom with the safe area; no Tab bar."
+      ],
+      "avoid": [
+        "The desktop Result card at phone width."
+      ],
+      "api": "No properties.",
+      "states": "The composer rises with the keyboard; the thread scrolls under the header.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "",
+      "code": {
+        "component": "ChatThread",
+        "file": "src/app/components/chat/",
+        "notes": "phone layout in L13."
+      },
+      "composedOf": [
+        "Phone header",
+        "Chip",
+        "Icon button",
+        "Caption box",
+        "Composer"
+      ],
+      "route": "/generate/:id"
+    },
+    {
+      "name": "Phone/More",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2056:527"
+      },
+      "purpose": "Everything that is not a tab, on a phone.",
+      "use": [
+        "The workspace (opens the workspace Sheet), Studio for admins (Creator, Brand Studio, Insights), Settings and Appearance (System, Light, Dark), the account row, then Terms of Service and Privacy Policy.",
+        "Members see the workspace, Settings, Appearance and the account."
+      ],
+      "avoid": [
+        "Terms and Privacy at the foot of every app screen: they live here."
+      ],
+      "api": "No properties.",
+      "states": "Group cards are border/card hairlines at radius/xl with 4 padding around Touch rows.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "border/card, radius/xl, space/24.",
+      "code": {
+        "component": "MoreScreen",
+        "file": "src/app/components/mobile/MoreScreen.tsx",
+        "notes": "new in L13."
+      },
+      "composedOf": [
+        "Phone header",
+        "Touch row",
+        "Avatar",
+        "Tab bar"
+      ],
+      "route": "More tab"
+    },
+    {
+      "name": "Phone/Quick edit",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2056:910"
+      },
+      "purpose": "Quick edits to a template on a phone.",
+      "use": [
+        "Admins change text, swap images and switch the variation, then Publish from the Action bar. Each editable element is a Touch row with its current value.",
+        "Editing opens a Sheet Kind=Field with the selection outlined in editor/selection on the graphic."
+      ],
+      "avoid": [
+        "Layout, sizes, layers, the inspector and building new templates: those stay on desktop, and New template is hidden below 1024."
+      ],
+      "api": "State Elements | Editing.",
+      "states": "Back asks before leaving with unpublished changes.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "surface/stage, editor/selection, surface/scrim.",
+      "code": {
+        "component": "QuickEdit",
+        "file": "src/app/components/mobile/QuickEdit.tsx",
+        "notes": "replaces the \"needs a bigger screen\" block in L13."
+      },
+      "composedOf": [
+        "Phone header",
+        "Touch row",
+        "Color dot",
+        "Sheet",
+        "Action bar"
+      ],
+      "route": "/template-builder/:id"
     }
   ]
 }

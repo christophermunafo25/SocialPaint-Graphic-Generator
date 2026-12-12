@@ -101,6 +101,7 @@ Every action that is not a link.
 - One Primary per view; it is the action the view exists for.
 - Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.
 - M (32) everywhere; S (28) inside cards, rows and Toasts.
+- L (44) on phones and tablets: the Action bar and sheets.
 
 **Avoid**
 
@@ -108,7 +109,7 @@ Every action that is not a link.
 - A button that navigates: use a link (Row link, Breadcrumb, Nav item).
 - A label that is not a verb.
 
-**Properties.** Style Primary | Secondary | Ghost | Danger. Size M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
+**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
 
 **States and look.** Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.
 
@@ -159,13 +160,14 @@ A one-line type-in field.
 - Default density (32) everywhere; Compact (30) only in editor rails.
 - Prefix for rail axis letters (X, Y, W, H); Suffix for units.
 - Always inside a Field for its label and error.
+- Touch (44, value at 16) on phones and tablets, so iOS never zooms.
 
 **Avoid**
 
 - Helper text under the field.
 - A border at rest: fields are filled.
 
-**Properties.** Density Default | Compact. State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).
+**Properties.** Density Default | Compact | Touch (44 tall, Touch/Value at 16, phones and tablets). State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).
 
 **States and look.** Rest field/fill with no border; hover field/fill-hover; focus adds a 1px focus/ring; error a 1px feedback/error; disabled text/disabled. In Dark the fill is lighter than the page (CJ, 2026-12-11).
 
@@ -187,13 +189,14 @@ Chooses one value from a list that opens as a menu.
 
 - More than four options, or options that do not need to be seen at once.
 - Default 32 on pages; Compact 30 in rails.
+- Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet.
 
 **Avoid**
 
 - Two to four visible options: use Segmented control.
 - A Select whose options are actions: use a Menu.
 
-**Properties.** Density Default | Compact. State Default | Hover | Open | Error | Disabled. Value (text).
+**Properties.** Density Default | Compact | Touch (44 tall, Touch/Value at 16; opens a Sheet on phones). State Default | Hover | Open | Error | Disabled. Value (text).
 
 **States and look.** Outlined: select/fill with a select/border hairline; hover select/border-hover; open swaps the border for focus/ring and shows the dark Menu below. In Dark the fill is transparent so only the border shows.
 
@@ -215,12 +218,13 @@ Multi-line type-in, same treatment as Input.
 
 - Captions, descriptions, anything that can run past one line.
 - Grows with content up to its max height, then scrolls.
+- Touch (value at 16) on phones and tablets.
 
 **Avoid**
 
 - Using it for a one-line value.
 
-**Properties.** State Default | Hover | Focus | Error | Disabled. Value (text).
+**Properties.** Density Default | Touch (Touch/Value at 16). State Default | Hover | Focus | Error | Disabled. Value (text).
 
 **States and look.** As Input.
 
@@ -420,12 +424,13 @@ Counts small whole numbers.
 
 - How many variations Generate paints (1 to 4, default 2): Inline inside the composer.
 - Outlined as a standalone form control.
+- Touch (44 buttons) in the phone composer.
 
 **Avoid**
 
 - Free numbers or units: use Input.
 
-**Properties.** Style Inline | Outlined. State Default | At min | At max. Value (text).
+**Properties.** Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).
 
 **States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field.
 
@@ -629,12 +634,13 @@ The stage a template render sits on.
 **Use**
 
 - Template card, draft card, size tile, the hub matrix.
+- Phone in the two-column phone grid.
 
 **Avoid**
 
 - Restyling the render inside it: template content keeps the tenant fonts and colors.
 
-**Properties.** Size Card | Draft | Tile | Cell. Aspect Portrait | Square | Story | Landscape: set it to the template size the well shows.
+**Properties.** Size Card | Draft | Tile | Cell | Phone (173 by 184, the two-column phone grid). Aspect Portrait | Square | Story | Landscape: set it to the template size the well shows.
 
 **States and look.** surface/stage; the render is centered at its true aspect (4:5, 1:1, 9:16 or 1.91:1) at 84% of the well, with a border/raised hairline. Never a portrait frame for a square, story or landscape size.
 

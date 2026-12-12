@@ -2,7 +2,7 @@
 
 ## Decisions this program carries out
 
-D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -2% at the smallest, never 0%), D22 (body 13, rail labels 8), D23 (the library is the source), D24 (Dark fields lighter), D25 (this hand-off), D26 (Create templates), D27 (numbered variations), D28 (Compact in rails only), D29 (the editor's inspector rules), D30 (Dark outlined controls keep their border), D31 (rail labels on `text/field-label`), D32 (components only, every area), D34 (text never clips). They are in `docs/design-system/decisions.md` with what each reaches.
+D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -2% at the smallest, never 0%), D22 (body 13, rail labels 8), D23 (the library is the source), D24 (Dark fields lighter), D25 (this hand-off), D26 (Create templates), D27 (numbered variations), D28 (Compact in rails only), D29 (the editor's inspector rules), D30 (Dark outlined controls keep their border), D31 (rail labels on `text/field-label`), D32 (components only, every area), D34 (text never clips), D37 (phones: the member side, the Tab bar, quick edits). They are in `docs/design-system/decisions.md` with what each reaches.
 
 ## Judgement calls for this program
 
@@ -32,6 +32,7 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | L9 | Brand Studio | The overview and every manager (9 Spec components, 23 Roadmap or Exploration left out) (`PHASE-L9.md`) | Every `/brand-studio` route restyled, layout and function kept (D10) | | Not started |
 | L10 | Insights | Filters, summary, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`) | `/insights` matches | | Not started |
 | L11 | Settings, sign in and onboarding | Settings nav and cards, and the sign in and onboarding screens (`PHASE-L11.md`) | `/settings/*`, sign in and `/onboarding` match | | Not started |
+| L13 | Phones and tablets | Touch density, the Tab bar, Phone header, Action bar, Sheet and Touch row, the member screens, More and quick edit below 1024. Runs after L11 and before the L12 sweep (`PHASE-L13.md`) | Every route at 390 and 768 has no horizontal scroll, nothing under a fixed bar, no clipped text and 44 targets; the member routes, More and quick edit match their Phone patterns | Fidelity checker passes; CJ reviews the 390 captures | Not started |
 | L12 | Sweep | Dark mode, accessibility and clipping across every route; deprecated names removed; the readiness tests again; the release line (`PHASE-L12.md`) | No drift item open except planned ones; 20 of 20 tests | CJ reviews the sweep | Not started |
 
 Each phase updates its Status here ("In review (#NNN)", then "Done (#NNN)") and the known drift table in `docs/design-system/design-code.md` section 4.
@@ -259,3 +260,21 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Settings nav](../../design-system/components/patterns.md#settings-nav) | Pattern | Spec | `43:2732` | `SettingsAdmin` |
 | [Settings card](../../design-system/components/patterns.md#settings-card) | Pattern | Spec | `43:3178` | `SettingsCard` |
 
+### L13
+
+| Component | Layer | Status | Figma | Code |
+|---|---|---|---|---|
+| [Touch row](../../design-system/components/molecules.md#touch-row) | Molecule | Spec | `2051:1838` | None yet |
+| [Tab bar item](../../design-system/components/molecules.md#tab-bar-item) | Molecule | Spec | `2051:1855` | None yet |
+| [Phone header](../../design-system/components/molecules.md#phone-header) | Molecule | Spec | `2052:155` | The mobile bar in `AppShell` |
+| [Action bar](../../design-system/components/molecules.md#action-bar) | Molecule | Spec | `2052:194` | The sticky download bar in `brand-templates.css` |
+| [Tab bar](../../design-system/components/organisms.md#tab-bar) | Organism | Spec | `2051:1964` | None yet |
+| [Sheet](../../design-system/components/organisms.md#sheet) | Organism | Spec | `2053:197` | None yet |
+| [Phone/Brand Templates](../../design-system/components/patterns.md#phone-brand-templates) | Pattern | Spec | `2054:161` | `PlatformShelf` at 390 |
+| [Phone/Fill](../../design-system/components/patterns.md#phone-fill) | Pattern | Spec | `2054:544` | The fill page and public link at 390 |
+| [Phone/Generate](../../design-system/components/patterns.md#phone-generate) | Pattern | Spec | `2055:382` | `GeneratePage` at 390 |
+| [Phone/Generate thread](../../design-system/components/patterns.md#phone-generate-thread) | Pattern | Spec | `2055:550` | The chat thread at 390 |
+| [Phone/More](../../design-system/components/patterns.md#phone-more) | Pattern | Spec | `2056:527` | The menu drawer |
+| [Phone/Quick edit](../../design-system/components/patterns.md#phone-quick-edit) | Pattern | Spec | `2056:910` | "The builder needs a bigger screen" |
+
+The Touch and Phone variants of Input, Select, Text area, Stepper, Field, Button, Preview well, Template card and Composer are built here too, after their phases (L2, L3, L5, L6) have built the components themselves.

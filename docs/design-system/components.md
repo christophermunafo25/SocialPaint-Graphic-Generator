@@ -114,7 +114,7 @@ Each name links to its entry. Roadmap and Exploration components are marked.
 | Feedback | [Skeleton](components/atoms.md#skeleton), [Progress bar](components/atoms.md#progress-bar), [Tooltip](components/atoms.md#tooltip), [Spinner](components/atoms.md#spinner) |
 | Brand | [Logo/Lockup](components/atoms.md#logo-lockup), [Logo/Mark](components/atoms.md#logo-mark) |
 
-### Molecules (66)
+### Molecules (70)
 
 | Group | Components |
 |---|---|
@@ -132,8 +132,9 @@ Each name links to its entry. Roadmap and Exploration components are marked.
 | Settings | [Setting row](components/molecules.md#setting-row), [Workspace row](components/molecules.md#workspace-row), [Member row](components/molecules.md#member-row), [Invite bar](components/molecules.md#invite-bar), [Link table row](components/molecules.md#link-table-row) |
 | Generate | [Chat card](components/molecules.md#chat-card) |
 | Create templates | [Template list row](components/molecules.md#template-list-row) |
+| Mobile | [Touch row](components/molecules.md#touch-row), [Tab bar item](components/molecules.md#tab-bar-item), [Phone header](components/molecules.md#phone-header), [Action bar](components/molecules.md#action-bar) |
 
-### Organisms (13)
+### Organisms (15)
 
 | Group | Components |
 |---|---|
@@ -142,8 +143,9 @@ Each name links to its entry. Roadmap and Exploration components are marked.
 | Rails | [Pop-up](components/organisms.md#pop-up), [Inspector section/Position](components/organisms.md#inspector-section-position), [Inspector section/Layout](components/organisms.md#inspector-section-layout), [Inspector section/Typography](components/organisms.md#inspector-section-typography), [Inspector section/Fill](components/organisms.md#inspector-section-fill), [Inspector section/Form](components/organisms.md#inspector-section-form), [Inspector](components/organisms.md#inspector), [Layers panel](components/organisms.md#layers-panel) |
 | Feedback | [Modal](components/organisms.md#modal) |
 | Content | [Card](components/organisms.md#card) |
+| Mobile | [Tab bar](components/organisms.md#tab-bar), [Sheet](components/organisms.md#sheet) |
 
-### Patterns (61)
+### Patterns (67)
 
 | Group | Components |
 |---|---|
@@ -154,4 +156,5 @@ Each name links to its entry. Roadmap and Exploration components are marked.
 | Brand Studio | [Studio section tile](components/patterns.md#studio-section-tile), [Setup banner](components/patterns.md#setup-banner), [Manager header](components/patterns.md#manager-header), [Asset grid](components/patterns.md#asset-grid), [Style list](components/patterns.md#style-list), [Import source card](components/patterns.md#import-source-card), [Brand Studio nav](components/patterns.md#brand-studio-nav) (Roadmap), [Palette family](components/patterns.md#palette-family) (Roadmap), [Color roles card](components/patterns.md#color-roles-card) (Roadmap), [Pairings grid](components/patterns.md#pairings-grid) (Roadmap), [Scheme card](components/patterns.md#scheme-card) (Roadmap), [Type specimen card](components/patterns.md#type-specimen-card) (Roadmap), [Type roles card](components/patterns.md#type-roles-card) (Roadmap), [Element list](components/patterns.md#element-list) (Roadmap), [Element rules](components/patterns.md#element-rules) (Roadmap), [Proposed rules card](components/patterns.md#proposed-rules-card) (Roadmap), [Learned card](components/patterns.md#learned-card) (Roadmap), [Coverage card](components/patterns.md#coverage-card) (Exploration), [Reference card](components/patterns.md#reference-card) (Roadmap) |
 | Insights | [Insights summary](components/patterns.md#insights-summary), [Insights filters](components/patterns.md#insights-filters), [Stat row](components/patterns.md#stat-row), [Chart card](components/patterns.md#chart-card), [Ranked list card](components/patterns.md#ranked-list-card) |
 | Settings | [Settings nav](components/patterns.md#settings-nav), [Settings card](components/patterns.md#settings-card) |
+| Mobile | [Phone/Brand Templates](components/patterns.md#phone-brand-templates), [Phone/Fill](components/patterns.md#phone-fill), [Phone/Generate](components/patterns.md#phone-generate), [Phone/Generate thread](components/patterns.md#phone-generate-thread), [Phone/More](components/patterns.md#phone-more), [Phone/Quick edit](components/patterns.md#phone-quick-edit) |
 

@@ -148,6 +148,7 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `tracking/*` (6), `shadow/raised`, `bevel/top`, `bevel/bottom`, `glow/accent`, `type/size/24`, `30`, `40`, `44` | Removed | Unused or resolved to nothing (J20) |
 | `Elevation/1 Raised`, `Elevation/2 Overlay`, `Elevation/3 Floating`, `Glow/Accent`, `Grain/Coarse` | Replaced by `Elevation/Overlay`, `Elevation/Floating`, `Elevation/Thumb`, `Elevation/Composer`, each bound to `shadow/*` | Only what floats casts a shadow |
 | 171 variables, 20 text styles, 4 effect styles | Descriptions written | Every token says where it is used |
+| `size/touch` (44), Touch/Value (Regular 16/22, -2.5%) | Added | Touch density for phones and tablets (D37, J29) |
 
 The Studio file's history (2026-12-10 and the Inter switch on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19.
 
@@ -160,5 +161,5 @@ Do not use these in new work. Each has a replacement and leaves when its last us
 | `design/tokens/master.tokens.json`, `design/tokens/figma-export/code.js`, the Studio file as a token source | `design/tokens/library/` and the library file (Phase L1 retires them) |
 | `--elevation-1-raised`, `--elevation-2-overlay`, `--elevation-3-floating`, `--shadow-raised`, `--glow-accent`, `--bevel-*` | Section 6 |
 | `stroke/thin` | `stroke/hairline` |
-| `size/control-lg` outside sign in and onboarding | `size/control-md` |
+| `size/control-lg` outside sign in, onboarding and the phone composer | `size/control-md` |
 | The Compact styles and `size/control-compact` outside the editor rails | Default density (`foundations.md` section 7) |

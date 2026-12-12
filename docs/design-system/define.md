@@ -15,7 +15,7 @@ The system exists to change outcomes for the people who build with SocialPaint, 
 
 **Success signals.** A new screen needs no new token and no one-off value. Every route is built only from library components. Pull requests list zero unplanned tokens, components or strings. The `phase-reviewer` finds no rule breaks. `npm run ds:tokens:check` and `npm run ds:docs:check` pass. Every route matches its library components in both themes.
 
-**Non-goals.** Copying Figma's interface, layout or iconography. Template artwork and tenant brand content. The marketing site. Native mobile apps. New product features before the restyle lands.
+**Non-goals.** Copying Figma's interface, layout or iconography. Template artwork and tenant brand content. The marketing site. Native mobile apps (the web app is designed for phones, D37). New product features before the restyle lands.
 
 ## 2. Principles
 
@@ -36,7 +36,7 @@ Each principle names the decision it changes, the trade-off it settles and an ex
 
 | Status | What |
 |---|---|
-| **Covered now** | The whole app: the shell (Sidebar, page header, mobile bar), Brand Templates (library, template page, fill, bulk fill), Generate (home, chat, history), Create templates (library, New template, template page, the editor in Design and Form, the public link page), Brand Studio (overview and every manager), Insights, Settings, sign in and onboarding. Tokens, text and effect styles, 169 components, the icon set and the logo |
+| **Covered now** | The whole app: the shell (Sidebar, page header, and the Tab bar on phones), Brand Templates (library, template page, fill, bulk fill), Generate (home, chat, history), Create templates (library, New template, template page, the editor in Design and Form, the public link page), Brand Studio (overview and every manager), Insights, Settings, sign in and onboarding. Tokens, text and effect styles, 181 components (12 of them for phones), the icon set and the logo |
 | **Roadmap** (built in later phases, each with CJ's go-ahead) | Test mode and its panels, Checks and Activity on the template page, drafts, Canva links and describe-to-create on New template, Community starters, command search (R5), Brand Studio's roadmap navigation, palette families, color roles, pairings, schemes, type roles, element rules, proposed rules and References. Every one is marked Roadmap in `components.json` |
 | **Exploration** | The coverage card in Brand Studio. A direction only |
 | **Excluded** | Template artwork and tenant brand content, which are content and never chrome. The marketing site. Native mobile apps |

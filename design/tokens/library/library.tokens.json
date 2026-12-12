@@ -2111,7 +2111,14 @@
       "type": "FLOAT",
       "value": 40,
       "scopes": ["WIDTH_HEIGHT"],
-      "description": "40. Sign-in and onboarding forms only."
+      "description": "40. Sign-in and onboarding forms only; Attach and Send in the phone composer."
+    },
+    "size/touch": {
+      "css": "--size-touch",
+      "type": "FLOAT",
+      "value": 44,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "44. The smallest touch target on phones and tablets: Touch fields and selects, Button L, tab bar items, sheet and list rows. Smaller controls keep a 44 hit area."
     },
     "size/control-compact": {
       "css": "--size-control-compact",
@@ -2244,7 +2251,7 @@
       "type": "FLOAT",
       "value": 16,
       "scopes": ["FONT_SIZE"],
-      "description": "16px. Used by Title/Group."
+      "description": "16px. Used by Title/Group, Touch/Value."
     },
     "type/size/18": {
       "css": "--type-size-18",
@@ -2692,6 +2699,23 @@
       },
       "class": ".t-compact-value-strong",
       "description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only."
+    },
+    "Touch/Value": {
+      "family": "Inter",
+      "style": "Regular",
+      "weight": 400,
+      "size": 16,
+      "lineHeight": "22px",
+      "letterSpacing": "-2.5%",
+      "textCase": "ORIGINAL",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/16",
+        "weight": "type/weight/regular",
+        "family": "font/sans"
+      },
+      "class": ".t-touch-value",
+      "description": "Values in Touch fields, selects and text areas, and the phone composer. 16 keeps iOS from zooming the page when a field takes focus."
     }
   },
   "effectStyles": {

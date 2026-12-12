@@ -2,13 +2,15 @@
 
 # Organisms
 
-Shared structures built from molecules: the shell, menus, dialogs, cards and the editor rails. 13 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Shared structures built from molecules: the shell, menus, dialogs, cards and the editor rails. 15 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
 | [Card](#card) | Content | Spec | `Card` |
 | [Modal](#modal) | Feedback | Spec | `Modal` |
 | [Menu](#menu) | Menus | Spec | `Menu` |
+| [Tab bar](#tab-bar) | Mobile | Spec | `TabBar` |
+| [Sheet](#sheet) | Mobile | Spec | `Sheet` |
 | [Pop-up](#pop-up) | Rails | Spec | `FillPicker` |
 | [Inspector section/Position](#inspector-section-position) | Rails | Spec | `AlignControls` |
 | [Inspector section/Layout](#inspector-section-layout) | Rails | Spec | `InspectorControls` |
@@ -111,6 +113,68 @@ A floating list of actions or options.
 **Built from.** [Menu item](molecules.md#menu-item), [Divider](atoms.md#divider)
 
 **Code notes.** MenuPanel, MenuItem, MenuLabel, MenuDivider, RowMenu, RowContextMenu.
+
+## Mobile
+
+<a id="tab-bar"></a>
+
+### Tab bar
+
+**Spec** · Figma `2051:1964` · Code `TabBar` in `src/app/components/mobile/TabBar.tsx`
+
+Phone and tablet navigation below 1024.
+
+**Use**
+
+- Brand Templates, Generate and More on every tab root and on screens pushed from them.
+- More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account.
+
+**Avoid**
+
+- Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.
+- A fourth tab without a decision.
+
+**Properties.** Active Brand Templates | Generate | More.
+
+**States and look.** surface/shell with a border/subtle hairline on top; three equal Tab bar items over the bottom safe area. Fixed; content pads its bottom by the bar.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Tokens.** surface/shell, border/subtle.
+
+**Built from.** [Tab bar item](molecules.md#tab-bar-item)
+
+**Code notes.** AppShell.tsx renders it instead of the Sidebar below 1024.
+
+<a id="sheet"></a>
+
+### Sheet
+
+**Spec** · Figma `2053:197` · Code `Sheet` in `src/app/components/mobile/Sheet.tsx`
+
+A panel that rises from the bottom of a phone screen.
+
+**Use**
+
+- Options: every Menu and Select list on phones (platform filter, workspace switcher, format, size), one Touch row per choice.
+- Field: one quick edit (a headline, a name) with a Touch Text area and Done.
+
+**Avoid**
+
+- Long forms: push a screen instead.
+- Dark menu styling: sheets are light panels in both themes, like pop-ups.
+
+**Properties.** Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).
+
+**States and look.** surface/raised, radius/xl on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.
+
+**Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
+
+**Tokens.** surface/raised, surface/scrim, border/strong, radius/xl, Elevation/Floating, Title/Group.
+
+**Built from.** [Touch row](molecules.md#touch-row), [Icon button](atoms.md#icon-button), [Text area](atoms.md#text-area), [Button](atoms.md#button)
+
+**Code notes.** Menu and Select render as a Sheet when the pointer is coarse and the viewport is under 768.
 
 ## Rails
 
@@ -329,7 +393,7 @@ The app navigation.
 
 **Use**
 
-- Expanded 240 on every app page; Collapsed 68 on demand; below 1024 it becomes the mobile bar.
+- Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).
 - Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Brand Templates, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row.
 
 **Avoid**

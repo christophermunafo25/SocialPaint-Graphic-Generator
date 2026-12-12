@@ -105,4 +105,4 @@ Rank work by the goals first (one product, no guessing, quiet precision, templat
 |---|---|---|
 | 2026-12-10 | DS 0 · Studio system | The Studio file becomes the source; the kit in `docs/design-system/`; no code changes |
 | 2026-12-11 | DS 1 · Studio restyle | S1 (#243) to S7: tokens from the Studio file, Solar icons, flat cards and the new logo; the 240 shell and the page header; every area on the kit; the readiness tests pass 15 of 15 |
-| 2026-12-11 | DS 2 · Component library | The library copy becomes the source (D23): the Figma-inspired restyle (D20), 169 components with specs in `components.json`, library token outputs, the size-based tracking scale (D33, D35), the 20-area docs and the L1 to L12 program. No app code changes yet |
+| 2026-12-11 | DS 2 · Component library | The library copy becomes the source (D23): the Figma-inspired restyle (D20), 181 components with specs in `components.json` (12 for phones, D37), library token outputs, the size-based tracking scale (D33, D35), the 20-area docs and the L1 to L13 program. No app code changes yet |

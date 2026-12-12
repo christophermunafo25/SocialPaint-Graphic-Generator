@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 61 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 67 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -45,6 +45,12 @@ Organisms composed for one product area, with the route each one serves. 61 comp
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
 | [Ranked list card](#ranked-list-card) | Insights | Spec | `TopTemplatesCard` |
+| [Phone/Brand Templates](#phone-brand-templates) | Mobile | Spec | `BrandTemplatesPage` |
+| [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
+| [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
+| [Phone/Generate thread](#phone-generate-thread) | Mobile | Spec | `ChatThread` |
+| [Phone/More](#phone-more) | Mobile | Spec | `MoreScreen` |
+| [Phone/Quick edit](#phone-quick-edit) | Mobile | Spec | `QuickEdit` |
 | [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
 | [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
 | [App shell](#app-shell) | Shell | Spec | `AppShell` |
@@ -427,12 +433,13 @@ A template in a card grid.
 - Members: details show pixel size and variation count; exports and variation dots hidden.
 - Admins: details show use case and sizes, variation dots and exports.
 - Grid gaps 16; four across at 1440, three under 1280.
+- Size=Phone in the two-column phone grid (Phone/Brand Templates, Phone/Generate).
 
 **Avoid**
 
 - A card frame around the thumbnail: the thumbnail leads and carries the border.
 
-**Properties.** State Default | Hover | Loading. Name, Details, Exports (text).
+**Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
 
 **States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/lg; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
 
@@ -1076,12 +1083,13 @@ Where a request starts.
 
 - Generate: the chat composer with Detail tags, the template Select, the inline Stepper (1 to 4, default 2) and Send. Enter sends; Shift Enter adds a line.
 - New template: the paste target for a Figma link.
+- Size=Phone docked at the bottom of Phone/Generate and the thread.
 
 **Avoid**
 
 - Describe-to-create, Canva links and the size Select on New template before their Roadmap phase.
 
-**Properties.** Kind New template | Generate.
+**Properties.** Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).
 
 **States and look.** surface/field, border/field, radius/composer; Generate adds Elevation/Composer.
 
@@ -1284,6 +1292,180 @@ A ranked list with share bars.
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
 **Built from.** [Button](atoms.md#button)
+
+## Mobile
+
+<a id="phone-brand-templates"></a>
+
+### Phone/Brand Templates
+
+**Spec** · Figma `2054:161` · Code `BrandTemplatesPage` in `src/app/components/templates/` · Route `/templates`
+
+The member library on a phone.
+
+**Use**
+
+- Phone header Root with Search, platform chips, then each size as a section: Label/L title, View all, and a two-column grid of Template card Size=Phone, 12 apart and 20 between rows.
+- Tab bar with Brand Templates active.
+
+**Avoid**
+
+- Sideways shelves and half-visible cards.
+- Chips that run past the content padding: the row scrolls and bleeds to the screen edge, or the extra platforms move into a Sheet.
+
+**Properties.** No properties.
+
+**States and look.** Search opens a full-width Touch Input under the header.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** space/12, space/16, space/20.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Platform chip](molecules.md#platform-chip), [Template card](#template-card), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** phone layout in L13.
+
+<a id="phone-fill"></a>
+
+### Phone/Fill
+
+**Spec** · Figma `2054:544` · Code `TemplateFillPage` in `src/app/components/templates/` · Route `/templates/:id, /l/:token`
+
+Filling a template on a phone, signed in or from a public link.
+
+**Use**
+
+- The graphic in a surface/stage well, then Variation as 24 Color dots 20 apart, Size as a Touch Select, then every field as a Touch Field and the Caption box.
+- Download stays fixed in the Action bar; the page pads its bottom so no field sits under it.
+- Member: Phone header Pushed with More (Bulk fill, Public link) in a Sheet. Public link: the workspace mark and name instead of Back.
+
+**Avoid**
+
+- The tab bar: fill is a focused flow.
+- Helper lines under fields.
+
+**Properties.** Kind Member | Public link.
+
+**States and look.** No preview toggle: the graphic updates as fields change, and tapping it opens it full screen.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/stage, radius/xl, space/16, space/20.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Color dot](atoms.md#color-dot), [Action bar](molecules.md#action-bar)
+
+**Code notes.** PublicLinkPage for Public link.
+
+<a id="phone-generate"></a>
+
+### Phone/Generate
+
+**Spec** · Figma `2055:382` · Code `GeneratePage` in `src/app/components/generate/` · Route `/generate`
+
+Generate home on a phone.
+
+**Use**
+
+- Phone header Root with History, Recent as a two-column grid of Template card Size=Phone (the chat name and platform and date), and Composer Size=Phone docked above the Tab bar.
+
+**Avoid**
+
+- A second heading above Recent: the header names the tab.
+
+**Properties.** No properties.
+
+**States and look.** With no chats, Recent hides and the composer moves up under the header.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Phone header](molecules.md#phone-header), [Template card](#template-card), [Composer](#composer), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** phone layout in L13.
+
+<a id="phone-generate-thread"></a>
+
+### Phone/Generate thread
+
+**Spec** · Figma `2055:550` · Code `ChatThread` in `src/app/components/chat/` · Route `/generate/:id`
+
+A Generate chat on a phone.
+
+**Use**
+
+- Phone header Pushed with New chat; your message in a surface/sunken bubble on the right; the reply text, size Chips, the graphic in a stage well, Edit, Download and Copy as Icon buttons 12 apart, and the Caption box.
+- Composer Size=Phone docked at the bottom with the safe area; no Tab bar.
+
+**Avoid**
+
+- The desktop Result card at phone width.
+
+**Properties.** No properties.
+
+**States and look.** The composer rises with the keyboard; the thread scrolls under the header.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Phone header](molecules.md#phone-header), [Chip](atoms.md#chip), [Icon button](atoms.md#icon-button), [Caption box](molecules.md#caption-box), [Composer](#composer)
+
+**Code notes.** phone layout in L13.
+
+<a id="phone-more"></a>
+
+### Phone/More
+
+**Spec** · Figma `2056:527` · Code `MoreScreen` in `src/app/components/mobile/MoreScreen.tsx` · Route `More tab`
+
+Everything that is not a tab, on a phone.
+
+**Use**
+
+- The workspace (opens the workspace Sheet), Studio for admins (Creator, Brand Studio, Insights), Settings and Appearance (System, Light, Dark), the account row, then Terms of Service and Privacy Policy.
+- Members see the workspace, Settings, Appearance and the account.
+
+**Avoid**
+
+- Terms and Privacy at the foot of every app screen: they live here.
+
+**Properties.** No properties.
+
+**States and look.** Group cards are border/card hairlines at radius/xl with 4 padding around Touch rows.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** border/card, radius/xl, space/24.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** new in L13.
+
+<a id="phone-quick-edit"></a>
+
+### Phone/Quick edit
+
+**Spec** · Figma `2056:910` · Code `QuickEdit` in `src/app/components/mobile/QuickEdit.tsx` · Route `/template-builder/:id`
+
+Quick edits to a template on a phone.
+
+**Use**
+
+- Admins change text, swap images and switch the variation, then Publish from the Action bar. Each editable element is a Touch row with its current value.
+- Editing opens a Sheet Kind=Field with the selection outlined in editor/selection on the graphic.
+
+**Avoid**
+
+- Layout, sizes, layers, the inspector and building new templates: those stay on desktop, and New template is hidden below 1024.
+
+**Properties.** State Elements | Editing.
+
+**States and look.** Back asks before leaving with unpublished changes.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/stage, editor/selection, surface/scrim.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Color dot](atoms.md#color-dot), [Sheet](organisms.md#sheet), [Action bar](molecules.md#action-bar)
+
+**Code notes.** replaces the "needs a bigger screen" block in L13.
 
 ## Settings
 

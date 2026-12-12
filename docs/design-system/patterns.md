@@ -64,6 +64,24 @@ These parts of the product have no library pattern yet. Until CJ adds one, a pha
 |---|---|---|
 | The public fill page | `/l/:token` | Today's layout with library components; CJ's reimagined exploration lives in a separate file and waits for his call (Q10) |
 | Sign in and onboarding screens | Auth, `/onboarding` | Today's layouts with library components at `size/control-lg` (Q12) |
-| The mobile bar | Below 1024 | Today's behavior, restyled with Nav item and the Sidebar's tokens |
+| Admin areas on phones (Creator library, Brand Studio, Insights, Settings) | Below 1024, reached from More | One column of Touch components; Settings as a list of sections, then the section; no phone pattern yet (D37) |
+| Bulk fill and Generate history on phones | Below 1024 | Bulk fill as one column with the Upload drop zone and a Touch Select per column; history as Phone/Generate's grid under a Pushed Phone header |
 | Generate chat messages | `/generate/c/:id` | Today's message layout with library text styles, Tags and Avatar |
 | Image cropper, icon picker, gradient editor internals | The editor | Today's behavior inside the Pop-up shell |
+
+## 5. Phones and tablets
+
+Below 1024 the Sidebar gives way to the Tab bar and Phone header (`foundations.md` section 12). Each member route has a phone pattern on the library's Mobile page.
+
+| Route | Phone pattern | Shell |
+|---|---|---|
+| `/templates` | [Phone/Brand Templates](components/patterns.md#phone-brand-templates) | Tab bar, Brand Templates active |
+| `/templates/:id` | [Phone/Fill](components/patterns.md#phone-fill) Member | Focused: Back, Action bar |
+| `/l/:token` | [Phone/Fill](components/patterns.md#phone-fill) Public link | Focused: the workspace, Action bar |
+| `/generate` | [Phone/Generate](components/patterns.md#phone-generate) | Tab bar, Generate active |
+| `/generate/c/:id` | [Phone/Generate thread](components/patterns.md#phone-generate-thread) | Focused: Back, docked composer |
+| More (a tab, no route of its own) | [Phone/More](components/patterns.md#phone-more) | Tab bar, More active |
+| `/template-builder/:id` | [Phone/Quick edit](components/patterns.md#phone-quick-edit) | Focused: Back, Action bar |
+
+Screens pushed from a tab keep the Tab bar with their tab active (Generate history, a Settings section). Every Menu and Select becomes a [Sheet](components/organisms.md#sheet). New template is hidden below 1024.
+
