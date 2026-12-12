@@ -108,6 +108,7 @@ export function PublicLinksCard({
                 <Button
                   kind="neutral"
                   size="sm"
+                  className="sp-in-links__copy"
                   icon={copiedId === row.linkId ? CheckIcon : CopyIcon}
                   disabled={row.token === null}
                   title={row.token === null ? NOT_COPYABLE : undefined}

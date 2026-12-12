@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftIcon, DownloadIcon, SpreadsheetIcon } from "@/app/components/icons";
+import { DownloadIcon, SpreadsheetIcon } from "@/app/components/icons";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { stores } from "@/lib/stores";
@@ -83,8 +83,14 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   const template = templateState.status === "ready" ? templateState.data : null;
 
   // Every state keeps the page's header row, so nothing jumps as the
-  // template loads.
-  const header = <PageHeader title="Bulk fill" />;
+  // template loads. The trail goes one level up, to the template's fill
+  // page (patterns.md section 2), and names it once it is known.
+  const header = (
+    <BulkHeader
+      templateName={template?.name}
+      onBack={() => navigate({ name: "template", templateId })}
+    />
+  );
   if (templateState.status === "loading") {
     return (
       <Page header={header}>
@@ -120,7 +126,6 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   if (template.status !== "published") {
     return (
       <Page header={header}>
-        <BackLink onClick={() => navigate({ name: "template", templateId })} />
         <p className="t-body-s text-center py-24" style={muted}>
           Publish this template before filling it in bulk.
         </p>
@@ -130,11 +135,11 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   return <BulkFill template={template} kit={kit} />;
 }
 
-function BackLink({ onClick }: { onClick(): void }) {
+function BulkHeader({ templateName, onBack }: { templateName?: string; onBack(): void }) {
   return (
-    <Button kind="neutral" size="sm" icon={ArrowLeftIcon} onClick={onClick} className="mb-5">
-      Back to the template
-    </Button>
+    <PageHeader
+      crumbs={[{ label: templateName ?? "Template", onClick: onBack }, { label: "Bulk fill" }]}
+    />
   );
 }
 
@@ -299,9 +304,14 @@ function BulkFill({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   return (
-    <Page header={<PageHeader title="Bulk fill" />}>
-      <BackLink onClick={() => navigate({ name: "template", templateId: template.id })} />
-
+    <Page
+      header={
+        <BulkHeader
+          templateName={template.name}
+          onBack={() => navigate({ name: "template", templateId: template.id })}
+        />
+      }
+    >
       {/* The off-screen canvas is mounted for the whole visit, so the
           background and fonts are resolved once, before the first row. */}
       <BulkExportStage ref={stageRef} schema={template} brandKit={kit} />

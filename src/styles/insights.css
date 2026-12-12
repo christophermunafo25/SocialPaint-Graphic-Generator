@@ -395,6 +395,19 @@
     min-width: 0;
     max-width: 120px;
   }
+  /* A phone has no room for the Copy label beside two counts: the button
+     turns square on its icon, and keeps its accessible name. */
+  .sp-in-links__table td.sp-in-links__num {
+    width: 48px;
+    min-width: 48px;
+  }
+  .sp-in-links__copy.ui-btn[data-size="sm"] {
+    width: var(--size-control-sm);
+    padding: 0;
+  }
+  .sp-in-links__copy > .t-label-s {
+    display: none;
+  }
 }
 
 /* The whole-page empty state (D12): the title and the way in. */
