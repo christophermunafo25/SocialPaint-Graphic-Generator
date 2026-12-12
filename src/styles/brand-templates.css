@@ -802,10 +802,13 @@ button.sp-tcard {
 .sp-pub__role[data-empty] {
   color: var(--text-secondary);
 }
+/* Three lines at most. The clamp's clip is the padding box, so the space
+   under the caption is margin: as padding, the top of a fourth line showed
+   in it under the ellipsis. */
 .sp-pub__caption {
   display: -webkit-box;
-  margin: 0;
-  padding: 0 var(--space-16) var(--space-12);
+  margin: 0 0 var(--space-12);
+  padding: 0 var(--space-16);
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;

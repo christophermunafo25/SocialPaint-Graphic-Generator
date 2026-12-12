@@ -42,6 +42,16 @@ describe("authorFields", () => {
     expect(found.photo).toBeNull();
   });
 
+  it("takes no photo of an event, product or logo for the person's face", () => {
+    const found = authorFields([
+      field("event_photo", { type: "image", label: "Event photo" }),
+      field("product_picture", { type: "image", label: "Product picture" }),
+      field("logo_photo", { type: "image", label: "Logo photo" }),
+      field("your_photo", { type: "image", label: "Your photo" }),
+    ]);
+    expect(found.photo?.fieldKey).toBe("your_photo");
+  });
+
   it("skips fixed elements", () => {
     expect(authorFields([field("name", { label: "Name", static: true })]).name).toBeNull();
   });
