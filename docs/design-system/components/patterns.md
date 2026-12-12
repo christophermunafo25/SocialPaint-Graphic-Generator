@@ -434,7 +434,7 @@ A template in a card grid.
 
 **Properties.** State Default | Hover | Loading. Name, Details, Exports (text).
 
-**States and look.** Thumbnail first: Preview well with a border/raised hairline at radius/lg (border/card-hover on hover, More revealed); name Label/M and details Caption/M under it. Loading shows skeletons of the same shape.
+**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/lg; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
 
 **Accessibility.** The card is a link to the template; More is a labelled Icon button.
 
@@ -559,7 +559,7 @@ Filters a card grid.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Built from.** [Chip](atoms.md#chip), [Select](atoms.md#select), [Segmented control](molecules.md#segmented-control)
+**Built from.** [Icon button](atoms.md#icon-button), [Search field](molecules.md#search-field), [Select](atoms.md#select), [Segmented control](molecules.md#segmented-control)
 
 <a id="sources-row"></a>
 

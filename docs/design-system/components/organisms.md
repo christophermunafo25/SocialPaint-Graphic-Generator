@@ -339,7 +339,7 @@ The app navigation.
 
 **Properties.** Layout Expanded | Collapsed.
 
-**States and look.** surface/shell with a border/subtle hairline on the right; 12 padding, 24 between groups; every icon and label on one 24 line when expanded; collapsed icons on the rail axis with Tooltips, the workspace as an initials avatar and the theme toggle above Settings.
+**States and look.** surface/shell with a border/subtle hairline on the right; 12 padding, 24 between groups; every icon and label on one 24 line when expanded; collapsed icons on the rail axis with Tooltips, the workspace as its square 30 mark under the logo (never a round avatar, which means a person) and the theme toggle above Settings.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
@@ -366,7 +366,7 @@ The top of every app page.
 - The area icon in the header; it lives in the Sidebar.
 - A subtitle that explains the page.
 
-**Properties.** Title, Meta (text). Show breadcrumb, Show meta (boolean).
+**Properties.** Title, Meta (text). Show breadcrumb (off on an area root), Show meta, Show secondary action (boolean).
 
 **States and look.** Meta Body/S on text/secondary built from real counts.
 

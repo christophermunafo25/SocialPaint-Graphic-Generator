@@ -1724,7 +1724,7 @@ One person in Settings People.
 
 **Properties.** Kind You | Member | Invited.
 
-**States and look.** Avatar, name and email, role Select, More (Remove, Transfer ownership).
+**States and look.** Avatar, name and email, role Select, More (Remove, Transfer ownership). Invited puts Resend before the role, so the role and More line up with every other row.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 

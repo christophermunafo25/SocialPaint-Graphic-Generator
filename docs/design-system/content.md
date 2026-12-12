@@ -22,7 +22,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 | No "it's not X, it's Y" and no "From X to Y" | Templates for every size | From one size to every size |
 | Never "ship" or "shipped" | Published, Live | Shipped |
 | Numbers carry their unit and use numerals | 1080 × 1350 px, 3 sizes, 12 exports | three sizes |
-| Meta joins facts with a middle dot | 21 templates · 3 in progress | 21 templates, 3 in progress |
+| Meta joins facts with a middle dot | 21 templates · 18 published | 21 templates, 18 published |
 | Dates are short and relative when recent | Edited 2 days ago, Ends Dec 20 | Last edited on 12/09/2026 at 14:02 |
 | Truncate with an ellipsis and keep the full text in a Tooltip | Holiday open house for… | Holiday open house fo |
 
@@ -61,7 +61,7 @@ The product's words. Use these and only these.
 
 ## 4. Patterns of copy
 
-- **Page meta.** Built from real counts and dates: "21 templates · 3 in progress", "Edited 2 days ago by CJ Munafo". Never a description of the page.
+- **Page meta.** Built from real counts and dates: "21 templates · 18 published", "Edited 2 days ago by CJ Munafo". Never a description of the page.
 - **Empty states.** An icon, a short title that names what is missing ("No templates yet"), and one Primary action. No sentence explaining the feature. When a filter empties a grid, the action clears the filter.
 - **Errors.** The Error state's title says what failed ("Couldn't load public links"); its detail says what to do ("Check your connection and try again"); its action is Retry. Field errors sit under the field in Caption/M and say what to fix ("Enter an email address").
 - **Confirmations.** A finished action out of view confirms in a Toast that names the result in two or three words ("Link copied", "Template duplicated") with at most one action (Undo). A finished action in view confirms in place (an icon swaps to a check for 2 seconds).

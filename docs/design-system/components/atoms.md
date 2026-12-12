@@ -610,11 +610,11 @@ A brand or variation color as a dot.
 
 **Properties.** Size 12 | 24. State Default | Selected.
 
-**States and look.** Fill is content; border/strong hairline; Selected adds a 1.5 text/primary ring.
+**States and look.** Fill is content; a 1px border/control ring inside so dark and light colors both show on every surface in both themes; Selected adds a 1.5 text/primary ring.
 
 **Accessibility.** When it is a choice (24), it is a radio named by the variation (Variation 1). Otherwise decorative.
 
-**Tokens.** border/strong, text/primary.
+**Tokens.** border/control, text/primary.
 
 **Code notes.** no standalone component yet (Phase L2).
 
@@ -634,9 +634,9 @@ The stage a template render sits on.
 
 - Restyling the render inside it: template content keeps the tenant fonts and colors.
 
-**Properties.** Size Card | Draft | Tile | Cell.
+**Properties.** Size Card | Draft | Tile | Cell. Aspect Portrait | Square | Story | Landscape: set it to the template size the well shows.
 
-**States and look.** surface/stage; the render is centered at its true aspect with a border/raised hairline.
+**States and look.** surface/stage; the render is centered at its true aspect (4:5, 1:1, 9:16 or 1.91:1) at 84% of the well, with a border/raised hairline. Never a portrait frame for a square, story or landscape size.
 
 **Accessibility.** Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.
 

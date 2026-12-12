@@ -630,9 +630,9 @@
         "A chosen fill in the editor: use Swatch."
       ],
       "api": "Size 12 | 24. State Default | Selected.",
-      "states": "Fill is content; border/strong hairline; Selected adds a 1.5 text/primary ring.",
+      "states": "Fill is content; a 1px border/control ring inside so dark and light colors both show on every surface in both themes; Selected adds a 1.5 text/primary ring.",
       "accessibility": "When it is a choice (24), it is a radio named by the variation (Variation 1). Otherwise decorative.",
-      "tokens": "border/strong, text/primary.",
+      "tokens": "border/control, text/primary.",
       "code": {
         "component": "VariationTile",
         "file": "src/app/components/primitives/Previews.tsx",
@@ -656,8 +656,8 @@
       "avoid": [
         "Restyling the render inside it: template content keeps the tenant fonts and colors."
       ],
-      "api": "Size Card | Draft | Tile | Cell.",
-      "states": "surface/stage; the render is centered at its true aspect with a border/raised hairline.",
+      "api": "Size Card | Draft | Tile | Cell. Aspect Portrait | Square | Story | Landscape: set it to the template size the well shows.",
+      "states": "surface/stage; the render is centered at its true aspect (4:5, 1:1, 9:16 or 1.91:1) at 84% of the well, with a border/raised hairline. Never a portrait frame for a square, story or landscape size.",
       "accessibility": "Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.",
       "tokens": "surface/stage, border/raised, radius/md.",
       "code": {
@@ -2473,7 +2473,7 @@
         "Changing your own role."
       ],
       "api": "Kind You | Member | Invited.",
-      "states": "Avatar, name and email, role Select, More (Remove, Transfer ownership).",
+      "states": "Avatar, name and email, role Select, More (Remove, Transfer ownership). Invited puts Resend before the role, so the role and More line up with every other row.",
       "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
       "tokens": "Label/M, Caption/M.",
       "code": {
@@ -2676,7 +2676,7 @@
         "New nav items without a decision."
       ],
       "api": "Layout Expanded | Collapsed.",
-      "states": "surface/shell with a border/subtle hairline on the right; 12 padding, 24 between groups; every icon and label on one 24 line when expanded; collapsed icons on the rail axis with Tooltips, the workspace as an initials avatar and the theme toggle above Settings.",
+      "states": "surface/shell with a border/subtle hairline on the right; 12 padding, 24 between groups; every icon and label on one 24 line when expanded; collapsed icons on the rail axis with Tooltips, the workspace as its square 30 mark under the logo (never a round avatar, which means a person) and the theme toggle above Settings.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "surface/shell, border/subtle, layout/sidebar-width.",
       "code": {
@@ -2710,7 +2710,7 @@
         "The area icon in the header; it lives in the Sidebar.",
         "A subtitle that explains the page."
       ],
-      "api": "Title, Meta (text). Show breadcrumb, Show meta (boolean).",
+      "api": "Title, Meta (text). Show breadcrumb (off on an area root), Show meta, Show secondary action (boolean).",
       "states": "Meta Body/S on text/secondary built from real counts.",
       "accessibility": "The title is the page h1.",
       "tokens": "Title/Page, Body/S, text/secondary.",
@@ -3112,7 +3112,7 @@
         "A card frame around the thumbnail: the thumbnail leads and carries the border."
       ],
       "api": "State Default | Hover | Loading. Name, Details, Exports (text).",
-      "states": "Thumbnail first: Preview well with a border/raised hairline at radius/lg (border/card-hover on hover, More revealed); name Label/M and details Caption/M under it. Loading shows skeletons of the same shape.",
+      "states": "Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/lg; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.",
       "accessibility": "The card is a link to the template; More is a labelled Icon button.",
       "tokens": "",
       "code": {
@@ -3434,7 +3434,8 @@
         "notes": ""
       },
       "composedOf": [
-        "Chip",
+        "Icon button",
+        "Search field",
         "Select",
         "Segmented control"
       ],
