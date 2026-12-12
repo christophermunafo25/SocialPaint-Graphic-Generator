@@ -126,6 +126,14 @@
       "css": "--alpha-white-60",
       "value": "#FFFFFF99"
     },
+    "alpha/frost-70": {
+      "css": "--alpha-frost-70",
+      "value": "#F5F9FCB3"
+    },
+    "alpha/graphite-70": {
+      "css": "--alpha-graphite-70",
+      "value": "#121212B3"
+    },
     "alpha/black-3": {
       "css": "--alpha-black-3",
       "value": "#00000008"
@@ -1885,6 +1893,66 @@
       "scopes": ["EFFECT_COLOR"],
       "description": "Color of Elevation/Thumb."
     },
+    "glass/fill": {
+      "css": "--glass-fill",
+      "light": "alpha/frost-70",
+      "dark": "alpha/graphite-70",
+      "resolved": {
+        "light": "#F5F9FCB3",
+        "dark": "#121212B3"
+      },
+      "primitive": {
+        "light": "alpha/frost-70",
+        "dark": "alpha/graphite-70"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The floating glass: a light tint at 70% in Light, a dark one in Dark (D39). Only on bars and composers that float over content: the fill footer and public link Download bar, the phone Action bar and Tab bar, the Generate composer. Controls on it stay solid."
+    },
+    "glass/highlight": {
+      "css": "--glass-highlight",
+      "light": "alpha/white-10",
+      "dark": "alpha/white-10",
+      "resolved": {
+        "light": "#FFFFFF1A",
+        "dark": "#FFFFFF1A"
+      },
+      "primitive": {
+        "light": "alpha/white-10",
+        "dark": "alpha/white-10"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The light caught on the glass edge, an inner shadow in Elevation/Glass."
+    },
+    "glass/edge": {
+      "css": "--glass-edge",
+      "light": "alpha/black-6",
+      "dark": "alpha/white-10",
+      "resolved": {
+        "light": "#00000010",
+        "dark": "#FFFFFF1A"
+      },
+      "primitive": {
+        "light": "alpha/black-6",
+        "dark": "alpha/white-10"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The glass hairline, a 1px inner shadow in Elevation/Glass."
+    },
+    "glass/shadow": {
+      "css": "--glass-shadow",
+      "light": "alpha/black-10",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#0000001A",
+        "dark": "#0000004D"
+      },
+      "primitive": {
+        "light": "alpha/black-10",
+        "dark": "alpha/black-30"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The soft shadow under the floating glass in Elevation/Glass."
+    },
     "shadow/composer-near": {
       "css": "--shadow-composer-near",
       "light": "alpha/black-5",
@@ -2791,7 +2859,7 @@
       ]
     },
     "Elevation/Composer": {
-      "description": "The Generate composer only.",
+      "description": "Unused since D39: the Generate composer floats as glass (Elevation/Glass). Kept until Phase L6 moves the composer to --elevation-glass, then removed.",
       "layers": [
         {
           "type": "DROP_SHADOW",
@@ -2808,6 +2876,45 @@
           "blur": 16,
           "spread": 0,
           "colorVar": "shadow/composer-far"
+        }
+      ]
+    },
+    "Elevation/Glass": {
+      "description": "The floating glass (D39): a 1px edge, a highlight, a soft shadow and Figma Glass (radius 32, refraction 0.29, depth 12) over glass/fill. Code: the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). Only on what floats over content: the fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer.",
+      "backdrop": {
+        "type": "GLASS",
+        "radius": 32,
+        "refraction": 0.29,
+        "depth": 12,
+        "lightAngle": 156,
+        "lightIntensity": 0.5,
+        "dispersion": 0.45,
+        "splay": 0.67
+      },
+      "layers": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 1,
+          "y": 1,
+          "blur": 10,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": 0,
+          "blur": 0,
+          "spread": 1,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 6,
+          "y": 6,
+          "blur": 25,
+          "spread": 0,
+          "colorVar": "glass/shadow"
         }
       ]
     }

@@ -148,6 +148,11 @@ for (const [name, style] of Object.entries(tokens.effectStyles)) {
     return `${e.type === "INNER_SHADOW" ? "inset " : ""}${px(e.x)} ${px(e.y)} ${px(e.blur)} ${px(e.spread || 0)} ${c}`;
   });
   composite.push(`--${slug(name)}: ${parts.join(", ")};`);
+  // Figma's Glass and background blur radius is twice the CSS blur radius.
+  if (style.backdrop)
+    composite.push(
+      `--${slug(name)}-backdrop: blur(${px(style.backdrop.radius / 2)}) saturate(180%);`,
+    );
 }
 
 // ---------------------------------------------------------------- CSS
@@ -275,6 +280,7 @@ for (const [name, s] of Object.entries(tokens.textStyles))
   });
 for (const [name, e] of Object.entries(tokens.effectStyles))
   setPath(dtcg.shadow, name.split("/"), {
+    ...(e.backdrop ? { $extensions: { "ai.socialpaint.backdrop": e.backdrop } } : {}),
     $type: "shadow",
     $value: e.layers.map((l) => ({
       offsetX: `${l.x}px`,
@@ -320,7 +326,7 @@ if (check) {
     scale: Object.keys(tokens.scale).length,
     context: Object.keys(tokens.context ?? {}).length,
     textStyles: classes.length,
-    effects: composite.length,
+    effects: Object.keys(tokens.effectStyles).length,
   };
   console.log(
     `Wrote design/tokens/library/tokens.css and tokens.dtcg.json ${JSON.stringify(counts)}`,

@@ -484,7 +484,7 @@ The member fill panel on a template page.
 **Use**
 
 - Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format pinned to the bottom.
+- Download with its format in a floating glass bar (D39): glass/fill with Elevation/Glass at radius/card, 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
 
 **Avoid**
 
@@ -1091,7 +1091,7 @@ Where a request starts.
 
 **Properties.** Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).
 
-**States and look.** surface/field, border/field, radius/composer; Generate adds Elevation/Composer.
+**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): glass/fill with Elevation/Glass and no border, docked over the thread on desktop and phones.
 
 **Accessibility.** A form; the text area is labelled by the page question; Send is a labelled button.
 

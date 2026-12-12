@@ -6,12 +6,12 @@ The token model, how to pick a token, how tokens move from Figma to code, and ex
 
 | Collection | Modes | Count | Holds |
 |---|---|---|---|
-| Primitives | Value | 68 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
-| Color | Light, Dark | 109 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
+| Primitives | Value | 70 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
+| Color | Light, Dark | 113 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
 | Scale | Value | 63 | Space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion durations and easings |
 | Context | App, Editor | 2 | Values that change with where they are used: `radius/control` and `radius/card`. App holds a number; Editor aliases a Scale token. The template editor sets Editor (D38) |
 
-Plus 21 text styles bound to `type/size/*`, `type/weight/*` and `font/sans`, and 4 effect styles whose colors are bound to `shadow/*` tokens.
+Plus 21 text styles bound to `type/size/*`, `type/weight/*` and `font/sans`, and 5 effect styles whose colors are bound to `shadow/*` and `glass/*` tokens. `Elevation/Glass` also carries Figma's Glass effect, exported as its `backdrop` and written to CSS as `--elevation-glass-backdrop`.
 
 - **Names carry purpose.** Semantic names say what a token is for (`field/fill`), never what it looks like. Primitive names follow their ramp (`gray/600`).
 - **References are controlled.** Semantic tokens alias primitives and never repeat a raw value. Components read semantic tokens only.
@@ -81,7 +81,7 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 4. `npm run ds:tokens:check` (and `tokens:check` after L1, both in `npm run verify`) keeps the outputs in step with the JSON.
 5. The pull request lists every token added, changed or removed, its old and new values in both modes, and what reads it (`grep` the CSS name in `src`).
 
-Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 68 primitives, 109 colors, 63 scale values, 2 context values, 21 text styles and 4 effect styles on 2026-12-12. A different count is a change to list, not a failure to hide.
+Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 70 primitives, 113 colors, 63 scale values, 2 context values, 21 text styles and 5 effect styles on 2026-12-12. A different count is a change to list, not a failure to hide.
 
 ## 6. What the library changes in code (Phase L1)
 
@@ -151,6 +151,8 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | 171 variables, 20 text styles, 4 effect styles | Descriptions written | Every token says where it is used |
 | `size/touch` (44), Touch/Value (Regular 16/22, -2.5%) | Added | Touch density for phones and tablets (D37, J29) |
 | The Context collection: `radius/control` (9, editor 5) and `radius/card` (16, editor 8) | Added | Rounder fields, buttons and cards outside the template editor (D38, J35) |
+| `alpha/frost-70`, `alpha/graphite-70`, `glass/fill`, `glass/highlight`, `glass/edge`, `glass/shadow`, `Elevation/Glass` | Added | The floating glass (D39) |
+| `Elevation/Composer` | Unused | The Generate composer moved to glass (D39); remove in L6 |
 
 The Studio file's history (2026-12-10 and the Inter switch on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19.
 

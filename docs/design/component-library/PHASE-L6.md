@@ -26,6 +26,7 @@ Generate and the template chat match the library.
 - **Variation tile**: the template drawn in that variation and its number.
 - History (`/generate/history`) uses Chat cards, the Search field and Platform chips.
 - Chat messages have no library pattern; restyle today's layout with library text styles, Tags and Avatar.
+- **Floating glass (D39).** The Generate composer floats as glass on home and docked over a thread: `background: var(--glass-fill)`, `box-shadow: var(--elevation-glass)`, `backdrop-filter: var(--elevation-glass-backdrop)`, no border. Remove `--elevation-composer` once nothing reads it. `foundations.md` section 5 has the fallbacks.
 
 ## Done when
 

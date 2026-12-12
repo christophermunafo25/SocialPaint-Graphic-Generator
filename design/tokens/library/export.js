@@ -198,11 +198,30 @@ async function exportSection(section) {
     return out;
   }
 
-  // effectStyles
+  // effectStyles. Shadows keep their bound color; a Glass or background blur
+  // layer becomes the style's backdrop (backdrop-filter in code).
   const out = {};
   for (const s of await figma.getLocalEffectStylesAsync()) {
+    const glass = s.effects.find((e) => e.type === "GLASS" || e.type === "BACKGROUND_BLUR");
+    const backdrop = glass
+      ? {
+          type: glass.type,
+          radius: glass.radius,
+          ...(glass.type === "GLASS"
+            ? {
+                refraction: Math.round(glass.refraction * 100) / 100,
+                depth: glass.depth,
+                lightAngle: glass.lightAngle,
+                lightIntensity: Math.round(glass.lightIntensity * 100) / 100,
+                dispersion: Math.round(glass.dispersion * 100) / 100,
+                splay: Math.round(glass.splay * 100) / 100,
+              }
+            : {}),
+        }
+      : undefined;
     out[s.name] = {
       description: plain(s.description || ""),
+      ...(backdrop ? { backdrop } : {}),
       layers: s.effects
         .filter((e) => e.type === "DROP_SHADOW" || e.type === "INNER_SHADOW")
         .map((e) => {

@@ -2773,9 +2773,9 @@
         "Covering content: the scroll area pads its bottom by the bar height."
       ],
       "api": "Kind Download | Primary | Pair.",
-      "states": "surface/shell with a border/subtle hairline on top, 12 by 16 padding, Button L, then the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the bottom of the viewport.",
+      "states": "Floating glass (D39): the Row is glass/fill with Elevation/Glass at radius/card, 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/shell, border/subtle, size/touch, space/12, space/16.",
+      "tokens": "glass/fill, Elevation/Glass, radius/card, size/touch, space/8, space/12.",
       "code": {
         "component": "ActionBar",
         "file": "src/app/components/mobile/ActionBar.tsx",
@@ -3206,9 +3206,9 @@
         "A fourth tab without a decision."
       ],
       "api": "Active Brand Templates | Generate | More.",
-      "states": "surface/shell with a border/subtle hairline on top; three equal Tab bar items over the bottom safe area. Fixed; content pads its bottom by the bar.",
+      "states": "Floating glass (D39): the Items row is glass/fill with Elevation/Glass at radius/card, 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "surface/shell, border/subtle.",
+      "tokens": "glass/fill, Elevation/Glass, radius/card.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
@@ -3364,7 +3364,7 @@
       "purpose": "The member fill panel on a template page.",
       "use": [
         "Size and variation first, then fields in Form order, then the caption with Copy on its label row.",
-        "Download with its format pinned to the bottom."
+        "Download with its format in a floating glass bar (D39): glass/fill with Elevation/Glass at radius/card, 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
       ],
       "avoid": [
         "Helper text; placeholders come from the template."
@@ -3465,7 +3465,7 @@
         "Describe-to-create, Canva links and the size Select on New template before their Roadmap phase."
       ],
       "api": "Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).",
-      "states": "surface/field, border/field, radius/composer; Generate adds Elevation/Composer.",
+      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): glass/fill with Elevation/Glass and no border, docked over the thread on desktop and phones.",
       "accessibility": "A form; the text area is labelled by the page question; Send is a labelled button.",
       "tokens": "",
       "code": {

@@ -136,11 +136,11 @@ Phone and tablet navigation below 1024.
 
 **Properties.** Active Brand Templates | Generate | More.
 
-**States and look.** surface/shell with a border/subtle hairline on top; three equal Tab bar items over the bottom safe area. Fixed; content pads its bottom by the bar.
+**States and look.** Floating glass (D39): the Items row is glass/fill with Elevation/Glass at radius/card, 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** surface/shell, border/subtle.
+**Tokens.** glass/fill, Elevation/Glass, radius/card.
 
 **Built from.** [Tab bar item](molecules.md#tab-bar-item)
 

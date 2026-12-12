@@ -170,9 +170,18 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `Elevation/Overlay` | 0 1 3, 0 6 16 on `shadow/floating` | Menus, pop-ups, open Selects, the Composer menu |
 | `Elevation/Floating` | 0 2 6, 0 10 28 on `shadow/floating` | Dialogs, Toasts, the selection toolbar, the tool strip, dragged rows |
 | `Elevation/Thumb` | 0 1 2 on `shadow/thumb` | The selected segment and the toggle knob |
-| `Elevation/Composer` | 0 1 2 on `shadow/composer-near`, 0 4 16 on `shadow/composer-far` | The Generate composer only |
+| `Elevation/Composer` | 0 1 2 on `shadow/composer-near`, 0 4 16 on `shadow/composer-far` | Unused since D39; removed when L6 moves the composer to glass |
+| `Elevation/Glass` | Inset 1 1 10 on `glass/highlight`, a 1px inset edge on `glass/edge`, 6 6 25 on `glass/shadow`, and Figma Glass (radius 32, refraction 0.29, depth 12) | The floating glass (below) |
 
 Cards, the Sidebar, Tooltips and the New template composer cast no shadow.
+
+**Floating glass (D39).** Glass is for what floats over content that moves under it, and nothing else: the Download bar on the fill page and public link (the Fill panel footer), the phone Action bar and Tab bar, and the Generate composer docked over a thread, on desktop and phones.
+
+- **Recipe.** `glass/fill` (a cool white at 70% in Light, `gray/890` at 70% in Dark) with `Elevation/Glass`, at `radius/card`, inset 12 from the edges it floats over. In code: `background: var(--glass-fill); box-shadow: var(--elevation-glass); backdrop-filter: var(--elevation-glass-backdrop)` (blur 16, saturate 180%).
+- **What sits on it stays solid.** Buttons, Selects and the Stepper keep their own fills; text sits directly on glass only in the composer, where 70% keeps it readable over a thread.
+- **The page clears it.** The scroll area pads its bottom by the glass and its inset, so at rest nothing hides under it; content only passes under while scrolling.
+- **Fallbacks.** With `prefers-reduced-transparency: reduce`, or where `backdrop-filter` is missing, the fill is solid `surface/raised`.
+- **Never glass:** cards, panels, the Sidebar, menus (dark, J16), Toasts (dark, D39), pop-ups, Modals and Sheets. They hold dense text and settings, and glass behind text costs contrast.
 
 ## 6. Layout
 

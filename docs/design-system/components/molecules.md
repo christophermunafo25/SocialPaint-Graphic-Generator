@@ -1437,11 +1437,11 @@ The commit action on a phone, within thumb reach.
 
 **Properties.** Kind Download | Primary | Pair.
 
-**States and look.** surface/shell with a border/subtle hairline on top, 12 by 16 padding, Button L, then the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the bottom of the viewport.
+**States and look.** Floating glass (D39): the Row is glass/fill with Elevation/Glass at radius/card, 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/shell, border/subtle, size/touch, space/12, space/16.
+**Tokens.** glass/fill, Elevation/Glass, radius/card, size/touch, space/8, space/12.
 
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 
