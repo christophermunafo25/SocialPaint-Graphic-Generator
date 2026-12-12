@@ -26,6 +26,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | D18 | 2026-12-10 | The optional palette lock in Settings › Workspace stays as it is today: color in Creator is free unless a workspace turns the lock on | Settings › Workspace, `resolveStyle.ts` |
 | D19 | 2026-12-11 | Inter replaces Inter Tight as the one family, in the same roles: Regular for reading text, Medium for controls and titles. It replaces the family half of D13; the mono styles stay retired | `font/sans` and the 15 text styles in the Studio file, `--font-sans`, the chrome's font files in `src/assets/fonts/inter/` |
 | D20 | 2026-12-11 | Interface tracking follows type size: -1.5% at the smallest text (12), tightening as the size grows. It replaces the tracking half of J14 | The 15 text styles in the Studio file, every chrome type rule, the public link page |
+| D21 | 2026-12-11 | Headings track at -4%: all six Title styles (Display, Metric, Page, Section, Group, Card), whatever their size. It replaces the Title rows of the J15 ramp; body, label and caption text stay on it | The six Title styles in the Studio file, the base h1 to h4 in `theme.css` |
 
 ## Judgement calls
 

@@ -70,6 +70,12 @@ In `tokens.css` only `--font-sans` changes, to `"Inter Platform"`, the private n
 
 In `tokens.css` the fifteen `--type-*-tracking` values change, and every `.t-*` class follows.
 
+| Token | Change | Reason |
+|---|---|---|
+| The six Title styles | Tracking to -4% (Display and Metric from -3%, Page and Section from -2.5%, Group and Card from -2.1%) | CJ set headings at -4% (D21) |
+
+In `tokens.css` the six `--type-title-*-tracking` values change to `-0.04em`.
+
 ### 2026-12-10
 
 | Token | Change | Reason |
