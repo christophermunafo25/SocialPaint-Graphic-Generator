@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { CheckIcon, CopyIcon } from "@/app/components/icons";
+import { CheckIcon, CopyIcon, RefreshIcon } from "@/app/components/icons";
 import type { CompanyTemplateLink, TemplateSchema } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -41,12 +41,9 @@ function linkState(link: CompanyTemplateLink): { label: string; live: boolean } 
  * table, the incident button, and the defaults new links start with.
  * Editing a link stays in its template's Public links dialog ("Manage" in
  * the row menu). Each active row has Copy, since migration 0033 stores the
- * token; a link made before 0033 has none, so its Copy is disabled and New
- * address (in the menu) gives it a copyable one (PHASE-8 §9 D1, correcting
- * PHASE-7 §9 D4). */
-/** Why Copy is off on a link made before tokens were stored. */
-const NOT_COPYABLE =
-  "Made before links could be copied. Use New address in the menu to get one you can copy.";
+ * token; a link made before 0033 has none, so New address takes Copy's
+ * place in its row and gives it a copyable one (PHASE-8 §9 D1, correcting
+ * PHASE-7 §9 D4). It is also in the menu. */
 
 export function SharingSection() {
   const { company } = useAuth();
@@ -257,18 +254,30 @@ export function SharingSection() {
                       </td>
                       <td>
                         <span className="sp-st-actions sp-st-actions--end">
-                          {st.live && (
+                          {/* A link made before 0033 has no stored token, so
+                              nothing to copy: its row offers the way out,
+                              New address, where Copy would sit. */}
+                          {st.live && link.token && (
                             <Button
                               kind="neutral"
                               size="sm"
                               icon={copiedId === link.id ? CheckIcon : CopyIcon}
-                              disabled={!link.token}
-                              title={link.token ? undefined : NOT_COPYABLE}
                               aria-label={`Copy the link for ${name}`}
-                              aria-description={link.token ? undefined : NOT_COPYABLE}
                               onClick={() => void copyLink(link)}
                             >
                               {copiedId === link.id ? "Copied" : "Copy"}
+                            </Button>
+                          )}
+                          {st.live && !link.token && (
+                            <Button
+                              kind="neutral"
+                              size="sm"
+                              icon={RefreshIcon}
+                              disabled={busy}
+                              aria-label={`New address for ${name}`}
+                              onClick={() => setRegenerating(link)}
+                            >
+                              New address
                             </Button>
                           )}
                           {!link.revokedAt && (

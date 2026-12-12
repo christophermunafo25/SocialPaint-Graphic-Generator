@@ -41,15 +41,12 @@ export function cardMeta(template: CatalogTemplate, showing?: string): string {
 export function TemplateCard({
   template,
   frame,
-  fit = false,
   onOpen,
 }: {
   template: CatalogTemplate;
   /** The group's frame ratio as a CSS aspect-ratio, e.g. "1200 / 627".
    *  Every card in a group shares it, which keeps a row even. */
   frame?: string;
-  /** The square well the one grid draws, the template fitted 12 in. */
-  fit?: boolean;
   onOpen(template: CatalogTemplate): void;
 }) {
   const looks = useMemo(() => template.template.variants ?? [], [template.template.variants]);
@@ -93,39 +90,24 @@ export function TemplateCard({
         multiLook ? `, ${looks.length} variations` : ""
       }`}
     >
-      {fit ? (
-        <span className="sp-tcard__frame" data-fit>
-          <span
-            className="sp-tcard__art"
-            style={{ "--fit-ratio": template.width / template.height } as React.CSSProperties}
-          >
-            {/* 1px of overscan: the renderer's contain rounds a hair short
-                of the box. */}
-            <span className="sp-tcard__overscan">
-              <TemplateThumbnail template={template.template} variantId={shownLook?.id} />
-            </span>
-          </span>
-        </span>
-      ) : (
+      <span
+        className="sp-tcard__frame"
+        style={frame ? ({ "--frame-ratio": frame } as React.CSSProperties) : undefined}
+      >
+        {/* Contain, never crop, with a 2px overscan the frame clips:
+            sub-pixel contain rounding reads as a hairline seam around the
+            artwork otherwise. */}
         <span
-          className="sp-tcard__frame"
-          style={frame ? ({ "--frame-ratio": frame } as React.CSSProperties) : undefined}
+          style={{
+            display: "block",
+            aspectRatio: `${template.width} / ${template.height}`,
+            flexShrink: 0,
+            ...(landscape ? { width: "calc(100% + 2px)" } : { height: "calc(100% + 2px)" }),
+          }}
         >
-          {/* Contain, never crop, with a 2px overscan the frame clips:
-              sub-pixel contain rounding reads as a hairline seam around the
-              artwork otherwise. */}
-          <span
-            style={{
-              display: "block",
-              aspectRatio: `${template.width} / ${template.height}`,
-              flexShrink: 0,
-              ...(landscape ? { width: "calc(100% + 2px)" } : { height: "calc(100% + 2px)" }),
-            }}
-          >
-            <TemplateThumbnail template={template.template} variantId={shownLook?.id} />
-          </span>
+          <TemplateThumbnail template={template.template} variantId={shownLook?.id} />
         </span>
-      )}
+      </span>
 
       <span className="sp-tcard__meta">
         <span className="sp-tcard__text">
