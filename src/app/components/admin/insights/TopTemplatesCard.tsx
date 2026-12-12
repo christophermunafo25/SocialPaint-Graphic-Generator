@@ -23,11 +23,16 @@ export function TopTemplatesCard({
           Top templates
         </h2>
         <a
-          className="ui-ring t-label-m sp-in-link"
+          className="ui-reset ui-fill ui-ring ui-btn"
+          data-kind="ghost"
+          data-size="sm"
+          data-flush="end"
           href={routeToUrl({ name: "adminTemplates" })}
           onClick={linkTo({ name: "adminTemplates" })}
         >
-          View all
+          {/* A link drawn as Ghost Small, as every View all is (Generate's
+              Recent, the library's shelves). */}
+          <span className="t-label-s">View all</span>
         </a>
       </div>
       {error ? (

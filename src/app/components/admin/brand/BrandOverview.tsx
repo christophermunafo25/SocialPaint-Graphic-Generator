@@ -73,21 +73,25 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
       reason: "Logos is still empty.",
       action: "Upload logo",
     },
-    {
-      // The fonts check reads Type styles (PHASE-6 §9 D3): ready when one
-      // style is used for Heading and one for Body.
-      category: "type-styles",
-      ready: !!(roleStyle(draft, "heading") && roleStyle(draft, "body")),
-      reason: "Type styles still need a Heading and a Body.",
-      action: "Set fonts",
-      openOnly: true,
-    },
-    {
-      category: "type-styles",
-      ready: draft.typeStyles.length >= 1,
-      reason: "Type styles is still empty.",
-      action: "Add style",
-    },
+    // Type styles: ready with one style used for Heading and one for Body.
+    // The fonts check reads Type styles (PHASE-6 §9 D3), so it is this
+    // card's bar, not a bar of its own: a bar beside the others read as
+    // the Fonts card, which counts uploaded files and can say Empty while
+    // the brand's Google faces are set.
+    draft.typeStyles.length === 0
+      ? {
+          category: "type-styles",
+          ready: false,
+          reason: "Type styles is still empty.",
+          action: "Add style",
+        }
+      : {
+          category: "type-styles",
+          ready: !!(roleStyle(draft, "heading") && roleStyle(draft, "body")),
+          reason: "Type styles still need a Heading and a Body.",
+          action: "Set fonts",
+          openOnly: true,
+        },
     {
       category: "images",
       ready: imageCount >= 1,
@@ -127,7 +131,9 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
             <div className="sp-bs-strip__progress">
               <p className="sp-bs-strip__status">
                 <span className="t-label-m">
-                  {allReady ? "All 5 sections ready" : `${readyCount} of 5 sections ready`}
+                  {allReady
+                    ? `All ${sections.length} sections ready`
+                    : `${readyCount} of ${sections.length} sections ready`}
                 </span>
                 {!allReady && (
                   <span className="t-body-s sp-bs-strip__reason">{firstUnfinished.reason}</span>
