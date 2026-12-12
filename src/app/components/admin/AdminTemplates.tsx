@@ -4,6 +4,7 @@ import {
   CreatorIcon,
   GridIcon,
   ListIcon,
+  MoreIcon,
   PlusIcon,
   SearchIcon,
   UndoIcon,
@@ -28,7 +29,16 @@ import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewp
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
 import { memberFields } from "./TemplateHubPage";
 import { useTemplateActions } from "./useTemplateActions";
-import { Button, EmptyState, PageHeader, SegmentedControl, Select } from "../primitives";
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  Menu,
+  MenuItem,
+  PageHeader,
+  SegmentedControl,
+  Select,
+} from "../primitives";
 
 type LibraryRoute = Extract<Route, { name: "adminTemplates" }>;
 type SortKey = "recent" | LibrarySort;
@@ -207,15 +217,24 @@ export function AdminTemplates() {
       meta={meta}
       actions={
         <>
-          <Button
-            kind="neutral"
-            icon={UndoIcon}
-            onClick={() => setConfirmingRestore(true)}
-            disabled={restoring || !kit}
-            title="Recreate deleted starter templates"
+          {/* A rare action, in a menu beside the one primary, so the header
+              keeps one short button row (spacing audit finding 5, CJ,
+              2026-12-12). */}
+          <Menu
+            align="end"
+            aria-label="More actions"
+            trigger={
+              <IconButton variant="outline" icon={MoreIcon} label="More actions" busy={restoring} />
+            }
           >
-            {restoring ? "Restoring…" : "Restore starters"}
-          </Button>
+            <MenuItem
+              icon={UndoIcon}
+              disabled={restoring || !kit}
+              onSelect={() => setConfirmingRestore(true)}
+            >
+              Restore starters
+            </MenuItem>
+          </Menu>
           <Button ref={newButton} kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
             New template
           </Button>

@@ -586,22 +586,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   inset: calc(-1 * var(--space-4));
 }
 
-/* ── Field (4015:628): the label row, 12 over one control, and the error 12
-   under it. The row's text is trimmed, so the row is as tall as its capitals. ── */
+/* ── Field (4015:628): the label row, 8 over one control, and the error 8
+   under it, so a label sits with its own control and 24 from the field
+   above (CJ, 2026-12-12, spacing audit finding 1; the file drew 12). The
+   row's text is trimmed, so the row is as tall as its capitals. ── */
 .ui-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-8);
 }
-/* The label row sits 2 in from the control's edges, as every field in the
-   file draws it (Label row, 6101:642 and 6095:1260). */
+/* The label row starts flush with the control's edge (CJ, 2026-12-12; the
+   file drew it 2 in, 6101:642 and 6095:1260). */
 .ui-field__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
   min-width: 0;
-  padding-inline: var(--space-2);
 }
 .ui-field__lead {
   display: flex;
@@ -2161,6 +2162,13 @@ button.ui-detail-tag__value {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
+}
+/* The action sits centred on the title without making the header taller,
+   so every card's title starts at its padding, button or not (spacing
+   audit finding 4, CJ, 2026-12-12). */
+.ui-settings-card__header > :not(h2) {
+  flex: none;
+  margin-block: calc(-1 * var(--size-control-md));
 }
 
 /* ── Stat (6095:1451, 6095:1464): a label over its value, 8 apart, the

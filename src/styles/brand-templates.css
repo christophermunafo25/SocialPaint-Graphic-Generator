@@ -76,7 +76,9 @@
 }
 
 /* The page under the filter bar: 40 down to the first shelf (16 + 24),
-   then 32 between shelves and between a result line and its groups. */
+   then 48 between shelves and groups, so each starts with room rather than
+   size (spacing audit finding 2, CJ, 2026-12-12), and 32 from a result
+   line to its first group. */
 /* The body names two values its code reads too (useCardsPerRow): the gap
    between a shelf's cards, and the side gutter its rows take where the
    page bleeds to the screen's edge. */
@@ -85,7 +87,7 @@
   --_lib-gutter: 0px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-32);
+  gap: var(--space-48);
   padding-top: var(--space-40);
 }
 
@@ -111,21 +113,21 @@
   padding-inline: var(--space-8) 0;
   color: var(--text-secondary);
 }
-.sp-lib-shelf__header > h2 {
+/* The shape over its platforms, 8 apart. */
+.sp-lib-shelf__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.sp-lib-shelf__titles > h2 {
   min-width: 0;
   margin: 0;
   color: var(--text-primary);
 }
-/* View all (6010:2087): a Small Ghost button whose label is Label/XS on
-   text/secondary, underlined. Hover keeps the ghost's fill and lifts the
-   label to text/primary. */
-.ui-btn[data-kind].sp-lib-viewall {
-  --_fg: var(--text-secondary);
-  --_fg-hover: var(--text-primary);
-}
-.sp-lib-viewall > span {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.sp-lib-shelf__platforms {
+  margin: 0;
+  color: var(--text-secondary);
 }
 /* The rail: cards 302 wide and 16 apart, the next one cut off at the
    content's edge under the fade (2308:4). The track keeps 12 for the
@@ -162,6 +164,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
+  margin-bottom: calc(-1 * var(--space-16));
 }
 .sp-lib-eyebrow {
   margin: 0;
@@ -1052,7 +1055,7 @@ button.sp-tcard {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
   margin: calc(-1 * var(--space-4));
   padding: var(--space-4);
   overflow-y: auto;

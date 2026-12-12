@@ -17,6 +17,12 @@ export interface TemplateGroup {
   /** "Facebook Landscape", disambiguated to "Instagram Portrait (3:4)" when
    *  a platform has two shapes that share an orientation. */
   label: string;
+  /** The label's two halves: the shape ("Portrait", "Portrait (3:4)") and
+   *  the platforms ("Instagram · Facebook"). A shelf titles itself with the
+   *  shape and sets the platforms under it, so a long platform list never
+   *  wraps the title (spacing audit finding 6, CJ, 2026-12-12). */
+  shapeLabel: string;
+  platformsLabel: string;
   /** Frame ratio for the group's cards, as a CSS aspect-ratio value. Taken
    *  from a real member so the frame matches the artwork it holds. */
   frame: string;
@@ -129,14 +135,18 @@ export function buildGroups(templates: CatalogTemplate[]): TemplateGroup[] {
 
     for (const members of mine) {
       const head = members[0];
-      const base = `${platform.label} ${ORIENTATION_LABEL[head.orientation]}`;
       const ambiguous = (orientationCounts.get(head.orientation) ?? 0) > 1;
+      const shapeLabel = ambiguous
+        ? `${ORIENTATION_LABEL[head.orientation]} (${head.aspectRatio})`
+        : ORIENTATION_LABEL[head.orientation];
       groups.push({
         id: groupId(platform.id, head.aspectRatio),
         platform,
         orientation: head.orientation,
         aspectRatio: head.aspectRatio,
-        label: ambiguous ? `${base} (${head.aspectRatio})` : base,
+        label: `${platform.label} ${shapeLabel}`,
+        shapeLabel,
+        platformsLabel: platform.label,
         frame: `${head.width} / ${head.height}`,
         templates: members,
       });
@@ -187,8 +197,10 @@ export function buildShelves(templates: CatalogTemplate[]): TemplateGroup[] {
 
     for (const members of mine) {
       const head = members[0];
-      const base = `${head.platformLabel} ${ORIENTATION_LABEL[head.orientation]}`;
       const ambiguous = (orientationCounts.get(head.orientation) ?? 0) > 1;
+      const shapeLabel = ambiguous
+        ? `${ORIENTATION_LABEL[head.orientation]} (${head.aspectRatio})`
+        : ORIENTATION_LABEL[head.orientation];
       shelves.push({
         // Distinct id space from the chips ("instagram-facebook-4-5" vs
         // "instagram-4-5") — a shelf is never a filter target itself.
@@ -196,7 +208,9 @@ export function buildShelves(templates: CatalogTemplate[]): TemplateGroup[] {
         platform,
         orientation: head.orientation,
         aspectRatio: head.aspectRatio,
-        label: ambiguous ? `${base} (${head.aspectRatio})` : base,
+        label: `${head.platformLabel} ${shapeLabel}`,
+        shapeLabel,
+        platformsLabel: head.platformLabel,
         frame: `${head.width} / ${head.height}`,
         templates: members,
       });

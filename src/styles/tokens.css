@@ -108,6 +108,7 @@
   --type-size-18: 18px;
   --type-size-20: 20px;
   --type-size-24: 24px;
+  --type-size-28: 28px;
   --type-size-30: 30px;
   --type-size-32: 32px;
   --type-size-40: 40px;
@@ -136,7 +137,7 @@
   --type-title-display-tracking: -0.04em;
   --type-title-metric: 500 40px/1.1 var(--font-sans);
   --type-title-metric-tracking: -0.04em;
-  --type-title-page: 500 24px/1.2 var(--font-sans);
+  --type-title-page: 500 28px/1.2 var(--font-sans);
   --type-title-page-tracking: -0.04em;
   --type-title-section: 500 24px/1.2 var(--font-sans);
   --type-title-section-tracking: -0.04em;

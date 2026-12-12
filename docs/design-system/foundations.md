@@ -57,7 +57,7 @@ What each foundation means, the tokens that carry it, how to use them and the li
 |---|---|---|---|---|
 | Title/Display | 40 / 110% | Medium, -1.5% | Rare hero moments | `.t-title-display` |
 | Title/Metric | 40 / 110% | Medium, -2% | Headline numbers | `.t-title-metric` |
-| Title/Page | 24 / 120% | Medium, -0.5% | The page title in the page header | `.t-title-page` |
+| Title/Page | 28 / 120% | Medium, -0.5% | The page title in the page header (28 since D22) | `.t-title-page` |
 | Title/Section | 24 / 120% | Medium, -0.5% | Section titles on long pages | `.t-title-section` |
 | Title/Group | 18 / 125% | Medium | Section and group titles inside a page or card | `.t-title-group` |
 | Title/Card | 18 / 125% | Medium | Card titles | `.t-title-card` |
@@ -88,8 +88,9 @@ What each foundation means, the tokens that carry it, how to use them and the li
 | A card title to its meta line | `space/4` in the library's template and draft cards (CJ set the drafts to 4); `space/6` in other cards and rows |
 | A card's title block to its description | `space/8` (CJ grouped the coverage card's header this way) |
 | Between blocks inside a card | `space/20` in content cards, `space/16` by default, `space/12` in a short list of checks, `space/8` between rows of links |
-| Field label to its control | `space/12` |
-| Between fields | `space/16` in forms, `space/12` in the editor's inspector |
+| Field label to its control | `space/8`, the label flush with the control's edge (D22) |
+| Between fields | `space/24` in every form; in the editor's inspector `space/24` between sections and `space/12` between the rows of one section (D22) |
+| Between library shelves and groups | `space/48`, and `space/32` from a result line to its first group (D22) |
 | Card padding | `space/8` around a preview well (template and starter cards), `space/12` in compact cards (drafts, size tiles), `space/20` in content cards (the hub), `space/20` and `space/16` in the New template composer |
 | Between buttons and controls in a row | `space/8`; `space/8` between an icon and its label |
 
