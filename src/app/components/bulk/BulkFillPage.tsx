@@ -647,10 +647,12 @@ function UploadStep({
           color: "var(--text-secondary)",
         }}
       >
+        {/* The action leads: Label/L at 16 under a 24 icon (spacing audit
+            finding 9, CJ, 2026-12-12). */}
         <span className="sp-dropzone__icon flex">
-          <SpreadsheetIcon style={{ width: 22, height: 22 }} />
+          <SpreadsheetIcon style={{ width: 24, height: 24 }} />
         </span>
-        <span className="t-label-s" style={strong}>
+        <span className="t-label-l" style={strong}>
           Drop a CSV here, or click to choose one
         </span>
         <span style={muted}>One row per graphic. Comma, tab, or semicolon separated.</span>
@@ -672,25 +674,20 @@ function UploadStep({
         </p>
       )}
 
-      <div className="t-body-s space-y-2" style={muted}>
-        <p>
-          The first line is the column headings. Headings that match a field name are mapped
-          automatically ({fields.join(", ")}); anything else you match by hand on the next step.
-          Rows whose text does not fit the template are left out of the export unless you choose to
-          include them.
-        </p>
-        {hasImageSlots && (
-          <p>
-            Image slots are not filled from a CSV. They render as the template designed them: the
-            fixed artwork where there is one, and the placeholder where there is not.
-          </p>
-        )}
-      </div>
-
-      <div>
+      {/* The starter, then what the upload does in one Caption line under
+          it, every fact kept but no longer outweighing the drop zone
+          (spacing audit finding 9). */}
+      <div className="flex flex-col items-start gap-3">
         <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
           Download a starter CSV
         </Button>
+        <p className="t-caption-m" style={{ ...muted, margin: 0 }}>
+          The first row is the headings. Headings that match a field ({fields.join(", ")}) map
+          automatically and you match the rest on the next step. Rows whose text doesn&apos;t fit
+          are left out of the export unless you include them.
+          {hasImageSlots &&
+            " Image slots aren’t filled from a CSV: they keep the template’s artwork, or its placeholder where there is none."}
+        </p>
       </div>
     </div>
   );

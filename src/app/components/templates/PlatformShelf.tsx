@@ -1,6 +1,7 @@
 import React from "react";
 import type { CatalogTemplate } from "@/lib/templates/catalog";
 import type { TemplateGroup } from "@/lib/templates/groups";
+import { Button } from "../primitives";
 import { TemplateCard } from "./TemplateCard";
 import { useEdgeFade } from "./useEdgeFade";
 
@@ -28,22 +29,22 @@ export function PlatformShelf({
   return (
     <section className="sp-lib-shelf" aria-labelledby={`shelf-${group.id}`}>
       <div className="sp-lib-shelf__header">
-        <h2 className="t-title-group" id={`shelf-${group.id}`}>
-          {group.label}
-        </h2>
-        {/* View all (6010:2087): the Small Ghost button with its label in
-            Label/XS, underlined, the label on the content edge (premium
-            polish D19). */}
-        <button
-          type="button"
-          className="ui-reset ui-fill ui-ring ui-btn sp-lib-viewall"
-          data-kind="ghost"
-          data-size="sm"
-          data-flush="end"
-          onClick={onViewAll}
-        >
-          <span className="t-label-xs">View all</span>
-        </button>
+        {/* The shape as the title and its platforms in Caption under it, so
+            a long platform list never wraps the title (spacing audit
+            finding 6). The heading still names both for a screen reader. */}
+        <div className="sp-lib-shelf__titles">
+          <h2 className="t-title-group" id={`shelf-${group.id}`} aria-label={group.label}>
+            {group.shapeLabel}
+          </h2>
+          <p className="t-caption-m sp-lib-shelf__platforms" aria-hidden>
+            {group.platformsLabel}
+          </p>
+        </div>
+        {/* View all: Ghost Small, its label on the content edge, as every
+            View all is (premium polish D19; spacing audit finding 6). */}
+        <Button kind="ghost" size="sm" data-flush="end" onClick={onViewAll}>
+          View all
+        </Button>
       </div>
 
       <div

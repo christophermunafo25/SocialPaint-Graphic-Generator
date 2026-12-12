@@ -1472,6 +1472,11 @@
       "type": "FLOAT",
       "value": 24
     },
+    "type/size/28": {
+      "css": "--type-size-28",
+      "type": "FLOAT",
+      "value": 28
+    },
     "type/size/30": {
       "css": "--type-size-30",
       "type": "FLOAT",
@@ -1639,13 +1644,13 @@
     "Title/Page": {
       "family": "Inter",
       "style": "Medium",
-      "size": 24,
+      "size": 28,
       "lineHeight": "120%",
       "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/24",
+        "size": "type/size/28",
         "weight": "type/weight/medium",
         "family": "font/sans"
       }

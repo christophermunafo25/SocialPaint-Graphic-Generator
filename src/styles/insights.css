@@ -18,7 +18,9 @@
   opacity: 0.56;
 }
 
-/* Filters (6095:1036): four Selects 159 wide, 8 apart. */
+/* Filters (6095:1036): four Selects 159 wide, 8 apart. Below 600 they
+   fill the content width two across, so their edge meets the cards'
+   (spacing audit finding 7, CJ, 2026-12-12). */
 .sp-in-filters {
   display: flex;
   flex-wrap: wrap;
@@ -26,6 +28,16 @@
 }
 .sp-in-filter {
   width: 159px; /* as drawn */
+}
+@media (max-width: 599.98px) {
+  .sp-in-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-in-filters > * {
+    width: auto;
+    min-width: 0;
+  }
 }
 
 /* A flat card: surface/card at radius/lg, the border/raised hairline inside
@@ -272,12 +284,15 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-full);
-  background: var(--text-primary);
+  background: var(--text-disabled);
+}
+.sp-in-track[data-lead] > span {
+  background: var(--accent-green);
 }
 
-/* ── Top templates (6095:1135): 24 in, the header, 24, then 34 rows 10
-   apart, each the name and its count (the row's 10 of air puts its text
-   35 under the header, as drawn). ── */
+/* ── Top templates (6095:1135): 24 in, the header, 24, then rows 44 tall
+   on the same hairline rules as Public links (spacing audit finding 3; the
+   frame drew 34 rows 10 apart), each the name and its count. ── */
 .sp-in-top {
   display: flex;
   flex-direction: column;
@@ -287,7 +302,8 @@
 .sp-in-top__rows {
   display: flex;
   flex-direction: column;
-  gap: 10px; /* as drawn */
+  gap: 0;
+  margin-top: calc(-1 * var(--space-12));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -296,10 +312,13 @@
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  min-height: 34px; /* as drawn */
+  min-height: var(--space-48);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   text-decoration: none;
+}
+.sp-in-top__rows > li + li {
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
 .sp-in-top__row > :first-child {
   flex: 1;
