@@ -122,7 +122,7 @@ Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) 
 | Labels (L, M, S, XS) | Medium 16, 14, 14, 12 | Semi Bold 14; Medium 13, 12, 11 |
 | Body (L, M, S) | 16, 14, 14 | 14, 13, 12 |
 | Captions (M, S) | 12, 12 | 11, 11 |
-| Every `-tracking` | 0 or ±1.5% | -1.5% at 11 tightening to -3% at 32 (`foundations.md` section 2, D33) |
+| Every `-tracking` | 0 or ±1.5% | -2% at 11 tightening to -3.5% at 32 (`foundations.md` section 2, D35) |
 | `--surface-field` (Dark) | `gray/950` | `gray/850`, lighter than the shell (D24) |
 | `--shadow-composer-near` (Dark) | transparent | `alpha/black-30` |
 | `--elevation-composer` | 0 1 6 -1, 0 6 88 2 | 0 1 2 0, 0 4 16 0 |
@@ -139,7 +139,7 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | Radius, size, segment and type scales | The Figma-inspired values in section 6 | D20 |
 | `type/weight/semibold` | Added, 600 | Titles and Label/L lead by weight |
 | `type/size/8`, the five Compact styles | Added | The editor rails (D22, D28) |
-| Every text style's tracking | -1.5% at 8 and 11, then -1.6, -1.7, -1.8, -2, -2.2, -2.4 and -3% at 12, 13, 14, 16, 18, 20 and 32 | CJ's Inter scale (D33) |
+| Every text style's tracking | -2% at 8 and 11, then -2.1, -2.2, -2.3, -2.5, -2.7, -2.9 and -3.5% at 12, 13, 14, 16, 18, 20 and 32 | CJ's Inter scale (D33, tightened by half a point in D35) |
 | `field/*`, `select/*`, `segment/*`, `icon/*`, `focus/ring`, `text/field-label` | Added | Filled fields, outlined selects, raised segments, icon states, the rail labels (D31) |
 | `menu/*`, `alpha/white-10`, `alpha/white-60` | Added | Dark menus, Tooltips and Toasts (J16) |
 | `gray/500`, `text/tertiary` | Added; `text/tertiary` aliases `gray/500` in both modes | The quietest meta (Q9) |

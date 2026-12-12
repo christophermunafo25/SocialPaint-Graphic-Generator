@@ -2359,7 +2359,7 @@
       "weight": 600,
       "size": 32,
       "lineHeight": "38px",
-      "letterSpacing": "-3.0%",
+      "letterSpacing": "-3.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2376,7 +2376,7 @@
       "weight": 600,
       "size": 32,
       "lineHeight": "38px",
-      "letterSpacing": "-3.0%",
+      "letterSpacing": "-3.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2393,7 +2393,7 @@
       "weight": 600,
       "size": 20,
       "lineHeight": "26px",
-      "letterSpacing": "-2.4%",
+      "letterSpacing": "-2.9%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2410,7 +2410,7 @@
       "weight": 600,
       "size": 18,
       "lineHeight": "24px",
-      "letterSpacing": "-2.2%",
+      "letterSpacing": "-2.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2427,7 +2427,7 @@
       "weight": 600,
       "size": 16,
       "lineHeight": "22px",
-      "letterSpacing": "-2.0%",
+      "letterSpacing": "-2.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2444,7 +2444,7 @@
       "weight": 600,
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "-1.8%",
+      "letterSpacing": "-2.3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2461,7 +2461,7 @@
       "weight": 600,
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "-1.8%",
+      "letterSpacing": "-2.3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2478,7 +2478,7 @@
       "weight": 400,
       "size": 14,
       "lineHeight": "22px",
-      "letterSpacing": "-1.8%",
+      "letterSpacing": "-2.3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2495,7 +2495,7 @@
       "weight": 400,
       "size": 13,
       "lineHeight": "20px",
-      "letterSpacing": "-1.7%",
+      "letterSpacing": "-2.2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2512,7 +2512,7 @@
       "weight": 400,
       "size": 12,
       "lineHeight": "18px",
-      "letterSpacing": "-1.6%",
+      "letterSpacing": "-2.1%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2529,7 +2529,7 @@
       "weight": 500,
       "size": 13,
       "lineHeight": "18px",
-      "letterSpacing": "-1.7%",
+      "letterSpacing": "-2.2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2546,7 +2546,7 @@
       "weight": 500,
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "-1.6%",
+      "letterSpacing": "-2.1%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2563,7 +2563,7 @@
       "weight": 500,
       "size": 11,
       "lineHeight": "14px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2580,7 +2580,7 @@
       "weight": 400,
       "size": 11,
       "lineHeight": "16px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2597,7 +2597,7 @@
       "weight": 400,
       "size": 11,
       "lineHeight": "14px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2614,7 +2614,7 @@
       "weight": 600,
       "size": 11,
       "lineHeight": "16px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2631,7 +2631,7 @@
       "weight": 400,
       "size": 11,
       "lineHeight": "16px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2648,7 +2648,7 @@
       "weight": 500,
       "size": 8,
       "lineHeight": "12px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2657,7 +2657,7 @@
         "family": "font/sans"
       },
       "class": ".t-compact-field-label",
-      "description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -1.5%, the start of the Inter scale (CJ, 2026-12-11)."
+      "description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -2%, the start of the Inter scale (CJ, 2026-12-11)."
     },
     "Compact/Value": {
       "family": "Inter",
@@ -2665,7 +2665,7 @@
       "weight": 400,
       "size": 11,
       "lineHeight": "16px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2682,7 +2682,7 @@
       "weight": 500,
       "size": 11,
       "lineHeight": "16px",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-2%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {

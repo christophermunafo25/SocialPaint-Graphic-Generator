@@ -30,15 +30,15 @@
 // when to run it.
 
 const TRACKING = {
-  8: -1.5,
-  11: -1.5,
-  12: -1.6,
-  13: -1.7,
-  14: -1.8,
-  16: -2,
-  18: -2.2,
-  20: -2.4,
-  32: -3,
+  8: -2,
+  11: -2,
+  12: -2.1,
+  13: -2.2,
+  14: -2.3,
+  16: -2.5,
+  18: -2.7,
+  20: -2.9,
+  32: -3.5,
 };
 
 // findAllWithCriteria can skip layers inside instances that have not been

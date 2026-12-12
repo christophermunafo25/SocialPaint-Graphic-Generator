@@ -2,7 +2,7 @@
 
 ## Decisions this program carries out
 
-D20 (Figma as inspiration, the whole app), D21 and D33 (tracking by size, never 0%), D22 (body 13, rail labels 8), D23 (the library is the source), D24 (Dark fields lighter), D25 (this hand-off), D26 (Create templates), D27 (numbered variations), D28 (Compact in rails only), D29 (the editor's inspector rules), D30 (Dark outlined controls keep their border), D31 (rail labels on `text/field-label`), D32 (components only, every area), D34 (text never clips). They are in `docs/design-system/decisions.md` with what each reaches.
+D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -2% at the smallest, never 0%), D22 (body 13, rail labels 8), D23 (the library is the source), D24 (Dark fields lighter), D25 (this hand-off), D26 (Create templates), D27 (numbered variations), D28 (Compact in rails only), D29 (the editor's inspector rules), D30 (Dark outlined controls keep their border), D31 (rail labels on `text/field-label`), D32 (components only, every area), D34 (text never clips). They are in `docs/design-system/decisions.md` with what each reaches.
 
 ## Judgement calls for this program
 

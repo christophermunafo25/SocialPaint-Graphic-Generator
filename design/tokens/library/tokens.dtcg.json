@@ -1784,7 +1784,7 @@
           "fontWeight": 600,
           "fontSize": "32px",
           "lineHeight": "38px",
-          "letterSpacing": "-3.0%"
+          "letterSpacing": "-3.5%"
         },
         "$description": "The one hero line on a page (Generate's question). At most one per page.",
         "$extensions": { "ai.socialpaint.class": ".t-title-display" }
@@ -1796,7 +1796,7 @@
           "fontWeight": 600,
           "fontSize": "32px",
           "lineHeight": "38px",
-          "letterSpacing": "-3.0%"
+          "letterSpacing": "-3.5%"
         },
         "$description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display; always tabular figures.",
         "$extensions": { "ai.socialpaint.class": ".t-title-metric" }
@@ -1808,7 +1808,7 @@
           "fontWeight": 600,
           "fontSize": "20px",
           "lineHeight": "26px",
-          "letterSpacing": "-2.4%"
+          "letterSpacing": "-2.9%"
         },
         "$description": "The page title in Page header and Manager header. One per page.",
         "$extensions": { "ai.socialpaint.class": ".t-title-page" }
@@ -1820,7 +1820,7 @@
           "fontWeight": 600,
           "fontSize": "18px",
           "lineHeight": "24px",
-          "letterSpacing": "-2.2%"
+          "letterSpacing": "-2.7%"
         },
         "$description": "A section title inside a long page.",
         "$extensions": { "ai.socialpaint.class": ".t-title-section" }
@@ -1832,7 +1832,7 @@
           "fontWeight": 600,
           "fontSize": "16px",
           "lineHeight": "22px",
-          "letterSpacing": "-2.0%"
+          "letterSpacing": "-2.5%"
         },
         "$description": "Group titles and Section heading on long pages.",
         "$extensions": { "ai.socialpaint.class": ".t-title-group" }
@@ -1844,7 +1844,7 @@
           "fontWeight": 600,
           "fontSize": "14px",
           "lineHeight": "20px",
-          "letterSpacing": "-1.8%"
+          "letterSpacing": "-2.3%"
         },
         "$description": "The title of a Card, Settings card or dialog. Same metrics as Label/L.",
         "$extensions": { "ai.socialpaint.class": ".t-title-card" }
@@ -1858,7 +1858,7 @@
           "fontWeight": 600,
           "fontSize": "14px",
           "lineHeight": "20px",
-          "letterSpacing": "-1.8%"
+          "letterSpacing": "-2.3%"
         },
         "$description": "Section heading titles and emphasized row labels. Same metrics as Title/Card; pick by role.",
         "$extensions": { "ai.socialpaint.class": ".t-label-l" }
@@ -1870,7 +1870,7 @@
           "fontWeight": 500,
           "fontSize": "13px",
           "lineHeight": "18px",
-          "letterSpacing": "-1.7%"
+          "letterSpacing": "-2.2%"
         },
         "$description": "Buttons, nav items, chips, tabs, segments, row names.",
         "$extensions": { "ai.socialpaint.class": ".t-label-m" }
@@ -1882,7 +1882,7 @@
           "fontWeight": 500,
           "fontSize": "12px",
           "lineHeight": "16px",
-          "letterSpacing": "-1.6%"
+          "letterSpacing": "-2.1%"
         },
         "$description": "Field labels in Default density, small buttons, emphasized meta.",
         "$extensions": { "ai.socialpaint.class": ".t-label-s" }
@@ -1894,7 +1894,7 @@
           "fontWeight": 500,
           "fontSize": "11px",
           "lineHeight": "14px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "Badges, nav group labels, table headers.",
         "$extensions": { "ai.socialpaint.class": ".t-label-xs" }
@@ -1908,7 +1908,7 @@
           "fontWeight": 400,
           "fontSize": "14px",
           "lineHeight": "22px",
-          "letterSpacing": "-1.8%"
+          "letterSpacing": "-2.3%"
         },
         "$description": "Lead paragraphs: the Insights summary, a Modal body, the composer text.",
         "$extensions": { "ai.socialpaint.class": ".t-body-l" }
@@ -1920,7 +1920,7 @@
           "fontWeight": 400,
           "fontSize": "13px",
           "lineHeight": "20px",
-          "letterSpacing": "-1.7%"
+          "letterSpacing": "-2.2%"
         },
         "$description": "Default body text, input and select values, menu items.",
         "$extensions": { "ai.socialpaint.class": ".t-body-m" }
@@ -1932,7 +1932,7 @@
           "fontWeight": 400,
           "fontSize": "12px",
           "lineHeight": "18px",
-          "letterSpacing": "-1.6%"
+          "letterSpacing": "-2.1%"
         },
         "$description": "Meta lines, breadcrumbs, secondary row text.",
         "$extensions": { "ai.socialpaint.class": ".t-body-s" }
@@ -1946,7 +1946,7 @@
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "Captions, comparison text, keyboard hints.",
         "$extensions": { "ai.socialpaint.class": ".t-caption-m" }
@@ -1958,7 +1958,7 @@
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "14px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "The tightest meta: chart axes, timestamps under thumbnails.",
         "$extensions": { "ai.socialpaint.class": ".t-caption-s" }
@@ -1972,7 +1972,7 @@
           "fontWeight": 600,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "Rail section titles (Position, Layout, Typography). Rails only.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-section" }
@@ -1984,7 +1984,7 @@
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "Rail row labels beside a toggle or action. Rails only.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-row-label" }
@@ -1996,9 +1996,9 @@
           "fontWeight": 500,
           "fontSize": "8px",
           "lineHeight": "12px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
-        "$description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -1.5%, the start of the Inter scale (CJ, 2026-12-11).",
+        "$description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -2%, the start of the Inter scale (CJ, 2026-12-11).",
         "$extensions": { "ai.socialpaint.class": ".t-compact-field-label" }
       },
       "Value": {
@@ -2008,7 +2008,7 @@
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "Values inside rail inputs and selects. Rails only.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-value" }
@@ -2020,7 +2020,7 @@
           "fontWeight": 500,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-1.5%"
+          "letterSpacing": "-2%"
         },
         "$description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-value-strong" }

@@ -72,30 +72,30 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 | Style | Size / line | Weight | Tracking | Use | Class |
 |---|---|---|---|---|---|
-| Title/Display | 32 / 38 | Semi Bold | -3% | The one hero line on a page (Generate's question) | `.t-title-display` |
-| Title/Metric | 32 / 38 | Semi Bold | -3% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
-| Title/Page | 20 / 26 | Semi Bold | -2.4% | The page title in Page header and Manager header | `.t-title-page` |
-| Title/Section | 18 / 24 | Semi Bold | -2.2% | A section title inside a long page | `.t-title-section` |
-| Title/Group | 16 / 22 | Semi Bold | -2% | Group titles; Section heading on long pages | `.t-title-group` |
-| Title/Card | 14 / 20 | Semi Bold | -1.8% | Card, Settings card and dialog titles | `.t-title-card` |
-| Label/L | 14 / 20 | Semi Bold | -1.8% | Section heading titles and emphasized row labels | `.t-label-l` |
-| Body/L | 14 / 22 | Regular | -1.8% | Lead paragraphs: the Insights summary, a Modal body, composer text | `.t-body-l` |
-| Body/M | 13 / 20 | Regular | -1.7% | Default body text, field values, menu items | `.t-body-m` |
-| Body/S | 12 / 18 | Regular | -1.6% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
-| Label/M | 13 / 18 | Medium | -1.7% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
-| Label/S | 12 / 16 | Medium | -1.6% | Field labels in Default density, small buttons | `.t-label-s` |
-| Label/XS | 11 / 14 | Medium | -1.5% | Badges, nav group labels, table headers | `.t-label-xs` |
-| Caption/M | 11 / 16 | Regular | -1.5% | Captions, comparison text, keyboard hints | `.t-caption-m` |
-| Caption/S | 11 / 14 | Regular | -1.5% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
-| Compact/Section | 11 / 16 | Semi Bold | -1.5% | Rail section titles. Rails only | `.t-compact-section` |
-| Compact/Row label | 11 / 16 | Regular | -1.5% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
-| Compact/Field label | 8 / 12 | Medium | -1.5% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
-| Compact/Value | 11 / 16 | Regular | -1.5% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
-| Compact/Value strong | 11 / 16 | Medium | -1.5% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
+| Title/Display | 32 / 38 | Semi Bold | -3.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
+| Title/Metric | 32 / 38 | Semi Bold | -3.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
+| Title/Page | 20 / 26 | Semi Bold | -2.9% | The page title in Page header and Manager header | `.t-title-page` |
+| Title/Section | 18 / 24 | Semi Bold | -2.7% | A section title inside a long page | `.t-title-section` |
+| Title/Group | 16 / 22 | Semi Bold | -2.5% | Group titles; Section heading on long pages | `.t-title-group` |
+| Title/Card | 14 / 20 | Semi Bold | -2.3% | Card, Settings card and dialog titles | `.t-title-card` |
+| Label/L | 14 / 20 | Semi Bold | -2.3% | Section heading titles and emphasized row labels | `.t-label-l` |
+| Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: the Insights summary, a Modal body, composer text | `.t-body-l` |
+| Body/M | 13 / 20 | Regular | -2.2% | Default body text, field values, menu items | `.t-body-m` |
+| Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
+| Label/M | 13 / 18 | Medium | -2.2% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
+| Label/S | 12 / 16 | Medium | -2.1% | Field labels in Default density, small buttons | `.t-label-s` |
+| Label/XS | 11 / 14 | Medium | -2% | Badges, nav group labels, table headers | `.t-label-xs` |
+| Caption/M | 11 / 16 | Regular | -2% | Captions, comparison text, keyboard hints | `.t-caption-m` |
+| Caption/S | 11 / 14 | Regular | -2% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
+| Compact/Section | 11 / 16 | Semi Bold | -2% | Rail section titles. Rails only | `.t-compact-section` |
+| Compact/Row label | 11 / 16 | Regular | -2% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
+| Compact/Field label | 8 / 12 | Medium | -2% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
+| Compact/Value | 11 / 16 | Regular | -2% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
+| Compact/Value strong | 11 / 16 | Medium | -2% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
 
 **Rules**
 
-- Tracking is set by size and is never a flat 0% (D21, D33): -1.5% at 8 and 11, -1.6% at 12, -1.7% at 13, -1.8% at 14, -2% at 16, -2.2% at 18, -2.4% at 20, -3% at 32. A new size takes its place on this scale, and text set outside a style (a one-off label in code) follows it too.
+- Tracking is set by size and is never a flat 0% (D21, D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20, -3.5% at 32. A new size takes its place on this scale, and text set outside a style (a one-off label in code) follows it too.
 - Body text is 13 (Body/M) and rail field labels are 8 (Compact/Field label); CJ kept both on 2026-12-11 (D22). Outside the rails nothing is smaller than 11.
 - Numbers that line up or change (metrics, counts in tables, the Stepper) use tabular figures.
 - Text is sentence case everywhere, including labels, badges and table headers.

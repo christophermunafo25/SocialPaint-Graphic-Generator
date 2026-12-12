@@ -40,6 +40,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | D32 | 2026-12-11 | The component library holds only components (no whole screens), covers every area of SocialPaint, is built atoms to molecules to organisms (and patterns) from instances, and gives every component a rich description so Claude can build the platform from it | The library file's pages, `components.json` |
 | D33 | 2026-12-11 | Inter's letter spacing starts at -1.5% for the smallest text and tightens in gentle steps: -1.5% at 8 and 11, -1.6% at 12, -1.7% at 13, -1.8% at 14, -2% at 16, -2.2% at 18, -2.4% at 20, -3% at 32. The 8px labels take -1.5% too | All 20 text styles, the Foundations type specimen, `--type-*-tracking` |
 | D34 | 2026-12-11 | Text never clips anywhere, in Figma or in code | `foundations.md` section 2, `figma-text-audit.js`, the `fit` glyph check (L1), every phase |
+| D35 | 2026-12-11 | Letter spacing goes half a point tighter at every size: -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20, -3.5% at 32. Replaces D33's values; D33's rule (start small, tighten as size grows) stands | All 20 text styles, the Foundations type specimen, `--type-*-tracking`, `figma-text-audit.js` |
 
 ## Judgement calls
 
@@ -90,7 +91,7 @@ Each gets a row here with a default that holds until CJ answers, so no phase wai
 
 ## Earlier decisions that still stand
 
-These came from the programs before this one and live in their own folders. The decisions above win where they disagree, and the later of two rows wins (D23 replaces D5, D26 replaces the label in D11, D33 sets the values D21 asks for).
+These came from the programs before this one and live in their own folders. The decisions above win where they disagree, and the later of two rows wins (D23 replaces D5, D26 replaces the label in D11, D33 sets the values D21 asks for and D35 tightens them).
 
 - Radii follow nesting: wells and controls at 8 inside cards (premium polish D18, CJ, 2026-11-25). `docs/design/premium-polish/`.
 - The page is `gray/100` in Light, the sidebar and cards white on it, and hover, selected and pressed states are translucent so they read on both (CJ, 2026-11-30). The token descriptions carry it.
