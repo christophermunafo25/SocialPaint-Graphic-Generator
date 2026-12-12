@@ -20,6 +20,10 @@ const NOT_A_PERSON_RE = /company|event|business|organi[sz]ation|brand|product|te
 const TITLE_RE = /\btitle\b|\brole\b|position|\bjob\b|company|organi[sz]ation/;
 const NOT_A_JOB_RE = /\bevent\b|headline|session|talk|post|\bname\b/;
 const PHOTO_RE = /head[\s_-]?shot|portrait|avatar|profile|\bphoto\b|\bpicture\b|\bheadshot\b/;
+/** A photo of a thing, not the person posting: "Event photo", "Product
+ * picture", a logo or a backdrop never becomes the poster's face. */
+const NOT_A_FACE_RE =
+  /company|event|business|organi[sz]ation|brand|product|team|venue|file|logo|background|backdrop|cover|hero|banner|place|location|food|screenshot/;
 
 const isText = (f: TemplateField) => f.type === "text" || f.type === "multiline";
 
@@ -38,7 +42,10 @@ export function authorFields(fields: TemplateField[]): {
     member.find(
       (f) => f !== name && isText(f) && TITLE_RE.test(words(f)) && !NOT_A_JOB_RE.test(words(f)),
     ) ?? null;
-  const photo = member.find((f) => f.type === "image" && PHOTO_RE.test(words(f))) ?? null;
+  const photo =
+    member.find(
+      (f) => f.type === "image" && PHOTO_RE.test(words(f)) && !NOT_A_FACE_RE.test(words(f)),
+    ) ?? null;
   return { name, title, photo };
 }
 
