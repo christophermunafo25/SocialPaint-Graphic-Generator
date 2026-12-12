@@ -29,6 +29,10 @@ export class SupabaseTemplateStore implements TemplateStore {
       .select(SELECT)
       .eq("id", id)
       .maybeSingle();
+    // A malformed id, such as a truncated link, matches no template:
+    // Postgres refuses it as a uuid (22P02), which is not found rather than
+    // a failed connection.
+    if (error?.code === "22P02") return null;
     if (error) throw error;
     return data ? toTemplate(data as TemplateRow) : null;
   }

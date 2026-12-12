@@ -173,8 +173,29 @@ describe("Creator's library (Studio 01)", () => {
     expect(await screen.findByText("No templates match these filters")).toBeTruthy();
     await userEvent.click(await screen.findByRole("button", { name: "Clear filters" }));
     expect(navigate).toHaveBeenCalledWith(
-      { name: "adminTemplates", size: undefined, status: undefined },
+      { name: "adminTemplates", size: undefined, status: undefined, q: undefined },
       { replace: true },
+    );
+  });
+
+  it("keeps its search in the address, so a way back finds the list as it was", async () => {
+    route.current = { name: "adminTemplates", status: "draft", q: "summ" };
+    stores.templates.listAll.mockResolvedValue([
+      tpl("Summer party", { status: "draft", category: "Events" }),
+      tpl("Open roles", { status: "draft" }),
+    ]);
+    renderList();
+    const search = await screen.findByRole("searchbox", { name: "Search templates" });
+    expect((search as HTMLInputElement).value).toBe("summ");
+    const all = screen.getByRole("region", { name: "All templates" });
+    expect(await within(all).findByText("Summer party")).toBeTruthy();
+    expect(within(all).queryByText("Open roles")).toBeNull();
+    await userEvent.type(search, "er");
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(
+        { name: "adminTemplates", status: "draft", q: "summer" },
+        { replace: true },
+      ),
     );
   });
 });

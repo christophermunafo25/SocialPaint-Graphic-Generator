@@ -246,6 +246,9 @@
   align-items: center;
   align-self: stretch;
 }
+/* The dots keep to the name's line and the exports to the meta line, so a
+   card without exports, or without dots, or a draft with its badge, holds
+   each on its own line like the rest. */
 .sp-tbcard__stats {
   display: flex;
   flex-direction: column;
@@ -255,8 +258,12 @@
   height: 100%;
 }
 .sp-tbcard__dots {
+  margin-block-end: auto;
   display: flex;
+  align-items: center;
   gap: var(--space-4);
+  height: 1lh;
+  font: var(--type-label-m); /* only so 1lh is the name's line */
 }
 .sp-tbcard__dot {
   width: var(--space-8);
@@ -620,10 +627,12 @@
 .sp-crumb-rename__input {
   width: 280px;
 }
+/* A notice clears the stage's foot (its size and zoom, 28 tall and 16 up)
+   by 16, so it never covers the size select under it. */
 .sp-builder__toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
+  bottom: calc(var(--space-32) + var(--size-control-sm) + var(--dev-banner-h, 0px));
   z-index: var(--z-sticky);
   transform: translateX(-50%);
   max-width: min(560px, calc(100vw - var(--space-32)));
@@ -660,13 +669,15 @@
   box-shadow: inset var(--stroke-hairline) 0 0 var(--border-subtle);
 }
 /* The layers panel's header (13:1031): its title in Label/L and Add, 16
-   down and 12 in, as the rows. */
+   down and 12 in, as the rows. The 28 row is the content's, so Form, which
+   has no Add, keeps the title and the list where Design has them. */
 .sp-builder__rail-head {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
+  box-sizing: content-box;
   min-height: var(--size-control-sm);
   padding: var(--space-16) var(--space-12) 0;
 }
@@ -703,6 +714,10 @@
 }
 /* The stage (13:1144): surface/stage edge to edge, the artboard in the
    middle and its controls floating over it. */
+/* The canvas stacks on its own: its selection toolbar sits at 10001 to clear
+   the artboard, and isolated it stays above the stage's chrome without
+   reaching the page's layers, so a dialog, a popover or the size picker
+   always covers it. */
 .sp-builder__canvas {
   position: relative;
   display: flex;
@@ -711,6 +726,7 @@
   min-height: 0;
   overflow: hidden;
   background: var(--surface-stage);
+  isolation: isolate;
 }
 
 /* What floats over the stage, above the canvas: the variations at the top,
@@ -836,14 +852,16 @@
 .sp-builder__details .sp-details__foot:empty {
   display: none;
 }
-/* The checks: a pill that opens a panel above it. */
+/* The checks: a pill that opens a panel above it, from its left edge, since
+   the pill sits at the stage's left (centred on it, the panel ran off the
+   stage and was cut). */
 .sp-stage-checks {
   position: relative;
 }
 .sp-stage-checks__panel {
   position: absolute;
   bottom: calc(100% + var(--space-8));
-  left: 50%;
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
@@ -854,7 +872,6 @@
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--elevation-2-overlay);
-  transform: translateX(-50%);
 }
 .sp-stage-checks__group,
 .sp-stage-checks__group ul {
@@ -1558,6 +1575,10 @@
   background: var(--surface-raised);
   box-shadow: var(--elevation-2-overlay);
 }
+/* It takes focus only from a click on its padding; its controls ring. */
+.sp-size-popover:focus:not(:focus-visible) {
+  outline: none;
+}
 .sp-insp-row__control > .sp-hexrow {
   flex: 1 1 0;
 }
@@ -1811,8 +1832,11 @@
   background: var(--surface-skeleton);
   box-shadow: none;
 }
+/* On a narrow card the actions wrap under the title rather than squeezing
+   it onto two lines. */
 .sp-hub-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
@@ -1820,8 +1844,9 @@
 }
 .sp-hub-card__title {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-8);
+  gap: var(--space-4) var(--space-8);
   min-width: 0;
   margin: 0;
 }
@@ -1859,11 +1884,29 @@
 .sp-hub-matrix__default {
   color: var(--text-secondary);
 }
+/* A variation's row label (03 `12:567`): its color on a 12 dot, 6 before
+   the name, and Default 6 under them. */
 .sp-hub-matrix__variant {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-width: 0;
+}
+.sp-hub-matrix__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.sp-hub-matrix__dot {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+}
+.sp-hub-matrix__dot[data-empty] {
+  box-shadow: none;
 }
 .sp-hub-cell {
   box-sizing: border-box;
@@ -1998,11 +2041,16 @@
   color: var(--text-secondary);
 }
 /* In the editor's inspector the header spans the panel with a border/subtle
-   edge under it (13:1254), and the panel's content starts 16 below. */
+   edge under it (13:1254), and the panel's content starts 16 below. As the
+   first thing in the inspector's column, the column's 20 gap already stands
+   under it, so the margin takes 4 back. */
 .sp-builder__rail--right .sp-insp-head {
   margin: calc(-1 * var(--space-16)) calc(-1 * var(--space-16)) var(--space-16);
   padding: var(--space-16);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
+}
+.sp-builder__rail--right .sp-insp > .sp-insp-head {
+  margin-bottom: calc(-1 * var(--space-4));
 }
 
 /* ── A public link's page (Studio 06 `18:1316`, patterns.md sections 11 and
