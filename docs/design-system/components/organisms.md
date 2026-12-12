@@ -43,11 +43,11 @@ Groups related content on a page.
 
 **Properties.** State Default | Hover | Loading.
 
-**States and look.** surface/card, border/raised (border/card-hover when the whole card is a link), radius/lg; Loading swaps content for Skeletons of the same shape.
+**States and look.** surface/card, border/raised (border/card-hover when the whole card is a link), radius/card; Loading swaps content for Skeletons of the same shape.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, border/raised, border/card-hover, radius/lg.
+**Tokens.** surface/card, border/raised, border/card-hover, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button)
 
@@ -73,11 +73,11 @@ A decision that blocks the page.
 
 **Properties.** Title, Body (text).
 
-**States and look.** surface/raised over surface/scrim, radius/xl, Elevation/Floating, close X top right.
+**States and look.** surface/raised over surface/scrim, radius/card, Elevation/Floating, close X top right.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/raised, surface/scrim, radius/xl, Elevation/Floating, Title/Card, Body/L.
+**Tokens.** surface/raised, surface/scrim, radius/card, Elevation/Floating, Title/Card, Body/L.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Button](atoms.md#button)
 
@@ -166,11 +166,11 @@ A panel that rises from the bottom of a phone screen.
 
 **Properties.** Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).
 
-**States and look.** surface/raised, radius/xl on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.
+**States and look.** surface/raised, radius/card on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/raised, surface/scrim, border/strong, radius/xl, Elevation/Floating, Title/Group.
+**Tokens.** surface/raised, surface/scrim, border/strong, radius/card, Elevation/Floating, Title/Group.
 
 **Built from.** [Touch row](molecules.md#touch-row), [Icon button](atoms.md#icon-button), [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
@@ -196,11 +196,11 @@ The shell for every rail pop-up.
 
 **Properties.** No properties; replace Content with Field, Segmented control or Fill row instances.
 
-**States and look.** surface/raised, border/raised, radius/lg, Elevation/Overlay. Light: pop-ups are panels, menus are dark.
+**States and look.** surface/raised, border/raised, radius/card, Elevation/Overlay. Light: pop-ups are panels, menus are dark.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/raised, border/raised, Elevation/Overlay, radius/lg.
+**Tokens.** surface/raised, border/raised, Elevation/Overlay, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Field](molecules.md#field)
 

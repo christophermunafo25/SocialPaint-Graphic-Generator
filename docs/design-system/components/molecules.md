@@ -97,11 +97,11 @@ One color, logo or image in a Brand Studio manager grid.
 
 **Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
 
-**States and look.** Thumbnail first: the preview carries a border/raised hairline at radius/lg (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
+**States and look.** Thumbnail first: the preview carries a border/raised hairline at radius/card (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
 
 **Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
 
-**Tokens.** border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/lg.
+**Tokens.** border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Tag](atoms.md#tag)
 
@@ -523,7 +523,7 @@ The post caption with its field tokens.
 
 **Accessibility.** Read-only text; Copy is a labelled button beside its label.
 
-**Tokens.** field/fill, Body/M, radius/sm.
+**Tokens.** field/fill, Body/M, radius/control.
 
 **Code notes.** read-only display on the fill page.
 
@@ -1077,7 +1077,7 @@ Search with its shortcut hint.
 
 **Properties.** State Default | Focus.
 
-**States and look.** Filled like Input; focus adds focus/ring and hides the Kbd.
+**States and look.** Filled like Input; focus adds focus/ring and hides the Kbd. Corners: radius/control.
 
 **Accessibility.** Native input type=search with a label; results count announced with role=status.
 
@@ -1183,7 +1183,7 @@ An image field members fill.
 
 **Properties.** State Empty | Hover | Filled.
 
-**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor.
+**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control.
 
 **Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
 
@@ -1215,7 +1215,7 @@ One past Generate chat.
 
 **Accessibility.** The card is a link to the chat.
 
-**Tokens.** surface/stage, border/raised, Label/M, Caption/M, radius/lg.
+**Tokens.** surface/stage, border/raised, Label/M, Caption/M, radius/card.
 
 **Code notes.** HistoryCard.
 
@@ -1350,11 +1350,11 @@ One choice or destination in a phone list or sheet.
 
 **Properties.** Trailing Chevron | Check | None. State Default | Pressed. Label, Value (text). Show icon, Show value (boolean). Icon (swap).
 
-**States and look.** 52 tall, 12 padding, 12 gap, radius/lg. Label Body/L on text/primary, Value Body/L on text/secondary. Pressed fills state/pressed. No hover: touch only.
+**States and look.** 52 tall, 12 padding, 12 gap, radius/xl (12, concentric inside a 16 group with 4 padding). Label Body/L on text/primary, Value Body/L on text/secondary. Pressed fills state/pressed. No hover: touch only.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
-**Tokens.** size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/lg.
+**Tokens.** size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/xl.
 
 **Code notes.** new in L13.
 

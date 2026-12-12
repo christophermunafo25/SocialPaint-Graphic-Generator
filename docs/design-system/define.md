@@ -52,7 +52,7 @@ Each principle names the decision it changes, the trade-off it settles and an ex
 | Layer | Holds | Depends on | Count | Source |
 |---|---|---|---|---|
 | 1 Primitives | Raw colors: the gray ramp, the five brand families, functional reds, ambers and the selection blue, black and white alphas. Hidden from every picker and never read by a component | nothing | 68 | Figma collection Primitives |
-| 2 Tokens | Color tokens by role in Light and Dark; the Scale (space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion) | Primitives | 109 color, 62 scale | Figma collections Color and Scale |
+| 2 Tokens | Color tokens by role in Light and Dark; the Scale (space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion); the Context radii that the editor overrides | Primitives | 109 color, 63 scale, 2 context | Figma collections Color, Scale and Context |
 | 3 Styles | Text styles bound to `type/size/*`, `type/weight/*` and `font/sans`; effect styles bound to shadow tokens | Tokens | 20 text, 4 effect | Figma local styles |
 | 4 Atoms | Controls and display parts bound straight to tokens (Button, Input, Badge, Tag) | Styles and tokens | 29 | Figma page Atoms |
 | 5 Molecules | Rows, fields and items built only from atoms (Field, Nav item, Menu item, Layer row, Asset card) | Atoms | 66 | Figma page Molecules |

@@ -115,7 +115,7 @@ Every action that is not a link.
 
 **Accessibility.** Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.
 
-**Tokens.** action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/sm; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).
+**Tokens.** action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/control; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).
 
 **Code notes.** kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S; children = Label; icon = Icon.
 
@@ -139,11 +139,11 @@ A single icon action whose meaning is obvious from the icon and its tooltip.
 
 **Properties.** Style Ghost | Secondary. Size 32 | 30 | 28 | 24. State Default | Hover | Pressed | Focus | Disabled. Icon (swap).
 
-**States and look.** Icon is icon/default at rest and icon/active on hover, press and focus; 18 at size 32, 16 below. Hover state/hover, pressed state/pressed.
+**States and look.** Icon is icon/default at rest and icon/active on hover, press and focus; 18 at size 32, 16 below. Hover state/hover, pressed state/pressed. Corners: radius/control at 32 and 28, radius/sm at 30 (rails), radius/xs at 24.
 
 **Accessibility.** Native <button> with aria-label from `label`, which is also the Tooltip. Never icon-only without a label.
 
-**Tokens.** state/hover, state/pressed, icon/default, icon/active; radius/sm.
+**Tokens.** state/hover, state/pressed, icon/default, icon/active; radius/control.
 
 **Code notes.** variant ghost | filled = Style Ghost | Secondary; size md | sm = 32 | 28; the 30 and 24 sizes need a size prop (Phase L2); label is required.
 
@@ -169,11 +169,11 @@ A one-line type-in field.
 
 **Properties.** Density Default | Compact | Touch (44 tall, Touch/Value at 16, phones and tablets). State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).
 
-**States and look.** Rest field/fill with no border; hover field/fill-hover; focus adds a 1px focus/ring; error a 1px feedback/error; disabled text/disabled. In Dark the fill is lighter than the page (CJ, 2026-12-11).
+**States and look.** Rest field/fill with no border; hover field/fill-hover; focus adds a 1px focus/ring; error a 1px feedback/error; disabled text/disabled. In Dark the fill is lighter than the page (CJ, 2026-12-11). Compact keeps radius/sm.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 
-**Tokens.** field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/sm; padding 12 (Default) or 8 (Compact).
+**Tokens.** field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/control; padding 12 (Default) or 8 (Compact).
 
 **Code notes.** value = Value; wrap in Field for label and error; add density compact | default (Phase L2).
 
@@ -198,11 +198,11 @@ Chooses one value from a list that opens as a menu.
 
 **Properties.** Density Default | Compact | Touch (44 tall, Touch/Value at 16; opens a Sheet on phones). State Default | Hover | Open | Error | Disabled. Value (text).
 
-**States and look.** Outlined: select/fill with a select/border hairline; hover select/border-hover; open swaps the border for focus/ring and shows the dark Menu below. In Dark the fill is transparent so only the border shows.
+**States and look.** Outlined: select/fill with a select/border hairline; hover select/border-hover; open swaps the border for focus/ring and shows the dark Menu below. In Dark the fill is transparent so only the border shows. Compact keeps radius/sm.
 
 **Accessibility.** Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.
 
-**Tokens.** select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/sm.
+**Tokens.** select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/control.
 
 **Code notes.** options, value, onChange, ariaLabel; the open list uses the Menu surface (menu/*).
 
@@ -226,7 +226,7 @@ Multi-line type-in, same treatment as Input.
 
 **Properties.** Density Default | Touch (Touch/Value at 16). State Default | Hover | Focus | Error | Disabled. Value (text).
 
-**States and look.** As Input.
+**States and look.** As Input. Corners: radius/control.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 
@@ -432,7 +432,7 @@ Counts small whole numbers.
 
 **Properties.** Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).
 
-**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field.
+**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.
 
 **Accessibility.** role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.
 

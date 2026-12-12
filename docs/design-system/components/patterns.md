@@ -94,7 +94,7 @@ One Brand Studio section on its home page.
 
 **Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).
 
-**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/lg; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.
+**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.
 
 **Accessibility.** The tile is a link to its section.
 
@@ -441,7 +441,7 @@ A template in a card grid.
 
 **Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
 
-**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/lg; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
+**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
 
 **Accessibility.** The card is a link to the template; More is a labelled Icon button.
 
@@ -1350,7 +1350,7 @@ Filling a template on a phone, signed in or from a public link.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/stage, radius/xl, space/16, space/20.
+**Tokens.** surface/stage, radius/card, space/16, space/20.
 
 **Built from.** [Phone header](molecules.md#phone-header), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Color dot](atoms.md#color-dot), [Action bar](molecules.md#action-bar)
 
@@ -1428,7 +1428,7 @@ Everything that is not a tab, on a phone.
 
 **Properties.** No properties.
 
-**States and look.** Group cards are border/card hairlines at radius/xl with 4 padding around Touch rows.
+**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 

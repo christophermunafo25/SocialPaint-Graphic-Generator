@@ -137,6 +137,9 @@
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-easing-enter: cubic-bezier(0, 0, 0.2, 1);
   --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Context: App values. The editor overrides them below. */
+  --radius-control: 9px;
+  --radius-card: 16px;
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
   --type-title-display-tracking: -0.035em;
@@ -190,6 +193,12 @@
     --motion-duration-slow: 0ms;
     --motion-duration-pulse: 0ms;
   }
+}
+
+/* The template editor keeps its tighter corners (D38). */
+[data-context="editor"] {
+  --radius-control: var(--radius-sm); /* radius/control */
+  --radius-card: var(--radius-lg); /* radius/card */
 }
 
 [data-theme="light"] {

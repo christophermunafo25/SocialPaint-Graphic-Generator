@@ -13,7 +13,8 @@
  *                     docs/design/component-library/ swaps it in for
  *                     src/styles/tokens.css. Same shape as that file:
  *                     :root (primitives, scale, text styles), reduced motion,
- *                     [data-theme="light"], [data-theme="dark"], composites,
+ *                     [data-context="editor"], [data-theme="light"],
+ *                     [data-theme="dark"], composites,
  *                     and one .t-* class per text style.
  *   tokens.dtcg.json  the same tokens in the W3C Design Tokens Community
  *                     Group format, for tools other than this repo.
@@ -101,6 +102,17 @@ for (const [name, s] of Object.entries(tokens.scale)) {
   if (/^--motion-duration-/.test(s.css) && s.value !== 0) durations.push(s.css);
 }
 
+// Context tokens take their App value everywhere; the template editor's root
+// carries data-context="editor" and gets the Editor value, an alias to Scale.
+const contextValue = (v, name) =>
+  typeof v === "number" ? px(v) : scaleVar(v, `Context "${name}"`);
+const editorLines = [];
+rootLines.push("/* Context: App values. The editor overrides them below. */");
+for (const [name, c] of Object.entries(tokens.context ?? {})) {
+  rootLines.push(`${c.css}: ${contextValue(c.app, name)};`);
+  editorLines.push(`${c.css}: ${contextValue(c.editor, name)}; /* ${name} */`);
+}
+
 const classes = [];
 rootLines.push("/* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */");
 for (const [name, s] of Object.entries(tokens.textStyles)) {
@@ -156,6 +168,11 @@ ${durations.map((d) => `${d}: 0ms;`).join("\n")}
 }
 }
 
+/* The template editor keeps its tighter corners (D38). */
+[data-context="editor"] {
+${editorLines.join("\n")}
+}
+
 [data-theme="light"] {
 ${light.join("\n")}
 }
@@ -185,6 +202,7 @@ const dtcg = {
   primitive: {},
   color: {},
   scale: {},
+  context: {},
   typography: {},
   shadow: {},
 };
@@ -228,6 +246,19 @@ for (const [name, s] of Object.entries(tokens.scale)) {
   const entry = { $type: type, $value: value, $extensions: { "ai.socialpaint.css": s.css } };
   if (s.description) entry.$description = s.description;
   setPath(dtcg.scale, name.split("/"), entry);
+}
+for (const [name, c] of Object.entries(tokens.context ?? {})) {
+  const dim = (v) => (typeof v === "number" ? `${v}px` : `{scale.${v.replace(/\//g, ".")}}`);
+  const entry = {
+    $type: "dimension",
+    $value: dim(c.app),
+    $extensions: {
+      "ai.socialpaint.modes": { app: dim(c.app), editor: dim(c.editor) },
+      "ai.socialpaint.css": c.css,
+    },
+  };
+  if (c.description) entry.$description = c.description;
+  setPath(dtcg.context, name.split("/"), entry);
 }
 for (const [name, s] of Object.entries(tokens.textStyles))
   setPath(dtcg.typography, name.split("/"), {
@@ -287,6 +318,7 @@ if (check) {
     primitives: Object.keys(tokens.primitives).length,
     color: Object.keys(tokens.color).length,
     scale: Object.keys(tokens.scale).length,
+    context: Object.keys(tokens.context ?? {}).length,
     textStyles: classes.length,
     effects: composite.length,
   };

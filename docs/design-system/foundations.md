@@ -143,15 +143,19 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 |---|---|---|
 | `radius/xs` | 4 | Checkboxes, Kbd, tiny tiles in rails, Tooltips |
 | `radius/tag` | 4 | Tags |
-| `radius/sm` | 5 | Every control: buttons, inputs, selects, nav items, menu rows, segmented tracks |
+| `radius/sm` | 5 | Nav items, menu rows, segmented tracks; the editor's Compact fields and 30 icon buttons |
 | `radius/chip` | 5 | Chips and option tiles |
 | `radius/md` | 6 | Wells, thumbnails and tiles inside a card, alerts, Toasts, the selection toolbar |
 | `radius/tile` | 6 | Icon tiles inside option tiles and rows |
-| `radius/lg` | 8 | Cards, thumbnails that lead a card, panels, menus, pop-ups |
-| `radius/xl` | 12 | Dialogs |
+| `radius/lg` | 8 | Frames inset inside a card (a result stage, a skeleton body), skeleton lines |
+| `radius/xl` | 12 | Touch rows inside a 16 phone group, the chat bubble |
 | `radius/composer` | 12 | The Generate and New template composers |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
+| `radius/control` | 9 (5 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
+| `radius/card` | 16 (8 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
+
+`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 5 and its panels and pop-ups at 8. In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
 
 ## 5. Borders and elevation
 

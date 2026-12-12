@@ -30,7 +30,7 @@ Then read `CLAUDE.md` and `docs/ARCHITECTURE.md` for how the repository works, a
 **What you can rely on**
 
 - Every variable carries its CSS name as its Web code syntax, so `get_design_context` returns `var(--field-fill)` for a bound value. Use those names.
-- All 20 text styles are bound to variables and map to the `.t-*` classes (Title/Page is `.t-title-page`, Compact/Field label is `.t-compact-field-label`).
+- All 21 text styles are bound to variables and map to the `.t-*` classes (Title/Page is `.t-title-page`, Compact/Field label is `.t-compact-field-label`).
 - Every padding and gap is bound to a `space/*` variable and every radius to a `radius/*` one. Read the variable, never the number.
 - Every component's description holds its purpose, use, avoid, states, React mapping and a link to its entry, the same text as `docs/design-system/components/`. When they disagree, the library wins on look and `components.json` on rules; fix the loser in the same pull request.
 - Variants cover the states the component draws, in Light; set the Color collection to Dark on a frame to see Dark. Every node id in `PLAN.md` resolves (checked 2026-12-11).

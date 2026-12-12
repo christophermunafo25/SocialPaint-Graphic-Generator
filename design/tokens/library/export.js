@@ -6,13 +6,13 @@
 //
 // How to run it: a Claude session with the Figma connector pastes this file
 // into `use_figma` with one line at the end, `return await exportSection("color")`,
-// once per section ("primitives", "color", "scale", "textStyles",
+// once per section ("primitives", "color", "scale", "context", "textStyles",
 // "effectStyles"), because the tool truncates long results. Merge the sections
 // into library.tokens.json (keep "$description" and "source", update
 // source.exported), run `npx prettier --write` on it, then `npm run ds:tokens`.
 // docs/design-system/tokens.md section 5 has the full procedure.
 
-const SECTIONS = ["primitives", "color", "scale", "textStyles", "effectStyles"];
+const SECTIONS = ["primitives", "color", "scale", "context", "textStyles", "effectStyles"];
 
 async function exportSection(section) {
   if (!SECTIONS.includes(section)) throw new Error(`Unknown section "${section}"`);
@@ -28,6 +28,7 @@ async function exportSection(section) {
   const P = collection("Primitives");
   const C = collection("Color");
   const S = collection("Scale");
+  const X = collection("Context");
 
   const byte = (n) =>
     Math.round(n * 255)
@@ -115,6 +116,39 @@ async function exportSection(section) {
           css: cssName(v),
           type: v.resolvedType,
           value: typeof value === "number" ? Math.round(value * 100) / 100 : value,
+          scopes: v.scopes,
+        },
+        v.description,
+      );
+    }
+    return out;
+  }
+
+  // Context: values that change where they are used. App is the default; the
+  // template editor sets Editor. Editor values alias Scale tokens.
+  if (section === "context") {
+    const mode = (name) => {
+      const m = X.modes.find((x) => x.name === name);
+      if (!m) throw new Error(`The Context collection has no "${name}" mode`);
+      return m.modeId;
+    };
+    const out = {};
+    for (const v of inOrder(X)) {
+      const value = (modeId, name) => {
+        const raw = v.valuesByMode[modeId];
+        if (raw && raw.type === "VARIABLE_ALIAS") {
+          const target = byId.get(raw.id);
+          if (!target || target.variableCollectionId !== S.id)
+            throw new Error(`Context "${v.name}" must alias a Scale token in ${name}`);
+          return target.name;
+        }
+        return Math.round(raw * 100) / 100;
+      };
+      out[v.name] = withDescription(
+        {
+          css: cssName(v),
+          app: value(mode("App"), "App"),
+          editor: value(mode("Editor"), "Editor"),
           scopes: v.scopes,
         },
         v.description,

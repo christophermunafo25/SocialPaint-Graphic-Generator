@@ -2020,7 +2020,7 @@
       "type": "FLOAT",
       "value": 5,
       "scopes": ["CORNER_RADIUS"],
-      "description": "5. Buttons, inputs, selects, nav items, menu rows, segmented tracks: every control."
+      "description": "5. Nav items, menu rows, segmented tracks, the editor's Compact fields and 30 icon buttons, and every field and button inside the template editor through radius/control."
     },
     "radius/md": {
       "css": "--radius-md",
@@ -2034,7 +2034,7 @@
       "type": "FLOAT",
       "value": 8,
       "scopes": ["CORNER_RADIUS"],
-      "description": "8. Cards, thumbnails that lead a card, panels, menus, pop-ups."
+      "description": "8. Frames inset inside a card (a result stage, a skeleton body), skeleton lines, and cards, panels and pop-ups inside the template editor through radius/card."
     },
     "radius/xl": {
       "css": "--radius-xl",
@@ -2357,6 +2357,22 @@
       "value": "cubic-bezier(0.4, 0, 1, 1)",
       "scopes": [],
       "description": "Elements leaving the screen."
+    }
+  },
+  "context": {
+    "radius/control": {
+      "css": "--radius-control",
+      "app": 9,
+      "editor": "radius/sm",
+      "scopes": ["CORNER_RADIUS"],
+      "description": "9 in the app, 5 (radius/sm) in the template editor. Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box) and Buttons and Icon buttons at 28 and up."
+    },
+    "radius/card": {
+      "css": "--radius-card",
+      "app": 16,
+      "editor": "radius/lg",
+      "scopes": ["CORNER_RADIUS"],
+      "description": "16 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
     }
   },
   "textStyles": {

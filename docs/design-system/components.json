@@ -25,7 +25,7 @@
       "api": "Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
       "states": "Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.",
       "accessibility": "Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.",
-      "tokens": "action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/sm; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).",
+      "tokens": "action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/control; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).",
       "code": {
         "component": "Button",
         "file": "src/app/components/primitives/Button.tsx",
@@ -52,9 +52,9 @@
         "Mixing sizes in one row."
       ],
       "api": "Style Ghost | Secondary. Size 32 | 30 | 28 | 24. State Default | Hover | Pressed | Focus | Disabled. Icon (swap).",
-      "states": "Icon is icon/default at rest and icon/active on hover, press and focus; 18 at size 32, 16 below. Hover state/hover, pressed state/pressed.",
+      "states": "Icon is icon/default at rest and icon/active on hover, press and focus; 18 at size 32, 16 below. Hover state/hover, pressed state/pressed. Corners: radius/control at 32 and 28, radius/sm at 30 (rails), radius/xs at 24.",
       "accessibility": "Native <button> with aria-label from `label`, which is also the Tooltip. Never icon-only without a label.",
-      "tokens": "state/hover, state/pressed, icon/default, icon/active; radius/sm.",
+      "tokens": "state/hover, state/pressed, icon/default, icon/active; radius/control.",
       "code": {
         "component": "IconButton",
         "file": "src/app/components/primitives/IconButton.tsx",
@@ -83,9 +83,9 @@
         "A border at rest: fields are filled."
       ],
       "api": "Density Default | Compact | Touch (44 tall, Touch/Value at 16, phones and tablets). State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).",
-      "states": "Rest field/fill with no border; hover field/fill-hover; focus adds a 1px focus/ring; error a 1px feedback/error; disabled text/disabled. In Dark the fill is lighter than the page (CJ, 2026-12-11).",
+      "states": "Rest field/fill with no border; hover field/fill-hover; focus adds a 1px focus/ring; error a 1px feedback/error; disabled text/disabled. In Dark the fill is lighter than the page (CJ, 2026-12-11). Compact keeps radius/sm.",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
-      "tokens": "field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/sm; padding 12 (Default) or 8 (Compact).",
+      "tokens": "field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/control; padding 12 (Default) or 8 (Compact).",
       "code": {
         "component": "Input",
         "file": "src/app/components/primitives/Field.tsx",
@@ -113,9 +113,9 @@
         "A Select whose options are actions: use a Menu."
       ],
       "api": "Density Default | Compact | Touch (44 tall, Touch/Value at 16; opens a Sheet on phones). State Default | Hover | Open | Error | Disabled. Value (text).",
-      "states": "Outlined: select/fill with a select/border hairline; hover select/border-hover; open swaps the border for focus/ring and shows the dark Menu below. In Dark the fill is transparent so only the border shows.",
+      "states": "Outlined: select/fill with a select/border hairline; hover select/border-hover; open swaps the border for focus/ring and shows the dark Menu below. In Dark the fill is transparent so only the border shows. Compact keeps radius/sm.",
       "accessibility": "Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.",
-      "tokens": "select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/sm.",
+      "tokens": "select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/control.",
       "code": {
         "component": "Select",
         "file": "src/app/components/primitives/Select.tsx",
@@ -142,7 +142,7 @@
         "Using it for a one-line value."
       ],
       "api": "Density Default | Touch (Touch/Value at 16). State Default | Hover | Focus | Error | Disabled. Value (text).",
-      "states": "As Input.",
+      "states": "As Input. Corners: radius/control.",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
       "tokens": "As Input; Body/M; padding 12.",
       "code": {
@@ -718,7 +718,7 @@
         "Free numbers or units: use Input."
       ],
       "api": "Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).",
-      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field.",
+      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.",
       "accessibility": "role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.",
       "tokens": "surface/field, border/field, Label/M.",
       "code": {
@@ -918,7 +918,7 @@
         "Filtering a short list that fits on screen."
       ],
       "api": "State Default | Focus.",
-      "states": "Filled like Input; focus adds focus/ring and hides the Kbd.",
+      "states": "Filled like Input; focus adds focus/ring and hides the Kbd. Corners: radius/control.",
       "accessibility": "Native input type=search with a label; results count announced with role=status.",
       "tokens": "field/fill, focus/ring, Body/M.",
       "code": {
@@ -1727,7 +1727,7 @@
       "api": "Caption (text).",
       "states": "field/fill well; {Field} tokens render as Tag chips in code.",
       "accessibility": "Read-only text; Copy is a labelled button beside its label.",
-      "tokens": "field/fill, Body/M, radius/sm.",
+      "tokens": "field/fill, Body/M, radius/control.",
       "code": {
         "component": "CaptionEditor",
         "file": "src/app/components/builder/CaptionEditor.tsx",
@@ -2362,9 +2362,9 @@
         "Mixing card heights in one grid."
       ],
       "api": "Kind Color | Logo | Image | Add. State Default | Hover.",
-      "states": "Thumbnail first: the preview carries a border/raised hairline at radius/lg (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.",
+      "states": "Thumbnail first: the preview carries a border/raised hairline at radius/card (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.",
       "accessibility": "The card is a button that opens the asset; More is a labelled Icon button.",
-      "tokens": "border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/lg.",
+      "tokens": "border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.",
       "code": {
         "component": "ColorsDetail",
         "file": "src/app/components/admin/brand/ColorsDetail.tsx",
@@ -2571,7 +2571,7 @@
       "api": "State Ready | No preview | Generating. Title, Detail (text).",
       "states": "Thumbnail first; Generating shows progress in the tile.",
       "accessibility": "The card is a link to the chat.",
-      "tokens": "surface/stage, border/raised, Label/M, Caption/M, radius/lg.",
+      "tokens": "surface/stage, border/raised, Label/M, Caption/M, radius/card.",
       "code": {
         "component": "RecentCard",
         "file": "src/app/components/generate/RecentCard.tsx",
@@ -2626,7 +2626,7 @@
         "Import dialogs: use Upload."
       ],
       "api": "State Empty | Hover | Filled.",
-      "states": "Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor.",
+      "states": "Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control.",
       "accessibility": "A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.",
       "tokens": "field/fill, field/fill-hover, border/field, border/control.",
       "code": {
@@ -2683,9 +2683,9 @@
         "Explaining the row under its label."
       ],
       "api": "Trailing Chevron | Check | None. State Default | Pressed. Label, Value (text). Show icon, Show value (boolean). Icon (swap).",
-      "states": "52 tall, 12 padding, 12 gap, radius/lg. Label Body/L on text/primary, Value Body/L on text/secondary. Pressed fills state/pressed. No hover: touch only.",
+      "states": "52 tall, 12 padding, 12 gap, radius/xl (12, concentric inside a 16 group with 4 padding). Label Body/L on text/primary, Value Body/L on text/secondary. Pressed fills state/pressed. No hover: touch only.",
       "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
-      "tokens": "size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/lg.",
+      "tokens": "size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/xl.",
       "code": {
         "component": "TouchRow",
         "file": "src/app/components/mobile/TouchRow.tsx",
@@ -2901,9 +2901,9 @@
         "Repeating a control that is already in the rail."
       ],
       "api": "No properties; replace Content with Field, Segmented control or Fill row instances.",
-      "states": "surface/raised, border/raised, radius/lg, Elevation/Overlay. Light: pop-ups are panels, menus are dark.",
+      "states": "surface/raised, border/raised, radius/card, Elevation/Overlay. Light: pop-ups are panels, menus are dark.",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, radius/lg.",
+      "tokens": "surface/raised, border/raised, Elevation/Overlay, radius/card.",
       "code": {
         "component": "FillPicker",
         "file": "src/app/components/builder/FillPicker.tsx",
@@ -2931,9 +2931,9 @@
         "Forms that deserve a page or focused flow."
       ],
       "api": "Title, Body (text).",
-      "states": "surface/raised over surface/scrim, radius/xl, Elevation/Floating, close X top right.",
+      "states": "surface/raised over surface/scrim, radius/card, Elevation/Floating, close X top right.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, surface/scrim, radius/xl, Elevation/Floating, Title/Card, Body/L.",
+      "tokens": "surface/raised, surface/scrim, radius/card, Elevation/Floating, Title/Card, Body/L.",
       "code": {
         "component": "Modal",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -2962,9 +2962,9 @@
         "Cards inside cards."
       ],
       "api": "State Default | Hover | Loading.",
-      "states": "surface/card, border/raised (border/card-hover when the whole card is a link), radius/lg; Loading swaps content for Skeletons of the same shape.",
+      "states": "surface/card, border/raised (border/card-hover when the whole card is a link), radius/card; Loading swaps content for Skeletons of the same shape.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/card, border/raised, border/card-hover, radius/lg.",
+      "tokens": "surface/card, border/raised, border/card-hover, radius/card.",
       "code": {
         "component": "Card",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -3237,9 +3237,9 @@
         "Dark menu styling: sheets are light panels in both themes, like pop-ups."
       ],
       "api": "Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).",
-      "states": "surface/raised, radius/xl on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.",
+      "states": "surface/raised, radius/card on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, surface/scrim, border/strong, radius/xl, Elevation/Floating, Title/Group.",
+      "tokens": "surface/raised, surface/scrim, border/strong, radius/card, Elevation/Floating, Title/Group.",
       "code": {
         "component": "Sheet",
         "file": "src/app/components/mobile/Sheet.tsx",
@@ -3307,7 +3307,7 @@
         "A card frame around the thumbnail: the thumbnail leads and carries the border."
       ],
       "api": "Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).",
-      "states": "Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/lg; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.",
+      "states": "Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.",
       "accessibility": "The card is a link to the template; More is a labelled Icon button.",
       "tokens": "",
       "code": {
@@ -4346,7 +4346,7 @@
         "Decorative gradient covers."
       ],
       "api": "Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).",
-      "states": "Thumbnail first: the cover carries a border/raised hairline at radius/lg; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.",
+      "states": "Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.",
       "accessibility": "The tile is a link to its section.",
       "tokens": "",
       "code": {
@@ -5116,7 +5116,7 @@
       "api": "Kind Member | Public link.",
       "states": "No preview toggle: the graphic updates as fields change, and tapping it opens it full screen.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/stage, radius/xl, space/16, space/20.",
+      "tokens": "surface/stage, radius/card, space/16, space/20.",
       "code": {
         "component": "TemplateFillPage",
         "file": "src/app/components/templates/",
@@ -5218,7 +5218,7 @@
         "Terms and Privacy at the foot of every app screen: they live here."
       ],
       "api": "No properties.",
-      "states": "Group cards are border/card hairlines at radius/xl with 4 padding around Touch rows.",
+      "states": "Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "border/card, radius/xl, space/24.",
       "code": {

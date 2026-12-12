@@ -1467,7 +1467,7 @@
         "$type": "dimension",
         "$value": "5px",
         "$extensions": { "ai.socialpaint.css": "--radius-sm" },
-        "$description": "5. Buttons, inputs, selects, nav items, menu rows, segmented tracks: every control."
+        "$description": "5. Nav items, menu rows, segmented tracks, the editor's Compact fields and 30 icon buttons, and every field and button inside the template editor through radius/control."
       },
       "md": {
         "$type": "dimension",
@@ -1479,7 +1479,7 @@
         "$type": "dimension",
         "$value": "8px",
         "$extensions": { "ai.socialpaint.css": "--radius-lg" },
-        "$description": "8. Cards, thumbnails that lead a card, panels, menus, pop-ups."
+        "$description": "8. Frames inset inside a card (a result stage, a skeleton body), skeleton lines, and cards, panels and pop-ups inside the template editor through radius/card."
       },
       "xl": {
         "$type": "dimension",
@@ -1778,6 +1778,28 @@
           "$extensions": { "ai.socialpaint.css": "--motion-easing-exit" },
           "$description": "Elements leaving the screen."
         }
+      }
+    }
+  },
+  "context": {
+    "radius": {
+      "control": {
+        "$type": "dimension",
+        "$value": "9px",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "9px", "editor": "{scale.radius.sm}" },
+          "ai.socialpaint.css": "--radius-control"
+        },
+        "$description": "9 in the app, 5 (radius/sm) in the template editor. Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box) and Buttons and Icon buttons at 28 and up."
+      },
+      "card": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "16px", "editor": "{scale.radius.lg}" },
+          "ai.socialpaint.css": "--radius-card"
+        },
+        "$description": "16 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
       }
     }
   },

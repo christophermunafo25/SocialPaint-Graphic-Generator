@@ -51,6 +51,7 @@ The template editor matches the library in Design and Form, with the inspector r
 - **Inspector** (300, Compact density, pinned header): Inspector header (type tile, field name, More); Design and Form tabs only for member-editable elements; Position, Layout (W and H, Shrink, Wrap, Grow, minimum text size), Typography (Applied style, line height, letter spacing, alignment), Fill (and the same list for Stroke and Effects), Canvas when nothing is selected; Form (Members fill this in, Required, Field name, Answer type, Placeholder, type settings). Sections padded 12 top and bottom and 16 at the sides, rows 12 apart.
 - **Pop-ups** (256, light panels on `surface/raised`): Color picker, Gradient editor, Effect settings, Blend mode, Constraints, Type settings, Text styles. They never repeat a rail control.
 - **D29 in full**: form settings never on Design; the placeholder never changes when Members fill this in flips; Fit and Fill and Shrink, Wrap and Grow are Design controls; a member's logo is an Image field named Logo; a shape's type is chosen at insertion, never in the rail.
+- **Corners (D38).** The editor's root element carries `data-context="editor"`, so its fields and buttons resolve `--radius-control` to 5 and its panels and pop-ups resolve `--radius-card` to 8, as the library's Editor mode does.
 - `canvasGesture.ts` stays the only gesture core and `SchemaRenderer` the only render path. Color stays free (D14).
 
 ## Leave out
