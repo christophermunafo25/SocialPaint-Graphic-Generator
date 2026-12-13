@@ -87,7 +87,7 @@ Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by h
 
 Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) with `design/tokens/library/tokens.css`. Light color values are unchanged; the differences are new tokens, the Figma-inspired scale, the text styles and the effects.
 
-**Added** (no reader yet; the phases that build each component start reading them)
+**Added** (no reader yet except Context, which Phase L1 points every field, button and card rule at; the phases that build each component start reading the rest)
 
 | Group | Names |
 |---|---|
@@ -97,6 +97,7 @@ Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) 
 | Text and icons | `--text-tertiary`, `--text-field-label`, `--icon-default`, `--icon-active`, `--icon-disabled`, `--focus-ring` |
 | Scale | `--size-control-compact` (30), `--stroke-icon` (1.1), `--type-size-8`, `--type-weight-semibold` (600) |
 | Primitives | `--gray-500`, `--alpha-white-10`, `--alpha-white-60` |
+| Context | `--radius-control` (9, 5 in the editor) and `--radius-card` (16, 8 in the editor), set by `[data-context="editor"]` (D38) |
 | Text styles | `--type-compact-section`, `--type-compact-row-label`, `--type-compact-field-label`, `--type-compact-value`, `--type-compact-value-strong` (each with `-tracking`), and the five `.t-compact-*` classes |
 | Effects | `--elevation-overlay`, `--elevation-floating` |
 
