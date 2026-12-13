@@ -4,7 +4,7 @@ You are a senior front-end engineer on SocialPaint (this repository). This promp
 
 Run one phase at a time and build it straight through. There is no plan mode and there are no recon gates in this program (P1), so where `CLAUDE.md` says to plan in plan mode first or to stop at a gate, skip it, except for the gates `PLAN.md` names for the phase. Read what the phase needs, build it step by step, run its checks and open one pull request into `main`. Then stop, since the next phase starts from `main` once CJ merges it, unless CJ asks you to keep going, in which case branch the next phase from the last one and say so in its pull request. Never merge your own pull request and never push to `main`. To see where the program stands, read the Status column of the Phases table in `PLAN.md` and run the first phase that has not merged.
 
-This prompt was written against `main` at `9834cac` (#261) plus the L0 hand-off. Recount anything it counts before you rely on it.
+This prompt was written against `main` at `3f89399` (#270) plus the L0 hand-off (#266). Recount anything it counts before you rely on it.
 
 ---
 
@@ -14,7 +14,7 @@ In this order, in full, before you change anything:
 
 1. `README.md` in this folder.
 2. `PLAN.md`: the program's calls P1 to P7, the phases and gates, and the component map with every node id.
-3. `docs/design-system/README.md`, then the files it lists in its read order. `decisions.md` holds CJ's decisions (D20 to D34 drive this program), the judgement calls, and every open question with its default.
+3. `docs/design-system/README.md`, then the files it lists in its read order. `decisions.md` holds CJ's decisions (D20 to D42 drive this program; D36 to D42 and J26 to J39 came last: the review fixes, phones, rounder corners, floating glass, -4% titles, the 28 page title and form spacing), the judgement calls, and every open question with its default.
 4. The phase's prompt, `PHASE-LN.md`.
 
 Then read `CLAUDE.md` and `docs/ARCHITECTURE.md` for how the repository works, and load the `design-system` skill.
