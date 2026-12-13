@@ -75,7 +75,7 @@
   justify-content: center;
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-sunken);
 }
 .sp-auth__art {
@@ -118,7 +118,7 @@
   box-sizing: border-box;
   max-width: calc(100% - 2 * var(--space-24));
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-raised);
   box-shadow: var(--elevation-floating);
 }

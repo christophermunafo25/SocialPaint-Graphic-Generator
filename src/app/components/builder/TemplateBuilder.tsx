@@ -2964,7 +2964,7 @@ export function TemplateBuilder({
   }
 
   return (
-    <div className="sp-builder">
+    <div className="sp-builder" data-context="editor">
       {publishOpen && (
         <PublishDialog
           schema={previewSchema}

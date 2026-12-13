@@ -96,7 +96,7 @@
   flex-direction: column;
   width: 100%;
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -124,7 +124,7 @@ button.sp-gen-card {
   justify-content: center;
   height: 104px;
   overflow: hidden;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 12 card (D15) */
   background: var(--surface-sunken);
 }
 .sp-gen-card__art {
