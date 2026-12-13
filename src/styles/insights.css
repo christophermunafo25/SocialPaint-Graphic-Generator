@@ -230,7 +230,9 @@
   min-width: 2px;
   min-height: 2px;
   border-radius: var(--radius-full);
-  background: var(--surface-sunken);
+  /* The series at a third of its strength, so the chart reads as one series
+     at rest in both themes and the highlighted day stands out. */
+  background: color-mix(in srgb, var(--sp-in-series) 35%, transparent);
 }
 .sp-in-chart__bar[data-selected] {
   background: var(--sp-in-series);
@@ -242,32 +244,44 @@
   bottom: 0;
   height: var(--space-20);
 }
-/* Caption/S, the dates in capitals (6095:1127). */
+/* Caption/S, the dates in sentence case like the range note above. */
 .sp-in-chart__xlabel {
   position: absolute;
   top: var(--space-6);
   transform: translateX(-50%);
   color: var(--text-secondary);
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .sp-in-chart__xlabel[data-first] {
   transform: none;
 }
+/* The tooltip sits beside its bar, level with its top, and stays inside the
+   plot: it never covers the bar it describes or the metric tabs above. */
 .sp-in-chart__tooltip {
   position: absolute;
   z-index: 1;
-  transform: translate(-50%, -100%);
   pointer-events: none;
 }
-.sp-in-chart__tooltip[data-edge="start"] {
-  transform: translate(calc(-1 * var(--space-12)), -100%);
-}
-.sp-in-chart__tooltip[data-edge="end"] {
-  transform: translate(calc(-100% + var(--space-12)), -100%);
+.sp-in-chart__tooltip[data-side="before"] {
+  transform: translateX(-100%);
 }
 .sp-in-chart__tooltip > .ui-tooltip {
   white-space: nowrap;
+}
+/* The phone readout: the highlighted day and its value on one line. */
+.sp-in-trend__readout {
+  display: none;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin: 0;
+}
+@media (max-width: 767.98px) {
+  .sp-in-trend__readout {
+    display: flex;
+  }
+  .sp-in-chart__tooltip {
+    display: none;
+  }
 }
 
 /* ── Public links' track (6095:1179): 8 tall and round, its fill on

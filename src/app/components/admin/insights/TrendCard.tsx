@@ -38,7 +38,7 @@ export const pointLabel = (key: string, range: InsightsRange): string =>
     ? fmt(key, { month: "short", year: "numeric" })
     : fmt(key, { weekday: "short", month: "short", day: "numeric" });
 
-/** An axis label: "Aug 17" (shown upper case), or "Sep" on 12 months. */
+/** An axis label: "Aug 17", or "Sep" on 12 months. */
 const axisLabel = (key: string, range: InsightsRange): string =>
   range === "12m" ? fmt(key, { month: "short" }) : fmt(key, { month: "short", day: "numeric" });
 
@@ -101,6 +101,12 @@ export function TrendCard({
   };
 
   const left = series.length > 1 ? shown * pitch : 50;
+  // The highlighted bar's centre, its top, and the side its tooltip takes:
+  // beside the bar, never over it, and inside the plot, so it can't reach the
+  // metric tabs above (CJ, 2026-12-13).
+  const centre = `${left}% + ${(0.5 - left / 100) * barWidth}px`;
+  const height = point ? (point.current / top) * 100 : 0;
+  const side = left > 66 ? "before" : "after";
 
   return (
     <section className="sp-in-card sp-in-trend" aria-labelledby="sp-in-trend-title">
@@ -128,6 +134,15 @@ export function TrendCard({
           }}
         />
       </div>
+
+      {/* On a phone the highlighted day reads out here instead of in a
+          floating tooltip. */}
+      {point && (
+        <p className="sp-in-trend__readout" aria-hidden>
+          <span className="t-body-s sp-in-muted">{pointLabel(point.date, range)}</span>
+          <span className="t-label-m">{metricPhrase(metric, point.current)}</span>
+        </p>
+      )}
 
       <div
         className="sp-in-chart"
@@ -160,18 +175,20 @@ export function TrendCard({
                 data-selected={i === shown || undefined}
                 style={{ width: barWidth, height: `${(p.current / top) * 100}%` }}
                 onMouseEnter={() => setActive(i)}
+                onClick={() => setActive(i)}
               />
             ))}
           </div>
           {point && (
             <div
               className="sp-in-chart__tooltip"
-              // Near an end the tooltip hangs off its bar's inner side, so it
-              // never leaves the card.
-              data-edge={left < 12 ? "start" : left > 88 ? "end" : undefined}
+              data-side={side}
               style={{
-                left: `calc(${left}% + ${(0.5 - left / 100) * barWidth}px)`,
-                bottom: `calc(${(point.current / top) * 100}% + 10px)`,
+                left:
+                  side === "after"
+                    ? `calc(${centre} + ${barWidth / 2}px + var(--space-8))`
+                    : `calc(${centre} - ${barWidth / 2}px - var(--space-8))`,
+                top: `clamp(0px, calc(${100 - height}% - var(--space-4)), calc(100% - var(--space-32)))`,
               }}
             >
               <Tooltip
