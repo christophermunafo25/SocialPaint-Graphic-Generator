@@ -1051,9 +1051,10 @@ async function a11y(file) {
  *   squeezed              a flex row squeezed the text to nothing
  *   lines:N               a .t-* text on more than one line
  *
- * Graphics are skipped (the artboard, previews and any SchemaRenderer
- * root, which is the only element drawn as "relative w-full overflow-hidden"
- * with an inline aspect-ratio): they never read platform type. So are
+ * Graphics are skipped (the artboard, previews, the editor's canvas
+ * .sp-canvas-viewport, and any SchemaRenderer root, the only element drawn
+ * as "relative w-full overflow-hidden" with an inline aspect-ratio): they
+ * never read platform type. So are
  * visually hidden text (.sr-only, the .sp-live regions) and anything
  * aria-hidden.
  *
@@ -1141,7 +1142,7 @@ async function scanFit(context, url, opts) {
   }
   const findings = await page.evaluate(() => {
     const SKIP =
-      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only, .sp-live, .relative.w-full.overflow-hidden[style*='aspect-ratio']";
+      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only, .sp-live, .sp-canvas-viewport, .relative.w-full.overflow-hidden[style*='aspect-ratio']";
     const keyOf = (el) => {
       const cls = [...el.classList]
         .filter((c) => !c.startsWith("t-"))
