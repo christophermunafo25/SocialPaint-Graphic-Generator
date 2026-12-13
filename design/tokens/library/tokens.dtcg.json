@@ -1740,7 +1740,13 @@
           "$type": "dimension",
           "$value": "20px",
           "$extensions": { "ai.socialpaint.css": "--type-size-20" },
-          "$description": "20px. Used by Title/Page."
+          "$description": "20px. Used by ."
+        },
+        "28": {
+          "$type": "dimension",
+          "$value": "28px",
+          "$extensions": { "ai.socialpaint.css": "--type-size-28" },
+          "$description": "28. Title/Page only (D42, CJ 2026-12-13)."
         },
         "32": {
           "$type": "dimension",
@@ -1864,7 +1870,7 @@
           "fontWeight": 600,
           "fontSize": "32px",
           "lineHeight": "38px",
-          "letterSpacing": "-3.5%"
+          "letterSpacing": "-4%"
         },
         "$description": "The one hero line on a page (Generate's question). At most one per page.",
         "$extensions": { "ai.socialpaint.class": ".t-title-display" }
@@ -1876,7 +1882,7 @@
           "fontWeight": 600,
           "fontSize": "32px",
           "lineHeight": "38px",
-          "letterSpacing": "-3.5%"
+          "letterSpacing": "-4%"
         },
         "$description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display; always tabular figures.",
         "$extensions": { "ai.socialpaint.class": ".t-title-metric" }
@@ -1886,11 +1892,11 @@
         "$value": {
           "fontFamily": "Inter",
           "fontWeight": 600,
-          "fontSize": "20px",
-          "lineHeight": "26px",
-          "letterSpacing": "-2.9%"
+          "fontSize": "28px",
+          "lineHeight": "34px",
+          "letterSpacing": "-4%"
         },
-        "$description": "The page title in Page header and Manager header. One per page.",
+        "$description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28 at -4% (CJ, 2026-12-13), so it clearly outranks section and group titles.",
         "$extensions": { "ai.socialpaint.class": ".t-title-page" }
       },
       "Section": {
@@ -1900,7 +1906,7 @@
           "fontWeight": 600,
           "fontSize": "18px",
           "lineHeight": "24px",
-          "letterSpacing": "-2.7%"
+          "letterSpacing": "-4%"
         },
         "$description": "A section title inside a long page.",
         "$extensions": { "ai.socialpaint.class": ".t-title-section" }
@@ -1912,7 +1918,7 @@
           "fontWeight": 600,
           "fontSize": "16px",
           "lineHeight": "22px",
-          "letterSpacing": "-2.5%"
+          "letterSpacing": "-4%"
         },
         "$description": "Group titles and Section heading on long pages.",
         "$extensions": { "ai.socialpaint.class": ".t-title-group" }
@@ -1924,9 +1930,9 @@
           "fontWeight": 600,
           "fontSize": "14px",
           "lineHeight": "20px",
-          "letterSpacing": "-2.3%"
+          "letterSpacing": "-4%"
         },
-        "$description": "The title of a Card, Settings card or dialog. Same metrics as Label/L.",
+        "$description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L; tracks at -4% like every title (D41).",
         "$extensions": { "ai.socialpaint.class": ".t-title-card" }
       }
     },

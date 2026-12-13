@@ -121,10 +121,14 @@ describe("Portal, shelves or one grid", () => {
       g.templates.map((t) => t.name),
     );
     expect(cardNames()).toEqual(shelfOrder);
-    // Every preview is the builder's square well.
-    const frames = grid!.querySelectorAll(".sp-tcard__frame");
+    // Every preview is the whole template at its own shape, as a chosen
+    // platform's results draw it.
+    const frames = grid!.querySelectorAll<HTMLElement>(".sp-tcard__frame");
     expect(frames).toHaveLength(LIBRARY.length);
-    for (const frame of frames) expect(frame.hasAttribute("data-fit")).toBe(true);
+    for (const frame of frames) {
+      expect(frame.hasAttribute("data-fit")).toBe(false);
+      expect(frame.style.getPropertyValue("--frame-ratio")).toMatch(/^\d+ \/ \d+$/);
+    }
   });
 
   it("keeps the shelves when a shelf holds more cards than a row fits", async () => {

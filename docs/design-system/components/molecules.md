@@ -1019,7 +1019,7 @@ A label above a control, with the error under it when invalid.
 
 **Properties.** Density Default | Compact | Touch. Control Input | Select. Error No | Yes. Label (text).
 
-**States and look.** Default: Label/S on text/primary, 12 above the control, fields 16 apart. Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Touch: Label/M on text/primary, 8 above a 44 Touch control, fields 20 apart. Error: feedback/error-text in Caption/M under the control.
+**States and look.** Default: Label/S on text/primary, 8 above the control, fields 24 apart in a form (D42, J39). Compact: Compact/Field label (8px) on text/field-label, 8 above a 30 control, fields 12 apart, pairs 8 apart. Touch: Label/M on text/primary, 8 above a 44 Touch control, fields 24 apart. Error: feedback/error-text in Caption/M under the control.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 

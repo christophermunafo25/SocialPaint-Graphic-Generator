@@ -72,12 +72,12 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 | Style | Size / line | Weight | Tracking | Use | Class |
 |---|---|---|---|---|---|
-| Title/Display | 32 / 38 | Semi Bold | -3.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
-| Title/Metric | 32 / 38 | Semi Bold | -3.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
-| Title/Page | 20 / 26 | Semi Bold | -2.9% | The page title in Page header and Manager header | `.t-title-page` |
-| Title/Section | 18 / 24 | Semi Bold | -2.7% | A section title inside a long page | `.t-title-section` |
-| Title/Group | 16 / 22 | Semi Bold | -2.5% | Group titles; Section heading on long pages | `.t-title-group` |
-| Title/Card | 14 / 20 | Semi Bold | -2.3% | Card, Settings card and dialog titles | `.t-title-card` |
+| Title/Display | 32 / 38 | Semi Bold | -4% | The one hero line on a page (Generate's question) | `.t-title-display` |
+| Title/Metric | 32 / 38 | Semi Bold | -4% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
+| Title/Page | 28 / 34 | Semi Bold | -4% | The page title in Page header, Manager header and the phone header on a tab root (28 since D42) | `.t-title-page` |
+| Title/Section | 18 / 24 | Semi Bold | -4% | A section title inside a long page | `.t-title-section` |
+| Title/Group | 16 / 22 | Semi Bold | -4% | Group titles; Section heading on long pages | `.t-title-group` |
+| Title/Card | 14 / 20 | Semi Bold | -4% | Card, Settings card and dialog titles | `.t-title-card` |
 | Label/L | 14 / 20 | Semi Bold | -2.3% | Section heading titles and emphasized row labels | `.t-label-l` |
 | Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: the Insights summary, a Modal body, composer text | `.t-body-l` |
 | Body/M | 13 / 20 | Regular | -2.2% | Default body text, field values, menu items | `.t-body-m` |
@@ -95,7 +95,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 **Rules**
 
-- Tracking is set by size and is never a flat 0% (D21, D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20, -3.5% at 32. A new size takes its place on this scale, and text set outside a style (a one-off label in code) follows it too.
+- Tracking is set by size and is never a flat 0% (D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20. Every Title style is -4% whatever its size (D41). A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
 - Body text is 13 (Body/M) and rail field labels are 8 (Compact/Field label); CJ kept both on 2026-12-11 (D22). Outside the rails nothing is smaller than 11.
 - Numbers that line up or change (metrics, counts in tables, the Stepper) use tabular figures.
 - Text is sentence case everywhere, including labels, badges and table headers.
@@ -126,8 +126,9 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Between blocks inside a card | `space/12` by default, `space/16` between rows that carry their own padding |
 | Grid gaps (cards, tiles, stats) | `space/16` |
 | Thumbnail to its meta line | `space/8` |
-| Field label to its control | `space/12` in Default density, `space/8` in Compact |
-| Between fields | `space/16` in forms, `space/12` in rails; paired fields (X and Y) `space/8` apart |
+| Field label to its control | `space/8` in every density, the label flush with the control's edge (D42, J39) |
+| Between fields | `space/24` in forms, Default and Touch (D42, J39); `space/12` in rails; paired fields (X and Y) `space/8` apart |
+| Between library shelves and groups | `space/48`, and `space/32` from a result line to its first group (D42) |
 | Rail section | `space/12` top and bottom, `space/16` at the sides, rows `space/12` apart |
 | Controls in a row; icon to label | `space/8` |
 | Sidebar | `space/12` padding, `space/24` between groups, `space/16` inside the nav, rows `space/2` apart |

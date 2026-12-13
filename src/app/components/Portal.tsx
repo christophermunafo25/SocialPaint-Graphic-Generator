@@ -250,12 +250,18 @@ export function Portal() {
             </div>
           )
         ) : browsing && browseLayout === "grid" ? (
-          // The Creator list's grid, every card's preview its square
-          // well, so the rows stay even across shapes.
-          <div className="sp-tb-grid sp-lib-onegrid">
+          // The platform results' grid and card: each template whole, at
+          // its own shape, as a chosen platform shows it (CJ, 2026-12-12,
+          // replacing the square wells of premium polish D11).
+          <div className="sp-lib-grid sp-lib-onegrid">
             {allShelves.flatMap((g) =>
               g.templates.map((t) => (
-                <TemplateCard key={t.id} template={t} fit onOpen={openTemplate} />
+                <TemplateCard
+                  key={t.id}
+                  template={t}
+                  frame={`${t.width} / ${t.height}`}
+                  onOpen={openTemplate}
+                />
               )),
             )}
           </div>

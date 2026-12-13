@@ -128,6 +128,7 @@ export function RecentChats({
             title={chat.title.trim() || NEW_CHAT_TITLE}
             meta={chatMeta(chat.platforms, chat.updatedAt)}
             preview={previewOf(chat).preview}
+            aspect={previewOf(chat).aspect}
             onOpen={() => onOpen(chat.id, chat.templateId)}
           />
         ))}

@@ -103,7 +103,16 @@ export function TrendCard({
   const left = series.length > 1 ? shown * pitch : 50;
 
   return (
-    <section className="sp-in-card sp-in-trend" aria-label="Trend">
+    <section className="sp-in-card sp-in-trend" aria-labelledby="sp-in-trend-title">
+      {/* Titled like its neighbours, Top templates and Public links (spacing
+          audit finding 3, CJ, 2026-12-12), the range note at its end and the
+          metric tabs under it. */}
+      <div className="sp-in-card__head">
+        <h2 id="sp-in-trend-title" className="t-title-card">
+          Activity
+        </h2>
+        <p className="t-body-s sp-in-muted">{rangeNote}</p>
+      </div>
       <div className="sp-in-trend__head">
         <SegmentedControl
           aria-label="Trend metric"
@@ -118,7 +127,6 @@ export function TrendCard({
             onMetricChange(id as InsightsMetric);
           }}
         />
-        <p className="t-body-s sp-in-muted">{rangeNote}</p>
       </div>
 
       <div

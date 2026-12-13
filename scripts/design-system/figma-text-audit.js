@@ -16,7 +16,8 @@
 //   stale     auto-width text whose box is narrower than what it renders
 //             (fix: set its characters again)
 //   tracking  Inter text whose letter spacing is off the size scale in
-//             docs/design-system/foundations.md section 2
+//             docs/design-system/foundations.md section 2, or a Title style
+//             off -4% (D41)
 //
 // Why the clones: absoluteRenderBounds is already cut by every clipping
 // ancestor, so comparing it with those ancestors finds nothing. The audit
@@ -29,6 +30,9 @@
 // across 2,031 text layers. docs/design-system/design-code.md section 5 says
 // when to run it.
 
+// Every Title style tracks at -4% whatever its size (D41).
+const TITLE_TRACKING = -4;
+const styleNames = {};
 const TRACKING = {
   8: -2,
   11: -2,
@@ -163,7 +167,12 @@ async function auditText() {
         size !== figma.mixed &&
         ls !== figma.mixed
       ) {
-        const want = TRACKING[size];
+        const styleName =
+          typeof t.textStyleId === "string" && t.textStyleId
+            ? (styleNames[t.textStyleId] ??=
+                (await figma.getStyleByIdAsync(t.textStyleId))?.name ?? "")
+            : "";
+        const want = styleName.startsWith("Title/") ? TITLE_TRACKING : TRACKING[size];
         const got = ls.unit === "PERCENT" ? ls.value : (ls.value / size) * 100;
         if (want !== undefined && Math.abs(got - want) > 0.05) {
           counts.tracking++;

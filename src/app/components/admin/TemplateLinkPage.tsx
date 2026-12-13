@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRightIcon, CloseIcon, LinkIcon } from "@/app/components/icons";
 import type {
-  BrandColor,
   CompanyLinkDefaults,
   TemplateLink,
   TemplateLinkPatch,
@@ -14,30 +13,18 @@ import { useBrandOptional } from "@/lib/brand/BrandContext";
 import { hasVariants } from "@/lib/templates/variants";
 import { hasDraftableFields } from "@/lib/publicLink/draft";
 import { publicLinkUrl } from "@/lib/publicLink/route";
-import type { PublicPage, PublicWorkspace } from "@/lib/publicLink/client";
-import {
-  PAGE_HEADING_MAX,
-  PAGE_MESSAGE_MAX,
-  readPageText,
-  type PageColorKey,
-  type PageStyle,
-} from "@/lib/publicLink/pageStyle";
+import type { PublicWorkspace } from "@/lib/publicLink/client";
+import { PAGE_HEADING_MAX, readPageText } from "@/lib/publicLink/pageStyle";
 import { resolveImageUrl } from "@/lib/stores/supabase/signedUrls";
 import { useRouter, type Route } from "../../router";
-import { ColorControl } from "../ColorControl";
 import { ErrorState } from "../ErrorState";
-import { SignedImg } from "../SignedImg";
 import { TemplateFill } from "../TemplateFill";
-import { PublicFrame } from "../../public/PublicFrame";
 import { SavedStatus } from "../../public/SavedStatus";
 import { DevicePreview, type Device } from "./DevicePreview";
 import {
   headerFor,
-  logoOptions,
   pageChanges,
   servedTemplate,
-  withStyle,
-  withoutGoneLogo,
   type LinkPage,
   type PageContext,
 } from "./linkPage";
@@ -54,7 +41,6 @@ import {
   Select,
   Skeleton,
   Switch,
-  TextArea,
 } from "../primitives";
 
 /** A public link's focused page (Studio 06 `18:1316`, patterns.md sections
@@ -259,8 +245,6 @@ interface Draft {
   allowUploads: boolean;
   pinned: string;
   heading: string;
-  message: string;
-  style: PageStyle;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -276,8 +260,6 @@ function draftOf(link: TemplateLink | null, defaults: CompanyLinkDefaults): Draf
       allowUploads: link.allowUploads,
       pinned: link.pinnedVariantId ?? "",
       heading: link.heading ?? "",
-      message: link.message ?? "",
-      style: link.pageStyle ?? {},
     };
   }
   let expires = "";
@@ -293,8 +275,6 @@ function draftOf(link: TemplateLink | null, defaults: CompanyLinkDefaults): Draf
     allowUploads: defaults.allowUploads,
     pinned: "",
     heading: "",
-    message: "",
-    style: {},
   };
 }
 
@@ -307,19 +287,13 @@ function capOf(cap: string): number | null {
   return Number.isInteger(n) && n > 0 ? n : NaN;
 }
 
-/** The page as a save sends it: the words as the page shows them, and the
- * look without a logo that has left the workspace. */
-function pageOfDraft(draft: Draft, context: PageContext): LinkPage {
-  const kept = withoutGoneLogo(draft.style, context);
-  return {
-    heading: readPageText(draft.heading, "heading"),
-    message: readPageText(draft.message, "message"),
-    pageStyle: Object.keys(kept).length > 0 ? kept : null,
-  };
+/** The page as a save sends it: the heading as the page shows it. */
+function pageOfDraft(draft: Draft): LinkPage {
+  return { heading: readPageText(draft.heading, "heading") };
 }
 
 /** Everything a link stores, as the draft would save it. */
-function settingsOf(draft: Draft, context: PageContext, pinnable: boolean) {
+function settingsOf(draft: Draft, pinnable: boolean) {
   const cap = capOf(draft.cap);
   return {
     name: draft.name.trim(),
@@ -357,17 +331,13 @@ function LinkEditor({
         .filter((a) => a.kind === "logo")
         .map((a) => ({
           id: a.id,
-          name: a.name,
           url: a.url,
           surfaces: a.metadata.surfaces,
           createdAt: a.createdAt,
         })),
       primaryLogoId: brand?.kit?.primaryLogoAssetId ?? null,
-      logosKnown: Boolean(brand && !brand.loading && !brand.error),
-      brandKit: brand?.kit ?? null,
-      template,
     }),
-    [company?.name, brand, template],
+    [company?.name, brand],
   );
   const variants = hasVariants(template) ? (template.variants ?? []) : [];
   const pinnable = variants.length > 0;
@@ -383,12 +353,12 @@ function LinkEditor({
   );
 
   const before = useMemo(
-    () => ({ ...settingsOf(opened, context, pinnable), page: pageOfDraft(opened, context) }),
-    [opened, context, pinnable],
+    () => ({ ...settingsOf(opened, pinnable), page: pageOfDraft(opened) }),
+    [opened, pinnable],
   );
   const after = useMemo(
-    () => ({ ...settingsOf(draft, context, pinnable), page: pageOfDraft(draft, context) }),
-    [draft, context, pinnable],
+    () => ({ ...settingsOf(draft, pinnable), page: pageOfDraft(draft) }),
+    [draft, pinnable],
   );
   const dirty = JSON.stringify(before) !== JSON.stringify(after);
   const capError = Number.isNaN(capOf(draft.cap)) ? "Enter a whole number above 0." : null;
@@ -423,11 +393,9 @@ function LinkEditor({
       if (!link) {
         const page = after.page;
         const made = await stores.publicLinks.create(companyId, template.id, {
-          ...settingsOf(draft, context, pinnable),
+          ...settingsOf(draft, pinnable),
           name: draft.name.trim() || undefined,
           ...(page.heading !== null ? { heading: page.heading } : {}),
-          ...(page.message !== null ? { message: page.message } : {}),
-          ...(page.pageStyle !== null ? { pageStyle: page.pageStyle } : {}),
         } as TemplateLinkPatch);
         justCreated = made.link.id;
         leaving.current = true;
@@ -438,8 +406,8 @@ function LinkEditor({
         return;
       }
       const patch: TemplateLinkPatch = {};
-      const was = settingsOf(opened, context, pinnable);
-      const now = settingsOf(draft, context, pinnable);
+      const was = settingsOf(opened, pinnable);
+      const now = settingsOf(draft, pinnable);
       for (const key of Object.keys(now) as Array<keyof typeof now>) {
         if (JSON.stringify(was[key]) !== JSON.stringify(now[key])) {
           (patch as Record<string, unknown>)[key] = now[key];
@@ -552,12 +520,7 @@ function LinkEditor({
     }
   };
 
-  const logos = logoOptions(context);
-  const logoValue = logos.some((o) => o.value === draft.style.logo) ? draft.style.logo! : "primary";
-  const header = headerFor(draft.style.logo, context);
-  const setColor = (key: PageColorKey, hex: string | undefined) =>
-    set("style", withStyle(draft.style, key, hex));
-  const brandColors = brand?.kit?.colors ?? [];
+  const header = headerFor(context);
 
   const [device, setDevice] = useState<Device>("phone");
 
@@ -661,6 +624,14 @@ function LinkEditor({
                 placeholder="Speaker confirmation email"
               />
             </Field>
+            <Field label="Heading" optional>
+              <Input
+                value={draft.heading}
+                onChange={(e) => set("heading", e.target.value)}
+                maxLength={PAGE_HEADING_MAX}
+                placeholder={template.name}
+              />
+            </Field>
             {address && (
               <Field label="Address" action={{ label: copied ? "Copied" : "Copy", onClick: copy }}>
                 <Input id={addressId} readOnly value={address} />
@@ -676,65 +647,6 @@ function LinkEditor({
                 </Button>
               </div>
             )}
-          </section>
-
-          <section className="sp-linkpage__section" aria-labelledby="sp-linkpage-page">
-            <h2 id="sp-linkpage-page" className="t-label-l">
-              Page
-            </h2>
-            <Field label="Heading" optional>
-              <Input
-                value={draft.heading}
-                onChange={(e) => set("heading", e.target.value)}
-                maxLength={PAGE_HEADING_MAX}
-              />
-            </Field>
-            <Field label="Message" optional>
-              <TextArea
-                value={draft.message}
-                onChange={(e) => set("message", e.target.value)}
-                maxLength={PAGE_MESSAGE_MAX}
-                rows={3}
-              />
-            </Field>
-            <div className="ui-field">
-              <span className="t-label-xs ui-field__label">Logo</span>
-              <div className="sp-linkpage__logo">
-                <span className="sp-linkpage__logotile" aria-hidden>
-                  {header && "logo" in header ? (
-                    <SignedImg src={header.logo.url} alt="" />
-                  ) : header ? (
-                    <span className="t-label-m">{(context.workspaceName || "?").slice(0, 1)}</span>
-                  ) : null}
-                </span>
-                <Select<string>
-                  ariaLabel="Logo"
-                  value={logoValue}
-                  options={logos}
-                  onSelect={(next) =>
-                    set(
-                      "style",
-                      withStyle(draft.style, "logo", next === "primary" ? undefined : next),
-                    )
-                  }
-                  className="sp-linkpage__logoselect"
-                />
-              </div>
-            </div>
-            <div className="ui-field">
-              <span className="t-label-xs ui-field__label">Colors</span>
-              <div className="sp-linkpage__colors">
-                {COLOR_KEYS.map(([key, label]) => (
-                  <ColorChoice
-                    key={key}
-                    label={label}
-                    value={draft.style[key]}
-                    colors={brandColors}
-                    onChange={(hex) => setColor(key, hex)}
-                  />
-                ))}
-              </div>
-            </div>
           </section>
 
           <section className="sp-linkpage__section" aria-labelledby="sp-linkpage-make">
@@ -825,7 +737,7 @@ function LinkEditor({
               allowUploads={draft.allowUploads}
               header={header}
               workspaceName={context.workspaceName}
-              page={after.page}
+              heading={after.page.heading}
             />
           </DevicePreview>
         </section>
@@ -834,86 +746,22 @@ function LinkEditor({
   );
 }
 
-const COLOR_KEYS: Array<[PageColorKey, string]> = [
-  ["pageColor", "Page"],
-  ["stageColor", "Behind the graphic"],
-  ["buttonColor", "Button"],
-];
-
-/** Swatches for one of the page's colors: the default, the brand's colors
- * and any color at all, then the chosen one's name. */
-function ColorChoice({
-  label,
-  value,
-  colors,
-  onChange,
-}: {
-  label: string;
-  value: string | undefined;
-  colors: BrandColor[];
-  onChange(hex: string | undefined): void;
-}) {
-  const chosen = value ? colors.find((c) => c.hex.toLowerCase() === value.toLowerCase()) : null;
-  const name = !value ? "Default" : (chosen?.name ?? value.toUpperCase());
-  return (
-    <div className="sp-linkpage__color" role="group" aria-label={label}>
-      <span className="t-caption-m sp-linkpage__colorlabel">{label}</span>
-      <div className="sp-linkpage__swatches">
-        <button
-          type="button"
-          className="ui-reset ui-ring sp-linkpage__swatch"
-          data-default=""
-          aria-pressed={!value}
-          aria-label={`${label}: Default`}
-          onClick={() => onChange(undefined)}
-        >
-          <span />
-        </button>
-        {colors.map((c) => (
-          <button
-            key={c.key}
-            type="button"
-            className="ui-reset ui-ring sp-linkpage__swatch"
-            aria-pressed={chosen?.key === c.key}
-            aria-label={`${label}: ${c.name}`}
-            onClick={() => onChange(c.hex)}
-          >
-            <span style={{ background: c.hex }} />
-          </button>
-        ))}
-        <span className="sp-linkpage__custom" data-chosen={value && !chosen ? "" : undefined}>
-          <ColorControl
-            value={value && !chosen ? value : undefined}
-            onChange={(hex) => onChange(hex)}
-            size={24}
-            swatchStyle={{ borderRadius: "50%" }}
-            hexField={false}
-            brandSwatches={false}
-            ariaLabel={`${label}: Any color`}
-          />
-        </span>
-        <span className="t-body-s sp-linkpage__colorname">{name}</span>
-      </div>
-    </div>
-  );
-}
-
-/** The visitor's page as the link would serve it now: the page's header,
- * words and colors, and the form on the variation it opens with. */
+/** The visitor's page as the link would serve it now: the workspace's
+ * primary logo, the heading, and the form on the variation it opens with. */
 function VisitorPage({
   template,
   pinned,
   allowUploads,
   header,
   workspaceName,
-  page,
+  heading,
 }: {
   template: TemplateSchema;
   pinned: string | null;
   allowUploads: boolean;
   header: ReturnType<typeof headerFor>;
   workspaceName: string;
-  page: LinkPage;
+  heading: string | null;
 }) {
   const brand = useBrandOptional();
   const logoPath = header && "logo" in header ? header.logo.url : null;
@@ -930,46 +778,25 @@ function VisitorPage({
       alive = false;
     };
   }, [logoPath]);
-  const workspace: PublicWorkspace | null = !header
-    ? null
-    : "name" in header
-      ? { name: header.name || workspaceName, logo: null }
-      : {
-          name: workspaceName,
-          logo: logoUrl
-            ? { url: logoUrl, surfaces: logoSurfaces.length > 0 ? logoSurfaces : ["dark", "light"] }
-            : null,
-        };
-  const look = useMemo<PublicPage>(
-    () => ({
-      heading: page.heading,
-      message: page.message,
-      pageColor: page.pageStyle?.pageColor ?? null,
-      stageColor: page.pageStyle?.stageColor ?? null,
-      buttonColor: page.pageStyle?.buttonColor ?? null,
-    }),
-    [page],
-  );
+  const workspace: PublicWorkspace = {
+    name: header && "name" in header ? header.name || workspaceName : workspaceName,
+    logo: logoUrl
+      ? { url: logoUrl, surfaces: logoSurfaces.length > 0 ? logoSurfaces : ["dark", "light"] }
+      : null,
+  };
   const served = useMemo(() => servedTemplate(template, pinned), [template, pinned]);
-  const form = useMemo(
-    () => (
-      <TemplateFill
-        template={served}
-        brandKit={brand?.kit ?? null}
-        values={NO_VALUES}
-        onValuesChange={keepValues}
-        instrument={false}
-        allowUploads={allowUploads}
-        variant="public"
-        footer={hasDraftableFields(served.fields) ? <SavedStatus saved={false} /> : undefined}
-      />
-    ),
-    [served, brand?.kit, allowUploads],
-  );
   return (
-    <PublicFrame workspace={workspace} page={look} preview>
-      {form}
-    </PublicFrame>
+    <TemplateFill
+      template={served}
+      brandKit={brand?.kit ?? null}
+      values={NO_VALUES}
+      onValuesChange={keepValues}
+      instrument={false}
+      allowUploads={allowUploads}
+      variant="public"
+      footer={hasDraftableFields(served.fields) ? <SavedStatus saved={false} /> : undefined}
+      head={{ workspace, heading: heading || template.name }}
+    />
   );
 }
 

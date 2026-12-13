@@ -1,19 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { CheckIcon, CopyIcon } from "@/app/components/icons";
+import { CheckIcon, CopyIcon, LinkIcon } from "@/app/components/icons";
 import type { LinkCount } from "@/lib/insights/buildInsights";
 import type { PublicLinkUsageRow } from "@/lib/types";
 import { publicLinkUrl } from "@/lib/publicLink/route";
-import { routeToUrl } from "../../../router";
+import { routeToUrl, useRouter } from "../../../router";
 import { useLinkClick } from "../brand/useLinkClick";
 import { Button } from "../../primitives";
 import { BarTrack } from "./BarTrack";
 
 /** The rows the card shows; "View all" opens Settings › Sharing (D11). */
 const CAP = 5;
-
-/** Why Copy is off on a link made before tokens were stored. */
-const NOT_COPYABLE =
-  "Made before links could be copied. Use New address in Settings › Sharing to get one you can copy.";
 
 /** Public links (6095:1164): the active links by exports in the window, five
  * at most, each the link's name over its template, a bar of its exports,
@@ -29,6 +25,7 @@ export function PublicLinksCard({
   counts: LinkCount[];
 }) {
   const linkTo = useLinkClick();
+  const { navigate } = useRouter();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -67,11 +64,16 @@ export function PublicLinksCard({
           Public links
         </h2>
         <a
-          className="ui-ring t-label-m sp-in-link"
+          className="ui-reset ui-fill ui-ring ui-btn"
+          data-kind="ghost"
+          data-size="sm"
+          data-flush="end"
           href={routeToUrl({ name: "settings", section: "sharing" })}
           onClick={linkTo({ name: "settings", section: "sharing" })}
         >
-          View all
+          {/* A link drawn as Ghost Small, as every View all is (Generate's
+              Recent, the library's shelves). */}
+          <span className="t-label-s">View all</span>
         </a>
       </div>
       <table className="sp-in-links__table">
@@ -105,19 +107,31 @@ export function PublicLinksCard({
               </td>
               <td className="sp-in-links__num t-label-s">{row.exports.toLocaleString("en-US")}</td>
               <td>
-                <Button
-                  kind="neutral"
-                  size="sm"
-                  icon={copiedId === row.linkId ? CheckIcon : CopyIcon}
-                  disabled={row.token === null}
-                  title={row.token === null ? NOT_COPYABLE : undefined}
-                  aria-label={`Copy the link for ${row.name}`}
-                  onClick={() => {
-                    if (row.token !== null) void copy(row.linkId, row.token);
-                  }}
-                >
-                  {copiedId === row.linkId ? "Copied" : "Copy"}
-                </Button>
+                {row.token !== null ? (
+                  <Button
+                    kind="neutral"
+                    size="sm"
+                    className="sp-in-links__copy"
+                    icon={copiedId === row.linkId ? CheckIcon : CopyIcon}
+                    aria-label={`Copy the link for ${row.name}`}
+                    onClick={() => void copy(row.linkId, row.token as string)}
+                  >
+                    {copiedId === row.linkId ? "Copied" : "Copy"}
+                  </Button>
+                ) : (
+                  // Made before links could be copied (no stored token): the
+                  // way to a copyable address is New address in Sharing.
+                  <Button
+                    kind="neutral"
+                    size="sm"
+                    className="sp-in-links__copy"
+                    icon={LinkIcon}
+                    aria-label={`Open ${row.name} in Sharing to make a new address`}
+                    onClick={() => navigate({ name: "settings", section: "sharing" })}
+                  >
+                    Open Sharing
+                  </Button>
+                )}
               </td>
             </tr>
           ))}

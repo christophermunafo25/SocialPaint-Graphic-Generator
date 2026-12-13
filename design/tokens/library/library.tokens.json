@@ -2333,7 +2333,14 @@
       "type": "FLOAT",
       "value": 20,
       "scopes": ["FONT_SIZE"],
-      "description": "20px. Used by Title/Page."
+      "description": "20px. Used by ."
+    },
+    "type/size/28": {
+      "css": "--type-size-28",
+      "type": "FLOAT",
+      "value": 28,
+      "scopes": ["FONT_SIZE"],
+      "description": "28. Title/Page only (D42, CJ 2026-12-13)."
     },
     "type/size/32": {
       "css": "--type-size-32",
@@ -2450,7 +2457,7 @@
       "weight": 600,
       "size": 32,
       "lineHeight": "38px",
-      "letterSpacing": "-3.5%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2467,7 +2474,7 @@
       "weight": 600,
       "size": 32,
       "lineHeight": "38px",
-      "letterSpacing": "-3.5%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2482,18 +2489,18 @@
       "family": "Inter",
       "style": "Semi Bold",
       "weight": 600,
-      "size": 20,
-      "lineHeight": "26px",
-      "letterSpacing": "-2.9%",
+      "size": 28,
+      "lineHeight": "34px",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/20",
+        "size": "type/size/28",
         "weight": "type/weight/semibold",
         "family": "font/sans"
       },
       "class": ".t-title-page",
-      "description": "The page title in Page header and Manager header. One per page."
+      "description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28 at -4% (CJ, 2026-12-13), so it clearly outranks section and group titles."
     },
     "Title/Section": {
       "family": "Inter",
@@ -2501,7 +2508,7 @@
       "weight": 600,
       "size": 18,
       "lineHeight": "24px",
-      "letterSpacing": "-2.7%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2518,7 +2525,7 @@
       "weight": 600,
       "size": 16,
       "lineHeight": "22px",
-      "letterSpacing": "-2.5%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2535,7 +2542,7 @@
       "weight": 600,
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "-2.3%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2544,7 +2551,7 @@
         "family": "font/sans"
       },
       "class": ".t-title-card",
-      "description": "The title of a Card, Settings card or dialog. Same metrics as Label/L."
+      "description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L; tracks at -4% like every title (D41)."
     },
     "Label/L": {
       "family": "Inter",

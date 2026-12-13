@@ -126,6 +126,7 @@
   --type-size-16: 16px;
   --type-size-18: 18px;
   --type-size-20: 20px;
+  --type-size-28: 28px;
   --type-size-32: 32px;
   --type-weight-regular: 400;
   --type-weight-medium: 500;
@@ -144,17 +145,17 @@
   --radius-card: 16px;
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
-  --type-title-display-tracking: -0.035em;
+  --type-title-display-tracking: -0.04em;
   --type-title-metric: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
-  --type-title-metric-tracking: -0.035em;
-  --type-title-page: var(--type-weight-semibold) var(--type-size-20)/26px var(--font-sans);
-  --type-title-page-tracking: -0.029em;
+  --type-title-metric-tracking: -0.04em;
+  --type-title-page: var(--type-weight-semibold) var(--type-size-28)/34px var(--font-sans);
+  --type-title-page-tracking: -0.04em;
   --type-title-section: var(--type-weight-semibold) var(--type-size-18)/24px var(--font-sans);
-  --type-title-section-tracking: -0.027em;
+  --type-title-section-tracking: -0.04em;
   --type-title-group: var(--type-weight-semibold) var(--type-size-16)/22px var(--font-sans);
-  --type-title-group-tracking: -0.025em;
+  --type-title-group-tracking: -0.04em;
   --type-title-card: var(--type-weight-semibold) var(--type-size-14)/20px var(--font-sans);
-  --type-title-card-tracking: -0.023em;
+  --type-title-card-tracking: -0.04em;
   --type-label-l: var(--type-weight-semibold) var(--type-size-14)/20px var(--font-sans);
   --type-label-l-tracking: -0.023em;
   --type-body-l: var(--type-weight-regular) var(--type-size-14)/22px var(--font-sans);
