@@ -1257,17 +1257,24 @@ Four Stat cards.
 
 ### Chart card
 
-**Spec** · Figma `41:2758` · Code `TrendCard` in `src/app/components/admin/insights/TrendCard.tsx` · Route `/insights`
+**Spec** · Figma `2090:3030` · Code `TrendCard` in `src/app/components/admin/insights/TrendCard.tsx` · Route `/insights`
 
 Daily bars for the chosen metric.
 
 **Use**
 
 - Metric switch (Exports, Opens, Posted); range on the right; Tooltip on hover.
+- At rest the busiest day is highlighted with its Tooltip.
+- Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping a bar moves it.
 
-**Properties.** No properties.
+**Avoid**
 
-**States and look.** Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary; gridlines border/subtle.
+- A Tooltip over its own bar or above the plot, where a tall bar pushes it into the switch.
+- A floating Tooltip on phones.
+
+**Properties.** Size Default | Phone.
+
+**States and look.** Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary in sentence case; gridlines border/subtle. The Tooltip sits beside its bar, 8 from it, level with the bar top and clamped inside the plot; past two thirds of the width it takes the left side.
 
 **Accessibility.** The chart has an aria-label summary and a visually hidden data table.
 
