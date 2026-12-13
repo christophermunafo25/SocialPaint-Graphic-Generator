@@ -26,7 +26,7 @@ export interface SelectProps<T extends string> {
   onSelect(value: T): void;
   placeholder?: string;
   disabled?: boolean;
-  /** Small 28, Medium 36, Large 44: the Input's heights, so the two line
+  /** Small 28, Medium 32, Large 40: the Input's heights, so the two line
    * up side by side. */
   size?: FieldSize;
   /** As wide as its value, for a toolbar. Otherwise it fills its row. */

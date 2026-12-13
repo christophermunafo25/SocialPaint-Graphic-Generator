@@ -83,8 +83,8 @@ export function TemplateLinkPage({
         <div className="sp-linkpage__body" role="status" aria-busy="true" aria-label="Loading">
           <div className="sp-linkpage__settings">
             <Skeleton width="30%" height={13} />
-            <Skeleton width="100%" height={36} radius="sm" />
-            <Skeleton width="100%" height={36} radius="sm" />
+            <Skeleton width="100%" height="var(--size-control-md)" radius="sm" />
+            <Skeleton width="100%" height="var(--size-control-md)" radius="sm" />
           </div>
           <div className="sp-linkpage__preview">
             <Skeleton width={390} height={600} radius="lg" />

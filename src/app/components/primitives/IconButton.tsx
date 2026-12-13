@@ -45,7 +45,7 @@ export interface IconButtonProps extends Omit<
 const isThemed = (icon: IconComponent | ThemedIcon): icon is ThemedIcon =>
   typeof icon === "object" && icon !== null && "light" in icon && "dark" in icon;
 
-/** Icon button (Figma 2206:686), 28 or 36 square with a 16 glyph. One
+/** Icon button (Figma 2206:686), 28 or 32 square with a 16 glyph. One
  * component covers the plain icon button, a row's menu trigger, the theme
  * toggle, a stepper's buttons and the composer's plus. */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -110,7 +110,7 @@ export interface StepperProps {
   className?: string;
 }
 
-/** Stepper (Figma 2211:227): Decrease, the value and Increase in a 36
+/** Stepper (Figma 2211:227): Decrease, the value and Increase in a 32
  * capsule on surface/soft. The value is a polite live region, so each step
  * is read out, and it rolls to each new value. At a limit the end button
  * stays focusable (aria-disabled), so focus never drops out of the group. */

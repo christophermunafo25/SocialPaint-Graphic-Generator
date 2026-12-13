@@ -11,7 +11,7 @@ export const fieldTextClass = (size: FieldSize): string =>
   size === "sm" ? "t-body-s" : "t-body-m";
 
 export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
-  /** Small 28, Medium 36, Large 44. */
+  /** Small 28, Medium 32, Large 40. */
   size?: FieldSize;
   /** A leading icon, drawn at 16 on text/secondary. */
   icon?: IconComponent;

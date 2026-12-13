@@ -31,7 +31,7 @@ function NavContent({
   );
 }
 
-/** Nav item (Figma 2213:109): a 36 row with an icon and a label on
+/** Nav item (Figma 2213:109): a 32 row with an icon and a label on
  * text/secondary. Hover lifts both to text/primary over state/hover;
  * Selected holds text/primary over state/selected. */
 export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(function NavItem(
@@ -99,7 +99,7 @@ export const SettingsRailItem = React.forwardRef<HTMLElement, SettingsRailItemPr
 export interface AvatarProps {
   /** One or two letters. */
   initials: string;
-  /** Small 28, Medium 36, Large 44. Every avatar the screens place is
+  /** Small 28, Medium 32, Large 40. Every avatar the screens place is
    * Medium. */
   size?: "sm" | "md" | "lg";
   /** Square is the workspace tile. */
