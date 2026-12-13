@@ -95,7 +95,7 @@ One Brand Studio section on its home page.
 
 - Mixing green with blue or pink on one cover.
 - Text straight on the field: it always sits on a card.
-- Drop shadows: the cards carry a 6 white edge at 45% instead.
+- Flat cards: each card carries a 6 white edge at 45% and a shadow for its layer, Elevation/Overlay on a lower card and Elevation/Floating on the top one.
 
 **Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).
 
@@ -103,7 +103,7 @@ One Brand Studio section on its home page.
 
 **Accessibility.** The tile is a link to its section.
 
-**Tokens.** green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, surface/raised, border/raised, radius/card, feedback/warning-text.
+**Tokens.** green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, Elevation/Overlay, Elevation/Floating, surface/raised, border/raised, radius/card, feedback/warning-text.
 
 <a id="setup-banner"></a>
 

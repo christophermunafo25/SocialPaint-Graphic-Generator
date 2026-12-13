@@ -4347,12 +4347,12 @@
       "avoid": [
         "Mixing green with blue or pink on one cover.",
         "Text straight on the field: it always sits on a card.",
-        "Drop shadows: the cards carry a 6 white edge at 45% instead."
+        "Flat cards: each card carries a 6 white edge at 45% and a shadow for its layer, Elevation/Overlay on a lower card and Elevation/Floating on the top one."
       ],
       "api": "Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).",
       "states": "Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Covers stay in Light in both themes, like the art they are. Empty keeps the gray cover with what to add and Not set up in feedback/warning-text.",
       "accessibility": "The tile is a link to its section.",
-      "tokens": "green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, surface/raised, border/raised, radius/card, feedback/warning-text.",
+      "tokens": "green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, Elevation/Overlay, Elevation/Floating, surface/raised, border/raised, radius/card, feedback/warning-text.",
       "code": {
         "component": "BrandOverview",
         "file": "src/app/components/admin/brand/BrandOverview.tsx",
