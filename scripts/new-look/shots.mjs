@@ -8,7 +8,7 @@
  *   node scripts/new-look/shots.mjs props <file.json> [--names earlier.json] [--base URL]
  *   node scripts/new-look/shots.mjs props-compare <a.json> <b.json>
  *   node scripts/new-look/shots.mjs a11y <report.json> [--only a,b] [--themes light,dark] [--width 1440] [--tabs 60]
- *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390]
+ *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390] [--themes light,dark] [--fail]
  *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
  *
  * capture and props start their own Vite dev server on the local backend
@@ -1021,19 +1021,53 @@ async function a11y(file) {
 }
 
 // ---------------------------------------------------------------- fit
-/** Text that no longer fits (premium polish P5): on every route, at each
- * width, in Light (themes don't change layout), it lists text cut short by
- * an ellipsis, text clipped by its box, text spilling out of its box, and
- * text on more than one line, each keyed by its element's classes and its
- * text so two runs can be compared. Graphics (the artboard, previews) are
- * skipped: they never read platform type.
+/** Text that no longer fits (premium polish P5) and text that is cut
+ * (component library L1, D34). On every route, at each width and in each
+ * theme, it lists, each keyed by its element's classes and its text so two
+ * runs can be compared:
  *
- *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390] [--base URL]
+ *   truncated             an ellipsis cuts the text short (expected for
+ *                         names in cards, rows, menus and tabs)
+ *   truncated-no-tooltip  the same, with no `title` and no Tooltip trigger
+ *                         (data-tooltip, set by the Tooltip primitive) on the
+ *                         element or around it, so the full text is lost
+ *   clipped, clipped-tall the element's own overflow cuts its text
+ *   spills                text runs out of its box
+ *   cut                   a glyph is cut by an ancestor that clips. The text
+ *                         is measured through a Range (getClientRects), so
+ *                         the inline content area counts, ascenders and
+ *                         descenders included, not the box trimmed to cap
+ *                         height. An ancestor clips when its overflow-x or
+ *                         overflow-y is hidden, clip, auto or scroll, it has
+ *                         `contain: paint`, a `clip-path` or a line clamp, and
+ *                         it sits on the text's containing-block chain. A
+ *                         line box partly outside its padding box by more
+ *                         than 0.5px is cut; one wholly outside is hidden
+ *                         content (a collapsed panel, a scrolled-off row),
+ *                         not a cut. A scroll area counts only when it
+ *                         scrolls by 8px or less on that axis, a scroller the
+ *                         glyphs themselves made; a real scroll area is
+ *                         allowed to cut the row at its edge
+ *   squeezed              a flex row squeezed the text to nothing
+ *   lines:N               a .t-* text on more than one line
+ *
+ * Graphics (the artboard, previews) are skipped: they never read platform
+ * type.
+ *
+ *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390] [--themes light,dark] [--fail] [--base URL]
  *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
+ *
+ * --themes defaults to light (themes rarely change layout; run both before a
+ * pull request, P7). --fail exits non-zero when any route has a cut,
+ * clipped, clipped-tall or truncated-no-tooltip finding, or a route errors,
+ * and prints each one.
  */
+const FIT_FAILS = new Set(["cut", "clipped", "clipped-tall", "truncated-no-tooltip"]);
+
 async function fit(file) {
   const only = flags.only ? flags.only.split(",") : null;
   const widths = (flags.widths ?? "1440,1024,390").split(",").map(Number);
+  const themes = (flags.themes ?? "light").split(",");
   const report = [];
   try {
     await withServer(async (base) => {
@@ -1041,31 +1075,50 @@ async function fit(file) {
       for (const [name, route, opts = {}] of ROUTES) {
         if (only && !only.includes(name)) continue;
         const routeWidths = opts.widths ? widths.filter((w) => opts.widths.includes(w)) : widths;
-        for (const width of routeWidths) {
-          const context = await newContext(browser, "light", opts, width);
-          let timer;
-          try {
-            const limit = new Promise((_, reject) => {
-              timer = setTimeout(() => reject(new Error("timed out after 120 s")), 120_000);
-            });
-            const findings = await Promise.race([limit, scanFit(context, base + route, opts)]);
-            report.push({ name, width, route, findings });
-            console.log(
-              `${name}-${width}  ${findings.length} finding${findings.length === 1 ? "" : "s"}`,
-            );
-          } catch (e) {
-            report.push({ name, width, route, error: String(e.message ?? e) });
-            console.log(`${name}-${width}  error ${e.message ?? e}`);
-          } finally {
-            clearTimeout(timer);
-            await context.close();
+        for (const theme of themes)
+          for (const width of routeWidths) {
+            const context = await newContext(browser, theme, opts, width);
+            let timer;
+            try {
+              const limit = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error("timed out after 120 s")), 120_000);
+              });
+              const findings = await Promise.race([limit, scanFit(context, base + route, opts)]);
+              report.push({ name, theme, width, route, findings });
+              const failing = findings.filter((f) => FIT_FAILS.has(f.kind)).length;
+              console.log(
+                `${name}-${theme}-${width}  ${findings.length} finding${findings.length === 1 ? "" : "s"}${failing ? `, ${failing} failing` : ""}`,
+              );
+            } catch (e) {
+              report.push({ name, theme, width, route, error: String(e.message ?? e) });
+              console.log(`${name}-${theme}-${width}  error ${e.message ?? e}`);
+            } finally {
+              clearTimeout(timer);
+              await context.close();
+            }
           }
-        }
       }
       await browser.close();
     });
   } finally {
     await writeFile(file, JSON.stringify(report, null, 2));
+  }
+  if (flags.fail) {
+    let failing = 0;
+    for (const row of report) {
+      const id = `${row.name}-${row.theme}-${row.width}`;
+      if (row.error) {
+        failing += 1;
+        console.error(`FAIL ${id}  error ${row.error}`);
+        continue;
+      }
+      for (const f of row.findings.filter((f) => FIT_FAILS.has(f.kind))) {
+        failing += 1;
+        console.error(`FAIL ${id}  ${f.kind}  ${f.key}${f.by ? `  by ${f.by} (${f.px}px)` : ""}`);
+      }
+    }
+    console.log(`${failing} failing finding${failing === 1 ? "" : "s"}`);
+    if (failing) process.exitCode = 1;
   }
 }
 
@@ -1101,6 +1154,85 @@ async function scanFit(context, url, opts) {
       for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
       return tops.size;
     };
+    // The cut check. An ancestor clips the text when it is on the text's
+    // containing-block chain and clips on that axis.
+    const clipsAxis = (v) => v === "hidden" || v === "clip" || v === "auto" || v === "scroll";
+    const scrolls = (v) => v === "auto" || v === "scroll";
+    const establishes = (cs, pos) => {
+      const contains =
+        cs.transform !== "none" ||
+        cs.filter !== "none" ||
+        /paint|layout|strict|content/.test(cs.contain);
+      return pos === "fixed" ? contains : contains || cs.position !== "static";
+    };
+    const rectsOf = (el) => {
+      const rects = [];
+      for (const node of el.childNodes) {
+        if (node.nodeType !== 3 || !node.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) rects.push(r);
+      }
+      return rects;
+    };
+    const cutOf = (el, cs) => {
+      const rects = rectsOf(el);
+      if (!rects.length) return null;
+      let pos = cs.position;
+      for (
+        let a = el;
+        a && a !== document.documentElement;
+        a = a === el ? a.parentElement : a.parentElement
+      ) {
+        const acs = a === el ? cs : getComputedStyle(a);
+        if (a !== el) {
+          if ((pos === "absolute" || pos === "fixed") && !establishes(acs, pos)) continue;
+          pos = acs.position;
+        }
+        if (a === document.body) break;
+        const paint = /paint|strict|content/.test(acs.contain);
+        const clamp = acs.webkitLineClamp && acs.webkitLineClamp !== "none";
+        let x = paint || clipsAxis(acs.overflowX);
+        let y = paint || clamp || clipsAxis(acs.overflowY);
+        // A real scroll area may cut the row at its edge; a scroller the
+        // glyphs made by poking out of the box may not.
+        if (!paint && scrolls(acs.overflowX) && a.scrollWidth - a.clientWidth > 8) x = false;
+        if (!paint && !clamp && scrolls(acs.overflowY) && a.scrollHeight - a.clientHeight > 8)
+          y = false;
+        // The element's own ellipsis is truncation, reported on its own.
+        if (a === el && cs.textOverflow === "ellipsis") x = false;
+        const clipPath = acs.clipPath && acs.clipPath !== "none";
+        if (!x && !y && !clipPath) continue;
+        const b = a.getBoundingClientRect();
+        const box =
+          clipPath && !x && !y
+            ? { left: b.left, top: b.top, right: b.right, bottom: b.bottom }
+            : {
+                left: b.left + a.clientLeft,
+                top: b.top + a.clientTop,
+                right: b.left + a.clientLeft + a.clientWidth,
+                bottom: b.top + a.clientTop + a.clientHeight,
+              };
+        const cx = x || clipPath;
+        const cy = y || clipPath;
+        let worst = 0;
+        for (const r of rects) {
+          // Wholly outside on a clipping axis: hidden content, not a cut.
+          if (cx && (r.right <= box.left || r.left >= box.right)) continue;
+          if (cy && (r.bottom <= box.top || r.top >= box.bottom)) continue;
+          if (cx) worst = Math.max(worst, box.left - r.left, r.right - box.right);
+          if (cy) worst = Math.max(worst, box.top - r.top, r.bottom - box.bottom);
+        }
+        if (worst > 0.5)
+          return {
+            by: a === el ? "itself" : keyOf(a).split("|")[0],
+            px: Math.round(worst * 10) / 10,
+          };
+      }
+      return null;
+    };
+    const hasTooltip = (el) => Boolean(el.closest("[title]:not([title='']), [data-tooltip]"));
+
     const out = [];
     for (const el of document.querySelectorAll("body *")) {
       if (el.closest(SKIP)) continue;
@@ -1119,11 +1251,14 @@ async function scanFit(context, url, opts) {
       const wide = el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
       const tall = el.scrollHeight > el.clientHeight + 3 && el.clientHeight > 0;
       const clips = (v) => v === "hidden" || v === "clip";
-      if (cs.textOverflow === "ellipsis" && wide) out.push({ kind: "truncated", key });
+      if (cs.textOverflow === "ellipsis" && wide)
+        out.push({ kind: hasTooltip(el) ? "truncated" : "truncated-no-tooltip", key });
       else if (wide && clips(cs.overflowX)) out.push({ kind: "clipped", key });
       else if (wide && cs.display !== "inline") out.push({ kind: "spills", key });
       if (tall && clips(cs.overflowY) && cs.textOverflow !== "ellipsis")
         out.push({ kind: "clipped-tall", key });
+      const cut = cutOf(el, cs);
+      if (cut) out.push({ kind: "cut", key, ...cut });
       if ([...el.classList].some((c) => c.startsWith("t-"))) {
         const lines = linesOf(el);
         if (lines > 1) out.push({ kind: `lines:${lines}`, key });
@@ -1137,12 +1272,13 @@ async function scanFit(context, url, opts) {
 async function fitCompare(beforeFile, afterFile) {
   const read = async (f) => JSON.parse(await readFile(f, "utf8"));
   const [before, after] = await Promise.all([read(beforeFile), read(afterFile)]);
-  const index = (rows) => new Map(rows.map((r) => [`${r.name}@${r.width}`, r]));
+  const idOfRow = (r) => `${r.name}@${r.theme ?? "light"}@${r.width}`;
+  const index = (rows) => new Map(rows.map((r) => [idOfRow(r), r]));
   const b = index(before);
   let added = 0;
   let removed = 0;
   for (const row of after) {
-    const id = `${row.name}@${row.width}`;
+    const id = idOfRow(row);
     const prev = b.get(id);
     if (row.error || prev?.error) {
       console.log(
