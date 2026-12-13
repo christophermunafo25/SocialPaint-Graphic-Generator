@@ -315,7 +315,7 @@ const ROUTES = [
 const [mode, ...rest] = process.argv.slice(2);
 const flags = {};
 const positional = [];
-const BOOLEAN_FLAGS = new Set(["all", "no-popups", "collapsed"]);
+const BOOLEAN_FLAGS = new Set(["all", "no-popups", "collapsed", "fail"]);
 for (let i = 0; i < rest.length; i++) {
   const name = rest[i].startsWith("--") ? rest[i].slice(2) : null;
   if (name && BOOLEAN_FLAGS.has(name)) flags[name] = true;
@@ -1051,8 +1051,11 @@ async function a11y(file) {
  *   squeezed              a flex row squeezed the text to nothing
  *   lines:N               a .t-* text on more than one line
  *
- * Graphics (the artboard, previews) are skipped: they never read platform
- * type.
+ * Graphics are skipped (the artboard, previews and any SchemaRenderer
+ * root, which is the only element drawn as "relative w-full overflow-hidden"
+ * with an inline aspect-ratio): they never read platform type. So are
+ * visually hidden text (.sr-only, the .sp-live regions) and anything
+ * aria-hidden.
  *
  *   node scripts/new-look/shots.mjs fit <report.json> [--only a,b] [--widths 1440,1024,390] [--themes light,dark] [--fail] [--base URL]
  *   node scripts/new-look/shots.mjs fit-compare <before.json> <after.json>
@@ -1138,7 +1141,7 @@ async function scanFit(context, url, opts) {
   }
   const findings = await page.evaluate(() => {
     const SKIP =
-      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only";
+      "[data-dev-banner], svg, canvas, .sp-artboard, .sp-tcard__frame, .sp-tbcard__preview, .ui-preview, [aria-hidden='true'], .sr-only, .sp-live, .relative.w-full.overflow-hidden[style*='aspect-ratio']";
     const keyOf = (el) => {
       const cls = [...el.classList]
         .filter((c) => !c.startsWith("t-"))
@@ -1179,6 +1182,10 @@ async function scanFit(context, url, opts) {
       const rects = rectsOf(el);
       if (!rects.length) return null;
       let pos = cs.position;
+      // Past a real scroller on an axis, its content is scrolled, not cut:
+      // ancestors above it no longer judge that axis.
+      let scrolledX = false;
+      let scrolledY = false;
       for (
         let a = el;
         a && a !== document.documentElement;
@@ -1196,9 +1203,14 @@ async function scanFit(context, url, opts) {
         let y = paint || clamp || clipsAxis(acs.overflowY);
         // A real scroll area may cut the row at its edge; a scroller the
         // glyphs made by poking out of the box may not.
-        if (!paint && scrolls(acs.overflowX) && a.scrollWidth - a.clientWidth > 8) x = false;
-        if (!paint && !clamp && scrolls(acs.overflowY) && a.scrollHeight - a.clientHeight > 8)
+        if (!paint && scrolls(acs.overflowX) && a.scrollWidth - a.clientWidth > 8) {
+          x = false;
+          scrolledX = true;
+        } else if (scrolledX) x = false;
+        if (!paint && !clamp && scrolls(acs.overflowY) && a.scrollHeight - a.clientHeight > 8) {
           y = false;
+          scrolledY = true;
+        } else if (scrolledY) y = false;
         // The element's own ellipsis is truncation, reported on its own.
         if (a === el && cs.textOverflow === "ellipsis") x = false;
         const clipPath = acs.clipPath && acs.clipPath !== "none";
