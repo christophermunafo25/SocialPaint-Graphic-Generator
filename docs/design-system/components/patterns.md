@@ -88,17 +88,22 @@ One Brand Studio section on its home page.
 
 **Use**
 
-- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid; the cover previews real content.
+- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid.
+- Ready covers are SocialPaint brand art, the same for every workspace (J42): one brand family per section (Colors green, Logos and Import blue, Fonts violet and pink, Type styles purple, Images pink to peach) on a soft field of that family, with one oversized card that says what the section holds.
 
 **Avoid**
 
-- Decorative gradient covers.
+- Mixing green with blue or pink on one cover.
+- Text straight on the field: it always sits on a card.
+- Drop shadows: the cards carry a 6 white edge at 45% instead.
 
 **Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).
 
-**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.
+**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Covers stay in Light in both themes, like the art they are. Empty keeps the gray cover with what to add and Not set up in feedback/warning-text.
 
 **Accessibility.** The tile is a link to its section.
+
+**Tokens.** green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, surface/raised, border/raised, radius/card, feedback/warning-text.
 
 <a id="setup-banner"></a>
 

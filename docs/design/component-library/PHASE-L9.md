@@ -43,7 +43,7 @@ Brand Studio takes the library's look with its layout and function kept (D10).
 | [Coverage card](../../design-system/components/patterns.md#coverage-card) | Pattern | Exploration | `24:737` | None yet |
 | [Reference card](../../design-system/components/patterns.md#reference-card) | Pattern | Roadmap | `24:781` | None yet |
 
-- **Overview** (`/brand-studio`): Page header, the Setup banner until every section is ready (five segments, the action jumps to the first missing section, Done dismissable for good), Studio section tiles three across with real content previews and Not set up in `feedback/warning-text` when empty.
+- **Overview** (`/brand-studio`): Page header, the Setup banner until every section is ready (five segments, the action jumps to the first missing section, Done dismissable for good), Studio section tiles three across with the SocialPaint brand covers (J42, re-exported from the library at 2x over the current webp files) and Not set up in `feedback/warning-text` when empty.
 - **Managers** (`/brand-studio/:category`): the Manager header with Save status; Save status keeps Undo live after a save (today it disables). Colors, Logos and Images use one Asset card (replacing the three drawings in `ColorsDetail`, `LogosDetail`, `ImagesDetail`), thumbnail first, Add as the last tile, logos on `plate/light` or `plate/dark`. Fonts and Type styles use the Style list with Font rows and Type style rows (labeled Size, Line and Tracking; specimens in the tenant's font). Import uses Import source cards.
 
 ## Leave out

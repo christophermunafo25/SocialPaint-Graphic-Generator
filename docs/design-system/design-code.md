@@ -64,6 +64,7 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Badge Inverse | A Style value | No tone for it; Figma only until a screen needs it | Not planned |
 | Library icon roles | 13 roles that components use, drawn in the library (`icons.md` section 5) | Not in `icons.json` | L2 |
 | Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Brand Studio covers | SocialPaint brand art per family, drawn in Figma on brand tokens, one family per cover (J42) | Gradient webp images in `src/assets/socialpaint/brand-studio/`, some mixing families | L9 |
 | Dropdowns (Menu, Composer menu) | Floating glass on `text/*` and `state/hover` (J40) | Light surfaces with a shadow | L3 (Menu), L6 (Composer menu) |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
 | Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
