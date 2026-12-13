@@ -120,7 +120,7 @@
   border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-3-floating);
+  box-shadow: var(--elevation-floating);
 }
 
 /* ── The gate's form (200:174): title, fields, actions, 32 apart ── */

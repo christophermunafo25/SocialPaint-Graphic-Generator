@@ -325,7 +325,7 @@ label.sp-bs-add:focus-within {
   padding: var(--space-16);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
 }
 /* Name, value and contrast, 12 apart; Role and the foot follow 24 down. */

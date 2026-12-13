@@ -207,7 +207,7 @@ optgroup {
   background: var(--surface-raised);
   border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-lg);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   z-index: var(--z-popover);
   outline: none;
 }
@@ -1144,7 +1144,6 @@ input[type="radio"] {
 }
 .sp-chat-stage .sp-chat-editor__graphic {
   border-radius: var(--radius-lg);
-  box-shadow: 0 2px 8px 0 var(--shadow-raised);
 }
 @media (max-width: 767px) {
   .sp-chat-stage {

@@ -759,7 +759,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   transform: translateX(-50%);
 }
 .sp-stage-looks > .ui-segmented {
@@ -778,7 +778,7 @@
   padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   transform: translateY(-50%);
 }
 .sp-builder__tool-group {
@@ -817,7 +817,6 @@
   padding: 0 var(--space-12);
   border-radius: var(--radius-full);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-1-raised);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -877,7 +876,7 @@
   padding: var(--space-16);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   transform: translateX(-50%);
 }
 .sp-stage-checks__group,
@@ -1585,7 +1584,7 @@
   border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
 }
 .sp-insp-row__control > .sp-hexrow {
   flex: 1 1 0;
@@ -2260,7 +2259,6 @@
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--surface-page);
-  box-shadow: var(--elevation-1-raised);
 }
 .sp-device__pending {
   position: absolute;

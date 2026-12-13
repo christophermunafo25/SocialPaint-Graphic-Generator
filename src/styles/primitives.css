@@ -946,7 +946,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
   outline: none;
 }
@@ -1710,7 +1710,7 @@ button.ui-detail-tag__value {
   border: var(--stroke-hairline) solid var(--border-subtle);
   border-radius: var(--radius-sm);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
   white-space: nowrap;
 }
@@ -1737,7 +1737,7 @@ button.ui-detail-tag__value {
   border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
 }
 .ui-toast[data-action] {
@@ -2288,7 +2288,7 @@ button.ui-detail-tag__value {
   border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-xl);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-3-floating);
+  box-shadow: var(--elevation-floating);
   color: var(--text-primary);
 }
 .ui-modal[data-wide] {

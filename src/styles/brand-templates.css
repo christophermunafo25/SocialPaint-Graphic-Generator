@@ -1184,7 +1184,6 @@ button.sp-tcard {
   width: 112px;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  box-shadow: 2px 2px 4px 0 var(--shadow-raised);
 }
 .sp-tchat-ask {
   display: flex;
