@@ -2,7 +2,7 @@
 
 # Organisms
 
-Shared structures built from molecules: the shell, menus, dialogs, cards and the editor rails. 15 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Shared structures built from molecules: the shell, menus, dialogs, cards and the editor rails. 16 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -11,6 +11,7 @@ Shared structures built from molecules: the shell, menus, dialogs, cards and the
 | [Menu](#menu) | Menus | Spec | `Menu` |
 | [Tab bar](#tab-bar) | Mobile | Spec | `TabBar` |
 | [Sheet](#sheet) | Mobile | Spec | `Sheet` |
+| [Auth art panel](#auth-art-panel) | Onboarding | Spec | `AuthPanel` |
 | [Pop-up](#pop-up) | Rails | Spec | `FillPicker` |
 | [Inspector section/Position](#inspector-section-position) | Rails | Spec | `AlignControls` |
 | [Inspector section/Layout](#inspector-section-layout) | Rails | Spec | `InspectorControls` |
@@ -104,11 +105,11 @@ A floating list of actions or options.
 
 **Properties.** No properties; swap Menu item, Menu row and Menu label instances.
 
-**States and look.** Dark in both themes: menu/surface, a menu/border hairline, radius/lg, 4 padding, Elevation/Overlay.
+**States and look.** Floating glass in both themes (surface/shell at 70%, J40), no border, radius/lg, 4 padding, Elevation/Glass.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** menu/surface, menu/border, Elevation/Overlay, radius/lg.
+**Tokens.** floating glass (surface/shell at 70%, J40), no border, Elevation/Glass, radius/lg.
 
 **Built from.** [Menu item](molecules.md#menu-item), [Divider](atoms.md#divider)
 
@@ -136,11 +137,11 @@ Phone and tablet navigation below 1024.
 
 **Properties.** Active Brand Templates | Generate | More.
 
-**States and look.** Floating glass (D39): the Items row is glass/fill with Elevation/Glass at radius/card, 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
+**States and look.** Floating glass (D39): the Items row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** glass/fill, Elevation/Glass, radius/card.
+**Tokens.** surface/shell at 70%, Elevation/Glass, radius/glass.
 
 **Built from.** [Tab bar item](molecules.md#tab-bar-item)
 
@@ -175,6 +176,38 @@ A panel that rises from the bottom of a phone screen.
 **Built from.** [Touch row](molecules.md#touch-row), [Icon button](atoms.md#icon-button), [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
 **Code notes.** Menu and Select render as a Sheet when the pointer is coarse and the viewport is under 768.
+
+## Onboarding
+
+<a id="auth-art-panel"></a>
+
+### Auth art panel
+
+**Spec** · Figma `2126:306` · Code `AuthPanel` in `src/app/components/auth/AuthPanel.tsx` · Route `Sign in and onboarding`
+
+The watercolor beside sign in and onboarding, with one card centred on it.
+
+**Use**
+
+- Gate: the Generate composer as an illustration. Onboarding: the Workspace preview.
+- Only inside the Pre-app shell, always Light.
+
+**Avoid**
+
+- Text straight on the art.
+- A second card.
+
+**Properties.** Kind Gate | Onboarding.
+
+**States and look.** 688 at 1440, the art at radius/lg under surface/scrim at 40% (the drawn 20%). It narrows to 1024 and goes below the column on smaller screens. The art is content (src/assets/socialpaint/watercolor.webp).
+
+**Accessibility.** Decorative: aria-hidden and inert, never focusable; the art loads after the form.
+
+**Tokens.** surface/scrim, surface/sunken, radius/lg, space/24.
+
+**Built from.** [Composer](patterns.md#composer), [Workspace preview](molecules.md#workspace-preview)
+
+**Code notes.** Kind Gate = ComposerIllustration; Onboarding = WorkspacePreview.
 
 ## Rails
 

@@ -63,7 +63,8 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Color dot | Its own atom | Drawn inside `VariationTile` | L2 |
 | Badge Inverse | A Style value | No tone for it; Figma only until a screen needs it | Not planned |
 | Library icon roles | 13 roles that components use, drawn in the library (`icons.md` section 5) | Not in `icons.json` | L2 |
-| Menus, Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Dropdowns (Menu, Composer menu) | Floating glass on `text/*` and `state/hover` (J40) | Light surfaces with a shadow | L3 (Menu), L6 (Composer menu) |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
 | Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |
@@ -74,7 +75,7 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
-| Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar and the Generate composer on `glass/fill` with `Elevation/Glass` | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
+| Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar and the Generate composer as the surface beneath at 70% with `Elevation/Glass` at `radius/glass` (J40) | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
 | Field, button and card corners | 9 for fields and buttons, 16 for cards, through `radius/control` and `radius/card`; the editor at 5 and 8 | Every control and card at `--radius-sm` (8) and `--radius-lg` | L1 (tokens), L2 (controls), L8 (`data-context="editor"`) |
 | Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
 | Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |

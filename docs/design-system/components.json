@@ -948,7 +948,7 @@
         "Changing the icon when selected."
       ],
       "api": "Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).",
-      "states": "Rest text/item; hover state/hover; selected state/selected under text/primary. 32 tall, radius/sm, Label/M, icon 18.",
+      "states": "Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, radius/sm, Label/M, icon 18.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "text/item, text/primary, state/hover, state/selected, radius/sm, Label/M.",
       "code": {
@@ -1003,9 +1003,9 @@
         "Items that lead to a submenu or show a value: use Menu row."
       ],
       "api": "Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).",
-      "states": "28 tall on menu/surface; hover menu/hover; Selected shows a check on the right; Danger menu/danger-text; disabled menu/text-disabled. Body/M, icon 16.",
+      "states": "28 tall on floating glass (surface/shell at 70%, J40); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "menu/surface, menu/text, menu/text-secondary, menu/hover, menu/danger-text, radius/xs.",
+      "tokens": "floating glass (surface/shell at 70%, J40), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.",
       "code": {
         "component": "MenuItem",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -1030,7 +1030,7 @@
         "Plain actions: use Menu item."
       ],
       "api": "State Default | Hover. Label, Value (text). Show value, Show chevron (boolean). Icon (swap).",
-      "states": "As Menu item; Value in menu/text-secondary; chevron 14.",
+      "states": "As Menu item; Value in text/secondary; chevron 14.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "menu/*.",
       "code": {
@@ -1057,9 +1057,9 @@
         "Making it clickable."
       ],
       "api": "Label (text).",
-      "states": "Caption/S on menu/text-secondary; a Divider above every group after the first.",
+      "states": "Caption/S on text/secondary; a Divider above every group after the first.",
       "accessibility": "role=presentation; the group is role=group with aria-label.",
-      "tokens": "menu/text-secondary, Caption/S.",
+      "tokens": "text/secondary, Caption/S.",
       "code": {
         "component": "MenuLabel",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -2773,9 +2773,9 @@
         "Covering content: the scroll area pads its bottom by the bar height."
       ],
       "api": "Kind Download | Primary | Pair.",
-      "states": "Floating glass (D39): the Row is glass/fill with Elevation/Glass at radius/card, 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
+      "states": "Floating glass (D39): the Row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "glass/fill, Elevation/Glass, radius/card, size/touch, space/8, space/12.",
+      "tokens": "surface/shell at 70%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.",
       "code": {
         "component": "ActionBar",
         "file": "src/app/components/mobile/ActionBar.tsx",
@@ -2871,9 +2871,9 @@
         "Settings that need explanation: use a Pop-up or a page."
       ],
       "api": "No properties; swap Menu item, Menu row and Menu label instances.",
-      "states": "Dark in both themes: menu/surface, a menu/border hairline, radius/lg, 4 padding, Elevation/Overlay.",
+      "states": "Floating glass in both themes (surface/shell at 70%, J40), no border, radius/lg, 4 padding, Elevation/Glass.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "menu/surface, menu/border, Elevation/Overlay, radius/lg.",
+      "tokens": "floating glass (surface/shell at 70%, J40), no border, Elevation/Glass, radius/lg.",
       "code": {
         "component": "Menu",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -3206,9 +3206,9 @@
         "A fourth tab without a decision."
       ],
       "api": "Active Brand Templates | Generate | More.",
-      "states": "Floating glass (D39): the Items row is glass/fill with Elevation/Glass at radius/card, 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
+      "states": "Floating glass (D39): the Items row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "glass/fill, Elevation/Glass, radius/card.",
+      "tokens": "surface/shell at 70%, Elevation/Glass, radius/glass.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
@@ -3364,7 +3364,7 @@
       "purpose": "The member fill panel on a template page.",
       "use": [
         "Size and variation first, then fields in Form order, then the caption with Copy on its label row.",
-        "Download with its format in a floating glass bar (D39): glass/fill with Elevation/Glass at radius/card, 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
+        "Download with its format in a floating glass bar (D39): surface/card at 70% (the panel beneath) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
       ],
       "avoid": [
         "Helper text; placeholders come from the template."
@@ -3465,7 +3465,7 @@
         "Describe-to-create, Canva links and the size Select on New template before their Roadmap phase."
       ],
       "api": "Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).",
-      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): glass/fill with Elevation/Glass and no border, docked over the thread on desktop and phones.",
+      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40), docked over the thread on desktop and phones.",
       "accessibility": "A form; the text area is labelled by the page question; Send is a labelled button.",
       "tokens": "",
       "code": {
@@ -3497,7 +3497,7 @@
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Dark Menu surface; scrolls past its max height.",
+      "states": "Floating glass like Menu (J40); scrolls past its max height.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "",
       "code": {
@@ -5273,6 +5273,165 @@
         "Action bar"
       ],
       "route": "/template-builder/:id"
+    },
+    {
+      "name": "Progress segments",
+      "layer": "molecule",
+      "group": "Onboarding",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2126:44"
+      },
+      "purpose": "How far through onboarding someone is: six segments, the current step counted as done.",
+      "use": [
+        "Under the actions on every onboarding step except the last."
+      ],
+      "avoid": [
+        "Numbers or step names beside it; the title says where you are."
+      ],
+      "api": "Done 1 to 6.",
+      "states": "Segments are 4 tall, 4 apart, radius/chip; text/primary when done, surface/sunken ahead.",
+      "accessibility": "role progressbar, aria-label Setup progress, aria-valuemin 0, aria-valuemax 6, aria-valuenow the steps done.",
+      "tokens": "text/primary, surface/sunken, radius/chip, space/4.",
+      "code": {
+        "component": "ProgressSegments",
+        "file": "src/app/components/onboarding/pieces.tsx",
+        "notes": "done = Done; total stays 6."
+      },
+      "composedOf": [],
+      "route": "/onboarding"
+    },
+    {
+      "name": "Workspace preview",
+      "layer": "molecule",
+      "group": "Onboarding",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2126:177"
+      },
+      "purpose": "The card on the onboarding art that fills in as someone answers: You, Workspace, First up, Brand and Templates.",
+      "use": [
+        "Only on the onboarding panel. Empty on the first step, Partial while answers arrive, Complete once the brand is in."
+      ],
+      "avoid": [
+        "Making it interactive: it is decorative, like the panel it sits on."
+      ],
+      "api": "State Empty | Partial | Complete.",
+      "states": "440 wide, 24 in, rows 24 apart, inside a 6 edge on border/raised, with Elevation/Floating. Skeletons are surface/skeleton. Brand colors and template thumbnails are content, not tokens.",
+      "accessibility": "Hidden from assistive tech with the panel (aria-hidden, inert).",
+      "tokens": "surface/raised, border/raised, surface/sunken, surface/skeleton, text/primary, text/secondary, radius/card, radius/sm, space/24, space/12, space/8.",
+      "code": {
+        "component": "WorkspacePreview",
+        "file": "src/app/components/onboarding/pieces.tsx",
+        "notes": "state = State."
+      },
+      "composedOf": [
+        "Avatar",
+        "Preview well"
+      ],
+      "route": "/onboarding"
+    },
+    {
+      "name": "Auth art panel",
+      "layer": "organism",
+      "group": "Onboarding",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2126:306"
+      },
+      "purpose": "The watercolor beside sign in and onboarding, with one card centred on it.",
+      "use": [
+        "Gate: the Generate composer as an illustration. Onboarding: the Workspace preview.",
+        "Only inside the Pre-app shell, always Light."
+      ],
+      "avoid": [
+        "Text straight on the art.",
+        "A second card."
+      ],
+      "api": "Kind Gate | Onboarding.",
+      "states": "688 at 1440, the art at radius/lg under surface/scrim at 40% (the drawn 20%). It narrows to 1024 and goes below the column on smaller screens. The art is content (src/assets/socialpaint/watercolor.webp).",
+      "accessibility": "Decorative: aria-hidden and inert, never focusable; the art loads after the form.",
+      "tokens": "surface/scrim, surface/sunken, radius/lg, space/24.",
+      "code": {
+        "component": "AuthPanel",
+        "file": "src/app/components/auth/AuthPanel.tsx",
+        "notes": "Kind Gate = ComposerIllustration; Onboarding = WorkspacePreview."
+      },
+      "composedOf": [
+        "Composer",
+        "Workspace preview"
+      ],
+      "route": "Sign in and onboarding"
+    },
+    {
+      "name": "Pre-app shell",
+      "layer": "pattern",
+      "group": "Shell",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2127:3234"
+      },
+      "purpose": "The way in, before someone has a workspace: a column with the logo, the form and the legal links, beside the Auth art panel.",
+      "use": [
+        "Form (400) for the six sign in views; Wide (480) for the ten onboarding steps.",
+        "Always Light, on surface/shell, so filled fields read the way they do in the app."
+      ],
+      "avoid": [
+        "The Sidebar or any app navigation.",
+        "A second Primary in the form."
+      ],
+      "api": "Width Form | Wide.",
+      "states": "16 around the panel on three sides. The column is 48 in at the sides and 32 at top and bottom; the form sits centred, 32 between its parts on the gate and 40 in onboarding.",
+      "accessibility": "One main landmark holding the form; the title is the h1 and takes focus on each step.",
+      "tokens": "surface/shell, text/secondary, space/16, space/32, space/40, space/48.",
+      "code": {
+        "component": "PreAppShell",
+        "file": "src/app/components/PreAppShell.tsx",
+        "notes": "width form | wide = Width; panel = the Auth art panel card. auth.css paints the page surface/page today; the library uses surface/shell (drift, L2)."
+      },
+      "composedOf": [
+        "Logo/Lockup",
+        "Auth art panel"
+      ],
+      "route": "Sign in and onboarding"
+    },
+    {
+      "name": "Phone shell",
+      "layer": "pattern",
+      "group": "Shell",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2127:3301"
+      },
+      "purpose": "How a phone screen is put together on the member side (D37).",
+      "use": [
+        "Tab root for Brand Templates, Generate and More and the screens pushed from them.",
+        "Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar."
+      ],
+      "avoid": [
+        "The desktop Sidebar or Page header on a phone.",
+        "Content under the floating bar at rest."
+      ],
+      "api": "Kind Tab root | Focused.",
+      "states": "Drawn at 390, working down to 360. The Phone header (56) sits under the top safe area; the floating dock sits over the bottom safe area (34), and the page pads its bottom by the bar and its inset.",
+      "accessibility": "The Tab bar is a nav landmark; Back is a labelled button.",
+      "tokens": "surface/shell, space/16, space/20.",
+      "code": {
+        "component": "AppShell",
+        "file": "src/app/components/AppShell.tsx",
+        "notes": "Below 768, with the phone Tab bar and Phone header (L13)."
+      },
+      "composedOf": [
+        "Phone header",
+        "Tab bar",
+        "Action bar"
+      ],
+      "route": "Every member route under 768"
     }
   ]
 }

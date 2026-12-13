@@ -16,6 +16,10 @@ Settings, sign in and onboarding match the library.
 | [Invite bar](../../design-system/components/molecules.md#invite-bar) | Molecule | Spec | `35:697` | `PeopleSection` |
 | [Settings nav](../../design-system/components/patterns.md#settings-nav) | Pattern | Spec | `43:2732` | `SettingsAdmin` |
 | [Settings card](../../design-system/components/patterns.md#settings-card) | Pattern | Spec | `43:3178` | `SettingsCard` |
+| [Pre-app shell](../../design-system/components/patterns.md#pre-app-shell) | Pattern | Spec | `2127:3234` | `PreAppShell` |
+| [Auth art panel](../../design-system/components/organisms.md#auth-art-panel) | Organism | Spec | `2126:306` | `AuthPanel` |
+| [Workspace preview](../../design-system/components/molecules.md#workspace-preview) | Molecule | Spec | `2126:177` | `WorkspacePreview` |
+| [Progress segments](../../design-system/components/molecules.md#progress-segments) | Molecule | Spec | `2126:44` | `ProgressSegments` |
 
 - **Settings nav** (216): Workspace, People, Sharing, Integrations, Plan and usage; then Account and Advanced apart. Members reach Account only.
 - **Settings card** (760; Sharing's table card 1000): header with the title and at most one action; Setting rows with no description lines; Workspace rows (current with a dark initials mark and a Current badge); Member rows (You locked, Member, Invited with Resend; More with Remove and Transfer ownership); the Invite bar (several emails at once, disabled until valid); Link table rows from L10. Danger zone last, on a `feedback/error-surface` edge, destructive buttons on the right. Transfer is disabled while you are the only member, with its reason in a Tooltip.

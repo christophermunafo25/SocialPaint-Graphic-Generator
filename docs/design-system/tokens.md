@@ -7,7 +7,7 @@ The token model, how to pick a token, how tokens move from Figma to code, and ex
 | Collection | Modes | Count | Holds |
 |---|---|---|---|
 | Primitives | Value | 70 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
-| Color | Light, Dark | 113 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
+| Color | Light, Dark | 112 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
 | Scale | Value | 64 | Space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion durations and easings |
 | Context | App, Editor | 2 | Values that change with where they are used: `radius/control` and `radius/card`. App holds a number; Editor aliases a Scale token. The template editor sets Editor (D38) |
 
@@ -81,7 +81,7 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 4. `npm run ds:tokens:check` (and `tokens:check` after L1, both in `npm run verify`) keeps the outputs in step with the JSON.
 5. The pull request lists every token added, changed or removed, its old and new values in both modes, and what reads it (`grep` the CSS name in `src`).
 
-Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 70 primitives, 113 colors, 64 scale values, 2 context values, 21 text styles and 5 effect styles on 2026-12-12. A different count is a change to list, not a failure to hide.
+Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 69 primitives, 112 colors, 65 scale values, 2 context values, 21 text styles and 5 effect styles on 2026-12-13. A different count is a change to list, not a failure to hide.
 
 ## 6. What the library changes in code (Phase L1)
 
@@ -152,6 +152,8 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `size/touch` (44), Touch/Value (Regular 16/22, -2.5%) | Added | Touch density for phones and tablets (D37, J29) |
 | The Context collection: `radius/control` (9, editor 5) and `radius/card` (16, editor 8) | Added | Rounder fields, buttons and cards outside the template editor (D38, J35) |
 | `alpha/frost-70`, `alpha/graphite-70`, `glass/fill`, `glass/highlight`, `glass/edge`, `glass/shadow`, `Elevation/Glass` | Added | The floating glass (D39) |
+| `glass/fill`, `alpha/frost-70`, `alpha/graphite-70` | Removed | Glass is the surface it floats over at 70%, so it has no color token (J40) |
+| `alpha/black-35`, `radius/glass` (20); `glass/edge` to black 35% in Light; `Elevation/Glass` to CJ's layers with no dispersion | Added and changed | The glass from the Fill panel footer (J40) |
 | `Elevation/Composer` | Unused | The Generate composer moved to glass (D39); remove in L6 |
 | The six Title styles, `type/size/28` | Titles to -4% (D41); Title/Page to 28/34 on the new `type/size/28` (D42) | CJ, 2026-12-13, resolving the library against main |
 

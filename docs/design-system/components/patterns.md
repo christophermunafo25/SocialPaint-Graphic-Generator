@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 67 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 69 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -54,6 +54,8 @@ Organisms composed for one product area, with the route each one serves. 67 comp
 | [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
 | [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
 | [App shell](#app-shell) | Shell | Spec | `AppShell` |
+| [Pre-app shell](#pre-app-shell) | Shell | Spec | `PreAppShell` |
+| [Phone shell](#phone-shell) | Shell | Spec | `AppShell` |
 | [Brand Studio nav](#brand-studio-nav) | Brand Studio | Roadmap | None yet |
 | [Palette family](#palette-family) | Brand Studio | Roadmap | None yet |
 | [Color roles card](#color-roles-card) | Brand Studio | Roadmap | None yet |
@@ -484,7 +486,7 @@ The member fill panel on a template page.
 **Use**
 
 - Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format in a floating glass bar (D39): glass/fill with Elevation/Glass at radius/card, 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
+- Download with its format in a floating glass bar (D39): surface/card at 70% (the panel beneath) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
 
 **Avoid**
 
@@ -1091,7 +1093,7 @@ Where a request starts.
 
 **Properties.** Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).
 
-**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): glass/fill with Elevation/Glass and no border, docked over the thread on desktop and phones.
+**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40), docked over the thread on desktop and phones.
 
 **Accessibility.** A form; the text area is labelled by the page question; Send is a labelled button.
 
@@ -1114,7 +1116,7 @@ The plus menu of the Generate composer.
 
 **Properties.** No properties.
 
-**States and look.** Dark Menu surface; scrolls past its max height.
+**States and look.** Floating glass like Menu (J40); scrolls past its max height.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
@@ -1556,3 +1558,63 @@ How organisms combine into each kind of page.
 **Built from.** [Sidebar](organisms.md#sidebar), [Page header](organisms.md#page-header)
 
 **Code notes.** layout/Page.tsx for the main column.
+
+<a id="pre-app-shell"></a>
+
+### Pre-app shell
+
+**Spec** · Figma `2127:3234` · Code `PreAppShell` in `src/app/components/PreAppShell.tsx` · Route `Sign in and onboarding`
+
+The way in, before someone has a workspace: a column with the logo, the form and the legal links, beside the Auth art panel.
+
+**Use**
+
+- Form (400) for the six sign in views; Wide (480) for the ten onboarding steps.
+- Always Light, on surface/shell, so filled fields read the way they do in the app.
+
+**Avoid**
+
+- The Sidebar or any app navigation.
+- A second Primary in the form.
+
+**Properties.** Width Form | Wide.
+
+**States and look.** 16 around the panel on three sides. The column is 48 in at the sides and 32 at top and bottom; the form sits centred, 32 between its parts on the gate and 40 in onboarding.
+
+**Accessibility.** One main landmark holding the form; the title is the h1 and takes focus on each step.
+
+**Tokens.** surface/shell, text/secondary, space/16, space/32, space/40, space/48.
+
+**Built from.** [Logo/Lockup](atoms.md#logo-lockup), [Auth art panel](organisms.md#auth-art-panel)
+
+**Code notes.** width form | wide = Width; panel = the Auth art panel card. auth.css paints the page surface/page today; the library uses surface/shell (drift, L2).
+
+<a id="phone-shell"></a>
+
+### Phone shell
+
+**Spec** · Figma `2127:3301` · Code `AppShell` in `src/app/components/AppShell.tsx` · Route `Every member route under 768`
+
+How a phone screen is put together on the member side (D37).
+
+**Use**
+
+- Tab root for Brand Templates, Generate and More and the screens pushed from them.
+- Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar.
+
+**Avoid**
+
+- The desktop Sidebar or Page header on a phone.
+- Content under the floating bar at rest.
+
+**Properties.** Kind Tab root | Focused.
+
+**States and look.** Drawn at 390, working down to 360. The Phone header (56) sits under the top safe area; the floating dock sits over the bottom safe area (34), and the page pads its bottom by the bar and its inset.
+
+**Accessibility.** The Tab bar is a nav landmark; Back is a labelled button.
+
+**Tokens.** surface/shell, space/16, space/20.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Tab bar](organisms.md#tab-bar), [Action bar](molecules.md#action-bar)
+
+**Code notes.** Below 768, with the phone Tab bar and Phone header (L13).

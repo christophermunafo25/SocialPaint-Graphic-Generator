@@ -259,6 +259,10 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Invite bar](../../design-system/components/molecules.md#invite-bar) | Molecule | Spec | `35:697` | `PeopleSection` |
 | [Settings nav](../../design-system/components/patterns.md#settings-nav) | Pattern | Spec | `43:2732` | `SettingsAdmin` |
 | [Settings card](../../design-system/components/patterns.md#settings-card) | Pattern | Spec | `43:3178` | `SettingsCard` |
+| [Pre-app shell](../../design-system/components/patterns.md#pre-app-shell) | Pattern | Spec | `2127:3234` | `PreAppShell` |
+| [Auth art panel](../../design-system/components/organisms.md#auth-art-panel) | Organism | Spec | `2126:306` | `AuthPanel` |
+| [Workspace preview](../../design-system/components/molecules.md#workspace-preview) | Molecule | Spec | `2126:177` | `WorkspacePreview` |
+| [Progress segments](../../design-system/components/molecules.md#progress-segments) | Molecule | Spec | `2126:44` | `ProgressSegments` |
 
 ### L13
 
@@ -276,5 +280,6 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Phone/Generate thread](../../design-system/components/patterns.md#phone-generate-thread) | Pattern | Spec | `2055:550` | The chat thread at 390 |
 | [Phone/More](../../design-system/components/patterns.md#phone-more) | Pattern | Spec | `2056:527` | The menu drawer |
 | [Phone/Quick edit](../../design-system/components/patterns.md#phone-quick-edit) | Pattern | Spec | `2056:910` | "The builder needs a bigger screen" |
+| [Phone shell](../../design-system/components/patterns.md#phone-shell) | Pattern | Spec | `2127:3301` | `AppShell` |
 
 The Touch and Phone variants of Input, Select, Text area, Stepper, Field, Button, Preview well, Template card and Composer are built here too, after their phases (L2, L3, L5, L6) have built the components themselves.

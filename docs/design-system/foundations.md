@@ -39,7 +39,7 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 - Cards are flat: `surface/card` with a `border/raised` hairline and no shadow (D12).
 - **Dark mode: fields are lighter than the surface they sit on** (CJ, 2026-12-11, D24). `field/fill` is `gray/850` on a `gray/890` shell and `gray/880` raised surfaces; `surface/field` and `segment/track` follow. In Light, fields are a step darker than white (`gray/100`), so a field always sits on `surface/shell`, `surface/card` or `surface/raised`, never on `surface/page`, where it would vanish.
 - **Dark mode: outlined controls keep only their border** (Select, Secondary chips). Their fill is transparent or the surface itself.
-- **Menus, Tooltips and Toasts are dark in both themes** (J16) on `menu/*`. Pop-ups that hold settings (the Color picker, Type settings) are panels on `surface/raised`, not menus.
+- **Tooltips and Toasts are dark in both themes** (J16) on `menu/*`. Dropdowns that open over content (Menu, the Composer menu) are floating glass on `text/*` and `state/hover` (J40). Pop-ups that hold settings (the Color picker, Type settings) are panels on `surface/raised`, not menus.
 - No hex values in TSX, and no primitive read by a component. A color without a token is a gap to flag.
 - Template content is the admin's to color. In the editor the fill picker takes any color, with the brand's colors as suggestions, and no rule limits the choice (D14, D18). These rules govern chrome only.
 
@@ -151,6 +151,7 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `radius/lg` | 8 | Frames inset inside a card (a result stage, a skeleton body), skeleton lines |
 | `radius/xl` | 12 | Touch rows inside a 16 phone group, the chat bubble |
 | `radius/composer` | 12 | The Generate and New template composers |
+| `radius/glass` | 20 | Floating glass bars: the Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
 | `radius/control` | 9 (5 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
@@ -168,21 +169,21 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 
 | Style | Layers | Use |
 |---|---|---|
-| `Elevation/Overlay` | 0 1 3, 0 6 16 on `shadow/floating` | Menus, pop-ups, open Selects, the Composer menu |
+| `Elevation/Overlay` | 0 1 3, 0 6 16 on `shadow/floating` | Pop-ups and open Selects |
 | `Elevation/Floating` | 0 2 6, 0 10 28 on `shadow/floating` | Dialogs, Toasts, the selection toolbar, the tool strip, dragged rows |
 | `Elevation/Thumb` | 0 1 2 on `shadow/thumb` | The selected segment and the toggle knob |
 | `Elevation/Composer` | 0 1 2 on `shadow/composer-near`, 0 4 16 on `shadow/composer-far` | Unused since D39; removed when L6 moves the composer to glass |
-| `Elevation/Glass` | Inset 1 1 10 on `glass/highlight`, a 1px inset edge on `glass/edge`, 6 6 25 on `glass/shadow`, and Figma Glass (radius 32, refraction 0.29, depth 12) | The floating glass (below) |
+| `Elevation/Glass` | Inset 0.25 0 0.5 and -0.25 0 0.5 on `glass/edge`, 6 6 25 on `glass/shadow`, inset 0 1 4 and 0 -1 4 on `glass/highlight`, and Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion) | The floating glass and dropdowns (below) |
 
 Cards, the Sidebar, Tooltips and the New template composer cast no shadow.
 
-**Floating glass (D39).** Glass is for what floats over content that moves under it, and nothing else: the Download bar on the fill page and public link (the Fill panel footer), the phone Action bar and Tab bar, and the Generate composer docked over a thread, on desktop and phones.
+**Floating glass (D39).** Glass is for what floats over content that moves under it, and nothing else: the Download bar on the fill page and public link (the Fill panel footer), the phone Action bar and Tab bar, the Generate composer docked over a thread, on desktop and phones, and every dropdown that opens over content (J40).
 
-- **Recipe.** `glass/fill` (a cool white at 70% in Light, `gray/890` at 70% in Dark) with `Elevation/Glass`, at `radius/card`, inset 12 from the edges it floats over. In code: `background: var(--glass-fill); box-shadow: var(--elevation-glass); backdrop-filter: var(--elevation-glass-backdrop)` (blur 16, saturate 180%).
+- **Recipe.** Glass has no color of its own: its fill is the surface it floats over at 70% (J40), so over the shell it is `surface/shell` at 70% and over a card `surface/card` at 70%. Then `Elevation/Glass`, at `radius/glass` (20), inset 12 from the edges it floats over. In Figma, bind the fill to that surface token with the paint at 70%. In code: `background: color-mix(in srgb, var(--surface-shell) 70%, transparent)` (with the surface it sits on), `box-shadow: var(--elevation-glass); backdrop-filter: var(--elevation-glass-backdrop)` (blur 16, saturate 180%).
 - **What sits on it stays solid.** Buttons, Selects and the Stepper keep their own fills; text sits directly on glass only in the composer, where 70% keeps it readable over a thread.
 - **The page clears it.** The scroll area pads its bottom by the glass and its inset, so at rest nothing hides under it; content only passes under while scrolling.
 - **Fallbacks.** With `prefers-reduced-transparency: reduce`, or where `backdrop-filter` is missing, the fill is solid `surface/raised`.
-- **Never glass:** cards, panels, the Sidebar, menus (dark, J16), Toasts (dark, D39), pop-ups, Modals and Sheets. They hold dense text and settings, and glass behind text costs contrast.
+- **Never glass:** cards, panels, the Sidebar, Tooltips and Toasts (dark, J16 and D39), the editor's settings pop-ups, Modals and Sheets. They hold dense text and settings, and glass behind text costs contrast.
 
 ## 6. Layout
 

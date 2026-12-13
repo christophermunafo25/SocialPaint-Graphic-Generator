@@ -36,8 +36,6 @@
       "white-10": { "$type": "color", "$value": "#FFFFFF1A" },
       "white-45": { "$type": "color", "$value": "#FFFFFF73" },
       "white-60": { "$type": "color", "$value": "#FFFFFF99" },
-      "frost-70": { "$type": "color", "$value": "#F5F9FCB3" },
-      "graphite-70": { "$type": "color", "$value": "#121212B3" },
       "black-3": { "$type": "color", "$value": "#00000008" },
       "black-4": { "$type": "color", "$value": "#0000000A" },
       "black-5": { "$type": "color", "$value": "#0000000D" },
@@ -46,6 +44,7 @@
       "black-9": { "$type": "color", "$value": "#00000017" },
       "black-10": { "$type": "color", "$value": "#0000001A" },
       "black-30": { "$type": "color", "$value": "#0000004D" },
+      "black-35": { "$type": "color", "$value": "#00000059" },
       "transparent": { "$type": "color", "$value": "#FFFFFF00" }
     },
     "green": {
@@ -1377,18 +1376,6 @@
       }
     },
     "glass": {
-      "fill": {
-        "$type": "color",
-        "$value": "{primitive.alpha.frost-70}",
-        "$extensions": {
-          "ai.socialpaint.modes": {
-            "light": "{primitive.alpha.frost-70}",
-            "dark": "{primitive.alpha.graphite-70}"
-          },
-          "ai.socialpaint.css": "--glass-fill"
-        },
-        "$description": "The floating glass: a light tint at 70% in Light, a dark one in Dark (D39). Only on bars and composers that float over content: the fill footer and public link Download bar, the phone Action bar and Tab bar, the Generate composer. Controls on it stay solid."
-      },
       "highlight": {
         "$type": "color",
         "$value": "{primitive.alpha.white-10}",
@@ -1403,15 +1390,15 @@
       },
       "edge": {
         "$type": "color",
-        "$value": "{primitive.alpha.black-6}",
+        "$value": "{primitive.alpha.black-35}",
         "$extensions": {
           "ai.socialpaint.modes": {
-            "light": "{primitive.alpha.black-6}",
+            "light": "{primitive.alpha.black-35}",
             "dark": "{primitive.alpha.white-10}"
           },
           "ai.socialpaint.css": "--glass-edge"
         },
-        "$description": "The glass hairline, a 1px inner shadow in Elevation/Glass."
+        "$description": "The glass hairlines at the left and right edges, 0.25 inner shadows in Elevation/Glass: black at 35% in Light, white at 10% in Dark (J40)."
       },
       "shadow": {
         "$type": "color",
@@ -1568,6 +1555,12 @@
         "$value": "12px",
         "$extensions": { "ai.socialpaint.css": "--radius-composer" },
         "$description": "12. The Generate and New template composers."
+      },
+      "glass": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$extensions": { "ai.socialpaint.css": "--radius-glass" },
+        "$description": "20. Floating glass: the fill and public link Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40)."
       },
       "shell": {
         "$type": "dimension",
@@ -2211,24 +2204,24 @@
             "depth": 12,
             "lightAngle": 156,
             "lightIntensity": 0.5,
-            "dispersion": 0.45,
+            "dispersion": 0,
             "splay": 0.67
           }
         },
         "$type": "shadow",
         "$value": [
           {
-            "offsetX": "1px",
-            "offsetY": "1px",
-            "blur": "10px",
+            "offsetX": "0.25px",
+            "offsetY": "0px",
+            "blur": "0.5px",
             "spread": "0px",
-            "color": "{color.glass.highlight}"
+            "color": "{color.glass.edge}"
           },
           {
-            "offsetX": "0px",
+            "offsetX": "-0.25px",
             "offsetY": "0px",
-            "blur": "0px",
-            "spread": "1px",
+            "blur": "0.5px",
+            "spread": "0px",
             "color": "{color.glass.edge}"
           },
           {
@@ -2237,9 +2230,23 @@
             "blur": "25px",
             "spread": "0px",
             "color": "{color.glass.shadow}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "1px",
+            "blur": "4px",
+            "spread": "0px",
+            "color": "{color.glass.highlight}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "-1px",
+            "blur": "4px",
+            "spread": "0px",
+            "color": "{color.glass.highlight}"
           }
         ],
-        "$description": "The floating glass (D39): a 1px edge, a highlight, a soft shadow and Figma Glass (radius 32, refraction 0.29, depth 12) over glass/fill. Code: the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). Only on what floats over content: the fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer."
+        "$description": "The floating glass (D39): 0.25 hairlines on glass/edge at the left and right edges, Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion), a soft shadow on glass/shadow and highlights on glass/highlight at the top and bottom, over the surface it floats on at 70% (bind the fill to that surface token), at radius/glass. Code: background color-mix(in srgb, var(--surface) 70%, transparent), the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). Only on what floats over content: the fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer."
       }
     }
   }

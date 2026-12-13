@@ -2,7 +2,7 @@
 
 # Molecules
 
-Rows, fields and items built only from atoms. 70 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Rows, fields and items built only from atoms. 72 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -50,6 +50,8 @@ Rows, fields and items built only from atoms. 70 components. Read `../components
 | [Breadcrumb](#breadcrumb) | Navigation | Spec | `Breadcrumb` |
 | [Account row](#account-row) | Navigation | Spec | `Sidebar` |
 | [Workspace switcher](#workspace-switcher) | Navigation | Spec | `Sidebar` |
+| [Progress segments](#progress-segments) | Onboarding | Spec | `ProgressSegments` |
+| [Workspace preview](#workspace-preview) | Onboarding | Spec | `WorkspacePreview` |
 | [Inspector header](#inspector-header) | Rails | Spec | `InspectorHeader` |
 | [Section header](#section-header) | Rails | Spec | `InspectorControls` |
 | [Switch row](#switch-row) | Rails | Spec | `FieldInspector` |
@@ -1271,11 +1273,11 @@ One action or option in a Menu.
 
 **Properties.** Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).
 
-**States and look.** 28 tall on menu/surface; hover menu/hover; Selected shows a check on the right; Danger menu/danger-text; disabled menu/text-disabled. Body/M, icon 16.
+**States and look.** 28 tall on floating glass (surface/shell at 70%, J40); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** menu/surface, menu/text, menu/text-secondary, menu/hover, menu/danger-text, radius/xs.
+**Tokens.** floating glass (surface/shell at 70%, J40), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.
 
 <a id="menu-row"></a>
 
@@ -1295,7 +1297,7 @@ A menu row that leads somewhere or shows its current value.
 
 **Properties.** State Default | Hover. Label, Value (text). Show value, Show chevron (boolean). Icon (swap).
 
-**States and look.** As Menu item; Value in menu/text-secondary; chevron 14.
+**States and look.** As Menu item; Value in text/secondary; chevron 14.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
@@ -1321,11 +1323,11 @@ Heads a group inside a menu.
 
 **Properties.** Label (text).
 
-**States and look.** Caption/S on menu/text-secondary; a Divider above every group after the first.
+**States and look.** Caption/S on text/secondary; a Divider above every group after the first.
 
 **Accessibility.** role=presentation; the group is role=group with aria-label.
 
-**Tokens.** menu/text-secondary, Caption/S.
+**Tokens.** text/secondary, Caption/S.
 
 ## Mobile
 
@@ -1437,11 +1439,11 @@ The commit action on a phone, within thumb reach.
 
 **Properties.** Kind Download | Primary | Pair.
 
-**States and look.** Floating glass (D39): the Row is glass/fill with Elevation/Glass at radius/card, 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
+**States and look.** Floating glass (D39): the Row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** glass/fill, Elevation/Glass, radius/card, size/touch, space/8, space/12.
+**Tokens.** surface/shell at 70%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.
 
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 
@@ -1492,7 +1494,7 @@ A destination in the Sidebar or Settings nav.
 
 **Properties.** Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).
 
-**States and look.** Rest text/item; hover state/hover; selected state/selected under text/primary. 32 tall, radius/sm, Label/M, icon 18.
+**States and look.** Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, radius/sm, Label/M, icon 18.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
@@ -1623,6 +1625,62 @@ A page in the Brand Studio second-column nav.
 **Tokens.** state/selected, Label/M.
 
 **Code notes.** Roadmap: Brand Studio nav.
+
+## Onboarding
+
+<a id="progress-segments"></a>
+
+### Progress segments
+
+**Spec** · Figma `2126:44` · Code `ProgressSegments` in `src/app/components/onboarding/pieces.tsx` · Route `/onboarding`
+
+How far through onboarding someone is: six segments, the current step counted as done.
+
+**Use**
+
+- Under the actions on every onboarding step except the last.
+
+**Avoid**
+
+- Numbers or step names beside it; the title says where you are.
+
+**Properties.** Done 1 to 6.
+
+**States and look.** Segments are 4 tall, 4 apart, radius/chip; text/primary when done, surface/sunken ahead.
+
+**Accessibility.** role progressbar, aria-label Setup progress, aria-valuemin 0, aria-valuemax 6, aria-valuenow the steps done.
+
+**Tokens.** text/primary, surface/sunken, radius/chip, space/4.
+
+**Code notes.** done = Done; total stays 6.
+
+<a id="workspace-preview"></a>
+
+### Workspace preview
+
+**Spec** · Figma `2126:177` · Code `WorkspacePreview` in `src/app/components/onboarding/pieces.tsx` · Route `/onboarding`
+
+The card on the onboarding art that fills in as someone answers: You, Workspace, First up, Brand and Templates.
+
+**Use**
+
+- Only on the onboarding panel. Empty on the first step, Partial while answers arrive, Complete once the brand is in.
+
+**Avoid**
+
+- Making it interactive: it is decorative, like the panel it sits on.
+
+**Properties.** State Empty | Partial | Complete.
+
+**States and look.** 440 wide, 24 in, rows 24 apart, inside a 6 edge on border/raised, with Elevation/Floating. Skeletons are surface/skeleton. Brand colors and template thumbnails are content, not tokens.
+
+**Accessibility.** Hidden from assistive tech with the panel (aria-hidden, inert).
+
+**Tokens.** surface/raised, border/raised, surface/sunken, surface/skeleton, text/primary, text/secondary, radius/card, radius/sm, space/24, space/12, space/8.
+
+**Built from.** [Avatar](atoms.md#avatar), [Preview well](atoms.md#preview-well)
+
+**Code notes.** state = State.
 
 ## Rails
 

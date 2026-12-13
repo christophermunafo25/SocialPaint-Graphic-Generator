@@ -22,7 +22,7 @@ Then read `CLAUDE.md` and `docs/ARCHITECTURE.md` for how the repository works, a
 ## 2. Before Phase L1
 
 - If you are on `main`, branch first. The L0 hand-off (`docs/design-system/`, this folder, `design/tokens/library/`, `scripts/design-system/`, the `ds:*` scripts, the `CLAUDE.md` and skill updates) must be merged; if it is not, stop and say so.
-- Connect the Figma MCP server and confirm it reads the library file (`get_metadata` on page `1:3`). Load the `figma-design-to-code` skill before your first `get_design_context`, if it is installed.
+- Connect the Figma MCP server and confirm it reads the library file (`get_metadata` on the Actions page, `1:3`). Start at its Start here page (`0:1`), and match each page you build to its worked screen on the Screens page (`2108:3359`). Load the `figma-design-to-code` skill before your first `get_design_context`, if it is installed.
 - Capture the baseline: `npm run shots -- capture .shots/before`, in both themes. It takes a while, so start it early and leave `src/` alone until it finishes. Also run `node scripts/new-look/shots.mjs fit .shots/fit-before.json` so later phases can compare.
 
 ## 3. Reading the library file
