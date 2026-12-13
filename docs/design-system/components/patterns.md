@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 69 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 73 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Organisms composed for one product area, with the route each one serves. 69 comp
 | [Fill panel](#fill-panel) | Brand Templates | Spec | `TemplateFill` |
 | [Fill layout](#fill-layout) | Brand Templates | Spec | `TemplateUsePage` |
 | [Bulk fill drop zone](#bulk-fill-drop-zone) | Brand Templates | Spec | `BulkFillPage` |
+| [Bulk export card](#bulk-export-card) | Brand Templates | Spec | `BulkFillPage` |
 | [Filter bar](#filter-bar) | Create templates | Spec | `AdminTemplates` |
 | [Sources row](#sources-row) | Create templates | Spec | `NewTemplatePage` |
 | [Size tile](#size-tile) | Create templates | Spec | `NewTemplatePage` |
@@ -35,11 +36,14 @@ Organisms composed for one product area, with the route each one serves. 69 comp
 | [Focused top bar](#focused-top-bar) | Create templates | Spec | `TemplateLinkPage` |
 | [Device preview](#device-preview) | Create templates | Spec | `DevicePreview` |
 | [Settings section](#settings-section) | Create templates | Spec | `LinkPageEditor` |
+| [Public links dialog](#public-links-dialog) | Create templates | Spec | `TemplateLinksDialog` |
 | [Composer](#composer) | Generate | Spec | `ChatComposer` |
 | [Composer menu](#composer-menu) | Generate | Spec | `AttachMenu` |
 | [Generate home](#generate-home) | Generate | Spec | `GeneratePage` |
 | [Result card](#result-card) | Generate | Spec | `ResultCard` |
 | [Variation tile](#variation-tile) | Generate | Spec | `VariationTile` |
+| [Edit panel](#edit-panel) | Generate | Spec | `EditorPanel` |
+| [Chat state](#chat-state) | Generate | Spec | `ChatLoading` |
 | [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
@@ -497,7 +501,7 @@ The member fill panel on a template page.
 
 - Helper text; placeholders come from the template.
 
-**Properties.** No properties.
+**Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
 
 **States and look.** Switching size or variation keeps everything typed.
 
@@ -547,6 +551,34 @@ The CSV drop target for Bulk fill.
 **Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
 
 **Built from.** [Button](atoms.md#button)
+
+<a id="bulk-export-card"></a>
+
+### Bulk export card
+
+**Spec** · Figma `2174:6230` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
+
+The last step of Bulk fill: graphics rendering one row at a time, then what came out.
+
+**Use**
+
+- Rendering shows the row count and a Progress bar with Stop after this row; Done, Stopped and Nothing rendered say what is in the ZIP and why rows were left out, then Start over or Back to the template.
+
+**Avoid**
+
+- Hiding skipped or failed rows; each one is named.
+
+**Properties.** State Rendering | Done | Stopped | Nothing rendered.
+
+**States and look.** A Card on surface/raised; the title is Label/L and the notes Body/S in text/secondary.
+
+**Accessibility.** The Progress bar is labelled Bulk export progress; the result title is announced.
+
+**Tokens.** surface/raised, border/raised, radius/card, Label/L, Body/S.
+
+**Built from.** [Progress bar](atoms.md#progress-bar), [Button](atoms.md#button)
+
+**Code notes.** The running and done steps.
 
 ## Create templates
 
@@ -930,6 +962,34 @@ A titled group of fields in a focused flow.
 
 **Built from.** [Field](molecules.md#field), [Toggle](atoms.md#toggle)
 
+<a id="public-links-dialog"></a>
+
+### Public links dialog
+
+**Spec** · Figma `2174:5662` · Code `TemplateLinksDialog` in `src/app/components/admin/TemplateLinksDialog.tsx` · Route `/template-builder/:id/overview`
+
+Every public link for one template, opened from the template's hub.
+
+**Use**
+
+- New link adds one; each row shows its name, when it was made or last used, opens against its limit, and Copy, Edit and More (Regenerate, Revoke). A reached limit or a revoked link carries a Badge.
+
+**Avoid**
+
+- Editing a link here; Edit opens the link's own page.
+
+**Properties.** State Links | Just created | Empty | Loading | Error.
+
+**States and look.** Loading uses Skeletons; Error uses the inline Error state; Just created shows a Positive Alert.
+
+**Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
+
+**Tokens.** surface/raised, radius/card, Elevation/Floating, border/subtle.
+
+**Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button), [Badge](atoms.md#badge), [Alert](molecules.md#alert), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+
+**Code notes.** PublicLinksBody.
+
 <a id="draft-card"></a>
 
 ### Draft card
@@ -1195,6 +1255,62 @@ One variation in the template chat picker.
 
 **Built from.** [Preview well](atoms.md#preview-well)
 
+<a id="edit-panel"></a>
+
+### Edit panel
+
+**Spec** · Figma `2171:138` · Code `EditorPanel` in `src/app/components/generate/EditorPanel.tsx` · Route `/generate/c/:id`
+
+Change a Generate result's details without opening the editor, then save or download it.
+
+**Use**
+
+- Beside a result after Edit details; tabs pick the size; fields are the template's member fields.
+
+**Avoid**
+
+- Layout controls; members never drag on a canvas.
+
+**Properties.** No properties.
+
+**States and look.** 340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Brand Templates.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/raised, border/raised, radius/card, Title/Card.
+
+**Built from.** [Segmented control](molecules.md#segmented-control), [Field](molecules.md#field), [Button](atoms.md#button)
+
+**Code notes.** SaveToLibrary.
+
+<a id="chat-state"></a>
+
+### Chat state
+
+**Spec** · Figma `2171:237` · Code `ChatLoading` in `src/app/components/generate/ChatLoadStates.tsx` · Route `/generate/c/:id`
+
+A Generate thread before it can show.
+
+**Use**
+
+- Loading holds the shape of a turn with Skeletons; Not found and Error use the Error state with one next step.
+
+**Avoid**
+
+- A spinner in the middle of an empty page.
+
+**Properties.** State Loading | Not found | Error.
+
+**States and look.** Skeletons pulse on motion/duration/pulse.
+
+**Accessibility.** Loading is aria-busy with the label Loading chat.
+
+**Tokens.** surface/skeleton.
+
+**Built from.** [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+
+**Code notes.** ChatUnavailable for Not found and Error.
+
 ## Insights
 
 <a id="insights-summary"></a>
@@ -1216,9 +1332,11 @@ A written summary of the period.
 
 **Properties.** No properties.
 
-**States and look.** wash/green surface with a tint/green edge.
+**States and look.** wash/green surface with a tint/green edge. The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** wash/green, tint/green, text/primary, text/secondary, surface/card, Body/L.
 
 <a id="insights-filters"></a>
 

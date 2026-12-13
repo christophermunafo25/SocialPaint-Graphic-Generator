@@ -17,6 +17,11 @@ Generate and the template chat match the library.
 | [Generate home](../../design-system/components/patterns.md#generate-home) | Pattern | Spec | `38:2131` | `GeneratePage` |
 | [Result card](../../design-system/components/patterns.md#result-card) | Pattern | Spec | `21:311` | `ResultCard` |
 | [Variation tile](../../design-system/components/patterns.md#variation-tile) | Pattern | Spec | `21:327` | `VariationTile` |
+| [Message](../../design-system/components/molecules.md#message) | Molecule | Spec | `2171:39` | `MessageBubble` |
+| [Template interview](../../design-system/components/molecules.md#template-interview) | Molecule | Spec | `2171:108` | `TemplateInterviewLive` |
+| [Attachment tile](../../design-system/components/molecules.md#attachment-tile) | Molecule | Spec | `2171:137` | `PhotoTile` |
+| [Edit panel](../../design-system/components/patterns.md#edit-panel) | Pattern | Spec | `2171:138` | `EditorPanel` |
+| [Chat state](../../design-system/components/patterns.md#chat-state) | Pattern | Spec | `2171:237` | `ChatLoading` |
 
 - **Generate home**: one Title/Display question, the Composer about a third down the viewport (96 above the question), Recent with the last four Chat cards, hidden when empty.
 - **Composer**: `surface/field`, `border/field`, `radius/composer` (12), `Elevation/Composer` on Generate only; Detail tags, the template Select, the inline Stepper (1 to 4, default 2) and the Send button (Stop while running). Enter sends; Shift Enter adds a line.

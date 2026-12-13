@@ -1,6 +1,6 @@
 # Content
 
-How the interface speaks: the voice, the product's words, and the rules every string follows. Copy is part of the system like a token: a string the library or the code does not already have is proposed copy, listed in the pull request for CJ.
+How the interface speaks: the voice, the product's words, and the rules every string follows. Copy is part of the system like a token: a string the library or the code does not already have is proposed copy, listed in the pull request for CJ. The library's Writing page draws sections 1 to 4.
 
 ## 1. Voice
 

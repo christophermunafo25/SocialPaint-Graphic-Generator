@@ -7,9 +7,9 @@ The rules every component follows, and the index into the reference. The referen
 | Layer | Holds | Built from | Count | Reference |
 |---|---|---|---|---|
 | Atom | Controls and display parts bound straight to tokens | Tokens and styles | 29 | [atoms.md](components/atoms.md) |
-| Molecule | Rows, fields and items  [molecules.md](components/molecules.md) |
-| Organism | Shared structures: the shell, menus, dialogs, cards, the editor rails | Molecules and atoms | 16 | [organisms.md](components/organisms.md) |
-| Pattern | Organisms composed for one product area, each tied to its route | Organisms, molecules and atoms | 69 (18 Roadmap, 1 Exploration) | [patterns.md](components/patterns.md) |
+| Molecule | Rows, fields and items | Atoms | 82 (15 Roadmap) | [molecules.md](components/molecules.md) |
+| Organism | Shared structures: the shell, menus, dialogs, cards, the editor rails | Molecules and atoms | 31 (2 Roadmap) | [organisms.md](components/organisms.md) |
+| Pattern | Organisms composed for one product area, each tied to its route | Organisms, molecules and atoms | 73 (18 Roadmap, 1 Exploration) | [patterns.md](components/patterns.md) |
 
 In the Figma file the components sit on pages by job and product area (D43), so the layer is a build rule, not a page. A component may only contain components from its own layer or below. A pattern is used only in its own area; a second area that needs it makes the case for an organism (`define.md` section 4, placement rules).
 

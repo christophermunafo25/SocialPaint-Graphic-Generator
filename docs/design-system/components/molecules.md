@@ -2,13 +2,15 @@
 
 # Molecules
 
-Rows, fields and items built only from atoms. 72 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Rows, fields and items built only from atoms. 82 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
 | [Asset card](#asset-card) | Brand Studio | Spec | `ColorsDetail` |
 | [Font row](#font-row) | Brand Studio | Spec | `FontsDetail` |
 | [Type style row](#type-style-row) | Brand Studio | Spec | `TypeStylesDetail` |
+| [Add slot](#add-slot) | Brand Studio | Spec | `AddSlot` |
+| [Inline edit](#inline-edit) | Brand Studio | Spec | `InlineEdit` |
 | [Table row](#table-row) | Content | Spec | `TableRow` |
 | [Metric](#metric) | Content | Spec | `Metric` |
 | [Section heading](#section-heading) | Content | Spec | `PlatformShelf` |
@@ -22,12 +24,15 @@ Rows, fields and items built only from atoms. 72 components. Read `../components
 | [Size item](#size-item) | Editor | Spec | `SizeGallery` |
 | [Element tile](#element-tile) | Editor | Spec | `ElementPalette` |
 | [Form field row](#form-field-row) | Editor | Spec | `FieldListPanel` |
+| [Crumb rename](#crumb-rename) | Editor | Spec | `CrumbRename` |
+| [Canvas selection](#canvas-selection) | Editor | Spec | `FieldOverlayEditor` |
 | [Alert](#alert) | Feedback | Spec | `Alert` |
 | [Toast](#toast) | Feedback | Spec | `Toast` |
 | [Empty state](#empty-state) | Feedback | Spec | `EmptyState` |
 | [Status line](#status-line) | Feedback | Spec | None yet |
 | [Save status](#save-status) | Feedback | Spec | `BrandDetailHeader` |
 | [Error state](#error-state) | Feedback | Spec | `ErrorState` |
+| [Field crash fallback](#field-crash-fallback) | Feedback | Spec | `FieldCrashFallback` |
 | [Field](#field) | Forms | Spec | `Field` |
 | [Segmented control](#segmented-control) | Forms | Spec | `SegmentedControl` |
 | [Search field](#search-field) | Forms | Spec | `SearchField` |
@@ -36,6 +41,9 @@ Rows, fields and items built only from atoms. 72 components. Read `../components
 | [Detail tag](#detail-tag) | Forms | Spec | `DetailTag` |
 | [Upload field](#upload-field) | Forms | Spec | `TemplateFill` |
 | [Chat card](#chat-card) | Generate | Spec | `RecentCard` |
+| [Message](#message) | Generate | Spec | `MessageBubble` |
+| [Template interview](#template-interview) | Generate | Spec | `TemplateInterviewLive` |
+| [Attachment tile](#attachment-tile) | Generate | Spec | `PhotoTile` |
 | [Stat card](#stat-card) | Insights | Spec | `Dashboard` |
 | [Menu item](#menu-item) | Menus | Spec | `MenuItem` |
 | [Menu row](#menu-row) | Menus | Spec | `AttachMenu` |
@@ -63,6 +71,7 @@ Rows, fields and items built only from atoms. 72 components. Read `../components
 | [Member row](#member-row) | Settings | Spec | `PeopleSection` |
 | [Invite bar](#invite-bar) | Settings | Spec | `PeopleSection` |
 | [Link table row](#link-table-row) | Settings | Spec | `SharingSection` |
+| [Figma connect form](#figma-connect-form) | Settings | Spec | `FigmaConnectForm` |
 | [Page footer](#page-footer) | Shell | Spec | `FooterLinks` |
 | [Palette swatch](#palette-swatch) | Brand Studio | Roadmap | None yet |
 | [Color role row](#color-role-row) | Brand Studio | Roadmap | None yet |
@@ -76,6 +85,7 @@ Rows, fields and items built only from atoms. 72 components. Read `../components
 | [Issue callout](#issue-callout) | Editor | Roadmap | `StageChecks` |
 | [Sample row](#sample-row) | Editor | Roadmap | None yet |
 | [Fix option](#fix-option) | Editor | Roadmap | None yet |
+| [Snap guides](#snap-guides) | Editor | Roadmap | None yet |
 | [Banner](#banner) | Feedback | Roadmap | None yet |
 | [Sub nav item](#sub-nav-item) | Navigation | Roadmap | None yet |
 
@@ -161,6 +171,56 @@ One brand type style.
 **Tokens.** state/hover, Title/Section (specimen stand-in), Caption/S, Label/S.
 
 **Built from.** [Badge](atoms.md#badge), [Icon button](atoms.md#icon-button)
+
+<a id="add-slot"></a>
+
+### Add slot
+
+**Spec** · Figma `2175:1397` · Code `AddSlot` in `src/app/components/admin/brand/primitives/AddSlot.tsx` · Route `/brand-studio`
+
+The dashed slot that ends every Brand Studio collection.
+
+**Use**
+
+- After the last color, logo, font or image. Button runs an action (Add color); File opens a picker and takes a drop (Add logo, SVG or PNG).
+
+**Avoid**
+
+- A separate Add button above the collection.
+
+**Properties.** Kind Button | File x State Default | Hover.
+
+**States and look.** radius/lg (radius/sm inside a list card), a 1 dashed edge in text/secondary, a 16 plus 8 before a Label/M label. Hover and Drag over fill with state/hover.
+
+**Accessibility.** A button, or a label wrapping a file input whose ring follows the input's focus.
+
+**Tokens.** text/secondary, state/hover, radius/lg, Label/M, Caption/M.
+
+<a id="inline-edit"></a>
+
+### Inline edit
+
+**Spec** · Figma `2175:1426` · Code `InlineEdit` in `src/app/components/admin/brand/primitives/InlineEdit.tsx` · Route `/brand-studio`
+
+Rename a color, logo, font or image where its name sits.
+
+**Use**
+
+- Click the name; it becomes a field with the text selected, with Save and Cancel beside it (under it on a narrow card). Enter or Save keeps it, Escape or Cancel drops it, leaving the field keeps it.
+
+**Avoid**
+
+- A rename dialog. Empty or unchanged names are dropped silently.
+
+**Properties.** State Rest | Hover | Editing.
+
+**States and look.** The pen shows on hover and keyboard focus only. The field is the Small control height with the focus ring.
+
+**Accessibility.** The field is named Rename and the item's name; Save and Cancel are labelled icon buttons.
+
+**Tokens.** state/hover, field/fill, border/focus, state/selected, radius/xs.
+
+**Built from.** [Icon button](atoms.md#icon-button)
 
 <a id="palette-swatch"></a>
 
@@ -706,6 +766,58 @@ One field in the editor Form tab.
 
 **Tokens.** state/hover, state/selected, Compact/Value, Compact/Value strong.
 
+<a id="crumb-rename"></a>
+
+### Crumb rename
+
+**Spec** · Figma `2170:527` · Code `CrumbRename` in `src/app/components/builder/CrumbRename.tsx` · Route `/template-builder/:id`
+
+The template's name in the editor top bar, renamed in place.
+
+**Use**
+
+- Double-click or Enter on the name; Enter saves, Escape cancels.
+
+**Avoid**
+
+- A separate rename dialog.
+
+**Properties.** State Rest | Editing.
+
+**States and look.** Editing swaps the name for a Compact Input at 160.
+
+**Accessibility.** The name is a button named Template name; the field keeps that name.
+
+**Tokens.** text/secondary, text/primary, Label/M.
+
+**Built from.** [Input](atoms.md#input)
+
+<a id="canvas-selection"></a>
+
+### Canvas selection
+
+**Spec** · Figma `2170:560` · Code `FieldOverlayEditor` in `src/app/components/builder/FieldOverlayEditor.tsx` · Route `/template-builder/:id`
+
+What the canvas draws around the layers you point at or pick.
+
+**Use**
+
+- Hover draws a 2 outline; Selected adds eight handles and the size under it; Text editing keeps the outline with the caret; Multiple outlines each layer inside the group's box.
+
+**Avoid**
+
+- Handles on locked layers; any color but editor/selection.
+
+**Properties.** Kind Hover | Selected | Text editing | Multiple.
+
+**States and look.** Handles are 7 squares, white on a 1 editor/selection edge; the size pill is Caption/S on editor/selection.
+
+**Accessibility.** The canvas announces the selection through the Layers panel and the Inspector header.
+
+**Tokens.** editor/selection, text/on-color, Caption/S.
+
+**Code notes.** Gestures come from canvasGesture.ts.
+
 <a id="check-row"></a>
 
 ### Check row
@@ -813,6 +925,32 @@ One proposed fix for a failed check.
 **Built from.** [Radio](atoms.md#radio)
 
 **Code notes.** Roadmap: Test mode.
+
+<a id="snap-guides"></a>
+
+### Snap guides
+
+**Roadmap** · Figma `2170:574` · Code: none yet · Route `/template-builder/:id`
+
+The lines and distances the canvas shows while you move or resize.
+
+**Use**
+
+- Align shows the edge or center a layer snaps to; Spacing shows the gap to its neighbours. Holding the modifier key suppresses them.
+
+**Avoid**
+
+- Guides at rest; they show only during a drag.
+
+**Properties.** Kind Align | Spacing.
+
+**States and look.** 1 lines and Caption/S distance pills on editor/selection.
+
+**Accessibility.** Decorative; the result is read from the Inspector's position fields.
+
+**Tokens.** editor/selection, text/on-color, Caption/S.
+
+**Code notes.** Not drawn in code yet. The Shortcuts panel already lists the modifier that suppresses snapping.
 
 ## Feedback
 
@@ -970,6 +1108,30 @@ What a card, dialog or page shows when its data fails to load.
 **Tokens.** feedback/error-surface, feedback/error-text, Label/M, Body/S.
 
 **Built from.** [Button](atoms.md#button)
+
+<a id="field-crash-fallback"></a>
+
+### Field crash fallback
+
+**Spec** · Figma `2175:1663` · Code `FieldCrashFallback` in `src/app/components/ErrorBoundary.tsx` · Route `/template-builder/:id`
+
+Stands in for one canvas field that failed to draw, so one bad field never takes the canvas.
+
+**Use**
+
+- Fills the field's own box in the builder; the element stays selectable and deletable.
+
+**Avoid**
+
+- Error detail; it goes to monitoring.
+
+**Properties.** No properties.
+
+**States and look.** A 1.5 dashed border/strong edge on border/subtle at 18%; the line scales with the field (at least 16), in text/secondary.
+
+**Accessibility.** The text is read as the element's content.
+
+**Tokens.** border/strong, border/subtle, text/secondary.
 
 <a id="banner"></a>
 
@@ -1220,6 +1382,90 @@ One past Generate chat.
 **Tokens.** surface/stage, border/raised, Label/M, Caption/M, radius/card.
 
 **Code notes.** HistoryCard.
+
+<a id="message"></a>
+
+### Message
+
+**Spec** · Figma `2171:39` · Code `MessageBubble` in `src/app/components/chat/Messages.tsx` · Route `/generate/c/:id`
+
+One turn in a Generate thread.
+
+**Use**
+
+- User is what the member typed, right-aligned in a bubble; Assistant is the reply under the mark; Question asks one thing with tappable answers.
+
+**Avoid**
+
+- Long replies; results carry the detail. More than one question in a turn.
+
+**Properties.** Role User | Assistant | Question.
+
+**States and look.** Body/L. The bubble is surface/sunken at radius/card, 16 by 12 in, at most 420 wide.
+
+**Accessibility.** Turns are a log; the newest is announced politely.
+
+**Tokens.** surface/sunken, radius/card, Body/L, text/primary.
+
+**Built from.** [Chip](atoms.md#chip)
+
+**Code notes.** UserMessage, AssistantMessage; GenerateTurn places them.
+
+<a id="template-interview"></a>
+
+### Template interview
+
+**Spec** · Figma `2171:108` · Code `TemplateInterviewLive` in `src/app/components/chat/TemplateChatViews.tsx` · Route `/templates/:id/chat`
+
+Filling a template by answering one question at a time in its chat.
+
+**Use**
+
+- Question asks for one field with Back, Skip and Fill in; Answers lists what was given (Photo attached, Skipped); Done offers Build it.
+
+**Avoid**
+
+- Asking for fields the template does not have; asking twice.
+
+**Properties.** Kind Question | Answers | Done.
+
+**States and look.** A Card on surface/raised at radius/card, 20 in, 560 wide.
+
+**Accessibility.** Answers is a list labelled Answers; the live question moves focus to its field.
+
+**Tokens.** surface/raised, border/raised, radius/card, Title/Section, Caption/M.
+
+**Built from.** [Field](#field), [Button](atoms.md#button)
+
+**Code notes.** TemplateInterviewTranscript for Answers.
+
+<a id="attachment-tile"></a>
+
+### Attachment tile
+
+**Spec** · Figma `2171:137` · Code `PhotoTile` in `src/app/components/chat/Attachments.tsx` · Route `/generate`
+
+A photo or file attached to a Generate message before it is sent.
+
+**Use**
+
+- Above the composer's text: photos as 64 squares with Remove, files as a row with name and size.
+
+**Avoid**
+
+- Previews inside the sent bubble; the turn says Attached photo.
+
+**Properties.** Kind Photo | File x State Ready | Uploading.
+
+**States and look.** Photos at radius/md; Uploading lays surface/scrim and a Spinner over it.
+
+**Accessibility.** Remove is a button named Remove photo.
+
+**Tokens.** surface/sunken, surface/scrim, surface/inverse, radius/md, Label/S, Caption/M.
+
+**Built from.** [Spinner](atoms.md#spinner)
+
+**Code notes.** FileTile for Kind File.
 
 ## Insights
 
@@ -1958,6 +2204,32 @@ One public link in the links table.
 **Built from.** [Badge](atoms.md#badge), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
 **Code notes.** PublicLinksCard in Insights.
+
+<a id="figma-connect-form"></a>
+
+### Figma connect form
+
+**Spec** · Figma `2174:7205` · Code `FigmaConnectForm` in `src/app/components/admin/settings/FigmaConnectForm.tsx` · Route `/settings/integrations`
+
+Connect a workspace to Figma with a personal access token.
+
+**Use**
+
+- In Settings, Integrations, when Figma is not connected; the Import dialog sends admins here.
+
+**Avoid**
+
+- Showing the token after it is saved; the field is a password field.
+
+**Properties.** State Default | Connecting | Error.
+
+**States and look.** The label row carries How to get a token. Connect reads Connecting… and is disabled while it works; a failure shows under the field.
+
+**Accessibility.** The field is labelled Personal access token; the error is tied to it with aria-describedby.
+
+**Tokens.** text/field-label, feedback/error-text, Label/M, Caption/M.
+
+**Built from.** [Input](atoms.md#input), [Button](atoms.md#button)
 
 ## Shell
 

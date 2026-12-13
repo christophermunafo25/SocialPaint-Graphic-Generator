@@ -63,8 +63,9 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 | `status/positive-text` on `status/positive-surface` | 9.1 | 11.5 |
 | `status/active-text` on `status/active-surface` | 10.6 | 11.5 |
 | `border/control` on `surface/shell` | 3.2 | 4.5 |
+| `text/primary` on `wash/green` (the Insights summary, kept Light) | 18.2 | 18.2 |
 
-Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library draws it on the Chart card axes, the Type style row metrics, the Member row, the Form field row and the Form panel count. Until CJ answers Q9, code reads `text/secondary` in those places (principle 1 wins), and the token stays as exported so the answer is one alias change in Figma. `text/disabled` (2.5) and `menu/text-disabled` (4.4) mark disabled controls, which WCAG exempts. `editor/selection` is 3.0 on white and 2.6 on the stage (J4). The logo mark is exempt as a logotype. Fields are told apart from their surface by shape and position, not by fill contrast (1.1 to 1.2), the way Figma draws them; every field has a visible label and a 1px `focus/ring` when focused.
+Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library draws it on the Chart card axes, the Type style row metrics, the Member row, the Form field row and the Form panel count. Until CJ answers Q9, code reads `text/secondary` in those places (principle 1 wins), and the token stays as exported so the answer is one alias change in Figma. `text/disabled` (2.5) and `menu/text-disabled` (4.4) mark disabled controls, which WCAG exempts. `editor/selection` is 3.0 on white and 2.6 on the stage (J4). The logo mark is exempt as a logotype. Fields are told apart from their surface by shape and position, not by fill contrast (1.1 to 1.2), the way Figma draws them; every field has a visible label and a 1px `focus/ring` when focused. The Insights summary keeps its Light mode in Dark, because `wash/green` is a brand color that does not change and ink on it stays readable (J43). The library's Motion & access page draws this table.
 
 ## 2. Typography
 
@@ -185,6 +186,17 @@ Cards, the Sidebar, Tooltips and the New template composer cast no shadow.
 - **Fallbacks.** With `prefers-reduced-transparency: reduce`, or where `backdrop-filter` is missing, the fill is solid `surface/raised`.
 - **Never glass:** cards, panels, the Sidebar, Tooltips and Toasts (dark, J16 and D39), the editor's settings pop-ups, Modals and Sheets. They hold dense text and settings, and glass behind text costs contrast.
 
+**Layering.** What sits above what, from the page up. The layers are the app's own measures in code (`socialpaint.css`); z-index is not a Figma token, so the library orders them by layer position: a layer that floats is the last sibling of its frame. A higher layer never sits under a lower one, so a menu opened from a dialog opens above it.
+
+| Layer | z-index | What sits there | Elevation |
+|---|---|---|---|
+| Page | 0 (1 to 4 inside a component) | Cards, rows, panels and the canvas | None, hairlines only |
+| Sticky | 100 (`--z-sticky`) | Bars that stay while the page scrolls, such as the Fill panel footer below 1024 | `Elevation/Glass` where it floats over content |
+| Phone bar | 199 and 200 | The phone bar's scrim, then the bar | `Elevation/Glass` |
+| Modal | 400 and 401 | `surface/overlay` behind a dialog, then the dialog | `Elevation/Floating` |
+| Popover | 500 (`--z-popover`) | Menus, open Selects, the editor's pop-ups, the size picker | `Elevation/Overlay`, or `Elevation/Glass` for dropdowns over content |
+| Tooltip | 700 | Tooltips, above everything | None (dark fill) |
+
 ## 6. Layout
 
 - **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Tab bar and Phone header replace it (section 12).
@@ -247,5 +259,32 @@ The member side (Brand Templates, fill, public links, Generate) and the editor's
 - **Menus and Selects** open as a Sheet from the bottom over `surface/scrim`, one Touch row per choice (J30). Nothing depends on hover, and there are no Tooltips on touch, so every control has a visible label or an `aria-label`.
 - **Grids.** Templates and chats are two across: Template card Size=Phone (173) with Preview well Size=Phone, 12 apart and 20 between rows, inside 16 of page padding (J31).
 - **The keyboard.** The docked composer and the Action bar rise above the on-screen keyboard (`visualViewport`), and the field in focus scrolls into view.
-- **Stays on desktop.** Building templates and every layout tool in the editor (D37), Brand Studio editing, and the admin areas' own layouts. Insights, Settings, Creator and Brand Studio reached from More are one column of Touch components with no clipped text until they get a phone pattern.
+- **Stays on desktop.** Building templates and every layout tool in the editor (D37), Brand Studio editing, and the admin areas' own layouts. Insights, Settings, Creator and Brand Studio reached from Studio and Profile are one column of Touch components with no clipped text until they get a phone pattern; the Screens page draws all four that way, and the member routes at 834 for tablets.
 
+## 13. Imagery
+
+Photos and art belong to the brand or the member; the product frames them and keeps text off them. The library's Icons & logo page draws these rules.
+
+- **Graphics show whole.** A template or a result keeps its own shape on `surface/stage`. Nothing crops it to fit a grid (CJ, 2026-12-12).
+- **Photos in fields** come from Brand Studio or the member's device through the Image source dialog, and are cropped to the field's shape in the Image cropper.
+- **Text never sits on a photo.** Tags use `surface/overlay`, the lockup sits on a plate (`plate/dark` or `plate/light`, section 10), and `surface/scrim` dims a photo where controls sit over it, as the Image cropper does outside the crop.
+- **SocialPaint's own art** is the watercolor behind sign in and onboarding (the Auth art panel, always Light) and the brand compositions on Brand Studio covers (J42).
+- **Sample content.** Sample photos and names in the library are samples (P6); the product never presents them as real.
+
+## 14. Data and charts
+
+Brand colors mark data and nothing else in the chrome (section 1). The library's Data & charts page draws these rules with the Insights components.
+
+| Metric | Series | Token |
+|---|---|---|
+| Exports | Green | `accent/green` |
+| Opens | Blue | `accent/blue` |
+| Posted to LinkedIn | Purple | `accent/purple` |
+| Active members | None | No series; it has no chart |
+
+- **One color per metric**, the same on the Stat card's dot, its sparkline and the Chart card's bars. The hovered day is `accent/green`.
+- **Chart card.** Daily bars for the chosen metric. At rest the busiest day is highlighted with its Tooltip, which never sits over its own bar or above the plot; phones read the day out on one line instead. Axes and timestamps are Caption/S (`text/tertiary` in the library, `text/secondary` in code until Q9).
+- **Delta pill.** Change against the previous period with its arrow and sign, so color is never the only signal: Up on `wash/green` with `deep/green`, Down on `feedback/error-surface` with `feedback/error-text`, Flat on `surface/sunken`. Where less is better, pass the opposite tone.
+- **Bar.** A share in a ranked list or a coverage count, in `accent/green`, ink or `feedback/warning` on `surface/soft`. A running job uses the Progress bar.
+- **Numbers** are numerals with their unit and period (42 opens, Last 30 days). The Insights summary is three sentences built only from the numbers on the page.
+- **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Brand Templates; with a filter on, the cards read zero.

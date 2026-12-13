@@ -44,6 +44,22 @@ The template editor matches the library in Design and Form, with the inspector r
 | [Brand elements panel](../../design-system/components/patterns.md#brand-elements-panel) | Pattern | Roadmap | `23:537` | None yet |
 | [Test samples panel](../../design-system/components/patterns.md#test-samples-panel) | Pattern | Roadmap | `23:558` | None yet |
 | [Test issue panel](../../design-system/components/patterns.md#test-issue-panel) | Pattern | Roadmap | `23:595` | None yet |
+| [Publish dialog](../../design-system/components/organisms.md#publish-dialog) | Organism | Spec | `2169:2035` | `PublishDialog` |
+| [Import dialog](../../design-system/components/organisms.md#import-dialog) | Organism | Spec | `2169:2264` | `FigmaImportDialog` |
+| [Auto build dialog](../../design-system/components/organisms.md#auto-build-dialog) | Organism | Spec | `2169:2344` | `AutoBuildDialog` |
+| [Background reflow dialog](../../design-system/components/organisms.md#background-reflow-dialog) | Organism | Spec | `2169:2429` | `BackgroundReflowDialog` |
+| [Size gallery](../../design-system/components/organisms.md#size-gallery) | Organism | Spec | `2169:2529` | `SizeGallery` |
+| [Shortcuts panel](../../design-system/components/organisms.md#shortcuts-panel) | Organism | Spec | `2169:2587` | `ShortcutsPanel` |
+| [Color picker](../../design-system/components/organisms.md#color-picker) | Organism | Spec | `2170:143` | `FillPicker` |
+| [Effects pop-up](../../design-system/components/organisms.md#effects-pop-up) | Organism | Spec | `2170:199` | `EffectsEditor` |
+| [Canvas size pop-up](../../design-system/components/organisms.md#canvas-size-pop-up) | Organism | Spec | `2170:338` | `CanvasSizePicker` |
+| [Icon picker](../../design-system/components/organisms.md#icon-picker) | Organism | Spec | `2170:501` | `IconPicker` |
+| [Crumb rename](../../design-system/components/molecules.md#crumb-rename) | Molecule | Spec | `2170:527` | `CrumbRename` |
+| [Canvas selection](../../design-system/components/molecules.md#canvas-selection) | Molecule | Spec | `2170:560` | `FieldOverlayEditor` |
+| [Field crash fallback](../../design-system/components/molecules.md#field-crash-fallback) | Molecule | Spec | `2175:1663` | `FieldCrashFallback` |
+| [Constraints pop-up](../../design-system/components/organisms.md#constraints-pop-up) | Organism | Roadmap | `2170:227` | None yet |
+| [Blend mode pop-up](../../design-system/components/organisms.md#blend-mode-pop-up) | Organism | Roadmap | `2170:291` | None yet |
+| [Snap guides](../../design-system/components/molecules.md#snap-guides) | Molecule | Roadmap | `2170:574` | None yet |
 
 - **Editor top bar**: 48 tall on `surface/raised`; back, template name, change status Badge; Design and Form at the center (a Segmented control); undo, redo, Preview, Publish changes.
 - **Left panel** (264): the Add panel (twelve Element tiles in three columns: Text, Paragraph, Dropdown, Image, Logo, Pill, Rectangle, Ellipse, Line, Triangle, Star, Icon; then Import: Figma, Auto build; click inserts at the center of the view, drag drops where released; it collapses to give Layers room once a template is built) and the Layers panel (Layer rows 30 tall, 16 indent, hide and lock on hover) in Design; the Form panel (Form field rows in fill order, drag to reorder) in Form.

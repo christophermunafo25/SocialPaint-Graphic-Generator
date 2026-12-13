@@ -66,6 +66,10 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
 | Brand Studio covers | SocialPaint brand art per family, drawn in Figma on brand tokens, one family per cover (J42) | Gradient webp images in `src/assets/socialpaint/brand-studio/`, some mixing families | L9 |
 | Dropdowns (Menu, Composer menu) | Floating glass on `text/*` and `state/hover` (J40) | Light surfaces with a shadow | L3 (Menu), L6 (Composer menu) |
+| Insights summary | `wash/green` with a `tint/green` edge, kept in Light mode in Dark (J43) | The watercolor art under a 50% scrim with on-color text | L10 |
+| Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
+| Editor dialogs and pop-ups | Publish, Import, Auto build, Background reflow, Size gallery, Shortcuts, Color picker, Effects, Canvas size and Icon picker drawn in the Editor context; Blend mode, Constraints and Snap guides are Roadmap (Q13) | Built per dialog with their own styles | L8 |
+| Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
 | Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |
