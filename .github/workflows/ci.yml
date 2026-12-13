@@ -35,6 +35,9 @@ jobs:
       - name: Tokens (generated file is current, nothing shadows a token)
         run: npm run tokens:check
 
+      - name: Design system (library tokens and component reference are current)
+        run: npm run ds:tokens:check && npm run ds:docs:check
+
       - name: Typecheck (app)
         run: npm run typecheck
 
