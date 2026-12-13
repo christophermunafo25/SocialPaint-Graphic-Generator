@@ -167,10 +167,13 @@ function SizeCoverSkeleton() {
  *  and warnings are CanvasSizePicker's, one source. */
 function CustomSizePane({
   seed,
+  focusWidth = false,
   onPick,
 }: {
   /** The sides it opens with. */
   seed: Dimensions;
+  /** Width takes focus as the pane opens. */
+  focusWidth?: boolean;
   onPick(next: Dimensions): void;
 }) {
   const [customW, setCustomW] = useState(String(seed.width));
@@ -202,9 +205,11 @@ function CustomSizePane({
     setValue: (v: string) => void,
     other: (n: number) => number,
     setOther: (v: string) => void,
+    focus = false,
   ) => (
     <Field label={label}>
       <Input
+        autoFocus={focus}
         type="number"
         inputMode="numeric"
         min={MIN_SIDE}
@@ -228,7 +233,7 @@ function CustomSizePane({
       }}
     >
       <div className="sp-size-custom__sides">
-        {side("Width", customW, setCustomW, (n) => n / linkRatio, setCustomH)}
+        {side("Width", customW, setCustomW, (n) => n / linkRatio, setCustomH, focusWidth)}
         <IconButton
           variant="ghost"
           icon={linked ? LinkIcon : UnlinkIcon}
@@ -268,12 +273,16 @@ export type SizesState =
 export function SizeGallery({
   state,
   current = null,
+  startOnCustom = false,
   onPick,
 }: {
   /** The workspace's enabled subset of the size catalogue. */
   state: SizesState;
   /** The template's own size (Make another size): marked, and not offered. */
   current?: Dimensions | null;
+  /** Opens on Custom size with Width focused, for New template's Custom
+   *  size tile, which offers any width and height. */
+  startOnCustom?: boolean;
   onPick(next: Dimensions): void;
 }) {
   const sizes = useMemo(() => (state.status === "ready" ? state.sizes : []), [state]);
@@ -282,7 +291,10 @@ export function SizeGallery({
   /** null is "not chosen yet": Social media when it has sizes, else the
    *  first populated category, else custom, so a workspace that turned the
    *  social set off still lands somewhere real. */
-  const [picked, setPicked] = useState<RailId | null>(null);
+  const [picked, setPicked] = useState<RailId | null>(startOnCustom ? "custom" : null);
+  /** Still on the pane it opened on: Width takes focus there only, so a
+   *  category picked later leaves focus on the rail. */
+  const [opening, setOpening] = useState(startOnCustom);
   const fallback: RailId = present.some((c) => c.id === "social")
     ? "social"
     : (present[0]?.id ?? "custom");
@@ -299,6 +311,7 @@ export function SizeGallery({
 
   const selectCategory = (next: RailId) => {
     setPicked(next);
+    setOpening(false);
     // The chips are per category; a stale platform would empty the grid.
     setPlatform(null);
   };
@@ -364,6 +377,7 @@ export function SizeGallery({
         ) : isCustom ? (
           <CustomSizePane
             seed={current ?? sizes[0] ?? { width: 1080, height: 1080 }}
+            focusWidth={opening}
             onPick={onPick}
           />
         ) : (
@@ -433,6 +447,7 @@ export function ChooseSizeDialog({
   onOpenChange,
   state,
   current,
+  startOnCustom,
   onPick,
   returnFocus,
 }: {
@@ -440,6 +455,8 @@ export function ChooseSizeDialog({
   onOpenChange(open: boolean): void;
   state: SizesState;
   current?: Dimensions | null;
+  /** Opens on Custom size (SizeGallery). */
+  startOnCustom?: boolean;
   onPick(next: Dimensions): void;
   /** Where focus goes when it closes (New template's opener). */
   returnFocus?: React.RefObject<HTMLElement | null>;
@@ -453,7 +470,7 @@ export function ChooseSizeDialog({
       className="sp-size-dialog"
       returnFocus={returnFocus}
     >
-      <SizeGallery state={state} current={current} onPick={onPick} />
+      <SizeGallery state={state} current={current} startOnCustom={startOnCustom} onPick={onPick} />
     </Modal>
   );
 }

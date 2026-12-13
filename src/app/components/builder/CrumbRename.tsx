@@ -37,7 +37,7 @@ export function CrumbRename({
   };
 
   return (
-    <h1 className="sp-crumb-rename" aria-current="page">
+    <h1 className="sp-crumb-rename">
       {editing ? (
         <Input
           ref={input}

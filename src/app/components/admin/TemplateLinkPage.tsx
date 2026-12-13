@@ -21,6 +21,7 @@ import { ErrorState } from "../ErrorState";
 import { TemplateFill } from "../TemplateFill";
 import { SavedStatus } from "../../public/SavedStatus";
 import { DevicePreview, type Device } from "./DevicePreview";
+import { libraryRoute } from "./libraryReturn";
 import {
   headerFor,
   pageChanges,
@@ -112,7 +113,9 @@ export function TemplateLinkPage({
       </LinkShell>
     );
   }
-  if (!template) {
+  // A template from another workspace isn't this one's to share: after a
+  // switch in the sidebar the page reads as gone, as the hub does.
+  if (!template || (companyId && template.companyId !== companyId)) {
     return (
       <LinkShell templateId={templateId} templateName={null} title={title}>
         <div className="sp-linkpage__state">
@@ -120,7 +123,7 @@ export function TemplateLinkPage({
             icon={LinkIcon}
             title="This template no longer exists"
             action={
-              <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
+              <Button kind="neutral" onClick={() => navigate(libraryRoute(companyId ?? undefined))}>
                 Back to Creator
               </Button>
             }

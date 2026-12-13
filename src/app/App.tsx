@@ -8,6 +8,7 @@ import { BrandProvider, useBrand } from "@/lib/brand/BrandContext";
 import { ColorSchemeProvider } from "@/lib/colorScheme";
 import {
   RouterProvider,
+  builderPageKey,
   generatePageKey,
   screenFor,
   templateChatPageKey,
@@ -302,10 +303,11 @@ function Screen() {
           // The editor fills Main with its own bar and regions. Keyed: the
           // builder's saved-id and wizard state assume one template per
           // mount, and create-a-version navigates builder → builder (the
-          // freshly duplicated copy).
+          // freshly duplicated copy). A brand-new template's first save
+          // keeps its key (builderPageKey says why).
           <Page kind="bare">
             <TemplateBuilder
-              key={route.templateId ?? "new"}
+              key={builderPageKey(route)}
               templateId={route.templateId}
               reflowParam={route.reflow ?? null}
             />

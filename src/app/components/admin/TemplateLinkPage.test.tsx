@@ -173,6 +173,13 @@ describe("TemplateLinkPage", () => {
     expect(navigate).toHaveBeenCalledWith({ name: "templateHub", templateId: "t1" });
   });
 
+  it("treats a template from another workspace as gone", async () => {
+    stores.templates.get.mockResolvedValue({ ...template, companyId: "c2" });
+    render(<TemplateLinkPage templateId="t1" linkId={null} />);
+    expect(await screen.findByText("This template no longer exists")).toBeTruthy();
+    expect(screen.queryByLabelText("Name")).toBeNull();
+  });
+
   it("says a link that is gone is not available", async () => {
     render(<TemplateLinkPage templateId="t1" linkId="missing" />);
     expect(await screen.findByText("This link isn't available")).toBeTruthy();

@@ -91,13 +91,15 @@ export type Route =
   | { name: "generateHistory"; platform?: PlatformId; q?: string }
   /** Creator's library (Studio 01). Its filter bar rides in the URL like
    * the Brand templates route's (patterns.md section 4): `size` a canvas size as "1080x1350", `sort` and
-   * `view` leave the defaults (recent, grid) off the address. */
+   * `view` leave the defaults (recent, grid) off the address, and `q` is
+   * the search. */
   | {
       name: "adminTemplates";
       size?: string;
       status?: "published" | "draft";
       sort?: LibrarySort;
       view?: "list";
+      q?: string;
     }
   /** New template, a page (Studio 02, PLAN.md P2). */
   | { name: "newTemplate" }
@@ -110,8 +112,11 @@ export type Route =
   /** `reflow` ("1080x1920") is the create-a-version handoff: the builder
    * loads the (freshly duplicated) template and reflows it to this size as
    * an unsaved change for review, then strips the param so a refresh after
-   * saving cannot reflow the already-reflowed copy a second time. */
-  | { name: "builder"; templateId: string | null; reflow?: string }
+   * saving cannot reflow the already-reflowed copy a second time.
+   * `savedInPlace` is the Generate route's: the editor's own address change
+   * once a brand-new template's first save gives it an id, never in the URL
+   * (builderPageKey). */
+  | { name: "builder"; templateId: string | null; reflow?: string; savedInPlace?: boolean }
   /** Two-step Brand Studio: no category is the overview, a category is
    * that detail page. `surface` is the Logos page's filter — in the URL
    * so the view is shareable, ignored on every other category. */
@@ -200,6 +205,7 @@ export function routeToUrl(route: Route): string {
       if (route.status) params.set("status", route.status);
       if (route.sort) params.set("sort", route.sort);
       if (route.view) params.set("view", route.view);
+      if (route.q) params.set("q", route.q);
       const qs = params.toString();
       return qs ? `/template-builder?${qs}` : "/template-builder";
     }
@@ -276,6 +282,18 @@ export function templateChatPageKey(route: Extract<Route, { name: "templateChat"
   return `template:${route.templateId}:${chat}`;
 }
 
+/** What App keys the template editor on: one template per mount, so
+ * opening another template (create-a-version included) starts fresh. A
+ * brand-new template's editor keeps the key "new" once its first save has
+ * put the template's address in place (savedInPlace): it is still on screen
+ * with its undo history, its open panels and an open Publish, which a
+ * remount would lose. The mark rides in that history entry, so Back and
+ * Forward onto it, and a reload of it, give the key "new" too, and the
+ * editor they mount loads the template the address names. */
+export function builderPageKey(route: Extract<Route, { name: "builder" }>): string {
+  return route.templateId && !route.savedInPlace ? route.templateId : "new";
+}
+
 /** The route state a navigation sets: always a fresh object, so going to
  * the address already on screen is still a change the page sees. The
  * sidebar hands over the same route object on every click, which React
@@ -337,6 +355,7 @@ export function urlToRoute(pathname: string, search: string): Route {
             ? (rawSort as LibrarySort)
             : undefined,
           view: params.get("view") === "list" ? "list" : undefined,
+          q: params.get("q") || undefined,
         };
       }
       if (tail === "start") return { name: "newTemplate" };
@@ -429,7 +448,8 @@ export function urlToRoute(pathname: string, search: string): Route {
 const HISTORY_SAVED_IN_PLACE = { savedInPlace: true } as const;
 
 /** A route read back from a history entry, with the savedInPlace mark the
- * entry was written with (navigate). Only a chat's own address takes it. */
+ * entry was written with (navigate). Only a chat's own address and a
+ * template editor's take it. */
 export function withHistoryState(route: Route, state: unknown): Route {
   const marked =
     typeof state === "object" &&
@@ -439,6 +459,7 @@ export function withHistoryState(route: Route, state: unknown): Route {
   if ((route.name === "generate" || route.name === "templateChat") && route.threadId) {
     return { ...route, savedInPlace: true };
   }
+  if (route.name === "builder" && route.templateId) return { ...route, savedInPlace: true };
   return route;
 }
 
@@ -463,15 +484,21 @@ export function screenFor(route: Route, role: "admin" | "member"): Route["name"]
 }
 
 export function RouterProvider({ children }: { children: React.ReactNode }) {
-  const [route, setRoute] = useState<Route>(() =>
-    urlToRoute(window.location.pathname, window.location.search),
-  );
+  const [route, setRoute] = useState<Route>(() => {
+    const first = urlToRoute(window.location.pathname, window.location.search);
+    // The template editor reads its entry's mark on a reload too, as on Back
+    // and Forward, so it mounts with the key they give that entry and its
+    // Back guard's own entry never remounts it (builderPageKey). Generate's
+    // chats still read the mark on Back and Forward only.
+    return first.name === "builder" ? withHistoryState(first, window.history.state) : first;
+  });
 
   const navigate = useCallback((next: Route, options?: NavigateOptions) => {
     const url = routeToUrl(next);
     // savedInPlace never reaches the URL, but it rides in the history entry,
-    // so back and forward within a chat saved in place (Edit details' own
-    // entries) find the page they left and do not remount it.
+    // so back and forward within a chat or an editor saved in place (Edit
+    // details' own entries, the editor's Back guard) find the page they left
+    // and do not remount it.
     const state = "savedInPlace" in next && next.savedInPlace ? HISTORY_SAVED_IN_PLACE : null;
     if (url !== window.location.pathname + window.location.search) {
       window.history[options?.replace ? "replaceState" : "pushState"](state, "", url);

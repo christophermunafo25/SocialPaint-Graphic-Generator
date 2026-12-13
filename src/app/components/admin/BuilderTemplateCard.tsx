@@ -1,8 +1,17 @@
 import React, { useId } from "react";
-import type { TemplateSchema } from "@/lib/types";
+import type { TemplateSchema, TemplateVariant } from "@/lib/types";
 import { exportsLine, templateMetaLine } from "@/lib/templates/builderMeta";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { Badge, RowMenu, Skeleton, type RowMenuGroup } from "../primitives";
+
+/** A variation's background color: its own, or the template's for the
+ * default. A variation drawn on an image or a gradient has none. */
+export function variationColor(
+  template: TemplateSchema,
+  variant: TemplateVariant,
+): string | undefined {
+  return variant.backgroundColor ?? (variant.isDefault ? template.backgroundColor : undefined);
+}
 
 /** The variations' own background colors, for the card's dots (Studio
  * 01): at most three, the default first. A variation with no color of its
@@ -12,7 +21,7 @@ export function variationDots(template: TemplateSchema): string[] {
   if (variants.length < 2) return [];
   const ordered = [...variants].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault));
   return ordered
-    .map((v) => v.backgroundColor ?? (v.isDefault ? template.backgroundColor : undefined))
+    .map((v) => variationColor(template, v))
     .filter((c): c is string => !!c)
     .slice(0, 3);
 }

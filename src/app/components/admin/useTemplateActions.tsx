@@ -87,15 +87,32 @@ export function useTemplateActions({
         ? { status: "error", retry: sizesState.retry }
         : { status: "loading" };
 
+  /** Publish or unpublish from the menu. Publishing holds to the editor's
+   * rules, a real name and something on the canvas, and a failure says so
+   * rather than leaving the badge as it was without a word. */
   const toggleStatus = async (t: TemplateSchema) => {
-    await stores.templates.setStatus(t.id, t.status === "published" ? "draft" : "published");
-    onChanged();
+    const publishing = t.status !== "published";
+    if (publishing && (!t.name.trim() || t.name.trim() === "Untitled template")) {
+      notify("Name the template before you publish.", 4000);
+      return;
+    }
+    if (publishing && t.fields.length === 0) {
+      notify("Add an element before you publish.", 4000);
+      return;
+    }
+    try {
+      await stores.templates.setStatus(t.id, publishing ? "published" : "draft");
+      onChanged();
+    } catch (e) {
+      console.error("Status change failed", e);
+      notify(publishing ? "Couldn't publish. Try again." : "Couldn't unpublish. Try again.", 4000);
+    }
   };
 
   const duplicate = async (t: TemplateSchema) => {
     try {
       const copy = await stores.templates.duplicate(t.id, freeName(`${t.name} copy`, names));
-      notify("Duplicated.", 4000);
+      notify("Duplicated", 4000);
       onChanged();
       // The person duplicating is about to edit it: the toast covers the hop.
       window.clearTimeout(hopTimer.current);
@@ -133,7 +150,14 @@ export function useTemplateActions({
   const confirmDelete = async () => {
     if (!deleting) return;
     const gone = deleting;
-    await stores.templates.delete(gone.id);
+    try {
+      await stores.templates.delete(gone.id);
+    } catch (e) {
+      console.error("Delete failed", e);
+      setDeleting(null);
+      notify("Couldn't delete the template. Try again.", 4000);
+      return;
+    }
     // The menu goes with the card, so focus goes to the page's own place.
     dialogReturn.current = returnFocus.current;
     setDeleting(null);
