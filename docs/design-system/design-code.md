@@ -13,6 +13,8 @@ How a Figma component maps to its React component, what must match between them,
 | A variable | A CSS custom property with the same name, slashes as dashes | The variable's Web code syntax |
 | A text style | A `.t-*` class and `--type-*` properties | `foundations.md` section 2 |
 | An effect style | An `--elevation-*` property | `foundations.md` section 5 |
+| A Density property (Default, Compact, Touch) | Compact in the editor's rails (Inspector, Layers panel, Form panel, Pop-ups), Touch below 1024, Default everywhere else; a component's `density` prop where it has one | `foundations.md` section 7 |
+| The Context collection's Editor mode | `data-context="editor"` on the template editor's root, which sets `--radius-control` and `--radius-card` to 5 and 8 | `foundations.md` section 4, `tokens.md` section 1 |
 | An icon component `Icon/<role>` | `<Role>Icon` from `solar.generated.tsx` or `local.tsx` | `icons.json` |
 
 Where one Figma component maps to a helper inside a larger React component (Kbd inside `SearchField`, Spinner as `Button`'s busy state), the entry says so. Where code has no component yet, the entry says "None yet" or names the phase that adds it. Code Connect is not set up; `components.json` carries the same mapping in a form both the docs and Figma read.
