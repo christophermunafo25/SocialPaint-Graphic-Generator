@@ -3,7 +3,7 @@
   "source": {
     "figmaFile": "YrOEt4BJQa1T45FBZ56TWr",
     "name": "SocialPaint · Studio Reimagined",
-    "exported": "2026-12-10"
+    "exported": "2026-12-11"
   },
   "primitives": {
     "neutral/0": {
@@ -1472,6 +1472,11 @@
       "type": "FLOAT",
       "value": 24
     },
+    "type/size/28": {
+      "css": "--type-size-28",
+      "type": "FLOAT",
+      "value": 28
+    },
     "type/size/30": {
       "css": "--type-size-30",
       "type": "FLOAT",
@@ -1507,8 +1512,8 @@
     "font/sans": {
       "css": "--font-sans",
       "type": "STRING",
-      "value": "Inter Tight",
-      "description": "All interface text."
+      "value": "Inter",
+      "description": "All interface text (CJ, 2026-12-11). It was Inter Tight."
     },
     "motion/duration/instant": {
       "css": "--motion-duration-instant",
@@ -1609,11 +1614,11 @@
   },
   "textStyles": {
     "Title/Display": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 40,
       "lineHeight": "110%",
-      "letterSpacing": "-1.5%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1623,11 +1628,11 @@
       }
     },
     "Title/Metric": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 40,
       "lineHeight": "110%",
-      "letterSpacing": "-2%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1637,25 +1642,25 @@
       }
     },
     "Title/Page": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
-      "size": 24,
+      "size": 28,
       "lineHeight": "120%",
-      "letterSpacing": "-0.5%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/24",
+        "size": "type/size/28",
         "weight": "type/weight/medium",
         "family": "font/sans"
       }
     },
     "Title/Section": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 24,
       "lineHeight": "120%",
-      "letterSpacing": "-0.5%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1665,11 +1670,11 @@
       }
     },
     "Title/Group": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 18,
       "lineHeight": "125%",
-      "letterSpacing": "0%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1679,11 +1684,11 @@
       }
     },
     "Title/Card": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 18,
       "lineHeight": "125%",
-      "letterSpacing": "0%",
+      "letterSpacing": "-4%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1693,11 +1698,11 @@
       }
     },
     "Body/L": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 16,
       "lineHeight": "24px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.9%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1707,11 +1712,11 @@
       }
     },
     "Body/M": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1721,11 +1726,11 @@
       }
     },
     "Body/S": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1735,11 +1740,11 @@
       }
     },
     "Label/L": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 16,
       "lineHeight": "24px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.9%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1749,11 +1754,11 @@
       }
     },
     "Label/M": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1763,11 +1768,11 @@
       }
     },
     "Label/S": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1777,11 +1782,11 @@
       }
     },
     "Label/XS": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Medium",
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "1%",
+      "letterSpacing": "-1.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1791,11 +1796,11 @@
       }
     },
     "Caption/M": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -1805,11 +1810,11 @@
       }
     },
     "Caption/S": {
-      "family": "Inter Tight",
+      "family": "Inter",
       "style": "Regular",
       "size": 12,
       "lineHeight": "16px",
-      "letterSpacing": "0%",
+      "letterSpacing": "-1.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {

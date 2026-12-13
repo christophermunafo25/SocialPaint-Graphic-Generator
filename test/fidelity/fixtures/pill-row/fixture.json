@@ -83,7 +83,7 @@
   "fonts": [
     {
       "family": "Inter Tight",
-      "file": "/src/assets/fonts/inter-tight/InterTight-wght400-600-latin.woff2",
+      "file": "/test/fidelity/fixtures/pill-row/InterTight-wght400-600-latin.woff2",
       "weight": 400,
       "style": "normal"
     }

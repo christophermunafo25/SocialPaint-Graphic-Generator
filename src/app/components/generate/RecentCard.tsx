@@ -1,8 +1,11 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
+import { AREA_ICON } from "../areas";
 import { Skeleton } from "../primitives";
 import { TemplateThumbnail } from "../TemplateThumbnail";
+
+const GenerateIcon = AREA_ICON.generate;
 
 /** The title and meta lines under a chat's preview, shared by the Recent and
  * History cards (new brand sp-recent-card / sp-history-card, "meta"):
@@ -58,16 +61,22 @@ export function ChatCardMeta({
  * "Open <title>"
  * with the meta as its description; the preview is decoration (a rendered
  * template carries its own text, which would otherwise read as the name).
- * `preview` null leaves the bare well, as the frame draws it. */
+ * `preview` null leaves the bare well while its template loads (`aspect`
+ * set). A chat that made no draft, or whose template is gone, shows
+ * Generate's area icon in the well, as its History card does (premium
+ * polish D19), so it never reads as a card that failed to load. */
 export function RecentCard({
   title,
   meta,
   preview,
+  aspect,
   onOpen,
 }: {
   title: string;
   meta: ChatMeta;
   preview: { schema: TemplateSchema; values: FieldValues; variantId?: string } | null;
+  /** Width over height of the draft while `preview` is null. */
+  aspect?: number;
   onOpen(): void;
 }) {
   const metaId = useId();
@@ -80,6 +89,9 @@ export function RecentCard({
       aria-describedby={metaId}
     >
       <span className="sp-gen-card__well" aria-hidden>
+        {!preview && aspect === undefined && (
+          <GenerateIcon size={18} strokeWidth={1.5} className="ui-icon sp-gen-card__empty" />
+        )}
         {preview && (
           <span
             className="sp-gen-card__art"

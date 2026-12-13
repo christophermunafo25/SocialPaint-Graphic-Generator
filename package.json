@@ -19,7 +19,11 @@
     "icons": "node scripts/build-icons.mjs",
     "icons:check": "node scripts/build-icons.mjs --check",
     "shots": "node scripts/new-look/shots.mjs",
-    "verify": "npm run tokens:check && npm run icons:check && npm run typecheck && npm run typecheck:deno && npm run lint && npm run format:check && npm test"
+    "ds:tokens": "node scripts/design-system/library-tokens.mjs",
+    "ds:tokens:check": "node scripts/design-system/library-tokens.mjs --check",
+    "ds:docs": "node scripts/design-system/build-docs.mjs",
+    "ds:docs:check": "node scripts/design-system/build-docs.mjs --check",
+    "verify": "npm run tokens:check && npm run ds:tokens:check && npm run ds:docs:check && npm run icons:check && npm run typecheck && npm run typecheck:deno && npm run lint && npm run format:check && npm test"
   },
   "dependencies": {
     "@radix-ui/react-context-menu": "2.2.6",

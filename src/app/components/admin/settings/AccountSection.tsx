@@ -48,9 +48,11 @@ export function AccountSection() {
         </div>
       </SettingsCard>
 
-      <SettingsCard
-        title="Appearance"
-        action={
+      {/* A card with a row, as Brand enforcement's switches, rather than a
+          title and control on one line (spacing audit finding 4). */}
+      <SettingsCard title="Appearance">
+        <div className="sp-st-switch-row">
+          <span className="t-body-m">Theme</span>
           <SegmentedControl
             aria-label="Appearance"
             className="sp-st-appearance"
@@ -58,8 +60,8 @@ export function AccountSection() {
             selectedId={scheme}
             onSelect={(id) => setScheme(id as ColorScheme)}
           />
-        }
-      />
+        </div>
+      </SettingsCard>
 
       <SettingsCard title="Notifications">
         {accountAvailable ? (

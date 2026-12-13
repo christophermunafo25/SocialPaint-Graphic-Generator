@@ -111,6 +111,30 @@
   align-items: center;
   gap: var(--space-8);
 }
+/* On a phone search, the selects and grid or list share one row that
+   scrolls sideways, as the library's chips do, instead of stacking three
+   rows above the first template (spacing audit finding 5, CJ, 2026-12-12).
+   4 of padding, pulled back, keeps the focus ring inside the scroller. */
+@media (max-width: 599.98px) {
+  .sp-tb-filterbar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--space-4);
+    margin: calc(-1 * var(--space-4));
+  }
+  .sp-tb-filterbar::-webkit-scrollbar {
+    display: none;
+  }
+  .sp-tb-filterbar__filters {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .sp-tb-filterbar > .ui-segmented {
+    flex: none;
+  }
+}
 /* The grid: cards 16 apart, four across at 1440 and three under 1280. The
    library's one grid reuses it (.sp-lib-onegrid, brand-templates.css). */
 .sp-tb-grid {
@@ -898,12 +922,12 @@
   border: 0;
   border-top: 1px solid var(--border-subtle);
 }
-/* Add (322:194): Label/XS over the tiles, 10 apart, and the tiles three
-   across, 9 apart (both off the scale, as drawn). */
+/* Add (322:194): Label/XS 8 over the tiles, and the tiles three across, 8
+   apart, on the scale (spacing audit finding 8; the file drew 10 and 9). */
 .sp-palette {
   display: flex;
   flex-direction: column;
-  gap: 10px; /* as drawn */
+  gap: var(--space-8);
 }
 .sp-palette__title {
   margin: 0;
@@ -912,7 +936,7 @@
 .sp-palette__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px; /* as drawn */
+  gap: var(--space-8);
 }
 /* Element Tile (321:77): 60 tall on surface/sunken, an 18 icon over its
    name, 6 apart; hover lays state/hover over it. */
@@ -1126,7 +1150,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
   min-width: 0;
 }
 .sp-publish__pair {
@@ -1253,11 +1277,12 @@
 .sp-insp-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-20);
+  gap: var(--space-24);
   min-width: 0;
 }
-/* A section: its name in Label/XS, then its rows, 12 apart. An add or
-   remove at the end of the name sits centred on it without moving it. */
+/* A section: its name in Label/XS 8 over its first row, then its rows, 12
+   apart; sections 24 apart (spacing audit finding 1). An add or remove at
+   the end of the name sits centred on it without moving it. */
 .sp-insp-section {
   display: flex;
   flex-direction: column;
@@ -1274,14 +1299,18 @@
   margin: 0;
   color: var(--text-secondary);
 }
+.sp-insp-section > .sp-insp-section__head {
+  margin-bottom: calc(-1 * var(--space-4));
+}
 .sp-insp-section__head > :not(h3) {
   margin-block: calc((var(--size-control-sm) - 1cap) / -2);
 }
-/* A field: Label/XS over its control, 6 apart; a row of controls 8 apart. */
+/* A field: Label/XS over its control, 8 apart, as every form's; a row of
+   controls 8 apart. */
 .sp-insp-row {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
   min-width: 0;
 }
 .sp-insp-row__label {
@@ -1380,14 +1409,14 @@
   border-radius: var(--radius-xs);
 }
 /* The fill row (322:380): 40 tall on surface/field, the 24 swatch, the hex
-   in Caption/M and what follows it, 10 apart (as drawn). The swatch takes the
-   row step, 8 (the file draws 7). */
+   in Caption/M and what follows it, 8 apart (the file drew 10; spacing
+   audit finding 8). The swatch takes the row step, 8 (the file draws 7). */
 /* ElevenLabs E1: a field rests on its border/field hairline. */
 .sp-hexrow {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px; /* as drawn */
+  gap: var(--space-8);
   min-width: 0;
   height: 40px; /* as drawn */
   padding: 0 var(--space-12) 0 var(--space-8);

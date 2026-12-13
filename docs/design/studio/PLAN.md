@@ -6,7 +6,7 @@ CJ's decisions and the system's judgement calls are in `docs/design-system/decis
 
 - Restyle first, roadmap after (D2). Roadmap parts wait for their own phases, each with CJ's go-ahead.
 - The Studio file is the source of truth, and the exporter reads it (D5).
-- Solar icons (D7), the new logo everywhere (D8), the 240 flush sidebar (D9), flat cards (D12), Inter Tight only (D13).
+- Solar icons (D7), the new logo everywhere (D8), the 240 flush sidebar (D9), flat cards (D12), Inter only (D13, D19).
 - Brand Studio keeps its layout and function (D10). "Creator" everywhere, with routes unchanged (D11, J5).
 - Color stays free in Creator, with the brand's colors as suggestions and no rules (D14); the optional workspace palette lock stays (D18).
 - Wells keep 8 inside 12 cards (D15), page spacing is normalized (D16), and the favicon becomes the Slime mark on a black tile (D17).

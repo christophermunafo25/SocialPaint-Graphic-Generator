@@ -27,29 +27,29 @@ export function PublicFillPage({ token }: { token: string }) {
 
   if (state.status === "loading") {
     return (
-      <PublicFrame workspace="loading">
-        {/* The form's shape (decision 13): the stage and the panel's bones. */}
-        <div
-          className="sp-fill"
-          data-place="public"
-          role="status"
-          aria-busy="true"
-          aria-label="Opening your template"
-        >
-          <div className="sp-fill__preview">
-            <div className="sp-fill__stage" />
+      <div className="sp-pub" role="status" aria-busy="true" aria-label="Opening your template">
+        {/* The page's shape (decision 13): the panel's bones and the stage. */}
+        <div className="sp-pub__panel">
+          <div className="sp-pub__brand">
+            <Skeleton width={112} height={32} radius="sm" />
           </div>
-          <div className="sp-details">
-            <Skeleton width={80} height={13} />
-            <div className="sp-details__fields">
+          <div className="sp-pub__scroll">
+            <div className="sp-pub__intro">
+              <Skeleton width="80%" height={24} />
+              <hr className="sp-pub__divider" />
+            </div>
+            <div className="sp-pub__fields">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} width="100%" height={36} radius="sm" />
               ))}
             </div>
+          </div>
+          <div className="sp-pub__foot">
             <Skeleton width="100%" height={44} radius="sm" />
           </div>
         </div>
-      </PublicFrame>
+        <div className="sp-pub__stage" />
+      </div>
     );
   }
 
@@ -113,21 +113,23 @@ function PublicFill({ token, data }: { token: string; data: PublicTemplate }) {
   const onShared = useCallback(() => recordPublicShare(token), [token]);
 
   return (
-    <PublicFrame workspace={data.workspace} page={data.page}>
-      <TemplateFill
-        template={template}
-        brandKit={brandKit}
-        values={values}
-        onValuesChange={setValues}
-        // No session, so no authenticated usage write. The link's own
-        // endpoints count the open and the export instead.
-        instrument={false}
-        onExported={onExported}
-        onShared={onShared}
-        allowUploads={allowUploads}
-        variant="public"
-        footer={resumable ? <SavedStatus saved={saved} /> : undefined}
-      />
-    </PublicFrame>
+    <TemplateFill
+      template={template}
+      brandKit={brandKit}
+      values={values}
+      onValuesChange={setValues}
+      // No session, so no authenticated usage write. The link's own
+      // endpoints count the open and the export instead.
+      instrument={false}
+      onExported={onExported}
+      onShared={onShared}
+      allowUploads={allowUploads}
+      variant="public"
+      footer={resumable ? <SavedStatus saved={saved} /> : undefined}
+      head={{
+        workspace: data.workspace,
+        heading: data.page?.heading || template.name,
+      }}
+    />
   );
 }

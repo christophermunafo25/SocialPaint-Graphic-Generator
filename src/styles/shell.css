@@ -132,6 +132,23 @@
   .sp-frame__head .ui-page-header__actions {
     flex-wrap: wrap;
   }
+}
+/* On a phone a header with a meta line gives its actions their own line,
+   so the meta ("6 templates") stays 8 under the title it describes and the
+   actions follow it, instead of the meta landing below the buttons. */
+@media (max-width: 599.98px) {
+  .sp-frame__head .ui-page-header:has(> .ui-page-header__meta) > .ui-page-header__row {
+    display: contents;
+  }
+  .sp-frame__head .ui-page-header__meta {
+    order: 1;
+  }
+  .sp-frame__head .ui-page-header:has(> .ui-page-header__meta) .ui-page-header__end {
+    order: 2;
+    margin-top: var(--space-4);
+  }
+}
+@media (max-width: 1023px) {
   .sp-frame[data-foot] {
     --frame-inset-bottom: 0px;
     display: flex;
@@ -701,6 +718,17 @@
   .sp-shell-settings__rail {
     flex: none;
     width: 200px;
+  }
+}
+/* From 1024 the sidebar takes 240 of the window, so until the window is
+   wide enough the rail narrows to its longest label and the section keeps
+   the room its rows need (emails, the month's four figures). */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .sp-shell-settings {
+    gap: var(--space-24);
+  }
+  .sp-shell-settings__rail {
+    width: 160px;
   }
 }
 

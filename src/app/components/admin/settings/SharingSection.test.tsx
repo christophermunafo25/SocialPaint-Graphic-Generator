@@ -68,8 +68,10 @@ describe("SharingSection (PHASE-7 §9 D5, PHASE-8 §9 D1)", () => {
     expect(await screen.findByText("Recruiting partners")).toBeTruthy();
     expect(screen.getByText("112 of 200")).toBeTruthy();
     expect(screen.queryByText("Old campaign")).toBeNull();
-    // Copy on every active row (the token is stored since 0033).
-    expect(screen.getAllByRole("button", { name: /^Copy the link for/ })).toHaveLength(2);
+    // Copy on every active row with a stored token (since 0033); the one
+    // made before it offers New address in Copy's place.
+    expect(screen.getAllByRole("button", { name: /^Copy the link for/ })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "New address for Career fair" })).toBeTruthy();
     await userEvent.click(screen.getByRole("switch", { name: "Show revoked and expired links" }));
     const row = screen.getByText("Old campaign").closest("tr")!;
     expect(within(row).getByText(/^Revoked /)).toBeTruthy();
@@ -108,7 +110,7 @@ describe("SharingSection (PHASE-7 §9 D5, PHASE-8 §9 D1)", () => {
     expect(stores.publicLinks.revoke).toHaveBeenCalledTimes(2);
   });
 
-  it("copies an active link's address, and explains a link made before 0033", async () => {
+  it("copies an active link's address, and offers New address for one made before 0033", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     renderSection();
@@ -121,10 +123,8 @@ describe("SharingSection (PHASE-7 §9 D5, PHASE-8 §9 D1)", () => {
       await screen.findByRole("button", { name: "Copy the link for Recruiting partners" }),
     ).toBeTruthy();
     expect(screen.getByText("Copied")).toBeTruthy();
-    const old = screen.getByRole("button", {
-      name: "Copy the link for Career fair",
-    }) as HTMLButtonElement;
-    expect(old.disabled).toBe(true);
-    expect(old.title).toContain("Use New address");
+    expect(screen.queryByRole("button", { name: "Copy the link for Career fair" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "New address for Career fair" }));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 });
