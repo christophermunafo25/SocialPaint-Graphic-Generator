@@ -1017,9 +1017,11 @@ Brand elements to drag onto the canvas.
 
 **Properties.** No properties.
 
+**States and look.** Each tile shows a small live preview of its element on surface/stage (radius/sm, 80 by 48) over its name: an Apply button, a Detail tag, a Stat, the Logo. Previews are the brand's own elements, drawn small, never a placeholder block.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Built from.** [Preview well](atoms.md#preview-well)
+**Built from.** [Tag](atoms.md#tag), [Logo/Mark](atoms.md#logo-mark)
 
 **Code notes.** Roadmap.
 
