@@ -300,9 +300,11 @@ A color scheme with usage.
 
 **Properties.** Name, Count (text).
 
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The scheme tile sits inside at radius/xl with no shadow; the name and count sit under it inside the card.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** Elevation/Card on the swatch tile (J49).
+**Tokens.** surface/card, Elevation/Card, radius/card, radius/xl.
 
 **Code notes.** Roadmap.
 
@@ -422,9 +424,11 @@ A reference graphic Generate learns from.
 
 **Properties.** Status Learned | Needs a look. Name (text).
 
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The reference image is the whole preview at its own aspect, at radius/xl with a border/raised hairline and no shadow; the name and status sit under it inside the card.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** Elevation/Card on the preview (J49).
+**Tokens.** surface/card, Elevation/Card, border/raised, radius/card, radius/xl.
 
 **Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
 
@@ -1223,13 +1227,15 @@ A template in a card grid.
 
 **Avoid**
 
-- A card frame around the thumbnail: the thumbnail leads and carries the card shadow.
+- A gray well around the graphic: the graphic is the whole preview (J50).
 
 **Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
 
-**States and look.** Thumbnail first: Preview well at the template's aspect with Elevation/Card at radius/card and no border (J49); on hover a border/card-hover hairline and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover a border/card-hover hairline on the card and a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.
 
 **Accessibility.** The card is a link to the template; More is a labelled Icon button.
+
+**Tokens.** surface/card, Elevation/Card, border/card-hover, border/raised, radius/card, radius/xl, space/8, space/16, Label/M, Caption/M.
 
 **Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
 

@@ -2362,9 +2362,9 @@
         "Mixing card heights in one grid."
       ],
       "api": "Kind Color | Logo | Image | Add. State Default | Hover.",
-      "states": "Thumbnail first: the preview carries Elevation/Card at radius/card with no border, and a border/card-hover hairline on hover (J49); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover a border/card-hover hairline on the card. Add is a dashed slot of the same height.",
       "accessibility": "The card is a button that opens the asset; More is a labelled Icon button.",
-      "tokens": "Elevation/Card, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.",
+      "tokens": "surface/card, Elevation/Card, border/card-hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
       "code": {
         "component": "ColorsDetail",
         "file": "src/app/components/admin/brand/ColorsDetail.tsx",
@@ -2569,9 +2569,9 @@
         "Empty gray previews: show the image glyph."
       ],
       "api": "State Ready | No preview | Generating. Title, Detail (text).",
-      "states": "Thumbnail first; Generating shows progress in the tile.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview sits inside at radius/xl with no shadow; the title and detail sit under it inside the card. Generating shows progress in the preview.",
       "accessibility": "The card is a link to the chat.",
-      "tokens": "surface/stage, Elevation/Card, Label/M, Caption/M, radius/card.",
+      "tokens": "surface/card, Elevation/Card, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
       "code": {
         "component": "RecentCard",
         "file": "src/app/components/generate/RecentCard.tsx",
@@ -3304,12 +3304,12 @@
         "Size=Phone in the two-column phone grid (Phone/Home, Phone/Generate)."
       ],
       "avoid": [
-        "A card frame around the thumbnail: the thumbnail leads and carries the card shadow."
+        "A gray well around the graphic: the graphic is the whole preview (J50)."
       ],
       "api": "Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).",
-      "states": "Thumbnail first: Preview well at the template's aspect with Elevation/Card at radius/card and no border (J49); on hover a border/card-hover hairline and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover a border/card-hover hairline on the card and a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.",
       "accessibility": "The card is a link to the template; More is a labelled Icon button.",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, border/card-hover, border/raised, radius/card, radius/xl, space/8, space/16, Label/M, Caption/M.",
       "code": {
         "component": "TemplateCard",
         "file": "src/app/components/templates/TemplateCard.tsx",
@@ -4638,9 +4638,9 @@
       "use": [],
       "avoid": [],
       "api": "Name, Count (text).",
-      "states": "",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The scheme tile sits inside at radius/xl with no shadow; the name and count sit under it inside the card.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "Elevation/Card on the swatch tile (J49).",
+      "tokens": "surface/card, Elevation/Card, radius/card, radius/xl.",
       "code": {
         "component": "—",
         "file": "",
@@ -4845,9 +4845,9 @@
       "use": [],
       "avoid": [],
       "api": "Status Learned | Needs a look. Name (text).",
-      "states": "",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The reference image is the whole preview at its own aspect, at radius/xl with a border/raised hairline and no shadow; the name and status sit under it inside the card.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "Elevation/Card on the preview (J49).",
+      "tokens": "surface/card, Elevation/Card, border/raised, radius/card, radius/xl.",
       "code": {
         "component": "—",
         "file": "",
@@ -5459,7 +5459,7 @@
         "Publishing without the dialog when checks have issues; the checks show first."
       ],
       "api": "Kind Publish | Published.",
-      "states": "A Modal at 440 in the Editor context, on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.",
+      "states": "A Modal at 440 that opens above the editor, so it takes the app's corners like every dialog (radius/card 20, controls 9, J51), on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
       "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/M.",
       "code": {

@@ -36,7 +36,7 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 - One `action/primary` per view. Every other button is Secondary (`action/neutral` with `border/strong`) or Ghost.
 - Selected is `state/selected` under `text/primary`. Never mark selection with a brand color or a colored stripe.
 - Errors use `feedback/error*` and warnings `feedback/warning*`, always with an icon and words, never color alone.
-- Cards are solid with the glass shadows: `surface/card` with `Elevation/Card` and no border (J49). Thumbnail-led cards carry it on their stage well; tiles inside cards stay flat.
+- Cards are solid with the glass shadows: `surface/card` with `Elevation/Card` and no border (J49). Cards that show a graphic hold it inside their 8 padding at `radius/xl` with no shadow, the copy under it inside the card (J50); tiles inside cards stay flat.
 - **Dark mode: fields are lighter than the surface they sit on** (CJ, 2026-12-11, D24). `field/fill` is `gray/850` on a `gray/890` shell and `gray/880` raised surfaces; `surface/field` and `segment/track` follow. In Light, fields are a step darker than white (`gray/100`), so a field always sits on `surface/shell`, `surface/card` or `surface/raised`, never on `surface/page`, where it would vanish.
 - **Dark mode: outlined controls keep only their border** (Select, Secondary chips). Their fill is transparent or the surface itself.
 - **Tooltips and Toasts are dark in both themes** (J16) on `menu/*`. Everything else that pops up is floating glass on `text/*` and `state/hover`: Menu, the Composer menu, Pop-up and the editor's settings pop-ups, Modal and every dialog, and the phone Sheet (J40, J48).
@@ -158,7 +158,7 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `radius/control` | 9 (5 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
 | `radius/card` | 16 (8 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
 
-`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 5 and its panels and pop-ups at 8. In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
+`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 5 and its panels and pop-ups at 8. The dialogs it opens sit above it and round like every dialog, 20 with controls at 9 (J51). In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
 
 ## 5. Borders and elevation
 

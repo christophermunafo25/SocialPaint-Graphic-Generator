@@ -143,7 +143,7 @@ Make the editor's changes live for members, then offer a public link.
 
 **Properties.** Kind Publish | Published.
 
-**States and look.** A Modal at 440 in the Editor context, on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.
+**States and look.** A Modal at 440 that opens above the editor, so it takes the app's corners like every dialog (radius/card 20, controls 9, J51), on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 

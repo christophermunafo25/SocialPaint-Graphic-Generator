@@ -109,11 +109,11 @@ One color, logo or image in a Brand Studio manager grid.
 
 **Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
 
-**States and look.** Thumbnail first: the preview carries Elevation/Card at radius/card with no border, and a border/card-hover hairline on hover (J49); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover a border/card-hover hairline on the card. Add is a dashed slot of the same height.
 
 **Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
 
-**Tokens.** Elevation/Card, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.
+**Tokens.** surface/card, Elevation/Card, border/card-hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Tag](atoms.md#tag)
 
@@ -1375,11 +1375,11 @@ One past Generate chat.
 
 **Properties.** State Ready | No preview | Generating. Title, Detail (text).
 
-**States and look.** Thumbnail first; Generating shows progress in the tile.
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview sits inside at radius/xl with no shadow; the title and detail sit under it inside the card. Generating shows progress in the preview.
 
 **Accessibility.** The card is a link to the chat.
 
-**Tokens.** surface/stage, Elevation/Card, Label/M, Caption/M, radius/card.
+**Tokens.** surface/card, Elevation/Card, surface/stage, radius/card, radius/xl, Label/M, Caption/M.
 
 **Code notes.** HistoryCard.
 

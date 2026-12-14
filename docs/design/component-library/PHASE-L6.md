@@ -27,7 +27,7 @@ Generate and the template chat match the library.
 - **Composer**: `surface/field`, `border/field`, `radius/composer` (12), `Elevation/Composer` on Generate only; Detail tags, the template Select, the inline Stepper (1 to 4, default 2) and the Send button (Stop while running). Enter sends; Shift Enter adds a line.
 - **Composer menu**: dark, Output (Platform), Upload (Photo, File), Details (Headline, Date and time, Location) as Menu rows showing their values; a set detail becomes a Detail tag; scrolls past its max height.
 - **Result card**: size switcher, pixel meta, Edit and Download; the render; the caption; Copy caption and Download all; icons swap to a check for 2 seconds.
-- **Chat card**: thumbnail first; Generating shows progress in the tile; no empty gray preview (the image glyph instead).
+- **Chat card**: a framed card with the preview inside its 8 padding and the title under it (J50); Generating shows progress in the tile; no empty gray preview (the image glyph instead).
 - **Variation tile**: the template drawn in that variation and its number.
 - History (`/generate/history`) uses Chat cards, the Search field and Platform chips.
 - Chat messages have no library pattern; restyle today's layout with library text styles, Tags and Avatar.

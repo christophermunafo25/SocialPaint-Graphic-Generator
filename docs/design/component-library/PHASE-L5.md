@@ -20,7 +20,7 @@ The member side matches the library: the library of templates, the template page
 | [Bulk export card](../../design-system/components/patterns.md#bulk-export-card) | Pattern | Spec | `2174:6230` | `BulkFillPage` |
 | [Post preview](../../design-system/components/patterns.md#post-preview) | Pattern | Spec | `2212:7197` | `PublicFillView` |
 
-- **Template card** (member): thumbnail first, the Preview well carries `Elevation/Card` with no border and a `border/card-hover` hairline on hover (J49); name in Label/M and details (pixel size, variation count) in Caption/M under it, no card frame. Four across at 1440, three under 1280. Loading as skeletons of the same shape.
+- **Template card** (member): a framed card (`surface/card`, `Elevation/Card`, 8 padding) with the whole graphic inside at its own aspect at `radius/xl` and no gray well, and a `border/card-hover` hairline on the card on hover (J50); name in Label/M and details (pixel size, variation count) in Caption/M under it inside the card. Four across at 1440, three under 1280. Loading as skeletons of the same shape.
 - **Template shelf**: one per size group with a Section heading, count and View all, up to four cards, sideways past four.
 - **Fill layout and Fill panel**: preview on `surface/stage` filling the width, panel 380 on the right; size and variation first (Variation 1, Variation 2, D27), then fields in Form order, then the caption with Copy on its label row; Download pinned to the bottom. Switching size or variation keeps everything typed. No helper text; placeholders come from the template.
 - **Upload field, Caption box, Bulk fill drop zone**: match their entries.

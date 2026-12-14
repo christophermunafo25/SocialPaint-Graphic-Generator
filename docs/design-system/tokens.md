@@ -34,7 +34,7 @@ Start from the role, never from the color you see.
 |---|---|
 | The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
 | A card | `surface/card` with `Elevation/Card` and no border; a `border/card-hover` hairline on hover when the whole card is a link (J49) |
-| A thumbnail that leads a card | A `surface/stage` well with `Elevation/Card` at `radius/card` and no border, no card frame around it (J49) |
+| A card that shows a graphic | A framed card: `surface/card` with `Elevation/Card`, 8 padding, the graphic inside at `radius/xl` with no shadow and the copy under it (J50) |
 | A panel | `surface/raised` with `border/raised` |
 | A menu, open Select, pop-up, dialog or Sheet | Glass: the surface beneath at 65% with `Elevation/Glass` and no border; a dialog or Sheet sits on `surface/backdrop` with `Elevation/Backdrop` (J48) |
 | A Tooltip or Toast | `menu/surface` with `menu/border`, text on `menu/text` and `menu/text-secondary`, hover `menu/hover` |
