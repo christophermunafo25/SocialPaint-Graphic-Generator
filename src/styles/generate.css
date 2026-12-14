@@ -56,13 +56,14 @@
   color: var(--text-secondary);
 }
 
-/* ── Recent (13:1453): the header row, then one row of three cards 16
+/* ── Recent (38:2167): the header row, then one row of four cards 16
    under it ── */
 .sp-gen-recent {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
+  container-type: inline-size;
 }
 .sp-gen-recent__head {
   display: flex;
@@ -74,13 +75,13 @@
 .sp-gen-recent__head > h2 {
   margin: 0;
 }
-/* Four across, 16 apart (38:2176); two on narrow screens. */
+/* Four across, 16 apart (38:2176); two when the row has less than 720. */
 .sp-gen-recent__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-16);
 }
-@media (max-width: 899px) {
+@container (max-width: 719px) {
   .sp-gen-recent__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -265,6 +266,7 @@
 }
 .sp-attach--detail {
   width: 280px;
+  border-radius: var(--radius-xl); /* a popover, not the Composer menu */
   gap: var(--space-12);
   padding: var(--space-12);
 }
@@ -323,9 +325,9 @@
 }
 
 /* ── History (13:3359) ── */
-/* A square card: the stage takes what the meta leaves, sunken and padded
-   16, centring the draft at its own ratio (container units resolve against
-   the stage's content box) at the control radius. */
+/* A square card: the stage takes what the meta leaves, on surface/stage
+   at radius/xl padded 16, centring the draft at its own ratio (container
+   units resolve against the stage's content box). */
 .sp-gen-card--history {
   aspect-ratio: 1;
   min-width: 0;

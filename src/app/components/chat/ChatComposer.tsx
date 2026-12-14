@@ -76,8 +76,8 @@ export function ChatComposer(props: ChatComposerProps) {
       <span className="sr-only" role="status" aria-live="polite">
         {c.isDragActive ? "Drop the image to upload" : ""}
       </span>
-      {/* Composer (6024:218): attachments and details stack above the
-          line once they are added, 8 in. */}
+      {/* Composer (21:199): attachments and details stack above the
+          message once they are added, 6 under the top. */}
       {(c.attachedRow || hasTags) && (
         <div className="ui-composer__top">
           {c.attachedRow && (

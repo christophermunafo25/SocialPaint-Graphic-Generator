@@ -366,10 +366,9 @@ export interface VariationTileProps extends Omit<
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Variation Tile (Figma 2216:315): one variation in the template chat's
- * picker.
- * Hover rings the thumbnail in border/strong, selected in text/strong, and
- * keyboard focus draws focus/ring on the same pixels. The caller gives it
+/** Variation tile (21:327): one variation in the template chat's picker.
+ * Hover rings it 2 inside in border/strong, selected in text/primary, and
+ * keyboard focus draws focus/ring outside it. The caller gives it
  * its role (radio in the picker) and aria-checked. */
 export const VariationTile = React.forwardRef<HTMLButtonElement, VariationTileProps>(
   function VariationTile(

@@ -202,7 +202,7 @@
 }
 
 /* ── Template card (21:45): a card on surface/card with Elevation/Card at
-   radius/card and 8 padding, no border (J49, J50). The graphic is the
+   radius/card and 8 padding, with its edge (J49, J50). The graphic is the
    whole preview at its own aspect, at radius/xl with a border/raised
    hairline and no well; the name in Label/M over the details in Caption/M
    sit 16 under it, 8 in from its edges. Hover lifts the card to
@@ -1290,8 +1290,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px; /* as drawn (13:7899) */
-  height: 264px;
+  gap: var(--space-20);
+  height: 160px; /* the 88 Variation tiles (21:327) and 24 round them */
   padding: 0 var(--space-16);
   overflow-x: auto;
   border-radius: var(--radius-md);
@@ -1300,10 +1300,11 @@
 .sp-tchat-looks__well .ui-variation-tile {
   width: auto;
 }
+/* The draft at its own ratio, as large as fits the 80 square. */
 .sp-tchat-looks__thumb {
   display: block;
-  width: 100%;
   height: 100%;
+  max-width: 100%;
   overflow: hidden;
 }
 .sp-tchat-looks__meta {

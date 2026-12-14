@@ -59,7 +59,7 @@ export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
               <div className="sp-chat-thread__column" aria-hidden>
                 {/* A one-line bubble: 12 around a line of Body/L. */}
                 <div className="sp-tchat-user">
-                  <Skeleton shape="block" width="min(320px, 70%)" height={40} radius="md" />
+                  <Skeleton shape="block" width="min(320px, 70%)" height={36} radius="full" />
                 </div>
                 <AssistantMessage message={<Skeleton width={360} />}>
                   <ResultCardSkeleton />

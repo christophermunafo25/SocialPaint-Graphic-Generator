@@ -2230,8 +2230,8 @@ button.ui-detail-tag__value {
   outline: 2px solid transparent;
 }
 
-/* ── Result card (2216:287): 12 in and 16 between its rows, a flat card
-   on surface/card with a border/raised hairline at radius/lg. ── */
+/* ── Result card (21:311): 16 in and 16 between its rows, on the card
+   recipe at radius/card. ── */
 .ui-result-card {
   box-sizing: border-box;
   display: flex;
@@ -2375,8 +2375,8 @@ button.ui-detail-tag__value {
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 
-/* ── Card (10:346): solid surface/card with Elevation/Card and no hairline
-   (J49), at radius/card, 20 around its content and 24 between its parts.
+/* ── Card (10:346): solid surface/card with Elevation/Card and its edge
+   (J49; CJ, 2026-12-14), at radius/card, 20 around its content and 24 between its parts.
    The header holds the title and, on the right, an optional action. A card
    that is a link lifts to Elevation/Card hover at once (J54). ── */
 .ui-card {

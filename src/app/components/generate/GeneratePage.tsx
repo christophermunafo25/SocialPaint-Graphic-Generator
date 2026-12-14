@@ -576,7 +576,7 @@ export function GenerateChat({
     navigate(template ? { name: "templateChat", templateId: template.id } : { name: "generate" });
   }, [clearChat, navigate, template]);
 
-  /** Brand Templates, from the breadcrumb and "Change template": the chat
+  /** Home, from the breadcrumb and "Change template": the chat
    * stays saved in History (§12.4). */
   const openBrandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
 
@@ -1176,11 +1176,11 @@ export function GenerateChat({
       crumbs={
         editView
           ? [
-              { label: "Brand Templates", onClick: openBrandTemplates },
+              { label: "Home", onClick: openBrandTemplates },
               { label: template.name, onClick: closeEditor },
               { label: "Edit details" },
             ]
-          : [{ label: "Brand Templates", onClick: openBrandTemplates }, { label: template.name }]
+          : [{ label: "Home", onClick: openBrandTemplates }, { label: template.name }]
       }
       actions={
         editView ? (

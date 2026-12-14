@@ -24,10 +24,10 @@ const lastShown = new Map<string, GenerateThreadSummary[]>();
 const NO_CHATS: readonly GenerateThreadSummary[] = [];
 
 /**
- * Recent on the Start state (new brand, 13:1453): the member's three most
- * recently updated chats, 48 under the composer. A header row 28 tall
+ * Recent on Generate home (38:2131): the member's four most recently
+ * updated chats, 64 under the composer. A header row 28 tall
  * ("Recent" in Title/Card, and View all, Ghost Small, which opens History),
- * 16, then up to three RecentCards in one row of three columns: the
+ * 16, then up to four Chat cards in one row of four columns: the
  * chat's first draft letterboxed in the well, its title, and its platforms
  * and date ("Instagram, LinkedIn · Today", §9.9). A card opens its chat.
  *
