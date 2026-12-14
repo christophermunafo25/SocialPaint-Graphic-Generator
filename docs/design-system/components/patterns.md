@@ -1279,7 +1279,7 @@ The member fill panel on a template page.
 **Use**
 
 - Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download sits under the panel, not in it (J62): a Primary L Button filling the panel's width, 16 below the card, on the page with no glass. The card takes the rest of the height and its form scrolls inside it. The public link page uses the same panel.
+- Download sits under the panel, not in it (J62), in its floating glass container (D39): surface/card at 65% (J48) with Elevation/Glass at radius/glass (J40), 12 padding, 16 below the card and the panel's full width, with Download filling it at Size L. The card takes the rest of the height and its form scrolls inside it. The public link page uses the same panel.
 
 **Avoid**
 
@@ -1287,11 +1287,11 @@ The member fill panel on a template page.
 
 **Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
 
-**States and look.** Switching size or variation keeps everything typed. The card is surface/card with Elevation/Card at radius/card, 20 padding all round; Download and the saved line sit outside it.
+**States and look.** Switching size or variation keeps everything typed. The card is surface/card with Elevation/Card at radius/card, 20 padding all round; the glass Download container and its saved line sit outside it.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, Elevation/Card, radius/card.
+**Tokens.** surface/card, Elevation/Card, radius/card, Elevation/Glass, radius/glass.
 
 **Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
 

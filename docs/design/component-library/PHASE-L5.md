@@ -25,7 +25,7 @@ The member side matches the library: the library of templates, the template page
 - **Fill layout and Fill panel**: preview on `surface/stage` filling the width, panel 380 on the right; size and variation first (Variation 1, Variation 2, D27), then fields in Form order, then the caption with Copy on its label row; Download pinned to the bottom. Switching size or variation keeps everything typed. No helper text; placeholders come from the template.
 - **Upload field, Caption box, Bulk fill drop zone**: match their entries.
 - **The public fill page** (`/l/:token`): no library pattern (Q10). Rebuild today's layout from library atoms and molecules, keep its behavior, and list it in the pull request for CJ.
-- **Download under the panel (J62).** On the template page and the public link page, Download is a Primary L Button the panel's full width, 16 under the panel card, on the page with no glass; the saved line sits over it when shown. The card takes the rest of the column's height and its form scrolls inside it, padded 20 at the bottom.
+- **Download under the panel, in glass (J62, D39).** On the template page and the public link page, Download is a Primary L Button in a floating glass container 16 under the panel card, the panel's full width: `background: color-mix(in srgb, var(--surface-card) 65%, transparent)` (J48), `box-shadow: var(--elevation-glass)`, `backdrop-filter: var(--elevation-glass-backdrop)`, at `--radius-glass`, 12 padding, with the saved line over the button when shown. The card takes the rest of the column's height and its form scrolls inside it, padded 20 at the bottom. `foundations.md` section 5 has the fallbacks.
 
 ## Leave out
 
