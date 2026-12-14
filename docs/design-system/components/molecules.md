@@ -26,6 +26,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Form field row](#form-field-row) | Editor | Spec | `FieldListPanel` |
 | [Crumb rename](#crumb-rename) | Editor | Spec | `CrumbRename` |
 | [Canvas selection](#canvas-selection) | Editor | Spec | `FieldOverlayEditor` |
+| [Snap guides](#snap-guides) | Editor | Spec | None yet |
 | [Alert](#alert) | Feedback | Spec | `Alert` |
 | [Toast](#toast) | Feedback | Spec | `Toast` |
 | [Empty state](#empty-state) | Feedback | Spec | `EmptyState` |
@@ -85,7 +86,6 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Issue callout](#issue-callout) | Editor | Roadmap | `StageChecks` |
 | [Sample row](#sample-row) | Editor | Roadmap | None yet |
 | [Fix option](#fix-option) | Editor | Roadmap | None yet |
-| [Snap guides](#snap-guides) | Editor | Roadmap | None yet |
 | [Banner](#banner) | Feedback | Roadmap | None yet |
 | [Sub nav item](#sub-nav-item) | Navigation | Roadmap | None yet |
 
@@ -472,7 +472,7 @@ Heads a section of a page.
 
 **Use**
 
-- Size groups on Brand Templates, Recent in Generate, In progress.
+- Size groups on Home, Recent in Generate, In progress.
 - An optional count and section actions on the right.
 
 **Avoid**
@@ -623,7 +623,7 @@ Picks a platform.
 
 **Use**
 
-- Brand Templates and History filters; All first.
+- Home and History filters; All first.
 
 **Avoid**
 
@@ -818,6 +818,32 @@ What the canvas draws around the layers you point at or pick.
 
 **Code notes.** Gestures come from canvasGesture.ts.
 
+<a id="snap-guides"></a>
+
+### Snap guides
+
+**Spec** · Figma `2170:574` · Code: none yet · Route `/template-builder/:id`
+
+The lines and distances the canvas shows while you move or resize.
+
+**Use**
+
+- Align shows the edge or center a layer snaps to; Spacing shows the gap to its neighbours. Holding the modifier key suppresses them.
+
+**Avoid**
+
+- Guides at rest; they show only during a drag.
+
+**Properties.** Kind Align | Spacing.
+
+**States and look.** 1 lines and Caption/S distance pills on editor/selection.
+
+**Accessibility.** Decorative; the result is read from the Inspector's position fields.
+
+**Tokens.** editor/selection, text/on-color, Caption/S.
+
+**Code notes.** L8 draws them from canvasGesture.ts while a drag is live (J44). The Shortcuts panel already lists the modifier that suppresses snapping.
+
 <a id="check-row"></a>
 
 ### Check row
@@ -925,32 +951,6 @@ One proposed fix for a failed check.
 **Built from.** [Radio](atoms.md#radio)
 
 **Code notes.** Roadmap: Test mode.
-
-<a id="snap-guides"></a>
-
-### Snap guides
-
-**Roadmap** · Figma `2170:574` · Code: none yet · Route `/template-builder/:id`
-
-The lines and distances the canvas shows while you move or resize.
-
-**Use**
-
-- Align shows the edge or center a layer snaps to; Spacing shows the gap to its neighbours. Holding the modifier key suppresses them.
-
-**Avoid**
-
-- Guides at rest; they show only during a drag.
-
-**Properties.** Kind Align | Spacing.
-
-**States and look.** 1 lines and Caption/S distance pills on editor/selection.
-
-**Accessibility.** Decorative; the result is read from the Inspector's position fields.
-
-**Tokens.** editor/selection, text/on-color, Caption/S.
-
-**Code notes.** Not drawn in code yet. The Shortcuts panel already lists the modifier that suppresses snapping.
 
 ## Feedback
 
@@ -1232,7 +1232,7 @@ Search with its shortcut hint.
 
 **Use**
 
-- Library search (opens from the search icon on Brand Templates and Create templates), History search.
+- Library search (opens from the search icon on Home and Create templates), History search.
 - In the Sidebar it opens command search (Roadmap R5).
 
 **Avoid**
@@ -1643,7 +1643,7 @@ The top of a phone screen.
 
 **Use**
 
-- Root on a tab root (Brand Templates, Generate, More): Title/Page.
+- Root on a tab root (Home, Generate, More): Title/Page.
 - Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.
 - At most two icon actions, 12 apart so each keeps a 44 target.
 

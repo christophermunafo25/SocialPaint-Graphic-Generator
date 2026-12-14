@@ -31,12 +31,12 @@ Shared structures built from molecules: the shell, menus, dialogs, cards and the
 | [Layers panel](#layers-panel) | Rails | Spec | `LayersPanel` |
 | [Color picker](#color-picker) | Rails | Spec | `FillPicker` |
 | [Effects pop-up](#effects-pop-up) | Rails | Spec | `EffectsEditor` |
+| [Constraints pop-up](#constraints-pop-up) | Rails | Spec | None yet |
+| [Blend mode pop-up](#blend-mode-pop-up) | Rails | Spec | None yet |
 | [Canvas size pop-up](#canvas-size-pop-up) | Rails | Spec | `CanvasSizePicker` |
 | [Icon picker](#icon-picker) | Rails | Spec | `IconPicker` |
 | [Sidebar](#sidebar) | Shell | Spec | `Sidebar` |
 | [Page header](#page-header) | Shell | Spec | `PageHeader` |
-| [Constraints pop-up](#constraints-pop-up) | Rails | Roadmap | None yet |
-| [Blend mode pop-up](#blend-mode-pop-up) | Rails | Roadmap | None yet |
 
 ## Content
 
@@ -135,7 +135,7 @@ Make the editor's changes live for members, then offer a public link.
 
 **Use**
 
-- Publish changes from the editor top bar; Published says the template is live in Brand Templates, with Create a public link and Done.
+- Publish changes from the editor top bar; Published says the template is live on Home, with Create a public link and Done.
 
 **Avoid**
 
@@ -388,7 +388,7 @@ Phone and tablet navigation below 1024.
 
 **Use**
 
-- Brand Templates, Generate and More on every tab root and on screens pushed from them.
+- Home, Generate and More on every tab root and on screens pushed from them.
 - More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account.
 
 **Avoid**
@@ -396,7 +396,7 @@ Phone and tablet navigation below 1024.
 - Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.
 - A fourth tab without a decision.
 
-**Properties.** Active Brand Templates | Generate | More.
+**Properties.** Active Home | Generate | More.
 
 **States and look.** Floating glass (D39): the Items row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
 
@@ -729,6 +729,62 @@ Settings for one effect on the selection: drop shadow, inner shadow or blur.
 
 **Built from.** [Select](atoms.md#select), [Input](atoms.md#input), [Color dot](atoms.md#color-dot)
 
+<a id="constraints-pop-up"></a>
+
+### Constraints pop-up
+
+**Spec** · Figma `2170:227` · Code: none yet · Route `/template-builder/:id`
+
+How the selection holds its place when the canvas changes size.
+
+**Use**
+
+- From the Position section of the Inspector. Horizontal: Left, Right, Left and right, Center, Scale. Vertical: Top, Bottom, Top and bottom, Center, Scale. Auto keeps today's guess from where the element sits (J44).
+
+**Avoid**
+
+- Constraints on locked layers members never move.
+
+**Properties.** No properties.
+
+**States and look.** A widget marks the pinned edges in editor/selection beside the Horizontal and Vertical Selects; Left and right and Top and bottom mark both edges, Scale marks none. Editor context (Compact).
+
+**Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
+
+**Tokens.** surface/raised, border/raised, Elevation/Overlay, editor/selection.
+
+**Built from.** [Select](atoms.md#select)
+
+**Code notes.** L8 adds TemplateField.constraints (J44) through the field-property checklist; reflowTemplate and the canvas size change read it before falling back to the inferred thirds.
+
+<a id="blend-mode-pop-up"></a>
+
+### Blend mode pop-up
+
+**Spec** · Figma `2170:291` · Code: none yet · Route `/template-builder/:id`
+
+How a layer mixes with what is under it.
+
+**Use**
+
+- From the Layer section of the Inspector, beside Opacity, and in a variation's own section (J44).
+
+**Avoid**
+
+- Modes beyond the six: Normal, Darken, Multiply, Lighten, Screen, Overlay.
+
+**Properties.** No properties.
+
+**States and look.** One Menu item per mode, Selected on the current one, icons off. Normal clears the setting. Editor context (Compact).
+
+**Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
+
+**Tokens.** surface/raised, border/raised, Elevation/Overlay.
+
+**Built from.** [Menu item](molecules.md#menu-item)
+
+**Code notes.** L8 adds TemplateField.blendMode and VariantFieldOverride.blendMode (J44) through the field-property checklist; the renderer draws it as mix-blend-mode and the fidelity checker proves the export in every engine.
+
 <a id="canvas-size-pop-up"></a>
 
 ### Canvas size pop-up
@@ -781,62 +837,6 @@ Choose an icon for an Icon element on the canvas.
 
 **Built from.** [Input](atoms.md#input)
 
-<a id="constraints-pop-up"></a>
-
-### Constraints pop-up
-
-**Roadmap** · Figma `2170:227` · Code: none yet · Route `/template-builder/:id`
-
-How the selection holds its place when the canvas changes size.
-
-**Use**
-
-- From the Position section of the Inspector, for templates with several sizes.
-
-**Avoid**
-
-- Constraints on locked layers members never move.
-
-**Properties.** No properties.
-
-**States and look.** A widget marks the pinned edges in editor/selection beside Horizontal and Vertical Selects. Editor context (Compact).
-
-**Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
-
-**Tokens.** surface/raised, border/raised, Elevation/Overlay, editor/selection.
-
-**Built from.** [Select](atoms.md#select)
-
-**Code notes.** Not in code. TemplateField has no constraints property and the type is frozen, so this waits on CJ.
-
-<a id="blend-mode-pop-up"></a>
-
-### Blend mode pop-up
-
-**Roadmap** · Figma `2170:291` · Code: none yet · Route `/template-builder/:id`
-
-How a layer mixes with what is under it.
-
-**Use**
-
-- From the Fill or Layer section of the Inspector.
-
-**Avoid**
-
-- Modes the renderer can't export.
-
-**Properties.** No properties.
-
-**States and look.** One Menu item per mode, Selected on the current one, icons off. Editor context (Compact).
-
-**Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
-
-**Tokens.** surface/raised, border/raised, Elevation/Overlay.
-
-**Built from.** [Menu item](molecules.md#menu-item)
-
-**Code notes.** Not in code. TemplateField has opacity only and the type is frozen, so this waits on CJ.
-
 ## Shell
 
 <a id="sidebar"></a>
@@ -850,7 +850,7 @@ The app navigation.
 **Use**
 
 - Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).
-- Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Brand Templates, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row.
+- Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Home, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row.
 
 **Avoid**
 

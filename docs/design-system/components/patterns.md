@@ -12,12 +12,6 @@ Organisms composed for one product area, with the route each one serves. 73 comp
 | [Asset grid](#asset-grid) | Brand Studio | Spec | `ColorsDetail` |
 | [Style list](#style-list) | Brand Studio | Spec | `FontsDetail` |
 | [Import source card](#import-source-card) | Brand Studio | Spec | `ImportDetail` |
-| [Template card](#template-card) | Brand Templates | Spec | `TemplateCard` |
-| [Template shelf](#template-shelf) | Brand Templates | Spec | `PlatformShelf` |
-| [Fill panel](#fill-panel) | Brand Templates | Spec | `TemplateFill` |
-| [Fill layout](#fill-layout) | Brand Templates | Spec | `TemplateUsePage` |
-| [Bulk fill drop zone](#bulk-fill-drop-zone) | Brand Templates | Spec | `BulkFillPage` |
-| [Bulk export card](#bulk-export-card) | Brand Templates | Spec | `BulkFillPage` |
 | [Filter bar](#filter-bar) | Create templates | Spec | `AdminTemplates` |
 | [Sources row](#sources-row) | Create templates | Spec | `NewTemplatePage` |
 | [Size tile](#size-tile) | Create templates | Spec | `NewTemplatePage` |
@@ -44,12 +38,18 @@ Organisms composed for one product area, with the route each one serves. 73 comp
 | [Variation tile](#variation-tile) | Generate | Spec | `VariationTile` |
 | [Edit panel](#edit-panel) | Generate | Spec | `EditorPanel` |
 | [Chat state](#chat-state) | Generate | Spec | `ChatLoading` |
+| [Template card](#template-card) | Home | Spec | `TemplateCard` |
+| [Template shelf](#template-shelf) | Home | Spec | `PlatformShelf` |
+| [Fill panel](#fill-panel) | Home | Spec | `TemplateFill` |
+| [Fill layout](#fill-layout) | Home | Spec | `TemplateUsePage` |
+| [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
+| [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
 | [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
 | [Ranked list card](#ranked-list-card) | Insights | Spec | `TopTemplatesCard` |
-| [Phone/Brand Templates](#phone-brand-templates) | Mobile | Spec | `BrandTemplatesPage` |
+| [Phone/Home](#phone-home) | Mobile | Spec | `BrandTemplatesPage` |
 | [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
 | [Phone/Generate thread](#phone-generate-thread) | Mobile | Spec | `ChatThread` |
@@ -428,157 +428,6 @@ References per use case.
 **Built from.** [Measure row](molecules.md#measure-row), [Button](atoms.md#button)
 
 **Code notes.** Exploration.
-
-## Brand Templates
-
-<a id="template-card"></a>
-
-### Template card
-
-**Spec** · Figma `21:45` · Code `TemplateCard` in `src/app/components/templates/TemplateCard.tsx` · Route `/templates, /template-builder`
-
-A template in a card grid.
-
-**Use**
-
-- Members: details show pixel size and variation count; exports and variation dots hidden.
-- Admins: details show use case and sizes, variation dots and exports.
-- Grid gaps 16; four across at 1440, three under 1280.
-- Size=Phone in the two-column phone grid (Phone/Brand Templates, Phone/Generate).
-
-**Avoid**
-
-- A card frame around the thumbnail: the thumbnail leads and carries the border.
-
-**Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
-
-**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
-
-**Accessibility.** The card is a link to the template; More is a labelled Icon button.
-
-**Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
-
-**Code notes.** BuilderTemplateCard for admins.
-
-<a id="template-shelf"></a>
-
-### Template shelf
-
-**Spec** · Figma `37:1825` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx` · Route `/templates`
-
-One size group on Brand Templates.
-
-**Use**
-
-- Section heading with the format name and count, View all, up to four cards in a row.
-
-**Avoid**
-
-- More than one row per group.
-
-**Properties.** No properties.
-
-**States and look.** Cards scroll sideways past four.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Built from.** [Section heading](molecules.md#section-heading), [Template card](#template-card)
-
-<a id="fill-panel"></a>
-
-### Fill panel
-
-**Spec** · Figma `37:1904` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx` · Route `/templates/:id`
-
-The member fill panel on a template page.
-
-**Use**
-
-- Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format in a floating glass bar (D39): surface/card at 70% (the panel beneath) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
-
-**Avoid**
-
-- Helper text; placeholders come from the template.
-
-**Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
-
-**States and look.** Switching size or variation keeps everything typed.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
-
-**Code notes.** TemplateUsePage.
-
-<a id="fill-layout"></a>
-
-### Fill layout
-
-**Spec** · Figma `37:1996` · Code `TemplateUsePage` in `src/app/components/TemplateUsePage.tsx` · Route `/templates/:id`
-
-The member template page body.
-
-**Use**
-
-- Live preview fills the remaining width on surface/stage; Fill panel 380 on the right.
-- Bulk fill and Public link are Secondary buttons in the page header.
-
-**Properties.** No properties.
-
-**States and look.** The graphic is centered at its real aspect; it is tenant content.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Built from.** [Fill panel](#fill-panel)
-
-<a id="bulk-fill-drop-zone"></a>
-
-### Bulk fill drop zone
-
-**Spec** · Figma `37:2112` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
-
-The CSV drop target for Bulk fill.
-
-**Use**
-
-- Choose CSV and Download starter CSV; after a drop, each row becomes a draft with its own errors.
-
-**Properties.** State Default | Drag over.
-
-**States and look.** Default dashed; Drag over wash/green with an accent/green border.
-
-**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
-
-**Built from.** [Button](atoms.md#button)
-
-<a id="bulk-export-card"></a>
-
-### Bulk export card
-
-**Spec** · Figma `2174:6230` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
-
-The last step of Bulk fill: graphics rendering one row at a time, then what came out.
-
-**Use**
-
-- Rendering shows the row count and a Progress bar with Stop after this row; Done, Stopped and Nothing rendered say what is in the ZIP and why rows were left out, then Start over or Back to the template.
-
-**Avoid**
-
-- Hiding skipped or failed rows; each one is named.
-
-**Properties.** State Rendering | Done | Stopped | Nothing rendered.
-
-**States and look.** A Card on surface/raised; the title is Label/L and the notes Body/S in text/secondary.
-
-**Accessibility.** The Progress bar is labelled Bulk export progress; the result title is announced.
-
-**Tokens.** surface/raised, border/raised, radius/card, Label/L, Body/S.
-
-**Built from.** [Progress bar](atoms.md#progress-bar), [Button](atoms.md#button)
-
-**Code notes.** The running and done steps.
 
 ## Create templates
 
@@ -1273,7 +1122,7 @@ Change a Generate result's details without opening the editor, then save or down
 
 **Properties.** No properties.
 
-**States and look.** 340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Brand Templates.
+**States and look.** 340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Home.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
@@ -1310,6 +1159,157 @@ A Generate thread before it can show.
 **Built from.** [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
 
 **Code notes.** ChatUnavailable for Not found and Error.
+
+## Home
+
+<a id="template-card"></a>
+
+### Template card
+
+**Spec** · Figma `21:45` · Code `TemplateCard` in `src/app/components/templates/TemplateCard.tsx` · Route `/templates, /template-builder`
+
+A template in a card grid.
+
+**Use**
+
+- Members: details show pixel size and variation count; exports and variation dots hidden.
+- Admins: details show use case and sizes, variation dots and exports.
+- Grid gaps 16; four across at 1440, three under 1280.
+- Size=Phone in the two-column phone grid (Phone/Home, Phone/Generate).
+
+**Avoid**
+
+- A card frame around the thumbnail: the thumbnail leads and carries the border.
+
+**Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
+
+**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
+
+**Accessibility.** The card is a link to the template; More is a labelled Icon button.
+
+**Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
+
+**Code notes.** BuilderTemplateCard for admins.
+
+<a id="template-shelf"></a>
+
+### Template shelf
+
+**Spec** · Figma `37:1825` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx` · Route `/templates`
+
+One size group on Home.
+
+**Use**
+
+- Section heading with the format name and count, View all, up to four cards in a row.
+
+**Avoid**
+
+- More than one row per group.
+
+**Properties.** No properties.
+
+**States and look.** Cards scroll sideways past four.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Section heading](molecules.md#section-heading), [Template card](#template-card)
+
+<a id="fill-panel"></a>
+
+### Fill panel
+
+**Spec** · Figma `37:1904` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx` · Route `/templates/:id`
+
+The member fill panel on a template page.
+
+**Use**
+
+- Size and variation first, then fields in Form order, then the caption with Copy on its label row.
+- Download with its format in a floating glass bar (D39): surface/card at 70% (the panel beneath) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
+
+**Avoid**
+
+- Helper text; placeholders come from the template.
+
+**Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
+
+**States and look.** Switching size or variation keeps everything typed.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
+
+**Code notes.** TemplateUsePage.
+
+<a id="fill-layout"></a>
+
+### Fill layout
+
+**Spec** · Figma `37:1996` · Code `TemplateUsePage` in `src/app/components/TemplateUsePage.tsx` · Route `/templates/:id`
+
+The member template page body.
+
+**Use**
+
+- Live preview fills the remaining width on surface/stage; Fill panel 380 on the right.
+- Bulk fill and Public link are Secondary buttons in the page header.
+
+**Properties.** No properties.
+
+**States and look.** The graphic is centered at its real aspect; it is tenant content.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Fill panel](#fill-panel)
+
+<a id="bulk-fill-drop-zone"></a>
+
+### Bulk fill drop zone
+
+**Spec** · Figma `37:2112` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
+
+The CSV drop target for Bulk fill.
+
+**Use**
+
+- Choose CSV and Download starter CSV; after a drop, each row becomes a draft with its own errors.
+
+**Properties.** State Default | Drag over.
+
+**States and look.** Default dashed; Drag over wash/green with an accent/green border.
+
+**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
+
+**Built from.** [Button](atoms.md#button)
+
+<a id="bulk-export-card"></a>
+
+### Bulk export card
+
+**Spec** · Figma `2174:6230` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
+
+The last step of Bulk fill: graphics rendering one row at a time, then what came out.
+
+**Use**
+
+- Rendering shows the row count and a Progress bar with Stop after this row; Done, Stopped and Nothing rendered say what is in the ZIP and why rows were left out, then Start over or Back to the template.
+
+**Avoid**
+
+- Hiding skipped or failed rows; each one is named.
+
+**Properties.** State Rendering | Done | Stopped | Nothing rendered.
+
+**States and look.** A Card on surface/raised; the title is Label/L and the notes Body/S in text/secondary.
+
+**Accessibility.** The Progress bar is labelled Bulk export progress; the result title is announced.
+
+**Tokens.** surface/raised, border/raised, radius/card, Label/L, Body/S.
+
+**Built from.** [Progress bar](atoms.md#progress-bar), [Button](atoms.md#button)
+
+**Code notes.** The running and done steps.
 
 ## Insights
 
@@ -1429,9 +1429,9 @@ A ranked list with share bars.
 
 ## Mobile
 
-<a id="phone-brand-templates"></a>
+<a id="phone-home"></a>
 
-### Phone/Brand Templates
+### Phone/Home
 
 **Spec** · Figma `2054:161` · Code `BrandTemplatesPage` in `src/app/components/templates/` · Route `/templates`
 
@@ -1440,7 +1440,7 @@ The member library on a phone.
 **Use**
 
 - Phone header Root with Search, platform chips, then each size as a section: Label/L title, View all, and a two-column grid of Template card Size=Phone, 12 apart and 20 between rows.
-- Tab bar with Brand Templates active.
+- Tab bar with Home active.
 
 **Avoid**
 
@@ -1662,7 +1662,7 @@ How organisms combine into each kind of page.
 
 **Use**
 
-- Sidebar: Brand Templates, Generate, Create templates, Insights.
+- Sidebar: Home, Generate, Create templates, Insights.
 - Sidebar and sub nav: Brand Studio Roadmap and Settings.
 - Editor: the template editor (no Sidebar).
 - Focused: one-task flows such as a public link (no Sidebar).
@@ -1724,7 +1724,7 @@ How a phone screen is put together on the member side (D37).
 
 **Use**
 
-- Tab root for Brand Templates, Generate and More and the screens pushed from them.
+- Tab root for Home, Generate and More and the screens pushed from them.
 - Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar.
 
 **Avoid**

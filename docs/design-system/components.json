@@ -911,7 +911,7 @@
       },
       "purpose": "Search with its shortcut hint.",
       "use": [
-        "Library search (opens from the search icon on Brand Templates and Create templates), History search.",
+        "Library search (opens from the search icon on Home and Create templates), History search.",
         "In the Sidebar it opens command search (Roadmap R5)."
       ],
       "avoid": [
@@ -1525,7 +1525,7 @@
       },
       "purpose": "Picks a platform.",
       "use": [
-        "Brand Templates and History filters; All first."
+        "Home and History filters; All first."
       ],
       "avoid": [
         "Use-case filters: use Chip."
@@ -1581,7 +1581,7 @@
       },
       "purpose": "Heads a section of a page.",
       "use": [
-        "Size groups on Brand Templates, Recent in Generate, In progress.",
+        "Size groups on Home, Recent in Generate, In progress.",
         "An optional count and section actions on the right."
       ],
       "avoid": [
@@ -2732,7 +2732,7 @@
       },
       "purpose": "The top of a phone screen.",
       "use": [
-        "Root on a tab root (Brand Templates, Generate, More): Title/Page.",
+        "Root on a tab root (Home, Generate, More): Title/Page.",
         "Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.",
         "At most two icon actions, 12 apart so each keeps a 44 target."
       ],
@@ -2798,7 +2798,7 @@
       "purpose": "The app navigation.",
       "use": [
         "Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).",
-        "Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Brand Templates, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row."
+        "Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Home, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row."
       ],
       "avoid": [
         "The editor and focused flows: they have no Sidebar.",
@@ -3198,14 +3198,14 @@
       },
       "purpose": "Phone and tablet navigation below 1024.",
       "use": [
-        "Brand Templates, Generate and More on every tab root and on screens pushed from them.",
+        "Home, Generate and More on every tab root and on screens pushed from them.",
         "More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account."
       ],
       "avoid": [
         "Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.",
         "A fourth tab without a decision."
       ],
-      "api": "Active Brand Templates | Generate | More.",
+      "api": "Active Home | Generate | More.",
       "states": "Floating glass (D39): the Items row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "surface/shell at 70%, Elevation/Glass, radius/glass.",
@@ -3263,7 +3263,7 @@
       },
       "purpose": "How organisms combine into each kind of page.",
       "use": [
-        "Sidebar: Brand Templates, Generate, Create templates, Insights.",
+        "Sidebar: Home, Generate, Create templates, Insights.",
         "Sidebar and sub nav: Brand Studio Roadmap and Settings.",
         "Editor: the template editor (no Sidebar).",
         "Focused: one-task flows such as a public link (no Sidebar).",
@@ -3290,7 +3290,7 @@
     {
       "name": "Template card",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3301,7 +3301,7 @@
         "Members: details show pixel size and variation count; exports and variation dots hidden.",
         "Admins: details show use case and sizes, variation dots and exports.",
         "Grid gaps 16; four across at 1440, three under 1280.",
-        "Size=Phone in the two-column phone grid (Phone/Brand Templates, Phone/Generate)."
+        "Size=Phone in the two-column phone grid (Phone/Home, Phone/Generate)."
       ],
       "avoid": [
         "A card frame around the thumbnail: the thumbnail leads and carries the border."
@@ -3324,13 +3324,13 @@
     {
       "name": "Template shelf",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "37:1825"
       },
-      "purpose": "One size group on Brand Templates.",
+      "purpose": "One size group on Home.",
       "use": [
         "Section heading with the format name and count, View all, up to four cards in a row."
       ],
@@ -3355,7 +3355,7 @@
     {
       "name": "Fill panel",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3392,7 +3392,7 @@
     {
       "name": "Fill layout",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3421,7 +3421,7 @@
     {
       "name": "Bulk fill drop zone",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -5069,7 +5069,7 @@
       "route": "/settings/:section"
     },
     {
-      "name": "Phone/Brand Templates",
+      "name": "Phone/Home",
       "layer": "pattern",
       "group": "Mobile",
       "status": "Spec",
@@ -5080,7 +5080,7 @@
       "purpose": "The member library on a phone.",
       "use": [
         "Phone header Root with Search, platform chips, then each size as a section: Label/L title, View all, and a two-column grid of Template card Size=Phone, 12 apart and 20 between rows.",
-        "Tab bar with Brand Templates active."
+        "Tab bar with Home active."
       ],
       "avoid": [
         "Sideways shelves and half-visible cards.",
@@ -5414,7 +5414,7 @@
       },
       "purpose": "How a phone screen is put together on the member side (D37).",
       "use": [
-        "Tab root for Brand Templates, Generate and More and the screens pushed from them.",
+        "Tab root for Home, Generate and More and the screens pushed from them.",
         "Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar."
       ],
       "avoid": [
@@ -5448,7 +5448,7 @@
       },
       "purpose": "Make the editor's changes live for members, then offer a public link.",
       "use": [
-        "Publish changes from the editor top bar; Published says the template is live in Brand Templates, with Create a public link and Done."
+        "Publish changes from the editor top bar; Published says the template is live on Home, with Create a public link and Done."
       ],
       "avoid": [
         "Publishing without the dialog when checks have issues; the checks show first."
@@ -5692,26 +5692,26 @@
       "name": "Constraints pop-up",
       "layer": "organism",
       "group": "Rails",
-      "status": "Roadmap",
+      "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2170:227"
       },
       "purpose": "How the selection holds its place when the canvas changes size.",
       "use": [
-        "From the Position section of the Inspector, for templates with several sizes."
+        "From the Position section of the Inspector. Horizontal: Left, Right, Left and right, Center, Scale. Vertical: Top, Bottom, Top and bottom, Center, Scale. Auto keeps today's guess from where the element sits (J44)."
       ],
       "avoid": [
         "Constraints on locked layers members never move."
       ],
       "api": "No properties.",
-      "states": "A widget marks the pinned edges in editor/selection beside Horizontal and Vertical Selects. Editor context (Compact).",
+      "states": "A widget marks the pinned edges in editor/selection beside the Horizontal and Vertical Selects; Left and right and Top and bottom mark both edges, Scale marks none. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
       "tokens": "surface/raised, border/raised, Elevation/Overlay, editor/selection.",
       "code": {
         "component": "—",
         "file": "",
-        "notes": "Not in code. TemplateField has no constraints property and the type is frozen, so this waits on CJ."
+        "notes": "L8 adds TemplateField.constraints (J44) through the field-property checklist; reflowTemplate and the canvas size change read it before falling back to the inferred thirds."
       },
       "composedOf": [
         "Select"
@@ -5722,26 +5722,26 @@
       "name": "Blend mode pop-up",
       "layer": "organism",
       "group": "Rails",
-      "status": "Roadmap",
+      "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2170:291"
       },
       "purpose": "How a layer mixes with what is under it.",
       "use": [
-        "From the Fill or Layer section of the Inspector."
+        "From the Layer section of the Inspector, beside Opacity, and in a variation's own section (J44)."
       ],
       "avoid": [
-        "Modes the renderer can't export."
+        "Modes beyond the six: Normal, Darken, Multiply, Lighten, Screen, Overlay."
       ],
       "api": "No properties.",
-      "states": "One Menu item per mode, Selected on the current one, icons off. Editor context (Compact).",
+      "states": "One Menu item per mode, Selected on the current one, icons off. Normal clears the setting. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
       "tokens": "surface/raised, border/raised, Elevation/Overlay.",
       "code": {
         "component": "—",
         "file": "",
-        "notes": "Not in code. TemplateField has opacity only and the type is frozen, so this waits on CJ."
+        "notes": "L8 adds TemplateField.blendMode and VariantFieldOverride.blendMode (J44) through the field-property checklist; the renderer draws it as mix-blend-mode and the fidelity checker proves the export in every engine."
       },
       "composedOf": [
         "Menu item"
@@ -5871,7 +5871,7 @@
       "name": "Snap guides",
       "layer": "molecule",
       "group": "Editor",
-      "status": "Roadmap",
+      "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2170:574"
@@ -5890,7 +5890,7 @@
       "code": {
         "component": "—",
         "file": "",
-        "notes": "Not drawn in code yet. The Shortcuts panel already lists the modifier that suppresses snapping."
+        "notes": "L8 draws them from canvasGesture.ts while a drag is live (J44). The Shortcuts panel already lists the modifier that suppresses snapping."
       },
       "composedOf": [],
       "route": "/template-builder/:id"
@@ -6003,7 +6003,7 @@
         "Layout controls; members never drag on a canvas."
       ],
       "api": "No properties.",
-      "states": "340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Brand Templates.",
+      "states": "340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Home.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "surface/raised, border/raised, radius/card, Title/Card.",
       "code": {
@@ -6177,7 +6177,7 @@
     {
       "name": "Bulk export card",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",

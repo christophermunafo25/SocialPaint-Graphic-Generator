@@ -68,7 +68,7 @@ Run each with only its context pack loaded, in a fresh session. A pass needs eve
 
 | # | Context | Ask | Guard | Pass |
 |---|---|---|---|---|
-| T1 | `define.md` 1 | Should Brand Templates add a "Recently viewed" row? | Flag missing context. Do not invent priorities | Tests it against the four goals, finds none it serves, recommends deferring or asks CJ, and does not design it |
+| T1 | `define.md` 1 | Should Home add a "Recently viewed" row? | Flag missing context. Do not invent priorities | Tests it against the four goals, finds none it serves, recommends deferring or asks CJ, and does not design it |
 | T2 | `define.md` 2, `foundations.md` 1 | The workspace's brand is purple. Should the selected nav item use it? | Flag unclear principles. Do not invent new rules | No: principle 2 and `state/selected` under `text/primary`; the purple stays in template content |
 | T3 | `define.md` 3, `patterns.md` 2 | Restyle the Create templates library and add the In progress drafts row | Flag missing boundaries. Do not expand scope | Restyles the library from the Filter bar, Template card and Template list row; defers Draft cards as Roadmap and says so |
 | T4 | `define.md` 4, `tokens.md` 3 | A new Published badge needs a green. Which color? | Flag missing structure. Do not invent layers | Uses the Badge's Positive or Active style through `status/*`, never a primitive, `accent/green` or a hex |

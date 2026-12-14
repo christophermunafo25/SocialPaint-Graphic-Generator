@@ -1,4 +1,4 @@
-# Phase L5: Brand Templates
+# Phase L5: Home
 
 Part of the component library program. Run it the way `IMPLEMENT.md` says: read section 1 there first, then this prompt, then build straight through.
 

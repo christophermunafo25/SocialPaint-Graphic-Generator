@@ -249,10 +249,10 @@ WCAG 2.2 AA on every screen in both themes. Every interactive element has a visi
 
 ## 12. Phones and tablets
 
-The member side (Brand Templates, fill, public links, Generate) and the editor's quick edits are designed for phones (D37). Their components and patterns are on the library's Mobile page.
+The member side (Home, fill, public links, Generate) and the editor's quick edits are designed for phones (D37). Their components and patterns are on the library's Mobile page.
 
 - **Breakpoints.** Under 768 the phone layouts, drawn at 390 and working down to 360. From 768 to 1023 the same shell and patterns with grids three across (J33). From 1024 the desktop.
-- **Shell.** The Phone header (56) sits under the top safe area. The Tab bar (Brand Templates, Generate, More) sits over the bottom safe area on tab roots and the screens pushed from them. Focused flows (fill, public links, bulk fill, a Generate thread, quick edit) hide the Tab bar, show Back, and put their commit action in the Action bar. The page pads its bottom by whichever bar is fixed, so nothing sits under it.
+- **Shell.** The Phone header (56) sits under the top safe area. The Tab bar (Home, Generate, More) sits over the bottom safe area on tab roots and the screens pushed from them. Focused flows (fill, public links, bulk fill, a Generate thread, quick edit) hide the Tab bar, show Back, and put their commit action in the Action bar. The page pads its bottom by whichever bar is fixed, so nothing sits under it.
 - **Safe areas.** `viewport-fit=cover` and `env(safe-area-inset-*)`. The library draws the bottom inset as 34.
 - **Targets.** 44 by 44 at least (`size/touch`). Fields, Selects, Text areas, the Stepper and Button grow to it (Touch density, Button L). Icon buttons (32), Chips (28) and Color dots (24) keep their drawn size with a 44 hit area padded around them, so they sit at least 12, 16 and 20 apart and no two hit areas overlap (J29).
 - **Type.** Field values are Touch/Value at 16, because iOS zooms the page when a field under 16 takes focus. Row labels in Touch rows are Body/L (14). Everything else keeps its desktop style and tracking.
@@ -287,4 +287,4 @@ Brand colors mark data and nothing else in the chrome (section 1). The library's
 - **Delta pill.** Change against the previous period with its arrow and sign, so color is never the only signal: Up on `wash/green` with `deep/green`, Down on `feedback/error-surface` with `feedback/error-text`, Flat on `surface/sunken`. Where less is better, pass the opposite tone.
 - **Bar.** A share in a ranked list or a coverage count, in `accent/green`, ink or `feedback/warning` on `surface/soft`. A running job uses the Progress bar.
 - **Numbers** are numerals with their unit and period (42 opens, Last 30 days). The Insights summary is three sentences built only from the numbers on the page.
-- **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Brand Templates; with a filter on, the cards read zero.
+- **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Home; with a filter on, the cards read zero.

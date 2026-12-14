@@ -57,9 +57,9 @@ The template editor matches the library in Design and Form, with the inspector r
 | [Crumb rename](../../design-system/components/molecules.md#crumb-rename) | Molecule | Spec | `2170:527` | `CrumbRename` |
 | [Canvas selection](../../design-system/components/molecules.md#canvas-selection) | Molecule | Spec | `2170:560` | `FieldOverlayEditor` |
 | [Field crash fallback](../../design-system/components/molecules.md#field-crash-fallback) | Molecule | Spec | `2175:1663` | `FieldCrashFallback` |
-| [Constraints pop-up](../../design-system/components/organisms.md#constraints-pop-up) | Organism | Roadmap | `2170:227` | None yet |
-| [Blend mode pop-up](../../design-system/components/organisms.md#blend-mode-pop-up) | Organism | Roadmap | `2170:291` | None yet |
-| [Snap guides](../../design-system/components/molecules.md#snap-guides) | Molecule | Roadmap | `2170:574` | None yet |
+| [Constraints pop-up](../../design-system/components/organisms.md#constraints-pop-up) | Organism | Spec | `2170:227` | None yet |
+| [Blend mode pop-up](../../design-system/components/organisms.md#blend-mode-pop-up) | Organism | Spec | `2170:291` | None yet |
+| [Snap guides](../../design-system/components/molecules.md#snap-guides) | Molecule | Spec | `2170:574` | None yet |
 
 - **Editor top bar**: 48 tall on `surface/raised`; back, template name, change status Badge; Design and Form at the center (a Segmented control); undo, redo, Preview, Publish changes.
 - **Left panel** (264): the Add panel (twelve Element tiles in three columns: Text, Paragraph, Dropdown, Image, Logo, Pill, Rectangle, Ellipse, Line, Triangle, Star, Icon; then Import: Figma, Auto build; click inserts at the center of the view, drag drops where released; it collapses to give Layers room once a template is built) and the Layers panel (Layer rows 30 tall, 16 indent, hide and lock on hover) in Design; the Form panel (Form field rows in fill order, drag to reorder) in Form.
@@ -67,6 +67,7 @@ The template editor matches the library in Design and Form, with the inspector r
 - **Inspector** (300, Compact density, pinned header): Inspector header (type tile, field name, More); Design and Form tabs only for member-editable elements; Position, Layout (W and H, Shrink, Wrap, Grow, minimum text size), Typography (Applied style, line height, letter spacing, alignment), Fill (and the same list for Stroke and Effects), Canvas when nothing is selected; Form (Members fill this in, Required, Field name, Answer type, Placeholder, type settings). Sections padded 12 top and bottom and 16 at the sides, rows 12 apart.
 - **Pop-ups** (256, light panels on `surface/raised`): Color picker, Gradient editor, Effect settings, Blend mode, Constraints, Type settings, Text styles. They never repeat a rail control.
 - **D29 in full**: form settings never on Design; the placeholder never changes when Members fill this in flips; Fit and Fill and Shrink, Wrap and Grow are Design controls; a member's logo is an Image field named Logo; a shape's type is chosen at insertion, never in the rail.
+- **Blend modes, constraints and snap guides (J44).** Add `blendMode` to `TemplateField` and `VariantFieldOverride` and `constraints` to `TemplateField`, in the shapes J44 records, with the `field-property` skill's checklist: types, the additive migration, stores, `SchemaRenderer` (`mix-blend-mode` on the field, the canvas isolated), the builder, variations, import, the `_shared` mirror, docs and fixtures. `reflowTemplate` and the canvas size change read `constraints` before the inferred thirds; Left and right, Top and bottom, and Scale may stretch an element. Draw the snap guides from `canvasGesture.ts` while a drag is live. Run the fidelity checker with a fixture for each blend mode in every engine.
 - **Corners (D38).** The editor's root element carries `data-context="editor"`, so its fields and buttons resolve `--radius-control` to 5 and its panels and pop-ups resolve `--radius-card` to 8, as the library's Editor mode does.
 - `canvasGesture.ts` stays the only gesture core and `SchemaRenderer` the only render path. Color stays free (D14).
 

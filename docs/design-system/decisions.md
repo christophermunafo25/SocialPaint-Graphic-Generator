@@ -98,10 +98,12 @@ Every decision that shapes the system, in the order it was made, with who made i
 | J41 | 2026-12-13 | Navigation hover is lighter than selected: Nav item hover is `state/hover`, selected `state/selected`, in both layouts | The library's expanded Nav item had them the other way round, so hovering looked stronger than the page you were on; code already matched (CJ) | Nav item |
 | J42 | 2026-12-13 | Brand Studio's Ready covers are SocialPaint brand art, the same for every workspace: one brand family per section on a soft field with one oversized card (a palette, Ab tiles, an Aa specimen, a headline card, photos, a tokens file). Bold and static; Empty covers stay gray | CJ found the gray library covers boring and pointed to the product's own covers as the reference, asking for SocialPaint's brand rather than each workspace's | Studio section tile; L9 Overview |
 | J43 | 2026-12-13 | The Insights summary keeps its Light mode in Dark. `wash/green` is a brand color that does not change, so with Dark's text it read white on mint; pinned to Light, its ink stays at 18.2 | Found while drawing the Dark copies; the summary keeps its library look (PHASE-L10) | Insights summary; L10, L12 |
+| J44 | 2026-12-13 | Blend modes, constraints and snap guides come to the editor. `TemplateField` gains `blendMode`, one of `darken`, `multiply`, `lighten`, `screen` or `overlay` (absent is Normal), which `VariantFieldOverride` can set too, like opacity; and `constraints`, with `horizontal` one of `left`, `right`, `leftRight`, `center` or `scale` and `vertical` one of `top`, `bottom`, `topBottom`, `center` or `scale`, Figma's full set, where an absent axis keeps today's guess from where the element sits. Left and right, Top and bottom, and Scale may stretch an element. Snap guides need no new property | CJ answered Q13 on 2026-12-13 and chose the six drawn blend modes, base and per variation, and Figma's full constraint set | Blend mode pop-up, Constraints pop-up, Snap guides; `TemplateField`, `VariantFieldOverride`; L8 with the field-property checklist and the fidelity checker |
+| J45 | 2026-12-13 | Brand Templates is called Home: the nav item, the page title, the phone tab and the breadcrumbs. The route stays `/templates` and the icon role stays `brand-templates`. An address the app does not know opens Home, so there is no 404 | CJ answered Q14 on 2026-12-13: the place unknown addresses land should just be called Home | Sidebar, Tab bar, Page header, Breadcrumb, Phone/Home, every screen; `content.md` glossary; L4, L5, L13 |
 
 ## Open questions
 
-Each gets a row here with a default that holds until CJ answers, so no phase waits on it. Q4 is settled by J25.
+Each gets a row here with a default that holds until CJ answers, so no phase waits on it. Q4 is settled by J25, Q13 by J44 and Q14 by J45.
 
 | # | Date | Question | Default until CJ answers |
 |---|---|---|---|
@@ -115,8 +117,8 @@ Each gets a row here with a default that holds until CJ answers, so no phase wai
 | Q10 | 2026-12-11 | The public fill page (`/l/:token`) has no library pattern; CJ's reimagined exploration lives in a separate file. Which direction does it take? | Today's layout, rebuilt from library components in L5 |
 | Q11 | 2026-12-11 | Which Solar glyph does each library icon role missing from `icons.json` use? Thirteen of the 29 are used by components (`icons.md` section 5) | L2 maps each of the 13 to an existing role that does the same job, or matches it to its Figma drawing, and lists the choices for review (J23) |
 | Q12 | 2026-12-11 | Sign in and onboarding have no library patterns. Do they get their own? | Today's layouts with library components at `size/control-lg` (40) in L11 |
-| Q13 | 2026-12-13 | The library's Pop-up lists Blend mode and Constraints, and the canvas could draw snap guides, but `TemplateField` has opacity only and no constraints, and the canvas snaps without drawing guides. Do blend modes, constraints and guides come to the editor? | The three components stay Roadmap; no phase adds them, since the types are frozen |
-| Q14 | 2026-12-13 | There is no 404: an address the router does not know opens Brand Templates. Should unknown addresses get a page of their own? | Unknown addresses keep opening Brand Templates |
+| Q13 | 2026-12-13 | The library's Pop-up lists Blend mode and Constraints, and the canvas could draw snap guides, but `TemplateField` has opacity only and no constraints, and the canvas snaps without drawing guides. Do blend modes, constraints and guides come to the editor? | Settled by J44 |
+| Q14 | 2026-12-13 | There is no 404: an address the router does not know opens Brand Templates. Should unknown addresses get a page of their own? | Settled by J45 |
 
 ## Earlier decisions that still stand
 

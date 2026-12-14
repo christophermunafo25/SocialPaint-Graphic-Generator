@@ -34,7 +34,7 @@ The file is organized like the product (D43): a docs sheet on the left of each p
 | Overlays & menus | `2108:3347` | Menus (floating glass, J40), Tooltip, Modal, Sheet, Confirm dialog, Image source dialog, Image cropper |
 | Cards, rows & data | `2108:3348` | Card, table and link rows, Touch row, Metric, Avatar |
 | Templates & brand | `2108:3349` | Preview well, Template card, Variation tile, Swatch, Color dot |
-| Brand Templates | `16:4` | Template shelf, Fill layout, Fill panel, Bulk fill drop zone, Bulk export card |
+| Home | `16:4` | Template shelf, Fill layout, Fill panel, Bulk fill drop zone, Bulk export card |
 | Generate | `2108:3351` | Generate home, Composer, Composer menu, Result card, Chat card, Message, Template interview, Attachment tile, Edit panel, Chat state |
 | Create templates | `2108:3352` | The list, New template, the template hub, member fields, public links and the Public links dialog, and the in-progress card exploration |
 | Editor | `2108:3353` | Top bar, rails, Inspector sections, the member form, Test mode, the editor's dialogs and pop-ups, canvas selection and snap guides |

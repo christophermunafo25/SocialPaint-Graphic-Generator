@@ -25,10 +25,10 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | L2 | Atoms and icons | The 29 atoms and the 13 library icon roles components use (`PHASE-L2.md`) | Every atom matches its entry in both themes | | Not started |
 | L3 | Molecules, menus and overlays | 25 shared molecules and organisms: Field, Segmented control, Menu, Modal, Confirm dialog, the image dialogs, Card, Toast, Empty and Error states (`PHASE-L3.md`) | Every menu and Toast is dark; every field is filled | | Not started |
 | L4 | Shell | The Sidebar, Page header, App shell and their molecules (`PHASE-L4.md`) | Every Sidebar route sits on the white shell with the new header | | Not started |
-| L5 | Brand Templates | The member library, template page, fill panel, bulk fill and the public fill page (`PHASE-L5.md`) | `/templates`, `/templates/:id`, `/templates/:id/bulk`, `/l/:token` match their patterns | Fidelity checker passes | Not started |
+| L5 | Home | The member library, template page, fill panel, bulk fill and the public fill page (`PHASE-L5.md`) | `/templates`, `/templates/:id`, `/templates/:id/bulk`, `/l/:token` match their patterns | Fidelity checker passes | Not started |
 | L6 | Generate | Generate home, chat, history and the template chat (`PHASE-L6.md`) | `/generate`, `/generate/c/:id`, `/generate/history`, `/templates/:id/chat` match | | Not started |
 | L7 | Create templates | The library, New template, the template page and the public link page editor (`PHASE-L7.md`) | `/template-builder`, `/start`, `/:id/overview`, `/:id/links/:linkId` match | Fidelity checker passes | Not started |
-| L8 | The editor | The editor's top bar, panels, stage controls, Inspector and Pop-ups, the dialogs it opens and the canvas chrome (40 Spec components, 10 Roadmap left out) (`PHASE-L8.md`) | `/template-builder/:id` matches in Design and Form, both themes | Fidelity checker passes; stop for CJ if a render changes | Not started |
+| L8 | The editor | The editor's top bar, panels, stage controls, Inspector and Pop-ups, the dialogs it opens and the canvas chrome (43 Spec components, 7 Roadmap left out), with blend modes and constraints on template fields (J44) (`PHASE-L8.md`) | `/template-builder/:id` matches in Design and Form, both themes | Fidelity checker passes; stop for CJ if a render changes | Not started |
 | L9 | Brand Studio | The overview and every manager (11 Spec components, 23 Roadmap or Exploration left out) (`PHASE-L9.md`) | Every `/brand-studio` route restyled, layout and function kept (D10) | | Not started |
 | L10 | Insights | Filters, summary, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`) | `/insights` matches | | Not started |
 | L11 | Settings, sign in and onboarding | Settings nav and cards, and the sign in and onboarding screens (`PHASE-L11.md`) | `/settings/*`, sign in and `/onboarding` match | | Not started |
@@ -222,9 +222,9 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Crumb rename](../../design-system/components/molecules.md#crumb-rename) | Molecule | Spec | `2170:527` | `CrumbRename` |
 | [Canvas selection](../../design-system/components/molecules.md#canvas-selection) | Molecule | Spec | `2170:560` | `FieldOverlayEditor` |
 | [Field crash fallback](../../design-system/components/molecules.md#field-crash-fallback) | Molecule | Spec | `2175:1663` | `FieldCrashFallback` |
-| [Constraints pop-up](../../design-system/components/organisms.md#constraints-pop-up) | Organism | Roadmap | `2170:227` | None yet |
-| [Blend mode pop-up](../../design-system/components/organisms.md#blend-mode-pop-up) | Organism | Roadmap | `2170:291` | None yet |
-| [Snap guides](../../design-system/components/molecules.md#snap-guides) | Molecule | Roadmap | `2170:574` | None yet |
+| [Constraints pop-up](../../design-system/components/organisms.md#constraints-pop-up) | Organism | Spec | `2170:227` | None yet |
+| [Blend mode pop-up](../../design-system/components/organisms.md#blend-mode-pop-up) | Organism | Spec | `2170:291` | None yet |
+| [Snap guides](../../design-system/components/molecules.md#snap-guides) | Molecule | Spec | `2170:574` | None yet |
 
 ### L9
 
@@ -303,7 +303,7 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Action bar](../../design-system/components/molecules.md#action-bar) | Molecule | Spec | `2052:194` | The sticky download bar in `brand-templates.css` |
 | [Tab bar](../../design-system/components/organisms.md#tab-bar) | Organism | Spec | `2051:1964` | None yet |
 | [Sheet](../../design-system/components/organisms.md#sheet) | Organism | Spec | `2053:197` | None yet |
-| [Phone/Brand Templates](../../design-system/components/patterns.md#phone-brand-templates) | Pattern | Spec | `2054:161` | `PlatformShelf` at 390 |
+| [Phone/Home](../../design-system/components/patterns.md#phone-home) | Pattern | Spec | `2054:161` | `PlatformShelf` at 390 |
 | [Phone/Fill](../../design-system/components/patterns.md#phone-fill) | Pattern | Spec | `2054:544` | The fill page and public link at 390 |
 | [Phone/Generate](../../design-system/components/patterns.md#phone-generate) | Pattern | Spec | `2055:382` | `GeneratePage` at 390 |
 | [Phone/Generate thread](../../design-system/components/patterns.md#phone-generate-thread) | Pattern | Spec | `2055:550` | The chat thread at 390 |
