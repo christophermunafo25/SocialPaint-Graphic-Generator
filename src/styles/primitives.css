@@ -1552,6 +1552,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-chip__count {
   color: var(--text-secondary);
 }
+.ui-chip:disabled .ui-chip__count {
+  color: var(--text-disabled);
+}
 
 /* ── Platform chip (53:96): 32 tall (size/control-md, its hairline edge
    inside) at radius/sm, so it lines up with the Medium Search Field and
@@ -1636,8 +1639,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   height: var(--size-control-xs);
 }
 .ui-color-dot[data-selected] {
-  outline: 1.5px solid var(--text-primary);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--text-primary); /* as drawn (16:196) */
+  outline-offset: var(--focus-offset);
 }
 
 /* ── A detail on a message. Editable (the composer) it is the Chip with its
@@ -1678,8 +1681,8 @@ button.ui-detail-tag__value {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Badge (Studio Components, Badge 6:136): a 24 badge at radius/tag in
-   Label/XS naming a state. ── */
+/* ── Badge (7:280): a 20 pill at radius/full in Label/XS naming a state.
+   ── */
 .ui-badge {
   box-sizing: border-box;
   display: inline-flex;

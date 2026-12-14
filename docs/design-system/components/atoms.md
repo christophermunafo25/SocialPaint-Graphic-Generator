@@ -230,9 +230,9 @@ Multi-line type-in, same treatment as Input.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 
-**Tokens.** As Input; Body/M; padding 12.
+**Tokens.** As Input; Body/M; padding 12 above and below, 16 at the sides.
 
-**Code notes.** value = Value; Touch comes from the field context below 1024.
+**Code notes.** value = Value; on a coarse pointer the value is 16 so iOS never zooms.
 
 <a id="checkbox"></a>
 
@@ -332,7 +332,7 @@ One option inside a Segmented control. Never used alone.
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.
+**Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.
 
 **Code notes.** selected, disabled, icon = Content Icon; Density comes from its Segmented control.
 
@@ -491,7 +491,7 @@ A person, shown as a photo or initials.
 
 **Properties.** Size 24 | 30 | 36. Initials (text).
 
-**States and look.** Initials Label/XS on surface/sunken; an image fill replaces it when there is a photo.
+**States and look.** Initials Label/XS at 24 and 30, Label/M at 36, on surface/sunken; an image fill replaces it when there is a photo.
 
 **Accessibility.** Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.
 

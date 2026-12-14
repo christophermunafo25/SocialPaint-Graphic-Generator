@@ -337,7 +337,9 @@ export const SPECIMENS: Record<string, Specimen> = {
         tone={
           (values.Style ?? values.Tone) === "Danger"
             ? "error"
-            : ((values.Style ?? values.Tone).toLowerCase() as BadgeTone)
+            : (values.Style ?? values.Tone) === "Inverse"
+              ? "neutral"
+              : ((values.Style ?? values.Tone).toLowerCase() as BadgeTone)
         }
       >
         {texts[0]}

@@ -103,7 +103,7 @@ export interface TagProps extends ButtonAttrs {
   icon?: IconComponent;
 }
 
-/** Tag (Figma 2212:143): a 24 pill in Label/XS. A tag is text, not a
+/** Tag (Figma 16:174): a 24 pill in Label/XS. A tag is text, not a
  * control. With onClick it is a button (a field the template still needs,
  * in Outline with a plus), which hovers and takes the ring. */
 export const Tag = React.forwardRef<HTMLButtonElement, TagProps>(function Tag(

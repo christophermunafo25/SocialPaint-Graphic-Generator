@@ -144,11 +144,11 @@
       "api": "Density Default | Touch (Touch/Value at 16). State Default | Hover | Focus | Error | Disabled. Value (text).",
       "states": "As Input. Corners: radius/control.",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
-      "tokens": "As Input; Body/M; padding 12.",
+      "tokens": "As Input; Body/M; padding 12 above and below, 16 at the sides.",
       "code": {
         "component": "TextArea",
         "file": "src/app/components/primitives/Field.tsx",
-        "notes": "value = Value; Touch comes from the field context below 1024."
+        "notes": "value = Value; on a coarse pointer the value is 16 so iOS never zooms."
       },
       "composedOf": []
     },
@@ -252,7 +252,7 @@
       "api": "Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).",
       "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in a 40 track (Default), 26 in a 30 track (Compact), at radius/md (7) so the corner stays concentric with the radius/lg (9) track at its 2 inset (J56).",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
-      "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.",
+      "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.",
       "code": {
         "component": "Segment",
         "file": "src/app/components/primitives/Toggles.tsx",
@@ -360,7 +360,7 @@
         "Workspaces: use the square initials mark (Workspace row, Workspace switcher)."
       ],
       "api": "Size 24 | 30 | 36. Initials (text).",
-      "states": "Initials Label/XS on surface/sunken; an image fill replaces it when there is a photo.",
+      "states": "Initials Label/XS at 24 and 30, Label/M at 36, on surface/sunken; an image fill replaces it when there is a photo.",
       "accessibility": "Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.",
       "tokens": "surface/sunken, text/primary, radius/full.",
       "code": {
@@ -861,7 +861,7 @@
       "api": "Density Default | Compact. Count 2 | 3 | 4.",
       "states": "Track segment/track (the field color in both themes), 2 padding, radius/lg (9). Exactly one Selected for a choice; none for an action group. Default track at size/control (40), Compact 30 (J55).",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
-      "tokens": "segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.",
+      "tokens": "segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/lg.",
       "code": {
         "component": "SegmentedControl",
         "file": "src/app/components/primitives/Toggles.tsx",

@@ -1216,7 +1216,7 @@ Chooses one of two to four options that stay visible, or groups related one-shot
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.
+**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/lg.
 
 **Built from.** [Segment](atoms.md#segment)
 

@@ -178,11 +178,11 @@ export const TriggerButton = React.forwardRef<
       onClick={onOpen}
       onKeyDown={onKeyDown}
       className={className ?? "ui-reset ui-fill ui-ring ui-select"}
-      data-density={className ? undefined : "default"}
+      data-density={className ? undefined : "compact"}
       data-placeholder={value ? undefined : true}
       style={triggerStyle}
     >
-      <span className="ui-select__value t-body-m" style={value ? previewStyle : undefined}>
+      <span className="ui-select__value t-compact-value" style={value ? previewStyle : undefined}>
         {value || placeholder}
       </span>
       {lockedHint ? (
