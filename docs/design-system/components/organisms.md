@@ -54,16 +54,16 @@ Groups related content on a page.
 
 **Avoid**
 
-- Shadows: cards are flat.
+- A border at rest: Elevation/Card gives the edge (J49).
 - Cards inside cards.
 
 **Properties.** State Default | Hover | Loading.
 
-**States and look.** surface/card, border/raised (border/card-hover when the whole card is a link), radius/card; Loading swaps content for Skeletons of the same shape.
+**States and look.** surface/card with Elevation/Card and no border (J49); a card that is a link shows a border/card-hover hairline on hover. radius/card; Loading swaps content for Skeletons of the same shape.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, border/raised, border/card-hover, radius/card.
+**Tokens.** surface/card, Elevation/Card, border/card-hover, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button)
 

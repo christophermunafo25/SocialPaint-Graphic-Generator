@@ -4,7 +4,7 @@ Part of the component library program. Run it the way `IMPLEMENT.md` says: read 
 
 ## Goal
 
-The shared molecules and organisms every area uses match the library: filled fields with their labels, raised segmented controls, dark menus and Toasts, flat cards, glass dialogs over a blurred backdrop (J48), and the shared feedback states.
+The shared molecules and organisms every area uses match the library: filled fields with their labels, raised segmented controls, dark Toasts, cards with `Elevation/Card` (J49), glass dialogs over a blurred backdrop (J48), and the shared feedback states.
 
 ## Build
 
@@ -41,7 +41,7 @@ The shared molecules and organisms every area uses match the library: filled fie
 - **Menu, Menu item, Menu row, Menu label**: glass in both themes (the surface beneath at 65%, J40 and J48), `radius/lg`, 4 padding, `Elevation/Glass`, rows 28 tall, Danger last after a Divider. Add `MenuRow` to `Menu.tsx` and move `AttachMenu` onto it. Select's open list uses the Menu surface.
 - **Toast**: dark, bottom center, one at a time, 5 seconds or until its action, waits while hovered or focused.
 - **Modal**: glass (the surface beneath at 65%, `Elevation/Glass`, no border) over `surface/backdrop` with `backdrop-filter: var(--elevation-backdrop)` (J48), `radius/card`, close top right, focus trapped and returned.
-- **Card**: flat on `border/raised`, `radius/lg`, padding 20, header in Title/Card.
+- **Card**: `surface/card` with `box-shadow: var(--elevation-card)` and no border (J49), a `border/card-hover` hairline on hover when the card is a link, `radius/card`, padding 20, header in Title/Card.
 - **Section heading**: a shared component (out of `PlatformShelf` and the other places that draw one), Label/L with an optional count and actions, content 16 below.
 - **Alert, Empty state, Error state, Save status, Table row, Option tile, Upload, Metric, Search field, Breadcrumb, Tabs, Platform chip**: match the entries. Save status keeps Undo live after save only in L9 where its behavior changes.
 
@@ -51,4 +51,4 @@ Banner and Sub nav item (Roadmap, L9). Area patterns.
 
 ## Done when
 
-Every menu, open Select, Tooltip and Toast is dark in both themes; every field is filled; every card is flat; every dialog and pop-up is glass over the page (J48); `fit` passes on every route that renders a changed component.
+Every menu, open Select, Tooltip and Toast is dark in both themes; every field is filled; every card is solid with `Elevation/Card`; every dialog and pop-up is glass over the page (J48); `fit` passes on every route that renders a changed component.

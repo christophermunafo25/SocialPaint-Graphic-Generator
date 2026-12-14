@@ -1363,6 +1363,18 @@
         },
         "$description": "Color of Elevation/Thumb."
       },
+      "card": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-5}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-5}",
+            "dark": "{primitive.alpha.black-20}"
+          },
+          "ai.socialpaint.css": "--shadow-card"
+        },
+        "$description": "The slight drop shadow under a card (J49): far lighter and closer than glass/shadow, so cards sit close to the page and only what floats looks raised."
+      },
       "composer-near": {
         "$type": "color",
         "$value": "{primitive.alpha.black-5}",
@@ -2260,6 +2272,47 @@
           }
         ],
         "$description": "The floating glass (D39): 0.25 hairlines on glass/edge at the left and right edges, Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion), a soft shadow on glass/shadow and highlights on glass/highlight at the top and bottom, over the surface it floats on at 65% (bind the fill to that surface token), no border. Code: background color-mix(in srgb, var(--surface) 65%, transparent), the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). On everything that floats over content: the Download, Action and Tab bars, the Generate composer, menus, pop-ups, dialogs and phone Sheets (J48)."
+      },
+      "Card": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0.25px",
+            "offsetY": "0px",
+            "blur": "0.5px",
+            "spread": "0px",
+            "color": "{color.glass.edge}"
+          },
+          {
+            "offsetX": "-0.25px",
+            "offsetY": "0px",
+            "blur": "0.5px",
+            "spread": "0px",
+            "color": "{color.glass.edge}"
+          },
+          {
+            "offsetX": "1px",
+            "offsetY": "2px",
+            "blur": "6px",
+            "spread": "0px",
+            "color": "{color.shadow.card}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "1px",
+            "blur": "4px",
+            "spread": "0px",
+            "color": "{color.glass.highlight}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "-1px",
+            "blur": "4px",
+            "spread": "0px",
+            "color": "{color.glass.highlight}"
+          }
+        ],
+        "$description": "Cards (J49): the glass layers without the glass, with a slight drop shadow so cards sit close to the page. 0.25 hairlines on glass/edge at the left and right edges, a 1 2 6 shadow on shadow/card and highlights on glass/highlight at the top and bottom, on a solid surface/card and no border. Thumbnail-led cards carry it on their stage well. Code: box-shadow var(--elevation-card)."
       },
       "Backdrop": {
         "$extensions": { "ai.socialpaint.backdrop": { "type": "BACKGROUND_BLUR", "radius": 16 } },

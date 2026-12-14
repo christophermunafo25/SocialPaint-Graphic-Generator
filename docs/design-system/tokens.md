@@ -33,8 +33,8 @@ Start from the role, never from the color you see.
 | You need | Use |
 |---|---|
 | The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
-| A card | `surface/card` with `border/raised` (`border/card-hover` on hover when the whole card is a link) |
-| A thumbnail that leads a card | A `surface/stage` well with a `border/raised` hairline at `radius/lg`, no card frame around it |
+| A card | `surface/card` with `Elevation/Card` and no border; a `border/card-hover` hairline on hover when the whole card is a link (J49) |
+| A thumbnail that leads a card | A `surface/stage` well with `Elevation/Card` at `radius/card` and no border, no card frame around it (J49) |
 | A panel | `surface/raised` with `border/raised` |
 | A menu, open Select, pop-up, dialog or Sheet | Glass: the surface beneath at 65% with `Elevation/Glass` and no border; a dialog or Sheet sits on `surface/backdrop` with `Elevation/Backdrop` (J48) |
 | A Tooltip or Toast | `menu/surface` with `menu/border`, text on `menu/text` and `menu/text-secondary`, hover `menu/hover` |
@@ -108,7 +108,7 @@ Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) 
 | `--elevation-2-overlay` | 10, in `primitives.css`, `socialpaint.css`, `template-builder.css`, `brand-studio.css`, `builder/IconPicker.tsx` | `--elevation-overlay` |
 | `--elevation-3-floating` | 2, in `primitives.css`, `auth.css` | `--elevation-floating` |
 | `--elevation-1-raised` | 2, in `template-builder.css` | Nothing: it resolved to transparent. Delete the declaration |
-| `--shadow-raised` | 2, in `brand-templates.css`, `socialpaint.css` | Nothing: cards are flat. Delete the declaration |
+| `--shadow-raised` | 2, in `brand-templates.css`, `socialpaint.css` | `--elevation-card` where it sits on a card (J49); delete the declaration |
 | `--glow-accent`, `--glow-accent-shadow`, `--bevel-top`, `--bevel-bottom` | none | Nothing |
 | `--type-size-24`, `--type-size-30`, `--type-size-40`, `--type-size-44` | none | Nothing; the text styles carry their sizes |
 
@@ -158,6 +158,7 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `Elevation/Composer` | Unused | The Generate composer moved to glass (D39); remove in L6 |
 | `alpha/black-20`, `surface/backdrop`, `Elevation/Backdrop` | Added | The light, blurred dim behind a glass dialog or Sheet; `surface/scrim` keeps dimming photos (J48) |
 | Every glass fill | 70% to 65% | All glass is the surface beneath at 65%, and pop-ups, dialogs and Sheets are glass (J48) |
+| `Elevation/Card`, `shadow/card` | Added again | Cards carry the glass edge and highlights with a slight 1 2 6 shadow on a solid fill and drop their border (J49), which ends D12 |
 | The six Title styles, `type/size/28` | Titles to -4% (D41); Title/Page to 28/34 on the new `type/size/28` (D42) | CJ, 2026-12-13, resolving the library against main |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.

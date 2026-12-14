@@ -1908,6 +1908,21 @@
       "scopes": ["EFFECT_COLOR"],
       "description": "Color of Elevation/Thumb."
     },
+    "shadow/card": {
+      "css": "--shadow-card",
+      "light": "alpha/black-5",
+      "dark": "alpha/black-20",
+      "resolved": {
+        "light": "#0000000D",
+        "dark": "#00000033"
+      },
+      "primitive": {
+        "light": "alpha/black-5",
+        "dark": "alpha/black-20"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The slight drop shadow under a card (J49): far lighter and closer than glass/shadow, so cards sit close to the page and only what floats looks raised."
+    },
     "glass/highlight": {
       "css": "--glass-highlight",
       "light": "alpha/white-10",
@@ -2929,6 +2944,51 @@
           "blur": 25,
           "spread": 0,
           "colorVar": "glass/shadow"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": -1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        }
+      ]
+    },
+    "Elevation/Card": {
+      "description": "Cards (J49): the glass layers without the glass, with a slight drop shadow so cards sit close to the page. 0.25 hairlines on glass/edge at the left and right edges, a 1 2 6 shadow on shadow/card and highlights on glass/highlight at the top and bottom, on a solid surface/card and no border. Thumbnail-led cards carry it on their stage well. Code: box-shadow var(--elevation-card).",
+      "layers": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": -0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 1,
+          "y": 2,
+          "blur": 6,
+          "spread": 0,
+          "colorVar": "shadow/card"
         },
         {
           "type": "INNER_SHADOW",

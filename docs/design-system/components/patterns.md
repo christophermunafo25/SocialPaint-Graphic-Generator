@@ -184,6 +184,8 @@ The Fonts and Type styles list card.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Font row](molecules.md#font-row), [Type style row](molecules.md#type-style-row)
 
 **Code notes.** TypeStylesDetail.
@@ -262,6 +264,8 @@ Each role a color plays.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Color role row](molecules.md#color-role-row)
 
 **Code notes.** Roadmap.
@@ -298,6 +302,8 @@ A color scheme with usage.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** Elevation/Card on the swatch tile (J49).
+
 **Code notes.** Roadmap.
 
 <a id="type-specimen-card"></a>
@@ -312,6 +318,8 @@ The brand font with how it is used.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Code notes.** Roadmap.
 
 <a id="type-roles-card"></a>
@@ -325,6 +333,8 @@ Brand type roles on their scale.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Type role row](molecules.md#type-role-row)
 
@@ -342,6 +352,8 @@ Brand elements with usage.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Element item](molecules.md#element-item)
 
 **Code notes.** Roadmap.
@@ -357,6 +369,8 @@ The rules of one brand element.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Spec row](molecules.md#spec-row)
 
@@ -374,6 +388,8 @@ Rules learned from edits.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Proposed rule row](molecules.md#proposed-rule-row)
 
 **Code notes.** Roadmap.
@@ -390,6 +406,8 @@ What Generate learned from references.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Measure row](molecules.md#measure-row)
 
 **Code notes.** Roadmap.
@@ -405,6 +423,8 @@ A reference graphic Generate learns from.
 **Properties.** Status Learned | Needs a look. Name (text).
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** Elevation/Card on the preview (J49).
 
 **Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
 
@@ -425,6 +445,8 @@ References per use case.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Measure row](molecules.md#measure-row), [Button](atoms.md#button)
 
@@ -519,6 +541,8 @@ Every size and variation as real renders.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Variation item](molecules.md#variation-item), [Preview well](atoms.md#preview-well)
 
 <a id="hub-card-what-members-fill"></a>
@@ -537,6 +561,8 @@ The fields members fill and the caption.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Member field row](molecules.md#member-field-row), [Caption box](molecules.md#caption-box)
 
 <a id="hub-card-public-links"></a>
@@ -554,6 +580,8 @@ The template public links and Bulk fill.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Button](atoms.md#button), [Link row](molecules.md#link-row), [Row link](molecules.md#row-link)
 
@@ -869,6 +897,8 @@ A template still in progress.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
 
 **Code notes.** Roadmap.
@@ -893,6 +923,8 @@ Results of the last Test run.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Issue callout](molecules.md#issue-callout), [Check row](molecules.md#check-row)
 
 **Code notes.** Roadmap: Test mode.
@@ -916,6 +948,8 @@ Exports over 30 days.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Metric](molecules.md#metric)
 
@@ -1090,6 +1124,8 @@ A generated post.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Segmented control](molecules.md#segmented-control), [Icon button](atoms.md#icon-button), [Preview well](atoms.md#preview-well), [Button](atoms.md#button)
 
 <a id="variation-tile"></a>
@@ -1187,11 +1223,11 @@ A template in a card grid.
 
 **Avoid**
 
-- A card frame around the thumbnail: the thumbnail leads and carries the border.
+- A card frame around the thumbnail: the thumbnail leads and carries the card shadow.
 
 **Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
 
-**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
+**States and look.** Thumbnail first: Preview well at the template's aspect with Elevation/Card at radius/card and no border (J49); on hover a border/card-hover hairline and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
 
 **Accessibility.** The card is a link to the template; More is a labelled Icon button.
 
@@ -1245,6 +1281,8 @@ The member fill panel on a template page.
 **States and look.** Switching size or variation keeps everything typed.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
 
@@ -1313,7 +1351,7 @@ The last step of Bulk fill: graphics rendering one row at a time, then what came
 
 **Accessibility.** The Progress bar is labelled Bulk export progress; the result title is announced.
 
-**Tokens.** surface/raised, border/raised, radius/card, Label/L, Body/S.
+**Tokens.** surface/raised, Elevation/Card, radius/card, Label/L, Body/S.
 
 **Built from.** [Progress bar](atoms.md#progress-bar), [Button](atoms.md#button)
 
@@ -1367,11 +1405,11 @@ A written summary of the period.
 
 **Properties.** No properties.
 
-**States and look.** wash/green surface with a tint/green edge. The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
+**States and look.** wash/green surface with Elevation/Card and no border (J49). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** wash/green, tint/green, text/primary, text/secondary, surface/card, Body/L.
+**Tokens.** wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.
 
 <a id="insights-filters"></a>
 
@@ -1440,6 +1478,8 @@ Daily bars for the chosen metric.
 
 **Accessibility.** The chart has an aria-label summary and a visually hidden data table.
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Segmented control](molecules.md#segmented-control), [Tooltip](atoms.md#tooltip)
 
 <a id="ranked-list-card"></a>
@@ -1459,6 +1499,8 @@ A ranked list with share bars.
 **States and look.** Bars scale to the top item.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Button](atoms.md#button)
 
@@ -1680,6 +1722,8 @@ One card per topic on a Settings page.
 **States and look.** Danger zone has a feedback/error-surface edge; destructive buttons stay on the right. Transfer is disabled while you are the only member; its Tooltip says why.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Button](atoms.md#button), [Workspace row](molecules.md#workspace-row), [Field](molecules.md#field), [Setting row](molecules.md#setting-row), [Invite bar](molecules.md#invite-bar), [Member row](molecules.md#member-row), [Link table row](molecules.md#link-table-row), [Metric](molecules.md#metric)
 

@@ -77,7 +77,7 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |
 | App shell | White shell (`surface/shell`) for Sidebar and main, hairlines between regions | Main on `surface/page` | L4 |
 | Top bars | 48 tall | 56 | L7, L8 |
-| Cards | Thumbnail first, the preview carries the border | Framed cards with the preview inset | L5, L7 |
+| Cards | Thumbnail first, the preview carries the card; every card is solid with `Elevation/Card` and no border (J49) | Framed cards with the preview inset, a `border/raised` border and no shadow | L3 (Card), L5, L7, L9, L10, L11 |
 | Stat card | A molecule with sparkline and Delta pill | KPI cards in `Dashboard` | L10 |
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |

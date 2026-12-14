@@ -314,6 +314,7 @@
   --logo-mark: var(--green-slime); /* logo/mark */
   --shadow-floating: var(--alpha-black-10); /* shadow/floating */
   --shadow-thumb: var(--alpha-black-10); /* shadow/thumb */
+  --shadow-card: var(--alpha-black-5); /* shadow/card */
   --glass-highlight: var(--alpha-white-10); /* glass/highlight */
   --glass-edge: var(--alpha-black-35); /* glass/edge */
   --glass-shadow: var(--alpha-black-10); /* glass/shadow */
@@ -430,6 +431,7 @@
   --logo-mark: var(--green-slime); /* logo/mark */
   --shadow-floating: var(--alpha-black-30); /* shadow/floating */
   --shadow-thumb: var(--alpha-black-30); /* shadow/thumb */
+  --shadow-card: var(--alpha-black-20); /* shadow/card */
   --glass-highlight: var(--alpha-white-10); /* glass/highlight */
   --glass-edge: var(--alpha-white-10); /* glass/edge */
   --glass-shadow: var(--alpha-black-30); /* glass/shadow */
@@ -448,6 +450,10 @@
     6px 6px 25px 0 var(--glass-shadow), inset 0 1px 4px 0 var(--glass-highlight),
     inset 0 -1px 4px 0 var(--glass-highlight);
   --elevation-glass-backdrop: blur(16px) saturate(180%);
+  --elevation-card:
+    inset 0.25px 0 0.5px 0 var(--glass-edge), inset -0.25px 0 0.5px 0 var(--glass-edge),
+    1px 2px 6px 0 var(--shadow-card), inset 0 1px 4px 0 var(--glass-highlight),
+    inset 0 -1px 4px 0 var(--glass-highlight);
   --elevation-backdrop: blur(8px);
 }
 

@@ -109,11 +109,11 @@ One color, logo or image in a Brand Studio manager grid.
 
 **Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
 
-**States and look.** Thumbnail first: the preview carries a border/raised hairline at radius/card (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
+**States and look.** Thumbnail first: the preview carries Elevation/Card at radius/card with no border, and a border/card-hover hairline on hover (J49); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
 
 **Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
 
-**Tokens.** border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.
+**Tokens.** Elevation/Card, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Tag](atoms.md#tag)
 
@@ -1379,7 +1379,7 @@ One past Generate chat.
 
 **Accessibility.** The card is a link to the chat.
 
-**Tokens.** surface/stage, border/raised, Label/M, Caption/M, radius/card.
+**Tokens.** surface/stage, Elevation/Card, Label/M, Caption/M, radius/card.
 
 **Code notes.** HistoryCard.
 
@@ -1492,7 +1492,7 @@ A headline number for Insights.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
+**Tokens.** surface/card, Elevation/Card, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
 
 **Built from.** [Delta pill](atoms.md#delta-pill)
 
