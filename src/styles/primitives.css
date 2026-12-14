@@ -1097,13 +1097,14 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
    16 knob, 2 in from each end, in control/thumb. On is control/on; off is
    control/track with a border/control hairline (the entry's state text).
    The knob lifts on Elevation/Thumb. Hover recolours the track. Disabled
-   on is action/disabled under a surface/raised knob. ── */
+   off keeps control/track under a border/strong edge; disabled on is
+   action/disabled under a surface/raised knob; either way the label goes
+   to text/disabled (CJ, 2026-12-14). ── */
 .ui-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  isolation: isolate; /* keeps the halo above what the switch sits on */
   cursor: pointer;
 }
 /* The input covers the switch and its label, and 2 above and below the
@@ -1172,13 +1173,18 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   outline-offset: var(--focus-offset);
 }
 .ui-switch[data-disabled] {
+  color: var(--text-disabled);
   cursor: default;
 }
+.ui-switch[data-disabled] > :not(.ui-switch__input, .ui-switch__track) {
+  color: var(--text-disabled);
+}
 .ui-switch[data-disabled] .ui-switch__track {
-  box-shadow: none;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
 }
 .ui-switch[data-disabled][data-checked] .ui-switch__track {
   background: var(--action-disabled);
+  box-shadow: none;
 }
 .ui-switch[data-disabled] .ui-switch__knob {
   box-shadow: none;
@@ -1189,9 +1195,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 
 /* ── Checkbox (7:160) and Radio (7:173): a 16 mark with a Body/M label,
    8 apart, over a native input. Off is surface/field with a border/control
-   edge; on is control/on with the mark on control/on-mark. Hover fills an
-   empty box with state/hover. Disabled on is action/disabled under an
-   icon/disabled mark. The box keeps a hairline of room in every state, so
+   edge; on is control/on with the mark on control/on-mark. Hover fills the
+   box with state/hover off and action/primary-hover on. Disabled off takes
+   a border/strong edge, disabled on is action/disabled under an
+   icon/disabled mark, and the label goes to text/disabled. The box keeps a hairline of room in every state, so
    the ring never moves. ── */
 .ui-check {
   position: relative;
@@ -1228,15 +1235,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-check[data-kind="radio"] .ui-check__box {
   border-radius: var(--radius-full);
 }
-/* Hover fills an empty box with state/hover (7:160, 7:173); a checked box
-   keeps control/on. */
+/* Hover recolours the box (7:160, 7:173): off takes state/hover, on
+   action/primary-hover, as the Toggle does (CJ, 2026-12-14). */
 @media (hover: hover) {
   .ui-check:not([data-disabled]):hover .ui-check__box:not([data-on]) {
     background: var(--state-hover);
   }
+  .ui-check:not([data-disabled]):hover .ui-check__box[data-on] {
+    background: var(--action-primary-hover);
+  }
 }
 .ui-check[data-demo-state="hover"] .ui-check__box:not([data-on]) {
   background: var(--state-hover);
+}
+.ui-check[data-demo-state="hover"] .ui-check__box[data-on] {
+  background: var(--action-primary-hover);
 }
 .ui-check__box[data-on] {
   border-color: transparent;
@@ -1282,7 +1295,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--text-disabled);
   cursor: default;
 }
-.ui-check[data-disabled]:not([data-kind="radio"]) .ui-check__box {
+.ui-check[data-disabled] .ui-check__box {
   border-color: var(--border-strong);
 }
 .ui-check[data-disabled] .ui-check__box[data-on] {

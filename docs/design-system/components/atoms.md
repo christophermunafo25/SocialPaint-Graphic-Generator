@@ -252,7 +252,7 @@ A yes or no choice inside a list or a form that is saved later.
 
 **Properties.** Value Off | On | Mixed. State Default | Hover | Focus | Disabled.
 
-**States and look.** Off surface/field with a border/control edge; On control/on with a control/on-mark check; 16 box at radius/xs.
+**States and look.** Off surface/field with a border/control edge; On control/on with a control/on-mark check; 16 box at radius/xs. Hover fills the box with state/hover Off and action/primary-hover On. Disabled Off takes a border/strong edge; Disabled On is action/disabled under an icon/disabled mark; the label goes to text/disabled.
 
 **Accessibility.** Native checkbox. Space toggles. Mixed sets aria-checked=mixed.
 
@@ -278,7 +278,7 @@ One choice among a few visible options in a form.
 
 **Properties.** Value Off | On. State Default | Hover | Focus | Disabled.
 
-**States and look.** Off surface/field with border/control; On control/on with a 6px control/on-mark dot.
+**States and look.** Off surface/field with border/control; On control/on with a 6px control/on-mark dot. Hover fills the circle with state/hover Off and action/primary-hover On. Disabled Off takes a border/strong edge; Disabled On is action/disabled under an icon/disabled dot; the label goes to text/disabled.
 
 **Accessibility.** Native radio inside a named group. Arrow keys move the choice.
 
@@ -302,7 +302,7 @@ A setting that takes effect the moment it changes.
 
 **Properties.** Value On | Off. State Default | Hover | Focus | Disabled.
 
-**States and look.** On control/on; Off control/track with a border/control edge; the knob is control/thumb with Elevation/Thumb. 34 by 20 in both densities.
+**States and look.** On control/on; Off control/track with a border/control edge; the knob is control/thumb with Elevation/Thumb, 16 and 2 in from each end. 34 by 20 in both densities. Hover recolours the track: state/pressed Off, action/primary-hover On. Disabled Off keeps control/track under a border/strong edge; Disabled On is action/disabled under a surface/raised knob; the label goes to text/disabled.
 
 **Accessibility.** role=switch with aria-checked. Space toggles. Takes effect at once, so no Save.
 
