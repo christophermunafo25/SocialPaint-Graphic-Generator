@@ -118,7 +118,7 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
           maxHeight: "80dvh",
           background: "var(--surface-raised)",
           border: "1px solid var(--border-subtle)",
-          borderRadius: "var(--radius-xl)",
+          borderRadius: "var(--radius-card)",
           padding: "var(--space-24)",
         }}
       >

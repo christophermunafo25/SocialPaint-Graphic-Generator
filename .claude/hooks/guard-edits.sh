@@ -36,7 +36,7 @@ case "$REL" in
     done
     ;;
   src/styles/tokens.css)
-    echo "Blocked: src/styles/tokens.css is generated. Change design/tokens/master.tokens.json through the Figma export, then run npm run tokens." >&2
+    echo "Blocked: src/styles/tokens.css is generated. Change the library file in Figma, re-export design/tokens/library/library.tokens.json (docs/design-system/tokens.md section 5), then run npm run tokens." >&2
     exit 2
     ;;
   test/fidelity/fixtures/*/golden.png)

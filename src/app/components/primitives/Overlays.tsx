@@ -122,7 +122,11 @@ function Hint({
 
   const child = children as React.ReactElement<React.HTMLAttributes<HTMLElement>>;
   const own = child.props;
+  // data-tooltip marks the control as carrying a Tooltip, so the fit check
+  // (scripts/new-look/shots.mjs) knows a truncated label keeps its text.
+  const marker = { "data-tooltip": "" } as React.HTMLAttributes<HTMLElement>;
   const trigger = React.cloneElement(child, {
+    ...marker,
     onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
       own.onPointerEnter?.(e);
       if (e.pointerType !== "touch") showSoon();

@@ -37,7 +37,7 @@ Start from the role, never from the color you see.
 | A thumbnail that leads a card | A `surface/stage` well with a `border/raised` hairline at `radius/lg`, no card frame around it |
 | A panel, pop-up or dialog | `surface/raised` with `border/raised` |
 | A menu, open Select, Tooltip or Toast | `menu/surface` with `menu/border`, text on `menu/text` and `menu/text-secondary`, hover `menu/hover` |
-| An input, text area or search field | `field/fill` with no border, `field/fill-hover` on hover, a 1px `focus/ring` when focused, a 1px `feedback/error` when invalid |
+| An input, text area or search field | `field/fill` with no border (in Dark `gray/850`, lighter than the surface it sits on, D24), `field/fill-hover` on hover, a 1px `focus/ring` when focused, a 1px `feedback/error` when invalid |
 | A Select | `select/fill` with `select/border` (`select/border-hover` on hover) |
 | A segmented control | `segment/track`; the selected segment `segment/thumb` with `segment/thumb-border` and `Elevation/Thumb`; hover `segment/hover` |
 | A toggle, checkbox or radio | Off `control/track` (toggle) or `surface/field` (box, radio) with `border/control`; on `control/on` with `control/on-mark`; knob `control/thumb` |
@@ -87,7 +87,7 @@ Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by h
 
 Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) with `design/tokens/library/tokens.css`. Light color values are unchanged; the differences are new tokens, the Figma-inspired scale, the text styles and the effects.
 
-**Added** (no reader yet; the phases that build each component start reading them)
+**Added** (no reader yet except Context, which Phase L1 points every field, button and card rule at; the phases that build each component start reading the rest)
 
 | Group | Names |
 |---|---|
@@ -97,6 +97,7 @@ Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) 
 | Text and icons | `--text-tertiary`, `--text-field-label`, `--icon-default`, `--icon-active`, `--icon-disabled`, `--focus-ring` |
 | Scale | `--size-control-compact` (30), `--stroke-icon` (1.1), `--type-size-8`, `--type-weight-semibold` (600) |
 | Primitives | `--gray-500`, `--alpha-white-10`, `--alpha-white-60` |
+| Context | `--radius-control` (9, 5 in the editor) and `--radius-card` (16, 8 in the editor), set by `[data-context="editor"]` (D38) |
 | Text styles | `--type-compact-section`, `--type-compact-row-label`, `--type-compact-field-label`, `--type-compact-value`, `--type-compact-value-strong` (each with `-tracking`), and the five `.t-compact-*` classes |
 | Effects | `--elevation-overlay`, `--elevation-floating` |
 
@@ -164,7 +165,9 @@ Do not use these in new work. Each has a replacement and leaves when its last us
 | Deprecated | Use instead |
 |---|---|
 | `design/tokens/master.tokens.json`, `design/tokens/figma-export/code.js`, the Studio file as a token source | `design/tokens/library/` and the library file (Phase L1 retires them) |
-| `--elevation-1-raised`, `--elevation-2-overlay`, `--elevation-3-floating`, `--shadow-raised`, `--glow-accent`, `--bevel-*` | Section 6 |
+| `--elevation-2-overlay` | `--elevation-overlay` (`Elevation/Overlay`): menus, pop-ups, popovers, open Selects |
+| `--elevation-3-floating` | `--elevation-floating` (`Elevation/Floating`): dialogs, Toasts, the selection toolbar |
+| `--elevation-1-raised`, `--shadow-raised`, `--glow-accent`, `--bevel-*` | Nothing: surfaces are flat (`foundations.md` section 5). Removed in Phase L1 |
 | `stroke/thin` | `stroke/hairline` |
 | `size/control-lg` outside sign in, onboarding and the phone composer | `size/control-md` |
 | The Compact styles and `size/control-compact` outside the editor rails | Default density (`foundations.md` section 7) |

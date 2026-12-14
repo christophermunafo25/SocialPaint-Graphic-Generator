@@ -123,7 +123,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Page header to its actions | `space/16`; actions `space/8` apart |
 | Card padding | `space/20` (Card, Settings card, Chart card); `space/24` in a Modal |
 | Card header to its content | `space/16` |
-| Between blocks inside a card | `space/12` by default, `space/16` between rows that carry their own padding |
+| Between blocks inside a card | `space/12` by default, `space/16` between rows that carry their own padding; fields in a form inside a card take the form spacing below |
 | Grid gaps (cards, tiles, stats) | `space/16` |
 | Thumbnail to its meta line | `space/8` |
 | Field label to its control | `space/8` in every density, the label flush with the control's edge (D42, J39) |
@@ -201,7 +201,7 @@ Three densities, never mixed in one surface (D28, J29).
 
 | Density | Control height | Field label | Where |
 |---|---|---|---|
-| Default | `size/control-md` 32 (segments 28) | Label/S, `space/12` above | Everywhere outside the editor rails |
+| Default | `size/control-md` 32 (segments 28) | Label/S, `space/8` above (D42, J39) | Everywhere outside the editor rails |
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
 | Touch | `size/touch` 44, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 

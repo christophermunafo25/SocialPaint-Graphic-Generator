@@ -2,7 +2,7 @@ import React from "react";
 import { cx, type IconComponent } from "./cx";
 
 export interface EmptyStateProps {
-  /** Drawn at 18 on a 44 tile. */
+  /** Drawn at 18 on a 40 tile. */
   icon: IconComponent;
   /** What is missing, in Title/Card. */
   title: React.ReactNode;

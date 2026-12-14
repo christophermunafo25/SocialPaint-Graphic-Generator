@@ -252,7 +252,7 @@ export function PublicLinksBody({
         ) : links === null ? (
           <div className="sp-links__rows" role="status" aria-busy="true" aria-label="Loading links">
             <Skeleton width="40%" height={13} />
-            <Skeleton width="100%" height={36} radius="sm" />
+            <Skeleton width="100%" height="var(--size-control-md)" radius="control" />
           </div>
         ) : links.length === 0 ? (
           <p className="t-body-m sp-links__note">No links yet.</p>

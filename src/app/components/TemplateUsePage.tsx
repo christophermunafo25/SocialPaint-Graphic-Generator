@@ -57,10 +57,10 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
             <Skeleton width={80} height={13} />
             <div className="sp-details__fields">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} width="100%" height={36} radius="sm" />
+                <Skeleton key={i} width="100%" height="var(--size-control-md)" radius="control" />
               ))}
             </div>
-            <Skeleton width="100%" height={44} radius="sm" />
+            <Skeleton width="100%" height="var(--size-control-lg)" radius="control" />
           </div>
         </div>
       </Page>

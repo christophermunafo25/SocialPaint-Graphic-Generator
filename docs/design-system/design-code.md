@@ -13,6 +13,8 @@ How a Figma component maps to its React component, what must match between them,
 | A variable | A CSS custom property with the same name, slashes as dashes | The variable's Web code syntax |
 | A text style | A `.t-*` class and `--type-*` properties | `foundations.md` section 2 |
 | An effect style | An `--elevation-*` property | `foundations.md` section 5 |
+| A Density property (Default, Compact, Touch) | Compact in the editor's rails (Inspector, Layers panel, Form panel, Pop-ups), Touch below 1024, Default everywhere else; a component's `density` prop where it has one | `foundations.md` section 7 |
+| The Context collection's Editor mode | `data-context="editor"` on the template editor's root, which sets `--radius-control` and `--radius-card` to 5 and 8 | `foundations.md` section 4, `tokens.md` section 1 |
 | An icon component `Icon/<role>` | `<Role>Icon` from `solar.generated.tsx` or `local.tsx` | `icons.json` |
 
 Where one Figma component maps to a helper inside a larger React component (Kbd inside `SearchField`, Spinner as `Button`'s busy state), the entry says so. Where code has no component yet, the entry says "None yet" or names the phase that adds it. Code Connect is not set up; `components.json` carries the same mapping in a form both the docs and Figma read.
@@ -50,13 +52,10 @@ Nothing is copied by hand from one side to the other. When the library and `comp
 
 ## 4. Known drift
 
-What differs between the library and the code on 2026-12-11, and the phase that closes each item. The whole app also differs by the token values in `tokens.md` section 6 until Phase L1 lands.
+What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and the Modal and the colour popover, which Radix portals to the page body, carry it themselves through `UiContextProvider`).
 
 | Drift | Library | Code today | Closed in |
 |---|---|---|---|
-| Token source | The library file | The Studio export (`master.tokens.json`) | L1 |
-| Text styles | Semi Bold titles, 13 body, the size-based tracking scale, five Compact styles | Medium titles at larger sizes, Studio tracking, no Compact styles | L1 |
-| Effect names | `Elevation/Overlay`, `Elevation/Floating` | `--elevation-2-overlay`, `--elevation-3-floating` | L1 |
 | Fields | Filled, no border, Default and Compact densities | Outlined on `surface/field`, one density | L2 |
 | Icon button sizes | 32, 30, 28, 24 | `md` (36) and `sm` (28) | L2 |
 | Chip count | A Count text property | No count prop | L2 |
@@ -75,7 +74,6 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
 | Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar and the Generate composer on `glass/fill` with `Elevation/Glass` | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
-| Field, button and card corners | 9 for fields and buttons, 16 for cards, through `radius/control` and `radius/card`; the editor at 5 and 8 | Every control and card at `--radius-sm` (8) and `--radius-lg` | L1 (tokens), L2 (controls), L8 (`data-context="editor"`) |
 | Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
 | Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |
 | Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Sideways shelves, a sticky bar over the form, a squeezed composer | L13 |

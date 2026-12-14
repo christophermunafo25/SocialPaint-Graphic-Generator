@@ -206,8 +206,8 @@ optgroup {
   padding: var(--space-12);
   background: var(--surface-raised);
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--elevation-2-overlay);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-overlay);
   z-index: var(--z-popover);
   outline: none;
 }
@@ -268,7 +268,7 @@ optgroup {
   }
   .sp-color-pop {
     width: 100%;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
   }
   .sp-color-pop .react-colorful {
@@ -690,13 +690,14 @@ input[type="radio"] {
   }
 }
 
-/* Containers that were reaching for Tailwind's rounded-xl, which resolves to
-   calc(--radius-control + 4px) = 9px — inside the banned 6–19 band. */
+/* Containers and controls that mark their corner role in markup: a card
+   or pop-up takes radius/card, a field or button radius/control (D38).
+   Inside the template editor both resolve to its tighter values. */
 [data-radius-card] {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 [data-radius-control] {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 .sp-dropzone {
   border-radius: var(--radius-sm);
@@ -1138,13 +1139,12 @@ input[type="radio"] {
   margin-bottom: var(--space-16);
   box-sizing: border-box;
   padding: 40px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-sunken);
   container-type: size;
 }
 .sp-chat-stage .sp-chat-editor__graphic {
   border-radius: var(--radius-lg);
-  box-shadow: 0 2px 8px 0 var(--shadow-raised);
 }
 @media (max-width: 767px) {
   .sp-chat-stage {

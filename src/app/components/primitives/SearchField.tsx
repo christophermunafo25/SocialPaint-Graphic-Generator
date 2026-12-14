@@ -16,7 +16,7 @@ export interface SearchFieldProps {
   /** Moves focus into the field when it opens (on by default). */
   focusOnOpen?: boolean;
   clearLabel?: string;
-  /** Medium 36, in every filter bar (the default, CJ, 2026-11-25), or
+  /** Medium 32, in every filter bar (the default, CJ, 2026-11-25), or
    * Large 46. */
   size?: "lg" | "md";
   className?: string;
@@ -24,7 +24,7 @@ export interface SearchFieldProps {
 }
 
 /** Search field (Figma 50:62), for a filter bar. Collapsed it is a square
- * button, 36 at Medium (every filter bar's, CJ, 2026-11-25) and 46 at Large; open it is the field (440 or 280),
+ * button, 32 at Medium (every filter bar's, CJ, 2026-11-25) and 46 at Large; open it is the field (440 or 280),
  * with a ghost Small clear button while it holds a query, and the ring sits
  * around the whole field. One box stays mounted in both states, so its
  * width runs open and shut (CJ, 2026-11-25): the query fades in once the

@@ -60,7 +60,7 @@
   justify-content: space-between;
   gap: var(--space-24);
   padding: var(--space-16) var(--space-24);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -119,7 +119,7 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -140,7 +140,7 @@
 .sp-bs-cat__cover {
   display: block;
   aspect-ratio: 3 / 2;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
   background: var(--surface-sunken);
 }
 /* Loading, the cover is a skeleton of the same shape. */
@@ -184,7 +184,7 @@
   width: 100%;
   padding: var(--space-16);
   border: var(--stroke-hairline) dashed var(--text-secondary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: none;
   color: var(--text-secondary);
   cursor: pointer;
@@ -255,7 +255,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   width: 100%;
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -267,7 +267,7 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-color__swatch {
   height: 88px;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 .sp-bs-color__fill {
   position: absolute;
@@ -323,9 +323,9 @@ label.sp-bs-add:focus-within {
   width: 300px;
   max-width: calc(100vw - 32px);
   padding: var(--space-16);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
 }
 /* Name, value and contrast, 12 apart; Role and the foot follow 24 down. */
@@ -454,7 +454,7 @@ label.sp-bs-add:focus-within {
   width: 100%;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -463,7 +463,7 @@ label.sp-bs-add:focus-within {
 .sp-bs-logo__plate {
   display: block;
   height: 132px;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 /* The proof plate: one fixed ground per surface, never inverting. */
 .sp-bs-plate {
@@ -553,7 +553,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -564,7 +564,7 @@ label.sp-bs-add:focus-within {
   padding: 0 var(--space-16);
 }
 .sp-bs-list > .sp-bs-add {
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 /* Rows 1px apart; the open editor sits under its row with no divider. */
 .sp-bs-style + .sp-bs-style {
@@ -800,7 +800,7 @@ label.sp-bs-add:focus-within {
   gap: var(--space-16);
   min-height: 320px;
   border: var(--stroke-hairline) dashed var(--text-secondary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--text-primary);
 }
 .sp-bs-images-empty[data-active="true"] {
@@ -831,7 +831,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   min-width: 0;
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
@@ -841,7 +841,7 @@ label.sp-bs-add:focus-within {
   display: block;
   height: 132px;
   overflow: hidden;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 .sp-bs-image__plate::after {
   content: "";
@@ -924,7 +924,7 @@ label.sp-bs-add:focus-within {
   gap: var(--space-12);
   min-width: 0;
   padding: var(--space-24);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--text-primary);
 }
 /* The two legs are item cards; the status under them is a panel. */
