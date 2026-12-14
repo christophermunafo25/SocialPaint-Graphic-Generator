@@ -48,8 +48,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** How many drafts In progress shows (patterns.md section 6). */
 const DRAFTS_SHOWN = 3;
 
-/** Creator's library (Studio 01 `10:2` and `25:2488`, patterns.md
- * sections 2 to 6). The header: "Creator", a meta line counted from the
+/** The Create templates library (Studio 01 `10:2` and `25:2488`,
+ * patterns.md sections 2 to 6). The header: "Create templates", a meta line counted from the
  * workspace's templates, and New template as the one primary. In
  * progress: the three most recently edited drafts, hidden when there are
  * none. Then every template under the filter bar (use case chips with

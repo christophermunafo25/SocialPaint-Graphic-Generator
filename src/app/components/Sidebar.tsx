@@ -302,9 +302,9 @@ export function Sidebar() {
   const items = navFor(role);
   const openSettings = () => go({ name: "settings" });
   const openWorkspaceSettings = () => go({ name: "settings", section: "workspace" });
-  /** The rows of the nav: each item, the Studio group's items inside a
-   * group its label names (the label left out of the collapsed rail, which
-   * shows icons; there the group takes the label's name). */
+  /** The rows of the nav: the Content and Studio groups, each named by its
+   * label (left out of the collapsed rail, which shows icons, and when a
+   * member sees only Content; there the group takes the name itself). */
   const navRows = (collapsed: boolean, idPrefix: string) => {
     const row = ({ label, route: target, Icon, matches }: NavDef) => {
       const item = (

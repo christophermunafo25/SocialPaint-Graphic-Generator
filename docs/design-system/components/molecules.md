@@ -1768,7 +1768,7 @@ Heads a group of Nav items.
 
 **Properties.** Label (text).
 
-**States and look.** Label/XS caps on text/secondary (J58, J61), 6 above and below and 2 in.
+**States and look.** Label/XS caps on text/secondary (J58), 6 above and below and 2 in.
 
 **Accessibility.** Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.
 
@@ -1852,7 +1852,7 @@ Shows and switches the current workspace.
 
 **Tokens.** action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.
 
-**Code notes.** WorkspaceSwitcher; 44 tall in the phone drawer.
+**Code notes.** WorkspaceSwitcher; 40 tall in the phone drawer, as its nav rows are.
 
 <a id="sub-nav-item"></a>
 

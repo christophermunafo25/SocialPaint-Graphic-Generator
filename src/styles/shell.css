@@ -352,7 +352,7 @@
    the 32 items) and the 12 sides. */
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel {
   align-items: center;
-  width: 68px; /* as drawn (10:189) */
+  width: calc(var(--size-touch) + 2 * var(--space-12));
 }
 /* The theme toggle, Collapse or Expand and the account's Settings are Ghost
    icon buttons: no fill or edge at rest, the glyph on text/secondary,
@@ -444,9 +444,6 @@
   background: var(--surface-inverse);
   color: var(--text-inverse);
 }
-.sp-shell-switcher__mark > span {
-  font-size: var(--type-size-12);
-}
 .sp-shell-switcher__text {
   flex: 1;
   min-width: 0;
@@ -501,7 +498,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  width: 100%;
+  /* The column's width plus the 4 either side the margins take back. */
+  width: calc(100% + 2 * var(--space-4));
   margin: calc(-1 * var(--space-4));
   padding: var(--space-4);
   overflow-y: auto;
@@ -631,7 +629,7 @@
   align-items: center;
   gap: var(--space-8);
 }
-/* The menu button holds the 44 touch floor. */
+/* The menu button, size/control-lg (40). */
 .sp-mobilebar__toggle {
   position: relative;
   display: flex;
@@ -672,7 +670,7 @@
   overflow-y: auto;
   padding: var(--space-4) var(--space-12) var(--space-12);
 }
-/* The switcher holds the 44 touch floor here, as the nav rows do. */
+/* The switcher is as tall as the nav rows here. */
 .sp-mobilebar__nav > .sp-shell-switcher {
   height: var(--size-control-lg);
   margin-bottom: var(--space-8);
@@ -682,9 +680,10 @@
   padding-top: var(--space-12);
   border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
-/* Touch reaches the bar and the drawer, so they hold the 44 floor the menu
-   button keeps: the home lockup (18 tall) and the theme toggle beside it,
-   the nav rows (still 4 apart) and the account row's Settings. The glyphs
+/* Touch reaches the bar and the drawer, so they hold the menu button's
+   size/control-lg (40): the home lockup (18 tall) and the theme toggle
+   beside it, the nav rows (8 apart, groups 24 apart) and the account row's
+   Settings. The glyphs
    keep their size (mobile pass, 2026-11-30). */
 .sp-mobilebar__row .sp-shell-logo {
   align-items: center;
