@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  BuildingIcon,
   ChevronDownIcon,
   MoonIcon,
   SettingsIcon,
@@ -12,14 +11,16 @@ import { useColorScheme } from "@/lib/colorScheme";
 import { useRouter, type Route } from "../router";
 import { useChrome } from "./layout/ChromeContext";
 import { settingsSectionsFor } from "./admin/settings/settingsSections";
+import { workspaceInitials } from "./admin/settings/WorkspacesCard";
 import { AREA_ICON } from "./areas";
 import { BrandLockup, BrandLockupMark } from "./BrandMark";
 import { Avatar, IconButton, Menu, MenuDivider, MenuItem, NavItem, Tooltip } from "./primitives";
 
 interface NavDef {
   label: string;
-  /** "Studio": the admin areas, under their group label (D9). */
-  group?: "studio";
+  /** Content (Home, Generate) or Studio (the admin areas), each under its
+   * group label (10:189). */
+  group: "content" | "studio";
   route: Route;
   Icon: (typeof AREA_ICON)[keyof typeof AREA_ICON];
   adminOnly: boolean;
@@ -27,13 +28,15 @@ interface NavDef {
   matches: Route["name"][];
 }
 
-/** The nav items of the Sidebar (Studio 8:30), in its order: Brand
- * Templates and Generate, then the Studio group (Creator, Brand Studio,
- * Insights). Settings opens from the account row. A member sees the first
- * two, and no group label. */
+/** The nav items of the Sidebar (10:189), in its order: the Content group
+ * (Home, J45; Generate), then the Studio group (Create templates, D26;
+ * Brand Studio, Insights). Routes keep their paths (J5). Settings opens
+ * from the account row. A member sees the Content group alone, with no
+ * label over it. */
 const NAV: NavDef[] = [
   {
-    label: "Brand Templates",
+    label: "Home",
+    group: "content",
     route: { name: "portal" },
     Icon: AREA_ICON.brandTemplates,
     adminOnly: false,
@@ -41,13 +44,14 @@ const NAV: NavDef[] = [
   },
   {
     label: "Generate",
+    group: "content",
     route: { name: "generate" },
     Icon: AREA_ICON.generate,
     adminOnly: false,
     matches: ["generate", "generateHistory"],
   },
   {
-    label: "Creator",
+    label: "Create templates",
     group: "studio",
     route: { name: "adminTemplates" },
     Icon: AREA_ICON.creator,
@@ -83,20 +87,27 @@ const THEME_GLYPHS = { light: SunIcon, dark: MoonIcon };
 
 /** The light and dark quick toggle. It writes the same colour scheme
  * Settings' System / Light / Dark control does, so the two always agree.
- * The file draws no toggle; CJ kept it beside Collapse (2026-11-15), in the
- * Collapse button's look: Ghost Small in the sidebar and in the mobile bar
- * (CJ, 2026-11-25). The collapsed rail leaves it out. */
-function SidebarThemeToggle() {
+ * Ghost Small beside Collapse in the header (10:189), above Settings on the
+ * collapsed rail, and in the mobile bar. */
+function SidebarThemeToggle({ tooltip = false }: { tooltip?: boolean }) {
   const { resolved, setScheme } = useColorScheme();
   const next = resolved === "dark" ? "light" : "dark";
-  return (
+  const label = `Switch to ${next} mode`;
+  const button = (
     <IconButton
       variant="ghost"
       size="sm"
       icon={THEME_GLYPHS}
-      label={`Switch to ${next} mode`}
+      label={label}
       onClick={() => setScheme(next)}
     />
+  );
+  return tooltip ? (
+    <Tooltip label={label} placement="right">
+      {button}
+    </Tooltip>
+  ) : (
+    button
   );
 }
 
@@ -120,11 +131,12 @@ function useAccount() {
   return { initials, name, detail: ROLE_LABEL[role] };
 }
 
-/** The workspace switcher (Studio 8:30, Workspace): the workspace's name in
- * Label/S and a chevron. No mark or website (CJ, 2026-12-10). It opens a Menu
- * of the account's workspaces, switching the way Settings › Workspaces
- * does, then Workspace settings. Collapsed, a workspace icon opens the
- * same menu. */
+/** The workspace switcher (8:280), at the top under the logo (D36): the
+ * workspace's name in Body/S and a chevron, outlined like a Select. It
+ * opens a Menu of the account's workspaces, switching the way Settings ›
+ * Workspaces does, then Workspace settings. Collapsed, the workspace's
+ * square 30 initials mark opens the same menu (never a round avatar, which
+ * means a person). */
 function WorkspaceSwitcher({
   collapsed,
   onOpenWorkspaceSettings,
@@ -143,10 +155,14 @@ function WorkspaceSwitcher({
   const trigger = collapsed ? (
     <button
       type="button"
-      className="ui-reset ui-fill ui-ring sp-shell-switcher sp-shell-switcher--tile"
+      className="ui-reset ui-ring sp-shell-switcher sp-shell-switcher--tile"
       aria-label={`Workspace: ${name}`}
     >
-      <BuildingIcon size={20} className="ui-icon" aria-hidden />
+      <Avatar
+        initials={workspaceInitials(name)}
+        shape="square"
+        className="sp-shell-switcher__mark"
+      />
     </button>
   ) : (
     <button
@@ -155,7 +171,7 @@ function WorkspaceSwitcher({
       aria-label={`Workspace: ${name}`}
     >
       <span className="sp-shell-switcher__text">
-        <span className="t-label-s sp-shell-switcher__name" title={name}>
+        <span className="t-body-s sp-shell-switcher__name" title={name}>
           {name}
         </span>
       </span>
@@ -186,10 +202,9 @@ function WorkspaceSwitcher({
   );
 }
 
-/** The account row (Studio 8:30, Account): the avatar, the name in Label/S
- * over the role in Caption/M, and Settings, 12 apart, selected while
- * Settings shows. The collapsed rail draws the avatar alone, so there the
- * avatar is the Settings button. */
+/** The account row (8:256): the 30 avatar, the name in Label/M over the role
+ * in Caption/M, and Settings, 12 apart, selected while Settings shows. The
+ * collapsed rail draws the theme toggle over Settings instead (10:189). */
 function SidebarAccount({
   collapsed,
   onOpenSettings,
@@ -204,24 +219,24 @@ function SidebarAccount({
     return (
       <div className="sp-shell-account" data-collapsed>
         <Tooltip label="Settings" placement="right">
-          <button
-            type="button"
-            className="ui-reset ui-ring sp-shell-account__settings"
-            aria-label="Settings"
+          <IconButton
+            variant="ghost"
+            size="sm"
+            icon={SettingsIcon}
+            label="Settings"
+            selected={inSettings}
             aria-current={inSettings ? "page" : undefined}
             onClick={onOpenSettings}
-          >
-            <Avatar initials={initials} size="sm" />
-          </button>
+          />
         </Tooltip>
       </div>
     );
   }
   return (
     <div className="sp-shell-account">
-      <Avatar initials={initials} size="sm" />
+      <Avatar initials={initials} />
       <div className="sp-shell-account__text">
-        <span className="t-label-s sp-shell-account__name" title={name}>
+        <span className="t-label-m sp-shell-account__name" title={name}>
           {name}
         </span>
         <span className="t-caption-m sp-shell-account__detail" title={detail}>
@@ -241,9 +256,9 @@ function SidebarAccount({
   );
 }
 
-/** App-shell navigation. At 1024 and wider: the Sidebar (Studio 8:30),
- * flush on surface/shell with a border/subtle hairline on its right, open
- * at layout/sidebar-width (240) or collapsed to a rail of icons. Narrower: no
+/** App-shell navigation. At 1024 and wider: the Sidebar (10:189), flush on
+ * surface/shell with a border/subtle hairline on its right, open at
+ * layout/sidebar-width (240) or collapsed to the 68 rail of icons. Narrower: no
  * rail, a slim top bar with the lockup, the theme toggle and a menu button,
  * the nav dropping down over a scrim (no frame draws it; it keeps its
  * earlier behavior on the new tokens). SocialPaint product UI: tenant
@@ -253,11 +268,11 @@ export function Sidebar() {
   const { route, navigate } = useRouter();
   const [isNarrow, setIsNarrow] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
   const [menuOpen, setMenuOpen] = useState(false);
-  // Collapse state lives in ChromeContext: the Creator borrows the
+  // Collapse state lives in ChromeContext: the template editor borrows the
   // rail for as long as it is open, and hands it back untouched.
   const { sidebarCollapsed, setSidebarCollapsed } = useChrome();
   // The rail runs open and shut once you have used the button; a page that
-  // loads collapsed (or the Creator borrowing the rail) never
+  // loads collapsed (or the editor borrowing the rail) never
   // animates on first paint.
   const [animate, setAnimate] = useState(false);
 
@@ -311,25 +326,35 @@ export function Sidebar() {
         item
       );
     };
-    const studio = items.filter((def) => def.group === "studio");
-    const labelId = `${idPrefix}-studio`;
+    // Each group under its label; a member's lone Content group needs
+    // none. Collapsed, the labels leave and the group takes its name.
+    const groups = (["content", "studio"] as const)
+      .map((key) => ({ key, defs: items.filter((def) => def.group === key) }))
+      .filter((g) => g.defs.length > 0);
+    const labelled = groups.length > 1;
     return (
       <>
-        {items.filter((def) => !def.group).map(row)}
-        {studio.length > 0 && (
-          <div
-            className="sp-shell-nav__groupbox"
-            role="group"
-            {...(collapsed ? { "aria-label": "Studio" } : { "aria-labelledby": labelId })}
-          >
-            {!collapsed && (
-              <div id={labelId} className="t-label-xs sp-shell-nav__group">
-                Studio
-              </div>
-            )}
-            {studio.map(row)}
-          </div>
-        )}
+        {groups.map(({ key, defs }) => {
+          const name = key === "content" ? "Content" : "Studio";
+          const labelId = `${idPrefix}-${key}`;
+          return (
+            <div
+              key={key}
+              className="sp-shell-nav__groupbox"
+              role="group"
+              {...(labelled && !collapsed
+                ? { "aria-labelledby": labelId }
+                : { "aria-label": name })}
+            >
+              {labelled && !collapsed && (
+                <div id={labelId} className="t-label-xs sp-shell-nav__group">
+                  {name}
+                </div>
+              )}
+              {defs.map(row)}
+            </div>
+          );
+        })}
       </>
     );
   };
@@ -390,9 +415,8 @@ export function Sidebar() {
 
   // ── Desktop: the Sidebar ────────────────────────────────────────────────
   const collapsed = sidebarCollapsed;
-  // Collapse and Expand are Ghost Small (CJ, 2026-11-25; the file draws
-  // Collapse as Outline Small, 2218:582, and Expand as Ghost Medium,
-  // 2218:635).
+  // Collapse and Expand are Ghost Small inside the header's outlined group
+  // (10:189, Header actions).
   const collapseButton = (
     <IconButton
       variant="ghost"
@@ -413,22 +437,22 @@ export function Sidebar() {
       data-animate={animate || undefined}
     >
       <aside className="sp-shell-panel" aria-label="Sidebar">
-        {/* Collapsed (2218:633), the lockup's mark is the home link, above
-            Expand. */}
-        {collapsed && (
-          <Tooltip label="SocialPaint home" placement="right">
-            <button
-              className="sp-shell-logo sp-shell-logo--mark"
-              onClick={() => go(home)}
-              aria-label="SocialPaint home"
-            >
-              <BrandLockupMark />
-            </button>
-          </Tooltip>
-        )}
         <div className="sp-shell-panel__header">
           {collapsed ? (
-            collapseButton
+            <>
+              {/* Collapsed, the lockup's mark is the home link, over Expand
+                  (10:189). */}
+              <Tooltip label="SocialPaint home" placement="right">
+                <button
+                  className="sp-shell-logo sp-shell-logo--mark"
+                  onClick={() => go(home)}
+                  aria-label="SocialPaint home"
+                >
+                  <BrandLockupMark />
+                </button>
+              </Tooltip>
+              <div className="sp-shell-panel__utility">{collapseButton}</div>
+            </>
           ) : (
             <>
               <button
@@ -453,7 +477,10 @@ export function Sidebar() {
           {navRows(collapsed, "sp-nav")}
         </nav>
 
-        <SidebarAccount collapsed={collapsed} onOpenSettings={openSettings} />
+        <div className="sp-shell-panel__foot">
+          {collapsed && <SidebarThemeToggle tooltip />}
+          <SidebarAccount collapsed={collapsed} onOpenSettings={openSettings} />
+        </div>
       </aside>
     </div>
   );

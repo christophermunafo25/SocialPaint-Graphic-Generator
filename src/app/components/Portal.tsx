@@ -227,7 +227,7 @@ export function Portal() {
             <LibraryShelfSkeleton />
           </>
         ) : catalog.length === 0 ? (
-          // An admin can publish, so the way forward is Creator; a
+          // An admin can publish, so the way forward is Create templates; a
           // member waits for the team (CJ, 2026-11-25).
           role === "admin" ? (
             <div className="sp-lib-empty">
@@ -237,7 +237,7 @@ export function Portal() {
               </p>
               <div className="sp-lib-empty__actions">
                 <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
-                  Open Creator
+                  Create templates
                 </Button>
               </div>
             </div>

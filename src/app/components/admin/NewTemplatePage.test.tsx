@@ -43,9 +43,9 @@ function renderPage() {
 }
 
 describe("New template (Studio 02)", () => {
-  it("links back to Creator", async () => {
+  it("links back to Create templates", async () => {
     renderPage();
-    await userEvent.click(screen.getByRole("link", { name: "Creator" }));
+    await userEvent.click(screen.getByRole("link", { name: "Create templates" }));
     expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
   });
 

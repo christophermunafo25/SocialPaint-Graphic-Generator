@@ -74,13 +74,12 @@ describe("Sidebar", () => {
     expect(navigate).toHaveBeenCalledWith({ name: "settings" });
   });
 
-  it("collapsed, draws the mark as the home link above Expand and makes the avatar the Settings button", () => {
+  it("collapsed, draws the mark over Expand and the theme toggle over Settings", () => {
     collapsed = true;
     routeName = "settings";
     render(<Sidebar />);
     const expand = screen.getByRole("button", { name: "Expand sidebar" });
     expect(expand.getAttribute("data-variant")).toBe("ghost");
-    expect(screen.queryByRole("button", { name: "Switch to dark mode" })).toBeNull();
     const home = screen.getByRole("button", { name: "SocialPaint home" });
     expect(home.compareDocumentPosition(expand) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(home);
@@ -88,13 +87,18 @@ describe("Sidebar", () => {
     expect(screen.queryByText("Jo Doe")).toBeNull();
     const settings = screen.getByRole("button", { name: "Settings" });
     expect(settings.getAttribute("aria-current")).toBe("page");
-    expect(settings.querySelector(".ui-avatar")).not.toBeNull();
+    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
+    expect(
+      toggle.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const workspace = screen.getByRole("button", { name: "Workspace: Example" });
+    expect(workspace.querySelector('.ui-avatar[data-shape="square"]')?.textContent).toBe("EX");
     fireEvent.click(settings);
     expect(navigate).toHaveBeenCalledWith({ name: "settings" });
   });
 
   it("keeps every area in the nav, open and collapsed", () => {
-    const names = ["Brand Templates", "Generate", "Creator", "Brand Studio", "Insights"];
+    const names = ["Home", "Generate", "Create templates", "Brand Studio", "Insights"];
     const { unmount } = render(<Sidebar />);
     for (const name of names) expect(screen.getByRole("button", { name })).toBeTruthy();
     unmount();
@@ -103,19 +107,37 @@ describe("Sidebar", () => {
     for (const name of names) expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 
-  it("groups Creator, Brand Studio and Insights under the Studio label, in the frame's order", () => {
+  it("groups Home and Generate under Content, and the admin areas under Studio", () => {
     render(<Sidebar />);
     const nav = screen.getByRole("navigation", { name: "Primary" });
     const names = within(nav)
       .getAllByRole("button")
       .map((el) => el.textContent);
-    expect(names).toEqual(["Brand Templates", "Generate", "Creator", "Brand Studio", "Insights"]);
+    expect(names).toEqual(["Home", "Generate", "Create templates", "Brand Studio", "Insights"]);
     const group = within(nav).getByRole("group", { name: "Studio" });
     expect(
       within(group)
         .getAllByRole("button")
         .map((el) => el.textContent),
-    ).toEqual(["Creator", "Brand Studio", "Insights"]);
+    ).toEqual(["Create templates", "Brand Studio", "Insights"]);
+    const content = within(nav).getByRole("group", { name: "Content" });
+    expect(
+      within(content)
+        .getAllByRole("button")
+        .map((el) => el.textContent),
+    ).toEqual(["Home", "Generate"]);
+  });
+
+  it("gives a member the Content items with no group label", () => {
+    role = "member";
+    render(<Sidebar />);
+    const nav = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(nav).queryByText("Content")).toBeNull();
+    expect(
+      within(nav)
+        .getAllByRole("button")
+        .map((el) => el.textContent),
+    ).toEqual(["Home", "Generate"]);
   });
 
   it("shows the workspace name alone on the switcher", () => {

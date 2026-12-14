@@ -121,7 +121,7 @@ export function TemplateLinkPage({
             title="This template no longer exists"
             action={
               <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
-                Back to Creator
+                Back to Create templates
               </Button>
             }
           />

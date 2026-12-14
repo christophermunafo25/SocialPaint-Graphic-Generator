@@ -2928,7 +2928,7 @@ export function TemplateBuilder({
           title="The builder needs a bigger screen"
           action={
             <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
-              Back to Creator
+              Back to Create templates
             </Button>
           }
         >
@@ -3161,7 +3161,7 @@ export function TemplateBuilder({
               variant="ghost"
               size="sm"
               icon={ArrowLeftIcon}
-              label={savedId ? "Back to the template" : "Back to Creator"}
+              label={savedId ? "Back to the template" : "Back to Create templates"}
               onClick={() =>
                 navigate(
                   savedId

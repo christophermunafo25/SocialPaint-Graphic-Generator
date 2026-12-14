@@ -101,11 +101,11 @@ function renderHub() {
 }
 
 describe("A template's hub (Studio 03)", () => {
-  it("names the template with its status, under a trail back to Creator", async () => {
+  it("names the template with its status, under a trail back to Create templates", async () => {
     renderHub();
     expect(await screen.findByRole("heading", { level: 1, name: "Now hiring" })).toBeTruthy();
     expect(screen.getByText("Published")).toBeTruthy();
-    await userEvent.click(screen.getByRole("link", { name: "Creator" }));
+    await userEvent.click(screen.getByRole("link", { name: "Create templates" }));
     expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
   });
 

@@ -119,7 +119,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   });
 
   const creator = {
-    label: "Creator",
+    label: "Create templates",
     href: routeToUrl({ name: "adminTemplates" }),
     onClick: () => navigate({ name: "adminTemplates" }),
   };
@@ -164,7 +164,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
             className="sp-tb-empty"
             action={
               <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
-                Back to Creator
+                Back to Create templates
               </Button>
             }
           />

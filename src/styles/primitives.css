@@ -1798,8 +1798,8 @@ button.ui-detail-tag__value {
   color: var(--accent-warm);
 }
 
-/* ── Nav item (2213:109): a 32 row at radius/sm, the icon and label on
-   text/item (CJ, 2026-11-25). Hover lifts them to text/primary over state/hover, and
+/* ── Nav item (8:164): a 32 row at radius/lg, 8 in, the 18 icon and the
+   Label/M label 12 apart on text/item (CJ, 2026-11-25). Hover lifts them to text/primary over state/hover, and
    Selected holds them there over state/selected. The Settings rail uses the
    same item. ── */
 .ui-nav-item {
@@ -1807,9 +1807,9 @@ button.ui-detail-tag__value {
   align-items: center;
   width: 100%;
   height: var(--size-control-md);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-8);
   gap: var(--space-12);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   --_disabled: transparent;
   --_fg: var(--text-item);
   --_fg-hover: var(--text-primary);
@@ -2012,7 +2012,7 @@ button.ui-detail-tag__value {
    12 over the title row; the title in Title/Page, a Badge 12 after it, and
    the actions 8 apart on the right, centred on the title row, with a quiet
    status line 16 before them; the meta line in Body/S on text/secondary,
-   8 under the title. ── */
+   12 under the title (10:190). ── */
 .ui-page-header {
   display: flex;
   flex-direction: column;
@@ -2052,7 +2052,7 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 .ui-page-header__meta {
-  margin: calc(var(--space-8) - var(--space-12)) 0 0;
+  margin: 0;
   color: var(--text-secondary);
 }
 .ui-page-header__end {

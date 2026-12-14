@@ -213,7 +213,7 @@ export function AdminTemplates() {
 
   const header = (
     <PageHeader
-      title="Creator"
+      title="Create templates"
       meta={meta}
       actions={
         <>
