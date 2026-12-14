@@ -465,11 +465,9 @@
     inset 0 -1px 4px 0 var(--glass-highlight);
   --elevation-glass-backdrop: blur(16px) saturate(180%);
   --elevation-card:
-    inset 0.25px 0 0.5px 0 var(--glass-edge), inset -0.25px 0 0.5px 0 var(--glass-edge),
     1px 2px 6px 0 var(--shadow-card), inset 0 1px 4px 0 var(--glass-highlight),
     inset 0 -1px 4px 0 var(--glass-highlight);
   --elevation-card-hover:
-    inset 0.25px 0 0.5px 0 var(--glass-edge), inset -0.25px 0 0.5px 0 var(--glass-edge),
     2px 4px 10px 0 var(--shadow-card-hover), inset 0 1px 4px 0 var(--glass-highlight),
     inset 0 -1px 4px 0 var(--glass-highlight);
   --elevation-backdrop: blur(8px);

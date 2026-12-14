@@ -2344,20 +2344,6 @@
         "$type": "shadow",
         "$value": [
           {
-            "offsetX": "0.25px",
-            "offsetY": "0px",
-            "blur": "0.5px",
-            "spread": "0px",
-            "color": "{color.glass.edge}"
-          },
-          {
-            "offsetX": "-0.25px",
-            "offsetY": "0px",
-            "blur": "0.5px",
-            "spread": "0px",
-            "color": "{color.glass.edge}"
-          },
-          {
             "offsetX": "1px",
             "offsetY": "2px",
             "blur": "6px",
@@ -2379,25 +2365,11 @@
             "color": "{color.glass.highlight}"
           }
         ],
-        "$description": "Cards (J49): the glass layers without the glass, with a slight drop shadow so cards sit close to the page. 0.25 hairlines on glass/edge at the left and right edges, a 1 2 6 shadow on shadow/card and highlights on glass/highlight at the top and bottom, on a solid surface/card and no border. Thumbnail-led cards carry it on their stage well. Code: box-shadow var(--elevation-card)."
+        "$description": "Cards (J49): the glass layers without the glass, with a slight drop shadow so cards sit close to the page. A 1 2 6 shadow on shadow/card and highlights on glass/highlight at the top and bottom, on a solid surface/card. The edge is the card's stroke, not an effect: border/raised inside, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14). Thumbnail-led cards carry it on their stage well. Code: box-shadow var(--elevation-card) with border: solid var(--border-raised); border-width: var(--stroke-thin) var(--stroke-hairline)."
       },
       "Card hover": {
         "$type": "shadow",
         "$value": [
-          {
-            "offsetX": "0.25px",
-            "offsetY": "0px",
-            "blur": "0.5px",
-            "spread": "0px",
-            "color": "{color.glass.edge}"
-          },
-          {
-            "offsetX": "-0.25px",
-            "offsetY": "0px",
-            "blur": "0.5px",
-            "spread": "0px",
-            "color": "{color.glass.edge}"
-          },
           {
             "offsetX": "2px",
             "offsetY": "4px",
@@ -2420,7 +2392,7 @@
             "color": "{color.glass.highlight}"
           }
         ],
-        "$description": "A card on hover (J54): Elevation/Card with the drop shadow raised to 2 4 10 on shadow/card-hover, so a card that is a link lifts instead of gaining a hairline. It changes at once, with no animation. Code: box-shadow var(--elevation-card-hover)."
+        "$description": "A card on hover (J54): Elevation/Card with the drop shadow raised to 2 4 10 on shadow/card-hover, so a card that is a link lifts. The stroke stays as it is. It changes at once, with no animation. Code: box-shadow var(--elevation-card-hover)."
       },
       "Backdrop": {
         "$extensions": { "ai.socialpaint.backdrop": { "type": "BACKGROUND_BLUR", "radius": 16 } },
