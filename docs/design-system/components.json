@@ -3364,7 +3364,7 @@
       "purpose": "The member fill panel on a template page.",
       "use": [
         "Size and variation first, then fields in Form order, then the caption with Copy on its label row.",
-        "Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
+        "Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges, with Download filling its width at Size L; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
       ],
       "avoid": [
         "Helper text; placeholders come from the template."
