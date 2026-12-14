@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DownloadIcon, SpreadsheetIcon } from "@/app/components/icons";
+import { DownloadIcon, UploadIcon } from "@/app/components/icons";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { stores } from "@/lib/stores";
@@ -633,40 +633,48 @@ function UploadStep({
   const drop = useFileDrop((files) => {
     if (files[0]) onFile(files[0]);
   });
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
-    <div className="ui-card" style={card}>
-      <label
+    <div className="sp-bulk-upload">
+      {/* Bulk fill drop zone (37:2112): dashed on surface/card at
+          radius/card, the upload icon in a 48 circle, the title in
+          Title/Card, then Choose CSV and Download starter CSV. A file
+          dragged over it turns it wash/green on an accent/green edge. */}
+      {/* The wash is a brand colour that stays light in Dark, so the zone
+          keeps its Light mode while a file is over it (J43). */}
+      <div
         {...drop.bind}
         data-active={drop.active}
-        className="sp-dropzone t-body-s flex flex-col items-center justify-center gap-2 cursor-pointer text-center"
-        style={{
-          minHeight: 160,
-          padding: "var(--space-24)",
-          border: "var(--stroke-hairline) dashed var(--text-secondary)",
-          borderRadius: "var(--radius-sm)",
-          color: "var(--text-secondary)",
-        }}
+        data-theme={drop.active ? "light" : undefined}
+        className="sp-bulk-drop"
       >
-        {/* The action leads: Label/L at 16 under a 24 icon (spacing audit
-            finding 9, CJ, 2026-12-12). */}
-        <span className="sp-dropzone__icon flex">
-          <SpreadsheetIcon style={{ width: 24, height: 24 }} />
+        <span className="sp-bulk-drop__icon" aria-hidden>
+          <UploadIcon size={20} className="ui-icon" />
         </span>
-        <span className="t-label-l" style={strong}>
-          Drop a CSV here, or click to choose one
-        </span>
-        <span style={muted}>One row per graphic. Comma, tab, or semicolon separated.</span>
+        <p className="t-title-card sp-bulk-drop__title">
+          {drop.active ? "Drop to fill one graphic per row" : "Drop a CSV with one row per graphic"}
+        </p>
+        <div className="sp-bulk-drop__actions">
+          <Button kind="primary" onClick={() => fileRef.current?.click()}>
+            Choose CSV
+          </Button>
+          <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
+            Download starter CSV
+          </Button>
+        </div>
         <input
+          ref={fileRef}
           type="file"
           accept=".csv,.tsv,text/csv,text/tab-separated-values"
           className="hidden"
+          aria-label="Choose CSV"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) onFile(f);
             e.target.value = "";
           }}
         />
-      </label>
+      </div>
 
       {error && (
         <p role="alert" className="t-body-s" style={secondary}>
@@ -674,21 +682,15 @@ function UploadStep({
         </p>
       )}
 
-      {/* The starter, then what the upload does in one Caption line under
-          it, every fact kept but no longer outweighing the drop zone
-          (spacing audit finding 9). */}
-      <div className="flex flex-col items-start gap-3">
-        <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
-          Download a starter CSV
-        </Button>
-        <p className="t-caption-m" style={{ ...muted, margin: 0 }}>
-          The first row is the headings. Headings that match a field ({fields.join(", ")}) map
-          automatically and you match the rest on the next step. Rows whose text doesn&apos;t fit
-          are left out of the export unless you include them.
-          {hasImageSlots &&
-            " Image slots aren’t filled from a CSV: they keep the template’s artwork, or its placeholder where there is none."}
-        </p>
-      </div>
+      {/* What the upload does, in one Caption line under the zone (spacing
+          audit finding 9). */}
+      <p className="t-caption-m" style={{ ...muted, margin: 0 }}>
+        Comma, tab or semicolon separated, with the headings in the first row. Headings that match a
+        field ({fields.join(", ")}) map automatically and you match the rest on the next step. Rows
+        whose text doesn&apos;t fit are left out of the export unless you include them.
+        {hasImageSlots &&
+          " Image slots aren’t filled from a CSV: they keep the template’s artwork, or its placeholder where there is none."}
+      </p>
     </div>
   );
 }

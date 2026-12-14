@@ -1410,3 +1410,54 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* The upload step: the drop zone is the card, the error and what the
+   upload does 16 under it. */
+.sp-bulk-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+/* ── Bulk fill drop zone (37:2112): dashed border/control on surface/card
+   at radius/card, 48 above and below and 32 at the sides, its parts 16
+   apart and centred: the upload icon in a 48 circle on surface/soft, the
+   title in Title/Card, then Choose CSV and Download starter CSV 8 apart.
+   A file dragged over it turns the fill wash/green and the edge a 1.5
+   accent/green. ── */
+.sp-bulk-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-32);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  outline: var(--stroke-hairline) dashed var(--border-control);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+  text-align: center;
+}
+.sp-bulk-drop[data-active="true"] {
+  background: var(--wash-green);
+  outline: 1.5px dashed var(--accent-green); /* as drawn (37:2093) */
+  outline-offset: -1.5px;
+}
+.sp-bulk-drop__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px; /* as drawn (37:2073) */
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
+  color: var(--icon-default);
+}
+.sp-bulk-drop__title {
+  margin: 0;
+  color: var(--text-primary);
+}
+.sp-bulk-drop__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
