@@ -42,7 +42,7 @@
   width: 96px;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(to right, transparent, var(--surface-page));
+  background: linear-gradient(to right, transparent, var(--surface-shell));
 }
 .sp-lib-rail[data-at-end]::after {
   opacity: 0;

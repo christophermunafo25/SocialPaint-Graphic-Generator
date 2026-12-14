@@ -832,9 +832,9 @@ input[type="radio"] {
 .sp-chat-scroll-fade::after {
   background: linear-gradient(
     var(--fade-dir),
-    var(--surface-page),
-    color-mix(in srgb, var(--surface-page) 85%, transparent) 30%,
-    color-mix(in srgb, var(--surface-page) 40%, transparent) 65%,
+    var(--surface-shell),
+    color-mix(in srgb, var(--surface-shell) 85%, transparent) 30%,
+    color-mix(in srgb, var(--surface-shell) 40%, transparent) 65%,
     transparent
   );
 }

@@ -672,7 +672,9 @@
   overflow-y: auto;
   padding: var(--space-4) var(--space-12) var(--space-12);
 }
+/* The switcher holds the 44 touch floor here, as the nav rows do. */
 .sp-mobilebar__nav > .sp-shell-switcher {
+  height: var(--size-control-lg);
   margin-bottom: var(--space-8);
 }
 .sp-mobilebar__account {
