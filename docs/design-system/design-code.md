@@ -70,6 +70,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Label/XS caps | Badges and nav group labels in capitals at 0% tracking (J61) | `Badge` (`Chips.tsx`) and the Sidebar group label (`.sp-shell-nav__group`) use `.t-label-xs` in sentence case; switch them to `.t-label-xs-caps` | L2 (Badge), L4 (Sidebar) |
 | Public links card | No bars; Opens, Exports, Last used, Expires, the status Badge, Copy and More, as Link table rows; a stacked list on phones (J60) | `PublicLinksCard` draws an export bar and shows only Opens, Exports and Copy, with no status or More | L10 |
 | Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
+| Fill panel Download | Under the panel card, full width at Size L, on the page with no glass (J62) | Inside the panel at its foot | L5 |
 | Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
 | Control heights | Buttons, dropdowns and fields hug a 16 content line with 16 sides and 12 above and below, landing on 40 (30 in the editor, 44 on phones); Small buttons 28 (J52, J55) | `--size-control-md` 32 for buttons and fields | L3 |
 | Dialog header | One molecule on top of every dialog: Title/Section, an optional Primary action at 32 and the 32 close (J59) | No `ModalHeader`; each dialog draws its own title and close inside `ModalPanel` | L3 |
@@ -88,7 +89,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
-| Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer and every menu as the surface beneath at 65% with `Elevation/Glass` (J48) | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
+| Floating glass | The phone Action bar and Tab bar, the Generate composer and every menu as the surface beneath at 65% with `Elevation/Glass` (J48) | Solid bars and a white composer with `--elevation-composer` | L6 (composer), L13 (phone bars) |
 | Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Dialogs on `surface/raised` with `--elevation-floating` over `--surface-scrim` (`ShortcutsPanel`, `BackgroundReflowDialog`, `primitives.css`); pop-ups on `surface/raised` with `--elevation-overlay` | L3 (Modal, Pop-up, Menu), L8 (editor dialogs and pop-ups), L13 (Sheet) |
 | Phone shell | Tab bar (Home, Generate and Profile, with Studio for admins, J58), Phone header, Action bar and Sheet on the Mobile page; Terms, Privacy and Appearance live in Profile | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
 | Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |

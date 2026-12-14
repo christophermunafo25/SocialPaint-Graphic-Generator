@@ -1279,7 +1279,7 @@ The member fill panel on a template page.
 **Use**
 
 - Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges, with Download filling its width at Size L; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
+- Download sits under the panel, not in it (J62): a Primary L Button filling the panel's width, 16 below the card, on the page with no glass. The card takes the rest of the height and its form scrolls inside it. The public link page uses the same panel.
 
 **Avoid**
 
@@ -1287,7 +1287,7 @@ The member fill panel on a template page.
 
 **Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
 
-**States and look.** Switching size or variation keeps everything typed.
+**States and look.** Switching size or variation keeps everything typed. The card is surface/card with Elevation/Card at radius/card, 20 padding all round; Download and the saved line sit outside it.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
