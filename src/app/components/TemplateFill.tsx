@@ -2,9 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { BrandKit, FieldValues, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { requiredError } from "@/lib/templates/fieldCopy";
-import { mergeCaption } from "@/lib/caption";
+import { captionRuns, mergeCaption } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
-import { applyVariantToSchema, getVariant, hasVariants } from "@/lib/templates/variants";
+import {
+  applyVariantToSchema,
+  getVariant,
+  hasVariants,
+  variationColor,
+} from "@/lib/templates/variants";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorState } from "./ErrorState";
 import { SchemaRenderer, type SchemaRendererHandle } from "./SchemaRenderer";
@@ -256,7 +261,7 @@ export function TemplateFill({
       aria-disabled={exporting || undefined}
       aria-busy={exporting || undefined}
     >
-      {exporting ? "Generating…" : place === "public" ? "Download" : "Download PNG"}
+      {exporting ? "Generating…" : "Download"}
     </Button>
   );
 
@@ -357,11 +362,18 @@ export function TemplateFill({
 
         <DetailsPanel
           title="Details"
+          titleHidden
+          footerInFlow
           className="sp-fill__details"
           look={
             multiLook
               ? {
-                  options: (template.variants ?? []).map((v) => ({ id: v.id, label: v.name })),
+                  // Numbered, never named (D27), each shown by its dot.
+                  options: (template.variants ?? []).map((v, i) => ({
+                    id: v.id,
+                    label: `Variation ${i + 1}`,
+                    color: variationColor(template, v),
+                  })),
                   selectedId: look?.id ?? null,
                   onSelect: setVariantId,
                 }
@@ -372,7 +384,15 @@ export function TemplateFill({
           onValueChange={setValue}
           maxLengthFor={(field) => resolveFieldStyle(field, brandKit).maxLength}
           errors={errors}
-          caption={template.captionTemplate ? { value: shownCaption, onChange: setCaption } : null}
+          caption={
+            template.captionTemplate
+              ? {
+                  value: shownCaption,
+                  onChange: setCaption,
+                  runs: caption === null ? captionRuns(template, values) : null,
+                }
+              : null
+          }
           formRef={formRef}
           footerLead={footer}
           footer={actions}

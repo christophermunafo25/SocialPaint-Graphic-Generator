@@ -72,28 +72,28 @@ afterEach(() => {
 });
 
 describe("TemplateFill, the fill page", () => {
-  it("draws Download PNG as an enabled primary before the headline is in, and an early press marks it", async () => {
+  it("draws Download as an enabled primary before the headline is in, and an early press marks it", async () => {
     render(<FillPage />);
-    const download = screen.getByRole("button", { name: /Download PNG/ });
+    const download = screen.getByRole("button", { name: /Download/ });
     expect(download.getAttribute("data-kind")).toBe("primary");
     expect(download.getAttribute("aria-disabled")).toBeNull();
     await userEvent.click(download);
     const headline = screen.getByLabelText("Headline");
     expect(headline.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(headline);
-    // No file was made, so the button is still Download PNG, still enabled.
+    // No file was made, so the button is still Download, still enabled.
     expect(download.isConnected).toBe(true);
     expect(download.getAttribute("aria-disabled")).toBeNull();
     await userEvent.type(headline, "Meet Acme Pro");
     expect(headline.getAttribute("aria-invalid")).not.toBe("true");
   });
 
-  it("marks Download PNG aria-disabled only while the file is being made", async () => {
+  it("marks Download aria-disabled only while the file is being made", async () => {
     let release!: () => void;
     exportGate.wait = new Promise<void>((resolve) => (release = resolve));
     render(<FillPage />);
     await userEvent.type(screen.getByLabelText("Headline"), "Meet Acme Pro");
-    const download = screen.getByRole("button", { name: /Download PNG/ });
+    const download = screen.getByRole("button", { name: /Download/ });
     expect(download.getAttribute("aria-disabled")).toBeNull();
     await userEvent.click(download);
     const busy = screen.getByRole("button", { name: /Generating/ });

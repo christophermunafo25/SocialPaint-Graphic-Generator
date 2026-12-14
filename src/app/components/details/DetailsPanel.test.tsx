@@ -44,3 +44,45 @@ describe("DetailsPanel, Caption", () => {
     expect(screen.queryByRole("button", { name: "Copy caption" })).toBeNull();
   });
 });
+
+describe("DetailsPanel, the Fill panel", () => {
+  it("picks a variation by its numbered Color dot and keeps Download in the form", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <DetailsPanel
+        title="Details"
+        titleHidden
+        footerInFlow
+        look={{
+          options: [
+            { id: "a", label: "Variation 1", color: "white" },
+            { id: "b", label: "Variation 2", color: "black" },
+          ],
+          selectedId: "a",
+          onSelect,
+        }}
+        caption={{
+          value: "Meet Chef.",
+          onChange: () => {},
+          runs: [
+            { text: "Meet ", fromField: false },
+            { text: "Chef", fromField: true },
+            { text: ".", fromField: false },
+          ],
+        }}
+        footer={<button type="button">Download</button>}
+      />,
+    );
+    // The title still names the region.
+    expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Variation 1" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    await user.click(screen.getByRole("radio", { name: "Variation 2" }));
+    expect(onSelect).toHaveBeenCalledWith("b");
+    // Download is the form's last item, and the caption stays the labelled control.
+    const form = screen.getByLabelText("Caption").closest("form");
+    expect(form?.lastElementChild?.textContent).toBe("Download");
+  });
+});

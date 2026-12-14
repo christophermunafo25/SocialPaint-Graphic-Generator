@@ -342,8 +342,9 @@
   flex-direction: column;
   min-width: 0;
 }
-/* The stage (2322:931): surface/sunken at radius/lg, 40 in from its
-   edges, the graphic centred on it at radius/lg. */
+/* The stage (Fill layout 37:1996): surface/stage at radius/card, 40 in
+   from its edges, the graphic centred on it at its real aspect at
+   radius/xs (tenant content). */
 .sp-fill__stage {
   box-sizing: border-box;
   display: flex;
@@ -353,7 +354,7 @@
   min-height: 0;
   padding: var(--space-40);
   border-radius: var(--radius-card);
-  background: var(--surface-sunken);
+  background: var(--surface-stage);
   container-type: inline-size;
 }
 .sp-fill__art {
@@ -361,7 +362,7 @@
   width: 100%;
   aspect-ratio: var(--art-ratio, 1);
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xs);
 }
 .sp-fill__note {
   margin: var(--space-16) 0 0;
@@ -911,12 +912,13 @@
     --_fill-foot: calc(var(--space-12) + var(--size-control-lg) + var(--space-20));
     scroll-padding-bottom: calc(var(--_fill-foot) + var(--space-32) + var(--dev-banner-h, 0px));
   }
-  html:has(.sp-fill__details > .sp-details__footer) {
+  html:has(.sp-fill__details .sp-details__fields > .sp-details__footer) {
     --_fill-foot: calc(
       var(--space-12) + var(--space-12) + var(--space-8) + var(--size-control-lg) + var(--space-20)
     );
   }
-  .sp-fill__details > :is(.sp-details__foot, .sp-details__footer) {
+  /* Download is the form's last item (J64), reaching the panel's edges. */
+  .sp-fill__details .sp-details__fields > :is(.sp-details__foot, .sp-details__footer) {
     position: sticky;
     bottom: var(--dev-banner-h, 0px);
     z-index: 1;
@@ -924,7 +926,7 @@
     padding: var(--space-12) var(--space-20)
       calc(var(--space-20) + env(safe-area-inset-bottom, 0px));
     border-radius: 0 0 var(--radius-card) var(--radius-card);
-    background: var(--surface-raised);
+    background: var(--surface-card);
     box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   }
   .sp-fill-toast {
@@ -1043,6 +1045,77 @@
 }
 .sp-details__grow {
   flex: 1;
+}
+
+/* ── Fill panel (37:1904): one card, surface/card with Elevation/Card at
+   radius/card, 20 in all round and 24 between its items, with no title
+   drawn. Variation leads as Color dots (24, 6 apart, the chosen one
+   ringed) over a divider; Download is the form's last item, 24 under the
+   caption, in its flow with no glass (J64). ── */
+.sp-details.sp-fill__details {
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+}
+.sp-details__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  /* Room for the chosen dot's ring (3 round it). */
+  padding: var(--space-4) var(--space-4) var(--space-4) 3px;
+  margin: calc(-1 * var(--space-4)) 0;
+}
+.sp-details__dot {
+  display: inline-flex;
+  border-radius: var(--radius-full);
+}
+.sp-details__divider {
+  width: 100%;
+  height: var(--stroke-hairline);
+  margin: 0;
+  border: 0;
+  background: var(--border-subtle);
+}
+
+/* ── Caption box (2329:46529): at rest no fill and a border/subtle
+   hairline at radius/control, the words from the fields on text/primary
+   and the template's own on text/secondary (J63), drawn by a copy of the
+   text under the Text area's own, which turns clear while it rests.
+   Pointing at it gives field/fill-hover; focus gives the field look with
+   every word on text/primary. Once typed in, it is a plain Text area. ── */
+.sp-caption-box {
+  position: relative;
+  display: block;
+}
+.sp-details .sp-caption-box > .ui-input[data-size="multiline"] {
+  --_fill: transparent;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+}
+.sp-caption-box > .ui-input:not(:focus) {
+  color: transparent;
+}
+.sp-details .sp-caption-box > .ui-input[data-size="multiline"]:focus {
+  background: var(--field-fill);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
+}
+.sp-caption-box__runs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  /* The Text area's own type and box, so each word lies over its twin. */
+  padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-16);
+  font: var(--type-body-m);
+  overflow: hidden;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.sp-caption-box__field {
+  color: var(--text-primary);
+}
+.sp-caption-box:has(> .ui-input:focus) > .sp-caption-box__runs {
+  visibility: hidden;
 }
 /* Generate's footer: Save to library (and its saved state or error) full
    width above Discard and Download PNG (PHASE-5 §9 D8). The public link

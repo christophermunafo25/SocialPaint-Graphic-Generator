@@ -437,3 +437,14 @@ export function nextVariantName(variants: TemplateVariant[] | undefined): string
   while (taken.has(`variation ${n}`)) n += 1;
   return `Variation ${n}`;
 }
+
+/** The colour a variation shows as its Color dot: its canvas colour, or
+ * its gradient's first stop, falling back to the template's own and then
+ * to a white canvas, which is what an unset background paints. */
+export function variationColor(template: TemplateSchema, variant: TemplateVariant): string {
+  const own = variant.backgroundGradient ?? null;
+  if (variant.backgroundColor || own) {
+    return variant.backgroundColor || own?.stops[0]?.color || "white";
+  }
+  return template.backgroundColor || template.backgroundGradient?.stops[0]?.color || "white";
+}

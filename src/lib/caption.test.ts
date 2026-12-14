@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeCaption } from "./caption";
+import { captionRuns, mergeCaption } from "./caption";
 import type { TemplateField, TemplateSchema } from "./types";
 
 const field = (fieldKey: string, extra: Partial<TemplateField> = {}): TemplateField => ({
@@ -40,5 +40,40 @@ describe("mergeCaption", () => {
 
   it("does not touch spacing the admin wrote when nothing was left out", () => {
     expect(mergeCaption(schema("A  {role}  line", fields), { role: "Chef" })).toBe("A  Chef  line");
+  });
+});
+
+describe("captionRuns", () => {
+  const fields = [field("role"), field("city", { optional: true })];
+
+  it("marks the words that came from a field and joins to the merged caption", () => {
+    const template = schema("Hiring a {role} in {city}.", fields);
+    const values = { role: "Chef", city: "Austin" };
+    expect(captionRuns(template, values)).toEqual([
+      { text: "Hiring a ", fromField: false },
+      { text: "Chef", fromField: true },
+      { text: " in ", fromField: false },
+      { text: "Austin", fromField: true },
+      { text: ".", fromField: false },
+    ]);
+    expect(
+      captionRuns(template, values)
+        .map((r) => r.text)
+        .join(""),
+    ).toBe(mergeCaption(template, values));
+  });
+
+  it("keeps an empty required field's blank as the template's own words", () => {
+    expect(captionRuns(schema("Hiring a {role}.", fields), {})).toEqual([
+      { text: "Hiring a ", fromField: false },
+      { text: "____", fromField: false },
+      { text: ".", fromField: false },
+    ]);
+  });
+
+  it("falls back to one run where tidying an empty optional field moved the spaces", () => {
+    expect(captionRuns(schema("Now hiring {city} today", fields), {})).toEqual([
+      { text: "Now hiring today", fromField: false },
+    ]);
   });
 });
