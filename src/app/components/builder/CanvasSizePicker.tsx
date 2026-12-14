@@ -139,7 +139,7 @@ export function CanvasSizePicker({
           {groups.map(({ platform, sizes: groupSizes }) => (
             <div key={platform.id}>
               <p
-                className="t-label-xs flex items-center gap-1.5"
+                className="t-label-s flex items-center gap-1.5"
                 style={{ marginBottom: "var(--space-4)", color: "var(--text-secondary)" }}
               >
                 <platform.Icon style={{ width: 12, height: 12 }} />
@@ -195,7 +195,7 @@ export function CanvasSizePicker({
                       </span>
                       {mode === "version" && (
                         <span
-                          className="t-label-xs flex-shrink-0"
+                          className="t-label-s flex-shrink-0"
                           style={{ color: "var(--text-primary)" }}
                         >
                           new version
@@ -219,7 +219,7 @@ export function CanvasSizePicker({
             ).map(([label, val, setVal, other, setOther]) => (
               <label key={label} className="flex-1">
                 <span
-                  className="t-label-xs block"
+                  className="t-label-s block"
                   style={{ marginBottom: "var(--space-12)", color: "var(--text-secondary)" }}
                 >
                   {label}

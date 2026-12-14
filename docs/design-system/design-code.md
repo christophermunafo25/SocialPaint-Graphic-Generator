@@ -73,7 +73,6 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Tab label | Default, Hover and Disabled in 13/20, Selected in Label/M | Label/M in every state, so a tab keeps its width when selected | CJ |
 | Kbd | Its own atom, shown in the Search field | No shortcut hint in the Search field | L3 |
 | Color dot callers | One atom for every colour circle | Onboarding's brand colours draw their own `ColorDot` in `onboarding/pieces` | L11 |
-| Segmented control instance | The atom set is a 9 track with 7 segments (J56) | Built from the atoms; the 8:105 instance draws a 12 track with a 10 first segment | CJ |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
 | Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |

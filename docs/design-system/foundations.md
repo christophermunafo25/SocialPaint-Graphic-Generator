@@ -85,7 +85,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
 | Label/M | 14 / 18 | Medium | -2.3% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
 | Label/S | 12 / 16 | Medium | -2.1% | Field labels in Default density, small buttons | `.t-label-s` |
-| Label/XS | 11 / 14 | Medium | -2% | Badges, nav group labels, table headers | `.t-label-xs` |
+| Label/XS | 11 / 14 | Medium, uppercase | 0% | Badges, tags, counts, nav and menu group labels, table headers, eyebrows, avatar initials (J58) | `.t-label-xs` |
 | Caption/M | 11 / 16 | Regular | -2% | Captions, comparison text, keyboard hints | `.t-caption-m` |
 | Caption/S | 11 / 14 | Regular | -2% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
 | Compact/Section | 11 / 16 | Semi Bold | -2% | Rail section titles. Rails only | `.t-compact-section` |

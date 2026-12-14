@@ -337,7 +337,7 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
       </div>
 
       <div className="sp-bs-color-popover__role">
-        <span id={titleId} className="t-label-xs sp-bs-color-popover__label">
+        <span id={titleId} className="t-label-s sp-bs-color-popover__label">
           Role
         </span>
         <div role="group" aria-labelledby={titleId} className="sp-bs-chips">
@@ -356,7 +356,7 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
         {!isDefault ? (
           <button
             type="button"
-            className="ui-reset ui-ring t-label-xs sp-bs-quiet-action"
+            className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
             onClick={() => {
               setColors(
                 colors.filter((c) => c.key !== color.key),

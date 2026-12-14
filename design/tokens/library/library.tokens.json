@@ -3,7 +3,7 @@
   "source": {
     "figmaFile": "8K6iN4Sdy9B7CeXeyPFm73",
     "name": "SocialPaint · Component Library (Copy)",
-    "exported": "2026-12-13"
+    "exported": "2026-12-14"
   },
   "primitives": {
     "neutral/0": {
@@ -2529,14 +2529,14 @@
       "app": 9,
       "editor": "radius/sm",
       "scopes": ["CORNER_RADIUS"],
-      "description": "9 in the app, 5 (radius/sm) in the template editor. Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box) and Buttons and Icon buttons at 28 and up."
+      "description": "9 in the app, 7 (radius/sm) in the template editor. Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box) and Buttons and Icon buttons at 28 and up."
     },
     "radius/card": {
       "css": "--radius-card",
       "app": 20,
       "editor": "radius/lg",
       "scopes": ["CORNER_RADIUS"],
-      "description": "20 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+      "description": "20 in the app, 9 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
     },
     "size/control": {
       "css": "--size-control",
@@ -2764,8 +2764,8 @@
       "weight": 500,
       "size": 11,
       "lineHeight": "14px",
-      "letterSpacing": "-2%",
-      "textCase": "ORIGINAL",
+      "letterSpacing": "0%",
+      "textCase": "UPPER",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
         "size": "type/size/11",

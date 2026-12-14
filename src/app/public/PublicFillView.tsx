@@ -250,7 +250,7 @@ function StylePicker({
   return (
     <div className="ui-field sp-pub__style">
       <div className="ui-field__row">
-        <span id={labelId} className="t-label-xs ui-field__label">
+        <span id={labelId} className="t-label-s ui-field__label">
           Style
         </span>
       </div>
@@ -345,7 +345,7 @@ function CaptionField({ value, onChange }: { value: string; onChange(next: strin
   return (
     <div className="ui-field sp-pub__caption-field">
       <div className="ui-field__row">
-        <label htmlFor={id} className="t-label-xs ui-field__label">
+        <label htmlFor={id} className="t-label-s ui-field__label">
           Caption
         </label>
         <IconButton

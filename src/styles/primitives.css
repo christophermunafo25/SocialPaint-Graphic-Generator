@@ -269,7 +269,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-btn[data-size="md"] {
   height: calc(var(--size-control-line) + 2 * var(--space-control-y));
   padding: 0 var(--space-16);
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 .ui-btn[data-size="lg"] {
   height: var(--size-control-lg);
@@ -448,6 +448,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-stepper[data-kind="outlined"] .ui-iconbtn {
   border-radius: var(--radius-xs);
 }
+.ui-stepper[data-kind="outlined"] .ui-stepper__value {
+  width: calc(var(--space-20) + var(--space-2));
+}
 .ui-stepper[data-density="touch"] {
   height: var(--size-touch);
   padding: 0;
@@ -460,7 +463,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-control-sm);
+  width: var(--space-20); /* as drawn (32:252): 20 inline, 22 outlined */
   height: var(--size-control-sm);
   overflow: hidden; /* the roll leaves and arrives out of sight */
 }
@@ -816,7 +819,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-select[data-density="compact"] {
   height: var(--size-control-compact);
-  padding: 0 var(--space-8);
+  padding: 0 var(--space-12) 0 var(--space-8);
   border-radius: var(--radius-sm);
 }
 .ui-select[data-density="touch"] {
@@ -1090,12 +1093,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--border-subtle);
 }
 
-/* ── Switch (Studio Components, Toggle 6:141): a native checkbox over a 34
-   by 20 track with a 14 knob, 4 in from each end. On is control/on with
-   the knob in control/on-mark (text/inverse's value); off is control/track
-   with a border/control hairline and the knob in control/thumb. The knob
-   lifts on Elevation/Thumb. Hover draws a halo 4 larger than the track,
-   behind it. ── */
+/* ── Switch (Toggle 7:190): a native checkbox over a 34 by 20 track with a
+   16 knob, 2 in from each end, in control/thumb. On is control/on; off is
+   control/track with a border/control hairline (the entry's state text).
+   The knob lifts on Elevation/Thumb. Hover recolours the track. Disabled
+   on is action/disabled under a surface/raised knob. ── */
 .ui-switch {
   position: relative;
   display: inline-flex;
@@ -1121,9 +1123,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
   display: inline-flex;
   align-items: center;
-  width: 34px; /* as drawn (Toggle 6:141) */
+  width: 34px; /* as drawn (Toggle 7:190) */
   height: 20px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-full);
   background: var(--control-track);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-control);
@@ -1131,28 +1133,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
     background-color var(--motion-duration-fast) var(--motion-easing-standard),
     box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
-.ui-switch__track::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-4));
-  z-index: -1;
-  border-radius: var(--radius-full);
-}
-@media (hover: hover) {
-  .ui-switch:not([data-disabled]):hover .ui-switch__track::before {
-    background: var(--state-pressed);
-  }
-}
-.ui-switch[data-demo-state="hover"] .ui-switch__track::before {
-  background: var(--state-pressed);
-}
 .ui-switch[data-checked] .ui-switch__track {
   background: var(--control-on);
   box-shadow: none;
 }
+/* Hover recolours the track (7:190): off takes state/pressed, on
+   action/primary-hover. */
+@media (hover: hover) {
+  .ui-switch:not([data-disabled]):hover .ui-switch__track {
+    background: var(--state-pressed);
+  }
+  .ui-switch[data-checked]:not([data-disabled]):hover .ui-switch__track {
+    background: var(--action-primary-hover);
+  }
+}
+.ui-switch[data-demo-state="hover"] .ui-switch__track {
+  background: var(--state-pressed);
+}
+.ui-switch[data-checked][data-demo-state="hover"] .ui-switch__track {
+  background: var(--action-primary-hover);
+}
 .ui-switch__knob {
-  width: 14px;
-  height: 14px;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   border-radius: var(--radius-full);
   background: var(--control-thumb);
   box-shadow: var(--elevation-thumb);
@@ -1161,8 +1164,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
     background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .ui-switch[data-checked] .ui-switch__knob {
-  background: var(--control-on-mark);
-  transform: translateX(12px);
+  transform: translateX(calc(34px - 2 * var(--space-2) - var(--size-icon-sm)));
 }
 .ui-switch__input:focus-visible + .ui-switch__track,
 .ui-switch[data-demo-state="focus"] .ui-switch__track {
@@ -1173,24 +1175,24 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   cursor: default;
 }
 .ui-switch[data-disabled] .ui-switch__track {
-  background: var(--surface-soft);
   box-shadow: none;
 }
 .ui-switch[data-disabled][data-checked] .ui-switch__track {
-  background: var(--text-disabled);
+  background: var(--action-disabled);
 }
 .ui-switch[data-disabled] .ui-switch__knob {
-  background: var(--surface-raised);
   box-shadow: none;
 }
+.ui-switch[data-disabled][data-checked] .ui-switch__knob {
+  background: var(--surface-raised);
+}
 
-/* ── Checkbox (2211:148) and Radio (2211:187): a 16 mark with a Body/M
-   label, 8 apart, over a native input. Off is surface/raised with a
-   border/control edge; on is control/on with the mark on control/on-mark.
-   Hover lays a halo 4 larger than the box over it and under its mark, as
-   the file layers it, so an empty box takes the halo's tint. The box keeps
-   a hairline of room in every state, so the halo and the ring never
-   move. ── */
+/* ── Checkbox (7:160) and Radio (7:173): a 16 mark with a Body/M label,
+   8 apart, over a native input. Off is surface/field with a border/control
+   edge; on is control/on with the mark on control/on-mark. Hover fills an
+   empty box with state/hover. Disabled on is action/disabled under an
+   icon/disabled mark. The box keeps a hairline of room in every state, so
+   the ring never moves. ── */
 .ui-check {
   position: relative;
   display: inline-flex;
@@ -1220,29 +1222,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   height: 16px;
   border: var(--stroke-hairline) solid var(--border-control);
   border-radius: var(--radius-xs);
-  background: var(--surface-raised);
+  background: var(--surface-field);
   color: var(--control-on-mark);
 }
 .ui-check[data-kind="radio"] .ui-check__box {
   border-radius: var(--radius-full);
 }
-.ui-check__box::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * (var(--space-4) + var(--stroke-hairline)));
-  border-radius: var(--radius-sm);
-  pointer-events: none;
-}
-.ui-check[data-kind="radio"] .ui-check__box::before {
-  border-radius: var(--radius-full);
-}
+/* Hover fills an empty box with state/hover (7:160, 7:173); a checked box
+   keeps control/on. */
 @media (hover: hover) {
-  .ui-check:not([data-disabled]):hover .ui-check__box::before {
-    background: var(--state-pressed);
+  .ui-check:not([data-disabled]):hover .ui-check__box:not([data-on]) {
+    background: var(--state-hover);
   }
 }
-.ui-check[data-demo-state="hover"] .ui-check__box::before {
-  background: var(--state-pressed);
+.ui-check[data-demo-state="hover"] .ui-check__box:not([data-on]) {
+  background: var(--state-hover);
 }
 .ui-check__box[data-on] {
   border-color: transparent;
@@ -1288,14 +1282,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--text-disabled);
   cursor: default;
 }
-.ui-check[data-disabled] .ui-check__box {
+.ui-check[data-disabled]:not([data-kind="radio"]) .ui-check__box {
   border-color: var(--border-strong);
-  background: var(--action-disabled);
 }
 .ui-check[data-disabled] .ui-check__box[data-on] {
   border-color: transparent;
-  background: var(--text-disabled);
-  color: var(--surface-raised);
+  background: var(--action-disabled);
+  color: var(--icon-disabled);
 }
 
 /* ── Segment (7:239) and Segmented control (8:105): the track is
@@ -1310,7 +1303,6 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   isolation: isolate;
   display: inline-flex;
   padding: var(--space-2);
-  gap: var(--space-2);
   border-radius: var(--radius-lg);
   background: var(--segment-track);
 }
@@ -1332,9 +1324,25 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-segmented[data-density="compact"] {
   --_segment-h: calc(var(--size-control-compact) - 2 * var(--space-2));
 }
+/* Labels rest in Body/M and take Label/M when selected (7:239); Compact
+   (and the editor) rest in Compact/Value and take Compact/Value strong. */
+.ui-segment > .t-label-m {
+  font: var(--type-body-m);
+  letter-spacing: var(--type-body-m-tracking);
+}
+.ui-segment:is([data-selected], [data-demo-state="selected"]) > .t-label-m {
+  font: var(--type-label-m);
+  letter-spacing: var(--type-label-m-tracking);
+}
 :is([data-context="editor"], .ui-segmented[data-density="compact"]) .ui-segment > .t-label-m {
   font: var(--type-compact-value);
   letter-spacing: var(--type-compact-value-tracking);
+}
+:is([data-context="editor"], .ui-segmented[data-density="compact"])
+  .ui-segment:is([data-selected], [data-demo-state="selected"])
+  > .t-label-m {
+  font: var(--type-compact-value-strong);
+  letter-spacing: var(--type-compact-value-strong-tracking);
 }
 /* An icon segment is square, the icon centred. */
 .ui-segment[data-icon] {
@@ -1640,7 +1648,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-color-dot[data-selected] {
   outline: 1.5px solid var(--text-primary); /* as drawn (16:196) */
-  outline-offset: var(--focus-offset);
+  outline-offset: 1.5px; /* the ring's box is 18 round a 12 dot, as drawn */
 }
 
 /* ── A detail on a message. Editable (the composer) it is the Chip with its
@@ -1797,8 +1805,8 @@ button.ui-detail-tag__value {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-control-xs);
-  padding: var(--space-4) var(--space-8);
-  gap: var(--space-8);
+  padding: 0 var(--space-8);
+  gap: var(--space-6);
   border-radius: var(--radius-xs);
   background: var(--menu-surface);
   box-shadow: var(--elevation-overlay);
@@ -2558,8 +2566,8 @@ button.ui-detail-tag__value {
 }
 
 /* ── Skeleton (2215:286): the shape of what is loading, on
-   surface/skeleton. Line is 12 tall at radius/xs, Block 96 at radius/md and
-   Circle 36 across. The fill fades to half and back over
+   surface/skeleton. Line is 12 tall at radius/xs, Block 96 at radius/card
+   and Circle 36 across (7:293). The fill fades to half and back over
    motion/duration/pulse; the file names the duration and nothing else about
    the pulse. A skeleton that stands in for a control takes that control's
    corner. ── */
@@ -2573,12 +2581,12 @@ button.ui-detail-tag__value {
 }
 .ui-skeleton[data-shape="block"] {
   height: 96px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 .ui-skeleton[data-shape="circle"] {
   flex: none;
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: 36px; /* as drawn (7:293), the large Avatar */
+  height: 36px;
   border-radius: var(--radius-full);
 }
 .ui-skeleton[data-radius="xs"] {

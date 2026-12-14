@@ -137,7 +137,7 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
           {sections(isMac).map((section) => (
             <section key={section.title}>
               <h3
-                className="t-label-xs"
+                className="t-compact-section"
                 style={{ marginBottom: "var(--space-8)", color: "var(--text-secondary)" }}
               >
                 {section.title}
@@ -146,7 +146,7 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
                 {section.rows.map((row) => (
                   <div key={row.keys + row.what} className="flex items-baseline gap-3">
                     <dt
-                      className="t-label-xs flex-shrink-0 text-right"
+                      className="t-caption-m flex-shrink-0 text-right"
                       style={{
                         fontVariantNumeric: "tabular-nums",
                         color: "var(--text-primary)",

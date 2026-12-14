@@ -282,7 +282,7 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
               <a
                 href={routeToUrl({ name: "adminTemplates" })}
                 onClick={linkClick({ name: "adminTemplates" })}
-                className="ui-ring t-label-xs sp-bs-quiet-action"
+                className="ui-ring t-label-s sp-bs-quiet-action"
               >
                 Show templates
               </a>

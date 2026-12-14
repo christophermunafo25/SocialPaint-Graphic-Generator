@@ -19,7 +19,7 @@ function CropPreview({
   return (
     <figure className="flex-1 min-w-0">
       <figcaption
-        className="t-label-xs"
+        className="t-label-s"
         style={{ marginBottom: "var(--space-4)", color: "var(--text-secondary)" }}
       >
         {label}

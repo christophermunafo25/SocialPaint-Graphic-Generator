@@ -184,7 +184,7 @@ export function Field({
     <div className={cx("ui-field", className)}>
       <div className="ui-field__row">
         <span className="ui-field__lead">
-          <label htmlFor={controlId} className="t-label-xs ui-field__label">
+          <label htmlFor={controlId} className="t-label-s ui-field__label">
             {label}
           </label>
           {edited && (
@@ -201,7 +201,7 @@ export function Field({
               <button
                 type="button"
                 onClick={action.onClick}
-                className="ui-reset ui-ring t-label-xs ui-field__action"
+                className="ui-reset ui-ring t-label-s ui-field__action"
               >
                 {action.label}
               </button>
