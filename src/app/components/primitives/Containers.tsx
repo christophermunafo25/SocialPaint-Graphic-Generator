@@ -100,7 +100,7 @@ export function Stat({
   if (size === "lg") {
     return (
       <div className="ui-stat" data-size="lg">
-        <span className="t-label-m">{label}</span>
+        <span className="t-body-s ui-stat__label">{label}</span>
         <span className="t-title-metric">{value}</span>
         {sub && <span className="t-body-s ui-stat__sub">{sub}</span>}
       </div>

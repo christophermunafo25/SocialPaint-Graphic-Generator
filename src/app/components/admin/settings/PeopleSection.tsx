@@ -166,6 +166,7 @@ export function PeopleSection() {
           <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading your team" />
         ) : membersState.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load your team."
             detail="Check your connection and try again."
             onRetry={membersState.retry}

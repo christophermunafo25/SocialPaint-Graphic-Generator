@@ -271,6 +271,7 @@ export function ImageSourceDialog({
               description={`${assets.length} ${assets.length === 1 ? "image" : "images"}`}
               icon={ImagesIcon}
               selected={false}
+              stacked
               onClick={() => setShowingBrand(true)}
             />
           )}
@@ -279,6 +280,7 @@ export function ImageSourceDialog({
             description="Choose a file"
             icon={UploadIcon}
             selected={false}
+            stacked
             onClick={() => fileRef.current?.click()}
           />
           <input

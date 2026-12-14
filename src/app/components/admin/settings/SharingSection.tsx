@@ -204,6 +204,7 @@ export function SharingSection() {
           <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading links" />
         ) : state.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load your links."
             detail="Check your connection and try again."
             onRetry={state.retry}

@@ -101,40 +101,12 @@
   gap: var(--space-16);
   min-width: 0;
 }
-/* The title sits 8 in, over the cards' previews. The row's end has no
-   inset, so View all, pulled by its own padding, ends on the content edge
-   (premium polish D19, CJ, 2026-11-25). */
+/* The shelf's Section heading (18:238). The title sits 8 in, over the
+   cards' previews; the row's end has no inset, so View all, pulled by its
+   own padding, ends on the content edge (premium polish D19). */
 .sp-lib-shelf__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  min-height: var(--size-control-sm);
   padding-inline: var(--space-8) 0;
-  color: var(--text-secondary);
 }
-/* The shape over its platforms, 8 apart. */
-.sp-lib-shelf__titles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  min-width: 0;
-}
-.sp-lib-shelf__titles > h2 {
-  min-width: 0;
-  margin: 0;
-  color: var(--text-primary);
-}
-.sp-lib-shelf__platforms {
-  margin: 0;
-  color: var(--text-secondary);
-}
-/* The rail: cards 302 wide and 16 apart, the next one cut off at the
-   content's edge under the fade (2308:4). The track keeps 12 for the
-   cards' focus ring above, below and at both ends (a
-   scroller clips both), and the rail steps back by as much at the top,
-   the bottom and the start, so the cards sit where they are drawn and the
-   clip falls on the content's edge. */
 .sp-lib-shelf > .sp-lib-rail {
   margin: calc(-1 * var(--space-12)) 0 calc(-1 * var(--space-12)) calc(-1 * var(--space-12));
 }
@@ -181,25 +153,10 @@
   gap: var(--space-16);
   min-width: 0;
 }
+/* The group's Section heading (18:238) in Title/Group, its count 8 after
+   it, inset to the cards' edge. */
 .sp-lib-group__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  min-height: 32px;
   padding-inline: var(--space-8);
-  color: var(--text-secondary);
-}
-/* The group's label is Title/Group on text/primary, as a shelf's title
-   is (CJ, 2026-11-25); the count stays small. */
-.sp-lib-group__header > h2 {
-  margin: 0;
-  color: var(--text-primary);
-}
-.sp-lib-group__count {
-  flex: none;
-  color: var(--text-secondary);
-  white-space: nowrap;
 }
 .sp-lib-grid {
   display: grid;

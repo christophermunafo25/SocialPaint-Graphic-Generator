@@ -47,6 +47,7 @@ export function UsageSection() {
           </div>
         ) : state.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load this month's usage."
             detail="Check your connection and try again."
             onRetry={state.retry}
@@ -112,6 +113,7 @@ function AiUsageCard({ companyId, timeZone }: { companyId: string; timeZone?: st
         <Skeleton width={280} height={39} aria-busy="true" aria-label="Loading AI usage" />
       ) : state.status === "error" ? (
         <ErrorState
+          layout="inline"
           title="We couldn't load AI usage."
           detail="Check your connection and try again."
           onRetry={state.retry}

@@ -413,12 +413,12 @@ describe("Empty state", () => {
         Build your first template.
       </EmptyState>,
     );
-    expect(screen.getByText("No templates yet").className).toContain("t-title-card");
+    expect(screen.getByText("No templates yet").className).toContain("t-label-l");
     expect(screen.getByText("Build your first template.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "New template" })).toBeTruthy();
-    const tile = container.querySelector(".ui-empty__tile");
-    expect(tile?.getAttribute("aria-hidden")).toBe("true");
-    expect(tile?.querySelector("svg")?.getAttribute("width")).toBe("18");
+    const icon = container.querySelector(".ui-empty__icon");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(icon?.getAttribute("width")).toBe("24");
   });
 });
 

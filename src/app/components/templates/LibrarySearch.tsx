@@ -23,6 +23,7 @@ export function LibrarySearch({
   label = "Search templates",
   placeholder = "Search templates, platforms, or sizes",
   size = "md",
+  shortcut = true,
   className,
 }: {
   value: string;
@@ -32,6 +33,9 @@ export function LibrarySearch({
   placeholder?: string;
   /** Medium in every filter bar; Large is the 46 field. */
   size?: "lg" | "md";
+  /** ⌘K opens it; off for a search inside a dialog, where the page's own
+   * search keeps the shortcut. */
+  shortcut?: boolean;
   className?: string;
 }) {
   const [draft, setDraft] = useState(value);
@@ -70,6 +74,7 @@ export function LibrarySearch({
         label={label}
         placeholder={placeholder}
         size={size}
+        shortcut={shortcut}
       />
     </div>
   );

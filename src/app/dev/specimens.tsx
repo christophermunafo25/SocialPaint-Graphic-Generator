@@ -63,9 +63,20 @@ import {
 } from "@/app/components/primitives";
 import type { DemoStateAttr } from "@/app/components/primitives/cx";
 import type { FieldDensity } from "@/app/components/primitives/Field";
+import type { AlertTone } from "@/app/components/primitives/Alert";
 
 /** One variant as the file draws it: the value of each variant property
  * ("State" is "Hover"), and its sample texts in reading order. */
+/** The library's Alert tones (9:303) by the code's names. */
+const ALERT_TONES: Record<string, AlertTone> = {
+  Info: "neutral",
+  Neutral: "neutral",
+  Positive: "positive",
+  Warning: "warning",
+  Danger: "error",
+  Error: "error",
+};
+
 export interface Variant {
   values: Record<string, string>;
   texts: string[];
@@ -552,7 +563,7 @@ export const SPECIMENS: Record<string, Specimen> = {
   Alert: {
     fill: true,
     render: ({ values, texts }) => (
-      <Alert tone={values.Tone.toLowerCase() as "neutral" | "error" | "warning"} title={texts[0]}>
+      <Alert tone={ALERT_TONES[values.Tone] ?? "neutral"} title={texts[0]}>
         {texts[1]}
       </Alert>
     ),
