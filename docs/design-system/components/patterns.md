@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 75 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 76 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -39,6 +39,7 @@ Organisms composed for one product area, with the route each one serves. 75 comp
 | [Edit panel](#edit-panel) | Generate | Spec | `EditorPanel` |
 | [Chat state](#chat-state) | Generate | Spec | `ChatLoading` |
 | [Template card](#template-card) | Home | Spec | `TemplateCard` |
+| [Library filter bar](#library-filter-bar) | Home | Spec | `Portal` |
 | [Template shelf](#template-shelf) | Home | Spec | `PlatformShelf` |
 | [Fill panel](#fill-panel) | Home | Spec | `TemplateFill` |
 | [Fill layout](#fill-layout) | Home | Spec | `TemplateUsePage` |
@@ -1244,6 +1245,34 @@ A template in a card grid.
 
 **Code notes.** BuilderTemplateCard for admins.
 
+<a id="library-filter-bar"></a>
+
+### Library filter bar
+
+**Spec** · Figma `2339:46535` · Code `Portal` in `src/app/components/Portal.tsx` · Route `/templates`
+
+Search and the platform chips at the top of Home.
+
+**Use**
+
+- Under the Home page header, above the first shelf, when the library has templates. Search first, then All templates and one Platform chip per platform the library serves.
+
+**Avoid**
+
+- Showing it on the empty library: there is nothing to search or filter.
+
+**Properties.** No properties.
+
+**States and look.** One row, 8 apart, centered: the search is a Secondary Icon button with the search icon held at the chips' 36, and opens into the Search field at 280; then Platform chips, All templates first and selected, with no mark. A chip narrows the shelves to its platform; search matches across every shelf; both live in the URL.
+
+**Accessibility.** The search button is labelled Search templates; the chips are a radio group labelled Platform, with the count in each chip's accessible name.
+
+**Tokens.** space/8.
+
+**Built from.** [Icon button](atoms.md#icon-button), [Search field](molecules.md#search-field), [Platform chip](molecules.md#platform-chip)
+
+**Code notes.** LibrarySearch and PlatformFilter in .sp-lib-filterbar.
+
 <a id="template-shelf"></a>
 
 ### Template shelf
@@ -1254,7 +1283,7 @@ One size group on Home.
 
 **Use**
 
-- Section heading with the format name and count, View all, up to four cards in a row.
+- Section heading with the platform and shape and the count, View all, up to four cards in a row. Each template sits in one shelf only (LinkedIn Square, Instagram Portrait, and so on).
 
 **Avoid**
 
@@ -1262,7 +1291,7 @@ One size group on Home.
 
 **Properties.** No properties.
 
-**States and look.** Cards scroll sideways past four.
+**States and look.** Cards scroll sideways past four. A graphic that is not square shows whole inside the square preview.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 

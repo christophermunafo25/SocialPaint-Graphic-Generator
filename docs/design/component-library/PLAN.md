@@ -126,6 +126,7 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Caption box](../../design-system/components/molecules.md#caption-box) | Molecule | Spec | `2329:46529` | `DetailsPanel` |
 | [Upload field](../../design-system/components/molecules.md#upload-field) | Molecule | Spec | `36:715` | `TemplateFill` |
 | [Template card](../../design-system/components/patterns.md#template-card) | Pattern | Spec | `21:45` | `TemplateCard` |
+| [Library filter bar](../../design-system/components/patterns.md#library-filter-bar) | Pattern | Spec | `2339:46535` | `Portal` |
 | [Template shelf](../../design-system/components/patterns.md#template-shelf) | Pattern | Spec | `37:1825` | `PlatformShelf` |
 | [Fill panel](../../design-system/components/patterns.md#fill-panel) | Pattern | Spec | `37:1904` | `TemplateFill` |
 | [Fill layout](../../design-system/components/patterns.md#fill-layout) | Pattern | Spec | `37:1996` | `TemplateUsePage` |

@@ -21,7 +21,7 @@ Everything sits on `surface/shell`; only the editor stage and the member preview
 
 | Route | Area | Layout | Built from | Roadmap here | Phase |
 |---|---|---|---|---|---|
-| `/templates` | Home library | Sidebar | Page header, Platform chip filters, [Template shelf](components/patterns.md#template-shelf) of [Template card](components/patterns.md#template-card)s (member details), Search field | Community starters | L5 |
+| `/templates` | Home library | Sidebar | Page header, [Library filter bar](components/patterns.md#library-filter-bar) (search and Platform chips), [Template shelf](components/patterns.md#template-shelf)s of [Template card](components/patterns.md#template-card)s (member details), one shelf per platform and shape | Community starters | L5 |
 | `/templates/:id` | Template page (member fill) | Sidebar | Page header with Bulk fill and Public link as Secondary, [Fill layout](components/patterns.md#fill-layout) with the [Fill panel](components/patterns.md#fill-panel) (Field, Upload field, Select, Caption box) | | L5 |
 | `/templates/:id/bulk` | Bulk fill | Sidebar | Page header, [Bulk fill drop zone](components/patterns.md#bulk-fill-drop-zone), Table row, Progress bar | | L5 |
 | `/templates/:id/chat` and `/chat/:threadId` | Template chat | Sidebar | [Composer](components/patterns.md#composer), [Variation tile](components/patterns.md#variation-tile)s, [Result card](components/patterns.md#result-card) | | L6 |

@@ -3357,6 +3357,38 @@
       "route": "/templates, /template-builder"
     },
     {
+      "name": "Library filter bar",
+      "layer": "pattern",
+      "group": "Home",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2339:46535"
+      },
+      "purpose": "Search and the platform chips at the top of Home.",
+      "use": [
+        "Under the Home page header, above the first shelf, when the library has templates. Search first, then All templates and one Platform chip per platform the library serves."
+      ],
+      "avoid": [
+        "Showing it on the empty library: there is nothing to search or filter."
+      ],
+      "api": "No properties.",
+      "states": "One row, 8 apart, centered: the search is a Secondary Icon button with the search icon held at the chips' 36, and opens into the Search field at 280; then Platform chips, All templates first and selected, with no mark. A chip narrows the shelves to its platform; search matches across every shelf; both live in the URL.",
+      "accessibility": "The search button is labelled Search templates; the chips are a radio group labelled Platform, with the count in each chip's accessible name.",
+      "tokens": "space/8.",
+      "code": {
+        "component": "Portal",
+        "file": "src/app/components/Portal.tsx",
+        "notes": "LibrarySearch and PlatformFilter in .sp-lib-filterbar."
+      },
+      "composedOf": [
+        "Icon button",
+        "Search field",
+        "Platform chip"
+      ],
+      "route": "/templates"
+    },
+    {
       "name": "Template shelf",
       "layer": "pattern",
       "group": "Home",
@@ -3367,13 +3399,13 @@
       },
       "purpose": "One size group on Home.",
       "use": [
-        "Section heading with the format name and count, View all, up to four cards in a row."
+        "Section heading with the platform and shape and the count, View all, up to four cards in a row. Each template sits in one shelf only (LinkedIn Square, Instagram Portrait, and so on)."
       ],
       "avoid": [
         "More than one row per group."
       ],
       "api": "No properties.",
-      "states": "Cards scroll sideways past four.",
+      "states": "Cards scroll sideways past four. A graphic that is not square shows whole inside the square preview.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "",
       "code": {
