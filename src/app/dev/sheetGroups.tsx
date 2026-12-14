@@ -37,6 +37,7 @@ import faviconUrl from "@/assets/socialpaint/favicon.svg";
 import {
   Avatar,
   Badge,
+  ColorDot as LibraryColorDot,
   Button,
   Checkbox,
   Chip,
@@ -382,6 +383,25 @@ function IconButtonsGroup() {
         disabled
       />
       <Stepper label="Variations" value={value} min={1} max={3} onChange={setValue} />
+      <Stepper
+        label="Variations, outlined"
+        kind="outlined"
+        value={value}
+        min={1}
+        max={3}
+        onChange={setValue}
+      />
+      <Stepper
+        label="Variations, touch"
+        kind="outlined"
+        density="touch"
+        value={value}
+        min={1}
+        max={3}
+        onChange={setValue}
+      />
+      <IconButton variant="ghost" size="compact" icon={MoreIcon} label="More actions, compact" />
+      <IconButton variant="ghost" size="xs" icon={PlusIcon} label="Add, extra small" />
     </div>
   );
 }
@@ -435,6 +455,12 @@ function FieldsGroup() {
         <Field label="Location">
           <Input density="compact" placeholder="Chicago" />
         </Field>
+        <Field label="Width">
+          <Input density="compact" prefix="W" suffix="px" defaultValue="1080" />
+        </Field>
+        <Field label="Headline, touch">
+          <Input density="touch" placeholder="Creative Director" />
+        </Field>
         <Field label="Description">
           <TextArea placeholder="What the role is and who it is for." />
         </Field>
@@ -456,10 +482,10 @@ function FieldsGroup() {
         <Field label="Look">
           <Select ariaLabel="Look" value={look} options={LOOKS} onSelect={setLook} />
         </Field>
-        <Field label="Look, large">
+        <Field label="Look, touch">
           <Select
-            ariaLabel="Look, large"
-            density="default"
+            ariaLabel="Look, touch"
+            density="touch"
             value={look}
             options={LOOKS}
             onSelect={setLook}
@@ -552,6 +578,16 @@ function TogglesGroup() {
         onSelect={setPlatform}
       />
       <SegmentedControl
+        aria-label="Platform, compact"
+        density="compact"
+        options={[
+          { id: "instagram", label: "Instagram" },
+          { id: "linkedin", label: "LinkedIn" },
+        ]}
+        selectedId={platform}
+        onSelect={setPlatform}
+      />
+      <SegmentedControl
         aria-label="Trend metric"
         options={[
           { id: "exports", label: "Exports", dot: "green" },
@@ -584,6 +620,7 @@ function ChipsGroup() {
         <Chip>Add a location</Chip>
         <Chip>Make a Facebook version</Chip>
         <Chip disabled>Disabled</Chip>
+        <Chip count={12}>Logos</Chip>
       </div>
       <div className="dev-ui-sheet__panel">
         {["primary", "secondary", "accent"].map((r) => (
@@ -606,6 +643,12 @@ function ChipsGroup() {
         <Badge tone="purple">Posted</Badge>
         <Badge tone="pink">New</Badge>
         <Badge tone="warm">Hot</Badge>
+        <Badge tone="outline">Draft</Badge>
+        <Badge tone="inverse">New</Badge>
+        <Tag kind="outline">Optional</Tag>
+        <LibraryColorDot color="rgb(20, 20, 20)" label="Ink" />
+        <LibraryColorDot color="rgb(255, 255, 255)" label="Paper" />
+        <LibraryColorDot color="rgb(46, 125, 50)" size={24} selected label="Moss, chosen" />
       </div>
       <div className="dev-ui-sheet__line" role="radiogroup" aria-label="Platform">
         {(["all", "instagram", "linkedin"] as const).map((p) => (
