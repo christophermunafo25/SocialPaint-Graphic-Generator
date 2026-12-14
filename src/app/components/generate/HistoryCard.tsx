@@ -1,11 +1,9 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
-import { AREA_ICON } from "../areas";
+import { ImageIcon } from "@/app/components/icons";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { ChatCardMeta } from "./RecentCard";
-
-const GenerateIcon = AREA_ICON.generate;
 
 /** Loading takes nothing; Default is a real chat and must open. */
 type HistoryCardProps =
@@ -22,19 +20,18 @@ type HistoryCardProps =
     };
 
 /** A chat in the History grid (13:3359, sp-history-card). A square card
- * with an 8 frame: a sunken stage padded 16 that centres the chat's first
+ * with an 8 frame: a stage on surface/stage padded 16 that centres the chat's first
  * draft at its own ratio, as large as fits, then the title and meta. The
  * fit is CSS (the stage is a size container), so nothing measures in JS.
  *
  * Default is one button named "Open <title>", the meta its description.
- * Hover keeps the card's Elevation/1, as the library's cards do (RULES.md
- * section 6). Its graphic's box takes its shape from `preview`, or from `aspect`
+ * On hover it lifts to Elevation/Card hover at once (J54). Its graphic's box takes its shape from `preview`, or from `aspect`
  * while the template loads. With neither (a chat that made no draft, or one
- * whose template is gone) the well shows Generate's area icon at 18 on
- * text/secondary, centred (premium polish D19, CJ, 2026-11-25).
+ * whose template is gone) the stage shows the image glyph at 20 on
+ * icon/default, centred (36:576).
  *
  * Loading is decoration (aria-hidden; the page announces the load): the
- * bare sunken stage, as the frame's loading cards draw it, and two
+ * bare stage, as the frame's loading cards draw it, and two
  * Skeletons as tall as the meta's trimmed lines, so the card does not move
  * when the chat lands. */
 export function HistoryCard(props: HistoryCardProps) {
@@ -61,7 +58,7 @@ export function HistoryCard(props: HistoryCardProps) {
     >
       <span className="sp-gen-card__stage" aria-hidden>
         {ratio === undefined ? (
-          <GenerateIcon size={18} strokeWidth={1.5} className="ui-icon sp-gen-card__empty" />
+          <ImageIcon size={20} className="ui-icon sp-gen-card__empty" />
         ) : (
           <span
             className="sp-gen-card__graphic"

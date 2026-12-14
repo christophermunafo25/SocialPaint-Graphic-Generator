@@ -300,7 +300,7 @@ A color scheme with usage.
 
 **Properties.** Name, Count (text).
 
-**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The scheme tile sits inside at radius/xl with no shadow; the name and count sit under it inside the card.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The scheme tile sits inside at radius/xl with no shadow; the name and count sit under it inside the card.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
@@ -424,7 +424,7 @@ A reference graphic Generate learns from.
 
 **Properties.** Status Learned | Needs a look. Name (text).
 
-**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The reference image is the whole preview at its own aspect, at radius/xl with a border/raised hairline and no shadow; the name and status sit under it inside the card.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The reference image is the whole preview at its own aspect, at radius/xl with a border/raised hairline and no shadow; the name and status sit under it inside the card.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
@@ -1055,9 +1055,11 @@ Where a request starts.
 
 **Properties.** Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).
 
-**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40, J48), docked over the thread on desktop and phones.
+**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40, J48), docked over the thread on desktop and phones. Generate is two rows: the message on top, then Attach (paperclip, 32) on the left and the Stepper and Send on the right; 18 and 20 in, 12 at the foot.
 
 **Accessibility.** A form; the text area is labelled by the page question; Send is a labelled button.
+
+**Tokens.** surface/shell, Elevation/Glass, radius/glass, Body/L.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Select](atoms.md#select), [Stepper](atoms.md#stepper), [Send button](atoms.md#send-button)
 
@@ -1078,9 +1080,11 @@ The plus menu of the Generate composer.
 
 **Properties.** No properties.
 
-**States and look.** Floating glass like Menu (surface/shell at 65%, J48); scrolls past its max height.
+**States and look.** Floating glass like Menu (surface/shell at 65% with Elevation/Glass, J48), 260 wide at radius/glass, 6 in; scrolls past its max height.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
+
+**Tokens.** surface/shell, Elevation/Glass, radius/glass.
 
 **Built from.** [Menu label](molecules.md#menu-label), [Menu row](molecules.md#menu-row), [Menu item](molecules.md#menu-item)
 
@@ -1124,11 +1128,11 @@ A generated post.
 
 **Properties.** State Ready | Loading.
 
-**States and look.** Icons swap to a check for 2 seconds after copy or download; Loading shows a skeleton stage.
+**States and look.** A card on surface/card with Elevation/Card and its edge, 16 in and 16 between parts: the top row, a 400 stage on surface/inverse at radius/xl, the caption on surface/page 20 in at radius/xl, then Copy caption and Download together at the right. Icons swap to a check for 2 seconds after copy or download; Loading shows a skeleton stage.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, Elevation/Card, radius/card.
+**Tokens.** surface/card, Elevation/Card, border/raised, surface/inverse, surface/page, radius/card, radius/xl.
 
 **Built from.** [Segmented control](molecules.md#segmented-control), [Icon button](atoms.md#icon-button), [Preview well](atoms.md#preview-well), [Button](atoms.md#button)
 
@@ -1146,9 +1150,11 @@ One variation in the template chat picker.
 
 **Properties.** State Default | Hover | Selected. Name (text).
 
-**States and look.** Hover rings the thumbnail border/strong, selected text/primary.
+**States and look.** An 88 ring at radius/lg, 4 in, round an 80 square thumbnail on surface/stage at radius/xl; the name 8 under it. Hover rings it 2 on border/strong, selected 2 on text/primary.
 
 **Accessibility.** Native radio inside a named group. Arrow keys move the choice.
+
+**Tokens.** surface/stage, border/strong, text/primary, radius/lg, radius/xl, Label/S.
 
 **Built from.** [Preview well](atoms.md#preview-well)
 
@@ -1231,7 +1237,7 @@ A template in a card grid.
 
 **Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
 
-**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover the card lifts to Elevation/Card hover at once, with no animation (J54), and shows a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover the card lifts to Elevation/Card hover at once, with no animation (J54), and shows a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.
 
 **Accessibility.** The card is a link to the template; More is a labelled Icon button.
 
@@ -1413,7 +1419,7 @@ A written summary of the period.
 
 **Properties.** No properties.
 
-**States and look.** wash/green surface with Elevation/Card and no border (J49). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
+**States and look.** wash/green surface with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 

@@ -2230,18 +2230,21 @@ button.ui-detail-tag__value {
   outline: 2px solid transparent;
 }
 
-/* ── Result card (2216:287): 12 in and 16 between its rows, a flat card
-   on surface/card with a border/raised hairline at radius/lg. ── */
+/* ── Result card (21:311): 16 in and 16 between its rows, on the card
+   recipe at radius/card. ── */
 .ui-result-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
-  padding: var(--space-12);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  padding: var(--space-16);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  /* The card recipe (21:311): Elevation/Card and its edge. */
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The switch on the left; the size, Edit and Download 8 apart on the
@@ -2272,10 +2275,10 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 340px; /* as drawn */
+  height: 400px; /* as drawn (21:311) */
   padding: var(--space-16);
-  border-radius: var(--radius-md);
-  background: var(--surface-stage);
+  border-radius: var(--radius-xl);
+  background: var(--surface-inverse);
   container-type: size;
 }
 .ui-result-card__art {
@@ -2300,19 +2303,20 @@ button.ui-detail-tag__value {
   position: absolute;
   inset: -1px;
 }
+/* The caption sits in its own panel on surface/page, 20 in (21:311). */
 .ui-result-card__caption {
   margin: 0;
+  padding: var(--space-20);
+  border-radius: var(--radius-xl);
+  background: var(--surface-page);
   white-space: pre-wrap;
 }
-/* Copy caption on the left, the card's Download on the right. */
+/* Copy caption and Download, 8 apart at the right (21:311). */
 .ui-result-card__foot {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-8);
-}
-.ui-result-card__download,
-.ui-result-card__foot[data-spread] > :last-child {
-  margin-left: auto;
 }
 /* Two lines 8 apart in a 30 box, as tall as two lines of Body/M. */
 .ui-result-card__lines {
@@ -2322,40 +2326,45 @@ button.ui-detail-tag__value {
   padding-block: 1px; /* as drawn */
 }
 
-/* ── Variation Tile (2216:315) ── */
+/* ── Variation tile (21:327): an 88 ring at radius/lg, 4 in, round an
+   80 square thumbnail on surface/stage at radius/xl, the name 8 under it.
+   Hover rings it 2 on border/strong, selected 2 on text/primary. ── */
 .ui-variation-tile {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-8);
-  width: 132px;
+  width: 88px;
   color: var(--text-primary);
 }
 .ui-variation-tile__ring {
   box-sizing: border-box;
   display: block;
-  width: 132px;
-  padding: 2px; /* as drawn (104:918) */
-  border-radius: var(--radius-sm);
+  width: 88px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
 }
 .ui-variation-tile__thumb {
-  display: block;
-  width: 128px;
-  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xl);
+  background: var(--surface-stage);
 }
 @media (hover: hover) {
   .ui-variation-tile:hover .ui-variation-tile__ring {
-    box-shadow: 0 0 0 1px var(--border-strong);
+    box-shadow: inset 0 0 0 2px var(--border-strong);
   }
 }
 .ui-variation-tile[data-demo-state="hover"] .ui-variation-tile__ring {
-  box-shadow: 0 0 0 1px var(--border-strong);
+  box-shadow: inset 0 0 0 2px var(--border-strong);
 }
 .ui-variation-tile[data-selected] .ui-variation-tile__ring,
 .ui-variation-tile[data-demo-state="selected"] .ui-variation-tile__ring {
-  box-shadow: 0 0 0 1px var(--text-primary);
+  box-shadow: inset 0 0 0 2px var(--text-primary);
 }
 .ui-variation-tile:focus-visible {
   outline: none;
@@ -2366,8 +2375,8 @@ button.ui-detail-tag__value {
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 
-/* ── Card (10:346): solid surface/card with Elevation/Card and no hairline
-   (J49), at radius/card, 20 around its content and 24 between its parts.
+/* ── Card (10:346): solid surface/card with Elevation/Card and its edge
+   (J49; CJ, 2026-12-14), at radius/card, 20 around its content and 24 between its parts.
    The header holds the title and, on the right, an optional action. A card
    that is a link lifts to Elevation/Card hover at once (J54). ── */
 .ui-card {
@@ -3114,26 +3123,38 @@ button.ui-detail-tag__value {
   flex: 1;
 }
 
-/* The Composer (6024:218): one line on radius/composer, 8 in from a
-   border/raised hairline on surface/raised. The line holds the plus, the
-   message, the count stepper and Send, bottom-aligned so a longer message
-   grows upward past them. Attachments and details stack above the line,
-   8 in, 12 apart, 8 over it. The hairline stays, and in Light it lifts on
-   Elevation/Composer (RULES.md section 4). */
+/* The Composer (21:199): Generate's request box floats as glass (D39):
+   the shell it floats over at 65% with Elevation/Glass at radius/glass and
+   no border (J40, J48). The message runs full width, then the actions row
+   24 under it: Attach on the left, the count stepper and Send on the
+   right. Attachments and details stack above the message. */
 .ui-composer {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-16);
   width: 100%;
-  padding: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-composer);
-  background: var(--surface-raised);
-  /* It lifts off the page in Light (CJ, 2026-11-25). Dark's layers are
-     transparent, since the composer lifts there by value. */
-  box-shadow: var(--elevation-composer);
+  padding: var(--space-12) var(--space-20);
+  border-radius: var(--radius-glass);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
   color: var(--text-primary);
+}
+/* Where glass can't draw, or the person asks for less transparency, the
+   fill is solid surface/raised (foundations.md section 5). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-composer {
+    background: var(--surface-raised);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-composer {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 /* The text area's focus rings the whole box, as a field's does. */
 .ui-composer:has(.ui-composer__input:focus-visible) {
@@ -3146,18 +3167,19 @@ button.ui-detail-tag__value {
 .ui-composer[data-drag-active] {
   box-shadow:
     inset 0 0 0 var(--stroke-hairline) var(--editor-selection),
-    var(--elevation-composer);
+    var(--elevation-glass);
 }
 .ui-composer__top {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  padding: var(--space-8) var(--space-8) 0;
+  padding-top: var(--space-6);
   min-width: 0;
 }
 .ui-composer__bar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-8);
   min-width: 0;
 }
@@ -3169,6 +3191,7 @@ button.ui-detail-tag__value {
   box-sizing: border-box;
   flex: 1;
   min-width: 0;
+  width: 100%;
   min-height: var(--size-control-md);
   margin: 0;
   padding: calc((var(--size-control-md) - 1lh) / 2) 0;
@@ -3191,10 +3214,10 @@ button.ui-detail-tag__value {
   align-items: center;
   gap: var(--space-8);
 }
-/* An error under the line, 8 in. */
+/* An error under the actions row. */
 .ui-composer__error {
   margin: 0;
-  padding: 0 var(--space-8) var(--space-4);
+  padding: 0 0 var(--space-4);
   color: var(--feedback-error-text);
 }
 .ui-composer__inputs {
@@ -3239,10 +3262,10 @@ button.ui-detail-tag__value {
   width: 121px;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--surface-raised) 0%, transparent) 0%,
-    color-mix(in srgb, var(--surface-raised) 55%, transparent) 40%,
-    color-mix(in srgb, var(--surface-raised) 92%, transparent) 75%,
-    var(--surface-raised) 100%
+    color-mix(in srgb, var(--surface-shell) 0%, transparent) 0%,
+    color-mix(in srgb, var(--surface-shell) 55%, transparent) 40%,
+    color-mix(in srgb, var(--surface-shell) 92%, transparent) 75%,
+    var(--surface-shell) 100%
   );
   pointer-events: none;
   opacity: 0;
@@ -3264,7 +3287,7 @@ button.ui-detail-tag__value {
   gap: var(--space-12);
   max-width: 440px; /* as drawn (new brand, 13:2985) */
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card); /* 20 (2171:39) */
   background: var(--surface-sunken);
   color: var(--text-primary);
 }

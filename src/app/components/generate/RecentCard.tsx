@@ -1,15 +1,13 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
-import { AREA_ICON } from "../areas";
+import { ImageIcon } from "@/app/components/icons";
 import { Skeleton } from "../primitives";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 
-const GenerateIcon = AREA_ICON.generate;
-
 /** The title and meta lines under a chat's preview, shared by the Recent and
  * History cards (new brand sp-recent-card / sp-history-card, "meta"):
- * Label/M over Caption/M in the secondary ink, 8 apart, both truncating.
+ * Label/M over Caption/M in the secondary ink, 6 apart, both truncating.
  * The meta line is "<platforms> · <date>" and only the platforms truncate,
  * so the date always shows. `bones` swaps each line for a Skeleton as tall
  * as its trimmed text, so a loading card keeps the loaded card's height. */
@@ -55,18 +53,17 @@ export function ChatCardMeta({
   );
 }
 
-/** A chat on the Start state's Recent row (13:1453, sp-recent-card). One
- * button on the card recipe with an 8 frame: a 104 tall well showing the
- * chat's first draft letterboxed with contain, then the title and meta.
- * Its hover changes nothing but the pointer: the card keeps Elevation/1, as
- * the library's cards do (RULES.md section 6). The accessible name is
- * "Open <title>"
+/** A Chat card on Generate home's Recent row (36:591, sp-recent-card).
+ * One button on the card recipe with an 8 frame: a 150 tall preview showing
+ * the chat's first draft letterboxed with contain, then the title and meta.
+ * On hover it lifts to Elevation/Card hover at once (J54). The accessible
+ * name is "Open <title>"
  * with the meta as its description; the preview is decoration (a rendered
  * template carries its own text, which would otherwise read as the name).
  * `preview` null leaves the bare well while its template loads (`aspect`
- * set). A chat that made no draft, or whose template is gone, shows
- * Generate's area icon in the well, as its History card does (premium
- * polish D19), so it never reads as a card that failed to load. */
+ * set). A chat that made no draft, or whose template is gone, shows the
+ * image glyph in the preview, as its History card does (36:576), so it
+ * never reads as a card that failed to load. */
 export function RecentCard({
   title,
   meta,
@@ -92,7 +89,7 @@ export function RecentCard({
     >
       <span className="sp-gen-card__well" aria-hidden>
         {!preview && aspect === undefined && (
-          <GenerateIcon size={18} strokeWidth={1.5} className="ui-icon sp-gen-card__empty" />
+          <ImageIcon size={20} className="ui-icon sp-gen-card__empty" />
         )}
         {preview && (
           <span

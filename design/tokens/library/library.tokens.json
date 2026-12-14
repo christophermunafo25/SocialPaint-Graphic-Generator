@@ -2968,27 +2968,6 @@
         }
       ]
     },
-    "Elevation/Composer": {
-      "description": "Unused since D39: the Generate composer floats as glass (Elevation/Glass). Kept until Phase L6 moves the composer to --elevation-glass, then removed.",
-      "layers": [
-        {
-          "type": "DROP_SHADOW",
-          "x": 0,
-          "y": 1,
-          "blur": 2,
-          "spread": 0,
-          "colorVar": "shadow/composer-near"
-        },
-        {
-          "type": "DROP_SHADOW",
-          "x": 0,
-          "y": 4,
-          "blur": 16,
-          "spread": 0,
-          "colorVar": "shadow/composer-far"
-        }
-      ]
-    },
     "Elevation/Glass": {
       "description": "The floating glass (D39): 0.25 hairlines on glass/edge at the left and right edges, Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion), a soft shadow on glass/shadow and highlights on glass/highlight at the top and bottom, over the surface it floats on at 65% (bind the fill to that surface token), no border. Code: background color-mix(in srgb, var(--surface) 65%, transparent), the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). On everything that floats over content: the Download, Action and Tab bars, the Generate composer, menus, pop-ups, dialogs and phone Sheets (J48).",
       "backdrop": {

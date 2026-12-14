@@ -109,7 +109,7 @@ One color, logo or image in a Brand Studio manager grid.
 
 **Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
 
-**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.
 
 **Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
 
@@ -1378,7 +1378,7 @@ One past Generate chat.
 
 **Properties.** State Ready | No preview | Generating. Title, Detail (text).
 
-**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview sits inside at radius/xl with no shadow; the title and detail sit under it inside the card. Generating shows progress in the preview.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The preview is 150 tall on surface/stage at radius/xl with no shadow; the title and detail sit 16 under it, 8 in and 6 apart. A chat with no draft shows the image glyph. Generating shows progress in the preview.
 
 **Accessibility.** The card is a link to the chat.
 
@@ -1460,7 +1460,7 @@ A photo or file attached to a Generate message before it is sent.
 
 **Properties.** Kind Photo | File x State Ready | Uploading.
 
-**States and look.** Photos at radius/md; Uploading lays surface/scrim and a Spinner over it.
+**States and look.** Photos are 64 squares at radius/md with a 20 Remove on surface/inverse; files sit on surface/sunken at radius/md, 8 by 12 in, the document glyph, then the name over its type 6 apart. Uploading lays surface/scrim and a Spinner over it.
 
 **Accessibility.** Remove is a button named Remove photo.
 

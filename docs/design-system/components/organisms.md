@@ -54,12 +54,12 @@ Groups related content on a page.
 
 **Avoid**
 
-- A border at rest: Elevation/Card gives the edge (J49).
+- A shadow for the edge: the edge is a border, heavier at the sides.
 - Cards inside cards.
 
 **Properties.** State Default | Hover | Loading.
 
-**States and look.** surface/card with Elevation/Card and no border (J49); on hover, a card that is a link lifts to Elevation/Card hover at once, with no animation (J54). radius/card; Loading swaps content for Skeletons of the same shape.
+**States and look.** surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14) (J49); on hover, a card that is a link lifts to Elevation/Card hover at once, with no animation (J54). radius/card; Loading swaps content for Skeletons of the same shape.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 

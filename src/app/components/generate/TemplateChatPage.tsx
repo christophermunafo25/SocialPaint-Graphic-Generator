@@ -35,7 +35,7 @@ const usable = (t: TemplateSchema | null, companyId: string): t is TemplateSchem
  *
  *  - A new chat on a template that is not published, or not this
  *    company's, says "This template isn't available any more." with a way
- *    back to Brand Templates.
+ *    back to Home.
  *  - A saved chat whose template was deleted, or is no longer published,
  *    opens at /generate/c/<id> as an ordinary Generate chat. One saved
  *    under another template goes to that template's address.
@@ -145,7 +145,7 @@ export function TemplateChatPage({
               title="This template isn't available any more."
               action={
                 <Button kind="neutral" onClick={brandTemplates}>
-                  Back to Brand Templates
+                  Back to Home
                 </Button>
               }
             />

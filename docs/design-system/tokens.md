@@ -33,7 +33,7 @@ Start from the role, never from the color you see.
 | You need | Use |
 |---|---|
 | The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
-| A card | `surface/card` with `Elevation/Card` and no border; `Elevation/Card hover` on hover when the whole card is a link (J49, J54) |
+| A card | `surface/card` with `Elevation/Card` and a `border/raised` edge, 0.5 at the top and bottom and 1 at the sides; `Elevation/Card hover` on hover when the whole card is a link (J49, J54) |
 | A card that shows a graphic | A framed card: `surface/card` with `Elevation/Card`, 8 padding, the graphic inside at `radius/xl` with no shadow and the copy under it (J50) |
 | A panel | `surface/raised` with `border/raised` |
 | A menu, open Select, pop-up, dialog or Sheet | Glass: the surface beneath at 65% with `Elevation/Glass` and no border; a dialog or Sheet sits on `surface/backdrop` with `Elevation/Backdrop` (J48) |
@@ -156,7 +156,8 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `alpha/frost-70`, `alpha/graphite-70`, `glass/fill`, `glass/highlight`, `glass/edge`, `glass/shadow`, `Elevation/Glass` | Added | The floating glass (D39) |
 | `glass/fill`, `alpha/frost-70`, `alpha/graphite-70` | Removed | Glass is the surface it floats over at 70%, so it has no color token (J40) |
 | `alpha/black-35`, `radius/glass` (20); `glass/edge` to black 35% in Light; `Elevation/Glass` to CJ's layers with no dispersion | Added and changed | The glass from the Fill panel footer (J40) |
-| `Elevation/Composer` | Unused | The Generate composer moved to glass (D39); remove in L6 |
+| `Elevation/Composer` | Removed (L6) | The Generate composer moved to glass (D39); `shadow/composer-near` and `shadow/composer-far` are now unread |
+| `Elevation/Card`, `Elevation/Card hover` | Changed | The two 0.25 side edge layers became a `border/raised` stroke, 0.5 at the top and bottom and 1 at the sides, so the edge runs evenly round the corners (CJ, 2026-12-14) |
 | `alpha/black-20`, `surface/backdrop`, `Elevation/Backdrop` | Added | The light, blurred dim behind a glass dialog or Sheet; `surface/scrim` keeps dimming photos (J48) |
 | Every glass fill | 70% to 65% | All glass is the surface beneath at 65%, and pop-ups, dialogs and Sheets are glass (J48) |
 | `Elevation/Card`, `shadow/card` | Added again | Cards carry the glass edge and highlights with a slight 1 2 6 shadow on a solid fill and drop their border (J49), which ends D12 |

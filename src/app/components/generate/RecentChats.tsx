@@ -10,7 +10,7 @@ import { RecentCard } from "./RecentCard";
 import { useThreadPreviews } from "./useThreadPreviews";
 
 /** The Start state shows this many chats (PROMPT §8.2, §9.9). */
-const RECENT_COUNT = 3;
+const RECENT_COUNT = 4;
 
 /** The last list the Recent row showed, for this page load, per account and
  * workspace. A Start state shown again (New chat, back from a chat) draws
@@ -24,10 +24,10 @@ const lastShown = new Map<string, GenerateThreadSummary[]>();
 const NO_CHATS: readonly GenerateThreadSummary[] = [];
 
 /**
- * Recent on the Start state (new brand, 13:1453): the member's three most
- * recently updated chats, 48 under the composer. A header row 28 tall
+ * Recent on Generate home (38:2131): the member's four most recently
+ * updated chats, 64 under the composer. A header row 28 tall
  * ("Recent" in Title/Card, and View all, Ghost Small, which opens History),
- * 16, then up to three RecentCards in one row of three columns: the
+ * 16, then up to four Chat cards in one row of four columns: the
  * chat's first draft letterboxed in the well, its title, and its platforms
  * and date ("Instagram, LinkedIn · Today", §9.9). A card opens its chat.
  *

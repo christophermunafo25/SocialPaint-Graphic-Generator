@@ -17,7 +17,7 @@ import {
   LinkIcon,
   MapPointIcon,
   MegaphoneIcon,
-  PlusIcon,
+  PaperclipIcon,
   TextIcon,
 } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
@@ -40,7 +40,7 @@ import { Button, IconButton, Input, MenuRow, Tooltip } from "../primitives";
  * list). */
 const PICKER_ACCEPT = "image/png,image/jpeg,image/webp";
 
-/** The panel hangs 8 under the plus, its left edge on the plus's (13:1601),
+/** The panel hangs 8 under Attach, its left edge on Attach's (13:1601),
  * and keeps 8 off the viewport's edges; flipped, it sits 8 above the
  * composer box. It is at most 320 tall, or the room it opens into less 16,
  * and scrolls inside. */
@@ -48,11 +48,11 @@ const GAP = 8;
 const VIEWPORT_GAP = 8;
 const EDGE_ROOM = 16;
 const MAX_HEIGHT = 320;
-/** Below the plus unless the room there is shorter than this; then above
+/** Below Attach unless the room there is shorter than this; then above
  * the box when that has more room (the dock at the bottom of a thread). */
 const MIN_ROOM = 200;
 
-/** The plus's tooltip (PHASE-5 §9 D3): the menu holds details too. */
+/** Attach's tooltip (PHASE-5 §9 D3): the menu holds details too. */
 export const ATTACH_TOOLTIP = "Add";
 
 /** The Platform row's value with no platform picked. */
@@ -107,7 +107,7 @@ export interface AttachMenuHandle {
    * back to `returnTo` (the tag) when it closes. */
   editDetail(fieldKey: string, returnTo?: HTMLElement | null): void;
   /** Opens the platform list; focus goes back to `returnTo` (the
-   * platform's tag) when it closes, or to the plus when Any takes the tag
+   * platform's tag) when it closes, or to Attach when Any takes the tag
    * away. */
   editPlatform(returnTo?: HTMLElement | null): void;
 }
@@ -123,22 +123,22 @@ export interface AttachMenuHandle {
  * and Add replaces it. CONTEXT: Brand Studio (the shared image dialog on the
  * brand grid; left out when there is nothing to pick).
  *
- * Portaled to <body> and fixed-positioned off the plus, so it is never a
- * card nested in the composer card; it follows the plus on scroll and
+ * Portaled to <body> and fixed-positioned off Attach, so it is never a
+ * card nested in the composer card; it follows Attach on scroll and
  * resize.
  *
  * Keyboard: opening moves focus to the first row; ArrowUp and ArrowDown
  * (wrapping), Home and End move between rows, and the pointer moves focus
  * with it; Enter or Space chooses; Escape closes and returns focus to the
  * plus (to the tag, for a panel a tag opened); Tab off either end closes
- * and carries on from the plus; a pointer-down anywhere else closes it.
+ * and carries on from Attach; a pointer-down anywhere else closes it.
  * ArrowDown and ArrowUp on the closed plus open it on the first and last
  * row. In Add a detail, Enter adds (an empty value can't be added). */
 export const AttachMenu = React.forwardRef<
   AttachMenuHandle,
   {
     /** The composer card. The panel opens above it when there is no room
-     * under the plus. */
+     * under Attach. */
     containerRef: React.RefObject<HTMLElement | null>;
     disabled?: boolean;
     /** A photo from the native picker (or from the dialog's "This
@@ -226,7 +226,7 @@ export const AttachMenu = React.forwardRef<
     [openDetail, disabled, platform],
   );
 
-  // Fixed coordinates off the plus, measured against the real panel box.
+  // Fixed coordinates off Attach, measured against the real panel box.
   const place = useCallback(() => {
     const panel = panelRef.current;
     const button = buttonRef.current;
@@ -273,8 +273,8 @@ export const AttachMenu = React.forwardRef<
     target?.focus();
   }, [view, place]);
 
-  // While open: follow the plus through scrolls (any scroller, hence the
-  // capture) and resizes; close on a pointer-down outside the plus and the
+  // While open: follow Attach through scrolls (any scroller, hence the
+  // capture) and resizes; close on a pointer-down outside Attach and the
   // panel, without taking focus back (the pointer has put it somewhere).
   useEffect(() => {
     if (!open) return;
@@ -311,7 +311,7 @@ export const AttachMenu = React.forwardRef<
 
   // Radix hands focus back to its dialog's Trigger on close, and this
   // dialog has none (it opens from the menu), so focus would land on
-  // <body>. It goes back to the plus instead, a frame later: until the
+  // <body>. It goes back to Attach instead, a frame later: until the
   // close has committed, the dialog's focus trap would pull it back in.
   const closeBrand = () => {
     setBrandOpen(false);
@@ -344,7 +344,7 @@ export const AttachMenu = React.forwardRef<
     if (view?.kind === "detail") {
       if (e.key !== "Tab") return;
       // Tab moves inside the panel; off either end it closes and carries
-      // on from the plus, as the menu does.
+      // on from Attach, as the menu does.
       const items = focusableIn(panel);
       const edge = e.shiftKey ? items[0] : items[items.length - 1];
       if (document.activeElement === edge) close(null);
@@ -363,7 +363,7 @@ export const AttachMenu = React.forwardRef<
         }
         if (!onBack && e.shiftKey) return;
       }
-      // Focus moves to the plus and the Tab goes on from there, so the next
+      // Focus moves to Attach and the Tab goes on from there, so the next
       // stop is the control after it, not the end of the page (where the
       // portaled menu sits in the document).
       close(null);
@@ -518,7 +518,7 @@ export const AttachMenu = React.forwardRef<
     );
   } else if (view?.kind === "platform" && platform) {
     // Any leaves no tag to go back to (only a platform is one), so focus
-    // goes to the plus instead.
+    // goes to Attach instead.
     const choose = (next: PlatformId | null) => {
       platform.onChange(next);
       close(next === null ? null : view.returnTo);
@@ -622,9 +622,9 @@ export const AttachMenu = React.forwardRef<
         <IconButton
           ref={buttonRef}
           id={buttonId}
-          variant="ghost"
+          variant="filled"
           selected={open}
-          icon={PlusIcon}
+          icon={PaperclipIcon}
           label={ATTACH_TOOLTIP}
           aria-haspopup="menu"
           aria-expanded={open}
