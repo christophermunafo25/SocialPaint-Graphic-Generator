@@ -154,7 +154,13 @@ import type { CanvasSize } from "@/lib/templates/platforms";
 import { rescaleTemplate, sameAspect, type RescaleWarning } from "@/lib/templates/rescale";
 import { reflowTemplate, versionName } from "@/lib/templates/reflow";
 import { CanvasSizePicker } from "./CanvasSizePicker";
-import { clearStart, peekStart, type BuilderStart } from "./startHandoff";
+import {
+  clearFormMode,
+  clearStart,
+  peekFormMode,
+  peekStart,
+  type BuilderStart,
+} from "./startHandoff";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "./useViewportAtLeast";
 import {
   Alert,
@@ -386,7 +392,11 @@ export function TemplateBuilder({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   /** Which list the left rail is showing. Two orderings, two tabs — the whole
    * point is that an admin can tell which one they are editing. */
-  const [railTab, setRailTab] = useState<"layers" | "form">("layers");
+  const [railTab, setRailTab] = useState<"layers" | "form">(() =>
+    peekFormMode(templateId) ? "form" : "layers",
+  );
+  // The template page's Edit form is taken once.
+  useEffect(() => clearFormMode(), []);
   /** The layers panel's Add: the element palette, open under its header. */
   const [addOpen, setAddOpen] = useState(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
