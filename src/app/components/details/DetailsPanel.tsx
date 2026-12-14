@@ -466,9 +466,10 @@ function PhotoField({
         optional={optional}
         action={value ? { label: "Adjust crop", onClick: pick.recrop } : undefined}
       >
-        <Upload
+        <UploadField
           id={controlId}
           placeholder={placeholder}
+          note={value ? "Cropped to fit" : "JPG, PNG or WebP"}
           thumbnail={value || null}
           fileName={shownName}
           // The row's text is its state; the name says the field and what a
@@ -478,8 +479,38 @@ function PhotoField({
           }
           onClick={open}
           onDropFile={pick.pickFile}
+          removeLabel={value ? `Remove ${field.label}` : undefined}
+          onRemove={() => {
+            setName("");
+            onChange("");
+          }}
         />
       </Field>
     </>
+  );
+}
+
+/** Upload field (36:715): the Upload control in its field appearance, with
+ * the remove button on its end once filled. It takes the id and aria props
+ * Field gives its control and hands them to the Upload. */
+function UploadField({
+  removeLabel,
+  onRemove,
+  ...upload
+}: React.ComponentProps<typeof Upload> & { removeLabel?: string; onRemove(): void }) {
+  return (
+    <span className="ui-upload-field">
+      <Upload {...upload} appearance="field" />
+      {removeLabel && (
+        <IconButton
+          variant="ghost"
+          size="sm"
+          icon={CloseIcon}
+          label={removeLabel}
+          className="ui-upload-field__remove"
+          onClick={onRemove}
+        />
+      )}
+    </span>
   );
 }

@@ -803,6 +803,90 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
 }
 
+/* ── Upload field (36:715): the image field members fill. Empty and
+   Hover dashed on field/fill (border/field, then border/control on
+   field/fill-hover), the upload icon on a 40 surface/card tile at
+   radius/sm, the prompt in Label/S over the formats in Caption/M, 6
+   apart. Filled is solid field/fill: the crop's thumbnail, the file name
+   over what was done, Replace, and room for the remove button the field
+   sets beside it. ── */
+.ui-upload[data-appearance="field"] {
+  height: auto;
+  --_fill: var(--field-fill);
+  --_hover: var(--field-fill-hover);
+  --_pressed: var(--field-fill-hover);
+  box-shadow: none;
+  outline: var(--stroke-hairline) dashed var(--border-field);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+}
+@media (hover: hover) {
+  .ui-upload[data-appearance="field"]:not(:disabled):hover {
+    box-shadow: none;
+    outline-color: var(--border-control);
+  }
+}
+.ui-upload[data-appearance="field"][data-demo-state="hover"] {
+  box-shadow: none;
+  outline-color: var(--border-control);
+}
+.ui-upload[data-appearance="field"][data-value="filled"] {
+  padding-right: calc(var(--size-control-sm) + var(--space-8) + var(--space-8));
+  outline: none;
+}
+.ui-upload[data-appearance="field"]:focus-visible {
+  outline: var(--stroke-hairline) solid var(--focus-ring);
+}
+.ui-upload[data-appearance="field"][aria-invalid="true"]:not(:disabled) {
+  box-shadow: none;
+  outline: var(--stroke-hairline) solid var(--feedback-error);
+}
+.ui-upload[data-appearance="field"] .ui-upload__tile {
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--icon-default);
+}
+.ui-upload[data-appearance="field"] .ui-upload__thumb {
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
+}
+.ui-upload__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.ui-upload[data-appearance="field"] .ui-upload__placeholder {
+  color: var(--text-primary);
+}
+.ui-upload__note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+  color: var(--text-secondary);
+}
+.ui-upload[data-appearance="field"] .ui-upload__replace {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-12);
+  font: var(--type-label-m);
+  letter-spacing: var(--type-label-m-tracking);
+}
+/* The remove button sits on the filled field's end, 8 in. */
+.ui-upload-field {
+  position: relative;
+  display: block;
+}
+.ui-upload-field__remove {
+  position: absolute;
+  top: 50%;
+  right: var(--space-8);
+  transform: translateY(-50%);
+}
+
 /* ── Select (6:515): outlined, on select/fill under a select/border hairline
    (transparent in Dark, so only the edge shows, D30), at the Input's
    densities with 16 sides (8 at Compact, with a 12 chevron). Hover moves
