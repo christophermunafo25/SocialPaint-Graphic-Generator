@@ -180,22 +180,22 @@ Solar has no glyph for these five, so `local.tsx` draws them on the Solar grid: 
 
 The library file holds 127 icons as `Icon/<role>` components on its Icons & logo page, each 18 by default (16 in compact controls) with the Solar vector on `icon/default` and a rendered stroke of about 1.1 (`stroke/icon`, the 24-grid 1.5 drawn at 16 and 18). Code keeps drawing at `strokeWidth` 1.5 on the 24 viewBox, which renders the same. Components carry icons through instance swap properties (`Icon`, `Leading icon`, `Type icon`), never a variant per icon and never a detached vector. Code carries more roles than the library (the flip controls, the categories); when a component needs one, it is added to the library first. On 2026-12-13 the library took 39 code roles its screens and dialogs use, drawn from the same Solar glyphs: `log-out`, `duplicate`, `unlink`, `restart`, `pin`, `print`, `swap`, `zoom-in`, `bring-to-front`, `send-to-back`, `grip`, `loader`, `images`, `image-off`, `spreadsheet`, `columns`, `rows`, `brush`, `ruler-pen`, `selection`, `paragraph`, `pill`, `triangle`, `smile`, `align-middle`, the three `align-objects-*`, both `distribute-*`, `case-upper`, `group`, `ungroup`, `building`, `megaphone`, `map-point`, `card`, `plug` and `box`. The area icons keep the code roles: `Icon/brand-templates`, `Icon/generate`, `Icon/creator` (the Create templates nav item), `Icon/brand-studio`, `Icon/insights`.
 
-**Library roles not yet in `icons.json`.** The library draws 29 roles that code does not have (checked 2026-12-11). Phase L2 handles the ones a component uses: for each, it first looks for an `icons.json` role that does the same job and maps to it, and only otherwise adds the role with the Solar Linear glyph that matches its Figma drawing (read the vector through the Figma MCP server; J23, Q11). It lists every choice for CJ.
+**Library roles that components use.** The library drew 29 roles that code did not have (checked 2026-12-11). Phase L2 took the 13 a component uses on 2026-12-13: it mapped one to the code role that does the same job and added the other 12 with the Solar Linear glyph each Figma component names in its description (J23, Q11). These choices are proposed to CJ.
 
-| Library role | Used in |
-|---|---|
-| `bolt` | Add panel |
-| `carousel` | Option tile |
-| `close-circle` | Alert, Pairing cell, Pairings grid |
-| `database` | Studio section tile, Import source card |
-| `graph-up` | Insights summary, Settings nav |
-| `hashtag` | Add panel |
-| `info` | Alert |
-| `layers` | Menu, Selection toolbar |
-| `paperclip` | Composer, Composer menu, Generate home |
-| `reorder` | Form field row, Form panel |
-| `ruler` | Add panel |
-| `share` | Settings nav |
-| `tag` | Add panel |
+| Library role | Used in | In code |
+|---|---|---|
+| `bolt` | Add panel | Added: Solar `bolt` |
+| `carousel` | Option tile | Added: Solar `posts-carousel-vertical` (Solar has no `carousel`; the Figma vector is a wide card between a bar above and below, which is the vertical carousel) |
+| `close-circle` | Alert, Pairing cell, Pairings grid | Added: Solar `close-circle` |
+| `database` | Studio section tile, Import source card | Added: Solar `database` |
+| `graph-up` | Insights summary, Settings nav | Added: Solar `graph-up` |
+| `hashtag` | Add panel | Added: Solar `hashtag` |
+| `info` | Alert | Added: Solar `info-circle` |
+| `layers` | Menu, Selection toolbar | Added: Solar `layers` |
+| `paperclip` | Composer, Composer menu, Generate home | Added: Solar `paperclip` |
+| `reorder` | Form field row, Form panel | Mapped to `grip`: both are the handle a row is dragged by. The library draws Solar `reorder` |
+| `ruler` | Add panel | Added: Solar `ruler` |
+| `share` | Settings nav | Added: Solar `share` |
+| `tag` | Add panel | Added: Solar `tag` |
 
 The other 16 (`add-circle`, `bell`, `bold`, `clock`, `command`, `crop`, `dropper`, `filter`, `maximize`, `phone`, `pipette`, `play`, `question`, `sort`, `text-square`, `unlock`) sit in the Icons frame but no component uses them yet. They stay out of code until a component does.
