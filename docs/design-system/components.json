@@ -1005,7 +1005,7 @@
       "api": "Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).",
       "states": "28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.",
+      "tokens": "floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/lg (radius/sm for a Menu row).",
       "code": {
         "component": "MenuItem",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -1057,9 +1057,9 @@
         "Making it clickable."
       ],
       "api": "Label (text).",
-      "states": "Caption/S on text/secondary; a Divider above every group after the first.",
+      "states": "Label/XS on text/secondary (J58); a Divider above every group after the first.",
       "accessibility": "role=presentation; the group is role=group with aria-label.",
-      "tokens": "text/secondary, Caption/S.",
+      "tokens": "text/secondary, Label/XS.",
       "code": {
         "component": "MenuLabel",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -1340,9 +1340,9 @@
         "Load failures: use Error state."
       ],
       "api": "Tone Info | Positive | Warning | Danger. Title, Body (text). Show body (boolean).",
-      "states": "Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/md.",
+      "states": "Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/lg.",
       "accessibility": "role=alert for errors that need attention now; role=status otherwise.",
-      "tokens": "status/*, feedback/*, radius/md, Label/M, Body/S.",
+      "tokens": "status/*, feedback/*, radius/lg, Label/M, Body/S.",
       "code": {
         "component": "Alert",
         "file": "src/app/components/primitives/Alert.tsx",
@@ -1394,9 +1394,9 @@
         "Long lists: use Select."
       ],
       "api": "State Default | Hover | Selected. Title, Meta (text). Icon (swap).",
-      "states": "Selected gets a text/primary edge and state/selected.",
+      "states": "No edge and state/selected when Selected; in a group the check shows. Stacked puts the icon over the text.",
       "accessibility": "Native radio inside a named group. Arrow keys move the choice.",
-      "tokens": "action/neutral, border/strong, state/selected, text/primary, radius/chip.",
+      "tokens": "action/neutral, border/strong, state/selected, text/primary, radius/lg.",
       "code": {
         "component": "OptionTile",
         "file": "src/app/components/primitives/OptionTile.tsx",
@@ -1423,7 +1423,7 @@
       "api": "Type Header | Row. State Default | Hover | Selected.",
       "states": "Header Label/XS on text/secondary; rows with a border/subtle hairline; hover state/hover; selected state/selected. Rows load as skeletons.",
       "accessibility": "A real <table> (or role=table) with header cells; row actions are labelled buttons.",
-      "tokens": "border/subtle, state/hover, state/selected, Label/XS, Body/M.",
+      "tokens": "border/subtle, state/hover, state/selected, Label/XS, Body/S.",
       "code": {
         "component": "TableRow",
         "file": "src/app/components/primitives/TableRow.tsx",
@@ -2873,9 +2873,9 @@
         "Settings that need explanation: use a Pop-up or a page."
       ],
       "api": "No properties; swap Menu item, Menu row and Menu label instances.",
-      "states": "Floating glass in both themes (surface/shell at 65%, J48), no border, radius/lg, 4 padding, Elevation/Glass.",
+      "states": "Floating glass in both themes (surface/shell at 65%, J48), no border, radius/xl, 4 padding, Elevation/Glass.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/lg.",
+      "tokens": "floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/xl.",
       "code": {
         "component": "Menu",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -2935,7 +2935,7 @@
       "api": "Title, Body (text).",
       "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/L.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Section (Title/Card for the Image cropper), Body/M.",
       "code": {
         "component": "Modal",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -6136,7 +6136,7 @@
       "api": "No properties.",
       "states": "The crop window has a white edge; outside it the photo sits under surface/scrim. Zoom is a slider; drag the photo to place it. The dialog itself is glass (the surface beneath at 65%, J48) with Elevation/Glass and no border.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The slider is labelled Zoom.",
-      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, border/subtle, text/primary.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, text/on-color at stroke/focus (the window), border/subtle, text/primary.",
       "code": {
         "component": "ImageCropper",
         "file": "src/app/components/ImageCropper.tsx",

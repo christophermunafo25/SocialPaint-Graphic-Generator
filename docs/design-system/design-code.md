@@ -52,7 +52,7 @@ Nothing is copied by hand from one side to the other. When the library and `comp
 
 ## 4. Known drift
 
-What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and the colour popover, which Radix portals to the page body, carries it itself through `UiContextProvider`). Phase L2 closed the control heights (J55), the filled fields and their densities, the icon button sizes, the chip count, the Color dot, the dark Tooltip, the Stepper's two styles and the 13 library icon roles; the Modal no longer carries the editor context, so editor dialogs round like every dialog (J51). Phase L3 closed the dark Toast, the glass Menu and Modal over the blurred backdrop, cards on `Elevation/Card` with no border, the Kbd in the library search, and the Menu row, Section heading and Save status molecules.
+What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and the colour popover, which Radix portals to the page body, carries it itself through `UiContextProvider`). Phase L2 closed the control heights (J55), the filled fields and their densities, the icon button sizes, the chip count, the Color dot, the dark Tooltip, the Stepper's two styles and the 13 library icon roles; the Modal no longer carries the editor context, so editor dialogs round like every dialog (J51). Phase L3 closed the dark Toast, the glass Menu and Modal over the blurred backdrop, cards on `Elevation/Card` with no border, the ⌘K shortcut in the library search, and the Menu row, Section heading and Save status molecules.
 
 | Drift | Library | Code today | Closed in |
 |---|---|---|---|
@@ -70,6 +70,8 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Delta pill | Up on `wash/green`, Down on `feedback/error-surface`, Flat on `surface/sunken` | A Neutral Badge for every direction, the arrow carrying it (CJ, 2026-11-25: chrome colour comes from content) | CJ |
 | Bar | Value over a `surface/soft` track; Accent, Ink and Warning tones | `surface/sunken` track, `text/disabled` fill and an `accent/green` leader (spacing audit, CJ, 2026-12-12) | CJ |
 | Tab label | Default, Hover and Disabled in 13/20, Selected in Label/M | Label/M in every state, so a tab keeps its width when selected | CJ |
+| Kbd | Shown in the Search field | `SearchField` draws it while the field is open, empty and unfocused; the library search closes an empty field on blur, so no route shows it yet. ⌘K works | CJ |
+| Pop-up | Glass (J48) | The shared colour popover `.sp-color-pop` stays on `surface/raised` with `--elevation-overlay`; it goes with the editor pop-ups | L8 |
 | Color dot callers | One atom for every colour circle | Onboarding's brand colours draw their own `ColorDot` in `onboarding/pieces` | L11 |
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |
 | App shell | White shell (`surface/shell`) for Sidebar and main, hairlines between regions | Main on `surface/page` | L4 |

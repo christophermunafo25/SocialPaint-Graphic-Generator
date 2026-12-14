@@ -169,7 +169,8 @@ const FIELD_LABEL_CLASS: Record<FieldDensity, string> = {
   touch: "t-label-m",
 };
 
-/** Field (Figma 4015:628): a label row in Label/XS, 6 over one control, and
+/** Field (Figma 4015:628): a label row in Label/S (Compact/Field label in
+ * the editor, Label/M on touch), 6 over one control, and
  * the error 6 under it when there is one. The label row carries markers,
  * never hint text: Edited after the label, Optional and an action at the
  * right. The control gets aria-invalid, which draws its error edge, and its

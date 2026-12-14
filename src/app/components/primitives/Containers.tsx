@@ -240,10 +240,10 @@ const TITLE_CLASS = {
 } as const;
 const titleClass = (style: ModalBodyProps["titleStyle"]) => TITLE_CLASS[style ?? "section"];
 
-/** The inside of a dialog: the title in Title/Group, the close button in
- * the top right corner, then what the dialog holds. The close button
- * follows the title in the document, so it is the first stop for the
- * keyboard, and it is placed in the corner by the panel. A dialog with an
+/** The inside of a dialog: the header row with the title (Title/Section by
+ * default, or the titleStyle given) and the close button at its end, then
+ * what the dialog holds. The close button follows the title in the
+ * document, so it is the first stop for the keyboard. A dialog with an
  * icon draws its own header (the public links dialog, 2323:888): the 18
  * icon and the title in Title/Card, 8 apart. */
 function ModalInside({

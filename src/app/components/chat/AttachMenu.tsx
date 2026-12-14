@@ -420,7 +420,7 @@ export const AttachMenu = React.forwardRef<
     <React.Fragment key={labelId}>
       {!first && <div role="separator" className="ui-menu-divider" />}
       <div role="group" aria-labelledby={labelId} className="sp-attach__section">
-        <div id={labelId} className="ui-menu-label t-caption-s sp-attach__label">
+        <div id={labelId} className="ui-menu-label t-label-xs sp-attach__label">
           {label}
         </div>
         {rows}

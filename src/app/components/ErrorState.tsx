@@ -26,7 +26,7 @@ export function ErrorState({
 }) {
   const inline = layout === "inline";
   return (
-    <div className="ui-error-state" data-layout={layout}>
+    <div className="ui-error-state" data-layout={layout} role="alert">
       <span className="ui-error-state__tile" aria-hidden>
         <WarningIcon size={inline ? 16 : 20} className="ui-icon" aria-hidden />
       </span>

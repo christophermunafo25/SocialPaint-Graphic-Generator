@@ -65,7 +65,11 @@ export function SearchField({
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "k" || e.altKey || e.shiftKey) return;
+      if (e.key?.toLowerCase() !== "k" || e.altKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.isComposing) return;
+      // A dialog over the page keeps its own keys.
+      const at = document.activeElement;
+      if (at instanceof Element && at.closest('[role="dialog"], [role="alertdialog"]')) return;
       if (!(IS_MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return;
       e.preventDefault();
       openRef.current(true);

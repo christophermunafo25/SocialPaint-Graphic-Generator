@@ -432,7 +432,7 @@ A row in a list table.
 
 **Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
 
-**Tokens.** border/subtle, state/hover, state/selected, Label/XS, Body/M.
+**Tokens.** border/subtle, state/hover, state/selected, Label/XS, Body/S.
 
 **Code notes.** Table, TableCell.
 
@@ -973,11 +973,11 @@ An inline message about the state of what is on screen.
 
 **Properties.** Tone Info | Positive | Warning | Danger. Title, Body (text). Show body (boolean).
 
-**States and look.** Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/md.
+**States and look.** Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/lg.
 
 **Accessibility.** role=alert for errors that need attention now; role=status otherwise.
 
-**Tokens.** status/*, feedback/*, radius/md, Label/M, Body/S.
+**Tokens.** status/*, feedback/*, radius/lg, Label/M, Body/S.
 
 <a id="toast"></a>
 
@@ -1271,11 +1271,11 @@ A large choice with an icon.
 
 **Properties.** State Default | Hover | Selected. Title, Meta (text). Icon (swap).
 
-**States and look.** Selected gets a text/primary edge and state/selected.
+**States and look.** No edge and state/selected when Selected; in a group the check shows. Stacked puts the icon over the text.
 
 **Accessibility.** Native radio inside a named group. Arrow keys move the choice.
 
-**Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/chip.
+**Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/lg.
 
 **Code notes.** OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog).
 
@@ -1525,7 +1525,7 @@ One action or option in a Menu.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.
+**Tokens.** floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/lg (radius/sm for a Menu row).
 
 <a id="menu-row"></a>
 
@@ -1571,11 +1571,11 @@ Heads a group inside a menu.
 
 **Properties.** Label (text).
 
-**States and look.** Caption/S on text/secondary; a Divider above every group after the first.
+**States and look.** Label/XS on text/secondary (J58); a Divider above every group after the first.
 
 **Accessibility.** role=presentation; the group is role=group with aria-label.
 
-**Tokens.** text/secondary, Caption/S.
+**Tokens.** text/secondary, Label/XS.
 
 ## Mobile
 

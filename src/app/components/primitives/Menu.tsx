@@ -134,9 +134,9 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Label/XS. */
+/** A group's heading inside a menu, in Label/XS (J58). */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <DropdownMenu.Label className="ui-menu-label t-caption-s">{children}</DropdownMenu.Label>;
+  return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
 }
 
 /** The hairline between a menu's groups. */
@@ -177,7 +177,7 @@ export function MenuItemStatic({
   );
 }
 export function MenuLabelStatic({ children }: { children: React.ReactNode }) {
-  return <div className="ui-menu-label t-caption-s">{children}</div>;
+  return <div className="ui-menu-label t-label-xs">{children}</div>;
 }
 export function MenuDividerStatic() {
   return <div className="ui-menu-divider" />;
@@ -229,7 +229,7 @@ function RowMenuItems({
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <kit.Separator className="ui-menu-divider" />}
-          {g.label && <kit.Label className="ui-menu-label t-caption-s">{g.label}</kit.Label>}
+          {g.label && <kit.Label className="ui-menu-label t-label-xs">{g.label}</kit.Label>}
           {g.items.map((item) => (
             <kit.Item
               key={item.label}

@@ -1067,13 +1067,25 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--state-hover);
   color: var(--text-primary);
 }
-/* Focus is the keyboard's item and looks like hover (8:243), so the arrow
-   keys and the pointer land on one look. A Radix item is highlighted when
-   it has focus; a Select's option is the list's active descendant. */
+/* The keyboard's item takes the hover fill as drawn (8:243) and keeps the
+   focus ring, since state/hover alone is near 1:1 on the glass (WCAG
+   1.4.11). A Radix item has focus itself; a Select's option is the list's
+   active descendant, so the ring follows the list's focus. A menu also
+   moves focus to the item under the pointer, and :focus-visible cannot
+   tell that apart, so the ring waits for a key (inputModality.ts marks the
+   root). Under the pointer an item takes the hover fill alone. */
 .ui-menu-item:focus-visible,
 .ui-menu-item[data-demo-state="focus"] {
   background: var(--state-hover);
   outline: none;
+}
+:root[data-input="keyboard"] .ui-menu-item:focus-visible,
+:root[data-input="keyboard"] .ui-menu:focus-visible .ui-menu-item[data-highlighted],
+.ui-menu-item[data-demo-state="focus"] {
+  position: relative;
+  z-index: 1;
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
 }
 /* An action Undo can't bring back (removing a file). */
 .ui-menu-item[data-destructive] {
@@ -2285,11 +2297,6 @@ button.ui-detail-tag__value {
   box-shadow: var(--elevation-card);
   color: var(--text-primary);
 }
-@media (hover: hover) {
-  a.ui-card:hover {
-    box-shadow: var(--elevation-card-hover);
-  }
-}
 /* The card's own title and description start flush. A page that lays out
    its own content in the card (bulk fill) keeps that content's spacing. */
 .ui-card__header h2,
@@ -2573,7 +2580,7 @@ button.ui-detail-tag__value {
 /* The crop window: a 2 white edge; react-easy-crop dims the photo outside
    it with a shadow in its current colour. */
 .ui-cropper__area .ui-cropper__window {
-  border: 2px solid var(--gray-0);
+  border: var(--stroke-focus) solid var(--text-on-color);
   color: var(--surface-scrim);
 }
 .ui-cropper__zoom {

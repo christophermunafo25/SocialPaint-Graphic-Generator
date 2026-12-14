@@ -107,6 +107,12 @@
 .sp-lib-shelf__header {
   padding-inline: var(--space-8) 0;
 }
+/* The rail: cards 302 wide and 16 apart, the next one cut off at the
+   content's edge under the fade (2308:4). The track keeps 12 for the
+   cards' focus ring above, below and at both ends (a scroller clips both),
+   and the rail steps back by as much at the top, the bottom and the start,
+   so the cards sit where they are drawn and the clip falls on the
+   content's edge. */
 .sp-lib-shelf > .sp-lib-rail {
   margin: calc(-1 * var(--space-12)) 0 calc(-1 * var(--space-12)) calc(-1 * var(--space-12));
 }

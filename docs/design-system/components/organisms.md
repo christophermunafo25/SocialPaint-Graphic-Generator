@@ -119,7 +119,7 @@ Crop a photo to the shape its field needs before it goes in.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The slider is labelled Zoom.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, border/subtle, text/primary.
+**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, text/on-color at stroke/focus (the window), border/subtle, text/primary.
 
 **Built from.** [Button](atoms.md#button)
 
@@ -311,7 +311,7 @@ A decision that blocks the page.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/L.
+**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Section (Title/Card for the Image cropper), Body/M.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Button](atoms.md#button)
 
@@ -366,11 +366,11 @@ A floating list of actions or options.
 
 **Properties.** No properties; swap Menu item, Menu row and Menu label instances.
 
-**States and look.** Floating glass in both themes (surface/shell at 65%, J48), no border, radius/lg, 4 padding, Elevation/Glass.
+**States and look.** Floating glass in both themes (surface/shell at 65%, J48), no border, radius/xl, 4 padding, Elevation/Glass.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/lg.
+**Tokens.** floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/xl.
 
 **Built from.** [Menu item](molecules.md#menu-item), [Divider](atoms.md#divider)
 
