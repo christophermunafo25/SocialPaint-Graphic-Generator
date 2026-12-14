@@ -156,7 +156,7 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
 | `radius/control` | 9 (5 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
-| `radius/card` | 16 (8 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
+| `radius/card` | 20 (8 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
 
 `radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 5 and its panels and pop-ups at 8. The dialogs it opens sit above it and round like every dialog, 20 with controls at 9 (J51). In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
 
@@ -217,11 +217,11 @@ Three densities, never mixed in one surface (D28, J29).
 
 | Density | Control height | Field label | Where |
 |---|---|---|---|
-| Default | `size/control-md` 32 (segments 28) | Label/S, `space/12` above | Everywhere outside the editor rails |
+| Default | `size/control` 42 in the app (Medium buttons, fields, Selects, search, the outlined Stepper and segmented tracks), so a button and a field line up (J52) | Label/S, `space/12` above | Everywhere outside the editor rails |
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
 | Touch | `size/touch` 44, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 
-Other sizes: `size/control-sm` 28 (small buttons, chips, header icon buttons, menu rows), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
+Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), `size/button-touch` 50 (Button L on phones), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
 
 ## 8. Motion
 

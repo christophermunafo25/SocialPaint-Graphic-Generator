@@ -1625,6 +1625,12 @@
         "$extensions": { "ai.socialpaint.css": "--size-touch" },
         "$description": "44. The smallest touch target on phones and tablets: Touch fields and selects, Button L, tab bar items, sheet and list rows. Smaller controls keep a 44 hit area."
       },
+      "button-touch": {
+        "$type": "dimension",
+        "$value": "50px",
+        "$extensions": { "ai.socialpaint.css": "--size-button-touch" },
+        "$description": "50. Button L on phones: 20 above and below the label, clear of the 44 touch minimum (J52)."
+      },
       "control-compact": {
         "$type": "dimension",
         "$value": "30px",
@@ -1870,12 +1876,34 @@
       },
       "card": {
         "$type": "dimension",
-        "$value": "16px",
+        "$value": "20px",
         "$extensions": {
-          "ai.socialpaint.modes": { "app": "16px", "editor": "{scale.radius.lg}" },
+          "ai.socialpaint.modes": { "app": "20px", "editor": "{scale.radius.lg}" },
           "ai.socialpaint.css": "--radius-card"
         },
-        "$description": "16 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+        "$description": "20 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+      }
+    },
+    "size": {
+      "control": {
+        "$type": "dimension",
+        "$value": "42px",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "42px", "editor": "30px" },
+          "ai.socialpaint.css": "--size-control"
+        },
+        "$description": "Height of single-line controls in the current context: Medium buttons, inputs, selects, search fields and outlined steppers. 42 in the app, 30 in the template editor. One value so a button and a field in the same row line up. Small buttons stay at size/control-sm (28) in rows, cards and Toasts (J52)."
+      }
+    },
+    "space": {
+      "button-y": {
+        "$type": "dimension",
+        "$value": "{scale.space.16}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "{scale.space.16}", "editor": "10px" },
+          "ai.socialpaint.css": "--space-button-y"
+        },
+        "$description": "Top and bottom padding inside Medium buttons, measured from the label: 16 in the app (a 42 button around the 10 cap of the label), 10 in the template editor (J52)."
       }
     }
   },

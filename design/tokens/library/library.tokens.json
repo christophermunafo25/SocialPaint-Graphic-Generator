@@ -2210,6 +2210,13 @@
       "scopes": ["WIDTH_HEIGHT"],
       "description": "44. The smallest touch target on phones and tablets: Touch fields and selects, Button L, tab bar items, sheet and list rows. Smaller controls keep a 44 hit area."
     },
+    "size/button-touch": {
+      "css": "--size-button-touch",
+      "type": "FLOAT",
+      "value": 50,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "50. Button L on phones: 20 above and below the label, clear of the 44 touch minimum (J52)."
+    },
     "size/control-compact": {
       "css": "--size-control-compact",
       "type": "FLOAT",
@@ -2466,10 +2473,24 @@
     },
     "radius/card": {
       "css": "--radius-card",
-      "app": 16,
+      "app": 20,
       "editor": "radius/lg",
       "scopes": ["CORNER_RADIUS"],
-      "description": "16 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+      "description": "20 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+    },
+    "size/control": {
+      "css": "--size-control",
+      "app": 42,
+      "editor": 30,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "Height of single-line controls in the current context: Medium buttons, inputs, selects, search fields and outlined steppers. 42 in the app, 30 in the template editor. One value so a button and a field in the same row line up. Small buttons stay at size/control-sm (28) in rows, cards and Toasts (J52)."
+    },
+    "space/button-y": {
+      "css": "--space-button-y",
+      "app": "space/16",
+      "editor": 10,
+      "scopes": ["GAP"],
+      "description": "Top and bottom padding inside Medium buttons, measured from the label: 16 in the app (a 42 button around the 10 cap of the label), 10 in the template editor (J52)."
     }
   },
   "textStyles": {

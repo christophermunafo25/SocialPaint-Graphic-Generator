@@ -24,6 +24,7 @@ Settings, sign in and onboarding match the library.
 
 - **Settings nav** (216): Workspace, People, Sharing, Integrations, Plan and usage; then Account and Advanced apart. Members reach Account only.
 - **Settings card** (760; Sharing's table card 1000): header with the title and at most one action; Setting rows with no description lines; Workspace rows (current with a dark initials mark and a Current badge); Member rows (You locked, Member, Invited with Resend; More with Remove and Transfer ownership); the Invite bar (several emails at once, disabled until valid); Link table rows from L10. Danger zone last, on a `feedback/error-surface` edge, destructive buttons on the right. Transfer is disabled while you are the only member, with its reason in a Tooltip.
+- **Link table row** (Sharing): Copy and More only; Revoke moves into More as a Danger item after a Divider, keeping its confirm dialog (J53).
 - **Figma connect form**: the field and Connect share one row, centered on the field; the error sits under that row, so Connect never moves when it appears. `.sp-st-token` aligns to the bottom today, which drops Connect below the field when an error shows.
 - **Sign in and onboarding**: no library pattern (Q12). Today's layouts, rebuilt from library components at `size/control-lg` (40), the lockup at 24.
 

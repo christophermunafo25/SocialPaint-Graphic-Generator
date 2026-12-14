@@ -100,8 +100,8 @@ Every action that is not a link.
 
 - One Primary per view; it is the action the view exists for.
 - Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.
-- M (32) everywhere; S (28) inside cards, rows and Toasts.
-- L (44) on phones and tablets: the Action bar and sheets.
+- M (42, size/control) everywhere, so it lines up with the fields beside it; S (28) inside cards, rows and Toasts (J52).
+- L (50, size/button-touch) on phones and tablets: the Action bar and sheets.
 
 **Avoid**
 
@@ -109,7 +109,7 @@ Every action that is not a link.
 - A button that navigates: use a link (Row link, Breadcrumb, Nav item).
 - A label that is not a verb.
 
-**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
+**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (50, phones: Action bar and sheets, Label/L) | M (42 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
 
 **States and look.** Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.
 
@@ -157,7 +157,7 @@ A one-line type-in field.
 
 **Use**
 
-- Default density (32) everywhere; Compact (30) only in editor rails.
+- Default density (42 in the app, size/control) everywhere; Compact (30) only in editor rails.
 - Prefix for rail axis letters (X, Y, W, H); Suffix for units.
 - Always inside a Field for its label and error.
 - Touch (44, value at 16) on phones and tablets, so iOS never zooms.
@@ -188,7 +188,7 @@ Chooses one value from a list that opens as a menu.
 **Use**
 
 - More than four options, or options that do not need to be seen at once.
-- Default 32 on pages; Compact 30 in rails.
+- Default 42 on pages (size/control); Compact 30 in rails.
 - Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet.
 
 **Avoid**

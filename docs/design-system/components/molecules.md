@@ -1212,7 +1212,7 @@ Chooses one of two to four options that stay visible, or groups related one-shot
 
 **Properties.** Density Default | Compact. Count 2 | 3 | 4.
 
-**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default 32 track, Compact 30.
+**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default track at size/control (42), Compact 30.
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
@@ -2193,9 +2193,13 @@ One public link in the links table.
 - Settings Sharing and Insights.
 - Expiring warns before a link stops; Revoked keeps its numbers and offers Restore.
 
+**Avoid**
+
+- Revoke as a button beside Copy: one slip ends a live link.
+
 **Properties.** Kind Header | Active | Expiring | Revoked.
 
-**States and look.** Name with status Badge, template, opens, exports, last used, expiry, Copy, Revoke, More.
+**States and look.** Name with status Badge, template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.
 
 **Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
 
