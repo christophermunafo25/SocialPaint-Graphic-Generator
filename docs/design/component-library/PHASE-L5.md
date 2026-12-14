@@ -18,6 +18,7 @@ The member side matches the library: the library of templates, the template page
 | [Fill layout](../../design-system/components/patterns.md#fill-layout) | Pattern | Spec | `37:1996` | `TemplateUsePage` |
 | [Bulk fill drop zone](../../design-system/components/patterns.md#bulk-fill-drop-zone) | Pattern | Spec | `37:2112` | `BulkFillPage` |
 | [Bulk export card](../../design-system/components/patterns.md#bulk-export-card) | Pattern | Spec | `2174:6230` | `BulkFillPage` |
+| [Post preview](../../design-system/components/patterns.md#post-preview) | Pattern | Spec | `2212:7197` | `PublicFillView` |
 
 - **Template card** (member): thumbnail first, the Preview well carries the border at `radius/lg` and `border/card-hover` on hover; name in Label/M and details (pixel size, variation count) in Caption/M under it, no card frame. Four across at 1440, three under 1280. Loading as skeletons of the same shape.
 - **Template shelf**: one per size group with a Section heading, count and View all, up to four cards, sideways past four.

@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 73 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 74 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -44,6 +44,7 @@ Organisms composed for one product area, with the route each one serves. 73 comp
 | [Fill layout](#fill-layout) | Home | Spec | `TemplateUsePage` |
 | [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
 | [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
+| [Post preview](#post-preview) | Home | Spec | `PublicFillView` |
 | [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
@@ -773,19 +774,26 @@ The top of a focused flow.
 
 **Spec** · Figma `23:703` · Code `DevicePreview` in `src/app/components/admin/DevicePreview.tsx` · Route `/template-builder/:id/links/:linkId`
 
-Live preview of a public page at device size.
+The visitor's page, as it will look, at device size beside the link's settings.
 
 **Use**
 
-- Phone and Desktop switch; updates as settings change.
+- A Phone and Desktop switch above it, Phone first. The page inside is the real public page in a window of the device's own size, phone 390 by 844 and desktop 1280 by 800, scaled down to fit the room and never up, so the graphic shows as large as the page itself shows it.
+- Updates as the settings change; it takes no clicks and scrolls.
+
+**Avoid**
+
+- A mock of the page with a small graphic in a gray well; the preview is the page.
 
 **Properties.** Device Phone | Desktop.
 
-**States and look.** Content uses the tenant logo, colors and fonts.
+**States and look.** The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Desktop shows the post at its own width (Post preview); Phone shows the phone public link. Content uses the tenant logo, colors and fonts.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Built from.** [Preview well](atoms.md#preview-well), [Field](molecules.md#field)
+**Tokens.** surface/stage, surface/page, border/raised, radius/xl, space/64, space/40, space/24.
+
+**Built from.** [Segmented control](molecules.md#segmented-control), [Post preview](#post-preview), [Phone/Fill](#phone-fill), [Fill panel](#fill-panel)
 
 **Code notes.** LinkPageEditor.
 
@@ -1310,6 +1318,33 @@ The last step of Bulk fill: graphics rendering one row at a time, then what came
 **Built from.** [Progress bar](atoms.md#progress-bar), [Button](atoms.md#button)
 
 **Code notes.** The running and done steps.
+
+<a id="post-preview"></a>
+
+### Post preview
+
+**Spec** · Figma `2212:7197` · Code `PublicFillView` in `src/app/public/PublicFillView.tsx` · Route `/l/:token`
+
+The post as the visitor's network will see it, on the public link page's stage.
+
+**Use**
+
+- From 1024 the post is as wide as lets the whole graphic show: the smallest of 480, the stage's width, and its height less the post's chrome, times the graphic's ratio.
+- The Device preview shows it in the link page editor.
+
+**Avoid**
+
+- A gray well around the graphic; the post is the frame.
+
+**Properties.** Name, Role, Caption (text); Show caption.
+
+**States and look.** The visitor's photo, or a person icon on surface/soft; name Label/M and title Caption/M 6 apart, one line each; the caption to three lines; the graphic edge to edge at its own aspect.
+
+**Accessibility.** An article inside the stage region labelled Preview; the graphic is the template's rendering.
+
+**Tokens.** surface/raised, border/strong, surface/soft, radius/lg, Label/M, Caption/M, Body/M, space/16, space/12, space/6.
+
+**Code notes.** The sp-pub__post article.
 
 ## Insights
 

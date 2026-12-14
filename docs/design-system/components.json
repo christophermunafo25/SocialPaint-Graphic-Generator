@@ -4279,23 +4279,28 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "23:703"
       },
-      "purpose": "Live preview of a public page at device size.",
+      "purpose": "The visitor's page, as it will look, at device size beside the link's settings.",
       "use": [
-        "Phone and Desktop switch; updates as settings change."
+        "A Phone and Desktop switch above it, Phone first. The page inside is the real public page in a window of the device's own size, phone 390 by 844 and desktop 1280 by 800, scaled down to fit the room and never up, so the graphic shows as large as the page itself shows it.",
+        "Updates as the settings change; it takes no clicks and scrolls."
       ],
-      "avoid": [],
+      "avoid": [
+        "A mock of the page with a small graphic in a gray well; the preview is the page."
+      ],
       "api": "Device Phone | Desktop.",
-      "states": "Content uses the tenant logo, colors and fonts.",
+      "states": "The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Desktop shows the post at its own width (Post preview); Phone shows the phone public link. Content uses the tenant logo, colors and fonts.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/stage, surface/page, border/raised, radius/xl, space/64, space/40, space/24.",
       "code": {
         "component": "DevicePreview",
         "file": "src/app/components/admin/DevicePreview.tsx",
         "notes": "LinkPageEditor."
       },
       "composedOf": [
-        "Preview well",
-        "Field"
+        "Segmented control",
+        "Post preview",
+        "Phone/Fill",
+        "Fill panel"
       ],
       "route": "/template-builder/:id/links/:linkId"
     },
@@ -6321,6 +6326,35 @@
       },
       "composedOf": [],
       "route": "/template-builder/:id"
+    },
+    {
+      "name": "Post preview",
+      "layer": "pattern",
+      "group": "Home",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2212:7197"
+      },
+      "purpose": "The post as the visitor's network will see it, on the public link page's stage.",
+      "use": [
+        "From 1024 the post is as wide as lets the whole graphic show: the smallest of 480, the stage's width, and its height less the post's chrome, times the graphic's ratio.",
+        "The Device preview shows it in the link page editor."
+      ],
+      "avoid": [
+        "A gray well around the graphic; the post is the frame."
+      ],
+      "api": "Name, Role, Caption (text); Show caption.",
+      "states": "The visitor's photo, or a person icon on surface/soft; name Label/M and title Caption/M 6 apart, one line each; the caption to three lines; the graphic edge to edge at its own aspect.",
+      "accessibility": "An article inside the stage region labelled Preview; the graphic is the template's rendering.",
+      "tokens": "surface/raised, border/strong, surface/soft, radius/lg, Label/M, Caption/M, Body/M, space/16, space/12, space/6.",
+      "code": {
+        "component": "PublicFillView",
+        "file": "src/app/public/PublicFillView.tsx",
+        "notes": "The sp-pub__post article."
+      },
+      "composedOf": [],
+      "route": "/l/:token"
     }
   ]
 }
