@@ -8,7 +8,7 @@ Every route uses one of the App shell's four layouts ([App shell](components/pat
 
 | Layout | Regions | Used by |
 |---|---|---|
-| Sidebar | Sidebar (240, or 68 collapsed) and the main column (padded 32 top and 40 sides, content 1120 at 1440) | Brand Templates, Generate, Create templates (library, New template, template page), Insights |
+| Sidebar | Sidebar (240, or 68 collapsed) and the main column (padded 32 top and 40 sides, content 1120 at 1440) | Home, Generate, Create templates (library, New template, template page), Insights |
 | Sidebar and sub nav | Sidebar, a second-column nav, the main column | Settings (Settings nav); Brand Studio's Roadmap navigation |
 | Editor | The Editor top bar (48), a left panel (264), the stage, the Inspector (300). No Sidebar | The template editor |
 | Focused | The Focused top bar (48) with Close and one Primary; the content. No Sidebar | The public link page editor and other one-task flows |
@@ -21,7 +21,7 @@ Everything sits on `surface/shell`; only the editor stage and the member preview
 
 | Route | Area | Layout | Built from | Roadmap here | Phase |
 |---|---|---|---|---|---|
-| `/templates` | Brand Templates library | Sidebar | Page header, Platform chip filters, [Template shelf](components/patterns.md#template-shelf) of [Template card](components/patterns.md#template-card)s (member details), Search field | Community starters | L5 |
+| `/templates` | Home library | Sidebar | Page header, Platform chip filters, [Template shelf](components/patterns.md#template-shelf) of [Template card](components/patterns.md#template-card)s (member details), Search field | Community starters | L5 |
 | `/templates/:id` | Template page (member fill) | Sidebar | Page header with Bulk fill and Public link as Secondary, [Fill layout](components/patterns.md#fill-layout) with the [Fill panel](components/patterns.md#fill-panel) (Field, Upload field, Select, Caption box) | | L5 |
 | `/templates/:id/bulk` | Bulk fill | Sidebar | Page header, [Bulk fill drop zone](components/patterns.md#bulk-fill-drop-zone), Table row, Progress bar | | L5 |
 | `/templates/:id/chat` and `/chat/:threadId` | Template chat | Sidebar | [Composer](components/patterns.md#composer), [Variation tile](components/patterns.md#variation-tile)s, [Result card](components/patterns.md#result-card) | | L6 |
@@ -44,7 +44,7 @@ The `/dev/*` routes are internal tools and follow the system without a pattern o
 
 ## 3. Area rules
 
-**Brand Templates.** Members see pixel size and variation count on a card; admins see use case, sizes, variation dots and exports. The template page leads with size and variation, then fields in Form order, then the caption with Copy, with Download pinned to the bottom. Switching size or variation keeps everything typed. The graphic is tenant content and renders at its true aspect.
+**Home.** Members see pixel size and variation count on a card; admins see use case, sizes, variation dots and exports. The template page leads with size and variation, then fields in Form order, then the caption with Copy, with Download pinned to the bottom. Switching size or variation keeps everything typed. The graphic is tenant content and renders at its true aspect.
 
 **Generate.** One question in Title/Display, the Composer about a third down the viewport, then Recent (hidden when empty). Enter sends, Shift Enter adds a line. The Stepper sets 1 to 4 variations (default 2). Details added from the plus menu show as Detail tags in the Composer and as Default Tags once sent.
 
@@ -75,7 +75,7 @@ Below 1024 the Sidebar gives way to the Tab bar and Phone header (`foundations.m
 
 | Route | Phone pattern | Shell |
 |---|---|---|
-| `/templates` | [Phone/Brand Templates](components/patterns.md#phone-brand-templates) | Tab bar, Brand Templates active |
+| `/templates` | [Phone/Home](components/patterns.md#phone-home) | Tab bar, Home active |
 | `/templates/:id` | [Phone/Fill](components/patterns.md#phone-fill) Member | Focused: Back, Action bar |
 | `/l/:token` | [Phone/Fill](components/patterns.md#phone-fill) Public link | Focused: the workspace, Action bar |
 | `/generate` | [Phone/Generate](components/patterns.md#phone-generate) | Tab bar, Generate active |

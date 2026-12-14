@@ -1,4 +1,4 @@
-# Phase L5: Brand Templates
+# Phase L5: Home
 
 Part of the component library program. Run it the way `IMPLEMENT.md` says: read section 1 there first, then this prompt, then build straight through.
 
@@ -17,13 +17,15 @@ The member side matches the library: the library of templates, the template page
 | [Fill panel](../../design-system/components/patterns.md#fill-panel) | Pattern | Spec | `37:1904` | `TemplateFill` |
 | [Fill layout](../../design-system/components/patterns.md#fill-layout) | Pattern | Spec | `37:1996` | `TemplateUsePage` |
 | [Bulk fill drop zone](../../design-system/components/patterns.md#bulk-fill-drop-zone) | Pattern | Spec | `37:2112` | `BulkFillPage` |
+| [Bulk export card](../../design-system/components/patterns.md#bulk-export-card) | Pattern | Spec | `2174:6230` | `BulkFillPage` |
+| [Post preview](../../design-system/components/patterns.md#post-preview) | Pattern | Spec | `2212:7197` | `PublicFillView` |
 
-- **Template card** (member): thumbnail first, the Preview well carries the border at `radius/lg` and `border/card-hover` on hover; name in Label/M and details (pixel size, variation count) in Caption/M under it, no card frame. Four across at 1440, three under 1280. Loading as skeletons of the same shape.
+- **Template card** (member): a framed card (`surface/card`, `Elevation/Card`, 8 padding) with the whole graphic inside at its own aspect at `radius/xl` and no gray well, and the card lifting to `--elevation-card-hover` on hover with no transition (J50, J54); name in Label/M and details (pixel size, variation count) in Caption/M under it inside the card. Four across at 1440, three under 1280. Loading as skeletons of the same shape.
 - **Template shelf**: one per size group with a Section heading, count and View all, up to four cards, sideways past four.
 - **Fill layout and Fill panel**: preview on `surface/stage` filling the width, panel 380 on the right; size and variation first (Variation 1, Variation 2, D27), then fields in Form order, then the caption with Copy on its label row; Download pinned to the bottom. Switching size or variation keeps everything typed. No helper text; placeholders come from the template.
 - **Upload field, Caption box, Bulk fill drop zone**: match their entries.
 - **The public fill page** (`/l/:token`): no library pattern (Q10). Rebuild today's layout from library atoms and molecules, keep its behavior, and list it in the pull request for CJ.
-- **Floating glass (D39).** The Fill panel's Download bar, on the template page and the public link page, floats as glass: `background: var(--glass-fill)`, `box-shadow: var(--elevation-glass)`, `backdrop-filter: var(--elevation-glass-backdrop)`, at `--radius-card`, 12 in from the panel edges, with the form padded so the caption clears it at rest. `foundations.md` section 5 has the fallbacks.
+- **Floating glass (D39).** The Fill panel's Download bar, on the template page and the public link page, floats as glass: `background: color-mix(in srgb, var(--surface-card) 65%, transparent)` (the surface it floats over at 65%, J48, J40), `box-shadow: var(--elevation-glass)`, `backdrop-filter: var(--elevation-glass-backdrop)`, at `--radius-glass`, 12 in from the panel edges, with the form padded so the caption clears it at rest. `foundations.md` section 5 has the fallbacks.
 
 ## Leave out
 

@@ -98,7 +98,7 @@ Deprecate with a replacement and a removal condition, never by deleting first. S
 
 ### 10. Prioritization
 
-Rank work by the goals first (one product, no guessing, quiet precision, templates that don't break), then by what blocks other work, then by how many routes it reaches. That gives the phase order in `docs/design/component-library/PLAN.md`: tokens and the clip check first because every phase reads them; atoms, molecules and the shell next because every route is built from them; then the areas by traffic (Brand Templates, Generate, Create templates, Brand Studio, Insights, Settings); then the sweep. Roadmap features wait for CJ's go-ahead after the restyle lands (D2).
+Rank work by the goals first (one product, no guessing, quiet precision, templates that don't break), then by what blocks other work, then by how many routes it reaches. That gives the phase order in `docs/design/component-library/PLAN.md`: tokens and the clip check first because every phase reads them; atoms, molecules and the shell next because every route is built from them; then the areas by traffic (Home, Generate, Create templates, Brand Studio, Insights, Settings); then the sweep. Roadmap features wait for CJ's go-ahead after the restyle lands (D2).
 
 ## Releases
 

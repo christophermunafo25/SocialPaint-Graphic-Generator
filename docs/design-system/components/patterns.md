@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 67 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 74 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -12,11 +12,6 @@ Organisms composed for one product area, with the route each one serves. 67 comp
 | [Asset grid](#asset-grid) | Brand Studio | Spec | `ColorsDetail` |
 | [Style list](#style-list) | Brand Studio | Spec | `FontsDetail` |
 | [Import source card](#import-source-card) | Brand Studio | Spec | `ImportDetail` |
-| [Template card](#template-card) | Brand Templates | Spec | `TemplateCard` |
-| [Template shelf](#template-shelf) | Brand Templates | Spec | `PlatformShelf` |
-| [Fill panel](#fill-panel) | Brand Templates | Spec | `TemplateFill` |
-| [Fill layout](#fill-layout) | Brand Templates | Spec | `TemplateUsePage` |
-| [Bulk fill drop zone](#bulk-fill-drop-zone) | Brand Templates | Spec | `BulkFillPage` |
 | [Filter bar](#filter-bar) | Create templates | Spec | `AdminTemplates` |
 | [Sources row](#sources-row) | Create templates | Spec | `NewTemplatePage` |
 | [Size tile](#size-tile) | Create templates | Spec | `NewTemplatePage` |
@@ -35,17 +30,27 @@ Organisms composed for one product area, with the route each one serves. 67 comp
 | [Focused top bar](#focused-top-bar) | Create templates | Spec | `TemplateLinkPage` |
 | [Device preview](#device-preview) | Create templates | Spec | `DevicePreview` |
 | [Settings section](#settings-section) | Create templates | Spec | `LinkPageEditor` |
+| [Public links dialog](#public-links-dialog) | Create templates | Spec | `TemplateLinksDialog` |
 | [Composer](#composer) | Generate | Spec | `ChatComposer` |
 | [Composer menu](#composer-menu) | Generate | Spec | `AttachMenu` |
 | [Generate home](#generate-home) | Generate | Spec | `GeneratePage` |
 | [Result card](#result-card) | Generate | Spec | `ResultCard` |
 | [Variation tile](#variation-tile) | Generate | Spec | `VariationTile` |
+| [Edit panel](#edit-panel) | Generate | Spec | `EditorPanel` |
+| [Chat state](#chat-state) | Generate | Spec | `ChatLoading` |
+| [Template card](#template-card) | Home | Spec | `TemplateCard` |
+| [Template shelf](#template-shelf) | Home | Spec | `PlatformShelf` |
+| [Fill panel](#fill-panel) | Home | Spec | `TemplateFill` |
+| [Fill layout](#fill-layout) | Home | Spec | `TemplateUsePage` |
+| [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
+| [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
+| [Post preview](#post-preview) | Home | Spec | `PublicFillView` |
 | [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
 | [Ranked list card](#ranked-list-card) | Insights | Spec | `TopTemplatesCard` |
-| [Phone/Brand Templates](#phone-brand-templates) | Mobile | Spec | `BrandTemplatesPage` |
+| [Phone/Home](#phone-home) | Mobile | Spec | `BrandTemplatesPage` |
 | [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
 | [Phone/Generate thread](#phone-generate-thread) | Mobile | Spec | `ChatThread` |
@@ -54,6 +59,8 @@ Organisms composed for one product area, with the route each one serves. 67 comp
 | [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
 | [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
 | [App shell](#app-shell) | Shell | Spec | `AppShell` |
+| [Pre-app shell](#pre-app-shell) | Shell | Spec | `PreAppShell` |
+| [Phone shell](#phone-shell) | Shell | Spec | `AppShell` |
 | [Brand Studio nav](#brand-studio-nav) | Brand Studio | Roadmap | None yet |
 | [Palette family](#palette-family) | Brand Studio | Roadmap | None yet |
 | [Color roles card](#color-roles-card) | Brand Studio | Roadmap | None yet |
@@ -86,17 +93,22 @@ One Brand Studio section on its home page.
 
 **Use**
 
-- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid; the cover previews real content.
+- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid.
+- Ready covers are SocialPaint brand art, the same for every workspace (J42): one brand family per section (Colors green, Logos and Import blue, Fonts violet and pink, Type styles purple, Images pink to peach) on a soft field of that family, with one oversized card that says what the section holds.
 
 **Avoid**
 
-- Decorative gradient covers.
+- Mixing green with blue or pink on one cover.
+- Text straight on the field: it always sits on a card.
+- Flat cards: each card carries a 6 white edge at 45% and a shadow for its layer, Elevation/Overlay on a lower card and Elevation/Floating on the top one.
 
 **Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).
 
-**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.
+**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Covers stay in Light in both themes, like the art they are. Empty keeps the gray cover with what to add and Not set up in feedback/warning-text.
 
 **Accessibility.** The tile is a link to its section.
+
+**Tokens.** green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, Elevation/Overlay, Elevation/Floating, surface/raised, border/raised, radius/card, feedback/warning-text.
 
 <a id="setup-banner"></a>
 
@@ -171,6 +183,8 @@ The Fonts and Type styles list card.
 **Properties.** Kind Fonts | Type styles.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Font row](molecules.md#font-row), [Type style row](molecules.md#type-style-row)
 
@@ -250,6 +264,8 @@ Each role a color plays.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Color role row](molecules.md#color-role-row)
 
 **Code notes.** Roadmap.
@@ -284,7 +300,11 @@ A color scheme with usage.
 
 **Properties.** Name, Count (text).
 
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The scheme tile sits inside at radius/xl with no shadow; the name and count sit under it inside the card.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card, radius/xl.
 
 **Code notes.** Roadmap.
 
@@ -300,6 +320,8 @@ The brand font with how it is used.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Code notes.** Roadmap.
 
 <a id="type-roles-card"></a>
@@ -313,6 +335,8 @@ Brand type roles on their scale.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Type role row](molecules.md#type-role-row)
 
@@ -330,6 +354,8 @@ Brand elements with usage.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Element item](molecules.md#element-item)
 
 **Code notes.** Roadmap.
@@ -345,6 +371,8 @@ The rules of one brand element.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Spec row](molecules.md#spec-row)
 
@@ -362,6 +390,8 @@ Rules learned from edits.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Proposed rule row](molecules.md#proposed-rule-row)
 
 **Code notes.** Roadmap.
@@ -378,6 +408,8 @@ What Generate learned from references.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Measure row](molecules.md#measure-row)
 
 **Code notes.** Roadmap.
@@ -392,7 +424,11 @@ A reference graphic Generate learns from.
 
 **Properties.** Status Learned | Needs a look. Name (text).
 
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The reference image is the whole preview at its own aspect, at radius/xl with a border/raised hairline and no shadow; the name and status sit under it inside the card.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, border/raised, radius/card, radius/xl.
 
 **Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
 
@@ -414,132 +450,11 @@ References per use case.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Measure row](molecules.md#measure-row), [Button](atoms.md#button)
 
 **Code notes.** Exploration.
-
-## Brand Templates
-
-<a id="template-card"></a>
-
-### Template card
-
-**Spec** · Figma `21:45` · Code `TemplateCard` in `src/app/components/templates/TemplateCard.tsx` · Route `/templates, /template-builder`
-
-A template in a card grid.
-
-**Use**
-
-- Members: details show pixel size and variation count; exports and variation dots hidden.
-- Admins: details show use case and sizes, variation dots and exports.
-- Grid gaps 16; four across at 1440, three under 1280.
-- Size=Phone in the two-column phone grid (Phone/Brand Templates, Phone/Generate).
-
-**Avoid**
-
-- A card frame around the thumbnail: the thumbnail leads and carries the border.
-
-**Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
-
-**States and look.** Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.
-
-**Accessibility.** The card is a link to the template; More is a labelled Icon button.
-
-**Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
-
-**Code notes.** BuilderTemplateCard for admins.
-
-<a id="template-shelf"></a>
-
-### Template shelf
-
-**Spec** · Figma `37:1825` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx` · Route `/templates`
-
-One size group on Brand Templates.
-
-**Use**
-
-- Section heading with the format name and count, View all, up to four cards in a row.
-
-**Avoid**
-
-- More than one row per group.
-
-**Properties.** No properties.
-
-**States and look.** Cards scroll sideways past four.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Built from.** [Section heading](molecules.md#section-heading), [Template card](#template-card)
-
-<a id="fill-panel"></a>
-
-### Fill panel
-
-**Spec** · Figma `37:1904` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx` · Route `/templates/:id`
-
-The member fill panel on a template page.
-
-**Use**
-
-- Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format in a floating glass bar (D39): glass/fill with Elevation/Glass at radius/card, 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
-
-**Avoid**
-
-- Helper text; placeholders come from the template.
-
-**Properties.** No properties.
-
-**States and look.** Switching size or variation keeps everything typed.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
-
-**Code notes.** TemplateUsePage.
-
-<a id="fill-layout"></a>
-
-### Fill layout
-
-**Spec** · Figma `37:1996` · Code `TemplateUsePage` in `src/app/components/TemplateUsePage.tsx` · Route `/templates/:id`
-
-The member template page body.
-
-**Use**
-
-- Live preview fills the remaining width on surface/stage; Fill panel 380 on the right.
-- Bulk fill and Public link are Secondary buttons in the page header.
-
-**Properties.** No properties.
-
-**States and look.** The graphic is centered at its real aspect; it is tenant content.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Built from.** [Fill panel](#fill-panel)
-
-<a id="bulk-fill-drop-zone"></a>
-
-### Bulk fill drop zone
-
-**Spec** · Figma `37:2112` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
-
-The CSV drop target for Bulk fill.
-
-**Use**
-
-- Choose CSV and Download starter CSV; after a drop, each row becomes a draft with its own errors.
-
-**Properties.** State Default | Drag over.
-
-**States and look.** Default dashed; Drag over wash/green with an accent/green border.
-
-**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
-
-**Built from.** [Button](atoms.md#button)
 
 ## Create templates
 
@@ -630,6 +545,8 @@ Every size and variation as real renders.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Variation item](molecules.md#variation-item), [Preview well](atoms.md#preview-well)
 
 <a id="hub-card-what-members-fill"></a>
@@ -648,6 +565,8 @@ The fields members fill and the caption.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Member field row](molecules.md#member-field-row), [Caption box](molecules.md#caption-box)
 
 <a id="hub-card-public-links"></a>
@@ -665,6 +584,8 @@ The template public links and Bulk fill.
 **Properties.** No properties.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Button](atoms.md#button), [Link row](molecules.md#link-row), [Row link](molecules.md#row-link)
 
@@ -885,19 +806,26 @@ The top of a focused flow.
 
 **Spec** · Figma `23:703` · Code `DevicePreview` in `src/app/components/admin/DevicePreview.tsx` · Route `/template-builder/:id/links/:linkId`
 
-Live preview of a public page at device size.
+The visitor's page, as it will look, at device size beside the link's settings.
 
 **Use**
 
-- Phone and Desktop switch; updates as settings change.
+- A Phone and Desktop switch above it, Phone first. The page inside is the real public page in a window of the device's own size, phone 390 by 844 and desktop 1280 by 800, scaled down to fit the room and never up, so the graphic shows as large as the page itself shows it.
+- Updates as the settings change; it takes no clicks and scrolls.
+
+**Avoid**
+
+- A mock of the page with a small graphic in a gray well; the preview is the page.
 
 **Properties.** Device Phone | Desktop.
 
-**States and look.** Content uses the tenant logo, colors and fonts.
+**States and look.** The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Desktop shows the post at its own width (Post preview); Phone shows the phone public link. Content uses the tenant logo, colors and fonts.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Built from.** [Preview well](atoms.md#preview-well), [Field](molecules.md#field)
+**Tokens.** surface/stage, surface/page, border/raised, radius/xl, space/64, space/40, space/24.
+
+**Built from.** [Segmented control](molecules.md#segmented-control), [Post preview](#post-preview), [Phone/Fill](#phone-fill), [Fill panel](#fill-panel)
 
 **Code notes.** LinkPageEditor.
 
@@ -923,6 +851,34 @@ A titled group of fields in a focused flow.
 
 **Built from.** [Field](molecules.md#field), [Toggle](atoms.md#toggle)
 
+<a id="public-links-dialog"></a>
+
+### Public links dialog
+
+**Spec** · Figma `2174:5662` · Code `TemplateLinksDialog` in `src/app/components/admin/TemplateLinksDialog.tsx` · Route `/template-builder/:id/overview`
+
+Every public link for one template, opened from the template's hub.
+
+**Use**
+
+- New link adds one; each row shows its name, when it was made or last used, opens against its limit, and Copy, Edit and More (Regenerate, Revoke). A reached limit or a revoked link carries a Badge.
+
+**Avoid**
+
+- Editing a link here; Edit opens the link's own page.
+
+**Properties.** State Links | Just created | Empty | Loading | Error.
+
+**States and look.** Loading uses Skeletons; Error uses the inline Error state; Just created shows a Positive Alert.
+
+**Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
+
+**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, border/subtle.
+
+**Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button), [Badge](atoms.md#badge), [Alert](molecules.md#alert), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+
+**Code notes.** PublicLinksBody.
+
 <a id="draft-card"></a>
 
 ### Draft card
@@ -944,6 +900,8 @@ A template still in progress.
 **States and look.** 88 thumbnail, name, when edited, Status line.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
 
@@ -969,6 +927,8 @@ Results of the last Test run.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Issue callout](molecules.md#issue-callout), [Check row](molecules.md#check-row)
 
 **Code notes.** Roadmap: Test mode.
@@ -993,6 +953,8 @@ Exports over 30 days.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Metric](molecules.md#metric)
 
 **Code notes.** Roadmap.
@@ -1015,9 +977,11 @@ Brand elements to drag onto the canvas.
 
 **Properties.** No properties.
 
+**States and look.** Each tile shows a small live preview of its element on surface/stage (radius/sm, 80 by 48) over its name: an Apply button, a Detail tag, a Stat, the Logo. Previews are the brand's own elements, drawn small, never a placeholder block.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Built from.** [Preview well](atoms.md#preview-well)
+**Built from.** [Tag](atoms.md#tag), [Logo/Mark](atoms.md#logo-mark)
 
 **Code notes.** Roadmap.
 
@@ -1091,7 +1055,7 @@ Where a request starts.
 
 **Properties.** Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).
 
-**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): glass/fill with Elevation/Glass and no border, docked over the thread on desktop and phones.
+**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40, J48), docked over the thread on desktop and phones.
 
 **Accessibility.** A form; the text area is labelled by the page question; Send is a labelled button.
 
@@ -1114,7 +1078,7 @@ The plus menu of the Generate composer.
 
 **Properties.** No properties.
 
-**States and look.** Dark Menu surface; scrolls past its max height.
+**States and look.** Floating glass like Menu (surface/shell at 65%, J48); scrolls past its max height.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
@@ -1164,6 +1128,8 @@ A generated post.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Segmented control](molecules.md#segmented-control), [Icon button](atoms.md#icon-button), [Preview well](atoms.md#preview-well), [Button](atoms.md#button)
 
 <a id="variation-tile"></a>
@@ -1186,6 +1152,244 @@ One variation in the template chat picker.
 
 **Built from.** [Preview well](atoms.md#preview-well)
 
+<a id="edit-panel"></a>
+
+### Edit panel
+
+**Spec** · Figma `2171:138` · Code `EditorPanel` in `src/app/components/generate/EditorPanel.tsx` · Route `/generate/c/:id`
+
+Change a Generate result's details without opening the editor, then save or download it.
+
+**Use**
+
+- Beside a result after Edit details; tabs pick the size; fields are the template's member fields.
+
+**Avoid**
+
+- Layout controls; members never drag on a canvas.
+
+**Properties.** No properties.
+
+**States and look.** 340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Home.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/raised, border/raised, radius/card, Title/Card.
+
+**Built from.** [Segmented control](molecules.md#segmented-control), [Field](molecules.md#field), [Button](atoms.md#button)
+
+**Code notes.** SaveToLibrary.
+
+<a id="chat-state"></a>
+
+### Chat state
+
+**Spec** · Figma `2171:237` · Code `ChatLoading` in `src/app/components/generate/ChatLoadStates.tsx` · Route `/generate/c/:id`
+
+A Generate thread before it can show.
+
+**Use**
+
+- Loading holds the shape of a turn with Skeletons; Not found and Error use the Error state with one next step.
+
+**Avoid**
+
+- A spinner in the middle of an empty page.
+
+**Properties.** State Loading | Not found | Error.
+
+**States and look.** Skeletons pulse on motion/duration/pulse.
+
+**Accessibility.** Loading is aria-busy with the label Loading chat.
+
+**Tokens.** surface/skeleton.
+
+**Built from.** [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+
+**Code notes.** ChatUnavailable for Not found and Error.
+
+## Home
+
+<a id="template-card"></a>
+
+### Template card
+
+**Spec** · Figma `21:45` · Code `TemplateCard` in `src/app/components/templates/TemplateCard.tsx` · Route `/templates, /template-builder`
+
+A template in a card grid.
+
+**Use**
+
+- Members: details show pixel size and variation count; exports and variation dots hidden.
+- Admins: details show use case and sizes, variation dots and exports.
+- Grid gaps 16; four across at 1440, three under 1280.
+- Size=Phone in the two-column phone grid (Phone/Home, Phone/Generate).
+
+**Avoid**
+
+- A gray well around the graphic: the graphic is the whole preview (J50).
+
+**Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
+
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover the card lifts to Elevation/Card hover at once, with no animation (J54), and shows a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.
+
+**Accessibility.** The card is a link to the template; More is a labelled Icon button.
+
+**Tokens.** surface/card, Elevation/Card, Elevation/Card hover, border/raised, radius/card, radius/xl, space/8, space/16, Label/M, Caption/M.
+
+**Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
+
+**Code notes.** BuilderTemplateCard for admins.
+
+<a id="template-shelf"></a>
+
+### Template shelf
+
+**Spec** · Figma `37:1825` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx` · Route `/templates`
+
+One size group on Home.
+
+**Use**
+
+- Section heading with the format name and count, View all, up to four cards in a row.
+
+**Avoid**
+
+- More than one row per group.
+
+**Properties.** No properties.
+
+**States and look.** Cards scroll sideways past four.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Section heading](molecules.md#section-heading), [Template card](#template-card)
+
+<a id="fill-panel"></a>
+
+### Fill panel
+
+**Spec** · Figma `37:1904` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx` · Route `/templates/:id`
+
+The member fill panel on a template page.
+
+**Use**
+
+- Size and variation first, then fields in Form order, then the caption with Copy on its label row.
+- Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges, with Download filling its width at Size L; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
+
+**Avoid**
+
+- Helper text; placeholders come from the template.
+
+**Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
+
+**States and look.** Switching size or variation keeps everything typed.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
+**Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
+
+**Code notes.** TemplateUsePage.
+
+<a id="fill-layout"></a>
+
+### Fill layout
+
+**Spec** · Figma `37:1996` · Code `TemplateUsePage` in `src/app/components/TemplateUsePage.tsx` · Route `/templates/:id`
+
+The member template page body.
+
+**Use**
+
+- Live preview fills the remaining width on surface/stage; Fill panel 380 on the right.
+- Bulk fill and Public link are Secondary buttons in the page header.
+
+**Properties.** No properties.
+
+**States and look.** The graphic is centered at its real aspect; it is tenant content.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Built from.** [Fill panel](#fill-panel)
+
+<a id="bulk-fill-drop-zone"></a>
+
+### Bulk fill drop zone
+
+**Spec** · Figma `37:2112` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
+
+The CSV drop target for Bulk fill.
+
+**Use**
+
+- Choose CSV and Download starter CSV; after a drop, each row becomes a draft with its own errors.
+
+**Properties.** State Default | Drag over.
+
+**States and look.** Default dashed; Drag over wash/green with an accent/green border.
+
+**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
+
+**Built from.** [Button](atoms.md#button)
+
+<a id="bulk-export-card"></a>
+
+### Bulk export card
+
+**Spec** · Figma `2174:6230` · Code `BulkFillPage` in `src/app/components/bulk/BulkFillPage.tsx` · Route `/templates/:id/bulk`
+
+The last step of Bulk fill: graphics rendering one row at a time, then what came out.
+
+**Use**
+
+- Rendering shows the row count and a Progress bar with Stop after this row; Done, Stopped and Nothing rendered say what is in the ZIP and why rows were left out, then Start over or Back to the template.
+
+**Avoid**
+
+- Hiding skipped or failed rows; each one is named.
+
+**Properties.** State Rendering | Done | Stopped | Nothing rendered.
+
+**States and look.** A Card on surface/raised; the title is Label/L and the notes Body/S in text/secondary.
+
+**Accessibility.** The Progress bar is labelled Bulk export progress; the result title is announced.
+
+**Tokens.** surface/raised, Elevation/Card, radius/card, Label/L, Body/S.
+
+**Built from.** [Progress bar](atoms.md#progress-bar), [Button](atoms.md#button)
+
+**Code notes.** The running and done steps.
+
+<a id="post-preview"></a>
+
+### Post preview
+
+**Spec** · Figma `2212:7197` · Code `PublicFillView` in `src/app/public/PublicFillView.tsx` · Route `/l/:token`
+
+The post as the visitor's network will see it, on the public link page's stage.
+
+**Use**
+
+- From 1024 the post is as wide as lets the whole graphic show: the smallest of 480, the stage's width, and its height less the post's chrome, times the graphic's ratio.
+- The Device preview shows it in the link page editor.
+
+**Avoid**
+
+- A gray well around the graphic; the post is the frame.
+
+**Properties.** Name, Role, Caption (text); Show caption.
+
+**States and look.** The visitor's photo, or a person icon on surface/soft; name Label/M and title Caption/M 6 apart, one line each; the caption to three lines; the graphic edge to edge at its own aspect.
+
+**Accessibility.** An article inside the stage region labelled Preview; the graphic is the template's rendering.
+
+**Tokens.** surface/raised, border/strong, surface/soft, radius/lg, Label/M, Caption/M, Body/M, space/16, space/12, space/6.
+
+**Code notes.** The sp-pub__post article.
+
 ## Insights
 
 <a id="insights-summary"></a>
@@ -1207,9 +1411,11 @@ A written summary of the period.
 
 **Properties.** No properties.
 
-**States and look.** wash/green surface with a tint/green edge.
+**States and look.** wash/green surface with Elevation/Card and no border (J49). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
 
 **Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.
 
 <a id="insights-filters"></a>
 
@@ -1278,6 +1484,8 @@ Daily bars for the chosen metric.
 
 **Accessibility.** The chart has an aria-label summary and a visually hidden data table.
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Segmented control](molecules.md#segmented-control), [Tooltip](atoms.md#tooltip)
 
 <a id="ranked-list-card"></a>
@@ -1298,13 +1506,15 @@ A ranked list with share bars.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button)
 
 ## Mobile
 
-<a id="phone-brand-templates"></a>
+<a id="phone-home"></a>
 
-### Phone/Brand Templates
+### Phone/Home
 
 **Spec** · Figma `2054:161` · Code `BrandTemplatesPage` in `src/app/components/templates/` · Route `/templates`
 
@@ -1313,7 +1523,7 @@ The member library on a phone.
 **Use**
 
 - Phone header Root with Search, platform chips, then each size as a section: Label/L title, View all, and a two-column grid of Template card Size=Phone, 12 apart and 20 between rows.
-- Tab bar with Brand Templates active.
+- Tab bar with Home active.
 
 **Avoid**
 
@@ -1519,6 +1729,8 @@ One card per topic on a Settings page.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
+**Tokens.** surface/card, Elevation/Card, radius/card.
+
 **Built from.** [Button](atoms.md#button), [Workspace row](molecules.md#workspace-row), [Field](molecules.md#field), [Setting row](molecules.md#setting-row), [Invite bar](molecules.md#invite-bar), [Member row](molecules.md#member-row), [Link table row](molecules.md#link-table-row), [Metric](molecules.md#metric)
 
 **Code notes.** each section file in admin/settings/.
@@ -1535,7 +1747,7 @@ How organisms combine into each kind of page.
 
 **Use**
 
-- Sidebar: Brand Templates, Generate, Create templates, Insights.
+- Sidebar: Home, Generate, Create templates, Insights.
 - Sidebar and sub nav: Brand Studio Roadmap and Settings.
 - Editor: the template editor (no Sidebar).
 - Focused: one-task flows such as a public link (no Sidebar).
@@ -1556,3 +1768,63 @@ How organisms combine into each kind of page.
 **Built from.** [Sidebar](organisms.md#sidebar), [Page header](organisms.md#page-header)
 
 **Code notes.** layout/Page.tsx for the main column.
+
+<a id="pre-app-shell"></a>
+
+### Pre-app shell
+
+**Spec** · Figma `2127:3234` · Code `PreAppShell` in `src/app/components/PreAppShell.tsx` · Route `Sign in and onboarding`
+
+The way in, before someone has a workspace: a column with the logo, the form and the legal links, beside the Auth art panel.
+
+**Use**
+
+- Form (400) for the six sign in views; Wide (480) for the ten onboarding steps.
+- Always Light, on surface/shell, so filled fields read the way they do in the app.
+
+**Avoid**
+
+- The Sidebar or any app navigation.
+- A second Primary in the form.
+
+**Properties.** Width Form | Wide.
+
+**States and look.** 16 around the panel on three sides. The column is 48 in at the sides and 32 at top and bottom; the form sits centred, 32 between its parts on the gate and 40 in onboarding.
+
+**Accessibility.** One main landmark holding the form; the title is the h1 and takes focus on each step.
+
+**Tokens.** surface/shell, text/secondary, space/16, space/32, space/40, space/48.
+
+**Built from.** [Logo/Lockup](atoms.md#logo-lockup), [Auth art panel](organisms.md#auth-art-panel)
+
+**Code notes.** width form | wide = Width; panel = the Auth art panel card. auth.css paints the page surface/page today; the library uses surface/shell (drift, L2).
+
+<a id="phone-shell"></a>
+
+### Phone shell
+
+**Spec** · Figma `2127:3301` · Code `AppShell` in `src/app/components/AppShell.tsx` · Route `Every member route under 768`
+
+How a phone screen is put together on the member side (D37).
+
+**Use**
+
+- Tab root for Home, Generate and More and the screens pushed from them.
+- Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar.
+
+**Avoid**
+
+- The desktop Sidebar or Page header on a phone.
+- Content under the floating bar at rest.
+
+**Properties.** Kind Tab root | Focused.
+
+**States and look.** Drawn at 390, working down to 360. The Phone header (56) sits under the top safe area; the floating dock sits over the bottom safe area (34), and the page pads its bottom by the bar and its inset.
+
+**Accessibility.** The Tab bar is a nav landmark; Back is a labelled button.
+
+**Tokens.** surface/shell, space/16, space/20.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Tab bar](organisms.md#tab-bar), [Action bar](molecules.md#action-bar)
+
+**Code notes.** Below 768, with the phone Tab bar and Phone header (L13).

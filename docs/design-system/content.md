@@ -1,6 +1,6 @@
 # Content
 
-How the interface speaks: the voice, the product's words, and the rules every string follows. Copy is part of the system like a token: a string the library or the code does not already have is proposed copy, listed in the pull request for CJ.
+How the interface speaks: the voice, the product's words, and the rules every string follows. Copy is part of the system like a token: a string the library or the code does not already have is proposed copy, listed in the pull request for CJ. The library's Writing page draws sections 1 to 4.
 
 ## 1. Voice
 
@@ -13,7 +13,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 
 | Rule | Do | Don't |
 |---|---|---|
-| Sentence case everywhere, including buttons, tabs, badges, table headers and nav | Publish changes, Brand Templates, Create templates | Publish Changes, BRAND TEMPLATES |
+| Sentence case everywhere, including buttons, tabs, badges, table headers and nav | Publish changes, Home, Create templates | Publish Changes, HOME |
 | Buttons are a verb and an object | Create link, Copy caption, Download all, Add variation | OK, Submit, Click here, Yes |
 | A confirm button repeats the verb of the question | Delete template? … Delete | Delete template? … OK |
 | No exclamation points | Link copied | Link copied! |
@@ -32,7 +32,7 @@ The product's words. Use these and only these.
 
 | Word | Means | Not |
 |---|---|---|
-| Brand Templates | The member library of published templates, and its nav item (`/templates`) | Gallery, Portal |
+| Home | The member library of published templates: its nav item, page title and tab (`/templates`), and where an unknown address lands (J45) | Brand Templates, Gallery, Portal |
 | Generate | The chat where a member describes a post and gets finished graphics (`/generate`) | Chat, AI |
 | Create templates | The admin library, New template, the template page and the editor; the nav item and page title (`/template-builder`, D26) | Creator, Template Builder, Builder |
 | Brand Studio | Where admins keep colors, logos, fonts, type styles and images (`/brand-studio`) | Brand, Brand kit |

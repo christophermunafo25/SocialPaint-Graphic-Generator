@@ -14,15 +14,15 @@
       "use": [
         "One Primary per view; it is the action the view exists for.",
         "Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.",
-        "M (32) everywhere; S (28) inside cards, rows and Toasts.",
-        "L (44) on phones and tablets: the Action bar and sheets."
+        "M (42, size/control) everywhere, so it lines up with the fields beside it; S (28) inside cards, rows and Toasts (J52).",
+        "L (50, size/button-touch) on phones and tablets: the Action bar and sheets."
       ],
       "avoid": [
         "Two Primary buttons in one view.",
         "A button that navigates: use a link (Row link, Breadcrumb, Nav item).",
         "A label that is not a verb."
       ],
-      "api": "Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (32) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
+      "api": "Style Primary | Secondary | Ghost | Danger. Size L (50, phones: Action bar and sheets, Label/L) | M (42 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
       "states": "Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.",
       "accessibility": "Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.",
       "tokens": "action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/control; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).",
@@ -73,7 +73,7 @@
       },
       "purpose": "A one-line type-in field.",
       "use": [
-        "Default density (32) everywhere; Compact (30) only in editor rails.",
+        "Default density (42 in the app, size/control) everywhere; Compact (30) only in editor rails.",
         "Prefix for rail axis letters (X, Y, W, H); Suffix for units.",
         "Always inside a Field for its label and error.",
         "Touch (44, value at 16) on phones and tablets, so iOS never zooms."
@@ -105,7 +105,7 @@
       "purpose": "Chooses one value from a list that opens as a menu.",
       "use": [
         "More than four options, or options that do not need to be seen at once.",
-        "Default 32 on pages; Compact 30 in rails.",
+        "Default 42 on pages (size/control); Compact 30 in rails.",
         "Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet."
       ],
       "avoid": [
@@ -859,7 +859,7 @@
         "Switching views of an object with their own content: use Tabs."
       ],
       "api": "Density Default | Compact. Count 2 | 3 | 4.",
-      "states": "Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default 32 track, Compact 30.",
+      "states": "Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default track at size/control (42), Compact 30.",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
       "tokens": "segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.",
       "code": {
@@ -911,7 +911,7 @@
       },
       "purpose": "Search with its shortcut hint.",
       "use": [
-        "Library search (opens from the search icon on Brand Templates and Create templates), History search.",
+        "Library search (opens from the search icon on Home and Create templates), History search.",
         "In the Sidebar it opens command search (Roadmap R5)."
       ],
       "avoid": [
@@ -948,7 +948,7 @@
         "Changing the icon when selected."
       ],
       "api": "Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).",
-      "states": "Rest text/item; hover state/hover; selected state/selected under text/primary. 32 tall, radius/sm, Label/M, icon 18.",
+      "states": "Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, radius/sm, Label/M, icon 18.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "text/item, text/primary, state/hover, state/selected, radius/sm, Label/M.",
       "code": {
@@ -1003,9 +1003,9 @@
         "Items that lead to a submenu or show a value: use Menu row."
       ],
       "api": "Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).",
-      "states": "28 tall on menu/surface; hover menu/hover; Selected shows a check on the right; Danger menu/danger-text; disabled menu/text-disabled. Body/M, icon 16.",
+      "states": "28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "menu/surface, menu/text, menu/text-secondary, menu/hover, menu/danger-text, radius/xs.",
+      "tokens": "floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.",
       "code": {
         "component": "MenuItem",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -1030,7 +1030,7 @@
         "Plain actions: use Menu item."
       ],
       "api": "State Default | Hover. Label, Value (text). Show value, Show chevron (boolean). Icon (swap).",
-      "states": "As Menu item; Value in menu/text-secondary; chevron 14.",
+      "states": "As Menu item; Value in text/secondary; chevron 14.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "menu/*.",
       "code": {
@@ -1057,9 +1057,9 @@
         "Making it clickable."
       ],
       "api": "Label (text).",
-      "states": "Caption/S on menu/text-secondary; a Divider above every group after the first.",
+      "states": "Caption/S on text/secondary; a Divider above every group after the first.",
       "accessibility": "role=presentation; the group is role=group with aria-label.",
-      "tokens": "menu/text-secondary, Caption/S.",
+      "tokens": "text/secondary, Caption/S.",
       "code": {
         "component": "MenuLabel",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -1525,7 +1525,7 @@
       },
       "purpose": "Picks a platform.",
       "use": [
-        "Brand Templates and History filters; All first."
+        "Home and History filters; All first."
       ],
       "avoid": [
         "Use-case filters: use Chip."
@@ -1581,7 +1581,7 @@
       },
       "purpose": "Heads a section of a page.",
       "use": [
-        "Size groups on Brand Templates, Recent in Generate, In progress.",
+        "Size groups on Home, Recent in Generate, In progress.",
         "An optional count and section actions on the right."
       ],
       "avoid": [
@@ -2195,7 +2195,7 @@
       "api": "Series Green | Blue | Purple | None. Label, Value, Comparison (text). Show sparkline (boolean).",
       "states": "Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.",
+      "tokens": "surface/card, Elevation/Card, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.",
       "code": {
         "component": "Dashboard",
         "file": "src/app/components/admin/Dashboard.tsx",
@@ -2362,9 +2362,9 @@
         "Mixing card heights in one grid."
       ],
       "api": "Kind Color | Logo | Image | Add. State Default | Hover.",
-      "states": "Thumbnail first: the preview carries a border/raised hairline at radius/card (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.",
       "accessibility": "The card is a button that opens the asset; More is a labelled Icon button.",
-      "tokens": "border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.",
+      "tokens": "surface/card, Elevation/Card, Elevation/Card hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
       "code": {
         "component": "ColorsDetail",
         "file": "src/app/components/admin/brand/ColorsDetail.tsx",
@@ -2536,9 +2536,11 @@
         "Settings Sharing and Insights.",
         "Expiring warns before a link stops; Revoked keeps its numbers and offers Restore."
       ],
-      "avoid": [],
+      "avoid": [
+        "Revoke as a button beside Copy: one slip ends a live link."
+      ],
       "api": "Kind Header | Active | Expiring | Revoked.",
-      "states": "Name with status Badge, template, opens, exports, last used, expiry, Copy, Revoke, More.",
+      "states": "Name with status Badge, template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.",
       "accessibility": "A real <table> (or role=table) with header cells; row actions are labelled buttons.",
       "tokens": "border/subtle, Label/M, Body/S, Caption/M.",
       "code": {
@@ -2569,9 +2571,9 @@
         "Empty gray previews: show the image glyph."
       ],
       "api": "State Ready | No preview | Generating. Title, Detail (text).",
-      "states": "Thumbnail first; Generating shows progress in the tile.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview sits inside at radius/xl with no shadow; the title and detail sit under it inside the card. Generating shows progress in the preview.",
       "accessibility": "The card is a link to the chat.",
-      "tokens": "surface/stage, border/raised, Label/M, Caption/M, radius/card.",
+      "tokens": "surface/card, Elevation/Card, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
       "code": {
         "component": "RecentCard",
         "file": "src/app/components/generate/RecentCard.tsx",
@@ -2732,7 +2734,7 @@
       },
       "purpose": "The top of a phone screen.",
       "use": [
-        "Root on a tab root (Brand Templates, Generate, More): Title/Page.",
+        "Root on a tab root (Home, Generate, More): Title/Page.",
         "Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.",
         "At most two icon actions, 12 apart so each keeps a 44 target."
       ],
@@ -2773,9 +2775,9 @@
         "Covering content: the scroll area pads its bottom by the bar height."
       ],
       "api": "Kind Download | Primary | Pair.",
-      "states": "Floating glass (D39): the Row is glass/fill with Elevation/Glass at radius/card, 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
+      "states": "Floating glass (D39): the Row is surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass (J40, J48), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "glass/fill, Elevation/Glass, radius/card, size/touch, space/8, space/12.",
+      "tokens": "surface/shell at 65%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.",
       "code": {
         "component": "ActionBar",
         "file": "src/app/components/mobile/ActionBar.tsx",
@@ -2798,7 +2800,7 @@
       "purpose": "The app navigation.",
       "use": [
         "Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).",
-        "Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Brand Templates, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row."
+        "Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Home, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row."
       ],
       "avoid": [
         "The editor and focused flows: they have no Sidebar.",
@@ -2871,9 +2873,9 @@
         "Settings that need explanation: use a Pop-up or a page."
       ],
       "api": "No properties; swap Menu item, Menu row and Menu label instances.",
-      "states": "Dark in both themes: menu/surface, a menu/border hairline, radius/lg, 4 padding, Elevation/Overlay.",
+      "states": "Floating glass in both themes (surface/shell at 65%, J48), no border, radius/lg, 4 padding, Elevation/Glass.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "menu/surface, menu/border, Elevation/Overlay, radius/lg.",
+      "tokens": "floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/lg.",
       "code": {
         "component": "Menu",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -2901,9 +2903,9 @@
         "Repeating a control that is already in the rail."
       ],
       "api": "No properties; replace Content with Field, Segmented control or Fill row instances.",
-      "states": "surface/raised, border/raised, radius/card, Elevation/Overlay. Light: pop-ups are panels, menus are dark.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, radius/card. Settings sit on it; their fields keep their own fills.",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, radius/card.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card.",
       "code": {
         "component": "FillPicker",
         "file": "src/app/components/builder/FillPicker.tsx",
@@ -2931,9 +2933,9 @@
         "Forms that deserve a page or focused flow."
       ],
       "api": "Title, Body (text).",
-      "states": "surface/raised over surface/scrim, radius/card, Elevation/Floating, close X top right.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, surface/scrim, radius/card, Elevation/Floating, Title/Card, Body/L.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/L.",
       "code": {
         "component": "Modal",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -2958,13 +2960,13 @@
         "Header in Title/Card or Label/L with actions on the right; padding 16 to 24."
       ],
       "avoid": [
-        "Shadows: cards are flat.",
+        "A border at rest: Elevation/Card gives the edge (J49).",
         "Cards inside cards."
       ],
       "api": "State Default | Hover | Loading.",
-      "states": "surface/card, border/raised (border/card-hover when the whole card is a link), radius/card; Loading swaps content for Skeletons of the same shape.",
+      "states": "surface/card with Elevation/Card and no border (J49); on hover, a card that is a link lifts to Elevation/Card hover at once, with no animation (J54). radius/card; Loading swaps content for Skeletons of the same shape.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/card, border/raised, border/card-hover, radius/card.",
+      "tokens": "surface/card, Elevation/Card, Elevation/Card hover, radius/card.",
       "code": {
         "component": "Card",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -3198,17 +3200,17 @@
       },
       "purpose": "Phone and tablet navigation below 1024.",
       "use": [
-        "Brand Templates, Generate and More on every tab root and on screens pushed from them.",
+        "Home, Generate and More on every tab root and on screens pushed from them.",
         "More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account."
       ],
       "avoid": [
         "Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.",
         "A fourth tab without a decision."
       ],
-      "api": "Active Brand Templates | Generate | More.",
-      "states": "Floating glass (D39): the Items row is glass/fill with Elevation/Glass at radius/card, 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
+      "api": "Active Home | Generate | More.",
+      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "glass/fill, Elevation/Glass, radius/card.",
+      "tokens": "surface/shell at 65% (J48), Elevation/Glass, radius/glass.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
@@ -3234,12 +3236,12 @@
       ],
       "avoid": [
         "Long forms: push a screen instead.",
-        "Dark menu styling: sheets are light panels in both themes, like pop-ups."
+        "Dark menu styling: sheets are glass in both themes, like pop-ups and menus."
       ],
       "api": "Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).",
-      "states": "surface/raised, radius/card on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, radius/card on the top corners, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/backdrop with Elevation/Backdrop behind; tapping it or dragging down closes.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, surface/scrim, border/strong, radius/card, Elevation/Floating, Title/Group.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, border/strong, radius/card, Title/Group.",
       "code": {
         "component": "Sheet",
         "file": "src/app/components/mobile/Sheet.tsx",
@@ -3263,7 +3265,7 @@
       },
       "purpose": "How organisms combine into each kind of page.",
       "use": [
-        "Sidebar: Brand Templates, Generate, Create templates, Insights.",
+        "Sidebar: Home, Generate, Create templates, Insights.",
         "Sidebar and sub nav: Brand Studio Roadmap and Settings.",
         "Editor: the template editor (no Sidebar).",
         "Focused: one-task flows such as a public link (no Sidebar).",
@@ -3290,7 +3292,7 @@
     {
       "name": "Template card",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3301,15 +3303,15 @@
         "Members: details show pixel size and variation count; exports and variation dots hidden.",
         "Admins: details show use case and sizes, variation dots and exports.",
         "Grid gaps 16; four across at 1440, three under 1280.",
-        "Size=Phone in the two-column phone grid (Phone/Brand Templates, Phone/Generate)."
+        "Size=Phone in the two-column phone grid (Phone/Home, Phone/Generate)."
       ],
       "avoid": [
-        "A card frame around the thumbnail: the thumbnail leads and carries the border."
+        "A gray well around the graphic: the graphic is the whole preview (J50)."
       ],
       "api": "Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).",
-      "states": "Thumbnail first: Preview well at the template's aspect with a border/raised hairline at radius/card; on hover border/card-hover and a Secondary More button on the preview's top-right corner, so the name and details never move. Name Label/M and details Caption/M under it. Loading shows a full-width well and two skeleton lines, the same height as the card.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover the card lifts to Elevation/Card hover at once, with no animation (J54), and shows a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.",
       "accessibility": "The card is a link to the template; More is a labelled Icon button.",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, Elevation/Card hover, border/raised, radius/card, radius/xl, space/8, space/16, Label/M, Caption/M.",
       "code": {
         "component": "TemplateCard",
         "file": "src/app/components/templates/TemplateCard.tsx",
@@ -3324,13 +3326,13 @@
     {
       "name": "Template shelf",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "37:1825"
       },
-      "purpose": "One size group on Brand Templates.",
+      "purpose": "One size group on Home.",
       "use": [
         "Section heading with the format name and count, View all, up to four cards in a row."
       ],
@@ -3355,7 +3357,7 @@
     {
       "name": "Fill panel",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3364,15 +3366,15 @@
       "purpose": "The member fill panel on a template page.",
       "use": [
         "Size and variation first, then fields in Form order, then the caption with Copy on its label row.",
-        "Download with its format in a floating glass bar (D39): glass/fill with Elevation/Glass at radius/card, 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
+        "Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges, with Download filling its width at Size L; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
       ],
       "avoid": [
         "Helper text; placeholders come from the template."
       ],
-      "api": "No properties.",
+      "api": "Show saved (boolean, off): Saved on this device over Download after a public link download.",
       "states": "Switching size or variation keeps everything typed.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TemplateFill",
         "file": "src/app/components/TemplateFill.tsx",
@@ -3392,7 +3394,7 @@
     {
       "name": "Fill layout",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3421,7 +3423,7 @@
     {
       "name": "Bulk fill drop zone",
       "layer": "pattern",
-      "group": "Brand Templates",
+      "group": "Home",
       "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
@@ -3465,7 +3467,7 @@
         "Describe-to-create, Canva links and the size Select on New template before their Roadmap phase."
       ],
       "api": "Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).",
-      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): glass/fill with Elevation/Glass and no border, docked over the thread on desktop and phones.",
+      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40, J48), docked over the thread on desktop and phones.",
       "accessibility": "A form; the text area is labelled by the page question; Send is a labelled button.",
       "tokens": "",
       "code": {
@@ -3497,7 +3499,7 @@
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Dark Menu surface; scrolls past its max height.",
+      "states": "Floating glass like Menu (surface/shell at 65%, J48); scrolls past its max height.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "",
       "code": {
@@ -3561,7 +3563,7 @@
       "api": "State Ready | Loading.",
       "states": "Icons swap to a check for 2 seconds after copy or download; Loading shows a skeleton stage.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "ResultCard",
         "file": "src/app/components/primitives/Previews.tsx",
@@ -3656,7 +3658,7 @@
       "api": "Status Ready | Warning | Info. Name, Edited (text).",
       "states": "88 thumbnail, name, when edited, Status line.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -3743,7 +3745,7 @@
       "api": "No properties.",
       "states": "Cells render through SchemaRenderer.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TemplateHubPage",
         "file": "src/app/components/admin/TemplateHubPage.tsx",
@@ -3773,7 +3775,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TemplateHubPage",
         "file": "src/app/components/admin/TemplateHubPage.tsx",
@@ -3803,7 +3805,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TemplateHubPage",
         "file": "src/app/components/admin/TemplateHubPage.tsx",
@@ -3835,7 +3837,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -3867,7 +3869,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4163,7 +4165,7 @@
         "Building before its phase."
       ],
       "api": "No properties.",
-      "states": "",
+      "states": "Each tile shows a small live preview of its element on surface/stage (radius/sm, 80 by 48) over its name: an Apply button, a Detail tag, a Stat, the Logo. Previews are the brand's own elements, drawn small, never a placeholder block.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "",
       "code": {
@@ -4172,7 +4174,8 @@
         "notes": "Roadmap."
       },
       "composedOf": [
-        "Preview well"
+        "Tag",
+        "Logo/Mark"
       ],
       "route": "/template-builder/:id"
     },
@@ -4278,23 +4281,28 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "23:703"
       },
-      "purpose": "Live preview of a public page at device size.",
+      "purpose": "The visitor's page, as it will look, at device size beside the link's settings.",
       "use": [
-        "Phone and Desktop switch; updates as settings change."
+        "A Phone and Desktop switch above it, Phone first. The page inside is the real public page in a window of the device's own size, phone 390 by 844 and desktop 1280 by 800, scaled down to fit the room and never up, so the graphic shows as large as the page itself shows it.",
+        "Updates as the settings change; it takes no clicks and scrolls."
       ],
-      "avoid": [],
+      "avoid": [
+        "A mock of the page with a small graphic in a gray well; the preview is the page."
+      ],
       "api": "Device Phone | Desktop.",
-      "states": "Content uses the tenant logo, colors and fonts.",
+      "states": "The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Desktop shows the post at its own width (Post preview); Phone shows the phone public link. Content uses the tenant logo, colors and fonts.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/stage, surface/page, border/raised, radius/xl, space/64, space/40, space/24.",
       "code": {
         "component": "DevicePreview",
         "file": "src/app/components/admin/DevicePreview.tsx",
         "notes": "LinkPageEditor."
       },
       "composedOf": [
-        "Preview well",
-        "Field"
+        "Segmented control",
+        "Post preview",
+        "Phone/Fill",
+        "Fill panel"
       ],
       "route": "/template-builder/:id/links/:linkId"
     },
@@ -4340,15 +4348,18 @@
       },
       "purpose": "One Brand Studio section on its home page.",
       "use": [
-        "Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid; the cover previews real content."
+        "Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid.",
+        "Ready covers are SocialPaint brand art, the same for every workspace (J42): one brand family per section (Colors green, Logos and Import blue, Fonts violet and pink, Type styles purple, Images pink to peach) on a soft field of that family, with one oversized card that says what the section holds."
       ],
       "avoid": [
-        "Decorative gradient covers."
+        "Mixing green with blue or pink on one cover.",
+        "Text straight on the field: it always sits on a card.",
+        "Flat cards: each card carries a 6 white edge at 45% and a shadow for its layer, Elevation/Overlay on a lower card and Elevation/Floating on the top one."
       ],
       "api": "Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).",
-      "states": "Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Empty shows what to add and Not set up in feedback/warning-text.",
+      "states": "Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Covers stay in Light in both themes, like the art they are. Empty keeps the gray cover with what to add and Not set up in feedback/warning-text.",
       "accessibility": "The tile is a link to its section.",
-      "tokens": "",
+      "tokens": "green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, Elevation/Overlay, Elevation/Floating, surface/raised, border/raised, radius/card, feedback/warning-text.",
       "code": {
         "component": "BrandOverview",
         "file": "src/app/components/admin/brand/BrandOverview.tsx",
@@ -4462,7 +4473,7 @@
       "api": "Kind Fonts | Type styles.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "FontsDetail",
         "file": "src/app/components/admin/brand/FontsDetail.tsx",
@@ -4577,7 +4588,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4629,9 +4640,9 @@
       "use": [],
       "avoid": [],
       "api": "Name, Count (text).",
-      "states": "",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The scheme tile sits inside at radius/xl with no shadow; the name and count sit under it inside the card.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card, radius/xl.",
       "code": {
         "component": "—",
         "file": "",
@@ -4655,7 +4666,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4679,7 +4690,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4705,7 +4716,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4731,7 +4742,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4757,7 +4768,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4783,7 +4794,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4811,7 +4822,7 @@
       "api": "No properties.",
       "states": "",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "—",
         "file": "",
@@ -4836,9 +4847,9 @@
       "use": [],
       "avoid": [],
       "api": "Status Learned | Needs a look. Name (text).",
-      "states": "",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The reference image is the whole preview at its own aspect, at radius/xl with a border/raised hairline and no shadow; the name and status sit under it inside the card.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, border/raised, radius/card, radius/xl.",
       "code": {
         "component": "—",
         "file": "",
@@ -4868,9 +4879,9 @@
         "Claims the data does not support."
       ],
       "api": "No properties.",
-      "states": "wash/green surface with a tint/green edge.",
+      "states": "wash/green surface with Elevation/Card and no border (J49). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.",
       "code": {
         "component": "Dashboard",
         "file": "src/app/components/admin/Dashboard.tsx",
@@ -4958,7 +4969,7 @@
       "api": "Size Default | Phone.",
       "states": "Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary in sentence case; gridlines border/subtle. The Tooltip sits beside its bar, 8 from it, level with the bar top and clamped inside the plot; past two thirds of the width it takes the left side.",
       "accessibility": "The chart has an aria-label summary and a visually hidden data table.",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TrendCard",
         "file": "src/app/components/admin/insights/TrendCard.tsx",
@@ -4987,7 +4998,7 @@
       "api": "No properties.",
       "states": "Bars scale to the top item.",
       "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TopTemplatesCard",
         "file": "src/app/components/admin/insights/TopTemplatesCard.tsx",
@@ -5046,7 +5057,7 @@
       "api": "Kind Workspaces | Details | Brand rules | People | Sharing | Usage | Preferences | Danger zone.",
       "states": "Danger zone has a feedback/error-surface edge; destructive buttons stay on the right. Transfer is disabled while you are the only member; its Tooltip says why.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "",
+      "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "SettingsCard",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -5065,7 +5076,7 @@
       "route": "/settings/:section"
     },
     {
-      "name": "Phone/Brand Templates",
+      "name": "Phone/Home",
       "layer": "pattern",
       "group": "Mobile",
       "status": "Spec",
@@ -5076,7 +5087,7 @@
       "purpose": "The member library on a phone.",
       "use": [
         "Phone header Root with Search, platform chips, then each size as a section: Label/L title, View all, and a two-column grid of Template card Size=Phone, 12 apart and 20 between rows.",
-        "Tab bar with Brand Templates active."
+        "Tab bar with Home active."
       ],
       "avoid": [
         "Sideways shelves and half-visible cards.",
@@ -5273,6 +5284,1079 @@
         "Action bar"
       ],
       "route": "/template-builder/:id"
+    },
+    {
+      "name": "Progress segments",
+      "layer": "molecule",
+      "group": "Onboarding",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2126:44"
+      },
+      "purpose": "How far through onboarding someone is: six segments, the current step counted as done.",
+      "use": [
+        "Under the actions on every onboarding step except the last."
+      ],
+      "avoid": [
+        "Numbers or step names beside it; the title says where you are."
+      ],
+      "api": "Done 1 to 6.",
+      "states": "Segments are 4 tall, 4 apart, radius/chip; text/primary when done, surface/sunken ahead.",
+      "accessibility": "role progressbar, aria-label Setup progress, aria-valuemin 0, aria-valuemax 6, aria-valuenow the steps done.",
+      "tokens": "text/primary, surface/sunken, radius/chip, space/4.",
+      "code": {
+        "component": "ProgressSegments",
+        "file": "src/app/components/onboarding/pieces.tsx",
+        "notes": "done = Done; total stays 6."
+      },
+      "composedOf": [],
+      "route": "/onboarding"
+    },
+    {
+      "name": "Workspace preview",
+      "layer": "molecule",
+      "group": "Onboarding",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2126:177"
+      },
+      "purpose": "The card on the onboarding art that fills in as someone answers: You, Workspace, First up, Brand and Templates.",
+      "use": [
+        "Only on the onboarding panel. Empty on the first step, Partial while answers arrive, Complete once the brand is in."
+      ],
+      "avoid": [
+        "Making it interactive: it is decorative, like the panel it sits on."
+      ],
+      "api": "State Empty | Partial | Complete.",
+      "states": "440 wide, 24 in, rows 24 apart, inside a 6 edge on border/raised, with Elevation/Floating. Skeletons are surface/skeleton. Brand colors and template thumbnails are content, not tokens.",
+      "accessibility": "Hidden from assistive tech with the panel (aria-hidden, inert).",
+      "tokens": "surface/raised, border/raised, surface/sunken, surface/skeleton, text/primary, text/secondary, radius/card, radius/sm, space/24, space/12, space/8.",
+      "code": {
+        "component": "WorkspacePreview",
+        "file": "src/app/components/onboarding/pieces.tsx",
+        "notes": "state = State."
+      },
+      "composedOf": [
+        "Avatar",
+        "Preview well"
+      ],
+      "route": "/onboarding"
+    },
+    {
+      "name": "Auth art panel",
+      "layer": "organism",
+      "group": "Onboarding",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2126:306"
+      },
+      "purpose": "The watercolor beside sign in and onboarding, with one card centred on it.",
+      "use": [
+        "Gate: the Generate composer as an illustration. Onboarding: the Workspace preview.",
+        "Only inside the Pre-app shell, always Light."
+      ],
+      "avoid": [
+        "Text straight on the art.",
+        "A second card."
+      ],
+      "api": "Kind Gate | Onboarding.",
+      "states": "688 at 1440, the art at radius/lg under surface/scrim at 40% (the drawn 20%). It narrows to 1024 and goes below the column on smaller screens. The art is content (src/assets/socialpaint/watercolor.webp).",
+      "accessibility": "Decorative: aria-hidden and inert, never focusable; the art loads after the form.",
+      "tokens": "surface/scrim, surface/sunken, radius/lg, space/24.",
+      "code": {
+        "component": "AuthPanel",
+        "file": "src/app/components/auth/AuthPanel.tsx",
+        "notes": "Kind Gate = ComposerIllustration; Onboarding = WorkspacePreview."
+      },
+      "composedOf": [
+        "Composer",
+        "Workspace preview"
+      ],
+      "route": "Sign in and onboarding"
+    },
+    {
+      "name": "Pre-app shell",
+      "layer": "pattern",
+      "group": "Shell",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2127:3234"
+      },
+      "purpose": "The way in, before someone has a workspace: a column with the logo, the form and the legal links, beside the Auth art panel.",
+      "use": [
+        "Form (400) for the six sign in views; Wide (480) for the ten onboarding steps.",
+        "Always Light, on surface/shell, so filled fields read the way they do in the app."
+      ],
+      "avoid": [
+        "The Sidebar or any app navigation.",
+        "A second Primary in the form."
+      ],
+      "api": "Width Form | Wide.",
+      "states": "16 around the panel on three sides. The column is 48 in at the sides and 32 at top and bottom; the form sits centred, 32 between its parts on the gate and 40 in onboarding.",
+      "accessibility": "One main landmark holding the form; the title is the h1 and takes focus on each step.",
+      "tokens": "surface/shell, text/secondary, space/16, space/32, space/40, space/48.",
+      "code": {
+        "component": "PreAppShell",
+        "file": "src/app/components/PreAppShell.tsx",
+        "notes": "width form | wide = Width; panel = the Auth art panel card. auth.css paints the page surface/page today; the library uses surface/shell (drift, L2)."
+      },
+      "composedOf": [
+        "Logo/Lockup",
+        "Auth art panel"
+      ],
+      "route": "Sign in and onboarding"
+    },
+    {
+      "name": "Phone shell",
+      "layer": "pattern",
+      "group": "Shell",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2127:3301"
+      },
+      "purpose": "How a phone screen is put together on the member side (D37).",
+      "use": [
+        "Tab root for Home, Generate and More and the screens pushed from them.",
+        "Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar."
+      ],
+      "avoid": [
+        "The desktop Sidebar or Page header on a phone.",
+        "Content under the floating bar at rest."
+      ],
+      "api": "Kind Tab root | Focused.",
+      "states": "Drawn at 390, working down to 360. The Phone header (56) sits under the top safe area; the floating dock sits over the bottom safe area (34), and the page pads its bottom by the bar and its inset.",
+      "accessibility": "The Tab bar is a nav landmark; Back is a labelled button.",
+      "tokens": "surface/shell, space/16, space/20.",
+      "code": {
+        "component": "AppShell",
+        "file": "src/app/components/AppShell.tsx",
+        "notes": "Below 768, with the phone Tab bar and Phone header (L13)."
+      },
+      "composedOf": [
+        "Phone header",
+        "Tab bar",
+        "Action bar"
+      ],
+      "route": "Every member route under 768"
+    },
+    {
+      "name": "Publish dialog",
+      "layer": "organism",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2169:2035"
+      },
+      "purpose": "Make the editor's changes live for members, then offer a public link.",
+      "use": [
+        "Publish changes from the editor top bar; Published says the template is live on Home, with Create a public link and Done."
+      ],
+      "avoid": [
+        "Publishing without the dialog when checks have issues; the checks show first."
+      ],
+      "api": "Kind Publish | Published.",
+      "states": "A Modal at 440 that opens above the editor, so it takes the app's corners like every dialog (radius/card 20, controls 9, J51), on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/M.",
+      "code": {
+        "component": "PublishDialog",
+        "file": "src/app/components/builder/PublishDialog.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Button",
+        "Icon button"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Import dialog",
+      "layer": "organism",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2169:2264"
+      },
+      "purpose": "Bring a Figma frame or a Canva design in as a template.",
+      "use": [
+        "From New template or the editor; Not connected sends admins to Settings, Integrations."
+      ],
+      "avoid": [
+        "Importing into a template that has unpublished changes without saying so."
+      ],
+      "api": "Source Figma | Canva x State Ready | Importing | Error | Not connected.",
+      "states": "Importing shows a Progress bar; Error says the frame or design didn't import, with Try again.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
+      "code": {
+        "component": "FigmaImportDialog",
+        "file": "src/app/components/builder/FigmaImportDialog.tsx",
+        "notes": "CanvaImportDialog for Source Canva."
+      },
+      "composedOf": [
+        "Field",
+        "Button",
+        "Progress bar"
+      ],
+      "route": "/template-builder"
+    },
+    {
+      "name": "Auto build dialog",
+      "layer": "organism",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2169:2344"
+      },
+      "purpose": "Build a first draft of a template from a description and the brand.",
+      "use": [
+        "Ready takes the description; Building lists the build steps as they finish, with Cancel."
+      ],
+      "avoid": [
+        "Starting a build over unsaved work."
+      ],
+      "api": "State Ready | Building.",
+      "states": "Building marks each step done, current or waiting.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
+      "code": {
+        "component": "AutoBuildDialog",
+        "file": "src/app/components/builder/AutoBuildDialog.tsx",
+        "notes": "BuildProgress draws the steps."
+      },
+      "composedOf": [
+        "Text area",
+        "Button"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Background reflow dialog",
+      "layer": "organism",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2169:2429"
+      },
+      "purpose": "Ask how a background image should fit when a new size changes its shape.",
+      "use": [
+        "When a size with another aspect is added and the background can't change shape; three choices with crop previews."
+      ],
+      "avoid": [
+        "Asking for images that can stretch."
+      ],
+      "api": "No properties.",
+      "states": "The choice shows its crop preview; one is preselected.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
+      "code": {
+        "component": "BackgroundReflowDialog",
+        "file": "src/app/components/builder/BackgroundReflowDialog.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Option tile",
+        "Button"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Size gallery",
+      "layer": "organism",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2169:2529"
+      },
+      "purpose": "Choose a size for a new template or a new version of one.",
+      "use": [
+        "Search sizes, platforms or dimensions; Size tiles grouped by platform; Use custom size at the foot."
+      ],
+      "avoid": [
+        "Sizes the renderer can't export."
+      ],
+      "api": "No properties.",
+      "states": "The chosen tile is Selected; custom size takes width and height in pixels.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
+      "code": {
+        "component": "SizeGallery",
+        "file": "src/app/components/builder/SizeGallery.tsx",
+        "notes": "ChooseSizeDialog wraps it."
+      },
+      "composedOf": [
+        "Search field",
+        "Size tile",
+        "Button"
+      ],
+      "route": "/template-builder/new"
+    },
+    {
+      "name": "Shortcuts panel",
+      "layer": "organism",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2169:2587"
+      },
+      "purpose": "Every shortcut the canvas answers to, grouped the way an admin thinks about them.",
+      "use": [
+        "Opened with ? and closed with Escape."
+      ],
+      "avoid": [
+        "Shortcuts the canvas does not answer to."
+      ],
+      "api": "No properties.",
+      "states": "Rows pair a Kbd with what it does.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
+      "code": {
+        "component": "ShortcutsPanel",
+        "file": "src/app/components/builder/ShortcutsPanel.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Kbd"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Color picker",
+      "layer": "organism",
+      "group": "Rails",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:143"
+      },
+      "purpose": "The Fill pop-up: a solid color or a gradient, with the brand's colors first.",
+      "use": [
+        "From a Fill row in the Inspector, 256 wide beside the rail. Template color stays free (D14)."
+      ],
+      "avoid": [
+        "Rules or warnings about the color an admin picks."
+      ],
+      "api": "Kind Solid | Gradient.",
+      "states": "Solid: saturation square, hue bar, hex and opacity, Brand colors and Recent. Gradient: type, stops, angle. The color art is content, not tokens. Editor context (Compact).",
+      "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card, editor/selection for stops.",
+      "code": {
+        "component": "FillPicker",
+        "file": "src/app/components/builder/FillPicker.tsx",
+        "notes": "GradientEditor for Kind Gradient."
+      },
+      "composedOf": [
+        "Select",
+        "Input",
+        "Color dot"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Effects pop-up",
+      "layer": "organism",
+      "group": "Rails",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:199"
+      },
+      "purpose": "Settings for one effect on the selection: drop shadow, inner shadow or blur.",
+      "use": [
+        "From the Effects section of the Inspector."
+      ],
+      "avoid": [
+        "More than one effect in one pop-up."
+      ],
+      "api": "No properties.",
+      "states": "X, Y, Blur, Spread and a color row with opacity. Editor context (Compact).",
+      "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card.",
+      "code": {
+        "component": "EffectsEditor",
+        "file": "src/app/components/builder/EffectsEditor.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Select",
+        "Input",
+        "Color dot"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Constraints pop-up",
+      "layer": "organism",
+      "group": "Rails",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:227"
+      },
+      "purpose": "How the selection holds its place when the canvas changes size.",
+      "use": [
+        "From the Position section of the Inspector. Horizontal: Left, Right, Left and right, Center, Scale. Vertical: Top, Bottom, Top and bottom, Center, Scale. Auto keeps today's guess from where the element sits (J44)."
+      ],
+      "avoid": [
+        "Constraints on locked layers members never move."
+      ],
+      "api": "No properties.",
+      "states": "A widget marks the pinned edges in editor/selection beside the Horizontal and Vertical Selects; Left and right and Top and bottom mark both edges, Scale marks none. Editor context (Compact).",
+      "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, editor/selection.",
+      "code": {
+        "component": "—",
+        "file": "",
+        "notes": "L8 adds TemplateField.constraints (J44) through the field-property checklist; reflowTemplate and the canvas size change read it before falling back to the inferred thirds."
+      },
+      "composedOf": [
+        "Select"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Blend mode pop-up",
+      "layer": "organism",
+      "group": "Rails",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:291"
+      },
+      "purpose": "How a layer mixes with what is under it.",
+      "use": [
+        "From the Layer section of the Inspector, beside Opacity, and in a variation's own section (J44)."
+      ],
+      "avoid": [
+        "Modes beyond the six: Normal, Darken, Multiply, Lighten, Screen, Overlay."
+      ],
+      "api": "No properties.",
+      "states": "One Menu item per mode, Selected on the current one, icons off. Normal clears the setting. Editor context (Compact).",
+      "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass.",
+      "code": {
+        "component": "—",
+        "file": "",
+        "notes": "L8 adds TemplateField.blendMode and VariantFieldOverride.blendMode (J44) through the field-property checklist; the renderer draws it as mix-blend-mode and the fidelity checker proves the export in every engine."
+      },
+      "composedOf": [
+        "Menu item"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Canvas size pop-up",
+      "layer": "organism",
+      "group": "Rails",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:338"
+      },
+      "purpose": "The canvas size for the current variation, from platform sizes or custom.",
+      "use": [
+        "From the Canvas section of the Inspector."
+      ],
+      "avoid": [
+        "Changing the aspect silently; a new aspect becomes a new version."
+      ],
+      "api": "No properties.",
+      "states": "Platform sizes as rows with dimensions; Custom size with W, H and Lock the aspect ratio. Errors: Enter both sides., Numbers only., Whole pixels only. Editor context (Compact).",
+      "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, state/selected.",
+      "code": {
+        "component": "CanvasSizePicker",
+        "file": "src/app/components/builder/CanvasSizePicker.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Input",
+        "Icon button"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Icon picker",
+      "layer": "organism",
+      "group": "Rails",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:501"
+      },
+      "purpose": "Choose an icon for an Icon element on the canvas.",
+      "use": [
+        "From the Icon element's Inspector: Search icons, then a grid of the Solar set."
+      ],
+      "avoid": [
+        "Emoji, sparkles or another icon family (D7)."
+      ],
+      "api": "No properties.",
+      "states": "32 cells, the current icon on state/selected. Editor context (Compact).",
+      "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener. The grid is a listbox; arrow keys move.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, state/selected, radius/sm.",
+      "code": {
+        "component": "IconPicker",
+        "file": "src/app/components/builder/IconPicker.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Input"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Crumb rename",
+      "layer": "molecule",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:527"
+      },
+      "purpose": "The template's name in the editor top bar, renamed in place.",
+      "use": [
+        "Double-click or Enter on the name; Enter saves, Escape cancels."
+      ],
+      "avoid": [
+        "A separate rename dialog."
+      ],
+      "api": "State Rest | Editing.",
+      "states": "Editing swaps the name for a Compact Input at 160.",
+      "accessibility": "The name is a button named Template name; the field keeps that name.",
+      "tokens": "text/secondary, text/primary, Label/M.",
+      "code": {
+        "component": "CrumbRename",
+        "file": "src/app/components/builder/CrumbRename.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Input"
+      ],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Canvas selection",
+      "layer": "molecule",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:560"
+      },
+      "purpose": "What the canvas draws around the layers you point at or pick.",
+      "use": [
+        "Hover draws a 2 outline; Selected adds eight handles and the size under it; Text editing keeps the outline with the caret; Multiple outlines each layer inside the group's box."
+      ],
+      "avoid": [
+        "Handles on locked layers; any color but editor/selection."
+      ],
+      "api": "Kind Hover | Selected | Text editing | Multiple.",
+      "states": "Handles are 7 squares, white on a 1 editor/selection edge; the size pill is Caption/S on editor/selection.",
+      "accessibility": "The canvas announces the selection through the Layers panel and the Inspector header.",
+      "tokens": "editor/selection, text/on-color, Caption/S.",
+      "code": {
+        "component": "FieldOverlayEditor",
+        "file": "src/app/components/builder/FieldOverlayEditor.tsx",
+        "notes": "Gestures come from canvasGesture.ts."
+      },
+      "composedOf": [],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Snap guides",
+      "layer": "molecule",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2170:574"
+      },
+      "purpose": "The lines and distances the canvas shows while you move or resize.",
+      "use": [
+        "Align shows the edge or center a layer snaps to; Spacing shows the gap to its neighbours. Holding the modifier key suppresses them."
+      ],
+      "avoid": [
+        "Guides at rest; they show only during a drag."
+      ],
+      "api": "Kind Align | Spacing.",
+      "states": "1 lines and Caption/S distance pills on editor/selection.",
+      "accessibility": "Decorative; the result is read from the Inspector's position fields.",
+      "tokens": "editor/selection, text/on-color, Caption/S.",
+      "code": {
+        "component": "—",
+        "file": "",
+        "notes": "L8 draws them from canvasGesture.ts while a drag is live (J44). The Shortcuts panel already lists the modifier that suppresses snapping."
+      },
+      "composedOf": [],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Message",
+      "layer": "molecule",
+      "group": "Generate",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2171:39"
+      },
+      "purpose": "One turn in a Generate thread.",
+      "use": [
+        "User is what the member typed, right-aligned in a bubble; Assistant is the reply under the mark; Question asks one thing with tappable answers."
+      ],
+      "avoid": [
+        "Long replies; results carry the detail. More than one question in a turn."
+      ],
+      "api": "Role User | Assistant | Question.",
+      "states": "Body/L. The bubble is surface/sunken at radius/card, 16 by 12 in, at most 420 wide.",
+      "accessibility": "Turns are a log; the newest is announced politely.",
+      "tokens": "surface/sunken, radius/card, Body/L, text/primary.",
+      "code": {
+        "component": "MessageBubble",
+        "file": "src/app/components/chat/Messages.tsx",
+        "notes": "UserMessage, AssistantMessage; GenerateTurn places them."
+      },
+      "composedOf": [
+        "Chip"
+      ],
+      "route": "/generate/c/:id"
+    },
+    {
+      "name": "Template interview",
+      "layer": "molecule",
+      "group": "Generate",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2171:108"
+      },
+      "purpose": "Filling a template by answering one question at a time in its chat.",
+      "use": [
+        "Question asks for one field with Back, Skip and Fill in; Answers lists what was given (Photo attached, Skipped); Done offers Build it."
+      ],
+      "avoid": [
+        "Asking for fields the template does not have; asking twice."
+      ],
+      "api": "Kind Question | Answers | Done.",
+      "states": "A Card on surface/raised at radius/card, 20 in, 560 wide.",
+      "accessibility": "Answers is a list labelled Answers; the live question moves focus to its field.",
+      "tokens": "surface/raised, border/raised, radius/card, Title/Section, Caption/M.",
+      "code": {
+        "component": "TemplateInterviewLive",
+        "file": "src/app/components/chat/TemplateChatViews.tsx",
+        "notes": "TemplateInterviewTranscript for Answers."
+      },
+      "composedOf": [
+        "Field",
+        "Button"
+      ],
+      "route": "/templates/:id/chat"
+    },
+    {
+      "name": "Attachment tile",
+      "layer": "molecule",
+      "group": "Generate",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2171:137"
+      },
+      "purpose": "A photo or file attached to a Generate message before it is sent.",
+      "use": [
+        "Above the composer's text: photos as 64 squares with Remove, files as a row with name and size."
+      ],
+      "avoid": [
+        "Previews inside the sent bubble; the turn says Attached photo."
+      ],
+      "api": "Kind Photo | File x State Ready | Uploading.",
+      "states": "Photos at radius/md; Uploading lays surface/scrim and a Spinner over it.",
+      "accessibility": "Remove is a button named Remove photo.",
+      "tokens": "surface/sunken, surface/scrim, surface/inverse, radius/md, Label/S, Caption/M.",
+      "code": {
+        "component": "PhotoTile",
+        "file": "src/app/components/chat/Attachments.tsx",
+        "notes": "FileTile for Kind File."
+      },
+      "composedOf": [
+        "Spinner"
+      ],
+      "route": "/generate"
+    },
+    {
+      "name": "Edit panel",
+      "layer": "pattern",
+      "group": "Generate",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2171:138"
+      },
+      "purpose": "Change a Generate result's details without opening the editor, then save or download it.",
+      "use": [
+        "Beside a result after Edit details; tabs pick the size; fields are the template's member fields."
+      ],
+      "avoid": [
+        "Layout controls; members never drag on a canvas."
+      ],
+      "api": "No properties.",
+      "states": "340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Home.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "surface/raised, border/raised, radius/card, Title/Card.",
+      "code": {
+        "component": "EditorPanel",
+        "file": "src/app/components/generate/EditorPanel.tsx",
+        "notes": "SaveToLibrary."
+      },
+      "composedOf": [
+        "Segmented control",
+        "Field",
+        "Button"
+      ],
+      "route": "/generate/c/:id"
+    },
+    {
+      "name": "Chat state",
+      "layer": "pattern",
+      "group": "Generate",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2171:237"
+      },
+      "purpose": "A Generate thread before it can show.",
+      "use": [
+        "Loading holds the shape of a turn with Skeletons; Not found and Error use the Error state with one next step."
+      ],
+      "avoid": [
+        "A spinner in the middle of an empty page."
+      ],
+      "api": "State Loading | Not found | Error.",
+      "states": "Skeletons pulse on motion/duration/pulse.",
+      "accessibility": "Loading is aria-busy with the label Loading chat.",
+      "tokens": "surface/skeleton.",
+      "code": {
+        "component": "ChatLoading",
+        "file": "src/app/components/generate/ChatLoadStates.tsx",
+        "notes": "ChatUnavailable for Not found and Error."
+      },
+      "composedOf": [
+        "Skeleton",
+        "Error state"
+      ],
+      "route": "/generate/c/:id"
+    },
+    {
+      "name": "Confirm dialog",
+      "layer": "organism",
+      "group": "Feedback",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2174:2268"
+      },
+      "purpose": "Asks once before a change that is hard to take back.",
+      "use": [
+        "Default for a change you can live with (Regenerate, Transfer); Destructive when something stops working for good (Revoke link); Typed when a whole workspace goes, with its name typed to unlock the button."
+      ],
+      "avoid": [
+        "Confirming routine edits; a second Are you sure."
+      ],
+      "api": "Kind Default | Destructive | Typed.",
+      "states": "The title names the thing and the action as a question; the body says what happens next. Cancel is neutral and comes first.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, action/danger.",
+      "code": {
+        "component": "ConfirmModal",
+        "file": "src/app/components/admin/settings/SettingsConfirm.tsx",
+        "notes": "TypedConfirmModal for Kind Typed; TemplateLinksDialog's Confirm."
+      },
+      "composedOf": [
+        "Field",
+        "Button",
+        "Icon button"
+      ]
+    },
+    {
+      "name": "Image source dialog",
+      "layer": "organism",
+      "group": "Content",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2174:2339"
+      },
+      "purpose": "Choose where a replacement image comes from: the brand's images or this device.",
+      "use": [
+        "Replacing an image or logo field in Fill, the Edit panel or the editor. It opens on the question; Your brand swaps to the asset grid with Back."
+      ],
+      "avoid": [
+        "Opening the file picker straight away when the brand has images."
+      ],
+      "api": "View Choose | Your brand.",
+      "states": "The brand option hides when there are none. The picked asset shows the focus ring.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The grid is a listbox; the picked asset is aria-selected.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, radius/md.",
+      "code": {
+        "component": "ImageSourceDialog",
+        "file": "src/app/components/ImageSourceChooser.tsx",
+        "notes": "ImageSourceChooser."
+      },
+      "composedOf": [
+        "Option tile",
+        "Button"
+      ]
+    },
+    {
+      "name": "Image cropper",
+      "layer": "organism",
+      "group": "Content",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2174:2361"
+      },
+      "purpose": "Crop a photo to the shape its field needs before it goes in.",
+      "use": [
+        "After choosing a photo for an image field with an aspect guardrail; square by default."
+      ],
+      "avoid": [
+        "Free-form crops on fields that fix the aspect."
+      ],
+      "api": "No properties.",
+      "states": "The crop window has a white edge; outside it the photo sits under surface/scrim. Zoom is a slider; drag the photo to place it. The dialog itself is glass (the surface beneath at 65%, J48) with Elevation/Glass and no border.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The slider is labelled Zoom.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, border/subtle, text/primary.",
+      "code": {
+        "component": "ImageCropper",
+        "file": "src/app/components/ImageCropper.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Button"
+      ]
+    },
+    {
+      "name": "Public links dialog",
+      "layer": "pattern",
+      "group": "Create templates",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2174:5662"
+      },
+      "purpose": "Every public link for one template, opened from the template's hub.",
+      "use": [
+        "New link adds one; each row shows its name, when it was made or last used, opens against its limit, and Copy, Edit and More (Regenerate, Revoke). A reached limit or a revoked link carries a Badge."
+      ],
+      "avoid": [
+        "Editing a link here; Edit opens the link's own page."
+      ],
+      "api": "State Links | Just created | Empty | Loading | Error.",
+      "states": "Loading uses Skeletons; Error uses the inline Error state; Just created shows a Positive Alert.",
+      "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, border/subtle.",
+      "code": {
+        "component": "TemplateLinksDialog",
+        "file": "src/app/components/admin/TemplateLinksDialog.tsx",
+        "notes": "PublicLinksBody."
+      },
+      "composedOf": [
+        "Button",
+        "Icon button",
+        "Badge",
+        "Alert",
+        "Skeleton",
+        "Error state"
+      ],
+      "route": "/template-builder/:id/overview"
+    },
+    {
+      "name": "Bulk export card",
+      "layer": "pattern",
+      "group": "Home",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2174:6230"
+      },
+      "purpose": "The last step of Bulk fill: graphics rendering one row at a time, then what came out.",
+      "use": [
+        "Rendering shows the row count and a Progress bar with Stop after this row; Done, Stopped and Nothing rendered say what is in the ZIP and why rows were left out, then Start over or Back to the template."
+      ],
+      "avoid": [
+        "Hiding skipped or failed rows; each one is named."
+      ],
+      "api": "State Rendering | Done | Stopped | Nothing rendered.",
+      "states": "A Card on surface/raised; the title is Label/L and the notes Body/S in text/secondary.",
+      "accessibility": "The Progress bar is labelled Bulk export progress; the result title is announced.",
+      "tokens": "surface/raised, Elevation/Card, radius/card, Label/L, Body/S.",
+      "code": {
+        "component": "BulkFillPage",
+        "file": "src/app/components/bulk/BulkFillPage.tsx",
+        "notes": "The running and done steps."
+      },
+      "composedOf": [
+        "Progress bar",
+        "Button"
+      ],
+      "route": "/templates/:id/bulk"
+    },
+    {
+      "name": "Figma connect form",
+      "layer": "molecule",
+      "group": "Settings",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2174:7205"
+      },
+      "purpose": "Connect a workspace to Figma with a personal access token.",
+      "use": [
+        "In Settings, Integrations, when Figma is not connected; the Import dialog sends admins here."
+      ],
+      "avoid": [
+        "Showing the token after it is saved; the field is a password field."
+      ],
+      "api": "State Default | Connecting | Error.",
+      "states": "The label row carries How to get a token and ends where the field ends. The field and Connect share one row, centered on the field, so Connect stays beside the field in every state. Connect reads Connecting… and is disabled while it works; a failure shows under that row and never moves Connect.",
+      "accessibility": "The field is labelled Personal access token; the error is tied to it with aria-describedby.",
+      "tokens": "text/field-label, feedback/error-text, Label/M, Caption/M.",
+      "code": {
+        "component": "FigmaConnectForm",
+        "file": "src/app/components/admin/settings/FigmaConnectForm.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Input",
+        "Button"
+      ],
+      "route": "/settings/integrations"
+    },
+    {
+      "name": "Add slot",
+      "layer": "molecule",
+      "group": "Brand Studio",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2175:1397"
+      },
+      "purpose": "The dashed slot that ends every Brand Studio collection.",
+      "use": [
+        "After the last color, logo, font or image. Button runs an action (Add color); File opens a picker and takes a drop (Add logo, SVG or PNG)."
+      ],
+      "avoid": [
+        "A separate Add button above the collection."
+      ],
+      "api": "Kind Button | File x State Default | Hover.",
+      "states": "radius/lg (radius/sm inside a list card), a 1 dashed edge in text/secondary, a 16 plus 8 before a Label/M label. Hover and Drag over fill with state/hover.",
+      "accessibility": "A button, or a label wrapping a file input whose ring follows the input's focus.",
+      "tokens": "text/secondary, state/hover, radius/lg, Label/M, Caption/M.",
+      "code": {
+        "component": "AddSlot",
+        "file": "src/app/components/admin/brand/primitives/AddSlot.tsx",
+        "notes": ""
+      },
+      "composedOf": [],
+      "route": "/brand-studio"
+    },
+    {
+      "name": "Inline edit",
+      "layer": "molecule",
+      "group": "Brand Studio",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2175:1426"
+      },
+      "purpose": "Rename a color, logo, font or image where its name sits.",
+      "use": [
+        "Click the name; it becomes a field with the text selected, with Save and Cancel beside it (under it on a narrow card). Enter or Save keeps it, Escape or Cancel drops it, leaving the field keeps it."
+      ],
+      "avoid": [
+        "A rename dialog. Empty or unchanged names are dropped silently."
+      ],
+      "api": "State Rest | Hover | Editing.",
+      "states": "The pen shows on hover and keyboard focus only. The field is the Small control height with the focus ring.",
+      "accessibility": "The field is named Rename and the item's name; Save and Cancel are labelled icon buttons.",
+      "tokens": "state/hover, field/fill, border/focus, state/selected, radius/xs.",
+      "code": {
+        "component": "InlineEdit",
+        "file": "src/app/components/admin/brand/primitives/InlineEdit.tsx",
+        "notes": ""
+      },
+      "composedOf": [
+        "Icon button"
+      ],
+      "route": "/brand-studio"
+    },
+    {
+      "name": "Field crash fallback",
+      "layer": "molecule",
+      "group": "Feedback",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2175:1663"
+      },
+      "purpose": "Stands in for one canvas field that failed to draw, so one bad field never takes the canvas.",
+      "use": [
+        "Fills the field's own box in the builder; the element stays selectable and deletable."
+      ],
+      "avoid": [
+        "Error detail; it goes to monitoring."
+      ],
+      "api": "No properties.",
+      "states": "A 1.5 dashed border/strong edge on border/subtle at 18%; the line scales with the field (at least 16), in text/secondary.",
+      "accessibility": "The text is read as the element's content.",
+      "tokens": "border/strong, border/subtle, text/secondary.",
+      "code": {
+        "component": "FieldCrashFallback",
+        "file": "src/app/components/ErrorBoundary.tsx",
+        "notes": ""
+      },
+      "composedOf": [],
+      "route": "/template-builder/:id"
+    },
+    {
+      "name": "Post preview",
+      "layer": "pattern",
+      "group": "Home",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2212:7197"
+      },
+      "purpose": "The post as the visitor's network will see it, on the public link page's stage.",
+      "use": [
+        "From 1024 the post is as wide as lets the whole graphic show: the smallest of 480, the stage's width, and its height less the post's chrome, times the graphic's ratio.",
+        "The Device preview shows it in the link page editor."
+      ],
+      "avoid": [
+        "A gray well around the graphic; the post is the frame."
+      ],
+      "api": "Name, Role, Caption (text); Show caption.",
+      "states": "The visitor's photo, or a person icon on surface/soft; name Label/M and title Caption/M 6 apart, one line each; the caption to three lines; the graphic edge to edge at its own aspect.",
+      "accessibility": "An article inside the stage region labelled Preview; the graphic is the template's rendering.",
+      "tokens": "surface/raised, border/strong, surface/soft, radius/lg, Label/M, Caption/M, Body/M, space/16, space/12, space/6.",
+      "code": {
+        "component": "PublicFillView",
+        "file": "src/app/public/PublicFillView.tsx",
+        "notes": "The sp-pub__post article."
+      },
+      "composedOf": [],
+      "route": "/l/:token"
     }
   ]
 }

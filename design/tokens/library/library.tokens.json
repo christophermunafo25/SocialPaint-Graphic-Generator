@@ -126,14 +126,6 @@
       "css": "--alpha-white-60",
       "value": "#FFFFFF99"
     },
-    "alpha/frost-70": {
-      "css": "--alpha-frost-70",
-      "value": "#F5F9FCB3"
-    },
-    "alpha/graphite-70": {
-      "css": "--alpha-graphite-70",
-      "value": "#121212B3"
-    },
     "alpha/black-3": {
       "css": "--alpha-black-3",
       "value": "#00000008"
@@ -162,9 +154,17 @@
       "css": "--alpha-black-10",
       "value": "#0000001A"
     },
+    "alpha/black-20": {
+      "css": "--alpha-black-20",
+      "value": "#00000033"
+    },
     "alpha/black-30": {
       "css": "--alpha-black-30",
       "value": "#0000004D"
+    },
+    "alpha/black-35": {
+      "css": "--alpha-black-35",
+      "value": "#00000059"
     },
     "alpha/transparent": {
       "css": "--alpha-transparent",
@@ -451,7 +451,22 @@
         "dark": "alpha/ink-50"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The dimmer behind a dialog."
+      "description": "Dims a photo where controls sit over it (the Image cropper outside the crop, an uploading tile, the Auth art). The dim behind a dialog is surface/backdrop (J48)."
+    },
+    "surface/backdrop": {
+      "css": "--surface-backdrop",
+      "light": "alpha/black-20",
+      "dark": "alpha/black-35",
+      "resolved": {
+        "light": "#00000033",
+        "dark": "#00000059"
+      },
+      "primitive": {
+        "light": "alpha/black-20",
+        "dark": "alpha/black-35"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The light dim behind a glass Modal, dialog or phone Sheet, with Elevation/Backdrop blurring the page under it (J48). surface/scrim stays for dimming photos."
     },
     "surface/skeleton": {
       "css": "--surface-skeleton",
@@ -1893,20 +1908,35 @@
       "scopes": ["EFFECT_COLOR"],
       "description": "Color of Elevation/Thumb."
     },
-    "glass/fill": {
-      "css": "--glass-fill",
-      "light": "alpha/frost-70",
-      "dark": "alpha/graphite-70",
+    "shadow/card": {
+      "css": "--shadow-card",
+      "light": "alpha/black-5",
+      "dark": "alpha/black-20",
       "resolved": {
-        "light": "#F5F9FCB3",
-        "dark": "#121212B3"
+        "light": "#0000000D",
+        "dark": "#00000033"
       },
       "primitive": {
-        "light": "alpha/frost-70",
-        "dark": "alpha/graphite-70"
+        "light": "alpha/black-5",
+        "dark": "alpha/black-20"
       },
-      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The floating glass: a light tint at 70% in Light, a dark one in Dark (D39). Only on bars and composers that float over content: the fill footer and public link Download bar, the phone Action bar and Tab bar, the Generate composer. Controls on it stay solid."
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The slight drop shadow under a card (J49): far lighter and closer than glass/shadow, so cards sit close to the page and only what floats looks raised."
+    },
+    "shadow/card-hover": {
+      "css": "--shadow-card-hover",
+      "light": "alpha/black-10",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#0000001A",
+        "dark": "#0000004D"
+      },
+      "primitive": {
+        "light": "alpha/black-10",
+        "dark": "alpha/black-30"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The raised shadow under a card on hover (J54): a step up from shadow/card."
     },
     "glass/highlight": {
       "css": "--glass-highlight",
@@ -1925,18 +1955,18 @@
     },
     "glass/edge": {
       "css": "--glass-edge",
-      "light": "alpha/black-6",
+      "light": "alpha/black-35",
       "dark": "alpha/white-10",
       "resolved": {
-        "light": "#00000010",
+        "light": "#00000059",
         "dark": "#FFFFFF1A"
       },
       "primitive": {
-        "light": "alpha/black-6",
+        "light": "alpha/black-35",
         "dark": "alpha/white-10"
       },
       "scopes": ["EFFECT_COLOR"],
-      "description": "The glass hairline, a 1px inner shadow in Elevation/Glass."
+      "description": "The glass hairlines at the left and right edges, 0.25 inner shadows in Elevation/Glass: black at 35% in Light, white at 10% in Dark (J40)."
     },
     "glass/shadow": {
       "css": "--glass-shadow",
@@ -2146,6 +2176,13 @@
       "scopes": ["CORNER_RADIUS"],
       "description": "12. The Generate and New template composers."
     },
+    "radius/glass": {
+      "css": "--radius-glass",
+      "type": "FLOAT",
+      "value": 20,
+      "scopes": ["CORNER_RADIUS"],
+      "description": "20. The floating glass bars: the fill and public link Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40). Menus, pop-ups, dialogs and Sheets keep their own radius (J48)."
+    },
     "radius/shell": {
       "css": "--radius-shell",
       "type": "FLOAT",
@@ -2187,6 +2224,13 @@
       "value": 44,
       "scopes": ["WIDTH_HEIGHT"],
       "description": "44. The smallest touch target on phones and tablets: Touch fields and selects, Button L, tab bar items, sheet and list rows. Smaller controls keep a 44 hit area."
+    },
+    "size/button-touch": {
+      "css": "--size-button-touch",
+      "type": "FLOAT",
+      "value": 50,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "50. Button L on phones: 20 above and below the label, clear of the 44 touch minimum (J52)."
     },
     "size/control-compact": {
       "css": "--size-control-compact",
@@ -2444,10 +2488,24 @@
     },
     "radius/card": {
       "css": "--radius-card",
-      "app": 16,
+      "app": 20,
       "editor": "radius/lg",
       "scopes": ["CORNER_RADIUS"],
-      "description": "16 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+      "description": "20 in the app, 8 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+    },
+    "size/control": {
+      "css": "--size-control",
+      "app": 42,
+      "editor": 30,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "Height of single-line controls in the current context: Medium buttons, inputs, selects, search fields and outlined steppers. 42 in the app, 30 in the template editor. One value so a button and a field in the same row line up. Small buttons stay at size/control-sm (28) in rows, cards and Toasts (J52)."
+    },
+    "space/button-y": {
+      "css": "--space-button-y",
+      "app": "space/16",
+      "editor": 10,
+      "scopes": ["GAP"],
+      "description": "Top and bottom padding inside Medium buttons, measured from the label: 16 in the app (a 42 button around the 10 cap of the label), 10 in the template editor (J52)."
     }
   },
   "textStyles": {
@@ -2811,7 +2869,7 @@
   },
   "effectStyles": {
     "Elevation/Overlay": {
-      "description": "Menus, pop-ups, selects that are open, the Composer menu.",
+      "description": "The lower cards in Brand Studio covers and the color picker thumbs. Pop-ups and open Selects are glass since J48.",
       "layers": [
         {
           "type": "DROP_SHADOW",
@@ -2832,7 +2890,7 @@
       ]
     },
     "Elevation/Floating": {
-      "description": "Dialogs, toasts, the selection toolbar, dragged rows, floating stage controls.",
+      "description": "Toasts, the selection toolbar, the tool strip, dragged rows, the Workspace preview and the top card in Brand Studio covers. Dialogs are glass since J48.",
       "layers": [
         {
           "type": "DROP_SHADOW",
@@ -2887,7 +2945,7 @@
       ]
     },
     "Elevation/Glass": {
-      "description": "The floating glass (D39): a 1px edge, a highlight, a soft shadow and Figma Glass (radius 32, refraction 0.29, depth 12) over glass/fill. Code: the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). Only on what floats over content: the fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer.",
+      "description": "The floating glass (D39): 0.25 hairlines on glass/edge at the left and right edges, Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion), a soft shadow on glass/shadow and highlights on glass/highlight at the top and bottom, over the surface it floats on at 65% (bind the fill to that surface token), no border. Code: background color-mix(in srgb, var(--surface) 65%, transparent), the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). On everything that floats over content: the Download, Action and Tab bars, the Generate composer, menus, pop-ups, dialogs and phone Sheets (J48).",
       "backdrop": {
         "type": "GLASS",
         "radius": 32,
@@ -2895,24 +2953,24 @@
         "depth": 12,
         "lightAngle": 156,
         "lightIntensity": 0.5,
-        "dispersion": 0.45,
+        "dispersion": 0,
         "splay": 0.67
       },
       "layers": [
         {
           "type": "INNER_SHADOW",
-          "x": 1,
-          "y": 1,
-          "blur": 10,
+          "x": 0.25,
+          "y": 0,
+          "blur": 0.5,
           "spread": 0,
-          "colorVar": "glass/highlight"
+          "colorVar": "glass/edge"
         },
         {
           "type": "INNER_SHADOW",
-          "x": 0,
+          "x": -0.25,
           "y": 0,
-          "blur": 0,
-          "spread": 1,
+          "blur": 0.5,
+          "spread": 0,
           "colorVar": "glass/edge"
         },
         {
@@ -2922,8 +2980,122 @@
           "blur": 25,
           "spread": 0,
           "colorVar": "glass/shadow"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": -1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
         }
       ]
+    },
+    "Elevation/Card": {
+      "description": "Cards (J49): the glass layers without the glass, with a slight drop shadow so cards sit close to the page. 0.25 hairlines on glass/edge at the left and right edges, a 1 2 6 shadow on shadow/card and highlights on glass/highlight at the top and bottom, on a solid surface/card and no border. Thumbnail-led cards carry it on their stage well. Code: box-shadow var(--elevation-card).",
+      "layers": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": -0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 1,
+          "y": 2,
+          "blur": 6,
+          "spread": 0,
+          "colorVar": "shadow/card"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": -1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        }
+      ]
+    },
+    "Elevation/Card hover": {
+      "description": "A card on hover (J54): Elevation/Card with the drop shadow raised to 2 4 10 on shadow/card-hover, so a card that is a link lifts instead of gaining a hairline. It changes at once, with no animation. Code: box-shadow var(--elevation-card-hover).",
+      "layers": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": -0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 2,
+          "y": 4,
+          "blur": 10,
+          "spread": 0,
+          "colorVar": "shadow/card-hover"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": -1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        }
+      ]
+    },
+    "Elevation/Backdrop": {
+      "description": "The page behind a glass Modal, dialog or phone Sheet: a background blur of 16 (8 in CSS) on the surface/backdrop layer (J48).",
+      "backdrop": {
+        "type": "BACKGROUND_BLUR",
+        "radius": 16
+      },
+      "layers": []
     }
   }
 }

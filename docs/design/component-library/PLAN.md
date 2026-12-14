@@ -23,13 +23,13 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | L0 | Hand-off | The library tokens and their scripts, `components.json` and its reference, the docs for all 20 areas, this program | CJ merges it | CJ reviews | Done (#266) |
 | L1 | Tokens and the clip check | `src/styles/tokens.css` from the library; every removed name's readers moved; the `fit` glyph check; the readiness tests run (`PHASE-L1.md`) | `npm run tokens` reads the library JSON; no reader of a removed name; zero clipped text on every route; T1 to T20 recorded | Stop if a route changes layout beyond the token values (smaller type, 32 controls, crisper radii) | In review |
 | L2 | Atoms and icons | The 29 atoms and the 13 library icon roles components use (`PHASE-L2.md`) | Every atom matches its entry in both themes | | Not started |
-| L3 | Molecules, menus and overlays | 22 shared molecules and organisms: Field, Segmented control, Menu, Modal, Card, Toast, Empty and Error states (`PHASE-L3.md`) | Every menu and Toast is dark; every field is filled | | Not started |
+| L3 | Molecules, menus and overlays | 25 shared molecules and organisms: Field, Segmented control, Menu, Modal, Confirm dialog, the image dialogs, Card, Toast, Empty and Error states (`PHASE-L3.md`) | Every menu and Toast is dark; every field is filled | | Not started |
 | L4 | Shell | The Sidebar, Page header, App shell and their molecules (`PHASE-L4.md`) | Every Sidebar route sits on the white shell with the new header | | Not started |
-| L5 | Brand Templates | The member library, template page, fill panel, bulk fill and the public fill page (`PHASE-L5.md`) | `/templates`, `/templates/:id`, `/templates/:id/bulk`, `/l/:token` match their patterns | Fidelity checker passes | Not started |
+| L5 | Home | The member library, template page, fill panel, bulk fill and the public fill page (`PHASE-L5.md`) | `/templates`, `/templates/:id`, `/templates/:id/bulk`, `/l/:token` match their patterns | Fidelity checker passes | Not started |
 | L6 | Generate | Generate home, chat, history and the template chat (`PHASE-L6.md`) | `/generate`, `/generate/c/:id`, `/generate/history`, `/templates/:id/chat` match | | Not started |
 | L7 | Create templates | The library, New template, the template page and the public link page editor (`PHASE-L7.md`) | `/template-builder`, `/start`, `/:id/overview`, `/:id/links/:linkId` match | Fidelity checker passes | Not started |
-| L8 | The editor | The editor's top bar, panels, stage controls, Inspector and Pop-ups (27 Spec components, 7 Roadmap left out) (`PHASE-L8.md`) | `/template-builder/:id` matches in Design and Form, both themes | Fidelity checker passes; stop for CJ if a render changes | Not started |
-| L9 | Brand Studio | The overview and every manager (9 Spec components, 23 Roadmap or Exploration left out) (`PHASE-L9.md`) | Every `/brand-studio` route restyled, layout and function kept (D10) | | Not started |
+| L8 | The editor | The editor's top bar, panels, stage controls, Inspector and Pop-ups, the dialogs it opens and the canvas chrome (43 Spec components, 7 Roadmap left out), with blend modes and constraints on template fields (J44) (`PHASE-L8.md`) | `/template-builder/:id` matches in Design and Form, both themes | Fidelity checker passes; stop for CJ if a render changes | Not started |
+| L9 | Brand Studio | The overview and every manager (11 Spec components, 23 Roadmap or Exploration left out) (`PHASE-L9.md`) | Every `/brand-studio` route restyled, layout and function kept (D10) | | Not started |
 | L10 | Insights | Filters, summary, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`) | `/insights` matches | | Not started |
 | L11 | Settings, sign in and onboarding | Settings nav and cards, and the sign in and onboarding screens (`PHASE-L11.md`) | `/settings/*`, sign in and `/onboarding` match | | Not started |
 | L13 | Phones and tablets | Touch density, the Tab bar, Phone header, Action bar, Sheet and Touch row, the member screens, More and quick edit below 1024. Runs after L11 and before the L12 sweep (`PHASE-L13.md`) | Every route at 390 and 768 has no horizontal scroll, nothing under a fixed bar, no clipped text and 44 targets; the member routes, More and quick edit match their Phone patterns | Fidelity checker passes; CJ reviews the 390 captures | Not started |
@@ -101,6 +101,9 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Menu](../../design-system/components/organisms.md#menu) | Organism | Spec | `10:214` | `Menu` |
 | [Modal](../../design-system/components/organisms.md#modal) | Organism | Spec | `10:290` | `Modal` |
 | [Card](../../design-system/components/organisms.md#card) | Organism | Spec | `10:346` | `Card` |
+| [Confirm dialog](../../design-system/components/organisms.md#confirm-dialog) | Organism | Spec | `2174:2268` | `ConfirmModal` |
+| [Image source dialog](../../design-system/components/organisms.md#image-source-dialog) | Organism | Spec | `2174:2339` | `ImageSourceDialog` |
+| [Image cropper](../../design-system/components/organisms.md#image-cropper) | Organism | Spec | `2174:2361` | `ImageCropper` |
 
 ### L4
 
@@ -126,6 +129,8 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Fill panel](../../design-system/components/patterns.md#fill-panel) | Pattern | Spec | `37:1904` | `TemplateFill` |
 | [Fill layout](../../design-system/components/patterns.md#fill-layout) | Pattern | Spec | `37:1996` | `TemplateUsePage` |
 | [Bulk fill drop zone](../../design-system/components/patterns.md#bulk-fill-drop-zone) | Pattern | Spec | `37:2112` | `BulkFillPage` |
+| [Bulk export card](../../design-system/components/patterns.md#bulk-export-card) | Pattern | Spec | `2174:6230` | `BulkFillPage` |
+| [Post preview](../../design-system/components/patterns.md#post-preview) | Pattern | Spec | `2212:7197` | `PublicFillView` |
 
 ### L6
 
@@ -138,6 +143,11 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Generate home](../../design-system/components/patterns.md#generate-home) | Pattern | Spec | `38:2131` | `GeneratePage` |
 | [Result card](../../design-system/components/patterns.md#result-card) | Pattern | Spec | `21:311` | `ResultCard` |
 | [Variation tile](../../design-system/components/patterns.md#variation-tile) | Pattern | Spec | `21:327` | `VariationTile` |
+| [Message](../../design-system/components/molecules.md#message) | Molecule | Spec | `2171:39` | `MessageBubble` |
+| [Template interview](../../design-system/components/molecules.md#template-interview) | Molecule | Spec | `2171:108` | `TemplateInterviewLive` |
+| [Attachment tile](../../design-system/components/molecules.md#attachment-tile) | Molecule | Spec | `2171:137` | `PhotoTile` |
+| [Edit panel](../../design-system/components/patterns.md#edit-panel) | Pattern | Spec | `2171:138` | `EditorPanel` |
+| [Chat state](../../design-system/components/patterns.md#chat-state) | Pattern | Spec | `2171:237` | `ChatLoading` |
 
 ### L7
 
@@ -160,6 +170,7 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Focused top bar](../../design-system/components/patterns.md#focused-top-bar) | Pattern | Spec | `23:624` | `TemplateLinkPage` |
 | [Device preview](../../design-system/components/patterns.md#device-preview) | Pattern | Spec | `23:703` | `DevicePreview` |
 | [Settings section](../../design-system/components/patterns.md#settings-section) | Pattern | Spec | `24:782` | `LinkPageEditor` |
+| [Public links dialog](../../design-system/components/patterns.md#public-links-dialog) | Pattern | Spec | `2174:5662` | `TemplateLinksDialog` |
 
 ### L8
 
@@ -199,6 +210,22 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Brand elements panel](../../design-system/components/patterns.md#brand-elements-panel) | Pattern | Roadmap | `23:537` | None yet |
 | [Test samples panel](../../design-system/components/patterns.md#test-samples-panel) | Pattern | Roadmap | `23:558` | None yet |
 | [Test issue panel](../../design-system/components/patterns.md#test-issue-panel) | Pattern | Roadmap | `23:595` | None yet |
+| [Publish dialog](../../design-system/components/organisms.md#publish-dialog) | Organism | Spec | `2169:2035` | `PublishDialog` |
+| [Import dialog](../../design-system/components/organisms.md#import-dialog) | Organism | Spec | `2169:2264` | `FigmaImportDialog` |
+| [Auto build dialog](../../design-system/components/organisms.md#auto-build-dialog) | Organism | Spec | `2169:2344` | `AutoBuildDialog` |
+| [Background reflow dialog](../../design-system/components/organisms.md#background-reflow-dialog) | Organism | Spec | `2169:2429` | `BackgroundReflowDialog` |
+| [Size gallery](../../design-system/components/organisms.md#size-gallery) | Organism | Spec | `2169:2529` | `SizeGallery` |
+| [Shortcuts panel](../../design-system/components/organisms.md#shortcuts-panel) | Organism | Spec | `2169:2587` | `ShortcutsPanel` |
+| [Color picker](../../design-system/components/organisms.md#color-picker) | Organism | Spec | `2170:143` | `FillPicker` |
+| [Effects pop-up](../../design-system/components/organisms.md#effects-pop-up) | Organism | Spec | `2170:199` | `EffectsEditor` |
+| [Canvas size pop-up](../../design-system/components/organisms.md#canvas-size-pop-up) | Organism | Spec | `2170:338` | `CanvasSizePicker` |
+| [Icon picker](../../design-system/components/organisms.md#icon-picker) | Organism | Spec | `2170:501` | `IconPicker` |
+| [Crumb rename](../../design-system/components/molecules.md#crumb-rename) | Molecule | Spec | `2170:527` | `CrumbRename` |
+| [Canvas selection](../../design-system/components/molecules.md#canvas-selection) | Molecule | Spec | `2170:560` | `FieldOverlayEditor` |
+| [Field crash fallback](../../design-system/components/molecules.md#field-crash-fallback) | Molecule | Spec | `2175:1663` | `FieldCrashFallback` |
+| [Constraints pop-up](../../design-system/components/organisms.md#constraints-pop-up) | Organism | Spec | `2170:227` | None yet |
+| [Blend mode pop-up](../../design-system/components/organisms.md#blend-mode-pop-up) | Organism | Spec | `2170:291` | None yet |
+| [Snap guides](../../design-system/components/molecules.md#snap-guides) | Molecule | Spec | `2170:574` | None yet |
 
 ### L9
 
@@ -236,6 +263,8 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Learned card](../../design-system/components/patterns.md#learned-card) | Pattern | Roadmap | `24:714` | None yet |
 | [Coverage card](../../design-system/components/patterns.md#coverage-card) | Pattern | Exploration | `24:737` | None yet |
 | [Reference card](../../design-system/components/patterns.md#reference-card) | Pattern | Roadmap | `24:781` | None yet |
+| [Add slot](../../design-system/components/molecules.md#add-slot) | Molecule | Spec | `2175:1397` | `AddSlot` |
+| [Inline edit](../../design-system/components/molecules.md#inline-edit) | Molecule | Spec | `2175:1426` | `InlineEdit` |
 
 ### L10
 
@@ -259,6 +288,11 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Invite bar](../../design-system/components/molecules.md#invite-bar) | Molecule | Spec | `35:697` | `PeopleSection` |
 | [Settings nav](../../design-system/components/patterns.md#settings-nav) | Pattern | Spec | `43:2732` | `SettingsAdmin` |
 | [Settings card](../../design-system/components/patterns.md#settings-card) | Pattern | Spec | `43:3178` | `SettingsCard` |
+| [Pre-app shell](../../design-system/components/patterns.md#pre-app-shell) | Pattern | Spec | `2127:3234` | `PreAppShell` |
+| [Auth art panel](../../design-system/components/organisms.md#auth-art-panel) | Organism | Spec | `2126:306` | `AuthPanel` |
+| [Workspace preview](../../design-system/components/molecules.md#workspace-preview) | Molecule | Spec | `2126:177` | `WorkspacePreview` |
+| [Progress segments](../../design-system/components/molecules.md#progress-segments) | Molecule | Spec | `2126:44` | `ProgressSegments` |
+| [Figma connect form](../../design-system/components/molecules.md#figma-connect-form) | Molecule | Spec | `2174:7205` | `FigmaConnectForm` |
 
 ### L13
 
@@ -270,11 +304,12 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Action bar](../../design-system/components/molecules.md#action-bar) | Molecule | Spec | `2052:194` | The sticky download bar in `brand-templates.css` |
 | [Tab bar](../../design-system/components/organisms.md#tab-bar) | Organism | Spec | `2051:1964` | None yet |
 | [Sheet](../../design-system/components/organisms.md#sheet) | Organism | Spec | `2053:197` | None yet |
-| [Phone/Brand Templates](../../design-system/components/patterns.md#phone-brand-templates) | Pattern | Spec | `2054:161` | `PlatformShelf` at 390 |
+| [Phone/Home](../../design-system/components/patterns.md#phone-home) | Pattern | Spec | `2054:161` | `PlatformShelf` at 390 |
 | [Phone/Fill](../../design-system/components/patterns.md#phone-fill) | Pattern | Spec | `2054:544` | The fill page and public link at 390 |
 | [Phone/Generate](../../design-system/components/patterns.md#phone-generate) | Pattern | Spec | `2055:382` | `GeneratePage` at 390 |
 | [Phone/Generate thread](../../design-system/components/patterns.md#phone-generate-thread) | Pattern | Spec | `2055:550` | The chat thread at 390 |
 | [Phone/More](../../design-system/components/patterns.md#phone-more) | Pattern | Spec | `2056:527` | The menu drawer |
 | [Phone/Quick edit](../../design-system/components/patterns.md#phone-quick-edit) | Pattern | Spec | `2056:910` | "The builder needs a bigger screen" |
+| [Phone shell](../../design-system/components/patterns.md#phone-shell) | Pattern | Spec | `2127:3301` | `AppShell` |
 
 The Touch and Phone variants of Input, Select, Text area, Stepper, Field, Button, Preview well, Template card and Composer are built here too, after their phases (L2, L3, L5, L6) have built the components themselves.

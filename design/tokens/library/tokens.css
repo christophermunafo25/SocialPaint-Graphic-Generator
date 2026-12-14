@@ -35,8 +35,6 @@
   --alpha-white-10: rgb(255 255 255 / 0.1);
   --alpha-white-45: rgb(255 255 255 / 0.45);
   --alpha-white-60: rgb(255 255 255 / 0.6);
-  --alpha-frost-70: rgb(245 249 252 / 0.7);
-  --alpha-graphite-70: rgb(18 18 18 / 0.7);
   --alpha-black-3: rgb(0 0 0 / 0.03);
   --alpha-black-4: rgb(0 0 0 / 0.04);
   --alpha-black-5: rgb(0 0 0 / 0.05);
@@ -44,7 +42,9 @@
   --alpha-black-7: rgb(0 0 0 / 0.07);
   --alpha-black-9: rgb(0 0 0 / 0.09);
   --alpha-black-10: rgb(0 0 0 / 0.1);
+  --alpha-black-20: rgb(0 0 0 / 0.2);
   --alpha-black-30: rgb(0 0 0 / 0.3);
+  --alpha-black-35: rgb(0 0 0 / 0.35);
   --alpha-transparent: rgb(255 255 255 / 0);
   --green-slime: #2bffa3;
   --green-deep-moss: #123d34;
@@ -99,12 +99,14 @@
   --radius-tile: 6px;
   --radius-tag: 4px;
   --radius-composer: 12px;
+  --radius-glass: 20px;
   --radius-shell: 0;
   --size-control-xs: 24px;
   --size-control-sm: 28px;
   --size-control-md: 32px;
   --size-control-lg: 40px;
   --size-touch: 44px;
+  --size-button-touch: 50px;
   --size-control-compact: 30px;
   --size-segment-default: 28px;
   --size-segment-compact: 26px;
@@ -142,7 +144,9 @@
   --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
   /* Context: App values. The editor overrides them below. */
   --radius-control: 9px;
-  --radius-card: 16px;
+  --radius-card: 20px;
+  --size-control: 42px;
+  --space-button-y: var(--space-16);
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
   --type-title-display-tracking: -0.04em;
@@ -202,6 +206,8 @@
 [data-context="editor"] {
   --radius-control: var(--radius-sm); /* radius/control */
   --radius-card: var(--radius-lg); /* radius/card */
+  --size-control: 30px; /* size/control */
+  --space-button-y: 10px; /* space/button-y */
 }
 
 [data-theme="light"] {
@@ -216,6 +222,7 @@
   --surface-inverse: var(--gray-900); /* surface/inverse */
   --surface-overlay: var(--alpha-ink-72); /* surface/overlay */
   --surface-scrim: var(--alpha-ink-50); /* surface/scrim */
+  --surface-backdrop: var(--alpha-black-20); /* surface/backdrop */
   --surface-skeleton: var(--gray-150); /* surface/skeleton */
   --text-primary: var(--gray-900); /* text/primary */
   --text-secondary: var(--gray-600); /* text/secondary */
@@ -312,9 +319,10 @@
   --logo-mark: var(--green-slime); /* logo/mark */
   --shadow-floating: var(--alpha-black-10); /* shadow/floating */
   --shadow-thumb: var(--alpha-black-10); /* shadow/thumb */
-  --glass-fill: var(--alpha-frost-70); /* glass/fill */
+  --shadow-card: var(--alpha-black-5); /* shadow/card */
+  --shadow-card-hover: var(--alpha-black-10); /* shadow/card-hover */
   --glass-highlight: var(--alpha-white-10); /* glass/highlight */
-  --glass-edge: var(--alpha-black-6); /* glass/edge */
+  --glass-edge: var(--alpha-black-35); /* glass/edge */
   --glass-shadow: var(--alpha-black-10); /* glass/shadow */
   --shadow-composer-near: var(--alpha-black-5); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-black-3); /* shadow/composer-far */
@@ -332,6 +340,7 @@
   --surface-inverse: var(--gray-50); /* surface/inverse */
   --surface-overlay: var(--alpha-ink-72); /* surface/overlay */
   --surface-scrim: var(--alpha-ink-50); /* surface/scrim */
+  --surface-backdrop: var(--alpha-black-35); /* surface/backdrop */
   --surface-skeleton: var(--gray-850); /* surface/skeleton */
   --text-primary: var(--gray-50); /* text/primary */
   --text-secondary: var(--gray-400); /* text/secondary */
@@ -428,7 +437,8 @@
   --logo-mark: var(--green-slime); /* logo/mark */
   --shadow-floating: var(--alpha-black-30); /* shadow/floating */
   --shadow-thumb: var(--alpha-black-30); /* shadow/thumb */
-  --glass-fill: var(--alpha-graphite-70); /* glass/fill */
+  --shadow-card: var(--alpha-black-20); /* shadow/card */
+  --shadow-card-hover: var(--alpha-black-30); /* shadow/card-hover */
   --glass-highlight: var(--alpha-white-10); /* glass/highlight */
   --glass-edge: var(--alpha-white-10); /* glass/edge */
   --glass-shadow: var(--alpha-black-30); /* glass/shadow */
@@ -443,9 +453,19 @@
   --elevation-composer:
     0 1px 2px 0 var(--shadow-composer-near), 0 4px 16px 0 var(--shadow-composer-far);
   --elevation-glass:
-    inset 1px 1px 10px 0 var(--glass-highlight), inset 0 0 0 1px var(--glass-edge),
-    6px 6px 25px 0 var(--glass-shadow);
+    inset 0.25px 0 0.5px 0 var(--glass-edge), inset -0.25px 0 0.5px 0 var(--glass-edge),
+    6px 6px 25px 0 var(--glass-shadow), inset 0 1px 4px 0 var(--glass-highlight),
+    inset 0 -1px 4px 0 var(--glass-highlight);
   --elevation-glass-backdrop: blur(16px) saturate(180%);
+  --elevation-card:
+    inset 0.25px 0 0.5px 0 var(--glass-edge), inset -0.25px 0 0.5px 0 var(--glass-edge),
+    1px 2px 6px 0 var(--shadow-card), inset 0 1px 4px 0 var(--glass-highlight),
+    inset 0 -1px 4px 0 var(--glass-highlight);
+  --elevation-card-hover:
+    inset 0.25px 0 0.5px 0 var(--glass-edge), inset -0.25px 0 0.5px 0 var(--glass-edge),
+    2px 4px 10px 0 var(--shadow-card-hover), inset 0 1px 4px 0 var(--glass-highlight),
+    inset 0 -1px 4px 0 var(--glass-highlight);
+  --elevation-backdrop: blur(8px);
 }
 
 /* Text style classes, one per Figma text style. Each trims to cap height. */

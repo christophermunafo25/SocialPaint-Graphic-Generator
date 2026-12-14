@@ -62,18 +62,29 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Color dot | Its own atom | Drawn inside `VariationTile` | L2 |
 | Badge Inverse | A Style value | No tone for it; Figma only until a screen needs it | Not planned |
 | Library icon roles | 13 roles that components use, drawn in the library (`icons.md` section 5) | Not in `icons.json` | L2 |
-| Menus, Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Brand Studio covers | SocialPaint brand art per family, drawn in Figma on brand tokens, one family per cover (J42) | Gradient webp images in `src/assets/socialpaint/brand-studio/`, some mixing families | L9 |
+| Dropdowns (Menu, Composer menu) | Floating glass on `text/*` and `state/hover` (J40) | Light surfaces with a shadow | L3 (Menu), L6 (Composer menu) |
+| Home (J45) | The member library is Home: nav item, page title, phone tab and breadcrumbs. Its strings become Open Home (Insights empty), Back to Home (template chat), Saved to Home. (Edit panel) and “{name} is live on Home for your team.” (Publish dialog) | Brand Templates in `Sidebar`, `Portal`, `TemplateUsePage`, `GeneratePage`, `Dashboard`, `TemplateChatPage`, `EditorPanel`, `PublishDialog` and the dev sheet | L4 (nav), L5 (title, breadcrumbs), L6, L8, L10, L13 (tab) |
+| Insights summary | `wash/green` with a `tint/green` edge, kept in Light mode in Dark (J43) | The watercolor art under a 50% scrim with on-color text | L10 |
+| Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
+| Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
+| Control heights | Medium buttons and fields at `size/control` 42 (30 in the editor), Small buttons 28, Button L 50 (J52) | `--size-control-md` 32 for buttons and fields | L3 |
+| Public link row | Copy and More; Revoke inside More as a Danger item (J53) | Copy and Revoke side by side in `SharingSection` | L11 |
+| Editor dialogs and pop-ups | Publish, Import, Auto build, Background reflow, Size gallery, Shortcuts, Color picker, Effects, Canvas size and Icon picker drawn in the Editor context; Blend mode, Constraints and Snap guides are new in L8, with their field properties (J44) | Built per dialog with their own styles | L8 |
+| Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
 | Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |
 | App shell | White shell (`surface/shell`) for Sidebar and main, hairlines between regions | Main on `surface/page` | L4 |
 | Top bars | 48 tall | 56 | L7, L8 |
-| Cards | Thumbnail first, the preview carries the border | Framed cards with the preview inset | L5, L7 |
+| Cards | Every card is solid with `Elevation/Card` and no border (J49); cards that show a graphic hold it inside their 8 padding with the copy under it, and the template graphic is the whole preview (J50) | A `border/raised` border and no shadow; template thumbnails inside a gray well | L3 (Card), L5, L6, L7, L9, L10, L11 |
 | Stat card | A molecule with sparkline and Delta pill | KPI cards in `Dashboard` | L10 |
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
-| Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar and the Generate composer on `glass/fill` with `Elevation/Glass` | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
+| Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer and every menu as the surface beneath at 65% with `Elevation/Glass` (J48) | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
+| Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Dialogs on `surface/raised` with `--elevation-floating` over `--surface-scrim` (`ShortcutsPanel`, `BackgroundReflowDialog`, `primitives.css`); pop-ups on `surface/raised` with `--elevation-overlay` | L3 (Modal, Pop-up, Menu), L8 (editor dialogs and pop-ups), L13 (Sheet) |
 | Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
 | Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |
 | Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Sideways shelves, a sticky bar over the form, a squeezed composer | L13 |
@@ -88,6 +99,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | `npm run tokens:check` | `src/styles/tokens.css` out of step with its JSON, or a stylesheet that shadows a token | Every commit |
 | `npm run icons:check` | Icons out of step with `icons.json` | Every commit |
 | `scripts/design-system/figma-text-audit.js` through `use_figma` | Text in the library cut by a clipping frame (measured on its unclipped glyphs), text set to truncate, text past its parent, stale text boxes, tracking off the size scale | After any change to text styles or to a component that holds text; before each release |
+| `scripts/design-system/figma-icon-audit.js` through `use_figma` | Icons whose vectors carry more than one color after an icon swap, such as a trash can left dark on a Danger button; `{ fix: true }` gives every vector the control's color | After swapping an icon in any control; before each release |
 | The export counts (`tokens.md` section 5) | Tokens added or removed in Figma without a note | Every export |
 | `node scripts/new-look/shots.mjs capture` and `compare` | Visual drift between a route and its components, both themes, 1440, 1024 and 390 | Every phase |
 | `node scripts/new-look/shots.mjs fit`, with the glyph check L1 adds | Text truncated, spilling, squeezed or clipped by its own box, and (after L1) any glyph cut by an ancestor that clips: `overflow` hidden, clip, auto or scroll, `contain: paint`, `clip-path` or a line clamp, measured on the text's line boxes through a Range so descenders count. Ellipsis truncation passes only when the element carries its full text in a Tooltip or `title` | Every phase, both themes; zero clipped findings to merge |
