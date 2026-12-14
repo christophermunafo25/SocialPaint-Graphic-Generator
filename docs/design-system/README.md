@@ -24,7 +24,7 @@ A task rarely needs all of it. `ai-readiness.md` section 1 lists the smallest se
 
 | Kind | Source of truth | Generated from it | Reaches code through |
 |---|---|---|---|
-| Tokens, text styles, effect styles | The library file's variables and styles | `design/tokens/library/library.tokens.json` (exported by `design/tokens/library/export.js`), then `tokens.css` and `tokens.dtcg.json` beside it | `npm run ds:tokens`; Phase L1 points `npm run tokens` at the library JSON so `src/styles/tokens.css` follows it |
+| Tokens, text styles, effect styles | The library file's variables and styles | `design/tokens/library/library.tokens.json` (exported by `design/tokens/library/export.js`), then `tokens.css` and `tokens.dtcg.json` beside it | `npm run ds:tokens`, and `npm run tokens` builds `src/styles/tokens.css` from the same JSON (Phase L1) |
 | Component visuals | The library file's Atoms, Molecules, Organisms and Patterns pages | Nothing; read them through the Figma MCP server | The phase that builds each component |
 | Component specs (purpose, use, avoid, states, accessibility, tokens, React mapping) | `components.json` in this folder | `components/*.md` and every Figma component description, by `npm run ds:docs` | The phase prompts in `docs/design/component-library/` |
 | Component behavior and API | `src/app/components/primitives/` and the area folders | Itself | Itself |
@@ -76,7 +76,7 @@ Every area has an AI readiness entry (what AI must know, where it will guess, an
 ## 5. Documentation standard
 
 - **One home per fact.** A value lives in a token, a component rule in `components.json`, a decision in `decisions.md`, a copy rule in `content.md`. Other files link to it instead of restating it, so nothing drifts.
-- **Generated files are never edited by hand.** `components/*.md`, the Figma component descriptions, `design/tokens/library/tokens.css` and `tokens.dtcg.json` carry a header that says so, and `npm run ds:docs:check` and `npm run ds:tokens:check` fail when they fall out of step.
+- **Generated files are never edited by hand.** `components/*.md`, the Figma component descriptions, `design/tokens/library/tokens.css`, `tokens.dtcg.json` and `src/styles/tokens.css` carry a header that says so, and `npm run ds:docs:check`, `npm run ds:tokens:check` and `npm run tokens:check` fail when they fall out of step.
 - **Every component entry has the same parts**, in the same order: status, Figma node, React component, purpose, use, avoid, properties, states and look, accessibility, tokens, what it is built from, code notes. `components.md` section 6 explains each part.
 - **Names match everywhere.** A component is named the same in Figma, in `components.json` and in the docs; its React name sits beside it. A token is named the same in Figma and CSS, slashes turned into dashes.
 - **Dates and owners.** A rule that came from a decision names it (D20, J15). A decision row carries its date and who made it.
@@ -95,3 +95,5 @@ Every area has an AI readiness entry (what AI must know, where it will guess, an
 ## 7. Changing the system
 
 Propose in a pull request (`operating-model.md` section 4). Tokens and component visuals change in the library file first and reach the repo through the exporter (`tokens.md` section 5). Component specs change in `components.json`, and `npm run ds:docs` regenerates the reference and prints the Figma descriptions to push. Every decision gets a row in `decisions.md`, and every release a line in `operating-model.md`.
+
+The Figma file is edited directly too, so before changing tokens or specs, export it and compare: run `export.js`, diff the result against `library.tokens.json`, and compare every component description with the `--figma` output. Pull Figma-only changes into the repo first, then make yours, so nothing drawn in Figma is overwritten by an older spec (J57).

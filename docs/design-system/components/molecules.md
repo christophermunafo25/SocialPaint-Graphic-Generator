@@ -2,7 +2,7 @@
 
 # Molecules
 
-Rows, fields and items built only from atoms. 82 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Rows, fields and items built only from atoms. 83 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Status line](#status-line) | Feedback | Spec | None yet |
 | [Save status](#save-status) | Feedback | Spec | `BrandDetailHeader` |
 | [Error state](#error-state) | Feedback | Spec | `ErrorState` |
+| [Dialog header](#dialog-header) | Feedback | Spec | `ModalHeader` |
 | [Field crash fallback](#field-crash-fallback) | Feedback | Spec | `FieldCrashFallback` |
 | [Field](#field) | Forms | Spec | `Field` |
 | [Segmented control](#segmented-control) | Forms | Spec | `SegmentedControl` |
@@ -109,7 +110,7 @@ One color, logo or image in a Brand Studio manager grid.
 
 **Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
 
-**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.
+**States and look.** A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height. The Logo preview is pinned to Light so logo/ink stays dark on plate/light; a logo made for dark backgrounds sets its preview to plate/dark in Dark mode.
 
 **Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
 
@@ -1109,6 +1110,35 @@ What a card, dialog or page shows when its data fails to load.
 
 **Built from.** [Button](atoms.md#button)
 
+<a id="dialog-header"></a>
+
+### Dialog header
+
+**Spec** · Figma `2227:33603` · Code `ModalHeader` in `src/app/components/primitives/Containers.tsx`
+
+The top row of every dialog: the title, an optional action and the close.
+
+**Use**
+
+- Every desktop dialog.
+- Turn on Show action when the dialog creates something from its header (New link).
+
+**Avoid**
+
+- A second close, or Cancel in the header: Cancel belongs with the actions.
+
+**Properties.** Title (text). Show action (boolean).
+
+**States and look.** Title/Section on text/primary, so the title outranks everything in the body. The action is a Primary Button held at 32 to match the 32 Secondary close Icon button at the right. 16 to the content it introduces, 24 to the actions.
+
+**Accessibility.** The title is the dialog's aria-labelledby; the close is labelled Close.
+
+**Tokens.** Title/Section, text/primary, space/16, space/24.
+
+**Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
+
+**Code notes.** new: one header for every dialog (L3).
+
 <a id="field-crash-fallback"></a>
 
 ### Field crash fallback
@@ -1519,7 +1549,7 @@ One action or option in a Menu.
 
 **Properties.** Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).
 
-**States and look.** 28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.
+**States and look.** 28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16. Focus is the keyboard highlight, the same as Hover, so arrow keys and the pointer land on one look.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
@@ -1588,7 +1618,7 @@ One choice or destination in a phone list or sheet.
 **Use**
 
 - Sheet options (Trailing Check on the current one).
-- The More tab and phone Settings (Trailing Chevron).
+- The Profile and Studio tabs and phone Settings (Trailing Chevron).
 - Quick edit elements with their current value.
 
 **Avoid**
@@ -1620,16 +1650,16 @@ One destination in the phone Tab bar.
 
 **Avoid**
 
-- More than three items without a decision.
-- Color alone for the current tab.
+- More than four items without a decision.
+- A filled icon for the current tab: the pill marks it.
 
-**Properties.** State Default | Selected. Label (text). Icon (swap).
+**Properties.** State Default | Selected. Icon (swap). Label (the accessible name; not drawn).
 
-**States and look.** The icon (20) sits in a 48 by 28 indicator at radius/full; Selected fills it with state/selected and sets the Label/XS label on text/primary, Default leaves it clear on text/secondary. The whole column is the target, at least 56 tall.
+**States and look.** Icon only, 24, on icon/active in every state; the label is the tab's accessible name and is not drawn. The slot is 48 tall and fills its share of the bar; Selected fills the slot with a radius/full pill on state/selected, set 4 in from the bar so its curve is concentric with the bar's round end. The icon never switches to a filled version when selected.
 
-**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+**Accessibility.** Each item is a button whose aria-label is the tab name; the current one has aria-current=page.
 
-**Tokens.** state/selected, text/primary, text/secondary, Label/XS, radius/full.
+**Tokens.** icon/active, state/selected, radius/full.
 
 **Code notes.** one button per item, aria-current=page on the current one.
 

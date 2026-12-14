@@ -15,7 +15,7 @@ Insights matches the library.
 | [Insights summary](../../design-system/components/patterns.md#insights-summary) | Pattern | Spec | `41:2646` | `Dashboard` |
 | [Insights filters](../../design-system/components/patterns.md#insights-filters) | Pattern | Spec | `41:2657` | `FilterMenu` |
 | [Stat row](../../design-system/components/patterns.md#stat-row) | Pattern | Spec | `41:2686` | `Dashboard` |
-| [Chart card](../../design-system/components/patterns.md#chart-card) | Pattern | Spec | `41:2758` | `TrendCard` |
+| [Chart card](../../design-system/components/patterns.md#chart-card) | Pattern | Spec | `2090:3030` | `TrendCard` |
 | [Ranked list card](../../design-system/components/patterns.md#ranked-list-card) | Pattern | Spec | `41:2812` | `TopTemplatesCard` |
 
 - **Insights filters**: period, template, member and platform, Export CSV at the end; every card changes at once; in the URL.

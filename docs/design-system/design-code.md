@@ -70,6 +70,8 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
 | Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
 | Control heights | Buttons, dropdowns and fields hug a 16 content line with 16 sides and 12 above and below, landing on 40 (30 in the editor, 44 on phones); Small buttons 28 (J52, J55) | `--size-control-md` 32 for buttons and fields | L3 |
+| Dialog header | One molecule on top of every dialog: Title/Section, an optional Primary action at 32 and the 32 close (J59) | No `ModalHeader`; each dialog draws its own title and close inside `ModalPanel` | L3 |
+| Corners under 7 | Nothing rounds under 7; thin bars and grabbers are pills (J56). The scale tokens already carry it in `src/styles/tokens.css` | Five drawn corners under 7: the fill swatch in `SelectionToolbar` (3), the shape glyphs in `CanvasSizePicker` (2), `.sp-tchat-skeleton__bar` (6), `.sp-nav-toggle__bar` (2) | L4 (nav toggle), L6 (skeleton bar), L8 (editor) |
 | Public link row | Copy and More; Revoke inside More as a Danger item (J53) | Copy and Revoke side by side in `SharingSection` | L11 |
 | Editor dialogs and pop-ups | Publish, Import, Auto build, Background reflow, Size gallery, Shortcuts, Color picker, Effects, Canvas size and Icon picker drawn in the Editor context; Blend mode, Constraints and Snap guides are new in L8, with their field properties (J44) | Built per dialog with their own styles | L8 |
 | Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |
@@ -85,7 +87,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
 | Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer and every menu as the surface beneath at 65% with `Elevation/Glass` (J48) | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
 | Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Dialogs on `surface/raised` with `--elevation-floating` over `--surface-scrim` (`ShortcutsPanel`, `BackgroundReflowDialog`, `primitives.css`); pop-ups on `surface/raised` with `--elevation-overlay` | L3 (Modal, Pop-up, Menu), L8 (editor dialogs and pop-ups), L13 (Sheet) |
-| Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
+| Phone shell | Tab bar (Home, Generate and Profile, with Studio for admins, J58), Phone header, Action bar and Sheet on the Mobile page; Terms, Privacy and Appearance live in Profile | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
 | Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |
 | Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Sideways shelves, a sticky bar over the form, a squeezed composer | L13 |
 | Phone editor | Quick edit | "The builder needs a bigger screen" | L13 |
@@ -116,4 +118,4 @@ An exception is a recorded difference that is allowed. Each one is a row in `dec
 | `editor/selection` below 3:1 on white and the stage | Selection outlines in the editor, always with handles and a label chip | J4 |
 | `text/tertiary` held at `text/secondary` in code | The five components that draw it | Q9 |
 | Template content uses tenant fonts and colors | Everything rendered by `SchemaRenderer` | `define.md` section 3 |
-| Pop-ups that hold settings stay light | Color picker, Type settings and the other rail pop-ups, while menus are dark | J16 |
+| Pop-ups that hold settings are glass, like menus | Color picker, Type settings and the other rail pop-ups (J48, which ends this exception from J16) | J48 |

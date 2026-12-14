@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 74 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 75 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -54,7 +54,8 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
 | [Phone/Generate thread](#phone-generate-thread) | Mobile | Spec | `ChatThread` |
-| [Phone/More](#phone-more) | Mobile | Spec | `MoreScreen` |
+| [Phone/Profile](#phone-profile) | Mobile | Spec | `ProfileScreen` |
+| [Phone/Studio](#phone-studio) | Mobile | Spec | `StudioScreen` |
 | [Phone/Quick edit](#phone-quick-edit) | Mobile | Spec | `QuickEdit` |
 | [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
 | [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
@@ -883,7 +884,7 @@ Every public link for one template, opened from the template's hub.
 
 ### Draft card
 
-**Roadmap** · Figma `21:88` · Code: none yet · Route `/template-builder`
+**Roadmap** · Figma `2102:3084` · Code: none yet · Route `/template-builder`
 
 A template still in progress.
 
@@ -1465,22 +1466,23 @@ Four Stat cards.
 
 **Spec** · Figma `2090:3030` · Code `TrendCard` in `src/app/components/admin/insights/TrendCard.tsx` · Route `/insights`
 
-Daily bars for the chosen metric.
+Daily line for the chosen metric.
 
 **Use**
 
 - Metric switch (Exports, Opens, Posted); range on the right; Tooltip on hover.
-- At rest the busiest day is highlighted with its Tooltip.
-- Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping a bar moves it.
+- At rest the busiest day is highlighted with its Marker, Guide and Tooltip.
+- Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping the plot moves the highlight to the nearest day.
 
 **Avoid**
 
-- A Tooltip over its own bar or above the plot, where a tall bar pushes it into the switch.
+- A Tooltip over its own Marker or above the plot, where a high point pushes it into the switch.
 - A floating Tooltip on phones.
+- Markers or value labels on every day.
 
 **Properties.** Size Default | Phone.
 
-**States and look.** Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary in sentence case; gridlines border/subtle. The Tooltip sits beside its bar, 8 from it, level with the bar top and clamped inside the plot; past two thirds of the width it takes the left side.
+**States and look.** Line 2px accent/green with round caps and joins, a monotone curve through each day's value so it never dips below zero, running the full width of the gridlines; zero days sit on the baseline. Area under the line fills with accent/green at 50% at the top of the plot fading to clear at the baseline. Highlighted day: a 1px border/strong Guide from the top gridline to the baseline and an 8px accent/green Marker with a 2px surface/card ring. Axes Caption/S text/tertiary in sentence case; gridlines border/subtle; x labels centered under their day and kept inside the gridlines. The Tooltip sits beside its Marker, 8 from the ring, level with the point and clamped inside the plot; past two thirds of the width it takes the left side.
 
 **Accessibility.** The chart has an aria-label summary and a visually hidden data table.
 
@@ -1626,18 +1628,18 @@ A Generate chat on a phone.
 
 **Code notes.** phone layout in L13.
 
-<a id="phone-more"></a>
+<a id="phone-profile"></a>
 
-### Phone/More
+### Phone/Profile
 
-**Spec** · Figma `2056:527` · Code `MoreScreen` in `src/app/components/mobile/MoreScreen.tsx` · Route `More tab`
+**Spec** · Figma `2056:527` · Code `ProfileScreen` in `src/app/components/mobile/ProfileScreen.tsx` · Route `Profile tab`
 
-Everything that is not a tab, on a phone.
+The Profile tab: the signed-in person, the workspace, Settings, Appearance and the legal links.
 
 **Use**
 
-- The workspace (opens the workspace Sheet), Studio for admins (Creator, Brand Studio, Insights), Settings and Appearance (System, Light, Dark), the account row, then Terms of Service and Privacy Policy.
-- Members see the workspace, Settings, Appearance and the account.
+- The signed-in person first, then the workspace switcher (opens the workspace Sheet), Settings and Appearance (System, Light, Dark), then Terms of Service and Privacy Policy.
+- The same for members and admins (J58).
 
 **Avoid**
 
@@ -1645,13 +1647,41 @@ Everything that is not a tab, on a phone.
 
 **Properties.** No properties.
 
-**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
+**States and look.** Group cards are surface/card with Elevation/Card and no border (J49) at radius/card, with 4 padding around Touch rows at radius/xl.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** border/card, radius/xl, space/24.
+**Tokens.** surface/card, Elevation/Card, radius/card, radius/xl, space/24.
 
 **Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** new in L13; replaces the More screen.
+
+<a id="phone-studio"></a>
+
+### Phone/Studio
+
+**Spec** · Figma `2149:1859` · Code `StudioScreen` in `src/app/components/mobile/StudioScreen.tsx` · Route `Studio tab`
+
+The Studio tab, for admins: Create templates, Brand Studio and Insights.
+
+**Use**
+
+- Admins only (J58). Building stays on desktop, so these open quick edits and read-only views on a phone.
+
+**Avoid**
+
+- Showing it to members.
+
+**Properties.** No properties.
+
+**States and look.** A group card (surface/card with Elevation/Card, no border) at radius/card, with 4 padding around Touch rows at radius/xl, like Phone/Profile.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** surface/card, Elevation/Card, radius/card, radius/xl.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Tab bar](organisms.md#tab-bar)
 
 **Code notes.** new in L13.
 

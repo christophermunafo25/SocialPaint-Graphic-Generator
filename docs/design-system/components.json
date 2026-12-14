@@ -250,9 +250,9 @@
         "Placing a Segment outside a Segmented control."
       ],
       "api": "Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).",
-      "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 28 in a 32 track (Default), 26 in a 30 track (Compact).",
+      "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in the 40 track (Default), 26 in the 30 track (Compact). Corners radius/md (7), concentric with the radius/lg (9) track at its 2 inset.",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
-      "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.",
+      "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.",
       "code": {
         "component": "Segment",
         "file": "src/app/components/primitives/Toggles.tsx",
@@ -718,7 +718,7 @@
         "Free numbers or units: use Input."
       ],
       "api": "Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).",
-      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.",
+      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined default: 40 tall (size/control), with 32 icon buttons 4 from the edge at radius/xs (7).",
       "accessibility": "role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.",
       "tokens": "surface/field, border/field, Label/M.",
       "code": {
@@ -1003,7 +1003,7 @@
         "Items that lead to a submenu or show a value: use Menu row."
       ],
       "api": "Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).",
-      "states": "28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.",
+      "states": "28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16. Focus is the keyboard highlight, the same as Hover, so arrow keys and the pointer land on one look.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.",
       "code": {
@@ -2362,7 +2362,7 @@
         "Mixing card heights in one grid."
       ],
       "api": "Kind Color | Logo | Image | Add. State Default | Hover.",
-      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height. The Logo preview is pinned to Light so logo/ink stays dark on plate/light; a logo made for dark backgrounds sets its preview to plate/dark in Dark mode.",
       "accessibility": "The card is a button that opens the asset; More is a labelled Icon button.",
       "tokens": "surface/card, Elevation/Card, Elevation/Card hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
       "code": {
@@ -2677,7 +2677,7 @@
       "purpose": "One choice or destination in a phone list or sheet.",
       "use": [
         "Sheet options (Trailing Check on the current one).",
-        "The More tab and phone Settings (Trailing Chevron).",
+        "The Profile and Studio tabs and phone Settings (Trailing Chevron).",
         "Quick edit elements with their current value."
       ],
       "avoid": [
@@ -2709,13 +2709,13 @@
         "Inside Tab bar only."
       ],
       "avoid": [
-        "More than three items without a decision.",
-        "Color alone for the current tab."
+        "More than four items without a decision.",
+        "A filled icon for the current tab: the pill marks it."
       ],
-      "api": "State Default | Selected. Label (text). Icon (swap).",
-      "states": "The icon (20) sits in a 48 by 28 indicator at radius/full; Selected fills it with state/selected and sets the Label/XS label on text/primary, Default leaves it clear on text/secondary. The whole column is the target, at least 56 tall.",
-      "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "state/selected, text/primary, text/secondary, Label/XS, radius/full.",
+      "api": "State Default | Selected. Icon (swap). Label (the accessible name; not drawn).",
+      "states": "Icon only, 24, on icon/active in every state; the label is the tab's accessible name and is not drawn. The slot is 48 tall and fills its share of the bar; Selected fills the slot with a radius/full pill on state/selected, set 4 in from the bar so its curve is concentric with the bar's round end. The icon never switches to a filled version when selected.",
+      "accessibility": "Each item is a button whose aria-label is the tab name; the current one has aria-current=page.",
+      "tokens": "icon/active, state/selected, radius/full.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
@@ -2917,6 +2917,38 @@
       ]
     },
     {
+      "name": "Dialog header",
+      "layer": "molecule",
+      "group": "Feedback",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2227:33603"
+      },
+      "purpose": "The top row of every dialog: the title, an optional action and the close.",
+      "use": [
+        "Every desktop dialog.",
+        "Turn on Show action when the dialog creates something from its header (New link)."
+      ],
+      "avoid": [
+        "A second close, or Cancel in the header: Cancel belongs with the actions."
+      ],
+      "api": "Title (text). Show action (boolean).",
+      "states": "Title/Section on text/primary, so the title outranks everything in the body. The action is a Primary Button held at 32 to match the 32 Secondary close Icon button at the right. 16 to the content it introduces, 24 to the actions.",
+      "accessibility": "The title is the dialog's aria-labelledby; the close is labelled Close.",
+      "tokens": "Title/Section, text/primary, space/16, space/24.",
+      "code": {
+        "component": "ModalHeader",
+        "file": "src/app/components/primitives/Containers.tsx",
+        "notes": "new: one header for every dialog (L3)."
+      },
+      "composedOf": [
+        "Button",
+        "Icon button"
+      ],
+      "route": null
+    },
+    {
       "name": "Modal",
       "layer": "organism",
       "group": "Feedback",
@@ -2933,7 +2965,7 @@
         "Forms that deserve a page or focused flow."
       ],
       "api": "Title, Body (text).",
-      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, the Dialog header on top. Fields and buttons on it keep their own fills.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
       "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/L.",
       "code": {
@@ -2942,7 +2974,7 @@
         "notes": "ModalPanel, ModalBody, ModalActions; ConfirmDialog."
       },
       "composedOf": [
-        "Icon button",
+        "Dialog header",
         "Button"
       ]
     },
@@ -3200,15 +3232,15 @@
       },
       "purpose": "Phone and tablet navigation below 1024.",
       "use": [
-        "Home, Generate and More on every tab root and on screens pushed from them.",
-        "More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account."
+        "Members: Home, Generate and Profile. Admins: Home, Generate, Studio and Profile (J58).",
+        "Every tab root and the screens pushed from them."
       ],
       "avoid": [
         "Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.",
-        "A fourth tab without a decision."
+        "A fifth tab without a decision."
       ],
-      "api": "Active Home | Generate | More.",
-      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
+      "api": "Role Member | Admin. Active Home | Generate | Studio | Profile.",
+      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three (members) or four (admins) equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "surface/shell at 65% (J48), Elevation/Glass, radius/glass.",
       "code": {
@@ -3646,7 +3678,7 @@
       "status": "Roadmap",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
-        "node": "21:88"
+        "node": "2102:3084"
       },
       "purpose": "A template still in progress.",
       "use": [
@@ -4956,18 +4988,19 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2090:3030"
       },
-      "purpose": "Daily bars for the chosen metric.",
+      "purpose": "Daily line for the chosen metric.",
       "use": [
         "Metric switch (Exports, Opens, Posted); range on the right; Tooltip on hover.",
-        "At rest the busiest day is highlighted with its Tooltip.",
-        "Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping a bar moves it."
+        "At rest the busiest day is highlighted with its Marker, Guide and Tooltip.",
+        "Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping the plot moves the highlight to the nearest day."
       ],
       "avoid": [
-        "A Tooltip over its own bar or above the plot, where a tall bar pushes it into the switch.",
-        "A floating Tooltip on phones."
+        "A Tooltip over its own Marker or above the plot, where a high point pushes it into the switch.",
+        "A floating Tooltip on phones.",
+        "Markers or value labels on every day."
       ],
       "api": "Size Default | Phone.",
-      "states": "Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary in sentence case; gridlines border/subtle. The Tooltip sits beside its bar, 8 from it, level with the bar top and clamped inside the plot; past two thirds of the width it takes the left side.",
+      "states": "Line 2px accent/green with round caps and joins, a monotone curve through each day's value so it never dips below zero, running the full width of the gridlines; zero days sit on the baseline. Area under the line fills with accent/green at 50% at the top of the plot fading to clear at the baseline. Highlighted day: a 1px border/strong Guide from the top gridline to the baseline and an 8px accent/green Marker with a 2px surface/card ring. Axes Caption/S text/tertiary in sentence case; gridlines border/subtle; x labels centered under their day and kept inside the gridlines. The Tooltip sits beside its Marker, 8 from the ring, level with the point and clamped inside the plot; past two thirds of the width it takes the left side.",
       "accessibility": "The chart has an aria-label summary and a visually hidden data table.",
       "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
@@ -5217,7 +5250,7 @@
       "route": "/generate/:id"
     },
     {
-      "name": "Phone/More",
+      "name": "Phone/Profile",
       "layer": "pattern",
       "group": "Mobile",
       "status": "Spec",
@@ -5225,22 +5258,22 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2056:527"
       },
-      "purpose": "Everything that is not a tab, on a phone.",
+      "purpose": "The Profile tab: the signed-in person, the workspace, Settings, Appearance and the legal links.",
       "use": [
-        "The workspace (opens the workspace Sheet), Studio for admins (Creator, Brand Studio, Insights), Settings and Appearance (System, Light, Dark), the account row, then Terms of Service and Privacy Policy.",
-        "Members see the workspace, Settings, Appearance and the account."
+        "The signed-in person first, then the workspace switcher (opens the workspace Sheet), Settings and Appearance (System, Light, Dark), then Terms of Service and Privacy Policy.",
+        "The same for members and admins (J58)."
       ],
       "avoid": [
         "Terms and Privacy at the foot of every app screen: they live here."
       ],
       "api": "No properties.",
-      "states": "Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.",
+      "states": "Group cards are surface/card with Elevation/Card and no border (J49) at radius/card, with 4 padding around Touch rows at radius/xl.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "border/card, radius/xl, space/24.",
+      "tokens": "surface/card, Elevation/Card, radius/card, radius/xl, space/24.",
       "code": {
-        "component": "MoreScreen",
-        "file": "src/app/components/mobile/MoreScreen.tsx",
-        "notes": "new in L13."
+        "component": "ProfileScreen",
+        "file": "src/app/components/mobile/ProfileScreen.tsx",
+        "notes": "new in L13; replaces the More screen."
       },
       "composedOf": [
         "Phone header",
@@ -5248,7 +5281,39 @@
         "Avatar",
         "Tab bar"
       ],
-      "route": "More tab"
+      "route": "Profile tab"
+    },
+    {
+      "name": "Phone/Studio",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2149:1859"
+      },
+      "purpose": "The Studio tab, for admins: Create templates, Brand Studio and Insights.",
+      "use": [
+        "Admins only (J58). Building stays on desktop, so these open quick edits and read-only views on a phone."
+      ],
+      "avoid": [
+        "Showing it to members."
+      ],
+      "api": "No properties.",
+      "states": "A group card (surface/card with Elevation/Card, no border) at radius/card, with 4 padding around Touch rows at radius/xl, like Phone/Profile.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "surface/card, Elevation/Card, radius/card, radius/xl.",
+      "code": {
+        "component": "StudioScreen",
+        "file": "src/app/components/mobile/StudioScreen.tsx",
+        "notes": "new in L13."
+      },
+      "composedOf": [
+        "Phone header",
+        "Touch row",
+        "Tab bar"
+      ],
+      "route": "Studio tab"
     },
     {
       "name": "Phone/Quick edit",
@@ -6088,7 +6153,7 @@
       ]
     },
     {
-      "name": "Image source dialog",
+      "name": "Replace image dialog",
       "layer": "organism",
       "group": "Content",
       "status": "Spec",

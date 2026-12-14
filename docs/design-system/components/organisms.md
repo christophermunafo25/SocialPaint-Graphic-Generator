@@ -7,7 +7,7 @@ Shared structures built from molecules: the shell, menus, dialogs, cards and the
 | Component | Group | Status | Code |
 |---|---|---|---|
 | [Card](#card) | Content | Spec | `Card` |
-| [Image source dialog](#image-source-dialog) | Content | Spec | `ImageSourceDialog` |
+| [Replace image dialog](#replace-image-dialog) | Content | Spec | `ImageSourceDialog` |
 | [Image cropper](#image-cropper) | Content | Spec | `ImageCropper` |
 | [Publish dialog](#publish-dialog) | Editor | Spec | `PublishDialog` |
 | [Import dialog](#import-dialog) | Editor | Spec | `FigmaImportDialog` |
@@ -69,9 +69,9 @@ Groups related content on a page.
 
 **Code notes.** title, description, action, loading; SettingsCard.
 
-<a id="image-source-dialog"></a>
+<a id="replace-image-dialog"></a>
 
-### Image source dialog
+### Replace image dialog
 
 **Spec** · Figma `2174:2339` · Code `ImageSourceDialog` in `src/app/components/ImageSourceChooser.tsx`
 
@@ -307,13 +307,13 @@ A decision that blocks the page.
 
 **Properties.** Title, Body (text).
 
-**States and look.** Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.
+**States and look.** Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, the Dialog header on top. Fields and buttons on it keep their own fills.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
 **Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/L.
 
-**Built from.** [Icon button](atoms.md#icon-button), [Button](atoms.md#button)
+**Built from.** [Dialog header](molecules.md#dialog-header), [Button](atoms.md#button)
 
 **Code notes.** ModalPanel, ModalBody, ModalActions; ConfirmDialog.
 
@@ -388,17 +388,17 @@ Phone and tablet navigation below 1024.
 
 **Use**
 
-- Home, Generate and More on every tab root and on screens pushed from them.
-- More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account.
+- Members: Home, Generate and Profile. Admins: Home, Generate, Studio and Profile (J58).
+- Every tab root and the screens pushed from them.
 
 **Avoid**
 
 - Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.
-- A fourth tab without a decision.
+- A fifth tab without a decision.
 
-**Properties.** Active Home | Generate | More.
+**Properties.** Role Member | Admin. Active Home | Generate | Studio | Profile.
 
-**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
+**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three (members) or four (admins) equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 

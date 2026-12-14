@@ -161,6 +161,8 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | Every glass fill | 70% to 65% | All glass is the surface beneath at 65%, and pop-ups, dialogs and Sheets are glass (J48) |
 | `Elevation/Card`, `shadow/card` | Added again | Cards carry the glass edge and highlights with a slight 1 2 6 shadow on a solid fill and drop their border (J49), which ends D12 |
 | `Elevation/Card hover`, `shadow/card-hover` | Added; `border/card-hover` no longer drawn | A linked card lifts on hover instead of gaining a hairline (J54) |
+| Radii under 7 | Raised to 7; `radius/lg` 9; tags pills | Nothing rounds under 7 (J56) |
+| Dark surfaces, badges, focus, title tracking, Label/M; `alpha/white-5`, `alpha/gray-900-50`, `green/moss-wash`, `surface/wash`, `space/112` | Synced from Figma | The token source had fallen behind the file (J57) |
 | The six Title styles, `type/size/28` | Titles to -4% (D41); Title/Page to 28/34 on the new `type/size/28` (D42) | CJ, 2026-12-13, resolving the library against main |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.

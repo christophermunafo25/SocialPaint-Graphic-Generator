@@ -3,7 +3,7 @@
   "source": {
     "figmaFile": "8K6iN4Sdy9B7CeXeyPFm73",
     "name": "SocialPaint · Component Library (Copy)",
-    "exported": "2026-12-11"
+    "exported": "2026-12-13"
   },
   "primitives": {
     "neutral/0": {
@@ -110,6 +110,10 @@
       "css": "--alpha-ink-50",
       "value": "#0B0B0C80"
     },
+    "alpha/gray-900-50": {
+      "css": "--alpha-gray-900-50",
+      "value": "#0F0F0F80"
+    },
     "alpha/ink-72": {
       "css": "--alpha-ink-72",
       "value": "#0B0B0CB8"
@@ -117,6 +121,10 @@
     "alpha/white-10": {
       "css": "--alpha-white-10",
       "value": "#FFFFFF1A"
+    },
+    "alpha/white-5": {
+      "css": "--alpha-white-5",
+      "value": "#FFFFFF0D"
     },
     "alpha/white-45": {
       "css": "--alpha-white-45",
@@ -164,7 +172,8 @@
     },
     "alpha/black-35": {
       "css": "--alpha-black-35",
-      "value": "#00000059"
+      "value": "#00000059",
+      "description": "Black at 35%: the Light glass edge. Read through glass/edge only (J40)."
     },
     "alpha/transparent": {
       "css": "--alpha-transparent",
@@ -185,6 +194,10 @@
     "green/mint": {
       "css": "--green-mint",
       "value": "#E6FFF1"
+    },
+    "green/moss-wash": {
+      "css": "--green-moss-wash",
+      "value": "#122A25"
     },
     "blue/lapis": {
       "css": "--blue-lapis",
@@ -321,32 +334,32 @@
     "surface/raised": {
       "css": "--surface-raised",
       "light": "gray/0",
-      "dark": "gray/880",
+      "dark": "gray/870",
       "resolved": {
         "light": "#FFFFFF",
-        "dark": "#161616"
+        "dark": "#1A1A1A"
       },
       "primitive": {
         "light": "gray/0",
-        "dark": "gray/880"
+        "dark": "gray/870"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Light surfaces that float: pop-ups, open selects, dialogs, the editor top bar and stage controls. Menus are dark (menu/surface), not raised."
+      "description": "Panels and top bars that sit on the page, the editor top bar and stage controls, and the solid fallback for glass under reduced transparency. Menus, pop-ups, dialogs and Sheets are glass (J48)."
     },
     "surface/card": {
       "css": "--surface-card",
       "light": "gray/0",
-      "dark": "gray/890",
+      "dark": "gray/870",
       "resolved": {
         "light": "#FFFFFF",
-        "dark": "#121212"
+        "dark": "#1A1A1A"
       },
       "primitive": {
         "light": "gray/0",
-        "dark": "gray/890"
+        "dark": "gray/870"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Cards, settings cards, panels inside a page. Flat: a border/raised hairline and no shadow."
+      "description": "Cards, settings cards and panels inside a page: solid, with Elevation/Card and no border (J49)."
     },
     "surface/sunken": {
       "css": "--surface-sunken",
@@ -468,17 +481,32 @@
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
       "description": "The light dim behind a glass Modal, dialog or phone Sheet, with Elevation/Backdrop blurring the page under it (J48). surface/scrim stays for dimming photos."
     },
+    "surface/wash": {
+      "css": "--surface-wash",
+      "light": "green/mint",
+      "dark": "green/moss-wash",
+      "resolved": {
+        "light": "#E6FFF1",
+        "dark": "#122A25"
+      },
+      "primitive": {
+        "light": "green/mint",
+        "dark": "green/moss-wash"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The soft green at the top of the Generate home (Option B): green/mint in Light; in Dark, deep moss mixed about halfway into surface/shell (#122A25) so it reads as a tint, not a field. Fades into surface/shell. Interface ground only, never template content."
+    },
     "surface/skeleton": {
       "css": "--surface-skeleton",
       "light": "gray/150",
-      "dark": "gray/850",
+      "dark": "gray/800",
       "resolved": {
         "light": "#EFEFEF",
-        "dark": "#1F1F1F"
+        "dark": "#262626"
       },
       "primitive": {
         "light": "gray/150",
-        "dark": "gray/850"
+        "dark": "gray/800"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
       "description": "Skeleton loaders while content loads."
@@ -725,29 +753,29 @@
     },
     "border/focus": {
       "css": "--border-focus",
-      "light": "gray/900",
+      "light": "alpha/gray-900-50",
       "dark": "gray/50",
       "resolved": {
-        "light": "#0F0F0F",
+        "light": "#0F0F0F80",
         "dark": "#FAFAFA"
       },
       "primitive": {
-        "light": "gray/900",
+        "light": "alpha/gray-900-50",
         "dark": "gray/50"
       },
       "scopes": ["STROKE_COLOR"],
-      "description": "The focus ring."
+      "description": "The focus ring: gray/900 at 50% in Light, gray/50 in Dark."
     },
     "focus/ring": {
       "css": "--focus-ring",
       "light": "border/focus",
       "dark": "border/focus",
       "resolved": {
-        "light": "#0F0F0F",
+        "light": "#0F0F0F80",
         "dark": "#FAFAFA"
       },
       "primitive": {
-        "light": "gray/900",
+        "light": "alpha/gray-900-50",
         "dark": "gray/50"
       },
       "scopes": ["STROKE_COLOR"],
@@ -879,11 +907,11 @@
       "dark": "state/hover",
       "resolved": {
         "light": "#0000000A",
-        "dark": "#1A1A1A"
+        "dark": "#FFFFFF0D"
       },
       "primitive": {
         "light": "alpha/black-4",
-        "dark": "gray/870"
+        "dark": "alpha/white-5"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
       "description": "A segment under the pointer."
@@ -996,14 +1024,14 @@
     "action/neutral": {
       "css": "--action-neutral",
       "light": "gray/0",
-      "dark": "gray/880",
+      "dark": "gray/870",
       "resolved": {
         "light": "#FFFFFF",
-        "dark": "#161616"
+        "dark": "#1A1A1A"
       },
       "primitive": {
         "light": "gray/0",
-        "dark": "gray/880"
+        "dark": "gray/870"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
       "description": "Fill of the neutral button. Works on the page and on raised surfaces, so one neutral button covers both."
@@ -1176,14 +1204,14 @@
     "state/hover": {
       "css": "--state-hover",
       "light": "alpha/black-4",
-      "dark": "gray/870",
+      "dark": "alpha/white-5",
       "resolved": {
         "light": "#0000000A",
-        "dark": "#1A1A1A"
+        "dark": "#FFFFFF0D"
       },
       "primitive": {
         "light": "alpha/black-4",
-        "dark": "gray/870"
+        "dark": "alpha/white-5"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
       "description": "Hover on rows, ghost buttons and items. Translucent in Light, so it darkens whatever it sits on by the same step."
@@ -1385,60 +1413,60 @@
     },
     "status/positive-surface": {
       "css": "--status-positive-surface",
-      "light": "green/deep-moss",
+      "light": "gray/200",
       "dark": "gray/800",
       "resolved": {
-        "light": "#123D34",
+        "light": "#E8E8E8",
         "dark": "#262626"
       },
       "primitive": {
-        "light": "green/deep-moss",
+        "light": "gray/200",
         "dark": "gray/800"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Fill of a Positive badge (Published). Deep Moss in Light."
+      "description": "Fill of a Positive badge (Published): gray/200 in Light, gray/800 in Dark; the badge word carries the meaning."
     },
     "status/positive-text": {
       "css": "--status-positive-text",
-      "light": "green/slime",
-      "dark": "green/slime",
+      "light": "text/primary",
+      "dark": "text/primary",
       "resolved": {
-        "light": "#2BFFA3",
-        "dark": "#2BFFA3"
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
       },
       "primitive": {
-        "light": "green/slime",
-        "dark": "green/slime"
+        "light": "gray/900",
+        "dark": "gray/50"
       },
       "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
       "description": "Text on a Positive badge."
     },
     "status/active-surface": {
       "css": "--status-active-surface",
-      "light": "green/lime",
+      "light": "gray/200",
       "dark": "gray/800",
       "resolved": {
-        "light": "#BCFFDA",
+        "light": "#E8E8E8",
         "dark": "#262626"
       },
       "primitive": {
-        "light": "green/lime",
+        "light": "gray/200",
         "dark": "gray/800"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "Fill of an Active badge (Live, Current)."
+      "description": "Fill of an Active badge (Live, Current): gray/200 in Light, gray/800 in Dark."
     },
     "status/active-text": {
       "css": "--status-active-text",
-      "light": "green/deep-moss",
-      "dark": "green/slime",
+      "light": "text/primary",
+      "dark": "text/primary",
       "resolved": {
-        "light": "#123D34",
-        "dark": "#2BFFA3"
+        "light": "#0F0F0F",
+        "dark": "#FAFAFA"
       },
       "primitive": {
-        "light": "green/deep-moss",
-        "dark": "green/slime"
+        "light": "gray/900",
+        "dark": "gray/50"
       },
       "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
       "description": "Text and dot on an active badge."
@@ -1596,14 +1624,14 @@
     "tint/green": {
       "css": "--tint-green",
       "light": "green/lime",
-      "dark": "green/lime",
+      "dark": "green/deep-moss",
       "resolved": {
         "light": "#BCFFDA",
-        "dark": "#BCFFDA"
+        "dark": "#123D34"
       },
       "primitive": {
         "light": "green/lime",
-        "dark": "green/lime"
+        "dark": "green/deep-moss"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
       "description": "Light SocialPaint green for brand moments and template content."
@@ -1611,14 +1639,14 @@
     "wash/green": {
       "css": "--wash-green",
       "light": "green/mint",
-      "dark": "green/mint",
+      "dark": "surface/wash",
       "resolved": {
         "light": "#E6FFF1",
-        "dark": "#E6FFF1"
+        "dark": "#122A25"
       },
       "primitive": {
         "light": "green/mint",
-        "dark": "green/mint"
+        "dark": "green/moss-wash"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
       "description": "Pale green background for template content."
@@ -1966,7 +1994,7 @@
         "dark": "alpha/white-10"
       },
       "scopes": ["EFFECT_COLOR"],
-      "description": "The glass hairlines at the left and right edges, 0.25 inner shadows in Elevation/Glass: black at 35% in Light, white at 10% in Dark (J40)."
+      "description": "The hairline at the left and right edges of floating glass: black at 35% in Light, white at 10% in Dark."
     },
     "glass/shadow": {
       "css": "--glass-shadow",
@@ -2106,33 +2134,40 @@
       "scopes": ["GAP"],
       "description": "Top padding of a centered hero (Generate)."
     },
+    "space/112": {
+      "css": "--space-112",
+      "type": "FLOAT",
+      "value": 112,
+      "scopes": ["GAP"],
+      "description": "Scroll-end room under content that sits behind a floating footer (21 inset + 66 footer + 24 gap, rounded to the scale)."
+    },
     "radius/xs": {
       "css": "--radius-xs",
       "type": "FLOAT",
-      "value": 4,
+      "value": 7,
       "scopes": ["CORNER_RADIUS"],
-      "description": "4. Checkboxes, tags, tiny tiles in rails, keyboard hints."
+      "description": "7. The smallest corner: 24 icon buttons, tags in rails, skeleton lines, Kbd. Nothing rounds under 7 (J56)."
     },
     "radius/sm": {
       "css": "--radius-sm",
       "type": "FLOAT",
-      "value": 5,
+      "value": 7,
       "scopes": ["CORNER_RADIUS"],
-      "description": "5. Nav items, menu rows, segmented tracks, the editor's Compact fields and 30 icon buttons, and every field and button inside the template editor through radius/control."
+      "description": "7. Compact fields and 30 icon buttons in the editor rails, and the editor's radius/control. Nothing rounds under 7 (J56)."
     },
     "radius/md": {
       "css": "--radius-md",
       "type": "FLOAT",
-      "value": 6,
+      "value": 7,
       "scopes": ["CORNER_RADIUS"],
-      "description": "6. Wells, thumbnails and tiles inside a card, alerts, the selection toolbar."
+      "description": "7. Wells, thumbnails and tiles inside a card, alerts, the selection toolbar. Nothing rounds under 7 (J56)."
     },
     "radius/lg": {
       "css": "--radius-lg",
       "type": "FLOAT",
-      "value": 8,
+      "value": 9,
       "scopes": ["CORNER_RADIUS"],
-      "description": "8. Frames inset inside a card (a result stage, a skeleton body), skeleton lines, and cards, panels and pop-ups inside the template editor through radius/card."
+      "description": "9. Frames inset inside a card (a result stage, a skeleton body), and cards, panels and pop-ups inside the template editor through radius/card."
     },
     "radius/xl": {
       "css": "--radius-xl",
@@ -2151,23 +2186,23 @@
     "radius/chip": {
       "css": "--radius-chip",
       "type": "FLOAT",
-      "value": 5,
+      "value": 7,
       "scopes": ["CORNER_RADIUS"],
-      "description": "5. Chips and option tiles; same curve as controls."
+      "description": "7 (radius/sm). Chips and option tiles; same curve as compact controls."
     },
     "radius/tile": {
       "css": "--radius-tile",
       "type": "FLOAT",
-      "value": 6,
+      "value": 7,
       "scopes": ["CORNER_RADIUS"],
-      "description": "6. Icon tiles inside option tiles and rows."
+      "description": "7 (radius/md). Icon tiles inside option tiles and rows."
     },
     "radius/tag": {
       "css": "--radius-tag",
       "type": "FLOAT",
-      "value": 4,
+      "value": 999,
       "scopes": ["CORNER_RADIUS"],
-      "description": "4. Tags."
+      "description": "Pills (radius/full). Tags."
     },
     "radius/composer": {
       "css": "--radius-composer",
@@ -2216,7 +2251,7 @@
       "type": "FLOAT",
       "value": 40,
       "scopes": ["WIDTH_HEIGHT"],
-      "description": "40. Sign-in and onboarding forms only; Attach and Send in the phone composer."
+      "description": "40. Sign-in and onboarding forms only."
     },
     "size/touch": {
       "css": "--size-touch",
@@ -2312,9 +2347,9 @@
     "focus/offset": {
       "css": "--focus-offset",
       "type": "FLOAT",
-      "value": 2,
+      "value": 1,
       "scopes": [],
-      "description": "Gap between a control and its focus ring."
+      "description": "1. Gap between a control and its focus ring."
     },
     "layout/sidebar-width": {
       "css": "--layout-sidebar-width",
@@ -2370,7 +2405,7 @@
       "type": "FLOAT",
       "value": 16,
       "scopes": ["FONT_SIZE"],
-      "description": "16px. Used by Title/Group, Touch/Value."
+      "description": "16px. Used by Title/Group."
     },
     "type/size/18": {
       "css": "--type-size-18",
@@ -2384,14 +2419,14 @@
       "type": "FLOAT",
       "value": 20,
       "scopes": ["FONT_SIZE"],
-      "description": "20px. Used by ."
+      "description": "20px. Used by Title/Page."
     },
     "type/size/28": {
       "css": "--type-size-28",
       "type": "FLOAT",
       "value": 28,
       "scopes": ["FONT_SIZE"],
-      "description": "28. Title/Page only (D42, CJ 2026-12-13)."
+      "description": "28. Title/Page only (CJ, 2026-12-13)."
     },
     "type/size/32": {
       "css": "--type-size-32",
@@ -2426,7 +2461,7 @@
       "type": "STRING",
       "value": "Inter",
       "scopes": ["FONT_FAMILY"],
-      "description": "Inter, the only interface face (decision D19). Template content uses the tenant's fonts."
+      "description": "Inter, the only interface face (decision D19). Template content uses the tenant’s fonts."
     },
     "motion/duration/instant": {
       "css": "--motion-duration-instant",
@@ -2505,7 +2540,7 @@
       "app": 40,
       "editor": 30,
       "scopes": ["WIDTH_HEIGHT"],
-      "description": "Height of a control in the current context: 40 in the app, 30 in the template editor. Buttons, dropdowns and fields reach it by hugging their 16 content line with space/control-y; Segmented controls and the outlined Stepper are fixed to it (J55)."
+      "description": "Height of a control in the current context: 40 in the app, 30 in the template editor. Buttons, dropdowns and fields reach it by hugging their content line with space/control-y; Segmented controls and the outlined Stepper are fixed to it (J55)."
     },
     "space/control-y": {
       "css": "--space-control-y",
@@ -2522,7 +2557,7 @@
       "weight": 600,
       "size": 32,
       "lineHeight": "38px",
-      "letterSpacing": "-4%",
+      "letterSpacing": "-3.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2531,7 +2566,7 @@
         "family": "font/sans"
       },
       "class": ".t-title-display",
-      "description": "The one hero line on a page (Generate's question). At most one per page."
+      "description": "The one hero line on a page (Generate's question). At most one per page. 32/38 at -3.5%."
     },
     "Title/Metric": {
       "family": "Inter",
@@ -2539,7 +2574,7 @@
       "weight": 600,
       "size": 32,
       "lineHeight": "38px",
-      "letterSpacing": "-4%",
+      "letterSpacing": "-3.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2556,7 +2591,7 @@
       "weight": 600,
       "size": 28,
       "lineHeight": "34px",
-      "letterSpacing": "-4%",
+      "letterSpacing": "-3.3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2565,7 +2600,7 @@
         "family": "font/sans"
       },
       "class": ".t-title-page",
-      "description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28 at -4% (CJ, 2026-12-13), so it clearly outranks section and group titles."
+      "description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28/34 at -3.3%, so it clearly outranks section and group titles."
     },
     "Title/Section": {
       "family": "Inter",
@@ -2573,7 +2608,7 @@
       "weight": 600,
       "size": 18,
       "lineHeight": "24px",
-      "letterSpacing": "-4%",
+      "letterSpacing": "-2.7%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2590,7 +2625,7 @@
       "weight": 600,
       "size": 16,
       "lineHeight": "22px",
-      "letterSpacing": "-4%",
+      "letterSpacing": "-2.5%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2607,7 +2642,7 @@
       "weight": 600,
       "size": 14,
       "lineHeight": "20px",
-      "letterSpacing": "-4%",
+      "letterSpacing": "-2.3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
@@ -2616,7 +2651,7 @@
         "family": "font/sans"
       },
       "class": ".t-title-card",
-      "description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L; tracks at -4% like every title (D41)."
+      "description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L, at -2.3%; titles track by size, from -3.5% at 32 to -2.3% at 14 (J57)."
     },
     "Label/L": {
       "family": "Inter",
@@ -2690,18 +2725,18 @@
       "family": "Inter",
       "style": "Medium",
       "weight": 500,
-      "size": 13,
+      "size": 14,
       "lineHeight": "18px",
-      "letterSpacing": "-2.2%",
+      "letterSpacing": "-2.3%",
       "textCase": "ORIGINAL",
       "leadingTrim": "CAP_HEIGHT",
       "bound": {
-        "size": "type/size/13",
+        "size": "type/size/14",
         "weight": "type/weight/medium",
         "family": "font/sans"
       },
       "class": ".t-label-m",
-      "description": "Buttons, nav items, chips, tabs, segments, row names."
+      "description": "Buttons, nav items, chips, tabs, segments, row names. 14/18 Medium at -2.3%."
     },
     "Label/S": {
       "family": "Inter",

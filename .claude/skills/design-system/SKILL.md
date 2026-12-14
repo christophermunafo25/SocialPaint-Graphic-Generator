@@ -27,11 +27,12 @@ Read values from Figma through the MCP server (`get_design_context`, `get_variab
 
 - Chrome is gray. Brand and tenant colors appear only as data marks, the logo mark and template content.
 - One Primary per view. Selected is `state/selected` under `text/primary`.
-- Default controls are 32 (`size/control-md`); Compact (30, 8px labels) is for the editor rails only.
+- Buttons, dropdowns and fields hug a 16 content line with 16 sides and 12 above and below, so they land on 40 and match each other (30 in the editor, 44 Touch on phones). Small buttons are 28. Compact (30, 8px labels) is for the editor rails only (J55).
 - Type-in fields are filled (`field/fill`) with no border, lighter than the surface in Dark. Selects are outlined and keep only the border in Dark.
-- Menus, Tooltips and Toasts are dark in both themes (`menu/*`). Settings pop-ups are light panels.
-- Cards are flat and lead with their thumbnail: the preview carries the `border/raised` hairline at `radius/lg`. Shadows only on what floats, through the `--elevation-*` styles.
-- Inter only, through the `.t-*` classes: titles Semi Bold, body 13. Tracking by size, -2% at the smallest, never 0%.
+- Tooltips and Toasts are dark in both themes (`menu/*`). Everything else that pops up (menus, pop-ups, dialogs, Sheets) and the floating bars are glass: the surface beneath at 65% with `--elevation-glass`; dialogs and Sheets sit on `--surface-backdrop` with `--elevation-backdrop` (J48). Every dialog starts with the Dialog header (J59).
+- Cards are solid `surface/card` with `--elevation-card` and no border; a linked card lifts to `--elevation-card-hover` on hover with no animation. A card that shows a graphic holds it inside 8 of padding at `radius/xl`, with the copy under it in the card (J49, J50, J54). Tiles inside cards stay flat.
+- Inter only, through the `.t-*` classes: titles Semi Bold, body 13, Label/M 14. Tracking by size for every style, titles included: -2% at the smallest, -3.5% at 32, never 0% (J57).
+- Nothing rounds under 7 (J56). Inner corners are the outer minus the padding, floored at 7.
 - Text never clips: no `overflow: hidden`, fixed height or line clamp that cuts a glyph; truncation keeps its full text in a Tooltip.
 - Solar icons from `@/app/components/icons`. No Lucide, sparkles or emoji.
 - Spacing from `foundations.md` section 3, every value a `space/*` token. No hex in TSX.

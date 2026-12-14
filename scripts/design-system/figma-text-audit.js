@@ -16,8 +16,8 @@
 //   stale     auto-width text whose box is narrower than what it renders
 //             (fix: set its characters again)
 //   tracking  Inter text whose letter spacing is off the size scale in
-//             docs/design-system/foundations.md section 2, or a Title style
-//             off -4% (D41)
+//             docs/design-system/foundations.md section 2 (Titles included,
+//             J57), outside copies scaled down as specimens
 //
 // Why the clones: absoluteRenderBounds is already cut by every clipping
 // ancestor, so comparing it with those ancestors finds nothing. The audit
@@ -27,12 +27,13 @@
 // Every count should be 0. On 2026-12-11 the first run of this method found
 // 270 placements of text cut by 141 layout frames that clipped by default,
 // and 15 truncating text layers; all were fixed and the next run found 0
-// across 2,031 text layers. docs/design-system/design-code.md section 5 says
-// when to run it.
+// across 2,031 text layers. On 2026-12-13 a run outside Explorations found
+// 6 clipping frames, 12 truncating layers in the Draft and Asset cards,
+// Template card names and Variation labels running past their columns, and
+// 28 scaled specimen copies the tracking check now skips; all were fixed and
+// the next run found 0 across 14,301 text layers. Explorations is not
+// audited. docs/design-system/design-code.md section 5 says when to run it.
 
-// Every Title style tracks at -4% whatever its size (D41).
-const TITLE_TRACKING = -4;
-const styleNames = {};
 const TRACKING = {
   8: -2,
   11: -2,
@@ -42,6 +43,7 @@ const TRACKING = {
   16: -2.5,
   18: -2.7,
   20: -2.9,
+  28: -3.3,
   32: -3.5,
 };
 
@@ -66,6 +68,8 @@ async function auditText() {
   };
   const offsets = new Map();
   for (const page of figma.root.children) {
+    // Explorations and the Training archive are not part of the system.
+    if (page.name === "Explorations" || page.name.startsWith("Training")) continue;
     await page.loadAsync();
     const counts = {
       page: page.name,
@@ -161,18 +165,20 @@ async function auditText() {
       const font = t.fontName;
       const size = t.fontSize;
       const ls = t.letterSpacing;
+      // A copy scaled down as a specimen shrinks the size but keeps the
+      // percent tracking of the style it was drawn in, so it is skipped.
+      let scaled = false;
+      for (let a = t.parent; a && a.type !== "PAGE"; a = a.parent) {
+        if (a.type === "INSTANCE" && Math.abs((a.scaleFactor ?? 1) - 1) > 0.001) scaled = true;
+      }
       if (
+        !scaled &&
         font !== figma.mixed &&
         font.family === "Inter" &&
         size !== figma.mixed &&
         ls !== figma.mixed
       ) {
-        const styleName =
-          typeof t.textStyleId === "string" && t.textStyleId
-            ? (styleNames[t.textStyleId] ??=
-                (await figma.getStyleByIdAsync(t.textStyleId))?.name ?? "")
-            : "";
-        const want = styleName.startsWith("Title/") ? TITLE_TRACKING : TRACKING[size];
+        const want = TRACKING[size];
         const got = ls.unit === "PERCENT" ? ls.value : (ls.value / size) * 100;
         if (want !== undefined && Math.abs(got - want) > 0.05) {
           counts.tracking++;

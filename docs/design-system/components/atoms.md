@@ -328,11 +328,11 @@ One option inside a Segmented control. Never used alone.
 
 **Properties.** Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).
 
-**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 28 in a 32 track (Default), 26 in a 30 track (Compact).
+**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in the 40 track (Default), 26 in the 30 track (Compact). Corners radius/md (7), concentric with the radius/lg (9) track at its 2 inset.
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.
+**Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.
 
 <a id="tab"></a>
 
@@ -432,7 +432,7 @@ Counts small whole numbers.
 
 **Properties.** Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).
 
-**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.
+**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined default: 40 tall (size/control), with 32 icon buttons 4 from the edge at radius/xs (7).
 
 **Accessibility.** role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.
 

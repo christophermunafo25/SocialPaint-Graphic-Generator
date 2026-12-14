@@ -32,8 +32,10 @@
     "alpha": {
       "ink-45": { "$type": "color", "$value": "#0B0B0C73" },
       "ink-50": { "$type": "color", "$value": "#0B0B0C80" },
+      "gray-900-50": { "$type": "color", "$value": "#0F0F0F80" },
       "ink-72": { "$type": "color", "$value": "#0B0B0CB8" },
       "white-10": { "$type": "color", "$value": "#FFFFFF1A" },
+      "white-5": { "$type": "color", "$value": "#FFFFFF0D" },
       "white-45": { "$type": "color", "$value": "#FFFFFF73" },
       "white-60": { "$type": "color", "$value": "#FFFFFF99" },
       "black-3": { "$type": "color", "$value": "#00000008" },
@@ -52,7 +54,8 @@
       "slime": { "$type": "color", "$value": "#2BFFA3" },
       "deep-moss": { "$type": "color", "$value": "#123D34" },
       "lime": { "$type": "color", "$value": "#BCFFDA" },
-      "mint": { "$type": "color", "$value": "#E6FFF1" }
+      "mint": { "$type": "color", "$value": "#E6FFF1" },
+      "moss-wash": { "$type": "color", "$value": "#122A25" }
     },
     "blue": {
       "lapis": { "$type": "color", "$value": "#6EBBFF" },
@@ -119,19 +122,19 @@
         "$type": "color",
         "$value": "{primitive.gray.0}",
         "$extensions": {
-          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.880}" },
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.870}" },
           "ai.socialpaint.css": "--surface-raised"
         },
-        "$description": "Light surfaces that float: pop-ups, open selects, dialogs, the editor top bar and stage controls. Menus are dark (menu/surface), not raised."
+        "$description": "Panels and top bars that sit on the page, the editor top bar and stage controls, and the solid fallback for glass under reduced transparency. Menus, pop-ups, dialogs and Sheets are glass (J48)."
       },
       "card": {
         "$type": "color",
         "$value": "{primitive.gray.0}",
         "$extensions": {
-          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.890}" },
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.870}" },
           "ai.socialpaint.css": "--surface-card"
         },
-        "$description": "Cards, settings cards, panels inside a page. Flat: a border/raised hairline and no shadow."
+        "$description": "Cards, settings cards and panels inside a page: solid, with Elevation/Card and no border (J49)."
       },
       "sunken": {
         "$type": "color",
@@ -226,13 +229,25 @@
         },
         "$description": "The light dim behind a glass Modal, dialog or phone Sheet, with Elevation/Backdrop blurring the page under it (J48). surface/scrim stays for dimming photos."
       },
+      "wash": {
+        "$type": "color",
+        "$value": "{primitive.green.mint}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.green.mint}",
+            "dark": "{primitive.green.moss-wash}"
+          },
+          "ai.socialpaint.css": "--surface-wash"
+        },
+        "$description": "The soft green at the top of the Generate home (Option B): green/mint in Light; in Dark, deep moss mixed about halfway into surface/shell (#122A25) so it reads as a tint, not a field. Fades into surface/shell. Interface ground only, never template content."
+      },
       "skeleton": {
         "$type": "color",
         "$value": "{primitive.gray.150}",
         "$extensions": {
           "ai.socialpaint.modes": {
             "light": "{primitive.gray.150}",
-            "dark": "{primitive.gray.850}"
+            "dark": "{primitive.gray.800}"
           },
           "ai.socialpaint.css": "--surface-skeleton"
         },
@@ -430,15 +445,15 @@
       },
       "focus": {
         "$type": "color",
-        "$value": "{primitive.gray.900}",
+        "$value": "{primitive.alpha.gray-900-50}",
         "$extensions": {
           "ai.socialpaint.modes": {
-            "light": "{primitive.gray.900}",
+            "light": "{primitive.alpha.gray-900-50}",
             "dark": "{primitive.gray.50}"
           },
           "ai.socialpaint.css": "--border-focus"
         },
-        "$description": "The focus ring."
+        "$description": "The focus ring: gray/900 at 50% in Light, gray/50 in Dark."
       }
     },
     "focus": {
@@ -651,7 +666,7 @@
         "$type": "color",
         "$value": "{primitive.gray.0}",
         "$extensions": {
-          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.880}" },
+          "ai.socialpaint.modes": { "light": "{primitive.gray.0}", "dark": "{primitive.gray.870}" },
           "ai.socialpaint.css": "--action-neutral"
         },
         "$description": "Fill of the neutral button. Works on the page and on raised surfaces, so one neutral button covers both."
@@ -781,7 +796,7 @@
         "$extensions": {
           "ai.socialpaint.modes": {
             "light": "{primitive.alpha.black-4}",
-            "dark": "{primitive.gray.870}"
+            "dark": "{primitive.alpha.white-5}"
           },
           "ai.socialpaint.css": "--state-hover"
         },
@@ -939,23 +954,23 @@
     "status": {
       "positive-surface": {
         "$type": "color",
-        "$value": "{primitive.green.deep-moss}",
+        "$value": "{primitive.gray.200}",
         "$extensions": {
           "ai.socialpaint.modes": {
-            "light": "{primitive.green.deep-moss}",
+            "light": "{primitive.gray.200}",
             "dark": "{primitive.gray.800}"
           },
           "ai.socialpaint.css": "--status-positive-surface"
         },
-        "$description": "Fill of a Positive badge (Published). Deep Moss in Light."
+        "$description": "Fill of a Positive badge (Published): gray/200 in Light, gray/800 in Dark; the badge word carries the meaning."
       },
       "positive-text": {
         "$type": "color",
-        "$value": "{primitive.green.slime}",
+        "$value": "{color.text.primary}",
         "$extensions": {
           "ai.socialpaint.modes": {
-            "light": "{primitive.green.slime}",
-            "dark": "{primitive.green.slime}"
+            "light": "{color.text.primary}",
+            "dark": "{color.text.primary}"
           },
           "ai.socialpaint.css": "--status-positive-text"
         },
@@ -963,23 +978,23 @@
       },
       "active-surface": {
         "$type": "color",
-        "$value": "{primitive.green.lime}",
+        "$value": "{primitive.gray.200}",
         "$extensions": {
           "ai.socialpaint.modes": {
-            "light": "{primitive.green.lime}",
+            "light": "{primitive.gray.200}",
             "dark": "{primitive.gray.800}"
           },
           "ai.socialpaint.css": "--status-active-surface"
         },
-        "$description": "Fill of an Active badge (Live, Current)."
+        "$description": "Fill of an Active badge (Live, Current): gray/200 in Light, gray/800 in Dark."
       },
       "active-text": {
         "$type": "color",
-        "$value": "{primitive.green.deep-moss}",
+        "$value": "{color.text.primary}",
         "$extensions": {
           "ai.socialpaint.modes": {
-            "light": "{primitive.green.deep-moss}",
-            "dark": "{primitive.green.slime}"
+            "light": "{color.text.primary}",
+            "dark": "{color.text.primary}"
           },
           "ai.socialpaint.css": "--status-active-text"
         },
@@ -1208,7 +1223,7 @@
         "$extensions": {
           "ai.socialpaint.modes": {
             "light": "{primitive.green.lime}",
-            "dark": "{primitive.green.lime}"
+            "dark": "{primitive.green.deep-moss}"
           },
           "ai.socialpaint.css": "--tint-green"
         },
@@ -1270,7 +1285,7 @@
         "$extensions": {
           "ai.socialpaint.modes": {
             "light": "{primitive.green.mint}",
-            "dark": "{primitive.green.mint}"
+            "dark": "{color.surface.wash}"
           },
           "ai.socialpaint.css": "--wash-green"
         },
@@ -1435,7 +1450,7 @@
           },
           "ai.socialpaint.css": "--glass-edge"
         },
-        "$description": "The glass hairlines at the left and right edges, 0.25 inner shadows in Elevation/Glass: black at 35% in Light, white at 10% in Dark (J40)."
+        "$description": "The hairline at the left and right edges of floating glass: black at 35% in Light, white at 10% in Dark."
       },
       "shadow": {
         "$type": "color",
@@ -1531,6 +1546,12 @@
         "$extensions": { "ai.socialpaint.css": "--space-96" },
         "$description": "Top padding of a centered hero (Generate)."
       },
+      "112": {
+        "$type": "dimension",
+        "$value": "112px",
+        "$extensions": { "ai.socialpaint.css": "--space-112" },
+        "$description": "Scroll-end room under content that sits behind a floating footer (21 inset + 66 footer + 24 gap, rounded to the scale)."
+      },
       "control-y-touch": {
         "$type": "dimension",
         "$value": "14px",
@@ -1541,27 +1562,27 @@
     "radius": {
       "xs": {
         "$type": "dimension",
-        "$value": "4px",
+        "$value": "7px",
         "$extensions": { "ai.socialpaint.css": "--radius-xs" },
-        "$description": "4. Checkboxes, tags, tiny tiles in rails, keyboard hints."
+        "$description": "7. The smallest corner: 24 icon buttons, tags in rails, skeleton lines, Kbd. Nothing rounds under 7 (J56)."
       },
       "sm": {
         "$type": "dimension",
-        "$value": "5px",
+        "$value": "7px",
         "$extensions": { "ai.socialpaint.css": "--radius-sm" },
-        "$description": "5. Nav items, menu rows, segmented tracks, the editor's Compact fields and 30 icon buttons, and every field and button inside the template editor through radius/control."
+        "$description": "7. Compact fields and 30 icon buttons in the editor rails, and the editor's radius/control. Nothing rounds under 7 (J56)."
       },
       "md": {
         "$type": "dimension",
-        "$value": "6px",
+        "$value": "7px",
         "$extensions": { "ai.socialpaint.css": "--radius-md" },
-        "$description": "6. Wells, thumbnails and tiles inside a card, alerts, the selection toolbar."
+        "$description": "7. Wells, thumbnails and tiles inside a card, alerts, the selection toolbar. Nothing rounds under 7 (J56)."
       },
       "lg": {
         "$type": "dimension",
-        "$value": "8px",
+        "$value": "9px",
         "$extensions": { "ai.socialpaint.css": "--radius-lg" },
-        "$description": "8. Frames inset inside a card (a result stage, a skeleton body), skeleton lines, and cards, panels and pop-ups inside the template editor through radius/card."
+        "$description": "9. Frames inset inside a card (a result stage, a skeleton body), and cards, panels and pop-ups inside the template editor through radius/card."
       },
       "xl": {
         "$type": "dimension",
@@ -1577,21 +1598,21 @@
       },
       "chip": {
         "$type": "dimension",
-        "$value": "5px",
+        "$value": "7px",
         "$extensions": { "ai.socialpaint.css": "--radius-chip" },
-        "$description": "5. Chips and option tiles; same curve as controls."
+        "$description": "7 (radius/sm). Chips and option tiles; same curve as compact controls."
       },
       "tile": {
         "$type": "dimension",
-        "$value": "6px",
+        "$value": "7px",
         "$extensions": { "ai.socialpaint.css": "--radius-tile" },
-        "$description": "6. Icon tiles inside option tiles and rows."
+        "$description": "7 (radius/md). Icon tiles inside option tiles and rows."
       },
       "tag": {
         "$type": "dimension",
-        "$value": "4px",
+        "$value": "999px",
         "$extensions": { "ai.socialpaint.css": "--radius-tag" },
-        "$description": "4. Tags."
+        "$description": "Pills (radius/full). Tags."
       },
       "composer": {
         "$type": "dimension",
@@ -1635,7 +1656,7 @@
         "$type": "dimension",
         "$value": "40px",
         "$extensions": { "ai.socialpaint.css": "--size-control-lg" },
-        "$description": "40. Sign-in and onboarding forms only; Attach and Send in the phone composer."
+        "$description": "40. Sign-in and onboarding forms only."
       },
       "touch": {
         "$type": "dimension",
@@ -1715,9 +1736,9 @@
     "focus": {
       "offset": {
         "$type": "dimension",
-        "$value": "2px",
+        "$value": "1px",
         "$extensions": { "ai.socialpaint.css": "--focus-offset" },
-        "$description": "Gap between a control and its focus ring."
+        "$description": "1. Gap between a control and its focus ring."
       }
     },
     "layout": {
@@ -1770,7 +1791,7 @@
           "$type": "dimension",
           "$value": "16px",
           "$extensions": { "ai.socialpaint.css": "--type-size-16" },
-          "$description": "16px. Used by Title/Group, Touch/Value."
+          "$description": "16px. Used by Title/Group."
         },
         "18": {
           "$type": "dimension",
@@ -1782,13 +1803,13 @@
           "$type": "dimension",
           "$value": "20px",
           "$extensions": { "ai.socialpaint.css": "--type-size-20" },
-          "$description": "20px. Used by ."
+          "$description": "20px. Used by Title/Page."
         },
         "28": {
           "$type": "dimension",
           "$value": "28px",
           "$extensions": { "ai.socialpaint.css": "--type-size-28" },
-          "$description": "28. Title/Page only (D42, CJ 2026-12-13)."
+          "$description": "28. Title/Page only (CJ, 2026-12-13)."
         },
         "32": {
           "$type": "dimension",
@@ -1823,7 +1844,7 @@
         "$type": "fontFamily",
         "$value": "Inter",
         "$extensions": { "ai.socialpaint.css": "--font-sans" },
-        "$description": "Inter, the only interface face (decision D19). Template content uses the tenant's fonts."
+        "$description": "Inter, the only interface face (decision D19). Template content uses the tenant’s fonts."
       }
     },
     "motion": {
@@ -1910,7 +1931,7 @@
           "ai.socialpaint.modes": { "app": "40px", "editor": "30px" },
           "ai.socialpaint.css": "--size-control"
         },
-        "$description": "Height of a control in the current context: 40 in the app, 30 in the template editor. Buttons, dropdowns and fields reach it by hugging their 16 content line with space/control-y; Segmented controls and the outlined Stepper are fixed to it (J55)."
+        "$description": "Height of a control in the current context: 40 in the app, 30 in the template editor. Buttons, dropdowns and fields reach it by hugging their content line with space/control-y; Segmented controls and the outlined Stepper are fixed to it (J55)."
       }
     },
     "space": {
@@ -1934,9 +1955,9 @@
           "fontWeight": 600,
           "fontSize": "32px",
           "lineHeight": "38px",
-          "letterSpacing": "-4%"
+          "letterSpacing": "-3.5%"
         },
-        "$description": "The one hero line on a page (Generate's question). At most one per page.",
+        "$description": "The one hero line on a page (Generate's question). At most one per page. 32/38 at -3.5%.",
         "$extensions": { "ai.socialpaint.class": ".t-title-display" }
       },
       "Metric": {
@@ -1946,7 +1967,7 @@
           "fontWeight": 600,
           "fontSize": "32px",
           "lineHeight": "38px",
-          "letterSpacing": "-4%"
+          "letterSpacing": "-3.5%"
         },
         "$description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display; always tabular figures.",
         "$extensions": { "ai.socialpaint.class": ".t-title-metric" }
@@ -1958,9 +1979,9 @@
           "fontWeight": 600,
           "fontSize": "28px",
           "lineHeight": "34px",
-          "letterSpacing": "-4%"
+          "letterSpacing": "-3.3%"
         },
-        "$description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28 at -4% (CJ, 2026-12-13), so it clearly outranks section and group titles.",
+        "$description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28/34 at -3.3%, so it clearly outranks section and group titles.",
         "$extensions": { "ai.socialpaint.class": ".t-title-page" }
       },
       "Section": {
@@ -1970,7 +1991,7 @@
           "fontWeight": 600,
           "fontSize": "18px",
           "lineHeight": "24px",
-          "letterSpacing": "-4%"
+          "letterSpacing": "-2.7%"
         },
         "$description": "A section title inside a long page.",
         "$extensions": { "ai.socialpaint.class": ".t-title-section" }
@@ -1982,7 +2003,7 @@
           "fontWeight": 600,
           "fontSize": "16px",
           "lineHeight": "22px",
-          "letterSpacing": "-4%"
+          "letterSpacing": "-2.5%"
         },
         "$description": "Group titles and Section heading on long pages.",
         "$extensions": { "ai.socialpaint.class": ".t-title-group" }
@@ -1994,9 +2015,9 @@
           "fontWeight": 600,
           "fontSize": "14px",
           "lineHeight": "20px",
-          "letterSpacing": "-4%"
+          "letterSpacing": "-2.3%"
         },
-        "$description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L; tracks at -4% like every title (D41).",
+        "$description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L, at -2.3%; titles track by size, from -3.5% at 32 to -2.3% at 14 (J57).",
         "$extensions": { "ai.socialpaint.class": ".t-title-card" }
       }
     },
@@ -2018,11 +2039,11 @@
         "$value": {
           "fontFamily": "Inter",
           "fontWeight": 500,
-          "fontSize": "13px",
+          "fontSize": "14px",
           "lineHeight": "18px",
-          "letterSpacing": "-2.2%"
+          "letterSpacing": "-2.3%"
         },
-        "$description": "Buttons, nav items, chips, tabs, segments, row names.",
+        "$description": "Buttons, nav items, chips, tabs, segments, row names. 14/18 Medium at -2.3%.",
         "$extensions": { "ai.socialpaint.class": ".t-label-m" }
       },
       "S": {

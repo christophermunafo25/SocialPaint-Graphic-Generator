@@ -30,10 +30,11 @@ The shared molecules and organisms every area uses match the library: filled fie
 | [Save status](../../design-system/components/molecules.md#save-status) | Molecule | Spec | `34:375` | `BrandDetailHeader` |
 | [Error state](../../design-system/components/molecules.md#error-state) | Molecule | Spec | `34:408` | `ErrorState` |
 | [Menu](../../design-system/components/organisms.md#menu) | Organism | Spec | `10:214` | `Menu` |
+| [Dialog header](../../design-system/components/molecules.md#dialog-header) | Molecule | Spec | `2227:33603` | New: `ModalHeader` |
 | [Modal](../../design-system/components/organisms.md#modal) | Organism | Spec | `10:290` | `Modal` |
 | [Card](../../design-system/components/organisms.md#card) | Organism | Spec | `10:346` | `Card` |
 | [Confirm dialog](../../design-system/components/organisms.md#confirm-dialog) | Organism | Spec | `2174:2268` | `ConfirmModal` |
-| [Image source dialog](../../design-system/components/organisms.md#image-source-dialog) | Organism | Spec | `2174:2339` | `ImageSourceDialog` |
+| [Replace image dialog](../../design-system/components/organisms.md#replace-image-dialog) | Organism | Spec | `2174:2339` | `ImageSourceDialog` |
 | [Image cropper](../../design-system/components/organisms.md#image-cropper) | Organism | Spec | `2174:2361` | `ImageCropper` |
 
 - **Field**: Default (Label/S on `text/primary`, 12 above, fields 16 apart) and Compact (Compact/Field label on `text/field-label`, 8 above). No helper text; errors under the control in Caption/M.

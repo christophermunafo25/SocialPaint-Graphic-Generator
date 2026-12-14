@@ -32,7 +32,7 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | L9 | Brand Studio | The overview and every manager (11 Spec components, 23 Roadmap or Exploration left out) (`PHASE-L9.md`) | Every `/brand-studio` route restyled, layout and function kept (D10) | | Not started |
 | L10 | Insights | Filters, summary, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`) | `/insights` matches | | Not started |
 | L11 | Settings, sign in and onboarding | Settings nav and cards, and the sign in and onboarding screens (`PHASE-L11.md`) | `/settings/*`, sign in and `/onboarding` match | | Not started |
-| L13 | Phones and tablets | Touch density, the Tab bar, Phone header, Action bar, Sheet and Touch row, the member screens, More and quick edit below 1024. Runs after L11 and before the L12 sweep (`PHASE-L13.md`) | Every route at 390 and 768 has no horizontal scroll, nothing under a fixed bar, no clipped text and 44 targets; the member routes, More and quick edit match their Phone patterns | Fidelity checker passes; CJ reviews the 390 captures | Not started |
+| L13 | Phones and tablets | Touch density, the Tab bar, Phone header, Action bar, Sheet and Touch row, the member screens, Profile, Studio and quick edit below 1024. Runs after L11 and before the L12 sweep (`PHASE-L13.md`) | Every route at 390 and 768 has no horizontal scroll, nothing under a fixed bar, no clipped text and 44 targets; the member routes, More and quick edit match their Phone patterns | Fidelity checker passes; CJ reviews the 390 captures | Not started |
 | L12 | Sweep | Dark mode, accessibility and clipping across every route; deprecated names removed; the readiness tests again; the release line (`PHASE-L12.md`) | No drift item open except planned ones; 20 of 20 tests | CJ reviews the sweep | Not started |
 
 Each phase updates its Status here ("In review (#NNN)", then "Done (#NNN)") and the known drift table in `docs/design-system/design-code.md` section 4.
@@ -99,10 +99,11 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Save status](../../design-system/components/molecules.md#save-status) | Molecule | Spec | `34:375` | `BrandDetailHeader` |
 | [Error state](../../design-system/components/molecules.md#error-state) | Molecule | Spec | `34:408` | `ErrorState` |
 | [Menu](../../design-system/components/organisms.md#menu) | Organism | Spec | `10:214` | `Menu` |
+| [Dialog header](../../design-system/components/molecules.md#dialog-header) | Molecule | Spec | `2227:33603` | None yet (`ModalHeader`) |
 | [Modal](../../design-system/components/organisms.md#modal) | Organism | Spec | `10:290` | `Modal` |
 | [Card](../../design-system/components/organisms.md#card) | Organism | Spec | `10:346` | `Card` |
 | [Confirm dialog](../../design-system/components/organisms.md#confirm-dialog) | Organism | Spec | `2174:2268` | `ConfirmModal` |
-| [Image source dialog](../../design-system/components/organisms.md#image-source-dialog) | Organism | Spec | `2174:2339` | `ImageSourceDialog` |
+| [Replace image dialog](../../design-system/components/organisms.md#replace-image-dialog) | Organism | Spec | `2174:2339` | `ImageSourceDialog` |
 | [Image cropper](../../design-system/components/organisms.md#image-cropper) | Organism | Spec | `2174:2361` | `ImageCropper` |
 
 ### L4
@@ -159,7 +160,7 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Row link](../../design-system/components/molecules.md#row-link) | Molecule | Spec | `18:295` | `TemplateHubPage` |
 | [Template list row](../../design-system/components/molecules.md#template-list-row) | Molecule | Spec | `36:672` | `AdminTemplates` |
 | [Filter bar](../../design-system/components/patterns.md#filter-bar) | Pattern | Spec | `21:89` | `AdminTemplates` |
-| [Draft card](../../design-system/components/patterns.md#draft-card) | Pattern | Roadmap | `21:88` | None yet |
+| [Draft card](../../design-system/components/patterns.md#draft-card) | Pattern | Roadmap | `2102:3084` | None yet |
 | [Sources row](../../design-system/components/patterns.md#sources-row) | Pattern | Spec | `21:200` | `NewTemplatePage` |
 | [Size tile](../../design-system/components/patterns.md#size-tile) | Pattern | Spec | `21:228` | `NewTemplatePage` |
 | [Hub card/Sizes and variations](../../design-system/components/patterns.md#hub-card-sizes-and-variations) | Pattern | Spec | `23:165` | `TemplateHubPage` |
@@ -275,7 +276,7 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Insights summary](../../design-system/components/patterns.md#insights-summary) | Pattern | Spec | `41:2646` | `Dashboard` |
 | [Insights filters](../../design-system/components/patterns.md#insights-filters) | Pattern | Spec | `41:2657` | `FilterMenu` |
 | [Stat row](../../design-system/components/patterns.md#stat-row) | Pattern | Spec | `41:2686` | `Dashboard` |
-| [Chart card](../../design-system/components/patterns.md#chart-card) | Pattern | Spec | `41:2758` | `TrendCard` |
+| [Chart card](../../design-system/components/patterns.md#chart-card) | Pattern | Spec | `2090:3030` | `TrendCard` |
 | [Ranked list card](../../design-system/components/patterns.md#ranked-list-card) | Pattern | Spec | `41:2812` | `TopTemplatesCard` |
 
 ### L11
@@ -308,7 +309,8 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Phone/Fill](../../design-system/components/patterns.md#phone-fill) | Pattern | Spec | `2054:544` | The fill page and public link at 390 |
 | [Phone/Generate](../../design-system/components/patterns.md#phone-generate) | Pattern | Spec | `2055:382` | `GeneratePage` at 390 |
 | [Phone/Generate thread](../../design-system/components/patterns.md#phone-generate-thread) | Pattern | Spec | `2055:550` | The chat thread at 390 |
-| [Phone/More](../../design-system/components/patterns.md#phone-more) | Pattern | Spec | `2056:527` | The menu drawer |
+| [Phone/Profile](../../design-system/components/patterns.md#phone-profile) | Pattern | Spec | `2056:527` | The menu drawer |
+| [Phone/Studio](../../design-system/components/patterns.md#phone-studio) | Pattern | Spec | `2149:1859` | None yet |
 | [Phone/Quick edit](../../design-system/components/patterns.md#phone-quick-edit) | Pattern | Spec | `2056:910` | "The builder needs a bigger screen" |
 | [Phone shell](../../design-system/components/patterns.md#phone-shell) | Pattern | Spec | `2127:3301` | `AppShell` |
 

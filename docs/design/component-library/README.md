@@ -31,7 +31,7 @@ The file is organized like the product (D43): a docs sheet on the left of each p
 | Inputs & forms | `1:4` | Fields, Selects, choices, Stepper, Upload |
 | Navigation & shell | `1:5` | Sidebar, Nav item, Page header, Tabs, the phone Tab bar and Phone header |
 | Status & feedback | `2108:3346` | Badges, tags, save status, skeletons, alerts, Toasts, empty and error states, the field crash fallback |
-| Overlays & menus | `2108:3347` | Menus (floating glass, J40), Tooltip, Modal, Sheet, Confirm dialog, Image source dialog, Image cropper |
+| Overlays & menus | `2108:3347` | Menus (floating glass, J40), Tooltip, Modal, Sheet, Confirm dialog, Replace image dialog, Image cropper |
 | Cards, rows & data | `2108:3348` | Card, table and link rows, Touch row, Metric, Avatar |
 | Templates & brand | `2108:3349` | Preview well, Template card, Variation tile, Swatch, Color dot |
 | Home | `16:4` | Template shelf, Fill layout, Fill panel, Bulk fill drop zone, Bulk export card |

@@ -16,7 +16,7 @@ The admin library, New template, the template page and the public link page edit
 | [Row link](../../design-system/components/molecules.md#row-link) | Molecule | Spec | `18:295` | `TemplateHubPage` |
 | [Template list row](../../design-system/components/molecules.md#template-list-row) | Molecule | Spec | `36:672` | `AdminTemplates` |
 | [Filter bar](../../design-system/components/patterns.md#filter-bar) | Pattern | Spec | `21:89` | `AdminTemplates` |
-| [Draft card](../../design-system/components/patterns.md#draft-card) | Pattern | Roadmap | `21:88` | None yet |
+| [Draft card](../../design-system/components/patterns.md#draft-card) | Pattern | Roadmap | `2102:3084` | None yet |
 | [Sources row](../../design-system/components/patterns.md#sources-row) | Pattern | Spec | `21:200` | `NewTemplatePage` |
 | [Size tile](../../design-system/components/patterns.md#size-tile) | Pattern | Spec | `21:228` | `NewTemplatePage` |
 | [Hub card/Sizes and variations](../../design-system/components/patterns.md#hub-card-sizes-and-variations) | Pattern | Spec | `23:165` | `TemplateHubPage` |
