@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { ArrowLeftIcon, CheckIcon, ImagesIcon, UploadIcon } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { SignedImg } from "./SignedImg";
-import { Button, Modal, OptionTile, SegmentedControl } from "./primitives";
+import { Button, Modal, ModalActions, OptionTile, SegmentedControl } from "./primitives";
 
 /** The brand assets a picture can come from: logos and any uploaded images. */
 export const pickableAssets = (assets: BrandAsset[]): BrandAsset[] =>
@@ -142,6 +142,45 @@ function BrandAssetGrid({
   );
 }
 
+/** The brand's logos and images in the Image source dialog (2174:2339):
+ * square tiles at radius/md, four across and 8 apart. A logo sits on
+ * surface/sunken; a photo fills its tile. The picked one shows the focus
+ * ring. */
+function DialogAssetGrid({
+  assets,
+  selectedUrl,
+  onPick,
+}: {
+  assets: BrandAsset[];
+  selectedUrl?: string;
+  onPick(asset: BrandAsset): void;
+}) {
+  return (
+    <div role="listbox" aria-label="Brand images" className="ui-image-source__grid">
+      {assets.map((asset) => {
+        const name = asset.name.replace(/\.[^.]+$/, "");
+        const selected = Boolean(selectedUrl) && asset.url === selectedUrl;
+        return (
+          <button
+            key={asset.id}
+            type="button"
+            role="option"
+            aria-selected={selected}
+            aria-label={name}
+            title={name}
+            onClick={() => onPick(asset)}
+            className="ui-reset ui-ring ui-image-source__asset"
+            data-kind={asset.kind}
+            data-selected={selected || undefined}
+          >
+            <SignedImg src={asset.url} alt="" draggable={false} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 interface ImageSourceDialogProps {
   open: boolean;
   onClose(): void;
@@ -215,14 +254,8 @@ export function ImageSourceDialog({
         target?.focus({ preventScroll: true });
       }}
     >
-      <p className="t-body-m sp-st-confirm__body">
-        {showingBrand
-          ? "Pick one of your brand's logos or images."
-          : "Where should the new image come from?"}
-      </p>
-
       {showingBrand ? (
-        <BrandAssetGrid
+        <DialogAssetGrid
           assets={assets}
           selectedUrl={selectedUrl}
           onPick={(asset) => {
@@ -231,7 +264,7 @@ export function ImageSourceDialog({
           }}
         />
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-8)" }}>
+        <div className="ui-image-source__options">
           {assets.length > 0 && (
             <OptionTile
               label="Your brand"
@@ -264,19 +297,13 @@ export function ImageSourceDialog({
         </div>
       )}
 
-      <div
-        className="sp-st-confirm__actions"
-        style={showingBrand ? { justifyContent: "space-between" } : undefined}
-      >
-        {showingBrand && (
+      {showingBrand && (
+        <ModalActions className="ui-image-source__actions">
           <Button kind="neutral" icon={ArrowLeftIcon} onClick={() => setShowingBrand(false)}>
             Back
           </Button>
-        )}
-        <Button kind="neutral" onClick={close}>
-          Cancel
-        </Button>
-      </div>
+        </ModalActions>
+      )}
     </Modal>
   );
 }

@@ -81,6 +81,37 @@ function MenuItemContent({ icon: Icon, children, meta, chevron, selected }: Menu
   );
 }
 
+/** Menu row (36:807): a row that opens a choice of its own, the current value
+ *  in Caption/M on text/secondary before a 14 chevron. The label is Label/S.
+ *  It is a plain button, so a hand-built panel (the Composer's attach menu)
+ *  can lay its rows out and move focus itself. */
+export interface MenuRowProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
+  icon: React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  value?: string;
+  chevron?: boolean;
+}
+
+export function MenuRow({
+  icon: Icon,
+  label,
+  value,
+  chevron = true,
+  className,
+  ...rest
+}: MenuRowProps) {
+  return (
+    <button type="button" className={cx("ui-reset ui-menu-item ui-menu-row", className)} {...rest}>
+      <Icon size={16} className="ui-icon" aria-hidden />
+      <span className="ui-menu-item__label t-label-s">{label}</span>
+      {value && <span className="ui-menu-item__meta t-caption-m">{value}</span>}
+      {chevron && (
+        <ChevronRightIcon size={14} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+    </button>
+  );
+}
+
 export interface MenuItemProps extends MenuItemContentProps {
   onSelect?(event: Event): void;
   disabled?: boolean;
@@ -105,7 +136,7 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
 
 /** A group's heading inside a menu, in Label/XS. */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
+  return <DropdownMenu.Label className="ui-menu-label t-caption-s">{children}</DropdownMenu.Label>;
 }
 
 /** The hairline between a menu's groups. */
@@ -146,7 +177,7 @@ export function MenuItemStatic({
   );
 }
 export function MenuLabelStatic({ children }: { children: React.ReactNode }) {
-  return <div className="ui-menu-label t-label-xs">{children}</div>;
+  return <div className="ui-menu-label t-caption-s">{children}</div>;
 }
 export function MenuDividerStatic() {
   return <div className="ui-menu-divider" />;
@@ -198,7 +229,7 @@ function RowMenuItems({
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <kit.Separator className="ui-menu-divider" />}
-          {g.label && <kit.Label className="ui-menu-label t-label-xs">{g.label}</kit.Label>}
+          {g.label && <kit.Label className="ui-menu-label t-caption-s">{g.label}</kit.Label>}
           {g.items.map((item) => (
             <kit.Item
               key={item.label}

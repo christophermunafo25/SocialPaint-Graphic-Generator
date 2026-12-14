@@ -20,9 +20,9 @@ export interface CardProps {
   className?: string;
 }
 
-/** Card (Figma 2215:141): a raised surface at radius/lg with 24 around its
- * content and 16 between its parts. The header is the title in Title/Card
- * with an optional action on the right. */
+/** Card (10:346): solid surface/card with Elevation/Card and no hairline
+ * (J49), 20 around its content and 24 between its parts. The header is the
+ * title in Title/Card with an optional action on the right. */
 export function Card({
   title,
   description,
@@ -207,11 +207,10 @@ interface ModalBodyProps {
   title: React.ReactNode;
   /** An icon before the title (the public links dialog). */
   icon?: IconComponent;
-  /** The title's style: Title/Group, or Title/Card as a dialog with an icon
-   * draws it. The Creator's dialogs draw Title/Card with or
-   * without an icon (329:2660, 329:2970). Absent, Card with an icon and
-   * Group without. */
-  titleStyle?: "group" | "card";
+  /** The title's style: Title/Section, as the Dialog header draws it, or
+   * the smaller Title/Group or Title/Card where a dialog's own frame draws
+   * one (the editor's dialogs, the Image cropper). */
+  titleStyle?: "section" | "group" | "card";
   children?: React.ReactNode;
   closeLabel?: string;
   /** A dialog that holds a form or a picker instead of a question takes
@@ -234,8 +233,12 @@ export interface ModalProps extends ModalBodyProps {
   returnFocus?: React.RefObject<HTMLElement | null>;
 }
 
-const titleClass = (icon: IconComponent | undefined, style: "group" | "card" | undefined) =>
-  (style ?? (icon ? "card" : "group")) === "card" ? "t-title-card" : "t-title-group";
+const TITLE_CLASS = {
+  section: "t-title-section",
+  group: "t-title-group",
+  card: "t-title-card",
+} as const;
+const titleClass = (style: ModalBodyProps["titleStyle"]) => TITLE_CLASS[style ?? "section"];
 
 /** The inside of a dialog: the title in Title/Group, the close button in
  * the top right corner, then what the dialog holds. The close button
@@ -265,8 +268,8 @@ function ModalInside({
   );
 }
 
-/** Dialog (Figma 2215:203) on Radix dialog: a raised panel at radius/xl
- * under Elevation/3 Floating, over surface/scrim. Focus is held inside, and
+/** Modal (10:290) on Radix dialog: floating glass at radius/card over
+ * surface/backdrop, which blurs the page (J48). Focus is held inside, and
  * Escape, the close button and a click on the scrim close it and hand
  * focus back. Its body and actions are ModalBody and ModalActions. */
 export function Modal({
@@ -310,15 +313,15 @@ export function Modal({
             title={title}
             icon={icon}
             heading={(t) => (
-              <Dialog.Title className={cx(titleClass(icon, titleStyle), "ui-modal__title")}>
+              <Dialog.Title className={cx(titleClass(titleStyle), "ui-modal__title")}>
                 {t}
               </Dialog.Title>
             )}
             close={
               <Dialog.Close asChild>
                 <IconButton
-                  variant="ghost"
-                  size="sm"
+                  variant="filled"
+                  size="md"
                   icon={CloseIcon}
                   label={closeLabel}
                   className="ui-modal__close"
@@ -350,13 +353,11 @@ export function ModalPanel({
       <ModalInside
         title={title}
         icon={icon}
-        heading={(t) => (
-          <span className={cx(titleClass(icon, titleStyle), "ui-modal__title")}>{t}</span>
-        )}
+        heading={(t) => <span className={cx(titleClass(titleStyle), "ui-modal__title")}>{t}</span>}
         close={
           <IconButton
-            variant="ghost"
-            size="sm"
+            variant="filled"
+            size="md"
             icon={CloseIcon}
             label={closeLabel}
             className="ui-modal__close"
@@ -369,7 +370,7 @@ export function ModalPanel({
   );
 }
 
-/** A dialog's body: what the action does, in Body/M on text/secondary. A
+/** A dialog's body: what the action does, in Body/M on text/primary. A
  * string is one paragraph; anything else is laid out 12 apart. */
 export function ModalBody({
   children,

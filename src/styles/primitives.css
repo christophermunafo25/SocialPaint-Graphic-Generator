@@ -659,8 +659,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   gap: var(--space-8);
   min-width: 0;
 }
+/* Field (8:62): the label 8 over its control, on text/primary; Compact
+   labels are on text/field-label. */
 .ui-field__label {
-  color: var(--text-secondary);
+  color: var(--text-primary);
+}
+.ui-field[data-density="compact"] .ui-field__label {
+  color: var(--text-field-label);
 }
 .ui-field__end {
   display: flex;
@@ -983,17 +988,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 /* ── Menu (2213:159) and Menu item (2213:157). Shared by Menu and the
    Select's list. The item under the pointer or the keyboard takes
    state/hover; the keyboard's also takes the ring. ── */
+/* ── Menu (10:214): floating glass in both themes, the surface beneath at
+   65% under Elevation/Glass with no hairline (J40, J48), 4 around its rows
+   and 2 between them, at radius/xl as drawn. ── */
 .ui-menu {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 200px;
-  padding: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-overlay);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
   color: var(--text-primary);
   outline: none;
 }
@@ -1008,22 +1017,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-menu__caption {
   margin: 0;
-  padding: var(--space-8) var(--space-12) var(--space-4);
+  padding: var(--space-8) var(--space-8) var(--space-4);
   color: var(--text-secondary);
   white-space: normal;
 }
+/* ── Menu item (8:243): 28 tall, 8 in and 8 between the 16 icon and the
+   Body/M label on text/primary, at radius/lg. Hover and the keyboard's item
+   take state/hover; Selected is the check on the right, with no fill. ── */
 .ui-menu-item {
   box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-8);
   gap: var(--space-8);
-  border-radius: var(--radius-sm);
-  /* At rest on text/item, lifting to text/primary under the pointer and
-     when selected (CJ, 2026-11-25). */
-  color: var(--text-item);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
   cursor: pointer;
   outline: none;
   user-select: none;
@@ -1034,23 +1044,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--state-hover);
   color: var(--text-primary);
 }
-.ui-menu-item[data-selected],
-.ui-menu-item[data-demo-state="selected"] {
-  background: var(--state-selected);
-  color: var(--text-primary);
-}
-/* The keyboard's item: a Radix item has focus itself; a Select's option is
-   the list's active descendant, so the ring follows the list's focus. A
-   menu also moves focus to the item under the pointer, and :focus-visible
-   cannot tell that apart, so the ring waits for a key (inputModality.ts
-   marks the root). Under the pointer an item takes the hover fill alone. */
-:root[data-input="keyboard"] .ui-menu-item:focus-visible,
-:root[data-input="keyboard"] .ui-menu:focus-visible .ui-menu-item[data-highlighted],
+/* Focus is the keyboard's item and looks like hover (8:243), so the arrow
+   keys and the pointer land on one look. A Radix item is highlighted when
+   it has focus; a Select's option is the list's active descendant. */
+.ui-menu-item:focus-visible,
 .ui-menu-item[data-demo-state="focus"] {
-  position: relative;
-  z-index: 1;
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+  background: var(--state-hover);
+  outline: none;
 }
 /* An action Undo can't bring back (removing a file). */
 .ui-menu-item[data-destructive] {
@@ -1073,13 +1073,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
+/* A Menu row rounds at radius/sm, as drawn (36:807). */
+.ui-menu-row {
+  border-radius: var(--radius-sm);
+}
 .ui-menu-item:not([data-disabled]) .ui-menu-item__meta,
 .ui-menu-item:not([data-disabled]) .ui-menu-item__chevron {
   color: var(--text-secondary);
 }
+/* ── Menu label (36:808): Caption/S on text/secondary, 28 tall with the
+   label 8 from the top and the sides. ── */
 .ui-menu-label {
+  box-sizing: border-box;
   flex: none;
-  padding: var(--space-8) var(--space-12);
+  min-height: var(--size-control-sm);
+  padding: var(--space-8) var(--space-8) 0;
   color: var(--text-secondary);
 }
 .ui-menu-divider {
@@ -1835,25 +1843,44 @@ button.ui-detail-tag__value {
   user-select: none;
 }
 
-/* ── Toast (2213:213): raised at radius/lg under Elevation/2 Overlay, 16
-   before the message and 8 around its action, a ghost Small button. The
-   file draws it only with the action, 46 tall. Without one it keeps that
-   height and takes 16 after the message too. ── */
+/* ── Toast (9:304): dark in both themes, menu/surface under menu/text at
+   radius/md with Elevation/Floating. 12 around the Body/M message, 12
+   before its action, a Label/M text button, and 8 after it. ── */
 .ui-toast {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  min-height: 46px; /* as drawn (2213:213) */
-  padding: var(--space-8) var(--space-16);
-  gap: var(--space-16);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-overlay);
-  color: var(--text-primary);
+  padding: var(--space-12);
+  gap: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--menu-surface);
+  box-shadow: var(--elevation-floating);
+  color: var(--menu-text);
 }
 .ui-toast[data-action] {
   padding-right: var(--space-8);
+}
+/* The action's box is its capitals, so it is padded out and pulled back by
+   the same amount: the ring clears the letters and the toast does not grow. */
+.ui-toast__action {
+  flex: none;
+  position: relative;
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  border-radius: var(--radius-xs);
+  color: var(--menu-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-toast__action::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) 0;
+}
+@media (hover: hover) {
+  .ui-toast__action:hover {
+    color: var(--menu-text-secondary);
+  }
 }
 /* It eases in from 8 below as it mounts and back down as it leaves; a new
    message while it leaves turns it back from where it is (PROMPT.md section
@@ -2220,19 +2247,25 @@ button.ui-detail-tag__value {
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 
-/* ── Card (2215:141): a flat card on surface/card at radius/lg with a
-   border/raised hairline, 24 around its content and 16 between its parts. The header holds the title
-   and, on the right, an optional ghost Small action. ── */
+/* ── Card (10:346): solid surface/card with Elevation/Card and no hairline
+   (J49), at radius/card, 20 around its content and 24 between its parts.
+   The header holds the title and, on the right, an optional action. A card
+   that is a link lifts to Elevation/Card hover at once (J54). ── */
 .ui-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-24);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  gap: var(--space-24);
+  padding: var(--space-20);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  box-shadow: var(--elevation-card);
   color: var(--text-primary);
+}
+@media (hover: hover) {
+  a.ui-card:hover {
+    box-shadow: var(--elevation-card-hover);
+  }
 }
 /* The card's own title and description start flush. A page that lays out
    its own content in the card (bulk fill) keeps that content's spacing. */
@@ -2250,10 +2283,9 @@ button.ui-detail-tag__value {
   color: var(--text-secondary);
 }
 
-/* ── Settings card (Settings frames 6095:1220 to 6095:1664): a flat card
-   on surface/card at radius/lg, 24 in, the header in Title/Card, then 20
-   to what it holds. Its border/raised hairline is drawn inside so nothing
-   moves. ── */
+/* ── Settings card (Settings frames 6095:1220 to 6095:1664): a Card (J49)
+   on surface/card with Elevation/Card, 24 in, the header in Title/Card,
+   then 20 to what it holds. ── */
 .ui-settings-card {
   box-sizing: border-box;
   display: flex;
@@ -2262,7 +2294,7 @@ button.ui-detail-tag__value {
   padding: var(--space-24);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
   color: var(--text-primary);
 }
 .ui-settings-card h2,
@@ -2311,9 +2343,9 @@ button.ui-detail-tag__value {
   align-items: flex-start;
   gap: var(--space-20);
   padding: var(--space-20);
-  border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  box-shadow: var(--elevation-card);
   color: var(--text-primary);
 }
 /* The label after an 8 dot in its chart series' colour, where the number
@@ -2377,16 +2409,19 @@ button.ui-detail-tag__value {
   grid-area: 1 / 1;
 }
 
-/* ── Dialog (2215:203): a raised panel at radius/xl under Elevation/3
-   Floating, over surface/scrim. 24 around, and 24 between the title, the
-   body and the actions. The close button sits in the top right corner, 12
-   from the panel's edges. A dialog that holds a form or a picker keeps the
-   wider panel until its own screen is rebuilt. ── */
+/* ── Modal (10:290): floating glass, the surface beneath at 65% under
+   Elevation/Glass with no hairline (J48), at radius/card over
+   surface/backdrop, which blurs the page (Elevation/Backdrop). 20 above
+   and 24 at the sides and below; the Dialog header (the title in
+   Title/Section and a Secondary 32 close button on its right), 16 to the
+   body, then 24 to the actions. ── */
 .ui-modal-scrim {
   position: fixed;
   inset: 0;
   z-index: 400; /* the modal layer; z-index is not a Figma token */
-  background: var(--surface-scrim);
+  background: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--elevation-backdrop);
+  backdrop-filter: var(--elevation-backdrop);
 }
 .ui-modal {
   box-sizing: border-box;
@@ -2394,13 +2429,14 @@ button.ui-detail-tag__value {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  width: 480px; /* as drawn (2215:203) */
+  width: 480px; /* as drawn (10:290) */
   max-width: calc(100vw - 2 * var(--space-16));
-  padding: var(--space-24);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  padding: var(--space-20) var(--space-24) var(--space-24);
   border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-floating);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
   color: var(--text-primary);
 }
 .ui-modal[data-wide] {
@@ -2424,8 +2460,9 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  /* The close button's room beside the title. */
-  padding-right: var(--space-24);
+  min-height: var(--size-control-md);
+  /* 16 to what follows, inside the panel's 24. */
+  margin-bottom: calc(var(--space-16) - var(--space-24));
 }
 .ui-modal__title {
   flex: 1;
@@ -2433,13 +2470,12 @@ button.ui-detail-tag__value {
   margin: 0;
 }
 .ui-modal__close {
-  position: absolute;
-  top: calc(var(--space-12) - var(--stroke-hairline));
-  right: calc(var(--space-12) - var(--stroke-hairline));
+  flex: none;
+  margin-left: auto;
 }
 .ui-modal__body {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 /* Its parts are 12 apart, whatever margin a part's own class sets. The body
    stays a block, so its Body/M trims the first and the last line. */
@@ -2448,6 +2484,84 @@ button.ui-detail-tag__value {
 }
 .ui-modal .ui-modal__body > * + * {
   margin-top: var(--space-12);
+}
+/* ── Image source dialog (2174:2339): two Option tiles 8 apart; the brand
+   view is a grid of square tiles at radius/md, four across and 8 apart,
+   then Back. ── */
+.ui-image-source__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+.ui-image-source__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  max-height: 360px; /* two and a half rows, then it scrolls */
+  overflow-y: auto;
+  /* Room for the focus ring inside the scroll box. */
+  padding: var(--space-4);
+  margin: calc(-1 * var(--space-4));
+}
+.ui-image-source__asset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  cursor: pointer;
+}
+.ui-image-source__asset > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A logo sits whole in its tile, a third of its width. */
+.ui-image-source__asset[data-kind="logo"] > img {
+  width: 34%;
+  height: 34%;
+  object-fit: contain;
+}
+.ui-image-source__asset[data-selected] {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.ui-image-source__actions {
+  justify-content: flex-start;
+}
+
+/* ── Image cropper (2174:2361): the crop area 320 tall at radius/md, 16 over
+   the Zoom row (Label/M, 12 before the slider). ── */
+.ui-cropper__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.ui-cropper__area {
+  position: relative;
+  height: 320px; /* as drawn (2174:2361) */
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+/* The crop window: a 2 white edge; react-easy-crop dims the photo outside
+   it with a shadow in its current colour. */
+.ui-cropper__area .ui-cropper__window {
+  border: 2px solid var(--gray-0);
+  color: var(--surface-scrim);
+}
+.ui-cropper__zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.ui-cropper__slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--action-primary);
+  cursor: pointer;
 }
 .ui-modal__actions {
   display: flex;

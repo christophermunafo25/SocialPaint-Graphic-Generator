@@ -137,9 +137,9 @@ describe("Tooltip and Toast", () => {
     render(<Toast message="Added “Custom 1”" actionLabel="Undo" onAction={onAction} />);
     expect(screen.getByRole("status").textContent).toContain("Added");
     const undo = screen.getByRole("button", { name: "Undo" });
-    // The action is a ghost Small button.
-    expect(undo.dataset.kind).toBe("ghost");
-    expect(undo.dataset.size).toBe("sm");
+    // The action is a text button in Label/M (9:304).
+    expect(undo.className).toContain("ui-toast__action");
+    expect(undo.className).toContain("t-label-m");
     await userEvent.click(undo);
     expect(onAction).toHaveBeenCalled();
   });

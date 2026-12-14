@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Button } from "./Button";
 import { cx } from "./cx";
 import { motionMs } from "./motion";
 
@@ -206,8 +205,8 @@ export interface ToastProps {
   className?: string;
 }
 
-/** Toast (Figma 2213:213): a confirmation in Body/M with an optional action,
- * a ghost Small button. A polite status, so it is read out without taking
+/** Toast (9:304): a confirmation in Body/M with an optional text action in
+ * Label/M, dark in both themes. A polite status, so it is read out without taking
  * focus.
  *
  * It eases in from 8 below as it mounts and eases back out when it closes
@@ -327,9 +326,14 @@ export function Toast({
     >
       <span className="t-body-m ui-toast__message">{now.message}</span>
       {now.actionLabel && (
-        <Button kind="ghost" size="sm" onClick={now.onAction} tabIndex={leaving ? -1 : undefined}>
+        <button
+          type="button"
+          className="ui-reset ui-ring t-label-m ui-toast__action"
+          onClick={now.onAction}
+          tabIndex={leaving ? -1 : undefined}
+        >
           {now.actionLabel}
-        </Button>
+        </button>
       )}
     </div>
   );
