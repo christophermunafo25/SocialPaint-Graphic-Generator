@@ -73,17 +73,17 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 | Style | Size / line | Weight | Tracking | Use | Class |
 |---|---|---|---|---|---|
-| Title/Display | 32 / 38 | Semi Bold | -4% | The one hero line on a page (Generate's question) | `.t-title-display` |
-| Title/Metric | 32 / 38 | Semi Bold | -4% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
-| Title/Page | 28 / 34 | Semi Bold | -4% | The page title in Page header, Manager header and the phone header on a tab root (28 since D42) | `.t-title-page` |
-| Title/Section | 18 / 24 | Semi Bold | -4% | A section title inside a long page | `.t-title-section` |
-| Title/Group | 16 / 22 | Semi Bold | -4% | Group titles; Section heading on long pages | `.t-title-group` |
-| Title/Card | 14 / 20 | Semi Bold | -4% | Card, Settings card and dialog titles | `.t-title-card` |
+| Title/Display | 32 / 38 | Semi Bold | -3.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
+| Title/Metric | 32 / 38 | Semi Bold | -3.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
+| Title/Page | 28 / 34 | Semi Bold | -3.3% | The page title in Page header, Manager header and the phone header on a tab root (28 since D42) | `.t-title-page` |
+| Title/Section | 18 / 24 | Semi Bold | -2.7% | A section title inside a long page | `.t-title-section` |
+| Title/Group | 16 / 22 | Semi Bold | -2.5% | Group titles; Section heading on long pages | `.t-title-group` |
+| Title/Card | 14 / 20 | Semi Bold | -2.3% | Card, Settings card and dialog titles; titles track by size (J57) | `.t-title-card` |
 | Label/L | 14 / 20 | Semi Bold | -2.3% | Section heading titles and emphasized row labels | `.t-label-l` |
 | Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: the Insights summary, a Modal body, composer text | `.t-body-l` |
 | Body/M | 13 / 20 | Regular | -2.2% | Default body text, field values, menu items | `.t-body-m` |
 | Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
-| Label/M | 13 / 18 | Medium | -2.2% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
+| Label/M | 14 / 18 | Medium | -2.3% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
 | Label/S | 12 / 16 | Medium | -2.1% | Field labels in Default density, small buttons | `.t-label-s` |
 | Label/XS | 11 / 14 | Medium | -2% | Badges, nav group labels, table headers | `.t-label-xs` |
 | Caption/M | 11 / 16 | Regular | -2% | Captions, comparison text, keyboard hints | `.t-caption-m` |
@@ -139,26 +139,26 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 ## 4. Radius
 
-Corners are crisp and follow nesting: an inner corner equals the outer corner minus the padding where that stays above zero, so curves stay concentric.
+Corners are crisp and follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
 
 | Token | Value | Use |
 |---|---|---|
-| `radius/xs` | 4 | Checkboxes, Kbd, tiny tiles in rails, Tooltips |
-| `radius/tag` | 4 | Tags |
-| `radius/sm` | 5 | Nav items, menu rows, segmented tracks; the editor's Compact fields and 30 icon buttons |
-| `radius/chip` | 5 | Chips and option tiles |
-| `radius/md` | 6 | Wells, thumbnails and tiles inside a card, alerts, Toasts, the selection toolbar |
-| `radius/tile` | 6 | Icon tiles inside option tiles and rows |
-| `radius/lg` | 8 | Frames inset inside a card (a result stage, a skeleton body), skeleton lines |
+| `radius/xs` | 7 | 24 icon buttons, checkboxes, Kbd, tags in rails, skeleton lines, Tooltips |
+| `radius/tag` | 999 (`radius/full`) | Tags |
+| `radius/sm` | 7 | Nav items, menu rows, segmented tracks; the editor's Compact fields and 30 icon buttons |
+| `radius/chip` | 7 (`radius/sm`) | Chips and option tiles |
+| `radius/md` | 7 | Wells, thumbnails and tiles inside a card, alerts, Toasts, the selection toolbar |
+| `radius/tile` | 7 (`radius/md`) | Icon tiles inside option tiles and rows |
+| `radius/lg` | 9 | Frames inset inside a card (a result stage, a skeleton body), segmented tracks; in the editor, cards, panels and pop-ups through `radius/card` |
 | `radius/xl` | 12 | Touch rows inside a 16 phone group, the chat bubble |
 | `radius/composer` | 12 | The Generate and New template composers |
 | `radius/glass` | 20 | Floating glass bars: the Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
-| `radius/control` | 9 (5 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
-| `radius/card` | 20 (8 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
+| `radius/control` | 9 (7 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
+| `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
 
-`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 5 and its panels and pop-ups at 8. The dialogs it opens sit above it and round like every dialog, 20 with controls at 9 (J51). In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
+`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 7 and its panels and pop-ups at 9. The dialogs it opens sit above it and round like every dialog, 20 with controls at 9 (J51). In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
 
 ## 5. Borders and elevation
 
@@ -218,11 +218,11 @@ Three densities, never mixed in one surface (D28, J29).
 
 | Density | Control height | Field label | Where |
 |---|---|---|---|
-| Default | `size/control` 42 in the app (Medium buttons, fields, Selects, search, the outlined Stepper and segmented tracks), so a button and a field line up (J52) | Label/S, `space/12` above | Everywhere outside the editor rails |
+| Default | `size/control` 40 in the app: buttons, fields, Selects and search hug a 16 content line (`size/control-line`) with `space/control-y` 12 above and below; the outlined Stepper and segmented tracks are fixed to it, so a button and a field line up (J55) | Label/S, `space/12` above | Everywhere outside the editor rails |
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
-| Touch | `size/touch` 44, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
+| Touch | `size/touch` 44, `space/control-y-touch` 14 around the content line, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 
-Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), `size/button-touch` 50 (Button L on phones), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
+Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), Button L on phones hugs to 44 like the Touch fields (J55), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
 
 ## 8. Motion
 

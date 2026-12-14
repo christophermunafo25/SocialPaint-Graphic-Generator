@@ -82,7 +82,7 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 4. `npm run ds:tokens:check` (and `tokens:check` after L1, both in `npm run verify`) keeps the outputs in step with the JSON.
 5. The pull request lists every token added, changed or removed, its old and new values in both modes, and what reads it (`grep` the CSS name in `src`).
 
-Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 69 primitives, 112 colors, 65 scale values, 2 context values, 21 text styles and 5 effect styles on 2026-12-13. A different count is a change to list, not a failure to hide.
+Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 73 primitives, 116 colors, 68 scale values, 4 context values, 21 text styles and 8 effect styles on 2026-12-13. A different count is a change to list, not a failure to hide.
 
 ## 6. What the library changes in code (Phase L1)
 
@@ -98,7 +98,7 @@ Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) 
 | Text and icons | `--text-tertiary`, `--text-field-label`, `--icon-default`, `--icon-active`, `--icon-disabled`, `--focus-ring` |
 | Scale | `--size-control-compact` (30), `--stroke-icon` (1.1), `--type-size-8`, `--type-weight-semibold` (600) |
 | Primitives | `--gray-500`, `--alpha-white-10`, `--alpha-white-60` |
-| Context | `--radius-control` (9, 5 in the editor) and `--radius-card` (16, 8 in the editor), set by `[data-context="editor"]` (D38) |
+| Context | `--radius-control` (9, 7 in the editor) and `--radius-card` (20, 9 in the editor), set by `[data-context="editor"]` (D38) |
 | Text styles | `--type-compact-section`, `--type-compact-row-label`, `--type-compact-field-label`, `--type-compact-value`, `--type-compact-value-strong` (each with `-tracking`), and the five `.t-compact-*` classes |
 | Effects | `--elevation-overlay`, `--elevation-floating` |
 

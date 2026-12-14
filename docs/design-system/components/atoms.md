@@ -100,8 +100,8 @@ Every action that is not a link.
 
 - One Primary per view; it is the action the view exists for.
 - Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.
-- M (42, size/control) everywhere, so it lines up with the fields beside it; S (28) inside cards, rows and Toasts (J52).
-- L (50, size/button-touch) on phones and tablets: the Action bar and sheets.
+- M everywhere: 16 sides and 12 above and below a 16 content line, so it hugs to 40 (30 in the editor) and lines up with the dropdowns and fields beside it; S (28) inside cards, rows and Toasts (J52, J55).
+- L on phones and tablets (the Action bar and sheets): 14 above and below, so it hugs to 44 like the Touch fields beside it (J55).
 
 **Avoid**
 
@@ -109,7 +109,7 @@ Every action that is not a link.
 - A button that navigates: use a link (Row link, Breadcrumb, Nav item).
 - A label that is not a verb.
 
-**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (50, phones: Action bar and sheets, Label/L) | M (42 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
+**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (40 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
 
 **States and look.** Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.
 
@@ -157,7 +157,7 @@ A one-line type-in field.
 
 **Use**
 
-- Default density (42 in the app, size/control) everywhere; Compact (30) only in editor rails.
+- Default density (40 in the app: 16 sides, 12 above and below a 16 content line, J55) everywhere; Compact (30) only in editor rails.
 - Prefix for rail axis letters (X, Y, W, H); Suffix for units.
 - Always inside a Field for its label and error.
 - Touch (44, value at 16) on phones and tablets, so iOS never zooms.
@@ -188,7 +188,7 @@ Chooses one value from a list that opens as a menu.
 **Use**
 
 - More than four options, or options that do not need to be seen at once.
-- Default 42 on pages (size/control); Compact 30 in rails.
+- Default 40 on pages, hugging a 16 content line with 16 sides and 12 above and below, the same as the buttons beside it (J55); Compact 30 in rails.
 - Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet.
 
 **Avoid**
@@ -328,7 +328,7 @@ One option inside a Segmented control. Never used alone.
 
 **Properties.** Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).
 
-**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 28 in a 32 track (Default), 26 in a 30 track (Compact).
+**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in a 40 track (Default), 26 in a 30 track (Compact), at radius/md (7) so the corner stays concentric with the radius/lg (9) track at its 2 inset (J56).
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
@@ -432,7 +432,7 @@ Counts small whole numbers.
 
 **Properties.** Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).
 
-**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.
+**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined Default is 40 tall (size/control) with 32 icon buttons 4 from the edge at radius/xs (7, nothing rounds under 7, J56).
 
 **Accessibility.** role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.
 
