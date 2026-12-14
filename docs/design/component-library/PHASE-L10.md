@@ -22,7 +22,7 @@ Insights matches the library.
 - **Insights summary**: three sentences built only from the numbers on the page, figures in Medium, on `wash/green` with a `tint/green` edge, kept in Light mode in Dark (J43).
 - **Stat row**: four Stat cards (Exports, Opens, Posted to LinkedIn, Active members): Title/Metric value, 30-day sparkline in the series accent, Delta pill and comparison. Add `StatCard` and move the KPI cards in `Dashboard` onto it.
 - **Chart card**: metric switch, range, Tooltip; hovered day `accent/green`, others `tint/green`, zero days a 2px `border/strong` tick; axes in Caption/S (on `text/secondary` until Q9 is answered).
-- **Ranked list card**: Top templates and Top members, bars scaled to the top item.
+- **Ranked list card**: Top templates and Top members, a name and count per row with no bars, stretched to the Chart card's height beside it.
 - **Link table row**: the public links table (shared with Settings Sharing in L11).
 - Keep the page title as it is today (Q3).
 

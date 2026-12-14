@@ -1498,7 +1498,7 @@ Daily line for the chosen metric.
 
 **Spec** · Figma `41:2812` · Code `TopTemplatesCard` in `src/app/components/admin/insights/TopTemplatesCard.tsx` · Route `/insights`
 
-A ranked list with share bars.
+A ranked list: each row is a name and its count, highest first.
 
 **Use**
 
@@ -1506,7 +1506,7 @@ A ranked list with share bars.
 
 **Properties.** No properties.
 
-**States and look.** Bars scale to the top item.
+**States and look.** No share bars. Beside the Chart card it stretches to the chart's height, with the rows at the top.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 

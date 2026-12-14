@@ -5023,13 +5023,13 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "41:2812"
       },
-      "purpose": "A ranked list with share bars.",
+      "purpose": "A ranked list: each row is a name and its count, highest first.",
       "use": [
         "Top templates, Top members."
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Bars scale to the top item.",
+      "states": "No share bars. Beside the Chart card it stretches to the chart's height, with the rows at the top.",
       "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
       "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
