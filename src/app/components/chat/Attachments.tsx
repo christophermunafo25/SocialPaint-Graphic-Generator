@@ -37,8 +37,8 @@ export function fileTitle(name: string): string {
 }
 
 /** A document in the composer or on a sent message (new brand, 13:2454):
- * 256 wide on surface/raised with a border/subtle hairline at radius/md, a
- * 40 type well, the file's name without its extension in Label/S over its
+ * up to 256 wide on surface/sunken at radius/md (2171:137), the document
+ * glyph at 18, the file's name without its extension in Label/S over its
  * type (PDF, TXT or MD) in Caption/S (CJ, 2026-10-04: the type, until
  * connectors bring a source), then Remove (Ghost Small) in the composer.
  * Its text was read in the browser; only the name and type are kept. */
@@ -54,7 +54,7 @@ export function FileTile({
   return (
     <span className="sp-chat-tile sp-chat-tile--file">
       <span className="sp-chat-tile__type" aria-hidden>
-        <DocIcon size={16} className="ui-icon" />
+        <DocIcon size={18} className="ui-icon" />
       </span>
       <span className="sp-chat-tile__text">
         <span className="t-label-s sp-chat-tile__name" title={name}>

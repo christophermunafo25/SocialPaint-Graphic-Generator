@@ -1302,9 +1302,9 @@
 }
 .sp-tchat-looks__thumb {
   display: block;
-  height: 160px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-sm);
 }
 .sp-tchat-looks__meta {
   display: flex;
@@ -1343,19 +1343,20 @@
   background: var(--surface-sunken);
 }
 
-/* Edit details (13:8148): the Details panel beside the stage, or over the
-   chat as a sheet below 1180. */
+/* The Edit panel (2171:138): the Details panel beside the stage, 340
+   wide with 24 between its parts, or over the chat as a sheet below 1180. */
 .sp-tchat-details {
   flex: none;
-  width: 380px;
+  width: 340px;
   min-height: 0;
+  gap: var(--space-24);
 }
 .sp-tchat-details:focus {
   outline: none;
 }
 .sp-tchat-details[data-presentation="sheet"] {
   position: relative;
-  width: min(380px, 100%);
+  width: min(340px, 100%);
   height: 100%;
 }
 /* ── The Public links dialog (new brand, 2323:888): 520 wide, its own
