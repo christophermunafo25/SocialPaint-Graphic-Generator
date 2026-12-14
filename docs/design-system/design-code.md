@@ -69,6 +69,7 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Home (J45) | The member library is Home: nav item, page title, phone tab and breadcrumbs. Its strings become Open Home (Insights empty), Back to Home (template chat), Saved to Home. (Edit panel) and “{name} is live on Home for your team.” (Publish dialog) | Brand Templates in `Sidebar`, `Portal`, `TemplateUsePage`, `GeneratePage`, `Dashboard`, `TemplateChatPage`, `EditorPanel`, `PublishDialog` and the dev sheet | L4 (nav), L5 (title, breadcrumbs), L6, L8, L10, L13 (tab) |
 | Insights summary | `wash/green` with a `tint/green` edge, kept in Light mode in Dark (J43) | The watercolor art under a 50% scrim with on-color text | L10 |
 | Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
+| Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
 | Editor dialogs and pop-ups | Publish, Import, Auto build, Background reflow, Size gallery, Shortcuts, Color picker, Effects, Canvas size and Icon picker drawn in the Editor context; Blend mode, Constraints and Snap guides are new in L8, with their field properties (J44) | Built per dialog with their own styles | L8 |
 | Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
@@ -81,7 +82,7 @@ What differs between the library and the code on 2026-12-11, and the phase that 
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
-| Floating glass | The fill and public link Download bar, the phone Action bar and Tab bar and the Generate composer as the surface beneath at 70% with `Elevation/Glass` at `radius/glass` (J40) | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
+| Floating glass | The fill and public link Download bar, the phone Action bar and the Generate composer as the surface beneath at 70%, the phone Tab bar at 65% (J47), with `Elevation/Glass` at `radius/glass` (J40) | Solid bars and a white composer with `--elevation-composer` | L5 (fill and public link), L6 (composer), L13 (phone bars) |
 | Field, button and card corners | 9 for fields and buttons, 16 for cards, through `radius/control` and `radius/card`; the editor at 5 and 8 | Every control and card at `--radius-sm` (8) and `--radius-lg` | L1 (tokens), L2 (controls), L8 (`data-context="editor"`) |
 | Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
 | Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |

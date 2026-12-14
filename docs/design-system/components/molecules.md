@@ -2223,7 +2223,7 @@ Connect a workspace to Figma with a personal access token.
 
 **Properties.** State Default | Connecting | Error.
 
-**States and look.** The label row carries How to get a token. Connect reads Connecting… and is disabled while it works; a failure shows under the field.
+**States and look.** The label row carries How to get a token and ends where the field ends. The field and Connect share one row, centered on the field, so Connect stays beside the field in every state. Connect reads Connecting… and is disabled while it works; a failure shows under that row and never moves Connect.
 
 **Accessibility.** The field is labelled Personal access token; the error is tied to it with aria-describedby.
 

@@ -398,11 +398,11 @@ Phone and tablet navigation below 1024.
 
 **Properties.** Active Home | Generate | More.
 
-**States and look.** Floating glass (D39): the Items row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
+**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, lighter than the 70% of other glass so more of the page shows through, J47) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** surface/shell at 70%, Elevation/Glass, radius/glass.
+**Tokens.** surface/shell at 65% (J47), Elevation/Glass, radius/glass.
 
 **Built from.** [Tab bar item](molecules.md#tab-bar-item)
 

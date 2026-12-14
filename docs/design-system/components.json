@@ -3206,9 +3206,9 @@
         "A fourth tab without a decision."
       ],
       "api": "Active Home | Generate | More.",
-      "states": "Floating glass (D39): the Items row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
+      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, lighter than the 70% of other glass so more of the page shows through, J47) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "surface/shell at 70%, Elevation/Glass, radius/glass.",
+      "tokens": "surface/shell at 65% (J47), Elevation/Glass, radius/glass.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
@@ -6227,7 +6227,7 @@
         "Showing the token after it is saved; the field is a password field."
       ],
       "api": "State Default | Connecting | Error.",
-      "states": "The label row carries How to get a token. Connect reads Connecting… and is disabled while it works; a failure shows under the field.",
+      "states": "The label row carries How to get a token and ends where the field ends. The field and Connect share one row, centered on the field, so Connect stays beside the field in every state. Connect reads Connecting… and is disabled while it works; a failure shows under that row and never moves Connect.",
       "accessibility": "The field is labelled Personal access token; the error is tied to it with aria-describedby.",
       "tokens": "text/field-label, feedback/error-text, Label/M, Caption/M.",
       "code": {
