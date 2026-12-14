@@ -3258,9 +3258,12 @@ button.ui-detail-tag__value {
   gap: var(--space-8);
   min-width: 0;
 }
+/* A narrow tile wraps its title rather than letting it run out. */
+.ui-option-tile__text > * {
+  white-space: normal;
+}
 .ui-option-tile__desc {
   color: var(--text-secondary);
-  white-space: normal;
 }
 .ui-option-tile__check {
   flex: none;
