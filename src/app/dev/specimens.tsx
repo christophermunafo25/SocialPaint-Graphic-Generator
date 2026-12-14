@@ -294,8 +294,9 @@ export const SPECIMENS: Record<string, Specimen> = {
     ),
   },
   "Segmented Control": {
-    render: () => (
+    render: ({ values }) => (
       <SegmentedControl
+        density={values.Density === "Compact" ? "compact" : "default"}
         aria-label="Platform"
         options={PLATFORMS}
         selectedId="instagram"
@@ -304,7 +305,17 @@ export const SPECIMENS: Record<string, Specimen> = {
     ),
   },
   Stepper: {
-    render: () => <Stepper label="Variations" value={1} min={1} max={4} onChange={noop} />,
+    render: ({ values }) => (
+      <Stepper
+        label="Variations"
+        kind={values.Style === "Outlined" ? "outlined" : "inline"}
+        density={values.Density === "Touch" ? "touch" : "default"}
+        value={values.State === "At max" ? 4 : values.State === "Default" ? 2 : 1}
+        min={1}
+        max={4}
+        onChange={noop}
+      />
+    ),
   },
   Upload: {
     fill: true,
@@ -322,7 +333,15 @@ export const SPECIMENS: Record<string, Specimen> = {
   },
   Badge: {
     render: ({ values, texts }) => (
-      <Badge tone={values.Tone.toLowerCase() as BadgeTone}>{texts[0]}</Badge>
+      <Badge
+        tone={
+          (values.Style ?? values.Tone) === "Danger"
+            ? "error"
+            : ((values.Style ?? values.Tone).toLowerCase() as BadgeTone)
+        }
+      >
+        {texts[0]}
+      </Badge>
     ),
   },
   Tag: {

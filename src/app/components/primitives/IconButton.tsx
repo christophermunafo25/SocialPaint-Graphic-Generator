@@ -113,13 +113,20 @@ export interface StepperProps {
   disabled?: boolean;
   decreaseLabel?: string;
   increaseLabel?: string;
+  /** Inline is 28 with 24 buttons and no ground, for a row of text (the
+   * composer). Outlined is size/control on surface/field with a
+   * border/field hairline and 32 buttons 4 from its edge. */
+  kind?: "inline" | "outlined";
+  /** Touch makes an Outlined stepper 44 with 44 buttons (the phone
+   * composer). */
+  density?: "default" | "touch";
   className?: string;
 }
 
-/** Stepper (Figma 2211:227): Decrease, the value and Increase in a 32
- * capsule on surface/soft. The value is a polite live region, so each step
- * is read out, and it rolls to each new value. At a limit the end button
- * stays focusable (aria-disabled), so focus never drops out of the group. */
+/** Stepper (Figma 32:252): Decrease, the value and Increase. The value is a
+ * polite live region, so each step is read out, and it rolls to each new
+ * value. At a limit the end button stays focusable (aria-disabled), so
+ * focus never drops out of the group. */
 export function Stepper({
   label,
   value,
@@ -129,15 +136,24 @@ export function Stepper({
   disabled = false,
   decreaseLabel = "Decrease",
   increaseLabel = "Increase",
+  kind = "inline",
+  density = "default",
   className,
 }: StepperProps) {
   // The number rolls to each new value (Variations' familiar roll).
   const roll = useRoll(value);
+  const size: IconButtonSize = kind === "inline" ? "xs" : "md";
   return (
-    <div role="group" aria-label={label} className={cx("ui-stepper", className)}>
+    <div
+      role="group"
+      aria-label={label}
+      className={cx("ui-stepper", className)}
+      data-kind={kind}
+      data-density={kind === "outlined" && density === "touch" ? "touch" : undefined}
+    >
       <IconButton
         variant="ghost"
-        size="sm"
+        size={size}
         icon={MinusIcon}
         label={decreaseLabel}
         focusableWhenDisabled
@@ -151,7 +167,7 @@ export function Stepper({
       </span>
       <IconButton
         variant="ghost"
-        size="sm"
+        size={size}
         icon={PlusIcon}
         label={increaseLabel}
         focusableWhenDisabled

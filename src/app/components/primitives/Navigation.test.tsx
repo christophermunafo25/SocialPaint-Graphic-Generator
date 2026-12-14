@@ -161,7 +161,7 @@ describe("Tooltip as a control's hint", () => {
   );
   const rest = () =>
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(500);
     });
 
   it("is shut until the keyboard rests on the control, then closes on blur", () => {

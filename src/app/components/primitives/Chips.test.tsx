@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { GlobeIcon, PlusIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Badge, Chip, DetailTag, PlatformChip, Tag } from "./Chips";
+import { Badge, Chip, ColorDot, DetailTag, PlatformChip, Tag } from "./Chips";
 
 describe("chips", () => {
   it("Chip is a button", async () => {
@@ -150,5 +150,45 @@ describe("tags", () => {
     expect(container.querySelector('[data-tone="error"] svg')?.getAttribute("aria-hidden")).toBe(
       "true",
     );
+  });
+});
+
+describe("Chip count", () => {
+  it("follows the label and stays in the button's name", () => {
+    render(<Chip count={12}>Logos</Chip>);
+    const chip = screen.getByRole("button", { name: "Logos 12" });
+    expect(chip.querySelector(".ui-chip__count")?.textContent).toBe("12");
+  });
+});
+
+describe("Badge tones", () => {
+  it("takes the Outline and Inverse styles", () => {
+    const { container } = render(
+      <>
+        <Badge tone="outline">Draft</Badge>
+        <Badge tone="inverse">New</Badge>
+      </>,
+    );
+    const tones = [...container.querySelectorAll(".ui-badge")].map(
+      (b) => (b as HTMLElement).dataset.tone,
+    );
+    expect(tones).toEqual(["outline", "inverse"]);
+  });
+});
+
+describe("ColorDot", () => {
+  it("is hidden from assistive tech unless it is named", () => {
+    const { container } = render(
+      <>
+        <ColorDot color="rgb(0, 128, 0)" />
+        <ColorDot color="rgb(0, 0, 255)" size={24} selected label="Blue" />
+      </>,
+    );
+    const [plain, named] = [...container.querySelectorAll(".ui-color-dot")] as HTMLElement[];
+    expect(plain.getAttribute("aria-hidden")).toBe("true");
+    expect(plain.dataset.size).toBe("12");
+    expect(screen.getByRole("img", { name: "Blue" })).toBe(named);
+    expect(named.dataset.size).toBe("24");
+    expect(named.dataset.selected).toBe("true");
   });
 });

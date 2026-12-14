@@ -5,7 +5,6 @@ import { cx, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { RollDigits } from "./RollDigits";
 import { Skeleton } from "./Skeleton";
-import { useUiContextAttr } from "./UiContext";
 import type { SegmentDot } from "./Toggles";
 
 export interface CardProps {
@@ -289,13 +288,13 @@ export function Modal({
   useLayoutEffect(() => {
     if (open) returnTo.current = document.activeElement as HTMLElement | null;
   }, [open]);
-  const uiContext = useUiContextAttr();
+  // A dialog opens above the editor, outside its corner context, and rounds
+  // like every other dialog (J51), so it carries no data-context.
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="ui-modal-scrim" />
         <Dialog.Content
-          {...uiContext}
           className={cx("ui-modal", className)}
           data-wide={wide || undefined}
           aria-describedby={undefined}

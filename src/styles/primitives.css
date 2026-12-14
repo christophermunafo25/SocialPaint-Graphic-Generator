@@ -424,28 +424,43 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: block;
 }
 
-/* ── Stepper (2211:227): two ghost Small icon buttons around the value, in
-   a capsule on surface/soft. Inside the composer the capsule has no ground
-   at rest, and each button keeps its own state/hover (CJ, 2026-11-25). ── */
+/* ── Stepper (32:252). Inline is 28 with no ground and 24 ghost buttons
+   at radius/xs around a 28 value. Outlined is size/control on
+   surface/field under a border/field hairline at radius/control, its 32
+   buttons 4 from the edge at radius/xs, so the corners stay concentric
+   (J56). Touch is an Outlined 44 with 44 buttons (the phone composer). ── */
 .ui-stepper {
+  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-md);
-  padding: var(--space-4);
-  border-radius: var(--radius-full);
-  background: var(--surface-soft);
+  height: var(--size-control-sm);
   color: var(--text-primary);
   white-space: nowrap;
 }
-.ui-composer .ui-stepper {
-  background: transparent;
+.ui-stepper[data-kind="outlined"] {
+  height: var(--size-control);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
+}
+.ui-stepper[data-kind="outlined"] .ui-iconbtn {
+  border-radius: var(--radius-xs);
+}
+.ui-stepper[data-density="touch"] {
+  height: var(--size-touch);
+  padding: 0;
+}
+.ui-stepper[data-density="touch"] .ui-iconbtn {
+  width: var(--size-touch);
+  height: var(--size-touch);
 }
 .ui-stepper__value {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px; /* as drawn (2211:227): the value's own box, not a spacing step */
+  width: var(--size-control-sm);
   height: var(--size-control-sm);
   overflow: hidden; /* the roll leaves and arrives out of sight */
 }
@@ -1283,41 +1298,53 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--surface-raised);
 }
 
-/* ── Segment (2211:211) and Segmented control (2211:213): 28 segments at
-   radius/xs, 2 apart, on a 36 track at radius/sm. The selected one rides
-   control/thumb with a border/subtle hairline under Elevation/Thumb
-   (Studio Components, Segment 6:118). ── */
+/* ── Segment (7:239) and Segmented control (8:105): the track is
+   size/control (40, 30 in the editor) on segment/track at radius/lg, with
+   2 around segments 4 shorter at radius/md, so the corners stay concentric
+   (J55, J56). The selected one rides segment/thumb with a
+   segment/thumb-border hairline under Elevation/Thumb. In the editor the
+   label is Compact/Value. ── */
 .ui-segmented {
+  --_segment-h: calc(var(--size-control) - 2 * var(--space-2));
   position: relative;
   isolation: isolate;
   display: inline-flex;
-  padding: var(--space-4);
+  padding: var(--space-2);
   gap: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--control-track);
+  border-radius: var(--radius-lg);
+  background: var(--segment-track);
 }
 .ui-segment {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--size-control-sm);
+  height: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0 var(--space-12);
   gap: var(--space-6);
-  border-radius: var(--radius-xs);
-  --_selected: var(--control-thumb);
+  border-radius: var(--radius-md);
+  --_hover: var(--segment-hover);
+  --_selected: var(--segment-thumb);
   --_disabled: transparent;
   --_fg: var(--text-secondary);
   --_fg-hover: var(--text-primary);
+  --_fg-selected: var(--text-primary);
 }
-/* An icon segment is square: the 28 row, the icon centred. */
+.ui-segmented[data-density="compact"] {
+  --_segment-h: calc(var(--size-control-compact) - 2 * var(--space-2));
+}
+:is([data-context="editor"], .ui-segmented[data-density="compact"]) .ui-segment > .t-label-m {
+  font: var(--type-compact-value);
+  letter-spacing: var(--type-compact-value-tracking);
+}
+/* An icon segment is square, the icon centred. */
 .ui-segment[data-icon] {
-  width: var(--size-control-sm);
+  width: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0;
 }
 .ui-segment[data-selected],
 .ui-segment[data-demo-state="selected"] {
   box-shadow:
-    inset 0 0 0 var(--stroke-hairline) var(--border-subtle),
+    inset 0 0 0 var(--stroke-hairline) var(--segment-thumb-border),
     var(--elevation-thumb);
 }
 
@@ -1371,17 +1398,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: none;
 }
 .ui-segmented__goo {
-  inset: var(--space-4);
+  inset: var(--space-2);
   z-index: 0;
   filter: url(#sp-goo) drop-shadow(0 1px 3px var(--shadow-thumb));
 }
 .ui-segmented__blob,
 .ui-segmented__thumb {
-  height: var(--size-control-sm);
+  height: var(--_segment-h);
   width: var(--_thumb-w, 0px);
   translate: var(--_thumb-x, 0px) 0;
-  border-radius: var(--radius-xs);
-  background: var(--control-thumb);
+  border-radius: var(--radius-md);
+  background: var(--segment-thumb);
   transition:
     translate var(--motion-duration-base) var(--motion-easing-standard),
     width var(--motion-duration-base) var(--motion-easing-standard);
@@ -1392,10 +1419,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   left: 0;
 }
 .ui-segmented__thumb {
-  top: var(--space-4);
-  left: var(--space-4);
+  top: var(--space-2);
+  left: var(--space-2);
   z-index: 1;
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--segment-thumb-border);
 }
 /* The drop holds for half of fast while the thumb pulls away, then follows
    on slow, so a strand stretches between them. */
@@ -1403,11 +1430,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   position: absolute;
   top: 50%;
   left: 0;
-  width: 18px; /* two thirds of the 28 thumb, as drawn (6262:353) */
+  width: 18px; /* as drawn (6262:353) */
   height: 18px;
   margin: -9px 0 0 -9px;
   border-radius: var(--radius-full);
-  background: var(--control-thumb);
+  background: var(--segment-thumb);
   translate: var(--_drop-x, 0px) 0;
   scale: var(--_drop-s, 0);
   transition:
@@ -1522,6 +1549,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-chip[aria-disabled="true"] {
   border-color: transparent;
 }
+.ui-chip__count {
+  color: var(--text-secondary);
+}
 
 /* ── Platform chip (53:96): 32 tall (size/control-md, its hairline edge
    inside) at radius/sm, so it lines up with the Medium Search Field and
@@ -1587,6 +1617,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--_fg, inherit);
 }
 
+/* ── Color dot (16:196): a content colour in a circle, its 1px
+   border/control ring drawn inside so dark and light colours both show on
+   every surface. Selected adds a text/primary ring outside, 1 clear of it.
+   ── */
+.ui-color-dot {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 12px; /* as drawn (16:196) */
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--_dot);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-control);
+}
+.ui-color-dot[data-size="24"] {
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+}
+.ui-color-dot[data-selected] {
+  outline: 1.5px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
 /* ── A detail on a message. Editable (the composer) it is the Chip with its
    remove button; sent (inside a message) it is a Default Tag. ── */
 .ui-detail-tag {
@@ -1628,13 +1681,22 @@ button.ui-detail-tag__value {
 /* ── Badge (Studio Components, Badge 6:136): a 24 badge at radius/tag in
    Label/XS naming a state. ── */
 .ui-badge {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: var(--size-control-xs);
+  height: 20px; /* as drawn (7:280); no size token is 20 */
   padding: 0 var(--space-8);
   gap: var(--space-4);
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-full);
   white-space: nowrap;
+}
+.ui-badge[data-tone="outline"] {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-secondary);
+}
+.ui-badge[data-tone="inverse"] {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
 }
 .ui-badge[data-tone="positive"] {
   background: var(--status-positive-surface);
@@ -1727,24 +1789,25 @@ button.ui-detail-tag__value {
   border-radius: var(--radius-sm);
 }
 
-/* ── Tooltip (2213:206): a raised bubble at radius/sm with a hairline edge,
-   under Elevation/2 Overlay. As a control's hint it floats on the tooltip
-   layer and takes no pointer. ── */
+/* ── Tooltip (7:299): a 24 bubble at radius/xs on menu/surface, its text
+   in Caption/M on menu/text, under Elevation/2 Overlay; dark in both
+   themes. As a control's hint it floats on the tooltip layer and takes no
+   pointer. ── */
 .ui-tooltip {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  padding: var(--space-8) var(--space-12);
+  min-height: var(--size-control-xs);
+  padding: var(--space-4) var(--space-8);
   gap: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
+  border-radius: var(--radius-xs);
+  background: var(--menu-surface);
   box-shadow: var(--elevation-overlay);
-  color: var(--text-primary);
+  color: var(--menu-text);
   white-space: nowrap;
 }
 .ui-tooltip__label {
-  color: var(--text-secondary);
+  color: var(--menu-text);
 }
 .ui-tooltip--hint {
   z-index: 700; /* the tooltip layer; z-index is not a Figma token */

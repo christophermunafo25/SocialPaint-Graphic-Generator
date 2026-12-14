@@ -5,7 +5,7 @@ import { cx } from "./cx";
 import { motionMs } from "./motion";
 
 /** How long the pointer or keyboard focus rests before a hint shows. */
-const OPEN_DELAY_MS = 300;
+const OPEN_DELAY_MS = 500;
 
 // ── Input modality ────────────────────────────────────────────────────────
 // A hint opens on focus only when the member moved focus with Tab. Focus a
@@ -65,7 +65,7 @@ function BubbleContent({ label, value }: Pick<TooltipProps, "label" | "value">) 
 /** A hint on a control, on Radix Tooltip with `open` held here, so the
  * rules are this component's:
  *
- *  - opens 300ms after the pointer enters, or after focus that came from
+ *  - opens 500ms after the pointer enters, or after focus that came from
  *    the Tab key (never from a click, a script, or a menu handing focus
  *    back);
  *  - closes on pointer leave, blur, Escape, and when `suppressed` turns on;
@@ -174,8 +174,8 @@ function Hint({
   );
 }
 
-/** Tooltip (Figma 2213:206): a small raised bubble, the label in Caption/M
- * on text/secondary and an optional value in Label/XS. Around a control it
+/** Tooltip (Figma 7:299): a 24 dark bubble on menu/surface, the label in
+ * Caption/M on menu/text and an optional value in Label/XS. Around a control it
  * is that control's hint. On its own it is the bubble alone, which a chart
  * places over the point it reads out. */
 export function Tooltip(props: TooltipProps) {

@@ -146,3 +146,28 @@ describe("Stepper", () => {
     expect(group.textContent).not.toContain("Variations");
   });
 });
+
+describe("Stepper kinds", () => {
+  it("is Inline with 24 buttons unless told otherwise, and Outlined with 32", () => {
+    const { container } = render(
+      <>
+        <Stepper label="Inline" value={1} min={1} max={3} onChange={() => {}} />
+        <Stepper label="Outlined" kind="outlined" value={1} min={1} max={3} onChange={() => {}} />
+        <Stepper
+          label="Touch"
+          kind="outlined"
+          density="touch"
+          value={1}
+          min={1}
+          max={3}
+          onChange={() => {}}
+        />
+      </>,
+    );
+    const groups = [...container.querySelectorAll(".ui-stepper")] as HTMLElement[];
+    expect(groups.map((g) => g.dataset.kind)).toEqual(["inline", "outlined", "outlined"]);
+    expect(groups[2].dataset.density).toBe("touch");
+    const sizes = groups.map((g) => (g.querySelector(".ui-iconbtn") as HTMLElement).dataset.size);
+    expect(sizes).toEqual(["xs", "md", "md"]);
+  });
+});
