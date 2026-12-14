@@ -1,5 +1,5 @@
 /* GENERATED FILE. Do not edit.
-   Source: design/tokens/library/library.tokens.json, exported 2026-12-13 from the
+   Source: design/tokens/library/library.tokens.json, exported 2026-12-14 from the
    Figma file "SocialPaint · Component Library (Copy)" (8K6iN4Sdy9B7CeXeyPFm73).
    Rebuild: npm run tokens. tokens:check fails if this file and the JSON disagree. */
 
@@ -178,7 +178,7 @@
   --type-label-s: var(--type-weight-medium) var(--type-size-12)/16px var(--font-sans);
   --type-label-s-tracking: -0.021em;
   --type-label-xs: var(--type-weight-medium) var(--type-size-11)/14px var(--font-sans);
-  --type-label-xs-tracking: -0.02em;
+  --type-label-xs-tracking: 0;
   --type-caption-m: var(--type-weight-regular) var(--type-size-11)/16px var(--font-sans);
   --type-caption-m-tracking: -0.02em;
   --type-caption-s: var(--type-weight-regular) var(--type-size-11)/14px var(--font-sans);
@@ -552,6 +552,7 @@
 .t-label-xs {
   font: var(--type-label-xs);
   letter-spacing: var(--type-label-xs-tracking);
+  text-transform: uppercase;
   text-box: trim-both cap alphabetic;
 }
 

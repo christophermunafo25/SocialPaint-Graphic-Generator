@@ -527,7 +527,7 @@ function StyleEditor({
 
       <div className="sp-bs-style__toggles">
         <div className="sp-bs-style__toggle-group">
-          <span id={useForId} className="t-label-xs sp-bs-style__toggle-label">
+          <span id={useForId} className="t-label-s sp-bs-style__toggle-label">
             Use for
           </span>
           <div role="group" aria-labelledby={useForId} className="sp-bs-chips">
@@ -581,7 +581,7 @@ function StyleEditor({
       <div className="sp-bs-style__foot">
         <button
           type="button"
-          className="ui-reset ui-ring t-label-xs sp-bs-quiet-action"
+          className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
           onClick={onDelete}
         >
           Delete style

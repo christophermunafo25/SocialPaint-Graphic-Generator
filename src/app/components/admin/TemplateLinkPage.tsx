@@ -655,7 +655,7 @@ function LinkEditor({
             </h2>
             {pinnable && (
               <div className="ui-field">
-                <span className="t-label-xs ui-field__label" id="sp-linkpage-variation">
+                <span className="t-label-s ui-field__label" id="sp-linkpage-variation">
                   Variation
                 </span>
                 <div className="sp-linkpage__variation">

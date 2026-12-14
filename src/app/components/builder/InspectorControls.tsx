@@ -11,13 +11,13 @@ import { parseHexInput } from "./inspectorValues";
 // ---------------------------------------------------------------------------
 
 /** The fill picker's own labels (FillPicker), its radial Center and Size
- * included, in Label/XS on text/secondary since Mono/Eyebrow retired (Studio
- * S1). Every label in the inspector itself is Label/XS on text/secondary under its Label/XS
- * sections, a switch's name and the canvas gradient's Center and Size
- * included (premium polish D19). */
+ * included, on text/secondary. Every label in the inspector is the library's
+ * rail row label (Compact/Row label) under Compact/Section headings, a
+ * switch's name and the canvas gradient's Center and Size included. Label/XS
+ * is uppercase since 2026-12-14 and stays for badges and group labels. */
 export const inspectorLabelStyle: React.CSSProperties = {
-  font: "var(--type-label-xs)",
-  letterSpacing: "var(--type-label-xs-tracking)",
+  font: "var(--type-compact-row-label)",
+  letterSpacing: "var(--type-compact-row-label-tracking)",
   // Secondary, not muted: the panel's labels must clear 4.5:1 in both themes
   // (muted lands ~3.5:1 on the dark surface).
   color: "var(--text-secondary)",
@@ -57,7 +57,7 @@ export function InspectorSection({
   return (
     <section className="sp-insp-section" data-section={id} aria-labelledby={headingId}>
       <div className="sp-insp-section__head">
-        <h3 id={headingId} className="t-label-xs">
+        <h3 id={headingId} className="t-compact-section">
           {title}
         </h3>
         {headerExtra}
@@ -84,7 +84,7 @@ export function PropertyRow({
   return (
     <div className="sp-insp-row">
       {label !== undefined && !full && (
-        <span className="t-label-xs sp-insp-row__label">{label}</span>
+        <span className="t-compact-row-label sp-insp-row__label">{label}</span>
       )}
       <div className="sp-insp-row__control">{children}</div>
     </div>
@@ -130,7 +130,7 @@ export function SwitchRow({
       checked={checked}
       disabled={disabled}
       onChange={onChange}
-      label={<span className="t-label-xs">{label}</span>}
+      label={<span className="t-compact-row-label">{label}</span>}
     />
   );
 }

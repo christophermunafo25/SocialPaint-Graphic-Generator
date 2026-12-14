@@ -317,7 +317,7 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
         />
 
         <div className="sp-bs-choice-row">
-          <span id={`${asset.id}-show`} className="t-label-xs sp-bs-choice-row__label">
+          <span id={`${asset.id}-show`} className="t-label-s sp-bs-choice-row__label">
             Show on
           </span>
           <div role="group" aria-labelledby={`${asset.id}-show`} className="sp-bs-chips">
@@ -339,7 +339,7 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
         </div>
 
         <div className="sp-bs-choice-row">
-          <span id={`${asset.id}-primary`} className="t-label-xs sp-bs-choice-row__label">
+          <span id={`${asset.id}-primary`} className="t-label-s sp-bs-choice-row__label">
             Primary
           </span>
           <div role="group" aria-labelledby={`${asset.id}-primary`} className="sp-bs-chips">
@@ -366,7 +366,7 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
           {/* The file goes, and Undo can't bring it back: red (§9 D6). */}
           <button
             type="button"
-            className="ui-reset ui-ring t-label-xs sp-bs-quiet-action"
+            className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
             data-destructive
             onClick={() => void remove()}
           >

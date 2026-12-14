@@ -173,11 +173,11 @@ export function AuthScreen({
             {view === "signup" && (
               <p className="t-caption-m sp-auth-consent">
                 By creating an account, you agree to the{" "}
-                <a className="t-label-xs sp-auth-strong" href={TERMS.href}>
+                <a className="sp-auth-strong" href={TERMS.href}>
                   {TERMS.label}
                 </a>{" "}
                 and{" "}
-                <a className="t-label-xs sp-auth-strong" href={PRIVACY.href}>
+                <a className="sp-auth-strong" href={PRIVACY.href}>
                   {PRIVACY.label}
                 </a>
                 .

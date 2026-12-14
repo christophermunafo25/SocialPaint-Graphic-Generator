@@ -908,7 +908,7 @@ export function FieldInspector(props: FieldInspectorProps) {
                 {field.imageRect && (
                   <button
                     type="button"
-                    className="ui-reset ui-ring t-label-xs sp-insp-link"
+                    className="ui-reset ui-ring t-label-s sp-insp-link"
                     onClick={() => onChange({ imageRect: undefined })}
                   >
                     Reset

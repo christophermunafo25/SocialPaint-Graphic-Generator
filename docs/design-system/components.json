@@ -169,7 +169,7 @@
         "A setting that applies at once: use Toggle."
       ],
       "api": "Value Off | On | Mixed. State Default | Hover | Focus | Disabled.",
-      "states": "Off surface/field with a border/control edge; On control/on with a control/on-mark check; 16 box at radius/xs.",
+      "states": "Off surface/field with a border/control edge; On control/on with a control/on-mark check; 16 box at radius/xs. Hover fills the box with state/hover Off and action/primary-hover On. Disabled Off takes a border/strong edge; Disabled On is action/disabled under an icon/disabled mark; the label goes to text/disabled.",
       "accessibility": "Native checkbox. Space toggles. Mixed sets aria-checked=mixed.",
       "tokens": "surface/field, border/control, control/on, control/on-mark, radius/xs.",
       "code": {
@@ -196,7 +196,7 @@
         "Choices in a toolbar or rail: use Segmented control."
       ],
       "api": "Value Off | On. State Default | Hover | Focus | Disabled.",
-      "states": "Off surface/field with border/control; On control/on with a 6px control/on-mark dot.",
+      "states": "Off surface/field with border/control; On control/on with a 6px control/on-mark dot. Hover fills the circle with state/hover Off and action/primary-hover On. Disabled Off takes a border/strong edge; Disabled On is action/disabled under an icon/disabled dot; the label goes to text/disabled.",
       "accessibility": "Native radio inside a named group. Arrow keys move the choice.",
       "tokens": "surface/field, border/control, control/on, control/on-mark.",
       "code": {
@@ -223,7 +223,7 @@
         "Inside a form with a Save button: use Checkbox."
       ],
       "api": "Value On | Off. State Default | Hover | Focus | Disabled.",
-      "states": "On control/on; Off control/track with a border/control edge; the knob is control/thumb with Elevation/Thumb. 34 by 20 in both densities.",
+      "states": "On control/on; Off control/track with a border/control edge; the knob is control/thumb with Elevation/Thumb, 16 and 2 in from each end. 34 by 20 in both densities. Hover recolours the track: state/pressed Off, action/primary-hover On. Disabled Off keeps control/track under a border/strong edge; Disabled On is action/disabled under a surface/raised knob; the label goes to text/disabled.",
       "accessibility": "role=switch with aria-checked. Space toggles. Takes effect at once, so no Save.",
       "tokens": "control/on, control/track, control/thumb, border/control, Elevation/Thumb.",
       "code": {
@@ -250,7 +250,7 @@
         "Placing a Segment outside a Segmented control."
       ],
       "api": "Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).",
-      "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in a 40 track (Default), 26 in a 30 track (Compact), at radius/md (7) so the corner stays concentric with the radius/lg (9) track at its 2 inset (J56).",
+      "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in the 40 track (Default), 26 in the 30 track (Compact). Corners radius/md (7), concentric with the radius/lg (9) track at its 2 inset.",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
       "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.",
       "code": {
@@ -718,7 +718,7 @@
         "Free numbers or units: use Input."
       ],
       "api": "Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).",
-      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined Default is 40 tall (size/control) with 32 icon buttons 4 from the edge at radius/xs (7, nothing rounds under 7, J56).",
+      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined default: 40 tall (size/control), with 32 icon buttons 4 from the edge at radius/xs (7).",
       "accessibility": "role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.",
       "tokens": "surface/field, border/field, Label/M.",
       "code": {

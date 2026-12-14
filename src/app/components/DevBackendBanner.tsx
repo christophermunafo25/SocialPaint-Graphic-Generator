@@ -45,7 +45,7 @@ export function DevBackendBanner() {
     <div
       ref={ref}
       data-dev-banner
-      className="t-label-xs"
+      className="t-body-s"
       style={{
         position: "fixed",
         bottom: 0,

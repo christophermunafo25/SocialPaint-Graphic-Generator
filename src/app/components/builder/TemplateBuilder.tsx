@@ -3563,7 +3563,9 @@ export function TemplateBuilder({
                     setSizeMenuAt({ x: r.left, y: r.top });
                   }}
                 >
-                  <span className="ui-select__value t-body-s">{sizeLabel}</span>
+                  <span className="ui-select__value t-body-s" title={sizeLabel}>
+                    {sizeLabel}
+                  </span>
                   <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
                 </button>
                 {mode === "preview" && previewScale !== null && (

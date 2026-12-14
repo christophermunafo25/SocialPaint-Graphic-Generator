@@ -710,7 +710,7 @@ function PreviewCard({
         <h3 className="t-label-l" style={strong}>
           Row {row + 1}
         </h3>
-        <span className="t-label-xs" style={secondary}>
+        <span className="t-body-s" style={secondary}>
           {template.canvasWidth}×{template.canvasHeight} · live
         </span>
       </div>

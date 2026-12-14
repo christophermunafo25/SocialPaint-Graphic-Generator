@@ -252,7 +252,7 @@ A yes or no choice inside a list or a form that is saved later.
 
 **Properties.** Value Off | On | Mixed. State Default | Hover | Focus | Disabled.
 
-**States and look.** Off surface/field with a border/control edge; On control/on with a control/on-mark check; 16 box at radius/xs.
+**States and look.** Off surface/field with a border/control edge; On control/on with a control/on-mark check; 16 box at radius/xs. Hover fills the box with state/hover Off and action/primary-hover On. Disabled Off takes a border/strong edge; Disabled On is action/disabled under an icon/disabled mark; the label goes to text/disabled.
 
 **Accessibility.** Native checkbox. Space toggles. Mixed sets aria-checked=mixed.
 
@@ -278,7 +278,7 @@ One choice among a few visible options in a form.
 
 **Properties.** Value Off | On. State Default | Hover | Focus | Disabled.
 
-**States and look.** Off surface/field with border/control; On control/on with a 6px control/on-mark dot.
+**States and look.** Off surface/field with border/control; On control/on with a 6px control/on-mark dot. Hover fills the circle with state/hover Off and action/primary-hover On. Disabled Off takes a border/strong edge; Disabled On is action/disabled under an icon/disabled dot; the label goes to text/disabled.
 
 **Accessibility.** Native radio inside a named group. Arrow keys move the choice.
 
@@ -302,7 +302,7 @@ A setting that takes effect the moment it changes.
 
 **Properties.** Value On | Off. State Default | Hover | Focus | Disabled.
 
-**States and look.** On control/on; Off control/track with a border/control edge; the knob is control/thumb with Elevation/Thumb. 34 by 20 in both densities.
+**States and look.** On control/on; Off control/track with a border/control edge; the knob is control/thumb with Elevation/Thumb, 16 and 2 in from each end. 34 by 20 in both densities. Hover recolours the track: state/pressed Off, action/primary-hover On. Disabled Off keeps control/track under a border/strong edge; Disabled On is action/disabled under a surface/raised knob; the label goes to text/disabled.
 
 **Accessibility.** role=switch with aria-checked. Space toggles. Takes effect at once, so no Save.
 
@@ -328,7 +328,7 @@ One option inside a Segmented control. Never used alone.
 
 **Properties.** Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).
 
-**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in a 40 track (Default), 26 in a 30 track (Compact), at radius/md (7) so the corner stays concentric with the radius/lg (9) track at its 2 inset (J56).
+**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in the 40 track (Default), 26 in the 30 track (Compact). Corners radius/md (7), concentric with the radius/lg (9) track at its 2 inset.
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
@@ -436,7 +436,7 @@ Counts small whole numbers.
 
 **Properties.** Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).
 
-**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined Default is 40 tall (size/control) with 32 icon buttons 4 from the edge at radius/xs (7, nothing rounds under 7, J56).
+**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined default: 40 tall (size/control), with 32 icon buttons 4 from the edge at radius/xs (7).
 
 **Accessibility.** role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.
 
