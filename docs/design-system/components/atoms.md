@@ -100,8 +100,8 @@ Every action that is not a link.
 
 - One Primary per view; it is the action the view exists for.
 - Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.
-- M (42, size/control) everywhere, so it lines up with the fields beside it; S (28) inside cards, rows and Toasts (J52).
-- L (50, size/button-touch) on phones and tablets: the Action bar and sheets.
+- M everywhere: 16 sides and 12 above and below a 16 content line, so it hugs to 40 (30 in the editor) and lines up with the dropdowns and fields beside it; S (28) inside cards, rows and Toasts (J52, J55).
+- L on phones and tablets (the Action bar and sheets): 14 above and below, so it hugs to 44 like the Touch fields beside it (J55).
 
 **Avoid**
 
@@ -109,7 +109,7 @@ Every action that is not a link.
 - A button that navigates: use a link (Row link, Breadcrumb, Nav item).
 - A label that is not a verb.
 
-**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (50, phones: Action bar and sheets, Label/L) | M (42 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
+**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (40 in the app, 30 in the editor) | S (28). M and L hug their content; S is fixed. State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
 
 **States and look.** Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.
 
@@ -157,7 +157,7 @@ A one-line type-in field.
 
 **Use**
 
-- Default density (42 in the app, size/control) everywhere; Compact (30) only in editor rails.
+- Default density (40 in the app: 16 sides, 12 above and below a 16 content line, J55) everywhere; Compact (30) only in editor rails.
 - Prefix for rail axis letters (X, Y, W, H); Suffix for units.
 - Always inside a Field for its label and error.
 - Touch (44, value at 16) on phones and tablets, so iOS never zooms.
@@ -173,7 +173,7 @@ A one-line type-in field.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 
-**Tokens.** field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/control; padding 12 (Default) or 8 (Compact).
+**Tokens.** field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/control; padding 16 by space/control-y (Default; 14 on Touch) or 8 (Compact).
 
 **Code notes.** value = Value; wrap in Field for label and error; add density compact | default (Phase L2).
 
@@ -188,7 +188,7 @@ Chooses one value from a list that opens as a menu.
 **Use**
 
 - More than four options, or options that do not need to be seen at once.
-- Default 42 on pages (size/control); Compact 30 in rails.
+- Default 40 on pages, hugging a 16 content line with 16 sides and 12 above and below, the same as the buttons beside it (J55); Compact 30 in rails.
 - Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet.
 
 **Avoid**

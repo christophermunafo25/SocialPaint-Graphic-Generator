@@ -69,7 +69,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Insights summary | `wash/green` with a `tint/green` edge, kept in Light mode in Dark (J43) | The watercolor art under a 50% scrim with on-color text | L10 |
 | Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
 | Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
-| Control heights | Medium buttons and fields at `size/control` 42 (30 in the editor), Small buttons 28, Button L 50 (J52) | `--size-control-md` 32 for buttons and fields | L3 |
+| Control heights | Buttons, dropdowns and fields hug a 16 content line with 16 sides and 12 above and below, landing on 40 (30 in the editor, 44 on phones); Small buttons 28 (J52, J55) | `--size-control-md` 32 for buttons and fields | L3 |
 | Public link row | Copy and More; Revoke inside More as a Danger item (J53) | Copy and Revoke side by side in `SharingSection` | L11 |
 | Editor dialogs and pop-ups | Publish, Import, Auto build, Background reflow, Size gallery, Shortcuts, Color picker, Effects, Canvas size and Icon picker drawn in the Editor context; Blend mode, Constraints and Snap guides are new in L8, with their field properties (J44) | Built per dialog with their own styles | L8 |
 | Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |

@@ -106,7 +106,8 @@
   --size-control-md: 32px;
   --size-control-lg: 40px;
   --size-touch: 44px;
-  --size-button-touch: 50px;
+  --size-control-line: 16px;
+  --space-control-y-touch: 14px;
   --size-control-compact: 30px;
   --size-segment-default: 28px;
   --size-segment-compact: 26px;
@@ -145,8 +146,8 @@
   /* Context: App values. The editor overrides them below. */
   --radius-control: 9px;
   --radius-card: 20px;
-  --size-control: 42px;
-  --space-button-y: var(--space-16);
+  --size-control: 40px;
+  --space-control-y: var(--space-12);
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
   --type-title-display-tracking: -0.04em;
@@ -207,7 +208,7 @@
   --radius-control: var(--radius-sm); /* radius/control */
   --radius-card: var(--radius-lg); /* radius/card */
   --size-control: 30px; /* size/control */
-  --space-button-y: 10px; /* space/button-y */
+  --space-control-y: 7px; /* space/control-y */
 }
 
 [data-theme="light"] {

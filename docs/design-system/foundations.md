@@ -218,11 +218,11 @@ Three densities, never mixed in one surface (D28, J29).
 
 | Density | Control height | Field label | Where |
 |---|---|---|---|
-| Default | `size/control` 42 in the app (Medium buttons, fields, Selects, search, the outlined Stepper and segmented tracks), so a button and a field line up (J52) | Label/S, `space/12` above | Everywhere outside the editor rails |
+| Default | 40 in the app: Medium buttons, fields, Selects and search hug a 16 content line with 16 sides and `space/control-y` (12) above and below; Segmented controls and the outlined Stepper are fixed to `size/control` (40). A button and the field beside it always match (J55) | Label/S, `space/12` above | Everywhere outside the editor rails |
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
-| Touch | `size/touch` 44, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
+| Touch | 44: 14 (`space/control-y-touch`) above and below the 16 content line, Button L included; values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 
-Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), `size/button-touch` 50 (Button L on phones), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
+Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
 
 ## 8. Motion
 

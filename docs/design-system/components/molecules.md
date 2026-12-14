@@ -1212,7 +1212,7 @@ Chooses one of two to four options that stay visible, or groups related one-shot
 
 **Properties.** Density Default | Compact. Count 2 | 3 | 4.
 
-**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default track at size/control (42), Compact 30.
+**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default track at size/control (40), Compact 30.
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
@@ -1245,7 +1245,7 @@ Search with its shortcut hint.
 
 **Accessibility.** Native input type=search with a label; results count announced with role=status.
 
-**Tokens.** field/fill, focus/ring, Body/M.
+**Tokens.** field/fill, focus/ring, Body/M; 16 sides and space/control-y above and below a 16 content line, 40 tall; the shortcut chip fits the line (J55).
 
 **Built from.** [Kbd](atoms.md#kbd)
 

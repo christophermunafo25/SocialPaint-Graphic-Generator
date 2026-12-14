@@ -1530,6 +1530,12 @@
         "$value": "96px",
         "$extensions": { "ai.socialpaint.css": "--space-96" },
         "$description": "Top padding of a centered hero (Generate)."
+      },
+      "control-y-touch": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$extensions": { "ai.socialpaint.css": "--space-control-y-touch" },
+        "$description": "14. Above and below the content line in Touch controls on phones and tablets, so buttons, dropdowns and fields land on 44 (J55)."
       }
     },
     "radius": {
@@ -1637,11 +1643,11 @@
         "$extensions": { "ai.socialpaint.css": "--size-touch" },
         "$description": "44. The smallest touch target on phones and tablets: Touch fields and selects, Button L, tab bar items, sheet and list rows. Smaller controls keep a 44 hit area."
       },
-      "button-touch": {
+      "control-line": {
         "$type": "dimension",
-        "$value": "50px",
-        "$extensions": { "ai.socialpaint.css": "--size-button-touch" },
-        "$description": "50. Button L on phones: 20 above and below the label, clear of the 44 touch minimum (J52)."
+        "$value": "16px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-line" },
+        "$description": "16. The content line inside a control: labels and values sit centered in it, beside 16 icons and chevrons, so every control hugs to the same height with or without an icon (J55)."
       },
       "control-compact": {
         "$type": "dimension",
@@ -1899,23 +1905,23 @@
     "size": {
       "control": {
         "$type": "dimension",
-        "$value": "42px",
+        "$value": "40px",
         "$extensions": {
-          "ai.socialpaint.modes": { "app": "42px", "editor": "30px" },
+          "ai.socialpaint.modes": { "app": "40px", "editor": "30px" },
           "ai.socialpaint.css": "--size-control"
         },
-        "$description": "Height of single-line controls in the current context: Medium buttons, inputs, selects, search fields and outlined steppers. 42 in the app, 30 in the template editor. One value so a button and a field in the same row line up. Small buttons stay at size/control-sm (28) in rows, cards and Toasts (J52)."
+        "$description": "Height of a control in the current context: 40 in the app, 30 in the template editor. Buttons, dropdowns and fields reach it by hugging their 16 content line with space/control-y; Segmented controls and the outlined Stepper are fixed to it (J55)."
       }
     },
     "space": {
-      "button-y": {
+      "control-y": {
         "$type": "dimension",
-        "$value": "{scale.space.16}",
+        "$value": "{scale.space.12}",
         "$extensions": {
-          "ai.socialpaint.modes": { "app": "{scale.space.16}", "editor": "10px" },
-          "ai.socialpaint.css": "--space-button-y"
+          "ai.socialpaint.modes": { "app": "{scale.space.12}", "editor": "7px" },
+          "ai.socialpaint.css": "--space-control-y"
         },
-        "$description": "Top and bottom padding inside Medium buttons, measured from the label: 16 in the app (a 42 button around the 10 cap of the label), 10 in the template editor (J52)."
+        "$description": "Above and below the content line in buttons, dropdowns and fields: 12 in the app (40 controls), 7 in the template editor (30) (J55)."
       }
     }
   },
