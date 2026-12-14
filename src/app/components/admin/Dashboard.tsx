@@ -385,7 +385,7 @@ function InsightsSkeleton() {
         </div>
         <div className="sp-in-filters">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} width={159} height={36} />
+            <Skeleton key={i} width={159} height="var(--size-control-md)" />
           ))}
         </div>
         <div className="sp-in-kpis">

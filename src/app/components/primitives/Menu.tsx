@@ -87,7 +87,7 @@ export interface MenuItemProps extends MenuItemContentProps {
   className?: string;
 }
 
-/** Menu item (Figma 2213:157): 36 tall in Body/M with a 16 icon. Hover
+/** Menu item (Figma 2213:157): 32 tall in Body/M with a 16 icon. Hover
  * and keyboard focus take state/hover, the keyboard's item also takes the
  * ring, and the current choice state/selected with a check. */
 export function MenuItem({ onSelect, disabled, className, ...content }: MenuItemProps) {

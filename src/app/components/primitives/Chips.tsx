@@ -63,7 +63,7 @@ export interface PlatformChipProps extends ButtonAttrs {
   selected?: boolean;
 }
 
-/** Platform chip (Figma 53:96): 36 tall at radius/sm, hugging its label,
+/** Platform chip (Figma 53:96): 32 tall at radius/sm, hugging its label,
  * on action/neutral with its hairline edge (it keeps its container, CJ,
  * 2026-11-26), with the platform's mark at 16 and no tile (CJ, 2026-11-25).
  * No chevron: a chip opens no menu (CJ, 2026-11-26). The caller gives it

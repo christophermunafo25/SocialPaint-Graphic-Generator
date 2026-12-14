@@ -9,193 +9,30 @@
  * date with the JSON.
  *
  * Outputs (both in design/tokens/library/):
- *   tokens.css        the CSS the app will load once Phase L1 of
- *                     docs/design/component-library/ swaps it in for
- *                     src/styles/tokens.css. Same shape as that file:
- *                     :root (primitives, scale, text styles), reduced motion,
- *                     [data-context="editor"], [data-theme="light"],
- *                     [data-theme="dark"], composites,
- *                     and one .t-* class per text style.
+ *   tokens.css        the same CSS as src/styles/tokens.css, the file the
+ *                     app loads (`npm run tokens`); both are built by
+ *                     library-css.mjs and only their header comments differ.
  *   tokens.dtcg.json  the same tokens in the W3C Design Tokens Community
  *                     Group format, for tools other than this repo.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import path from "node:path";
-import prettier from "prettier";
+import { WEIGHT, cssHeader, format, libraryCss, loadLibraryTokens, root } from "./library-css.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DIR = path.join(root, "design/tokens/library");
-const SRC = path.join(DIR, "library.tokens.json");
 const OUT_CSS = path.join(DIR, "tokens.css");
 const OUT_DTCG = path.join(DIR, "tokens.dtcg.json");
 const check = process.argv.includes("--check");
 
-const tokens = JSON.parse(await readFile(SRC, "utf8"));
-
-// ---------------------------------------------------------------- helpers
-const color = (hex) => {
-  const h = hex.replace("#", "").toLowerCase();
-  if (h.length === 6) return `#${h}`;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const a = Math.round((parseInt(h.slice(6, 8), 16) / 255) * 100) / 100;
-  return `rgb(${r} ${g} ${b} / ${a})`;
-};
-const px = (n) => (n === 0 ? "0" : `${n}px`);
-const slug = (name) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9/]+/g, "-")
-    .replace(/\//g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-
-// A Color value points at a primitive or at another Color token. Anything
-// else is an error in the export.
-const refVar = (ref, owner) => {
-  if (tokens.primitives[ref]) return `var(${tokens.primitives[ref].css})`;
-  if (tokens.color[ref]) return `var(${tokens.color[ref].css})`;
-  throw new Error(`${owner} points at "${ref}", which is neither a primitive nor a Color token`);
-};
-const scaleVar = (name, owner) => {
-  const s = tokens.scale[name];
-  if (!s) throw new Error(`${owner} is bound to unknown Scale token "${name}"`);
-  return `var(${s.css})`;
-};
-
-// The app registers its chrome face under a private name so a tenant's font
-// can never collide with it (docs/design-system/foundations.md, Typography).
-const FAMILY_STACK = {
-  Inter: '"Inter Platform", system-ui, -apple-system, sans-serif',
-};
-const WEIGHT = { Regular: 400, Medium: 500, "Semi Bold": 600 };
-const tracking = (v) => {
-  const n = parseFloat(v);
-  if (!n) return "0";
-  return v.endsWith("%") ? `${Math.round(n * 10) / 1000}em` : v;
-};
-
-// ---------------------------------------------------------------- :root
-const rootLines = ["/* Primitives: raw values. Components never read these directly. */"];
-for (const p of Object.values(tokens.primitives)) rootLines.push(`${p.css}: ${color(p.value)};`);
-
-const LENGTH = /^--(space|radius|size|type-size|layout)-|^--stroke-|^--focus-offset$/;
-const scaleValue = (name, s) => {
-  if (s.type === "STRING") {
-    if (/^--font-/.test(s.css)) {
-      const stack = FAMILY_STACK[s.value];
-      if (!stack) throw new Error(`No font stack for "${s.value}" (${name})`);
-      return stack;
-    }
-    if (/^--motion-easing-/.test(s.css)) return s.value;
-  } else if (s.type === "FLOAT") {
-    if (LENGTH.test(s.css)) return px(s.value);
-    if (/^--type-weight-/.test(s.css)) return String(s.value);
-    if (/^--motion-duration-/.test(s.css)) return `${s.value}ms`;
-  }
-  throw new Error(`No unit rule for Scale token "${name}" (${s.css}, ${s.type})`);
-};
-rootLines.push("/* Scale: spacing, radius, sizes, strokes, type, fonts and motion. */");
-const durations = [];
-for (const [name, s] of Object.entries(tokens.scale)) {
-  rootLines.push(`${s.css}: ${scaleValue(name, s)};`);
-  if (/^--motion-duration-/.test(s.css) && s.value !== 0) durations.push(s.css);
-}
-
-// Context tokens take their App value everywhere; the template editor's root
-// carries data-context="editor" and gets the Editor value, an alias to Scale.
-const contextValue = (v, name) =>
-  typeof v === "number" ? px(v) : scaleVar(v, `Context "${name}"`);
-const editorLines = [];
-rootLines.push("/* Context: App values. The editor overrides them below. */");
-for (const [name, c] of Object.entries(tokens.context ?? {})) {
-  rootLines.push(`${c.css}: ${contextValue(c.app, name)};`);
-  editorLines.push(`${c.css}: ${contextValue(c.editor, name)}; /* ${name} */`);
-}
-
-const classes = [];
-rootLines.push("/* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */");
-for (const [name, s] of Object.entries(tokens.textStyles)) {
-  const key = slug(name);
-  const weight = WEIGHT[s.style];
-  if (!weight) throw new Error(`No weight for "${s.style}" (${name})`);
-  if (s.leadingTrim !== "CAP_HEIGHT")
-    throw new Error(`Text style "${name}" does not trim to cap height`);
-  const fam = s.bound?.family ? scaleVar(s.bound.family, name) : FAMILY_STACK[s.family];
-  const size = s.bound?.size ? scaleVar(s.bound.size, name) : px(s.size);
-  const wt = s.bound?.weight ? scaleVar(s.bound.weight, name) : String(weight);
-  rootLines.push(`--type-${key}: ${wt} ${size}/${s.lineHeight} ${fam};`);
-  rootLines.push(`--type-${key}-tracking: ${tracking(s.letterSpacing)};`);
-  const decl = [`font: var(--type-${key});`, `letter-spacing: var(--type-${key}-tracking);`];
-  if (s.textCase === "UPPER") decl.push("text-transform: uppercase;");
-  decl.push("text-box: trim-both cap alphabetic;");
-  if (name === "Title/Metric") decl.push("font-variant-numeric: tabular-nums;");
-  classes.push(`.t-${key} {\n${decl.join("\n")}\n}`);
-}
-
-// ---------------------------------------------------------------- themes
-const light = [];
-const dark = [];
-for (const [name, c] of Object.entries(tokens.color)) {
-  light.push(`${c.css}: ${refVar(c.light, name)}; /* ${name} */`);
-  dark.push(`${c.css}: ${refVar(c.dark, name)}; /* ${name} */`);
-}
-
-const composite = [];
-for (const [name, style] of Object.entries(tokens.effectStyles)) {
-  const parts = style.layers.map((e) => {
-    const c = e.colorVar ? `var(${tokens.color[e.colorVar].css})` : color(e.color);
-    return `${e.type === "INNER_SHADOW" ? "inset " : ""}${px(e.x)} ${px(e.y)} ${px(e.blur)} ${px(e.spread || 0)} ${c}`;
-  });
-  // Figma's Glass and background blur radius is twice the CSS blur radius.
-  // Glass also saturates what it refracts; a plain background blur only blurs.
-  const backdrop = style.backdrop
-    ? `blur(${px(style.backdrop.radius / 2)})${style.backdrop.type === "GLASS" ? " saturate(180%)" : ""}`
-    : null;
-  // A style with no shadows is a backdrop alone (Elevation/Backdrop), so its own name carries the filter.
-  if (parts.length) composite.push(`--${slug(name)}: ${parts.join(", ")};`);
-  else if (backdrop) composite.push(`--${slug(name)}: ${backdrop};`);
-  if (parts.length && backdrop) composite.push(`--${slug(name)}-backdrop: ${backdrop};`);
-}
+const tokens = await loadLibraryTokens();
 
 // ---------------------------------------------------------------- CSS
-const header = `/* GENERATED FILE. Do not edit.
-   Source: design/tokens/library/library.tokens.json, exported ${tokens.source.exported} from the
-   Figma file "${tokens.source.name}" (${tokens.source.figmaFile}).
-   Rebuild: npm run ds:tokens. ds:tokens:check fails if this file and the JSON disagree. */`;
-const css = `${header}
+// The same CSS src/styles/tokens.css carries (scripts/build-tokens.mjs);
+// only the header differs.
+const { css: body, counts } = libraryCss(tokens);
+const css = `${cssHeader(tokens, "npm run ds:tokens. ds:tokens:check fails if this file and the JSON disagree")}
 
-:root {
-${rootLines.join("\n")}
-}
-
-/* With reduced motion on, durations are zero. */
-@media (prefers-reduced-motion: reduce) {
-:root {
-${durations.map((d) => `${d}: 0ms;`).join("\n")}
-}
-}
-
-/* The template editor keeps its tighter corners (D38). */
-[data-context="editor"] {
-${editorLines.join("\n")}
-}
-
-[data-theme="light"] {
-${light.join("\n")}
-}
-
-[data-theme="dark"] {
-${dark.join("\n")}
-}
-
-[data-theme] {
-${composite.join("\n")}
-}
-
-/* Text style classes, one per Figma text style. Each trims to cap height. */
-${classes.join("\n\n")}
-`;
+${body}`;
 
 // ---------------------------------------------------------------- DTCG
 const dtcgRef = (ref) =>
@@ -296,13 +133,9 @@ for (const [name, e] of Object.entries(tokens.effectStyles))
   });
 
 // ---------------------------------------------------------------- write
-const fmt = async (text, file, parser) => {
-  const options = (await prettier.resolveConfig(file)) ?? {};
-  return prettier.format(text, { ...options, parser, filepath: file });
-};
 const outputs = [
-  [OUT_CSS, await fmt(css, OUT_CSS, "css")],
-  [OUT_DTCG, await fmt(JSON.stringify(dtcg), OUT_DTCG, "json")],
+  [OUT_CSS, await format(css, OUT_CSS, "css")],
+  [OUT_DTCG, await format(JSON.stringify(dtcg), OUT_DTCG, "json")],
 ];
 
 if (check) {
@@ -323,14 +156,6 @@ if (check) {
   console.log("The library token outputs are up to date.");
 } else {
   for (const [file, text] of outputs) await writeFile(file, text);
-  const counts = {
-    primitives: Object.keys(tokens.primitives).length,
-    color: Object.keys(tokens.color).length,
-    scale: Object.keys(tokens.scale).length,
-    context: Object.keys(tokens.context ?? {}).length,
-    textStyles: classes.length,
-    effects: Object.keys(tokens.effectStyles).length,
-  };
   console.log(
     `Wrote design/tokens/library/tokens.css and tokens.dtcg.json ${JSON.stringify(counts)}`,
   );

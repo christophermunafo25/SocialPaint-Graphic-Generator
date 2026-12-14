@@ -359,7 +359,7 @@ export function FillPicker({
         zIndex: "var(--z-popover)" as unknown as number,
         background: "var(--surface-raised)",
         border: "1px solid var(--border-subtle)",
-        borderRadius: "var(--radius-lg)",
+        borderRadius: "var(--radius-card)",
         padding: "var(--space-12)",
         gap: "var(--space-12)",
       }}

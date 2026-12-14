@@ -64,6 +64,7 @@ Measure what the goals in `define.md` ask for, from sources that exist:
 
 - **Channels**: CJ's comments in Figma and on pull requests, findings from the reviewers and checks, and what members and admins report.
 - **Every piece of feedback ends** as a fix, a row in `decisions.md`, or an open question with a default. Nothing stays only in a conversation.
+- **The default is the decision that stands.** Until CJ answers, the current row in `decisions.md` holds (a remark that the 8px rail labels feel cramped leaves them at 8 under D22, as an open question for CJ). Never change a token on a remark.
 - **Repeated feedback** (the same correction twice) becomes a rule in the file it belongs to, and a readiness test if an AI made the mistake.
 
 ### 8. Maintenance
@@ -71,9 +72,9 @@ Measure what the goals in `define.md` ask for, from sources that exist:
 | Cadence | Task |
 |---|---|
 | Every phase | Compare the phase's routes with their components in both themes (`shots.mjs capture`, `compare`, `fit`); update `design-code.md` section 4 |
-| Every token change | Export, `npm run ds:tokens`, check the counts, list the change in `tokens.md` section 7 |
+| Every token change | In order: export (`tokens.md` section 5), `npm run ds:tokens` and `npm run tokens`, check the counts, `npm run verify`, list the change in `tokens.md` section 7 |
 | Every component spec change | `npm run ds:docs`, push the Figma descriptions |
-| Every text style or text-holding component change | Run `figma-text-audit.js` |
+| Every text style or text-holding component change | Run `figma-text-audit.js` in Figma, then `shots.mjs fit --fail --themes light,dark` on the routes it reaches |
 | Monthly | Check that every Spec component still matches its route, that no Deprecated item gained a use, and that every open question still has a sensible default |
 
 ### 9. Deprecation

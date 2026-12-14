@@ -11,7 +11,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    * action, on the page or on a raised surface. Ghost has no fill until it
    * is hovered. Destructive deletes. */
   kind?: ButtonKind;
-  /** Small 28, Medium 36, Large 44. */
+  /** Small 28, Medium 32, Large 40. */
   size?: ButtonSize;
   /** A leading icon, drawn at 16. A change of icon crossfades in its slot,
    * and Check draws itself in (Copy to Check). */

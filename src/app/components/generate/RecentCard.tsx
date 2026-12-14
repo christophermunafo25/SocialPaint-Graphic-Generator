@@ -36,7 +36,9 @@ export function ChatCardMeta({
   }
   return (
     <span className="sp-gen-card__meta">
-      <span className="t-label-m sp-gen-card__title">{title}</span>
+      <span className="t-label-m sp-gen-card__title" title={title}>
+        {title}
+      </span>
       {/* The line is a flex row, so each part carries the trimmed style. */}
       <span className="sp-gen-card__line" id={metaId}>
         {meta?.platforms && (
