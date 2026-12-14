@@ -647,6 +647,11 @@ function UploadStep({
         data-active={drop.active}
         data-theme={drop.active ? "light" : undefined}
         className="sp-bulk-drop"
+        // A press anywhere on the zone opens the picker, as it did when the
+        // zone was a label; Choose CSV is its keyboard way in.
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest("button, input")) fileRef.current?.click();
+        }}
       >
         <span className="sp-bulk-drop__icon" aria-hidden>
           <UploadIcon size={20} className="ui-icon" />

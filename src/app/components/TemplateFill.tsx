@@ -69,7 +69,7 @@ const TOAST_COPY: Record<ToastKind, string> = {
 /** THE fill surface (new brand, 2322:918; decision 9): the graphic on its
  * stage on the left, with Terms and Privacy under it, and the Details panel
  * on the right: Variation when the template has several, every member
- * field at once, then Caption, with Download PNG at the panel's foot. Once
+ * field at once, then Caption, with Download last in the form's flow (J64). Once
  * a file exists, Download again and Post to LinkedIn take its place.
  *
  * The public link page draws the same state in its own layout
@@ -166,7 +166,7 @@ export function TemplateFill({
    * graphic; shortening the entry is the fix. */
   const [layoutWarnings, setLayoutWarnings] = useState<string[]>([]);
 
-  // Download PNG gives way to Download again once a file exists: keep the
+  // The download button is replaced once a file exists: keep the
   // person's place by handing focus on to it.
   useEffect(() => {
     if (!downloaded) return;
@@ -229,7 +229,7 @@ export function TemplateFill({
     showToast(opened ? "linkedin" : "popup-blocked");
   };
 
-  // Download PNG always draws as the page's enabled primary (CJ,
+  // Download always draws as the page's enabled primary (CJ,
   // 2026-11-25): pressed before every required field has a value, it shows
   // each missing field's error and takes the person to the first. Only
   // while a file is being made is it aria-disabled; it keeps its place in

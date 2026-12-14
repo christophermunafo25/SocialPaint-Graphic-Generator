@@ -1719,14 +1719,14 @@
       },
       "purpose": "The post caption with its field tokens.",
       "use": [
-        "The template page Fill panel and the public link page, with Copy on the label row; the caption a template writes, shown on its hub; Generate's edit panel."
+        "The template page Fill panel, with Copy on the label row. The public link page and Generate's edit panel draw the caption as a plain Text area for now."
       ],
       "avoid": [
         "A field fill at rest: the caption reads as finished content until someone points at it or clicks it.",
         "Helper text saying it can be edited."
       ],
       "api": "Caption (text).",
-      "states": "Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and every word is text/primary; a generated caption (Generate) has no template words, so it is all text/primary (J63).",
+      "states": "Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and becomes a plain Text area on field/fill; a generated caption (Generate) has no template words, so it is all text/primary (J63).",
       "accessibility": "A Text area labelled Caption; Copy is a labelled button on its label row. The coloured words are a copy drawn under the area's own text and hidden from assistive tech.",
       "tokens": "border/subtle, field/fill, field/fill-hover, focus/ring, text/primary, text/secondary, Body/M, radius/control.",
       "code": {
@@ -3437,7 +3437,7 @@
       "avoid": [],
       "api": "State Default | Drag over.",
       "states": "The drop zone is the card: a border/control dashed edge on surface/card at radius/card, 48 above and below and 32 at the sides, its parts 16 apart: the upload icon in a 48 circle on surface/soft, the title in Title/Card, then Choose CSV (Primary) and Download starter CSV (Secondary) 8 apart. Drag over: wash/green with a 1.5 accent/green dashed edge, the title saying Drop to fill one graphic per row; the wash stays light in Dark, so the zone keeps its Light mode (J43).",
-      "accessibility": "Choose CSV is a <button> that opens the file picker; the zone is the drop target. The next step's heading announces the dropped file.",
+      "accessibility": "Choose CSV is a <button> that opens the file picker, and a press anywhere on the zone opens it too; the zone is the drop target.",
       "tokens": "surface/card, border/control, surface/soft, wash/green, accent/green, radius/card, Title/Card.",
       "code": {
         "component": "BulkFillPage",

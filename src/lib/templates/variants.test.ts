@@ -16,6 +16,7 @@ import {
   unstyledKeys,
   unstyledVariantCount,
   variantByName,
+  variationColor,
 } from "./variants";
 
 let n = 0;
@@ -355,5 +356,14 @@ describe("cloneVariant keeps canvas effects (brand-system Phase 1)", () => {
     const copy = cloneVariant(source, "v2", "Grain 2");
     expect(copy.canvasEffects).toEqual(grain);
     expect(copy.canvasEffects).not.toBe(source.canvasEffects);
+  });
+});
+
+describe("variationColor", () => {
+  it("is the variation's own background, its gradient's first stop, else the template's", () => {
+    const s = schema([green, blue]);
+    expect(variationColor(s, green)).toBe("#0B3D2E");
+    expect(variationColor(s, blue)).toBe("#000");
+    expect(variationColor(s, { id: "v-plain", name: "Plain", overrides: {} })).toBe("#F9F9F8");
   });
 });

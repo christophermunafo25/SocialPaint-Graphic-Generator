@@ -1061,7 +1061,7 @@
   align-items: center;
   gap: var(--space-6);
   /* Room for the chosen dot's ring (3 round it). */
-  padding: var(--space-4) var(--space-4) var(--space-4) 3px;
+  padding: var(--space-4);
   margin: calc(-1 * var(--space-4)) 0;
 }
 .sp-details__dot {
@@ -1086,14 +1086,14 @@
   position: relative;
   display: block;
 }
-.sp-details .sp-caption-box > .ui-input[data-size="multiline"] {
+.sp-details .sp-caption-box[data-runs] > .ui-input[data-size="multiline"] {
   --_fill: transparent;
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
 }
-.sp-caption-box > .ui-input:not(:focus) {
+.sp-caption-box[data-runs] > .ui-input:not(:focus) {
   color: transparent;
 }
-.sp-details .sp-caption-box > .ui-input[data-size="multiline"]:focus {
+.sp-details .sp-caption-box[data-runs] > .ui-input[data-size="multiline"]:focus {
   background: var(--field-fill);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
 }
@@ -1105,6 +1105,8 @@
   /* The Text area's own type and box, so each word lies over its twin. */
   padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-16);
   font: var(--type-body-m);
+  /* The Text area's own tracking (normal; see the PR's proposal). */
+  letter-spacing: normal;
   overflow: hidden;
   color: var(--text-secondary);
   white-space: pre-wrap;
@@ -1116,6 +1118,15 @@
 }
 .sp-caption-box:has(> .ui-input:focus) > .sp-caption-box__runs {
   visibility: hidden;
+}
+/* Forced colours paint the area's own text, so the copy steps aside. */
+@media (forced-colors: active) {
+  .sp-caption-box__runs {
+    display: none;
+  }
+  .sp-caption-box[data-runs] > .ui-input:not(:focus) {
+    color: CanvasText;
+  }
 }
 /* Generate's footer: Save to library (and its saved state or error) full
    width above Discard and Download PNG (PHASE-5 §9 D8). The public link
@@ -1425,6 +1436,7 @@
    A file dragged over it turns the fill wash/green and the edge a 1.5
    accent/green. ── */
 .sp-bulk-drop {
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1445,8 +1457,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px; /* as drawn (37:2073) */
-  height: 48px;
+  width: var(--space-48); /* as drawn (37:2073) */
+  height: var(--space-48);
   border-radius: var(--radius-full);
   background: var(--surface-soft);
   color: var(--icon-default);

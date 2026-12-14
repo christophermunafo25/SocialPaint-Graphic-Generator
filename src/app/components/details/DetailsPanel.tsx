@@ -17,6 +17,7 @@ import {
   Upload,
   CONFIRM_MS,
 } from "../primitives";
+import { useRovingSelect } from "../primitives/roving";
 
 export interface DetailsLook {
   /** With a `color` on every option, the variation is picked by its Color
@@ -128,6 +129,12 @@ export function DetailsPanel({
 }: DetailsPanelProps) {
   const titleId = useId();
   const lookLabelId = useId();
+  const lookOptions = look?.options ?? [];
+  const dots = useRovingSelect(
+    lookOptions,
+    lookOptions.findIndex((o) => o.id === look?.selectedId),
+    (o) => look?.onSelect(o.id),
+  );
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
@@ -200,11 +207,12 @@ export function DetailsPanel({
                   </span>
                 </div>
                 <div role="radiogroup" aria-labelledby={lookLabelId} className="sp-details__dots">
-                  {look.options.map((o) => {
+                  {look.options.map((o, i) => {
                     const on = o.id === look.selectedId;
                     return (
                       <button
                         key={o.id}
+                        {...dots.itemProps(i)}
                         type="button"
                         role="radio"
                         aria-checked={on}
@@ -287,34 +295,40 @@ function CaptionArea({
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
 }) {
-  const area = (
-    <TextArea
-      {...control}
-      value={caption.value}
-      onChange={(e) => caption.onChange(e.target.value)}
-      className="sp-details__caption"
-      copy={
-        caption.copyInField && caption.value.trim()
-          ? { label: "Copy caption", onCopy, copied }
-          : undefined
-      }
-    />
-  );
-  if (!caption.runs) return area;
+  const runsRef = React.useRef<HTMLSpanElement>(null);
+  // One wrapper whether or not the runs show, so typing the first
+  // character (which stops the caption following the fields) never swaps
+  // the root and remounts the area under the cursor.
   return (
-    <span className="sp-caption-box">
-      {area}
-      <span className="sp-caption-box__runs" aria-hidden>
-        {caption.runs.map((r, i) =>
-          r.fromField ? (
-            <span key={i} className="sp-caption-box__field">
-              {r.text}
-            </span>
-          ) : (
-            <React.Fragment key={i}>{r.text}</React.Fragment>
-          ),
-        )}
-      </span>
+    <span className="sp-caption-box" data-runs={caption.runs ? "" : undefined}>
+      <TextArea
+        {...control}
+        value={caption.value}
+        onChange={(e) => caption.onChange(e.target.value)}
+        // The runs scroll with the area where it cannot grow to fit.
+        onScroll={(e) => {
+          if (runsRef.current) runsRef.current.scrollTop = e.currentTarget.scrollTop;
+        }}
+        className="sp-details__caption"
+        copy={
+          caption.copyInField && caption.value.trim()
+            ? { label: "Copy caption", onCopy, copied }
+            : undefined
+        }
+      />
+      {caption.runs && (
+        <span ref={runsRef} className="sp-caption-box__runs" aria-hidden>
+          {caption.runs.map((r, i) =>
+            r.fromField ? (
+              <span key={i} className="sp-caption-box__field">
+                {r.text}
+              </span>
+            ) : (
+              <React.Fragment key={i}>{r.text}</React.Fragment>
+            ),
+          )}
+        </span>
+      )}
     </span>
   );
 }
@@ -498,8 +512,9 @@ function UploadField({
   onRemove,
   ...upload
 }: React.ComponentProps<typeof Upload> & { removeLabel?: string; onRemove(): void }) {
+  const wrap = useRef<HTMLSpanElement>(null);
   return (
-    <span className="ui-upload-field">
+    <span ref={wrap} className="ui-upload-field">
       <Upload {...upload} appearance="field" />
       {removeLabel && (
         <IconButton
@@ -508,7 +523,11 @@ function UploadField({
           icon={CloseIcon}
           label={removeLabel}
           className="ui-upload-field__remove"
-          onClick={onRemove}
+          onClick={() => {
+            onRemove();
+            // The button leaves with the photo; focus goes back to the field.
+            wrap.current?.querySelector<HTMLElement>(".ui-upload")?.focus();
+          }}
         />
       )}
     </span>

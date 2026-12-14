@@ -573,7 +573,7 @@ The post caption with its field tokens.
 
 **Use**
 
-- The template page Fill panel and the public link page, with Copy on the label row; the caption a template writes, shown on its hub; Generate's edit panel.
+- The template page Fill panel, with Copy on the label row. The public link page and Generate's edit panel draw the caption as a plain Text area for now.
 
 **Avoid**
 
@@ -582,7 +582,7 @@ The post caption with its field tokens.
 
 **Properties.** Caption (text).
 
-**States and look.** Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and every word is text/primary; a generated caption (Generate) has no template words, so it is all text/primary (J63).
+**States and look.** Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and becomes a plain Text area on field/fill; a generated caption (Generate) has no template words, so it is all text/primary (J63).
 
 **Accessibility.** A Text area labelled Caption; Copy is a labelled button on its label row. The coloured words are a copy drawn under the area's own text and hidden from assistive tech.
 

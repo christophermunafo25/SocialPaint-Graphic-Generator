@@ -1331,7 +1331,7 @@ The CSV drop target for Bulk fill.
 
 **States and look.** The drop zone is the card: a border/control dashed edge on surface/card at radius/card, 48 above and below and 32 at the sides, its parts 16 apart: the upload icon in a 48 circle on surface/soft, the title in Title/Card, then Choose CSV (Primary) and Download starter CSV (Secondary) 8 apart. Drag over: wash/green with a 1.5 accent/green dashed edge, the title saying Drop to fill one graphic per row; the wash stays light in Dark, so the zone keeps its Light mode (J43).
 
-**Accessibility.** Choose CSV is a <button> that opens the file picker; the zone is the drop target. The next step's heading announces the dropped file.
+**Accessibility.** Choose CSV is a <button> that opens the file picker, and a press anywhere on the zone opens it too; the zone is the drop target.
 
 **Tokens.** surface/card, border/control, surface/soft, wash/green, accent/green, radius/card, Title/Card.
 
