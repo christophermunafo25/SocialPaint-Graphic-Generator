@@ -859,7 +859,7 @@ The app navigation.
 
 **Properties.** Layout Expanded | Collapsed.
 
-**States and look.** surface/shell with a border/subtle hairline on the right; 12 padding, 24 between groups; every icon and label on one 24 line when expanded; collapsed icons on the rail axis with Tooltips, the workspace as its square 30 mark under the logo (never a round avatar, which means a person) and the theme toggle above Settings.
+**States and look.** surface/shell with a border/subtle hairline on the right; 16 above and below, 12 at the sides, 24 between the header, switcher, nav and foot; groups 24 apart, items 8 apart. The header actions (theme toggle, Collapse) sit in one border/subtle outline at radius/lg. Collapsed to 68: the mark over Expand, the workspace as its square 30 mark (never a round avatar, which means a person), icons on the rail axis with Tooltips, and the theme toggle above Settings.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
@@ -867,7 +867,7 @@ The app navigation.
 
 **Built from.** [Workspace switcher](molecules.md#workspace-switcher), [Search field](molecules.md#search-field), [Nav group label](molecules.md#nav-group-label), [Nav item](molecules.md#nav-item), [Account row](molecules.md#account-row), [Icon button](atoms.md#icon-button)
 
-**Code notes.** AppShell.tsx composes it.
+**Code notes.** AppShell.tsx composes it. Search (R5) is not built. Below 1024 the mobile bar and its drawer stand in until L13.
 
 <a id="page-header"></a>
 
@@ -888,7 +888,7 @@ The top of every app page.
 
 **Properties.** Title, Meta (text). Show breadcrumb (off on an area root), Show meta, Show secondary action (boolean).
 
-**States and look.** Meta Body/S on text/secondary built from real counts.
+**States and look.** Breadcrumb, title and meta 12 apart; meta Body/S on text/secondary built from real counts; actions 8 apart, the Primary last.
 
 **Accessibility.** The title is the page h1.
 
