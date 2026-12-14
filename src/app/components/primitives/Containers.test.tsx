@@ -129,11 +129,11 @@ describe("A dialog's parts", () => {
         </ModalActions>
       </ModalPanel>,
     );
-    expect(screen.getByText("Delete this template?").className).toContain("t-title-group");
+    // The Dialog header: the title in Title/Section and a Secondary 32 close.
+    expect(screen.getByText("Delete this template?").className).toContain("t-title-section");
     const close = screen.getByRole("button", { name: "Close" });
-    // A ghost Small icon button, placed in the corner by the panel.
-    expect(close.dataset.variant).toBe("ghost");
-    expect(close.dataset.size).toBe("sm");
+    expect(close.dataset.variant).toBe("filled");
+    expect(close.dataset.size).toBe("md");
     expect(close.className).toContain("ui-modal__close");
     // A string body is one paragraph.
     expect(container.querySelector("p.ui-modal__body")?.textContent).toBe("This cannot be undone.");
@@ -156,7 +156,7 @@ describe("A dialog's parts", () => {
     expect(container.querySelector<HTMLElement>(".ui-modal")?.dataset.wide).toBe("true");
   });
 
-  it("takes the card title with or without an icon", () => {
+  it("takes Title/Section unless a dialog asks for a smaller title", () => {
     render(
       <>
         <ModalPanel title="New template" titleStyle="card" />
@@ -165,8 +165,8 @@ describe("A dialog's parts", () => {
       </>,
     );
     expect(screen.getByText("New template").className).toContain("t-title-card");
-    expect(screen.getByText("Public links").className).toContain("t-title-card");
-    expect(screen.getByText("Delete this template?").className).toContain("t-title-group");
+    expect(screen.getByText("Public links").className).toContain("t-title-section");
+    expect(screen.getByText("Delete this template?").className).toContain("t-title-section");
   });
 });
 
@@ -413,12 +413,12 @@ describe("Empty state", () => {
         Build your first template.
       </EmptyState>,
     );
-    expect(screen.getByText("No templates yet").className).toContain("t-title-card");
+    expect(screen.getByText("No templates yet").className).toContain("t-label-l");
     expect(screen.getByText("Build your first template.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "New template" })).toBeTruthy();
-    const tile = container.querySelector(".ui-empty__tile");
-    expect(tile?.getAttribute("aria-hidden")).toBe("true");
-    expect(tile?.querySelector("svg")?.getAttribute("width")).toBe("18");
+    const icon = container.querySelector(".ui-empty__icon");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(icon?.getAttribute("width")).toBe("24");
   });
 });
 

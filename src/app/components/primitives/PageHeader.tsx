@@ -56,7 +56,7 @@ export interface BreadcrumbProps {
   className?: string;
 }
 
-/** Breadcrumb (patterns.md section 2): the trail in Body/S, 8 apart, with a
+/** Breadcrumb (8:252): the trail in Body/S, 4 apart, with a
  * 14 chevron between crumbs. Earlier crumbs are links on text/secondary;
  * the last names the page, on text/primary, and is its heading. */
 export function Breadcrumb({

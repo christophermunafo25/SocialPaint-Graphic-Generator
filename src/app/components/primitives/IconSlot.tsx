@@ -5,7 +5,7 @@ import { motionMs, pointerLed, useDelayedFlag } from "./motion";
 
 /** The spinner a busy control shows once its wait passes 400 ms: a quiet
  * ring with a quarter arc that turns (PROMPT.md section 7.3). */
-function SpinnerGlyph(props: { className?: string; size: number }) {
+export function SpinnerGlyph(props: { className?: string; size: number }) {
   return (
     <svg
       className={props.className}

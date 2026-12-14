@@ -523,7 +523,7 @@ A keyboard shortcut hint.
 
 **Tokens.** border/strong, text/secondary, Caption/M, radius/xs.
 
-**Code notes.** drawn inside SearchField; no standalone component.
+**Code notes.** drawn inside SearchField as .ui-kbd when shortcut is set (⌘K, Ctrl+K off a Mac); no standalone component.
 
 <a id="divider"></a>
 

@@ -22,6 +22,8 @@ export * from "./Containers";
 export * from "./TableRow";
 export * from "./Skeleton";
 export * from "./Alert";
+export * from "./SectionHeading";
+export * from "./SaveStatus";
 export * from "./EmptyState";
 export * from "./OptionTile";
 export { CONFIRM_MS, BUSY_DELAY_MS } from "./motion";

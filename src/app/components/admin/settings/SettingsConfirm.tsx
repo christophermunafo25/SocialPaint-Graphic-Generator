@@ -21,8 +21,8 @@ interface ConfirmProps {
   onConfirm(): void;
 }
 
-/** A Settings confirmation on the Modal primitive: the question, what it
- * does, Cancel and the action. The page's buttons stay neutral as drawn;
+/** Confirm dialog (2174:2268): the Modal at 440, the question, what it
+ * does in Body/S, Cancel and the action. The page's buttons stay neutral as drawn;
  * the red lives here (D5). Escape and the close button cancel. */
 export function ConfirmModal({
   open,
@@ -42,6 +42,7 @@ export function ConfirmModal({
       open={open}
       onOpenChange={(next) => !next && onCancel()}
       title={title}
+      className="ui-confirm"
       returnFocus={returnFocus}
       onOpenAutoFocus={
         focusCancel
@@ -52,7 +53,7 @@ export function ConfirmModal({
           : undefined
       }
     >
-      {body && <ModalBody>{body}</ModalBody>}
+      {body && <ModalBody size="sm">{body}</ModalBody>}
       <ModalActions>
         <Button ref={cancel} kind="neutral" onClick={onCancel}>
           Cancel
@@ -83,8 +84,13 @@ export function TypedConfirmModal({
   const match = typed === expected;
 
   return (
-    <Modal open={props.open} onOpenChange={(next) => !next && props.onCancel()} title={props.title}>
-      {props.body && <ModalBody>{props.body}</ModalBody>}
+    <Modal
+      open={props.open}
+      onOpenChange={(next) => !next && props.onCancel()}
+      title={props.title}
+      className="ui-confirm"
+    >
+      {props.body && <ModalBody size="sm">{props.body}</ModalBody>}
       <Field label={`Type ${expected} to confirm`}>
         <Input
           value={typed}

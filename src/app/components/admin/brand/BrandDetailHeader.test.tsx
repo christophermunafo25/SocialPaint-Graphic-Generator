@@ -102,6 +102,31 @@ describe("BrandDetailHeader save status", () => {
     expect(status()).toMatch(/^Saved \d/);
   });
 
+  it("says Unsaved changes while an edit waits, and keeps Undo off while saving", async () => {
+    render(<Studio />);
+    press("Lock the palette");
+    expect(status()).toBe("Unsaved changes");
+    upsert.mockImplementationOnce(() => new Promise<void>(() => {}));
+    await autosave();
+    expect(status()).toBe("Saving…");
+    expect((screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("offers Retry once a save fails, and Retry writes the draft again", async () => {
+    render(<Studio />);
+    upsert.mockRejectedValueOnce(new Error("Dev stall: brandKits.upsert"));
+    press("Lock the palette");
+    await autosave();
+    expect(status()).toBe("Not saved");
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    await act(async () => {
+      press("Retry");
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(status()).toMatch(/^Saved \d/);
+  });
+
   it("leaves the status alone for a failure outside the kit's autosave", () => {
     render(<Studio />);
     press("Copy link");

@@ -158,9 +158,19 @@ export interface FieldProps {
   /** One control: an Input, TextArea, Select or Upload. */
   children: React.ReactElement<ControlProps>;
   className?: string;
+  /** Default: Label/S on text/primary. Compact (the editor's rails):
+   *  Compact/Field label on text/field-label. Touch: Label/M (8:62). */
+  density?: FieldDensity;
 }
 
-/** Field (Figma 4015:628): a label row in Label/XS, 6 over one control, and
+const FIELD_LABEL_CLASS: Record<FieldDensity, string> = {
+  default: "t-label-s",
+  compact: "t-compact-field-label",
+  touch: "t-label-m",
+};
+
+/** Field (Figma 4015:628): a label row in Label/S (Compact/Field label in
+ * the editor, Label/M on touch), 6 over one control, and
  * the error 6 under it when there is one. The label row carries markers,
  * never hint text: Edited after the label, Optional and an action at the
  * right. The control gets aria-invalid, which draws its error edge, and its
@@ -173,6 +183,7 @@ export function Field({
   action,
   children,
   className,
+  density = "default",
 }: FieldProps) {
   const fallbackId = useId();
   const errorId = useId();
@@ -181,10 +192,10 @@ export function Field({
     [children.props["aria-describedby"], error ? errorId : null].filter(Boolean).join(" ") ||
     undefined;
   return (
-    <div className={cx("ui-field", className)}>
+    <div className={cx("ui-field", className)} data-density={density}>
       <div className="ui-field__row">
         <span className="ui-field__lead">
-          <label htmlFor={controlId} className="t-label-s ui-field__label">
+          <label htmlFor={controlId} className={cx(FIELD_LABEL_CLASS[density], "ui-field__label")}>
             {label}
           </label>
           {edited && (

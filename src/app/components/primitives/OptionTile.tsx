@@ -19,6 +19,9 @@ interface TileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   description?: string;
   icon?: IconComponent | React.ReactNode;
   selected: boolean;
+  /** The icon over the text, as the library draws a tile on its own (the
+   * Image source dialog's choices); a group's tiles keep it beside. */
+  stacked?: boolean;
   /** Static demo state for /dev/ui. */
   "data-demo-state"?: "hover" | "focus";
 }
@@ -26,12 +29,12 @@ interface TileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const isIcon = (icon: unknown): icon is IconComponent =>
   typeof icon === "function" || (typeof icon === "object" && icon !== null && "render" in icon);
 
-/** Option tile (Figma 257:4145): a choice in onboarding's questions.
- * Default is raised (Elevation/Small), hover lays state/hover over it,
- * selected is sunken with the check. The check's space is kept in every
- * state, so a hug row never rewraps when a tile is chosen (PHASE-8B §8). */
+/** Option tile (9:328): a choice drawn as a tile, on action/neutral with a
+ * border/strong edge; Selected is state/selected with no edge and, in a
+ * group, the check. The check's space is kept in every state, so a hug row
+ * never rewraps when a tile is chosen (PHASE-8B §8). */
 export const OptionTile = React.forwardRef<HTMLButtonElement, TileProps>(function OptionTile(
-  { label, description, icon, selected, className, type = "button", ...rest },
+  { label, description, icon, selected, stacked = false, className, type = "button", ...rest },
   ref,
 ) {
   const Icon = isIcon(icon) ? icon : null;
@@ -39,12 +42,13 @@ export const OptionTile = React.forwardRef<HTMLButtonElement, TileProps>(functio
     <button
       ref={ref}
       type={type}
-      className={cx("ui-reset ui-tint ui-ring ui-option-tile", className)}
+      className={cx("ui-reset ui-fill ui-ring ui-option-tile", className)}
       data-selected={selected || undefined}
+      data-stacked={stacked || undefined}
       {...rest}
     >
       {Icon ? (
-        <Icon size={16} className="ui-icon" aria-hidden />
+        <Icon size={18} className="ui-icon" aria-hidden />
       ) : icon ? (
         <span className="ui-option-tile__mark" aria-hidden>
           {icon as React.ReactNode}

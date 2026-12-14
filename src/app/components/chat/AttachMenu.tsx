@@ -13,7 +13,6 @@ import {
   CalendarIcon,
   CheckIcon,
   ChevronLeftIcon,
-  ChevronRightIcon,
   GlobeIcon,
   LinkIcon,
   MapPointIcon,
@@ -33,7 +32,7 @@ import {
 import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { ImageSourceDialog, pickableAssets } from "../ImageSourceChooser";
 import { BrandStudioGlyph, FileGlyph, PhotoGlyph } from "../generate/icons";
-import { Button, IconButton, Input, Tooltip } from "../primitives";
+import { Button, IconButton, Input, MenuRow, Tooltip } from "../primitives";
 
 /** The native picker's list for Photo: the three formats the upload
  * pipeline takes. The composer still checks the type and the size cap on
@@ -398,27 +397,23 @@ export const AttachMenu = React.forwardRef<
     onChoose: () => void,
     { chevron = false, meta }: { chevron?: boolean; meta?: string } = {},
   ) => (
-    <button
+    <MenuRow
       key={key}
-      type="button"
       role="menuitem"
       tabIndex={-1}
       data-key={key}
-      className="ui-reset ui-menu-item sp-attach__item"
+      className="sp-attach__item"
+      icon={Icon}
+      label={label}
+      value={meta}
+      chevron={chevron}
       // A real move, not enter: a menu opening under a resting pointer
       // must not pull focus off the row the keyboard opened it on.
       onPointerMove={(e) => {
         if (document.activeElement !== e.currentTarget) e.currentTarget.focus();
       }}
       onClick={onChoose}
-    >
-      <Icon size={16} className="ui-icon" aria-hidden />
-      <span className="ui-menu-item__label t-body-m">{label}</span>
-      {meta && <span className="ui-menu-item__meta t-caption-m">{meta}</span>}
-      {chevron && (
-        <ChevronRightIcon size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />
-      )}
-    </button>
+    />
   );
 
   const section = (labelId: string, label: string, rows: React.ReactNode, first = false) => (

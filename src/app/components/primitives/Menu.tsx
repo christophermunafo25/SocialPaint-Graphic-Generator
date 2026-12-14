@@ -81,6 +81,37 @@ function MenuItemContent({ icon: Icon, children, meta, chevron, selected }: Menu
   );
 }
 
+/** Menu row (36:807): a row that opens a choice of its own, the current value
+ *  in Caption/M on text/secondary before a 14 chevron. The label is Label/S.
+ *  It is a plain button, so a hand-built panel (the Composer's attach menu)
+ *  can lay its rows out and move focus itself. */
+export interface MenuRowProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
+  icon: React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  value?: string;
+  chevron?: boolean;
+}
+
+export function MenuRow({
+  icon: Icon,
+  label,
+  value,
+  chevron = true,
+  className,
+  ...rest
+}: MenuRowProps) {
+  return (
+    <button type="button" className={cx("ui-reset ui-menu-item ui-menu-row", className)} {...rest}>
+      <Icon size={16} className="ui-icon" aria-hidden />
+      <span className="ui-menu-item__label t-label-s">{label}</span>
+      {value && <span className="ui-menu-item__meta t-caption-m">{value}</span>}
+      {chevron && (
+        <ChevronRightIcon size={14} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+    </button>
+  );
+}
+
 export interface MenuItemProps extends MenuItemContentProps {
   onSelect?(event: Event): void;
   disabled?: boolean;
@@ -103,7 +134,7 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Label/XS. */
+/** A group's heading inside a menu, in Label/XS (J58). */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
   return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
 }

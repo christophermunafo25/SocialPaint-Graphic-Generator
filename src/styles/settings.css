@@ -40,24 +40,6 @@
   color: var(--text-secondary);
 }
 
-/* A confirm (on Modal): the question's consequence, then Cancel and the
-   action, right-aligned. */
-.sp-st-confirm__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  margin: 0;
-  color: var(--text-secondary);
-}
-.sp-st-confirm__body p {
-  margin: 0;
-}
-.sp-st-confirm__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-8);
-}
-
 /* A failed save, over the section's cards. */
 .sp-st-error {
   margin: 0;

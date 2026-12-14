@@ -380,6 +380,7 @@ export function SizeGallery({
                 onChange={setQuery}
                 label="Search sizes"
                 placeholder="Search sizes, platforms, or dimensions"
+                shortcut={false}
               />
             </div>
             <p className="sp-live" role="status" aria-live="polite">

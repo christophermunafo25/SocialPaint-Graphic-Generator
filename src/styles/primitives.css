@@ -659,8 +659,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   gap: var(--space-8);
   min-width: 0;
 }
+/* Field (8:62): the label 8 over its control, on text/primary; Compact
+   labels are on text/field-label. */
 .ui-field__label {
-  color: var(--text-secondary);
+  color: var(--text-primary);
+}
+.ui-field[data-density="compact"] .ui-field__label {
+  color: var(--text-field-label);
 }
 .ui-field__end {
   display: flex;
@@ -917,15 +922,27 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-search__trigger:focus-visible {
   outline: none;
 }
+/* Open, it is the Search field (8:130): filled like an Input, with no
+   edge; hover takes field/fill-hover and focus the 1px focus/ring edge
+   inside the box. The shortcut's Kbd shows until it has focus. */
 .ui-search--open {
   max-width: 100%;
   gap: var(--space-8);
-  background: var(--action-neutral);
+  border-color: transparent;
+  background: var(--field-fill);
   color: var(--text-primary);
+}
+@media (hover: hover) {
+  .ui-search--open:hover {
+    background: var(--field-fill-hover);
+  }
 }
 .ui-search--open[data-size="lg"] {
   width: 440px; /* as drawn (50:61) */
   padding: 0 var(--space-8) 0 var(--space-16);
+}
+.ui-search--open[data-size="lg"]:has(.ui-kbd) {
+  padding-right: var(--space-16);
 }
 .ui-search--open[data-size="md"] {
   width: 280px; /* as drawn (6203:1754) */
@@ -934,9 +951,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-search--open > .ui-icon {
   flex: none;
 }
-.ui-search--open:has(.ui-search__input:focus-visible) {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+.ui-search--open:has(.ui-search__input:focus) {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
+}
+
+/* ── Kbd (7:288): a shortcut hint in Caption/M on text/secondary inside a
+   border/strong hairline at radius/xs, 16 tall with 6 at the sides. ── */
+.ui-kbd {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-control-line);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 /* Once you have opened it or typed (never on first paint), the query fades
    in as the box begins to grow, and the clear button pops in with the
@@ -980,20 +1011,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: none;
 }
 
-/* ── Menu (2213:159) and Menu item (2213:157). Shared by Menu and the
-   Select's list. The item under the pointer or the keyboard takes
-   state/hover; the keyboard's also takes the ring. ── */
+/* ── Menu (10:214): floating glass in both themes, the surface beneath at
+   65% under Elevation/Glass with no hairline (J40, J48), 4 around its rows
+   and 2 between them, at radius/xl as drawn. ── */
 .ui-menu {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 200px;
-  padding: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-overlay);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
   color: var(--text-primary);
   outline: none;
 }
@@ -1008,22 +1040,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-menu__caption {
   margin: 0;
-  padding: var(--space-8) var(--space-12) var(--space-4);
+  padding: var(--space-8) var(--space-8) var(--space-4);
   color: var(--text-secondary);
   white-space: normal;
 }
+/* ── Menu item (8:243): 28 tall, 8 in and 8 between the 16 icon and the
+   Body/M label on text/primary, at radius/lg. Hover and the keyboard's item
+   take state/hover; Selected is the check on the right, with no fill. ── */
 .ui-menu-item {
   box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-8);
   gap: var(--space-8);
-  border-radius: var(--radius-sm);
-  /* At rest on text/item, lifting to text/primary under the pointer and
-     when selected (CJ, 2026-11-25). */
-  color: var(--text-item);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
   cursor: pointer;
   outline: none;
   user-select: none;
@@ -1034,16 +1067,18 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--state-hover);
   color: var(--text-primary);
 }
-.ui-menu-item[data-selected],
-.ui-menu-item[data-demo-state="selected"] {
-  background: var(--state-selected);
-  color: var(--text-primary);
+/* The keyboard's item takes the hover fill as drawn (8:243) and keeps the
+   focus ring, since state/hover alone is near 1:1 on the glass (WCAG
+   1.4.11). A Radix item has focus itself; a Select's option is the list's
+   active descendant, so the ring follows the list's focus. A menu also
+   moves focus to the item under the pointer, and :focus-visible cannot
+   tell that apart, so the ring waits for a key (inputModality.ts marks the
+   root). Under the pointer an item takes the hover fill alone. */
+.ui-menu-item:focus-visible,
+.ui-menu-item[data-demo-state="focus"] {
+  background: var(--state-hover);
+  outline: none;
 }
-/* The keyboard's item: a Radix item has focus itself; a Select's option is
-   the list's active descendant, so the ring follows the list's focus. A
-   menu also moves focus to the item under the pointer, and :focus-visible
-   cannot tell that apart, so the ring waits for a key (inputModality.ts
-   marks the root). Under the pointer an item takes the hover fill alone. */
 :root[data-input="keyboard"] .ui-menu-item:focus-visible,
 :root[data-input="keyboard"] .ui-menu:focus-visible .ui-menu-item[data-highlighted],
 .ui-menu-item[data-demo-state="focus"] {
@@ -1073,13 +1108,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
+/* A Menu row rounds at radius/sm, as drawn (36:807). */
+.ui-menu-row {
+  border-radius: var(--radius-sm);
+}
 .ui-menu-item:not([data-disabled]) .ui-menu-item__meta,
 .ui-menu-item:not([data-disabled]) .ui-menu-item__chevron {
   color: var(--text-secondary);
 }
+/* ── Menu label (36:808): Caption/S on text/secondary, 28 tall with the
+   label 8 from the top and the sides. ── */
 .ui-menu-label {
+  box-sizing: border-box;
   flex: none;
-  padding: var(--space-8) var(--space-12);
+  min-height: var(--size-control-sm);
+  padding: var(--space-8) var(--space-8) 0;
   color: var(--text-secondary);
 }
 .ui-menu-divider {
@@ -1594,7 +1637,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding: 0 var(--space-12);
   gap: var(--space-8);
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -1835,25 +1878,44 @@ button.ui-detail-tag__value {
   user-select: none;
 }
 
-/* ── Toast (2213:213): raised at radius/lg under Elevation/2 Overlay, 16
-   before the message and 8 around its action, a ghost Small button. The
-   file draws it only with the action, 46 tall. Without one it keeps that
-   height and takes 16 after the message too. ── */
+/* ── Toast (9:304): dark in both themes, menu/surface under menu/text at
+   radius/md with Elevation/Floating. 12 around the Body/M message, 12
+   before its action, a Label/M text button, and 8 after it. ── */
 .ui-toast {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  min-height: 46px; /* as drawn (2213:213) */
-  padding: var(--space-8) var(--space-16);
-  gap: var(--space-16);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-overlay);
-  color: var(--text-primary);
+  padding: var(--space-12);
+  gap: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--menu-surface);
+  box-shadow: var(--elevation-floating);
+  color: var(--menu-text);
 }
 .ui-toast[data-action] {
   padding-right: var(--space-8);
+}
+/* The action's box is its capitals, so it is padded out and pulled back by
+   the same amount: the ring clears the letters and the toast does not grow. */
+.ui-toast__action {
+  flex: none;
+  position: relative;
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  border-radius: var(--radius-xs);
+  color: var(--menu-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-toast__action::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) 0;
+}
+@media (hover: hover) {
+  .ui-toast__action:hover {
+    color: var(--menu-text-secondary);
+  }
 }
 /* It eases in from 8 below as it mounts and back down as it leaves; a new
    message while it leaves turns it back from where it is (PROMPT.md section
@@ -1877,7 +1939,7 @@ button.ui-detail-tag__value {
   transition-timing-function: var(--motion-easing-exit);
 }
 
-/* ── Breadcrumb (patterns.md section 2): the trail in Body/S, 8 apart.
+/* ── Breadcrumb (8:252): the trail in Body/S, 4 apart.
    Earlier crumbs and the 14 chevrons are on text/secondary; the last, the
    page's heading, on text/primary. ── */
 .ui-breadcrumb {
@@ -1888,7 +1950,7 @@ button.ui-detail-tag__value {
 .ui-breadcrumb > ol {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1896,7 +1958,7 @@ button.ui-detail-tag__value {
 .ui-breadcrumb li {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
   min-width: 0;
 }
 .ui-breadcrumb li:not(:last-child) {
@@ -2220,18 +2282,19 @@ button.ui-detail-tag__value {
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 
-/* ── Card (2215:141): a flat card on surface/card at radius/lg with a
-   border/raised hairline, 24 around its content and 16 between its parts. The header holds the title
-   and, on the right, an optional ghost Small action. ── */
+/* ── Card (10:346): solid surface/card with Elevation/Card and no hairline
+   (J49), at radius/card, 20 around its content and 24 between its parts.
+   The header holds the title and, on the right, an optional action. A card
+   that is a link lifts to Elevation/Card hover at once (J54). ── */
 .ui-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-24);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  gap: var(--space-24);
+  padding: var(--space-20);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  box-shadow: var(--elevation-card);
   color: var(--text-primary);
 }
 /* The card's own title and description start flush. A page that lays out
@@ -2250,10 +2313,9 @@ button.ui-detail-tag__value {
   color: var(--text-secondary);
 }
 
-/* ── Settings card (Settings frames 6095:1220 to 6095:1664): a flat card
-   on surface/card at radius/lg, 24 in, the header in Title/Card, then 20
-   to what it holds. Its border/raised hairline is drawn inside so nothing
-   moves. ── */
+/* ── Settings card (Settings frames 6095:1220 to 6095:1664): a Card (J49)
+   on surface/card with Elevation/Card, 24 in, the header in Title/Card,
+   then 20 to what it holds. ── */
 .ui-settings-card {
   box-sizing: border-box;
   display: flex;
@@ -2262,7 +2324,7 @@ button.ui-detail-tag__value {
   padding: var(--space-24);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
   color: var(--text-primary);
 }
 .ui-settings-card h2,
@@ -2283,19 +2345,16 @@ button.ui-detail-tag__value {
   margin-block: calc(-1 * var(--size-control-md));
 }
 
-/* ── Stat (6095:1451, 6095:1464): a label over its value, 8 apart, the
-   label in Label/XS on text/secondary and the value in Body/M. Large is a
-   figure: Label/M, Title/Metric and a Body/S line on text/secondary, 12
-   apart. ── */
+/* ── Stat (6095:1451): a label over its value, 8 apart, the label in
+   Label/XS on text/secondary and the value in Body/M. Large is the Metric
+   (9:370): the label in Body/S on text/secondary, the value in Title/Metric
+   and a Body/S line on text/secondary, 8 apart. ── */
 .ui-stat {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
   min-width: 0;
   color: var(--text-primary);
-}
-.ui-stat[data-size="lg"] {
-  gap: var(--space-12);
 }
 .ui-stat__label,
 .ui-stat__sub {
@@ -2311,9 +2370,9 @@ button.ui-detail-tag__value {
   align-items: flex-start;
   gap: var(--space-20);
   padding: var(--space-20);
-  border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  box-shadow: var(--elevation-card);
   color: var(--text-primary);
 }
 /* The label after an 8 dot in its chart series' colour, where the number
@@ -2377,16 +2436,19 @@ button.ui-detail-tag__value {
   grid-area: 1 / 1;
 }
 
-/* ── Dialog (2215:203): a raised panel at radius/xl under Elevation/3
-   Floating, over surface/scrim. 24 around, and 24 between the title, the
-   body and the actions. The close button sits in the top right corner, 12
-   from the panel's edges. A dialog that holds a form or a picker keeps the
-   wider panel until its own screen is rebuilt. ── */
+/* ── Modal (10:290): floating glass, the surface beneath at 65% under
+   Elevation/Glass with no hairline (J48), at radius/card over
+   surface/backdrop, which blurs the page (Elevation/Backdrop). 20 above
+   and 24 at the sides and below; the Dialog header (the title in
+   Title/Section and a Secondary 32 close button on its right), 16 to the
+   body, then 24 to the actions. ── */
 .ui-modal-scrim {
   position: fixed;
   inset: 0;
   z-index: 400; /* the modal layer; z-index is not a Figma token */
-  background: var(--surface-scrim);
+  background: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--elevation-backdrop);
+  backdrop-filter: var(--elevation-backdrop);
 }
 .ui-modal {
   box-sizing: border-box;
@@ -2394,13 +2456,14 @@ button.ui-detail-tag__value {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  width: 480px; /* as drawn (2215:203) */
+  width: 480px; /* as drawn (10:290) */
   max-width: calc(100vw - 2 * var(--space-16));
-  padding: var(--space-24);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  padding: var(--space-20) var(--space-24) var(--space-24);
   border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-floating);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
   color: var(--text-primary);
 }
 .ui-modal[data-wide] {
@@ -2424,8 +2487,9 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  /* The close button's room beside the title. */
-  padding-right: var(--space-24);
+  min-height: var(--size-control-md);
+  /* 16 to what follows, inside the panel's 24. */
+  margin-bottom: calc(var(--space-16) - var(--space-24));
 }
 .ui-modal__title {
   flex: 1;
@@ -2433,13 +2497,16 @@ button.ui-detail-tag__value {
   margin: 0;
 }
 .ui-modal__close {
-  position: absolute;
-  top: calc(var(--space-12) - var(--stroke-hairline));
-  right: calc(var(--space-12) - var(--stroke-hairline));
+  flex: none;
+  margin-left: auto;
+}
+/* Confirm dialog (2174:2268) is narrower. */
+.ui-modal.ui-confirm {
+  width: 440px; /* as drawn */
 }
 .ui-modal__body {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 /* Its parts are 12 apart, whatever margin a part's own class sets. The body
    stays a block, so its Body/M trims the first and the last line. */
@@ -2449,15 +2516,94 @@ button.ui-detail-tag__value {
 .ui-modal .ui-modal__body > * + * {
   margin-top: var(--space-12);
 }
+/* ── Image source dialog (2174:2339): two Option tiles 8 apart; the brand
+   view is a grid of square tiles at radius/md, four across and 8 apart,
+   then Back. ── */
+.ui-image-source__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+.ui-image-source__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  max-height: 360px; /* two and a half rows, then it scrolls */
+  overflow-y: auto;
+  /* Room for the focus ring inside the scroll box. */
+  padding: var(--space-4);
+  margin: calc(-1 * var(--space-4));
+}
+.ui-image-source__asset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  cursor: pointer;
+}
+.ui-image-source__asset > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A logo sits whole in its tile, a third of its width. */
+.ui-image-source__asset[data-kind="logo"] > img {
+  width: 34%;
+  height: 34%;
+  object-fit: contain;
+}
+.ui-image-source__asset[data-selected] {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.ui-image-source__actions {
+  justify-content: flex-start;
+}
+
+/* ── Image cropper (2174:2361): the crop area 320 tall at radius/md, 16 over
+   the Zoom row (Label/M, 12 before the slider). ── */
+.ui-cropper__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.ui-cropper__area {
+  position: relative;
+  height: 320px; /* as drawn (2174:2361) */
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+/* The crop window: a 2 white edge; react-easy-crop dims the photo outside
+   it with a shadow in its current colour. */
+.ui-cropper__area .ui-cropper__window {
+  border: var(--stroke-focus) solid var(--text-on-color);
+  color: var(--surface-scrim);
+}
+.ui-cropper__zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.ui-cropper__slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--action-primary);
+  cursor: pointer;
+}
 .ui-modal__actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-8);
 }
 
-/* ── Table row (2215:270): 52 tall at radius/sm, 12 around and 24 between
-   cells. The primary cell takes the room, value cells are 64 wide and set
-   right, and the action hugs. ── */
+/* ── Table row (9:356): 48 tall over a border/subtle hairline, 16 at the
+   sides and between cells; hover takes state/hover. The primary cell takes
+   the room, value cells are 64 wide in Body/S and set right, and the action
+   hugs. ── */
 .ui-table {
   display: flex;
   flex-direction: column;
@@ -2466,10 +2612,10 @@ button.ui-detail-tag__value {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: var(--space-24);
-  min-height: calc(var(--size-control-sm) + 2 * var(--space-12));
-  padding: var(--space-12);
-  border-radius: var(--radius-sm);
+  gap: var(--space-16);
+  min-height: 48px; /* as drawn (9:356) */
+  padding: var(--space-12) var(--space-16);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
   color: var(--text-primary);
 }
 @media (hover: hover) {
@@ -2662,69 +2808,211 @@ button.ui-detail-tag__value {
   }
 }
 
-/* ── Alert (2215:302): a message set into the page at radius/md, 16 around
-   and 12 between the title and its line. The tone colors the ground and
-   the title. ── */
+/* ── Alert (9:303): a message set into the page at radius/lg, 12 around and
+   12 after the 18 icon; the title 8 over its line. The tone colors the
+   ground, the icon and the title. ── */
 .ui-alert {
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-12);
-  padding: var(--space-16);
-  border-radius: var(--radius-md);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
   background: var(--status-neutral-surface);
   color: var(--text-primary);
+}
+.ui-alert__icon {
+  flex: none;
+  color: var(--text-primary);
+}
+.ui-alert__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  /* The title trims to its capitals: centre its first line on the icon. */
+  padding-top: calc((18px - 1cap) / 2);
 }
 .ui-alert p {
   margin: 0;
 }
+.ui-alert[data-tone="positive"] {
+  background: var(--status-active-surface);
+}
+.ui-alert[data-tone="positive"] :is(.ui-alert__icon, .ui-alert__title) {
+  color: var(--status-active-text);
+}
 .ui-alert[data-tone="error"] {
   background: var(--feedback-error-surface);
 }
-.ui-alert[data-tone="error"] .ui-alert__title {
+.ui-alert[data-tone="error"] :is(.ui-alert__icon, .ui-alert__title) {
   color: var(--feedback-error-text);
 }
 .ui-alert[data-tone="warning"] {
   background: var(--feedback-warning-surface);
 }
-.ui-alert[data-tone="warning"] .ui-alert__title {
+.ui-alert[data-tone="warning"] :is(.ui-alert__icon, .ui-alert__title) {
   color: var(--feedback-warning-text);
 }
 
-/* ── Empty state (2215:304): an icon tile, a title, a line and one action,
-   centered and 20 apart with 32 around them. ── */
+/* ── Empty state (9:375): centered in the area the content would fill; the
+   24 icon, the title, a line and one action 12 apart, 32 above and below
+   and 24 at the sides. ── */
 .ui-empty {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-20);
-  padding: var(--space-32);
+  gap: var(--space-12);
+  padding: var(--space-32) var(--space-24);
   color: var(--text-primary);
   text-align: center;
 }
 .ui-empty p {
   margin: 0;
 }
-.ui-empty__tile {
-  display: flex;
+.ui-empty__icon {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
+  color: var(--icon-default);
 }
 .ui-empty__body {
   max-width: 320px; /* as drawn */
   color: var(--text-secondary);
 }
-/* The error state (ErrorState.tsx) takes the Empty state's layout, with its
-   title in the Alert's Error tone. */
-.ui-error-state__title {
+/* The action keeps 12 more from the words above it. */
+.ui-empty > :is(.ui-btn, a.ui-btn):last-child {
+  margin-top: var(--space-12);
+}
+
+/* ── Save status (34:375): the mark and the words 6 apart in Caption/M on
+   text/secondary, then the action 12 on. ── */
+.ui-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.ui-save-status__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.ui-save-status__mark {
+  flex: none;
+}
+.ui-save-status[data-state="failed"] .ui-save-status__mark {
   color: var(--feedback-error-text);
+}
+.ui-save-status__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--feedback-warning);
+}
+
+/* ── Section heading (18:238): the title in Label/L (Title/Group on long
+   pages) with its count 8 after it, an optional line under it, and the
+   actions on the right, centred on the title row. ── */
+.ui-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: var(--size-control-sm);
+  min-width: 0;
+}
+.ui-section-heading__lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.ui-section-heading__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.ui-section-heading__title {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+}
+.ui-section-heading__count,
+.ui-section-heading__meta {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.ui-section-heading__count {
+  flex: none;
+  white-space: nowrap;
+}
+.ui-section-heading__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Error state (34:408). Panel: centered, 16 apart with 48 above and
+   below and 32 at the sides; the warning on a 40 circle of
+   feedback/error-surface. Inline: a row on feedback/error-surface at
+   radius/xl, 16 in and 12 apart; the warning on a 28 surface/card circle,
+   Try again on the right. The title is Label/M over the detail in Body/S
+   on text/secondary, 6 apart. ── */
+.ui-error-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-32);
+  color: var(--text-primary);
+  text-align: center;
+}
+.ui-error-state p {
+  margin: 0;
+}
+.ui-error-state__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-full);
+  background: var(--feedback-error-surface);
+  color: var(--feedback-error-text);
+}
+.ui-error-state__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.ui-error-state__detail {
+  color: var(--text-secondary);
+}
+.ui-error-state[data-layout="inline"] {
+  flex-direction: row;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+  background: var(--feedback-error-surface);
+  text-align: left;
+}
+.ui-error-state[data-layout="inline"] .ui-error-state__tile {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  background: var(--surface-card);
+}
+.ui-error-state[data-layout="inline"] .ui-error-state__body {
+  flex: 1;
 }
 
 /* The Composer (6024:218): one line on radius/composer, 8 in from a
@@ -2924,29 +3212,40 @@ button.ui-detail-tag__value {
   margin-top: var(--space-8);
 }
 
-/* ── Option tile (257:4145, Create account 6101:967) and its groups ──────
-   Onboarding's answers. Default is raised with a border/raised hairline,
-   hover lays state/hover over it, selected is sunken with no edge and
-   shows the check. 44 tall, 12 by 16 in, radius/md. In the grid and full
-   layouts the check keeps its space in every state; a hug tile grows by
-   it when chosen, as drawn. */
+/* ── Option tile (9:328) and its groups ──
+   action/neutral with a border/strong hairline at radius/lg, 12 in, the
+   18 icon beside or over the Label/M title and its Caption/M line. Hover
+   takes action/neutral-hover; Selected is state/selected with no edge, and
+   in a group shows the check. In the grid and full layouts the check keeps
+   its space in every state; a hug tile grows by it when chosen. A stacked
+   tile puts the icon over the text, 8 apart, as drawn. */
 .ui-option-tile {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: var(--size-control-lg);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
-  --_fill: var(--surface-raised);
+  min-height: var(--size-control);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  --_fill: var(--action-neutral);
+  --_hover: var(--action-neutral-hover);
+  --_pressed: var(--action-neutral-pressed);
+  --_selected: var(--state-selected);
+  --_fg: var(--text-primary);
   /* Drawn inside so nothing moves. */
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-  color: var(--text-primary);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
   text-align: left;
 }
 .ui-option-tile[data-selected] {
-  --_fill: var(--surface-sunken);
   box-shadow: none;
+}
+.ui-option-tile[data-stacked] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.ui-option-tile[data-stacked] .ui-option-tile__check {
+  display: none;
 }
 .ui-option-tile__mark {
   display: inline-flex;
@@ -2959,9 +3258,12 @@ button.ui-detail-tag__value {
   gap: var(--space-8);
   min-width: 0;
 }
+/* A narrow tile wraps its title rather than letting it run out. */
+.ui-option-tile__text > * {
+  white-space: normal;
+}
 .ui-option-tile__desc {
   color: var(--text-secondary);
-  white-space: normal;
 }
 .ui-option-tile__check {
   flex: none;

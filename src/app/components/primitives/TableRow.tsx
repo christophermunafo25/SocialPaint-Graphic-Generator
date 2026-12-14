@@ -33,7 +33,7 @@ export function TableCell({
   return (
     <span
       role="cell"
-      className="t-body-m tabular-nums ui-table-row__value"
+      className="t-body-s tabular-nums ui-table-row__value"
       data-quiet={quiet || undefined}
     >
       {children}

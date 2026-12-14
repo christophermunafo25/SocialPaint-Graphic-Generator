@@ -17,7 +17,7 @@ import { buildSearchIndex, searchTemplates } from "@/lib/templates/searchIndex";
 import { useRouter } from "../router";
 import { Page } from "./layout/Page";
 import { ErrorState } from "./ErrorState";
-import { Button, PageHeader } from "./primitives";
+import { Button, PageHeader, SectionHeading } from "./primitives";
 import { LibrarySearch } from "./templates/LibrarySearch";
 import { PlatformFilter } from "./templates/PlatformFilter";
 import { PlatformShelf } from "./templates/PlatformShelf";
@@ -330,14 +330,14 @@ function ResultGroup({
 }) {
   return (
     <section className="sp-lib-group" aria-labelledby={`group-${group.id}`}>
-      <div className="sp-lib-group__header">
-        <h2 className="t-title-group" id={`group-${group.id}`}>
-          {group.label}
-        </h2>
-        <span className="t-label-xs sp-lib-group__count">
-          {plural(group.templates.length, "template")}
-        </span>
-      </div>
+      <SectionHeading
+        className="sp-lib-group__header"
+        size="group"
+        id={`group-${group.id}`}
+        title={group.label}
+        count={group.templates.length}
+        countLabel={plural(group.templates.length, "template")}
+      />
       <div className="sp-lib-grid">
         {group.templates.map((t) => (
           <TemplateCard key={t.id} template={t} frame={group.frame} onOpen={onOpen} />

@@ -95,6 +95,7 @@ export function IntegrationsSection() {
         <SkeletonLines lines={3} label="Loading integrations" />
       ) : state.status === "error" ? (
         <ErrorState
+          layout="inline"
           title="We couldn't load your integrations."
           detail="Check your connection and try again."
           onRetry={state.retry}
