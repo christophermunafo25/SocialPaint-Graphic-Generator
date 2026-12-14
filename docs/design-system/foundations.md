@@ -152,7 +152,7 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `radius/lg` | 9 | Frames inset inside a card (a result stage, a skeleton body), skeleton lines |
 | `radius/xl` | 12 | Touch rows inside a 16 phone group, the chat bubble |
 | `radius/composer` | 12 | The Generate and New template composers |
-| `radius/glass` | 20 | Floating glass bars: the Download bar under the Fill panel, the phone Action bar and Tab bar, the docked Generate composer (J40) |
+| `radius/glass` | 20 | Floating glass bars: the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
 | `radius/control` | 9 (7 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
@@ -181,7 +181,7 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 
 The Sidebar, Tooltips, tiles and the New template composer cast no shadow.
 
-**Floating glass (D39).** Glass is for what floats over content, and nothing else: the Download bar under the Fill panel on the fill page and public link (J62), the phone Action bar and Tab bar, the Generate composer docked over a thread, on desktop and phones, every menu and dropdown (J40), and every pop-up, dialog and phone Sheet (J48).
+**Floating glass (D39).** Glass is for what floats over content, and nothing else: the phone Action bar and Tab bar, the Generate composer docked over a thread, on desktop and phones, every menu and dropdown (J40), and every pop-up, dialog and phone Sheet (J48).
 
 - **Recipe.** Glass has no color of its own: its fill is the surface it floats over at 65% (J48), so over the shell it is `surface/shell` at 65% and over a card `surface/card` at 65%. Then `Elevation/Glass` and no hairline. The bars sit at `radius/glass` (20), inset 12 from the edges they float over; menus, pop-ups, dialogs and Sheets keep their own radius. In Figma, bind the fill to that surface token with the paint at 65%. In code: `background: color-mix(in srgb, var(--surface-shell) 65%, transparent)` (with the surface it sits on), `box-shadow: var(--elevation-glass); backdrop-filter: var(--elevation-glass-backdrop)` (blur 16, saturate 180%).
 - **What sits on it stays solid.** Buttons, fields, Selects and the Stepper keep their own fills. Text sits directly on glass in the composer, menus, pop-ups, dialogs and Sheets; the glass blur, and behind a dialog the backdrop, keep it readable.
