@@ -318,12 +318,6 @@
   color: var(--text-secondary);
 }
 
-/* Generate's thread fades 68 at the top and 56 at the foot; the fade and
-   the scroller's focus line both read it. */
-.sp-chat-thread-frame[data-chat="generate"] {
-  --chat-fade-top: 68px;
-}
-
 /* ── History (13:3359) ── */
 /* A square card: the stage takes what the meta leaves, on surface/stage
    at radius/xl padded 16, centring the draft at its own ratio (container

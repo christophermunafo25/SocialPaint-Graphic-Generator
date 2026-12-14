@@ -9,18 +9,33 @@ const FOLLOW_PX = 80;
  * 72, and that rounding must never read as the member scrolling on. */
 const HOLD_PX = 2;
 
+/** The element that scrolls the page round `el`: the nearest ancestor that
+ * scrolls on y, or the document. */
+function pageScroller(el: Element): HTMLElement {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY;
+    if (y === "auto" || y === "scroll") return p;
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+}
+
 /** The chat thread's scrolling (PROMPT §8.4): the thread follows new
  * content while the member is within 80px of the bottom, and leaves their
  * position alone once they have scrolled up to read. `follow()` re-arms it
  * for content the member asked for themselves (a send, a Try next chip, Try
  * again), so their own message never lands out of view.
  *
+ * The page scrolls as one (CJ, 2026-12-14): the header scrolls away and the
+ * composer docks at the window's foot, so the scroller is the page's own,
+ * the app frame at desktop width or the document below it. `scrollRef` is
+ * the thread itself; the hook finds the scroller round it.
+ *
  * Following never scrolls the head of the latest turn (the byline, the
- * status sentence and the progress row) up under the top fade: when a turn
- * grows taller than the thread (three variations, or cards wrapping on a
- * narrow window), the view stops with that head just under the fade, and
- * the rest of the turn is a scroll away. The line is the scroller's
- * `scroll-padding-top` (the fade's depth plus a focus ring, in the CSS), so
+ * status sentence and the progress row) off the top: when a turn grows
+ * taller than the window (three variations, or cards wrapping on a narrow
+ * window), the view stops with that head just under the top, and the rest
+ * of the turn is a scroll away. The line is the scroller's
+ * `scroll-padding-top` (in the CSS), so
  * a turn's head and a focused control stop in the same place. Holding at
  * that line counts as following, so the turn can keep growing below it
  * without the view jumping; a member who scrolls on past it to the latest
@@ -58,22 +73,25 @@ export function useThreadScroll(active: boolean) {
 
   useLayoutEffect(() => {
     if (!active) return;
-    const scroller = scrollRef.current;
+    const thread = scrollRef.current;
     const column = columnRef.current;
-    if (!scroller || !column) return;
-    // Where the fade ends, from the CSS: constant for the scroller's life.
+    if (!thread || !column) return;
+    const scroller = pageScroller(thread);
+    // The document scrolls from the window's top, and its events come to
+    // the window.
+    const isDocument = scroller === document.scrollingElement;
+    const scrollerTop = () => (isDocument ? 0 : scroller.getBoundingClientRect().top);
+    const events: EventTarget = isDocument ? window : scroller;
+    // Where a turn's head stops, from the CSS: constant for the scroller's life.
     const inset = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
     /** The furthest down following goes: the bottom, or the scroll position
-     * that puts the latest turn's head at the fade's edge, whichever is
+     * that puts the latest turn's head at the top line, whichever is
      * higher. */
     const target = () => {
       const max = scroller.scrollHeight - scroller.clientHeight;
       const latest = column.lastElementChild;
       if (!latest) return max;
-      const top =
-        latest.getBoundingClientRect().top -
-        scroller.getBoundingClientRect().top +
-        scroller.scrollTop;
+      const top = latest.getBoundingClientRect().top - scrollerTop() + scroller.scrollTop;
       // Whole pixels, as the browser keeps them.
       return Math.max(0, Math.round(Math.min(max, top - inset)));
     };
@@ -134,13 +152,13 @@ export function useThreadScroll(active: boolean) {
       if (following.current) settle(followed);
     });
     ro.observe(column);
-    ro.observe(scroller);
-    scroller.addEventListener("scroll", onScroll, { passive: true });
+    ro.observe(isDocument ? thread : scroller);
+    events.addEventListener("scroll", onScroll, { passive: true });
     following.current = true;
     settle();
     return () => {
       ro.disconnect();
-      scroller.removeEventListener("scroll", onScroll);
+      events.removeEventListener("scroll", onScroll);
       if (anchor.current) cancelAnimationFrame(anchor.current.lapse);
       anchor.current = null;
     };

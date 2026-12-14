@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
@@ -8,7 +8,6 @@ import { GenerateHeader } from "../chat/GenerateHeader";
 import { AssistantMessage } from "../chat/Messages";
 import { Button, EmptyState, ResultCardSkeleton, Skeleton } from "../primitives";
 import { AREA_ICON } from "../areas";
-import { useScrollFades } from "../layout/useScrollFades";
 import { takeComposerFocus } from "./composerFocus";
 
 /** The thread's composer placeholder (PROMPT §7.9), here and on the page. */
@@ -34,14 +33,8 @@ interface ChatPageActions {
  * announces itself once as busy.
  */
 export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
-  useFullViewport(true);
-  // The thread's scrollbar gutter, handed back as the real thread does, so
-  // the sketch's column does not jump sideways when the chat replaces it.
-  const threadRef = useRef<HTMLDivElement>(null);
-  const { gutter } = useScrollFades(threadRef);
   return (
     <Page
-      kind="self"
       layout={{ className: "sp-chat-page", state: "thread" }}
       header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
     >
@@ -49,9 +42,7 @@ export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
         <div className="sp-chat-split__chat">
           <div className="sp-chat-thread-frame">
             <div
-              ref={threadRef}
               className="sp-chat-thread"
-              style={{ "--thread-scrollbar": `${gutter}px` } as React.CSSProperties}
               role="status"
               aria-busy="true"
               aria-label="Loading chat"
