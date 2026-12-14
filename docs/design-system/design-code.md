@@ -70,6 +70,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Label/XS caps | Badges and nav group labels in capitals at 0% tracking (J61) | `Badge` (`Chips.tsx`) and the Sidebar group label (`.sp-shell-nav__group`) use `.t-label-xs` in sentence case; switch them to `.t-label-xs-caps` | L2 (Badge), L4 (Sidebar) |
 | Public links card | No bars; Opens, Exports, Last used, Expires, the status Badge, Copy and More, as Link table rows; a stacked list on phones (J60) | `PublicLinksCard` draws an export bar and shows only Opens, Exports and Copy, with no status or More | L10 |
 | Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
+| Caption box | Content at rest (no fill, a hairline, field words on text/primary, the template's on text/secondary), the field look on hover, a Text area on focus (J63) | `DetailsPanel` draws a TextArea in the field style at all times, in one color | L5 |
 | Fill panel Download | Under the panel card in its glass container, full width at Size L (J62) | Inside the panel at its foot | L5 |
 | Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
 | Control heights | Buttons, dropdowns and fields hug a 16 content line with 16 sides and 12 above and below, landing on 40 (30 in the editor, 44 on phones); Small buttons 28 (J52, J55) | `--size-control-md` 32 for buttons and fields | L3 |

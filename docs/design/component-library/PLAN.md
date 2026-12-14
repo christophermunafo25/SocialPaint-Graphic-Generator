@@ -123,7 +123,7 @@ Every component, the phase that builds it, its node in the library file and its 
 
 | Component | Layer | Status | Figma | Code |
 |---|---|---|---|---|
-| [Caption box](../../design-system/components/molecules.md#caption-box) | Molecule | Spec | `18:329` | `CaptionEditor` |
+| [Caption box](../../design-system/components/molecules.md#caption-box) | Molecule | Spec | `2329:46529` | `DetailsPanel` |
 | [Upload field](../../design-system/components/molecules.md#upload-field) | Molecule | Spec | `36:715` | `TemplateFill` |
 | [Template card](../../design-system/components/patterns.md#template-card) | Pattern | Spec | `21:45` | `TemplateCard` |
 | [Template shelf](../../design-system/components/patterns.md#template-shelf) | Pattern | Spec | `37:1825` | `PlatformShelf` |

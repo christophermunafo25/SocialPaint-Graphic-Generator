@@ -17,7 +17,7 @@ Rows, fields and items built only from atoms. 83 components. Read `../components
 | [Member field row](#member-field-row) | Content | Spec | `TemplateHubPage` |
 | [Link row](#link-row) | Content | Spec | `TemplateHubPage` |
 | [Row link](#row-link) | Content | Spec | `TemplateHubPage` |
-| [Caption box](#caption-box) | Content | Spec | `CaptionEditor` |
+| [Caption box](#caption-box) | Content | Spec | `DetailsPanel` |
 | [Platform chip](#platform-chip) | Controls | Spec | `PlatformChip` |
 | [Template list row](#template-list-row) | Create templates | Spec | `AdminTemplates` |
 | [Variation item](#variation-item) | Editor | Spec | `VariationSwitch` |
@@ -568,27 +568,28 @@ A row that opens another place.
 
 ### Caption box
 
-**Spec** · Figma `18:329` · Code `CaptionEditor` in `src/app/components/builder/CaptionEditor.tsx`
+**Spec** · Figma `2329:46529` · Code `DetailsPanel` in `src/app/components/details/DetailsPanel.tsx`
 
 The post caption with its field tokens.
 
 **Use**
 
-- Template page, Fill panel (read only, with Copy on the label row).
+- The template page Fill panel and the public link page, with Copy on the label row; the caption a template writes, shown on its hub; Generate's edit panel.
 
 **Avoid**
 
-- Editing the caption here; it is edited in the editor.
+- A field fill at rest: the caption reads as finished content until someone points at it or clicks it.
+- Helper text saying it can be edited.
 
-**Properties.** Caption (text).
+**Properties.** State Rest | Hover | Focus. Caption (text).
 
-**States and look.** field/fill well; {Field} tokens render as Tag chips in code.
+**States and look.** Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and every word is text/primary; a generated caption (Generate) has no template words, so it is all text/primary (J63).
 
-**Accessibility.** Read-only text; Copy is a labelled button beside its label.
+**Accessibility.** At rest it reads as text and is one focusable control; Enter or a click makes it a textarea labelled by its Caption label. Copy is a labelled button beside the label.
 
-**Tokens.** field/fill, Body/M, radius/control.
+**Tokens.** border/subtle, field/fill, field/fill-hover, focus/ring, text/primary, text/secondary, Body/M, radius/control.
 
-**Code notes.** read-only display on the fill page.
+**Code notes.** The fill page passes the caption with onChange (TemplateFill); the editor keeps its own CaptionEditor.
 
 <a id="spec-row"></a>
 
@@ -1377,7 +1378,7 @@ An image field members fill.
 
 **Properties.** State Empty | Hover | Filled.
 
-**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control.
+**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control. Its label is Label/S on text/primary above the box, as Field.
 
 **Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
 
