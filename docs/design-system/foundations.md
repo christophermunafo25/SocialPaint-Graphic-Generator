@@ -27,12 +27,12 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 | Status and feedback | `status/positive-*`, `status/active-*`, `status/neutral-surface`, `feedback/error*`, `feedback/warning*` | Badges that name a state; errors; warnings |
 | Canvas | `editor/selection` | Selection outlines, handles and labels in the editor |
 | Logo | `logo/mark`, `logo/ink`, `plate/dark`, `plate/light` | The Slime mark; the wordmark; logo proof grounds that keep one color in both themes |
-| Brand families | `accent/*`, `deep/*`, `tint/*`, `wash/*` for green, blue, pink, warm and purple | Chart bars and trend lines, the Insights summary, setup progress, and template content |
+| Brand families | `accent/*`, `deep/*`, `tint/*`, `wash/*` for green, blue, pink, warm and purple | Chart bars and trend lines, setup progress, and template content |
 | Shadows | `shadow/floating`, `shadow/thumb`, `shadow/card`, `shadow/card-hover`, `shadow/composer-near`, `shadow/composer-far` | Only inside effect styles (section 5) |
 
 **Usage rules**
 
-- Chrome reads gray tokens only. A brand family token in chrome is limited to data marks (Bar, Chart card, Stat card sparkline), the Insights summary, the Setup banner and the logo.
+- Chrome reads gray tokens only. A brand family token in chrome is limited to data marks (Bar, Chart card, Stat card sparkline), the Setup banner and the logo.
 - One `action/primary` per view. Every other button is Secondary (`action/neutral` with `border/strong`) or Ghost.
 - Selected is `state/selected` under `text/primary`. Never mark selection with a brand color or a colored stripe.
 - Errors use `feedback/error*` and warnings `feedback/warning*`, always with an icon and words, never color alone.
@@ -63,9 +63,8 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 | `status/positive-text` on `status/positive-surface` | 15.6 | 14.5 |
 | `status/active-text` on `status/active-surface` | 15.6 | 14.5 |
 | `border/control` on `surface/shell` | 3.2 | 4.5 |
-| `text/primary` on `wash/green` (the Insights summary, kept Light) | 18.2 | 18.2 |
 
-Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library draws it on the Chart card axes, the Type style row metrics, the Member row, the Form field row and the Form panel count. Until CJ answers Q9, code reads `text/secondary` in those places (principle 1 wins), and the token stays as exported so the answer is one alias change in Figma. `text/disabled` (2.5) and `menu/text-disabled` (4.4) mark disabled controls, which WCAG exempts. `editor/selection` is 3.0 on white and 2.6 on the stage (J4). The logo mark is exempt as a logotype. Fields are told apart from their surface by shape and position, not by fill contrast (1.1 to 1.2), the way Figma draws them; every field has a visible label and a 1px `focus/ring` when focused. The Insights summary keeps its Light mode in Dark, because `wash/green` is a brand color that does not change and ink on it stays readable (J43). The library's Motion & access page draws this table.
+Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library draws it on the Chart card axes, the Type style row metrics, the Member row, the Form field row and the Form panel count. Until CJ answers Q9, code reads `text/secondary` in those places (principle 1 wins), and the token stays as exported so the answer is one alias change in Figma. `text/disabled` (2.5) and `menu/text-disabled` (4.4) mark disabled controls, which WCAG exempts. `editor/selection` is 3.0 on white and 2.6 on the stage (J4). The logo mark is exempt as a logotype. Fields are told apart from their surface by shape and position, not by fill contrast (1.1 to 1.2), the way Figma draws them; every field has a visible label and a 1px `focus/ring` when focused. The library's Motion & access page draws this table.
 
 ## 2. Typography
 
@@ -80,7 +79,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Title/Group | 16 / 22 | Semi Bold | -2.5% | Group titles; Section heading on long pages | `.t-title-group` |
 | Title/Card | 14 / 20 | Semi Bold | -2.3% | Card, Settings card and dialog titles | `.t-title-card` |
 | Label/L | 14 / 20 | Semi Bold | -2.3% | Section heading titles and emphasized row labels | `.t-label-l` |
-| Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: the Insights summary, a Modal body, composer text | `.t-body-l` |
+| Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: a Modal body, composer text | `.t-body-l` |
 | Body/M | 13 / 20 | Regular | -2.2% | Default body text, field values, menu items | `.t-body-m` |
 | Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
 | Label/M | 14 / 18 | Medium | -2.3% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
@@ -290,5 +289,5 @@ Brand colors mark data and nothing else in the chrome (section 1). The library's
 - **Chart card.** Daily bars for the chosen metric. At rest the busiest day is highlighted with its Tooltip, which never sits over its own bar or above the plot; phones read the day out on one line instead. Axes and timestamps are Caption/S (`text/tertiary` in the library, `text/secondary` in code until Q9).
 - **Delta pill.** Change against the previous period with its arrow and sign, so color is never the only signal: Up on `wash/green` with `deep/green`, Down on `feedback/error-surface` with `feedback/error-text`, Flat on `surface/sunken`. Where less is better, pass the opposite tone.
 - **Bar.** A coverage count, in `accent/green`, ink or `feedback/warning` on `surface/soft`. A running job uses the Progress bar.
-- **Numbers** are numerals with their unit and period (42 opens, Last 30 days). The Insights summary is three sentences built only from the numbers on the page.
+- **Numbers** are numerals with their unit and period (42 opens, Last 30 days).
 - **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Home; with a filter on, the cards read zero.

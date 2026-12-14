@@ -42,7 +42,7 @@ Then read `CLAUDE.md` and `docs/ARCHITECTURE.md` for how the repository works, a
 
 **What to read around**
 
-- Sample content (P6): Dana Reyes, nina@wellspace.com, "Ends in 3 days", "Imported Dec 9", the Insights summary sentences, every count, date, name and photo. Build from the data the app has.
+- Sample content (P6): Dana Reyes, nina@wellspace.com, "Ends in 3 days", "Imported Dec 9", every count, date, name and photo. Build from the data the app has.
 - Roadmap and Exploration components (P3). Leave them out entirely, even where a Spec pattern shows one.
 - Template artwork inside Preview wells and previews. It renders through `SchemaRenderer` with the tenant's fonts and colors; never turn its values into tokens or chrome.
 - Color in the editor (D14, D18). The fill picker stays free, with the brand's colors as suggestions.

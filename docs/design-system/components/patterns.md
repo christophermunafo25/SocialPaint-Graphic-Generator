@@ -45,11 +45,11 @@ Organisms composed for one product area, with the route each one serves. 75 comp
 | [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
 | [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
 | [Post preview](#post-preview) | Home | Spec | `PublicFillView` |
-| [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
 | [Ranked list card](#ranked-list-card) | Insights | Spec | `TopTemplatesCard` |
+| [Public links card](#public-links-card) | Insights | Spec | `PublicLinksCard` |
 | [Phone/Home](#phone-home) | Mobile | Spec | `BrandTemplatesPage` |
 | [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
@@ -1395,31 +1395,6 @@ The post as the visitor's network will see it, on the public link page's stage.
 
 ## Insights
 
-<a id="insights-summary"></a>
-
-### Insights summary
-
-**Spec** · Figma `41:2646` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx` · Route `/insights`
-
-A written summary of the period.
-
-**Use**
-
-- Three sentences built from the numbers on the page; figures in Medium weight.
-
-**Avoid**
-
-- A photo behind text.
-- Claims the data does not support.
-
-**Properties.** No properties.
-
-**States and look.** wash/green surface with Elevation/Card and no border (J49). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Tokens.** wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.
-
 <a id="insights-filters"></a>
 
 ### Insights filters
@@ -1506,13 +1481,40 @@ A ranked list: each row is a name and its count, highest first.
 
 **Properties.** No properties.
 
-**States and look.** No share bars. Beside the Chart card it stretches to the chart's height, with the rows at the top.
+**States and look.** Rows are separated by border/subtle hairlines, with one above the first row and one below the last; no share bars. Beside the Chart card it stretches to the chart's height, with the rows at the top.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
 **Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Button](atoms.md#button)
+
+<a id="public-links-card"></a>
+
+### Public links card
+
+**Spec** · Figma `2309:46193` · Code `PublicLinksCard` in `src/app/components/admin/insights/PublicLinksCard.tsx` · Route `/insights`
+
+How each live public link is used: its opens, exports, last use and expiry, with Copy.
+
+**Use**
+
+- The last card on Insights, under the chart and Top templates, when the workspace has live links. Most exports first, five at most; View all opens Settings, Sharing.
+
+**Avoid**
+
+- Revoked links: they stay in Settings, Sharing.
+- Share bars: the numbers carry the comparison.
+
+**Properties.** Size Default | Phone.
+
+**States and look.** A card (surface/card, Elevation/Card, radius/card, 16 20 20 20 padding, 16 gap) with the title and View all (Ghost S) on top. Default holds the Link table row Header, then one Active or Expiring Link table row per link, full width. Phone stacks each link as its name and status Badge, its template, then its opens and exports in Caption/M on text/secondary, with a Secondary 32 Icon button for Copy, rows between border/subtle hairlines.
+
+**Accessibility.** A labelled region (aria-labelledby its title) holding a table on desktop and a list on phones. Copy names its link (Copy the link for {name}); on phones its hit area is 44.
+
+**Tokens.** surface/card, Elevation/Card, radius/card, border/subtle, Title/Card, Label/M, Caption/M.
+
+**Built from.** [Link table row](molecules.md#link-table-row), [Badge](atoms.md#badge), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
 ## Mobile
 

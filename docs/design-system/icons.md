@@ -188,7 +188,7 @@ The library file holds 127 icons as `Icon/<role>` components on its Icons & logo
 | `carousel` | Option tile |
 | `close-circle` | Alert, Pairing cell, Pairings grid |
 | `database` | Studio section tile, Import source card |
-| `graph-up` | Insights summary, Settings nav |
+| `graph-up` | Settings nav |
 | `hashtag` | Add panel |
 | `info` | Alert |
 | `layers` | Menu, Selection toolbar |

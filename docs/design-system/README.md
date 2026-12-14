@@ -88,7 +88,7 @@ Every area has an AI readiness entry (what AI must know, where it will guess, an
 - Before interface work, load the pack for the task (`ai-readiness.md` section 1) and follow it. Where this folder and an older program's rules disagree, this folder wins; where this folder is silent, `docs/design/elevenlabs/RULES.md` still applies.
 - Build from tokens, text styles and the primitives only. A value, token, component, variant, prop or string the system does not have is a proposal: list it in the pull request with the closest existing choice and why it falls short.
 - Read exact values from the library file through the Figma MCP server, node by node, instead of estimating them from screenshots. Every component's node id is in `components.json`.
-- Sample content in the Figma file (names such as Dana Reyes, emails such as nina@wellspace.com, counts, dates such as "Ends in 3 days" and "Imported Dec 9", the Insights summary sentences) shows layout only. Screens show real data or an empty state.
+- Sample content in the Figma file (names such as Dana Reyes, emails such as nina@wellspace.com, counts, dates such as "Ends in 3 days" and "Imported Dec 9") shows layout only. Screens show real data or an empty state.
 - Never build a Roadmap or Exploration component before its phase.
 - Stop for CJ before anything that cannot be undone.
 
