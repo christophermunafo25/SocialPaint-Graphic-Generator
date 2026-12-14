@@ -10,7 +10,7 @@ import { RecentCard } from "./RecentCard";
 import { useThreadPreviews } from "./useThreadPreviews";
 
 /** The Start state shows this many chats (PROMPT §8.2, §9.9). */
-const RECENT_COUNT = 3;
+const RECENT_COUNT = 4;
 
 /** The last list the Recent row showed, for this page load, per account and
  * workspace. A Start state shown again (New chat, back from a chat) draws

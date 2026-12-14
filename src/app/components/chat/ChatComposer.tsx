@@ -33,9 +33,10 @@ export interface ChatComposerProps extends ComposerProps {
   onMenuOpenChange?(open: boolean): void;
 }
 
-/** The Composer (new brand, 13:2454): the attachments, the text, the
- * Details row (a picked platform and the details as tags), then the toolbar:
- * Attach on the left, the Variations stepper and Send on the right. The
+/** The Composer (21:199): the attachments and the Details row (a picked
+ * platform and the details as tags), the text, then the actions row:
+ * Attach on the left, the Variations stepper and Send on the right. It
+ * floats as glass (D39). The
  * template chat has no platform, details or stepper. The behaviour is
  * useComposer's: Enter sends, a pasted or dropped photo attaches, Send
  * turns to Stop while a run is in flight. */
@@ -124,7 +125,20 @@ export function ChatComposer(props: ChatComposerProps) {
           )}
         </div>
       )}
-      {/* The line: the plus, the message, the count stepper and Send. */}
+      {/* The message, full width, then the actions row (21:184): Attach
+          on the left, the count stepper and Send on the right. */}
+      <textarea
+        ref={c.setTextarea}
+        className="ui-reset ui-composer__input"
+        rows={1}
+        value={value}
+        maxLength={MAX_BRIEF}
+        placeholder={placeholder}
+        aria-label="Describe the post"
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={c.onKeyDown}
+      />
       <div className="ui-composer__bar">
         <div className="ui-composer__inputs">
           <AttachMenu
@@ -144,18 +158,6 @@ export function ChatComposer(props: ChatComposerProps) {
             }
           />
         </div>
-        <textarea
-          ref={c.setTextarea}
-          className="ui-reset ui-composer__input"
-          rows={1}
-          value={value}
-          maxLength={MAX_BRIEF}
-          placeholder={placeholder}
-          aria-label="Describe the post"
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={c.onKeyDown}
-        />
         <div className="ui-composer__output">
           {variations && (
             <Stepper

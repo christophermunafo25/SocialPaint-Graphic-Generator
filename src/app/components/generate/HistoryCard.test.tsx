@@ -37,14 +37,14 @@ function card(props: Partial<React.ComponentProps<typeof HistoryCard>> = {}) {
 }
 
 describe("HistoryCard", () => {
-  it("shows Generate's area icon in the well of a chat that made no draft (D19 e)", () => {
+  it("shows the image glyph in the preview of a chat that made no draft (36:576)", () => {
     const { container } = card();
     const stage = container.querySelector(".sp-gen-card__stage");
     const icon = stage?.querySelector("svg.sp-gen-card__empty");
     expect(icon).toBeTruthy();
-    // The area's own glyph, the generate role (Solar), at 18.
-    expect(icon?.getAttribute("data-icon")).toBe("generate");
-    expect(icon?.getAttribute("width")).toBe("18");
+    // The image glyph at 20, never an empty gray preview.
+    expect(icon?.getAttribute("data-icon")).toBe("image");
+    expect(icon?.getAttribute("width")).toBe("20");
     expect(stage?.querySelector(".sp-gen-card__graphic")).toBeNull();
     // Still one button, named for the chat.
     expect(screen.getByRole("button", { name: "Open Launch week" })).toBeTruthy();

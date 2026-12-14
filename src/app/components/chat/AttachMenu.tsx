@@ -17,7 +17,7 @@ import {
   LinkIcon,
   MapPointIcon,
   MegaphoneIcon,
-  PlusIcon,
+  PaperclipIcon,
   TextIcon,
 } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
@@ -622,9 +622,9 @@ export const AttachMenu = React.forwardRef<
         <IconButton
           ref={buttonRef}
           id={buttonId}
-          variant="ghost"
+          variant="filled"
           selected={open}
-          icon={PlusIcon}
+          icon={PaperclipIcon}
           label={ATTACH_TOOLTIP}
           aria-haspopup="menu"
           aria-expanded={open}

@@ -1,11 +1,9 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
-import { AREA_ICON } from "../areas";
+import { ImageIcon } from "@/app/components/icons";
 import { Skeleton } from "../primitives";
 import { TemplateThumbnail } from "../TemplateThumbnail";
-
-const GenerateIcon = AREA_ICON.generate;
 
 /** The title and meta lines under a chat's preview, shared by the Recent and
  * History cards (new brand sp-recent-card / sp-history-card, "meta"):
@@ -92,7 +90,7 @@ export function RecentCard({
     >
       <span className="sp-gen-card__well" aria-hidden>
         {!preview && aspect === undefined && (
-          <GenerateIcon size={18} strokeWidth={1.5} className="ui-icon sp-gen-card__empty" />
+          <ImageIcon size={20} className="ui-icon sp-gen-card__empty" />
         )}
         {preview && (
           <span

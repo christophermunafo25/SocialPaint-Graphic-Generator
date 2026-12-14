@@ -1,11 +1,9 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
-import { AREA_ICON } from "../areas";
+import { ImageIcon } from "@/app/components/icons";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { ChatCardMeta } from "./RecentCard";
-
-const GenerateIcon = AREA_ICON.generate;
 
 /** Loading takes nothing; Default is a real chat and must open. */
 type HistoryCardProps =
@@ -61,7 +59,7 @@ export function HistoryCard(props: HistoryCardProps) {
     >
       <span className="sp-gen-card__stage" aria-hidden>
         {ratio === undefined ? (
-          <GenerateIcon size={18} strokeWidth={1.5} className="ui-icon sp-gen-card__empty" />
+          <ImageIcon size={20} className="ui-icon sp-gen-card__empty" />
         ) : (
           <span
             className="sp-gen-card__graphic"
