@@ -393,7 +393,7 @@
       "code": {
         "component": "SearchField",
         "file": "src/app/components/primitives/SearchField.tsx",
-        "notes": "drawn inside SearchField; no standalone component."
+        "notes": "drawn inside SearchField as .ui-kbd when shortcut is set (⌘K, Ctrl+K off a Mac); no standalone component."
       },
       "composedOf": []
     },
@@ -834,7 +834,7 @@
       "code": {
         "component": "Field",
         "file": "src/app/components/primitives/Field.tsx",
-        "notes": "label, error, children; focusFirstInvalid on submit."
+        "notes": "label, error, children, density default | compact | touch; focusFirstInvalid on submit."
       },
       "composedOf": [
         "Input",
@@ -1034,9 +1034,9 @@
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "menu/*.",
       "code": {
-        "component": "AttachMenu",
-        "file": "src/app/components/chat/AttachMenu.tsx",
-        "notes": "add a MenuRow to Menu.tsx (Phase L3)."
+        "component": "MenuRow",
+        "file": "src/app/components/primitives/Menu.tsx",
+        "notes": "icon, label, value, chevron; AttachMenu renders its rows with it."
       },
       "composedOf": []
     },
@@ -1400,7 +1400,7 @@
       "code": {
         "component": "OptionTile",
         "file": "src/app/components/primitives/OptionTile.tsx",
-        "notes": "OptionRadioGroup, OptionCheckboxGroup."
+        "notes": "OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog)."
       },
       "composedOf": []
     },
@@ -1592,9 +1592,9 @@
       "accessibility": "A heading (h2) for its section.",
       "tokens": "Label/L, Label/M, text/secondary.",
       "code": {
-        "component": "PlatformShelf",
-        "file": "src/app/components/templates/PlatformShelf.tsx",
-        "notes": "no shared component yet; add SectionHeading (Phase L3)."
+        "component": "SectionHeading",
+        "file": "src/app/components/primitives/SectionHeading.tsx",
+        "notes": "title, count, countLabel, meta, actions, size default | group; PlatformShelf and Portal groups."
       },
       "composedOf": []
     },
@@ -2226,9 +2226,9 @@
       "accessibility": "Announced with role=status (polite).",
       "tokens": "text/secondary, feedback/warning, feedback/error-text, Caption/M.",
       "code": {
-        "component": "BrandDetailHeader",
-        "file": "src/app/components/admin/brand/BrandDetailHeader.tsx",
-        "notes": "Undo is disabled after save today; keep it live."
+        "component": "SaveStatus",
+        "file": "src/app/components/primitives/SaveStatus.tsx",
+        "notes": "state saved | saving | unsaved | failed, message, action; BrandDetailHeader. Undo is disabled after save today; keep it live (L9)."
       },
       "composedOf": [
         "Button"
@@ -2257,7 +2257,7 @@
       "code": {
         "component": "ErrorState",
         "file": "src/app/components/ErrorState.tsx",
-        "notes": ""
+        "notes": "layout panel | inline; Inline in the Settings cards."
       },
       "composedOf": [
         "Button"
@@ -2939,7 +2939,7 @@
       "code": {
         "component": "Modal",
         "file": "src/app/components/primitives/Containers.tsx",
-        "notes": "ModalPanel, ModalBody, ModalActions; ConfirmDialog."
+        "notes": "ModalPanel, ModalBody (size sm | md), ModalActions; titleStyle section | group | card; ConfirmDialog."
       },
       "composedOf": [
         "Icon button",
@@ -6079,7 +6079,7 @@
       "code": {
         "component": "ConfirmModal",
         "file": "src/app/components/admin/settings/SettingsConfirm.tsx",
-        "notes": "TypedConfirmModal for Kind Typed; TemplateLinksDialog's Confirm."
+        "notes": "TypedConfirmModal for Kind Typed; TemplateLinksDialog's Confirm. 440 wide with ModalBody size sm."
       },
       "composedOf": [
         "Field",

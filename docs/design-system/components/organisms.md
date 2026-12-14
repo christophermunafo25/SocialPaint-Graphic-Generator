@@ -315,7 +315,7 @@ A decision that blocks the page.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Button](atoms.md#button)
 
-**Code notes.** ModalPanel, ModalBody, ModalActions; ConfirmDialog.
+**Code notes.** ModalPanel, ModalBody (size sm | md), ModalActions; titleStyle section | group | card; ConfirmDialog.
 
 <a id="confirm-dialog"></a>
 
@@ -343,7 +343,7 @@ Asks once before a change that is hard to take back.
 
 **Built from.** [Field](molecules.md#field), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
-**Code notes.** TypedConfirmModal for Kind Typed; TemplateLinksDialog's Confirm.
+**Code notes.** TypedConfirmModal for Kind Typed; TemplateLinksDialog's Confirm. 440 wide with ModalBody size sm.
 
 ## Menus
 

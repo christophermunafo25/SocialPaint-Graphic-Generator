@@ -13,7 +13,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Inline edit](#inline-edit) | Brand Studio | Spec | `InlineEdit` |
 | [Table row](#table-row) | Content | Spec | `TableRow` |
 | [Metric](#metric) | Content | Spec | `Metric` |
-| [Section heading](#section-heading) | Content | Spec | `PlatformShelf` |
+| [Section heading](#section-heading) | Content | Spec | `SectionHeading` |
 | [Member field row](#member-field-row) | Content | Spec | `TemplateHubPage` |
 | [Link row](#link-row) | Content | Spec | `TemplateHubPage` |
 | [Row link](#row-link) | Content | Spec | `TemplateHubPage` |
@@ -31,7 +31,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Toast](#toast) | Feedback | Spec | `Toast` |
 | [Empty state](#empty-state) | Feedback | Spec | `EmptyState` |
 | [Status line](#status-line) | Feedback | Spec | None yet |
-| [Save status](#save-status) | Feedback | Spec | `BrandDetailHeader` |
+| [Save status](#save-status) | Feedback | Spec | `SaveStatus` |
 | [Error state](#error-state) | Feedback | Spec | `ErrorState` |
 | [Field crash fallback](#field-crash-fallback) | Feedback | Spec | `FieldCrashFallback` |
 | [Field](#field) | Forms | Spec | `Field` |
@@ -47,7 +47,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Attachment tile](#attachment-tile) | Generate | Spec | `PhotoTile` |
 | [Stat card](#stat-card) | Insights | Spec | `Dashboard` |
 | [Menu item](#menu-item) | Menus | Spec | `MenuItem` |
-| [Menu row](#menu-row) | Menus | Spec | `AttachMenu` |
+| [Menu row](#menu-row) | Menus | Spec | `MenuRow` |
 | [Menu label](#menu-label) | Menus | Spec | `MenuLabel` |
 | [Touch row](#touch-row) | Mobile | Spec | `TouchRow` |
 | [Tab bar item](#tab-bar-item) | Mobile | Spec | `TabBar` |
@@ -466,7 +466,7 @@ A number with its label and change, inside a card.
 
 ### Section heading
 
-**Spec** · Figma `18:238` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx`
+**Spec** · Figma `18:238` · Code `SectionHeading` in `src/app/components/primitives/SectionHeading.tsx`
 
 Heads a section of a page.
 
@@ -487,7 +487,7 @@ Heads a section of a page.
 
 **Tokens.** Label/L, Label/M, text/secondary.
 
-**Code notes.** no shared component yet; add SectionHeading (Phase L3).
+**Code notes.** title, count, countLabel, meta, actions, size default | group; PlatformShelf and Portal groups.
 
 <a id="member-field-row"></a>
 
@@ -1059,7 +1059,7 @@ One line that says what is left or that something is ready.
 
 ### Save status
 
-**Spec** · Figma `34:375` · Code `BrandDetailHeader` in `src/app/components/admin/brand/BrandDetailHeader.tsx`
+**Spec** · Figma `34:375` · Code `SaveStatus` in `src/app/components/primitives/SaveStatus.tsx`
 
 Autosave status with Undo.
 
@@ -1081,7 +1081,7 @@ Autosave status with Undo.
 
 **Built from.** [Button](atoms.md#button)
 
-**Code notes.** Undo is disabled after save today; keep it live.
+**Code notes.** state saved | saving | unsaved | failed, message, action; BrandDetailHeader. Undo is disabled after save today; keep it live (L9).
 
 <a id="error-state"></a>
 
@@ -1108,6 +1108,8 @@ What a card, dialog or page shows when its data fails to load.
 **Tokens.** feedback/error-surface, feedback/error-text, Label/M, Body/S.
 
 **Built from.** [Button](atoms.md#button)
+
+**Code notes.** layout panel | inline; Inline in the Settings cards.
 
 <a id="field-crash-fallback"></a>
 
@@ -1191,7 +1193,7 @@ A label above a control, with the error under it when invalid.
 
 **Built from.** [Input](atoms.md#input), [Select](atoms.md#select)
 
-**Code notes.** label, error, children; focusFirstInvalid on submit.
+**Code notes.** label, error, children, density default | compact | touch; focusFirstInvalid on submit.
 
 <a id="segmented-control"></a>
 
@@ -1275,7 +1277,7 @@ A large choice with an icon.
 
 **Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/chip.
 
-**Code notes.** OptionRadioGroup, OptionCheckboxGroup.
+**Code notes.** OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog).
 
 <a id="upload"></a>
 
@@ -1529,7 +1531,7 @@ One action or option in a Menu.
 
 ### Menu row
 
-**Spec** · Figma `36:807` · Code `AttachMenu` in `src/app/components/chat/AttachMenu.tsx`
+**Spec** · Figma `36:807` · Code `MenuRow` in `src/app/components/primitives/Menu.tsx`
 
 A menu row that leads somewhere or shows its current value.
 
@@ -1549,7 +1551,7 @@ A menu row that leads somewhere or shows its current value.
 
 **Tokens.** menu/*.
 
-**Code notes.** add a MenuRow to Menu.tsx (Phase L3).
+**Code notes.** icon, label, value, chevron; AttachMenu renders its rows with it.
 
 <a id="menu-label"></a>
 
