@@ -2238,10 +2238,13 @@ button.ui-detail-tag__value {
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
-  padding: var(--space-12);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  padding: var(--space-16);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  /* The card recipe (21:311): Elevation/Card and its edge. */
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The switch on the left; the size, Edit and Download 8 apart on the
@@ -2272,10 +2275,10 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 340px; /* as drawn */
+  height: 400px; /* as drawn (21:311) */
   padding: var(--space-16);
-  border-radius: var(--radius-md);
-  background: var(--surface-stage);
+  border-radius: var(--radius-xl);
+  background: var(--surface-inverse);
   container-type: size;
 }
 .ui-result-card__art {
@@ -2300,19 +2303,20 @@ button.ui-detail-tag__value {
   position: absolute;
   inset: -1px;
 }
+/* The caption sits in its own panel on surface/page, 20 in (21:311). */
 .ui-result-card__caption {
   margin: 0;
+  padding: var(--space-20);
+  border-radius: var(--radius-xl);
+  background: var(--surface-page);
   white-space: pre-wrap;
 }
-/* Copy caption on the left, the card's Download on the right. */
+/* Copy caption and Download, 8 apart at the right (21:311). */
 .ui-result-card__foot {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-8);
-}
-.ui-result-card__download,
-.ui-result-card__foot[data-spread] > :last-child {
-  margin-left: auto;
 }
 /* Two lines 8 apart in a 30 box, as tall as two lines of Body/M. */
 .ui-result-card__lines {
@@ -3278,7 +3282,7 @@ button.ui-detail-tag__value {
   gap: var(--space-12);
   max-width: 440px; /* as drawn (new brand, 13:2985) */
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card); /* 20 (2171:39) */
   background: var(--surface-sunken);
   color: var(--text-primary);
 }

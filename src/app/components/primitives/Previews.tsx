@@ -286,7 +286,6 @@ export function ResultCard({
             <Button
               kind={downloadAll.lead === false ? "neutral" : "primary"}
               icon={confirmed === "all" ? CheckIcon : DownloadIcon}
-              className="ui-result-card__download"
               busy={downloadAll.busy}
               onClick={() => {
                 if (downloadAll.busy) return;
@@ -342,12 +341,12 @@ export function ResultCardSkeleton({ withSizes = true }: { withSizes?: boolean }
         )}
         <Skeleton width={120} />
       </div>
-      <Skeleton shape="block" height={340} />
+      <Skeleton shape="block" height={400} radius="lg" />
       <span className="ui-result-card__lines">
         <Skeleton height={10} width="100%" />
         <Skeleton height={10} width={420} />
       </span>
-      <div className="ui-result-card__foot" data-spread>
+      <div className="ui-result-card__foot">
         <Skeleton shape="block" width={138} height="var(--size-control-md)" radius="control" />
         <Skeleton shape="block" width={148} height="var(--size-control-md)" radius="control" />
       </div>
