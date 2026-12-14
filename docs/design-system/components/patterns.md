@@ -1759,7 +1759,7 @@ How organisms combine into each kind of page.
 
 **Properties.** Layout Sidebar | Sidebar and sub nav | Editor | Focused.
 
-**States and look.** White shell (surface/shell) with border/subtle hairlines between regions.
+**States and look.** White shell (surface/shell) for Sidebar and Main with a border/subtle hairline between them; Main padded 32 top and 40 at the sides.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 

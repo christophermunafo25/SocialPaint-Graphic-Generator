@@ -948,9 +948,9 @@
         "Changing the icon when selected."
       ],
       "api": "Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).",
-      "states": "Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, radius/sm, Label/M, icon 18.",
+      "states": "Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, 8 in, radius/lg as drawn, Label/M, icon 18 12 from the label.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "text/item, text/primary, state/hover, state/selected, radius/sm, Label/M.",
+      "tokens": "text/item, text/primary, state/hover, state/selected, radius/lg, Label/M.",
       "code": {
         "component": "NavItem",
         "file": "src/app/components/primitives/Navigation.tsx",
@@ -975,13 +975,13 @@
         "Showing it when the Sidebar is collapsed."
       ],
       "api": "Label (text).",
-      "states": "Label/XS on text/secondary, sentence case.",
-      "accessibility": "Presentational. The text inside is read in order; nothing is focusable.",
+      "states": "Label/XS caps on text/secondary (J58), 6 above and below and 2 in.",
+      "accessibility": "Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.",
       "tokens": "text/secondary, Label/XS.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": ""
+        "notes": "Drawn only when more than one group shows; a member's lone Content group has none."
       },
       "composedOf": []
     },
@@ -1111,13 +1111,13 @@
         "Workspace switching: that is the Workspace switcher at the top."
       ],
       "api": "Name, Role (text).",
-      "states": "Avatar 30, name Label/M, role Caption/M on text/secondary, Settings Icon button.",
+      "states": "42 tall, 6 in (2 on the right). Avatar 30, name Label/M over the role Caption/M on text/secondary 6 apart, Settings Icon button (Ghost, 28).",
       "accessibility": "The settings button is labelled Settings; the name is text.",
       "tokens": "text/primary, text/secondary.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": ""
+        "notes": "SidebarAccount. Collapsed, Settings alone, under the theme toggle."
       },
       "composedOf": [
         "Avatar",
@@ -1141,13 +1141,13 @@
         "Putting it in the footer; switching changes everything below it."
       ],
       "api": "State Default | Hover. Workspace (text).",
-      "states": "Outlined like a Select; opens the dark Menu of workspaces with Current checked and Workspace settings last.",
-      "accessibility": "Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.",
-      "tokens": "select/fill, select/border, Label/M.",
+      "states": "32 tall, outlined like a Select (border/strong at radius/lg), 12 in; the name in Body/S and a 16 chevron, 8 apart. Opens the dark Menu of workspaces with Current checked and Workspace settings last. Collapsed, the square 30 initials mark on surface/inverse at radius/md.",
+      "accessibility": "Button with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus. Collapsed, the mark is labelled Workspace: name.",
+      "tokens": "action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": ""
+        "notes": "WorkspaceSwitcher; 40 tall in the phone drawer, as its nav rows are."
       },
       "composedOf": []
     },
@@ -2284,7 +2284,7 @@
       "code": {
         "component": "FooterLinks",
         "file": "src/app/components/primitives/PageHeader.tsx",
-        "notes": ""
+        "notes": "layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own."
       },
       "composedOf": []
     },
@@ -2807,13 +2807,13 @@
         "New nav items without a decision."
       ],
       "api": "Layout Expanded | Collapsed.",
-      "states": "surface/shell with a border/subtle hairline on the right; 12 padding, 24 between groups; every icon and label on one 24 line when expanded; collapsed icons on the rail axis with Tooltips, the workspace as its square 30 mark under the logo (never a round avatar, which means a person) and the theme toggle above Settings.",
+      "states": "surface/shell with a border/subtle hairline on the right; 16 above and below, 12 at the sides, 24 between the header, switcher, nav and foot; groups 24 apart, items 8 apart. The header actions (theme toggle, Collapse) sit in one border/subtle outline at radius/lg. Collapsed to 68: the mark over Expand, the workspace as its square 30 mark (never a round avatar, which means a person), icons on the rail axis with Tooltips, and the theme toggle above Settings.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "surface/shell, border/subtle, layout/sidebar-width.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "AppShell.tsx composes it."
+        "notes": "AppShell.tsx composes it. Search (R5) is not built. Below 1024 the mobile bar and its drawer stand in until L13."
       },
       "composedOf": [
         "Workspace switcher",
@@ -2842,7 +2842,7 @@
         "A subtitle that explains the page."
       ],
       "api": "Title, Meta (text). Show breadcrumb (off on an area root), Show meta, Show secondary action (boolean).",
-      "states": "Meta Body/S on text/secondary built from real counts.",
+      "states": "Breadcrumb, title and meta 12 apart; meta Body/S on text/secondary built from real counts; actions 8 apart, the Primary last.",
       "accessibility": "The title is the page h1.",
       "tokens": "Title/Page, Body/S, text/secondary.",
       "code": {
@@ -3275,7 +3275,7 @@
         "Gray page backgrounds: the app sits on surface/shell; only the editor stage is gray."
       ],
       "api": "Layout Sidebar | Sidebar and sub nav | Editor | Focused.",
-      "states": "White shell (surface/shell) with border/subtle hairlines between regions.",
+      "states": "White shell (surface/shell) for Sidebar and Main with a border/subtle hairline between them; Main padded 32 top and 40 at the sides.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "surface/shell, border/subtle, space/32, space/40.",
       "code": {

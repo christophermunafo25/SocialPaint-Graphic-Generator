@@ -72,6 +72,7 @@ export function BuilderTemplateCard({
               id={nameId}
               type="button"
               className="ui-reset ui-ring sp-tbcard__open"
+              title={name}
               onClick={onOpen}
             >
               {name}

@@ -1742,11 +1742,11 @@ A destination in the Sidebar or Settings nav.
 
 **Properties.** Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).
 
-**States and look.** Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, radius/sm, Label/M, icon 18.
+**States and look.** Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, 8 in, radius/lg as drawn, Label/M, icon 18 12 from the label.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** text/item, text/primary, state/hover, state/selected, radius/sm, Label/M.
+**Tokens.** text/item, text/primary, state/hover, state/selected, radius/lg, Label/M.
 
 **Code notes.** selected, icon, children; showLabel={false} when collapsed; SettingsRailItem in Settings.
 
@@ -1768,11 +1768,13 @@ Heads a group of Nav items.
 
 **Properties.** Label (text).
 
-**States and look.** Label/XS on text/secondary, sentence case.
+**States and look.** Label/XS caps on text/secondary (J58), 6 above and below and 2 in.
 
-**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+**Accessibility.** Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.
 
 **Tokens.** text/secondary, Label/XS.
+
+**Code notes.** Drawn only when more than one group shows; a member's lone Content group has none.
 
 <a id="breadcrumb"></a>
 
@@ -1816,13 +1818,15 @@ The signed-in person at the foot of the Sidebar.
 
 **Properties.** Name, Role (text).
 
-**States and look.** Avatar 30, name Label/M, role Caption/M on text/secondary, Settings Icon button.
+**States and look.** 42 tall, 6 in (2 on the right). Avatar 30, name Label/M over the role Caption/M on text/secondary 6 apart, Settings Icon button (Ghost, 28).
 
 **Accessibility.** The settings button is labelled Settings; the name is text.
 
 **Tokens.** text/primary, text/secondary.
 
 **Built from.** [Avatar](atoms.md#avatar), [Icon button](atoms.md#icon-button)
+
+**Code notes.** SidebarAccount. Collapsed, Settings alone, under the theme toggle.
 
 <a id="workspace-switcher"></a>
 
@@ -1842,11 +1846,13 @@ Shows and switches the current workspace.
 
 **Properties.** State Default | Hover. Workspace (text).
 
-**States and look.** Outlined like a Select; opens the dark Menu of workspaces with Current checked and Workspace settings last.
+**States and look.** 32 tall, outlined like a Select (border/strong at radius/lg), 12 in; the name in Body/S and a 16 chevron, 8 apart. Opens the dark Menu of workspaces with Current checked and Workspace settings last. Collapsed, the square 30 initials mark on surface/inverse at radius/md.
 
-**Accessibility.** Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.
+**Accessibility.** Button with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus. Collapsed, the mark is labelled Workspace: name.
 
-**Tokens.** select/fill, select/border, Label/M.
+**Tokens.** action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.
+
+**Code notes.** WorkspaceSwitcher; 40 tall in the phone drawer, as its nav rows are.
 
 <a id="sub-nav-item"></a>
 
@@ -2258,3 +2264,5 @@ Legal links at the bottom of every scrolling page.
 **Accessibility.** <footer> with links.
 
 **Tokens.** text/secondary, Caption/M.
+
+**Code notes.** layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own.

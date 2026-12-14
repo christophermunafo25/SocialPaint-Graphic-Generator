@@ -73,7 +73,7 @@ function renderList() {
   );
 }
 
-describe("Creator's library (Studio 01)", () => {
+describe("Create templates' library (Studio 01)", () => {
   it("opens the New template page", async () => {
     renderList();
     await userEvent.click(await screen.findByRole("button", { name: "New template" }));
