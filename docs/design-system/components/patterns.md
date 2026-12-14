@@ -145,6 +145,8 @@ Header for a Brand Studio section page.
 
 **Properties.** Filter No | Yes.
 
+**States and look.** The breadcrumb and title stack on the left; Save status and the add action sit on the right, centered vertically on that whole stack.
+
 **Accessibility.** A labelled region (aria-labelledby its title).
 
 **Built from.** [Breadcrumb](molecules.md#breadcrumb), [Save status](molecules.md#save-status), [Button](atoms.md#button), [Segmented control](molecules.md#segmented-control)

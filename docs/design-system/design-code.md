@@ -82,6 +82,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Top bars | 48 tall | 56 | L7, L8 |
 | Cards | Every card is solid with `Elevation/Card` and no border (J49); cards that show a graphic hold it inside their 8 padding with the copy under it, and the template graphic is the whole preview (J50) | A `border/raised` border and no shadow; template thumbnails inside a gray well | L3 (Card), L5, L6, L7, L9, L10, L11 |
 | Stat card | A molecule with sparkline and Delta pill | KPI cards in `Dashboard` | L10 |
+| Manager header | Save status and the add action centered vertically on the breadcrumb and title together | `PageHeader` puts the breadcrumb above its row and centers the actions on the title alone | L9 |
 | Asset card | One molecule for colors, logos and images | Three separate card drawings | L9 |
 | Save status | Undo stays live after save | Undo disabled after save | L9 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
