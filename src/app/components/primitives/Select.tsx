@@ -214,7 +214,10 @@ export function Select<T extends string>({
         data-placeholder={selected ? undefined : true}
         data-demo-state={demoState}
       >
-        <span className={cx("ui-select__value", fieldTextClass(density))}>
+        <span
+          className={cx("ui-select__value", fieldTextClass(density))}
+          title={typeof selected?.label === "string" ? selected.label : undefined}
+        >
           {selected?.label ?? placeholder}
         </span>
         <ChevronDownIcon

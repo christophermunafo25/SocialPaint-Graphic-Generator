@@ -96,7 +96,9 @@ export function PublicLinksCard({
               <td>
                 <span className="sp-in-links__name">
                   <span className="t-body-s">{row.name}</span>
-                  <span className="t-body-s sp-in-muted">{row.templateName}</span>
+                  <span className="t-body-s sp-in-muted" title={row.templateName}>
+                    {row.templateName}
+                  </span>
                 </span>
               </td>
               <td className="sp-in-links__bar">

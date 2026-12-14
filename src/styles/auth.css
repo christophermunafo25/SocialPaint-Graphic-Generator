@@ -165,8 +165,10 @@
 .sp-auth-muted {
   color: var(--text-secondary);
 }
+/* Emphasis inside a sentence: the sentence's own style at Medium. */
 .sp-auth-strong {
   color: var(--text-primary);
+  font-weight: var(--type-weight-medium);
   text-decoration: none;
 }
 a.sp-auth-strong {
