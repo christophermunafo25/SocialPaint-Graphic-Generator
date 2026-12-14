@@ -1719,19 +1719,20 @@
       },
       "purpose": "The post caption with its field tokens.",
       "use": [
-        "Template page, Fill panel (read only, with Copy on the label row)."
+        "The template page Fill panel, with Copy on the label row. The public link page and Generate's edit panel draw the caption as a plain Text area for now."
       ],
       "avoid": [
-        "Editing the caption here; it is edited in the editor."
+        "A field fill at rest: the caption reads as finished content until someone points at it or clicks it.",
+        "Helper text saying it can be edited."
       ],
       "api": "Caption (text).",
-      "states": "field/fill well; {Field} tokens render as Tag chips in code.",
-      "accessibility": "Read-only text; Copy is a labelled button beside its label.",
-      "tokens": "field/fill, Body/M, radius/control.",
+      "states": "Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and becomes a plain Text area on field/fill; a generated caption (Generate) has no template words, so it is all text/primary (J63).",
+      "accessibility": "A Text area labelled Caption; Copy is a labelled button on its label row. The coloured words are a copy drawn under the area's own text and hidden from assistive tech.",
+      "tokens": "border/subtle, field/fill, field/fill-hover, focus/ring, text/primary, text/secondary, Body/M, radius/control.",
       "code": {
-        "component": "CaptionEditor",
-        "file": "src/app/components/builder/CaptionEditor.tsx",
-        "notes": "read-only display on the fill page."
+        "component": "DetailsPanel",
+        "file": "src/app/components/details/DetailsPanel.tsx",
+        "notes": "The fill page passes the caption with onChange and its runs (captionRuns in src/lib/caption.ts) while it follows the fields (TemplateFill); the editor keeps its own CaptionEditor."
       },
       "composedOf": []
     },
@@ -2628,13 +2629,13 @@
         "Import dialogs: use Upload."
       ],
       "api": "State Empty | Hover | Filled.",
-      "states": "Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control.",
+      "states": "Empty and Hover dashed on field/fill (border/field, then border/control on field/fill-hover); the upload icon on a 40 surface/card tile at radius/sm, the prompt in Label/S over the formats in Caption/M. Filled is solid field/fill: the crop, the file name over what was done, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control. Its label is Label/S on text/primary above the box, as Field.",
       "accessibility": "A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.",
-      "tokens": "field/fill, field/fill-hover, border/field, border/control.",
+      "tokens": "field/fill, field/fill-hover, border/field, border/control, surface/card, surface/stage, radius/control, radius/sm, Label/S, Caption/M.",
       "code": {
-        "component": "TemplateFill",
-        "file": "src/app/components/TemplateFill.tsx",
-        "notes": "ImageSourceChooser, ImageCropper."
+        "component": "Upload",
+        "file": "src/app/components/primitives/Upload.tsx",
+        "notes": "appearance=\"field\" with a note; the photo field in DetailsPanel adds the remove button and opens ImageSourceChooser and ImageCropper."
       },
       "composedOf": []
     },
@@ -3365,20 +3366,20 @@
       },
       "purpose": "The member fill panel on a template page.",
       "use": [
-        "Size and variation first, then fields in Form order, then the caption with Copy on its label row.",
-        "Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges, with Download filling its width at Size L; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
+        "Variation and size first, then fields in Form order, then the caption with Copy on its label row, then Download.",
+        "Download is the last item in the panel (J64): a Primary Button filling the panel's width, 24 under the caption, in the form's flow with no glass. The saved line sits 8 over it when shown. The public link page uses the same panel."
       ],
       "avoid": [
         "Helper text; placeholders come from the template."
       ],
       "api": "Show saved (boolean, off): Saved on this device over Download after a public link download.",
-      "states": "Switching size or variation keeps everything typed.",
-      "accessibility": "A labelled region (aria-labelledby its title).",
+      "states": "One card: surface/card with Elevation/Card at radius/card, 20 padding all round, 24 between items, with no title drawn. Variation is a row of 24 Color dots, numbered Variation 1, Variation 2 (D27), over a Divider. Switching size or variation keeps everything typed.",
+      "accessibility": "A labelled region (aria-labelledby its title, which is drawn for assistive tech only); the variation dots are a radio group labelled Variation.",
       "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
         "component": "TemplateFill",
         "file": "src/app/components/TemplateFill.tsx",
-        "notes": "TemplateUsePage."
+        "notes": "TemplateUsePage; DetailsPanel with titleHidden and footerInFlow. Below 1024 Download stays held to the screen's foot (mobile pass)."
       },
       "composedOf": [
         "Field",
@@ -3435,9 +3436,9 @@
       ],
       "avoid": [],
       "api": "State Default | Drag over.",
-      "states": "Default dashed; Drag over wash/green with an accent/green border.",
-      "accessibility": "A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.",
-      "tokens": "",
+      "states": "The drop zone is the card: a border/control dashed edge on surface/card at radius/card, 48 above and below and 32 at the sides, its parts 16 apart: the upload icon in a 48 circle on surface/soft, the title in Title/Card, then Choose CSV (Primary) and Download starter CSV (Secondary) 8 apart. Drag over: wash/green with a 1.5 accent/green dashed edge, the title saying Drop to fill one graphic per row; the wash stays light in Dark, so the zone keeps its Light mode (J43).",
+      "accessibility": "Choose CSV is a <button> that opens the file picker, and a press anywhere on the zone opens it too; the zone is the drop target.",
+      "tokens": "surface/card, border/control, surface/soft, wash/green, accent/green, radius/card, Title/Card.",
       "code": {
         "component": "BulkFillPage",
         "file": "src/app/components/bulk/BulkFillPage.tsx",

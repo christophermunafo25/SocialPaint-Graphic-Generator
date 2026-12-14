@@ -1275,8 +1275,8 @@ The member fill panel on a template page.
 
 **Use**
 
-- Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges, with Download filling its width at Size L; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
+- Variation and size first, then fields in Form order, then the caption with Copy on its label row, then Download.
+- Download is the last item in the panel (J64): a Primary Button filling the panel's width, 24 under the caption, in the form's flow with no glass. The saved line sits 8 over it when shown. The public link page uses the same panel.
 
 **Avoid**
 
@@ -1284,15 +1284,15 @@ The member fill panel on a template page.
 
 **Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
 
-**States and look.** Switching size or variation keeps everything typed.
+**States and look.** One card: surface/card with Elevation/Card at radius/card, 20 padding all round, 24 between items, with no title drawn. Variation is a row of 24 Color dots, numbered Variation 1, Variation 2 (D27), over a Divider. Switching size or variation keeps everything typed.
 
-**Accessibility.** A labelled region (aria-labelledby its title).
+**Accessibility.** A labelled region (aria-labelledby its title, which is drawn for assistive tech only); the variation dots are a radio group labelled Variation.
 
 **Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
 
-**Code notes.** TemplateUsePage.
+**Code notes.** TemplateUsePage; DetailsPanel with titleHidden and footerInFlow. Below 1024 Download stays held to the screen's foot (mobile pass).
 
 <a id="fill-layout"></a>
 
@@ -1329,9 +1329,11 @@ The CSV drop target for Bulk fill.
 
 **Properties.** State Default | Drag over.
 
-**States and look.** Default dashed; Drag over wash/green with an accent/green border.
+**States and look.** The drop zone is the card: a border/control dashed edge on surface/card at radius/card, 48 above and below and 32 at the sides, its parts 16 apart: the upload icon in a 48 circle on surface/soft, the title in Title/Card, then Choose CSV (Primary) and Download starter CSV (Secondary) 8 apart. Drag over: wash/green with a 1.5 accent/green dashed edge, the title saying Drop to fill one graphic per row; the wash stays light in Dark, so the zone keeps its Light mode (J43).
 
-**Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
+**Accessibility.** Choose CSV is a <button> that opens the file picker, and a press anywhere on the zone opens it too; the zone is the drop target.
+
+**Tokens.** surface/card, border/control, surface/soft, wash/green, accent/green, radius/card, Title/Card.
 
 **Built from.** [Button](atoms.md#button)
 

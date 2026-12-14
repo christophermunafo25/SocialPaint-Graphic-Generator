@@ -17,7 +17,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Member field row](#member-field-row) | Content | Spec | `TemplateHubPage` |
 | [Link row](#link-row) | Content | Spec | `TemplateHubPage` |
 | [Row link](#row-link) | Content | Spec | `TemplateHubPage` |
-| [Caption box](#caption-box) | Content | Spec | `CaptionEditor` |
+| [Caption box](#caption-box) | Content | Spec | `DetailsPanel` |
 | [Platform chip](#platform-chip) | Controls | Spec | `PlatformChip` |
 | [Template list row](#template-list-row) | Create templates | Spec | `AdminTemplates` |
 | [Variation item](#variation-item) | Editor | Spec | `VariationSwitch` |
@@ -40,7 +40,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Option tile](#option-tile) | Forms | Spec | `OptionTile` |
 | [Upload](#upload) | Forms | Spec | `Upload` |
 | [Detail tag](#detail-tag) | Forms | Spec | `DetailTag` |
-| [Upload field](#upload-field) | Forms | Spec | `TemplateFill` |
+| [Upload field](#upload-field) | Forms | Spec | `Upload` |
 | [Chat card](#chat-card) | Generate | Spec | `RecentCard` |
 | [Message](#message) | Generate | Spec | `MessageBubble` |
 | [Template interview](#template-interview) | Generate | Spec | `TemplateInterviewLive` |
@@ -567,27 +567,28 @@ A row that opens another place.
 
 ### Caption box
 
-**Spec** · Figma `18:329` · Code `CaptionEditor` in `src/app/components/builder/CaptionEditor.tsx`
+**Spec** · Figma `18:329` · Code `DetailsPanel` in `src/app/components/details/DetailsPanel.tsx`
 
 The post caption with its field tokens.
 
 **Use**
 
-- Template page, Fill panel (read only, with Copy on the label row).
+- The template page Fill panel, with Copy on the label row. The public link page and Generate's edit panel draw the caption as a plain Text area for now.
 
 **Avoid**
 
-- Editing the caption here; it is edited in the editor.
+- A field fill at rest: the caption reads as finished content until someone points at it or clicks it.
+- Helper text saying it can be edited.
 
 **Properties.** Caption (text).
 
-**States and look.** field/fill well; {Field} tokens render as Tag chips in code.
+**States and look.** Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and becomes a plain Text area on field/fill; a generated caption (Generate) has no template words, so it is all text/primary (J63).
 
-**Accessibility.** Read-only text; Copy is a labelled button beside its label.
+**Accessibility.** A Text area labelled Caption; Copy is a labelled button on its label row. The coloured words are a copy drawn under the area's own text and hidden from assistive tech.
 
-**Tokens.** field/fill, Body/M, radius/control.
+**Tokens.** border/subtle, field/fill, field/fill-hover, focus/ring, text/primary, text/secondary, Body/M, radius/control.
 
-**Code notes.** read-only display on the fill page.
+**Code notes.** The fill page passes the caption with onChange and its runs (captionRuns in src/lib/caption.ts) while it follows the fields (TemplateFill); the editor keeps its own CaptionEditor.
 
 <a id="spec-row"></a>
 
@@ -1335,7 +1336,7 @@ A detail attached in the Generate composer.
 
 ### Upload field
 
-**Spec** · Figma `36:715` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx`
+**Spec** · Figma `36:715` · Code `Upload` in `src/app/components/primitives/Upload.tsx`
 
 An image field members fill.
 
@@ -1349,13 +1350,13 @@ An image field members fill.
 
 **Properties.** State Empty | Hover | Filled.
 
-**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control.
+**States and look.** Empty and Hover dashed on field/fill (border/field, then border/control on field/fill-hover); the upload icon on a 40 surface/card tile at radius/sm, the prompt in Label/S over the formats in Caption/M. Filled is solid field/fill: the crop, the file name over what was done, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control. Its label is Label/S on text/primary above the box, as Field.
 
 **Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
 
-**Tokens.** field/fill, field/fill-hover, border/field, border/control.
+**Tokens.** field/fill, field/fill-hover, border/field, border/control, surface/card, surface/stage, radius/control, radius/sm, Label/S, Caption/M.
 
-**Code notes.** ImageSourceChooser, ImageCropper.
+**Code notes.** appearance="field" with a note; the photo field in DetailsPanel adds the remove button and opens ImageSourceChooser and ImageCropper.
 
 ## Generate
 
