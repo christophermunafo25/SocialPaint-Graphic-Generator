@@ -1212,15 +1212,15 @@ Chooses one of two to four options that stay visible, or groups related one-shot
 
 **Properties.** Density Default | Compact. Count 2 | 3 | 4.
 
-**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default track at size/control (42), Compact 30.
+**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/lg (9). Exactly one Selected for a choice; none for an action group. Default track at size/control (40), Compact 30 (J55).
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.
+**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/lg.
 
 **Built from.** [Segment](atoms.md#segment)
 
-**Code notes.** options, selectedId, onSelect, aria-label. The thumb slides on pointer; keyboard and reduced motion move it at once.
+**Code notes.** options, selectedId, onSelect, aria-label; density default | compact = Density. The thumb slides on pointer; keyboard and reduced motion move it at once.
 
 <a id="search-field"></a>
 

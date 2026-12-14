@@ -41,7 +41,7 @@ export const Search = React.forwardRef<HTMLInputElement, SearchProps>(function S
   return (
     <label
       className={cx("ui-fill ui-ring ui-input ui-input--box", className)}
-      data-size="md"
+      data-density="default"
       data-demo-state={demoState}
     >
       <SearchIcon size={16} className="ui-icon ui-input__icon" aria-hidden />

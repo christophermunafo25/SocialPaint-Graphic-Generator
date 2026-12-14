@@ -85,7 +85,7 @@ export function InspectorHeader({
         {editing ? (
           <Input
             ref={input}
-            size="sm"
+            density="compact"
             aria-label="Name"
             value={text}
             onChange={(e) => setText(e.target.value)}

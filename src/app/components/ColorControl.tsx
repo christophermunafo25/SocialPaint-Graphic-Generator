@@ -109,7 +109,7 @@ export function ColorControl({
 
   const hexInput = (
     <Input
-      size="sm"
+      density="compact"
       value={draft}
       placeholder="#RRGGBB"
       spellCheck={false}

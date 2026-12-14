@@ -423,7 +423,7 @@ describe("Empty state", () => {
 });
 
 describe("Modal context", () => {
-  it("carries the editor's data-context through its portal, and none in the app", () => {
+  it("opens outside the editor's corner context, like every dialog (J51)", () => {
     const { unmount } = render(
       <UiContextProvider value="editor">
         <Modal open onOpenChange={() => {}} title="Publish">
@@ -431,7 +431,7 @@ describe("Modal context", () => {
         </Modal>
       </UiContextProvider>,
     );
-    expect(screen.getByRole("dialog").getAttribute("data-context")).toBe("editor");
+    expect(screen.getByRole("dialog").hasAttribute("data-context")).toBe(false);
     unmount();
     render(
       <Modal open onOpenChange={() => {}} title="Publish">

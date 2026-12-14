@@ -52,27 +52,28 @@ Nothing is copied by hand from one side to the other. When the library and `comp
 
 ## 4. Known drift
 
-What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and the Modal and the colour popover, which Radix portals to the page body, carry it themselves through `UiContextProvider`).
+What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and the colour popover, which Radix portals to the page body, carries it itself through `UiContextProvider`). Phase L2 closed the control heights (J55), the filled fields and their densities, the icon button sizes, the chip count, the Color dot, the dark Tooltip, the Stepper's two styles and the 13 library icon roles; the Modal no longer carries the editor context, so editor dialogs round like every dialog (J51).
 
 | Drift | Library | Code today | Closed in |
 |---|---|---|---|
-| Fields | Filled, no border, Default and Compact densities | Outlined on `surface/field`, one density | L2 |
-| Icon button sizes | 32, 30, 28, 24 | `md` (36) and `sm` (28) | L2 |
-| Chip count | A Count text property | No count prop | L2 |
-| Color dot | Its own atom | Drawn inside `VariationTile` | L2 |
 | Badge Inverse | A Style value | No tone for it; Figma only until a screen needs it | Not planned |
-| Library icon roles | 13 roles that components use, drawn in the library (`icons.md` section 5) | Not in `icons.json` | L2 |
-| Tooltips, Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
+| Toasts | Dark on `menu/*` in both themes | Light surfaces | L3 |
 | Brand Studio covers | SocialPaint brand art per family, drawn in Figma on brand tokens, one family per cover (J42) | Gradient webp images in `src/assets/socialpaint/brand-studio/`, some mixing families | L9 |
 | Dropdowns (Menu, Composer menu) | Floating glass on `text/*` and `state/hover` (J40) | Light surfaces with a shadow | L3 (Menu), L6 (Composer menu) |
 | Home (J45) | The member library is Home: nav item, page title, phone tab and breadcrumbs. Its strings become Open Home (Insights empty), Back to Home (template chat), Saved to Home. (Edit panel) and “{name} is live on Home for your team.” (Publish dialog) | Brand Templates in `Sidebar`, `Portal`, `TemplateUsePage`, `GeneratePage`, `Dashboard`, `TemplateChatPage`, `EditorPanel`, `PublishDialog` and the dev sheet | L4 (nav), L5 (title, breadcrumbs), L6, L8, L10, L13 (tab) |
 | Insights summary | `wash/green` with a `tint/green` edge, kept in Light mode in Dark (J43) | The watercolor art under a 50% scrim with on-color text | L10 |
 | Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` beside the public link's buttons | L5 |
 | Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
-| Control heights | Medium buttons and fields at `size/control` 42 (30 in the editor), Small buttons 28, Button L 50 (J52) | `--size-control-md` 32 for buttons and fields | L3 |
 | Public link row | Copy and More; Revoke inside More as a Danger item (J53) | Copy and Revoke side by side in `SharingSection` | L11 |
 | Editor dialogs and pop-ups | Publish, Import, Auto build, Background reflow, Size gallery, Shortcuts, Color picker, Effects, Canvas size and Icon picker drawn in the Editor context; Blend mode, Constraints and Snap guides are new in L8, with their field properties (J44) | Built per dialog with their own styles | L8 |
 | Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |
+| Icon `reorder` | The Form field row and Form panel draw Solar `reorder` | `grip`, the existing drag handle (L2, proposed to CJ) | CJ |
+| Delta pill | Up on `wash/green`, Down on `feedback/error-surface`, Flat on `surface/sunken` | A Neutral Badge for every direction, the arrow carrying it (CJ, 2026-11-25: chrome colour comes from content) | CJ |
+| Bar | Value over a `surface/soft` track; Accent, Ink and Warning tones | `surface/sunken` track, `text/disabled` fill and an `accent/green` leader (spacing audit, CJ, 2026-12-12) | CJ |
+| Tab label | Default, Hover and Disabled in 13/20, Selected in Label/M | Label/M in every state, so a tab keeps its width when selected | CJ |
+| Kbd | Its own atom, shown in the Search field | No shortcut hint in the Search field | L3 |
+| Color dot callers | One atom for every colour circle | Onboarding's brand colours draw their own `ColorDot` in `onboarding/pieces` | L11 |
+| Segmented control instance | The atom set is a 9 track with 7 segments (J56) | Built from the atoms; the 8:105 instance draws a 12 track with a 10 first segment | CJ |
 | Menu row | A molecule | Drawn inside `AttachMenu` | L3 |
 | Section heading | A molecule | Drawn inside `PlatformShelf` and others | L3 |
 | Status line | A molecule | None | L7 (drafts are Roadmap; Test issues later) |

@@ -27,7 +27,7 @@ The smallest parts: controls and display elements bound straight to tokens. 29 c
 | [Divider](#divider) | Display | Spec | `MenuDivider` |
 | [Swatch](#swatch) | Display | Spec | `FillPicker` |
 | [Tag](#tag) | Display | Spec | `Tag` |
-| [Color dot](#color-dot) | Display | Spec | `VariationTile` |
+| [Color dot](#color-dot) | Display | Spec | `ColorDot` |
 | [Preview well](#preview-well) | Display | Spec | `TemplateThumbnail` |
 | [Bar](#bar) | Display | Spec | `BarTrack` |
 | [Delta pill](#delta-pill) | Display | Spec | `ChangeBadge` |
@@ -100,8 +100,8 @@ Every action that is not a link.
 
 - One Primary per view; it is the action the view exists for.
 - Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.
-- M (42, size/control) everywhere, so it lines up with the fields beside it; S (28) inside cards, rows and Toasts (J52).
-- L (50, size/button-touch) on phones and tablets: the Action bar and sheets.
+- M everywhere: 16 sides and 12 above and below a 16 content line, so it hugs to 40 (30 in the editor) and lines up with the dropdowns and fields beside it; S (28) inside cards, rows and Toasts (J52, J55).
+- L on phones and tablets (the Action bar and sheets): 14 above and below, so it hugs to 44 like the Touch fields beside it (J55).
 
 **Avoid**
 
@@ -109,7 +109,7 @@ Every action that is not a link.
 - A button that navigates: use a link (Row link, Breadcrumb, Nav item).
 - A label that is not a verb.
 
-**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (50, phones: Action bar and sheets, Label/L) | M (42 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
+**Properties.** Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (40 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).
 
 **States and look.** Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.
 
@@ -117,7 +117,7 @@ Every action that is not a link.
 
 **Tokens.** action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/control; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).
 
-**Code notes.** kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S; children = Label; icon = Icon.
+**Code notes.** kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S (lg 40 for sign-in and onboarding; L at 44 is L13); children = Label; icon = Icon.
 
 <a id="icon-button"></a>
 
@@ -145,7 +145,7 @@ A single icon action whose meaning is obvious from the icon and its tooltip.
 
 **Tokens.** state/hover, state/pressed, icon/default, icon/active; radius/control.
 
-**Code notes.** variant ghost | filled = Style Ghost | Secondary; size md | sm = 32 | 28; the 30 and 24 sizes need a size prop (Phase L2); label is required.
+**Code notes.** variant ghost | filled = Style Ghost | Secondary; size md | compact | sm | xs = 32 | 30 | 28 | 24; label is required.
 
 <a id="input"></a>
 
@@ -157,7 +157,7 @@ A one-line type-in field.
 
 **Use**
 
-- Default density (42 in the app, size/control) everywhere; Compact (30) only in editor rails.
+- Default density (40 in the app: 16 sides, 12 above and below a 16 content line, J55) everywhere; Compact (30) only in editor rails.
 - Prefix for rail axis letters (X, Y, W, H); Suffix for units.
 - Always inside a Field for its label and error.
 - Touch (44, value at 16) on phones and tablets, so iOS never zooms.
@@ -175,7 +175,7 @@ A one-line type-in field.
 
 **Tokens.** field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/control; padding 12 (Default) or 8 (Compact).
 
-**Code notes.** value = Value; wrap in Field for label and error; add density compact | default (Phase L2).
+**Code notes.** value = Value; density default | compact | touch = Density; icon = Leading icon; prefix and suffix = Prefix and Suffix; wrap in Field for label and error.
 
 <a id="select"></a>
 
@@ -188,7 +188,7 @@ Chooses one value from a list that opens as a menu.
 **Use**
 
 - More than four options, or options that do not need to be seen at once.
-- Default 42 on pages (size/control); Compact 30 in rails.
+- Default 40 on pages, hugging a 16 content line with 16 sides and 12 above and below, the same as the buttons beside it (J55); Compact 30 in rails.
 - Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet.
 
 **Avoid**
@@ -204,7 +204,7 @@ Chooses one value from a list that opens as a menu.
 
 **Tokens.** select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/control.
 
-**Code notes.** options, value, onChange, ariaLabel; the open list uses the Menu surface (menu/*).
+**Code notes.** options, value, onSelect, ariaLabel; density default | compact | touch = Density; the open list uses the Menu surface (menu/*).
 
 <a id="text-area"></a>
 
@@ -230,9 +230,9 @@ Multi-line type-in, same treatment as Input.
 
 **Accessibility.** Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.
 
-**Tokens.** As Input; Body/M; padding 12.
+**Tokens.** As Input; Body/M; padding 12 above and below, 16 at the sides.
 
-**Code notes.** value = Value.
+**Code notes.** value = Value; on a coarse pointer the value is 16 so iOS never zooms.
 
 <a id="checkbox"></a>
 
@@ -328,11 +328,13 @@ One option inside a Segmented control. Never used alone.
 
 **Properties.** Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).
 
-**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 28 in a 32 track (Default), 26 in a 30 track (Compact).
+**States and look.** Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in a 40 track (Default), 26 in a 30 track (Compact), at radius/md (7) so the corner stays concentric with the radius/lg (9) track at its 2 inset (J56).
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.
+**Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.
+
+**Code notes.** selected, disabled, icon = Content Icon; Density comes from its Segmented control.
 
 <a id="tab"></a>
 
@@ -357,6 +359,8 @@ Switches between views of one object.
 **Accessibility.** role=tablist with role=tab items and aria-selected; arrow keys move, panels are role=tabpanel labelled by their tab.
 
 **Tokens.** text/primary, text/secondary, Label/M.
+
+**Code notes.** selected, children = Label; Tabs gives the group its role and keyboard.
 
 <a id="chip"></a>
 
@@ -383,7 +387,7 @@ A filter or a choice in a row of options.
 
 **Tokens.** action/neutral, border/strong, state/selected, radius/chip, Label/M; count Label/XS on text/secondary.
 
-**Code notes.** selected, children; add a count prop (Phase L2).
+**Code notes.** selected, children = Label; count = Count.
 
 <a id="send-button"></a>
 
@@ -432,11 +436,13 @@ Counts small whole numbers.
 
 **Properties.** Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).
 
-**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.
+**States and look.** Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined Default is 40 tall (size/control) with 32 icon buttons 4 from the edge at radius/xs (7, nothing rounds under 7, J56).
 
 **Accessibility.** role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.
 
 **Tokens.** surface/field, border/field, Label/M.
+
+**Code notes.** kind inline | outlined = Style; density default | touch = Density (Outlined only); value, min, max, onChange; at a limit the end button stays focusable.
 
 ## Display
 
@@ -465,7 +471,7 @@ Names a state in one to three words.
 
 **Tokens.** status/*, feedback/*-surface and -text, border/strong (Outline), surface/inverse (Inverse).
 
-**Code notes.** tone neutral | positive | active | warning | error = Style; Outline is Tag kind="outline"; Inverse is Figma only.
+**Code notes.** tone neutral | positive | active | warning | error | outline = Style Neutral | Positive | Active | Warning | Danger | Outline; Inverse is Figma only.
 
 <a id="avatar"></a>
 
@@ -485,11 +491,13 @@ A person, shown as a photo or initials.
 
 **Properties.** Size 24 | 30 | 36. Initials (text).
 
-**States and look.** Initials Label/XS on surface/sunken; an image fill replaces it when there is a photo.
+**States and look.** Initials Label/XS at 24 and 30, Label/M at 36, on surface/sunken; an image fill replaces it when there is a photo.
 
 **Accessibility.** Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.
 
 **Tokens.** surface/sunken, text/primary, radius/full.
+
+**Code notes.** size sm | md | lg = 24 | 30 | 36; initials = Initials.
 
 <a id="kbd"></a>
 
@@ -601,7 +609,7 @@ A small label that tags a thing with a fact.
 
 ### Color dot
 
-**Spec** · Figma `16:196` · Code `VariationTile` in `src/app/components/primitives/Previews.tsx`
+**Spec** · Figma `16:196` · Code `ColorDot` in `src/app/components/primitives/Chips.tsx`
 
 A brand or variation color as a dot.
 
@@ -621,7 +629,7 @@ A brand or variation color as a dot.
 
 **Tokens.** border/control, text/primary.
 
-**Code notes.** no standalone component yet (Phase L2).
+**Code notes.** color; size 12 | 24 = Size; selected = State Selected; label names it for assistive tech.
 
 <a id="preview-well"></a>
 
@@ -776,6 +784,8 @@ Names an icon-only control.
 **Accessibility.** Rendered with role=tooltip and tied to its control with aria-describedby; the control keeps its own aria-label.
 
 **Tokens.** menu/surface, menu/text, Caption/M.
+
+**Code notes.** label = Label; wraps a control as its hint (opens after 500 ms), or stands alone as a chart bubble.
 
 <a id="spinner"></a>
 

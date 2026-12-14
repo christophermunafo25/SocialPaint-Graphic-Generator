@@ -3,57 +3,86 @@ import { CheckIcon, CopyIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 
-export type FieldSize = "sm" | "md" | "lg";
+/** Default is 40 in the app and 30 in the template editor (`size/control`,
+ * J55); Compact is 30 in the editor rails; Touch is 44 on phones and
+ * tablets, with the value at 16 so iOS never zooms. */
+export type FieldDensity = "default" | "compact" | "touch";
 
-/** Body/S at Small, Body/M at Medium and Large, for a field's text outside
- * an input (a select's value). */
-export const fieldTextClass = (size: FieldSize): string =>
-  size === "sm" ? "t-body-s" : "t-body-m";
+/** The value's text style at each density, for a field's text outside an
+ * input (a select's value): Body/M, Compact/Value or Touch/Value. */
+export const fieldTextClass = (density: FieldDensity): string =>
+  density === "compact" ? "t-compact-value" : density === "touch" ? "t-touch-value" : "t-body-m";
 
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
-  /** Small 28, Medium 32, Large 40. */
-  size?: FieldSize;
+export interface InputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "size" | "prefix"
+> {
+  density?: FieldDensity;
   /** A leading icon, drawn at 16 on text/secondary. */
   icon?: IconComponent;
+  /** Text before the value: a rail's axis letter (X, Y, W, H). */
+  prefix?: string;
+  /** Text after the value: its unit (px, %). */
+  suffix?: string;
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Input (Figma 2207:263) on surface/field. Hover adds a hairline edge,
- * focus is the 2 px ring, an invalid value takes the error edge, and
- * disabled is action/disabled under text/disabled. With an icon the input
- * sits in a box that carries those states; `className` and the demo state
- * go to the box, and everything else to the input.
+/** Input (Figma 6:474): filled with field/fill and no border at rest,
+ * field/fill-hover on hover, a 1px focus/ring edge while focused and a 1px
+ * feedback/error edge while invalid. With an icon, a prefix or a suffix the
+ * input sits in a box that carries those states; `className` and the demo
+ * state go to the box, and everything else to the input.
  *
  * The input takes no text style class. The classes trim to cap height, and
  * Chromium applies the trim to an input's inner box and clips accents and
- * descenders. primitives.css sets Body/S or Body/M from the style's
- * variables instead. */
+ * descenders. primitives.css sets the density's style from its variables
+ * instead. */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
-  { size = "md", icon: Icon, className, type = "text", "data-demo-state": demoState, ...rest },
+  {
+    density = "default",
+    icon: Icon,
+    prefix,
+    suffix,
+    className,
+    type = "text",
+    "data-demo-state": demoState,
+    ...rest
+  },
   ref,
 ) {
-  if (!Icon) {
+  if (!Icon && !prefix && !suffix) {
     return (
       <input
         ref={ref}
         type={type}
         className={cx("ui-reset ui-fill ui-ring ui-input", className)}
-        data-size={size}
+        data-density={density}
         data-demo-state={demoState}
         {...rest}
       />
     );
   }
-  // The box is a label, so a click on the icon or the padding lands in the
-  // input. It holds no text, so it adds nothing to the input's name.
+  // The box is a label, so a click on the icon, the affixes or the padding
+  // lands in the input. The affixes are hidden from the input's name: the
+  // Field's label names it.
   return (
     <label
       className={cx("ui-fill ui-ring ui-input ui-input--box", className)}
-      data-size={size}
+      data-density={density}
       data-demo-state={demoState}
     >
-      <Icon size={16} className="ui-icon ui-input__icon" aria-hidden />
+      {Icon && <Icon size={16} className="ui-icon ui-input__icon" aria-hidden />}
+      {prefix && (
+        <span className="ui-input__affix" aria-hidden>
+          {prefix}
+        </span>
+      )}
       <input ref={ref} type={type} className="ui-reset ui-input__control" {...rest} />
+      {suffix && (
+        <span className="ui-input__affix" aria-hidden>
+          {suffix}
+        </span>
+      )}
     </label>
   );
 });
@@ -66,8 +95,8 @@ export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextArea
   copy?: { label: string; onCopy(): void; copied?: boolean };
 }
 
-/** Text area (Figma 2207:298): 96 tall with 12 around the text, growing
- * with what is typed, and the Input's states. Like the Input it takes no
+/** Text area (Figma 6:526): 96 tall with 12 around the text, growing
+ * with what is typed, and the Input's fill and states. Like the Input it takes no
  * text style class: a trim would move the value and leave the placeholder
  * where it was. primitives.css sets Body/M. */
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(

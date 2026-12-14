@@ -161,7 +161,7 @@ describe("Tooltip as a control's hint", () => {
   );
   const rest = () =>
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(500);
     });
 
   it("is shut until the keyboard rests on the control, then closes on blur", () => {
@@ -171,9 +171,14 @@ describe("Tooltip as a control's hint", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
     fireEvent.keyDown(window, { key: "Tab" });
     fireEvent.focus(button);
-    // Not before the delay.
+    // Not before the 500 ms delay.
+    act(() => {
+      vi.advanceTimersByTime(499);
+    });
     expect(screen.queryByRole("tooltip")).toBeNull();
-    rest();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(screen.getByRole("tooltip").textContent).toBe("Attach");
     fireEvent.blur(button);
     expect(screen.queryByRole("tooltip")).toBeNull();

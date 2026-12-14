@@ -3555,7 +3555,7 @@ export function TemplateBuilder({
                 <button
                   type="button"
                   className="ui-reset ui-fill ui-ring ui-select sp-stage__size"
-                  data-size="sm"
+                  data-density="compact"
                   data-hug
                   aria-haspopup="dialog"
                   onClick={(e) => {
@@ -3589,7 +3589,7 @@ export function TemplateBuilder({
                     <button
                       type="button"
                       className="ui-reset ui-fill ui-ring ui-select sp-stage__zoom"
-                      data-size="sm"
+                      data-density="compact"
                       data-hug
                       aria-haspopup="menu"
                       aria-label={`Zoom ${Math.round(canvasScale * 100)} percent, view commands`}
@@ -3766,7 +3766,7 @@ export function TemplateBuilder({
                               <button
                                 type="button"
                                 className="ui-reset ui-fill ui-ring ui-select"
-                                data-size="md"
+                                data-density="compact"
                                 aria-haspopup="dialog"
                                 onClick={(e) => {
                                   const r = e.currentTarget.getBoundingClientRect();
@@ -3777,7 +3777,9 @@ export function TemplateBuilder({
                                   });
                                 }}
                               >
-                                <span className="ui-select__value t-body-m">{sizeLabel}</span>
+                                <span className="ui-select__value t-compact-value">
+                                  {sizeLabel}
+                                </span>
                                 <ChevronDownIcon
                                   size={16}
                                   className="ui-icon ui-select__chevron"

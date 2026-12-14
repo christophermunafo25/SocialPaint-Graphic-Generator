@@ -14,22 +14,22 @@
       "use": [
         "One Primary per view; it is the action the view exists for.",
         "Secondary for every other action beside it; Ghost inside rows, toolbars and dense headers; Danger only for destroying something.",
-        "M (42, size/control) everywhere, so it lines up with the fields beside it; S (28) inside cards, rows and Toasts (J52).",
-        "L (50, size/button-touch) on phones and tablets: the Action bar and sheets."
+        "M everywhere: 16 sides and 12 above and below a 16 content line, so it hugs to 40 (30 in the editor) and lines up with the dropdowns and fields beside it; S (28) inside cards, rows and Toasts (J52, J55).",
+        "L on phones and tablets (the Action bar and sheets): 14 above and below, so it hugs to 44 like the Touch fields beside it (J55)."
       ],
       "avoid": [
         "Two Primary buttons in one view.",
         "A button that navigates: use a link (Row link, Breadcrumb, Nav item).",
         "A label that is not a verb."
       ],
-      "api": "Style Primary | Secondary | Ghost | Danger. Size L (50, phones: Action bar and sheets, Label/L) | M (42 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
+      "api": "Style Primary | Secondary | Ghost | Danger. Size L (44, phones: Action bar and sheets, Label/L) | M (40 in the app, 30 in the editor) | S (28). State Default | Hover | Pressed | Focus | Disabled. Label (text). Show icon (boolean) + Icon (swap, 16, leading).",
       "states": "Hover and Pressed change the fill only (action/*-hover, action/*-pressed); code adds a 0.97 press scale. Focus is the 2px offset ring. Disabled is action/disabled under text/disabled; Ghost has no fill. Busy keeps the width and shows a Spinner after 400 ms.",
       "accessibility": "Native <button>. Enter and Space activate. Visible focus ring. Disabled uses the disabled attribute; busy sets aria-busy.",
       "tokens": "action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/control; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).",
       "code": {
         "component": "Button",
         "file": "src/app/components/primitives/Button.tsx",
-        "notes": "kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S; children = Label; icon = Icon."
+        "notes": "kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S (lg 40 for sign-in and onboarding; L at 44 is L13); children = Label; icon = Icon."
       },
       "composedOf": []
     },
@@ -58,7 +58,7 @@
       "code": {
         "component": "IconButton",
         "file": "src/app/components/primitives/IconButton.tsx",
-        "notes": "variant ghost | filled = Style Ghost | Secondary; size md | sm = 32 | 28; the 30 and 24 sizes need a size prop (Phase L2); label is required."
+        "notes": "variant ghost | filled = Style Ghost | Secondary; size md | compact | sm | xs = 32 | 30 | 28 | 24; label is required."
       },
       "composedOf": []
     },
@@ -73,7 +73,7 @@
       },
       "purpose": "A one-line type-in field.",
       "use": [
-        "Default density (42 in the app, size/control) everywhere; Compact (30) only in editor rails.",
+        "Default density (40 in the app: 16 sides, 12 above and below a 16 content line, J55) everywhere; Compact (30) only in editor rails.",
         "Prefix for rail axis letters (X, Y, W, H); Suffix for units.",
         "Always inside a Field for its label and error.",
         "Touch (44, value at 16) on phones and tablets, so iOS never zooms."
@@ -89,7 +89,7 @@
       "code": {
         "component": "Input",
         "file": "src/app/components/primitives/Field.tsx",
-        "notes": "value = Value; wrap in Field for label and error; add density compact | default (Phase L2)."
+        "notes": "value = Value; density default | compact | touch = Density; icon = Leading icon; prefix and suffix = Prefix and Suffix; wrap in Field for label and error."
       },
       "composedOf": []
     },
@@ -105,7 +105,7 @@
       "purpose": "Chooses one value from a list that opens as a menu.",
       "use": [
         "More than four options, or options that do not need to be seen at once.",
-        "Default 42 on pages (size/control); Compact 30 in rails.",
+        "Default 40 on pages, hugging a 16 content line with 16 sides and 12 above and below, the same as the buttons beside it (J55); Compact 30 in rails.",
         "Touch (44, value at 16) on phones and tablets, where the list opens as a Sheet."
       ],
       "avoid": [
@@ -119,7 +119,7 @@
       "code": {
         "component": "Select",
         "file": "src/app/components/primitives/Select.tsx",
-        "notes": "options, value, onChange, ariaLabel; the open list uses the Menu surface (menu/*)."
+        "notes": "options, value, onSelect, ariaLabel; density default | compact | touch = Density; the open list uses the Menu surface (menu/*)."
       },
       "composedOf": []
     },
@@ -144,11 +144,11 @@
       "api": "Density Default | Touch (Touch/Value at 16). State Default | Hover | Focus | Error | Disabled. Value (text).",
       "states": "As Input. Corners: radius/control.",
       "accessibility": "Native <input> or <textarea> with a <label> (Field). Error text is tied with aria-describedby and aria-invalid.",
-      "tokens": "As Input; Body/M; padding 12.",
+      "tokens": "As Input; Body/M; padding 12 above and below, 16 at the sides.",
       "code": {
         "component": "TextArea",
         "file": "src/app/components/primitives/Field.tsx",
-        "notes": "value = Value."
+        "notes": "value = Value; on a coarse pointer the value is 16 so iOS never zooms."
       },
       "composedOf": []
     },
@@ -250,13 +250,13 @@
         "Placing a Segment outside a Segmented control."
       ],
       "api": "Density Default | Compact. Content Text | Icon. State Default | Hover | Selected | Disabled. Label (text). Icon (swap).",
-      "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 28 in a 32 track (Default), 26 in a 30 track (Compact).",
+      "states": "Selected is the raised thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) under text/primary; rest text/secondary; hover segment/hover. 36 in a 40 track (Default), 26 in a 30 track (Compact), at radius/md (7) so the corner stays concentric with the radius/lg (9) track at its 2 inset (J56).",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
-      "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.",
+      "tokens": "segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/md.",
       "code": {
         "component": "Segment",
         "file": "src/app/components/primitives/Toggles.tsx",
-        "notes": ""
+        "notes": "selected, disabled, icon = Content Icon; Density comes from its Segmented control."
       },
       "composedOf": []
     },
@@ -283,7 +283,7 @@
       "code": {
         "component": "Tab",
         "file": "src/app/components/primitives/Toggles.tsx",
-        "notes": ""
+        "notes": "selected, children = Label; Tabs gives the group its role and keyboard."
       },
       "composedOf": []
     },
@@ -311,7 +311,7 @@
       "code": {
         "component": "Chip",
         "file": "src/app/components/primitives/Chips.tsx",
-        "notes": "selected, children; add a count prop (Phase L2)."
+        "notes": "selected, children = Label; count = Count."
       },
       "composedOf": []
     },
@@ -339,7 +339,7 @@
       "code": {
         "component": "Badge",
         "file": "src/app/components/primitives/Chips.tsx",
-        "notes": "tone neutral | positive | active | warning | error = Style; Outline is Tag kind=\"outline\"; Inverse is Figma only."
+        "notes": "tone neutral | positive | active | warning | error | outline = Style Neutral | Positive | Active | Warning | Danger | Outline; Inverse is Figma only."
       },
       "composedOf": []
     },
@@ -360,13 +360,13 @@
         "Workspaces: use the square initials mark (Workspace row, Workspace switcher)."
       ],
       "api": "Size 24 | 30 | 36. Initials (text).",
-      "states": "Initials Label/XS on surface/sunken; an image fill replaces it when there is a photo.",
+      "states": "Initials Label/XS at 24 and 30, Label/M at 36, on surface/sunken; an image fill replaces it when there is a photo.",
       "accessibility": "Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.",
       "tokens": "surface/sunken, text/primary, radius/full.",
       "code": {
         "component": "Avatar",
         "file": "src/app/components/primitives/Navigation.tsx",
-        "notes": ""
+        "notes": "size sm | md | lg = 24 | 30 | 36; initials = Initials."
       },
       "composedOf": []
     },
@@ -502,7 +502,7 @@
       "code": {
         "component": "Tooltip",
         "file": "src/app/components/primitives/Overlays.tsx",
-        "notes": ""
+        "notes": "label = Label; wraps a control as its hint (opens after 500 ms), or stands alone as a chart bubble."
       },
       "composedOf": []
     },
@@ -638,9 +638,9 @@
       "accessibility": "When it is a choice (24), it is a radio named by the variation (Variation 1). Otherwise decorative.",
       "tokens": "border/control, text/primary.",
       "code": {
-        "component": "VariationTile",
-        "file": "src/app/components/primitives/Previews.tsx",
-        "notes": "no standalone component yet (Phase L2)."
+        "component": "ColorDot",
+        "file": "src/app/components/primitives/Chips.tsx",
+        "notes": "color; size 12 | 24 = Size; selected = State Selected; label names it for assistive tech."
       },
       "composedOf": []
     },
@@ -718,13 +718,13 @@
         "Free numbers or units: use Input."
       ],
       "api": "Density Default | Touch (44 tall with 44 buttons, Outlined only; the phone composer). Style Inline | Outlined. State Default | At min | At max. Value (text).",
-      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control.",
+      "states": "Minus disables at the minimum and plus at the maximum. Outlined sits on surface/field with border/field. Outlined corners: radius/control. Outlined Default is 40 tall (size/control) with 32 icon buttons 4 from the edge at radius/xs (7, nothing rounds under 7, J56).",
       "accessibility": "role=spinbutton with aria-valuemin, aria-valuemax and aria-valuenow; arrow keys change the value; the two buttons are labelled Fewer and More.",
       "tokens": "surface/field, border/field, Label/M.",
       "code": {
         "component": "Stepper",
         "file": "src/app/components/primitives/IconButton.tsx",
-        "notes": ""
+        "notes": "kind inline | outlined = Style; density default | touch = Density (Outlined only); value, min, max, onChange; at a limit the end button stays focusable."
       },
       "composedOf": []
     },
@@ -859,13 +859,13 @@
         "Switching views of an object with their own content: use Tabs."
       ],
       "api": "Density Default | Compact. Count 2 | 3 | 4.",
-      "states": "Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default track at size/control (42), Compact 30.",
+      "states": "Track segment/track (the field color in both themes), 2 padding, radius/lg (9). Exactly one Selected for a choice; none for an action group. Default track at size/control (40), Compact 30 (J55).",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
-      "tokens": "segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.",
+      "tokens": "segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/lg.",
       "code": {
         "component": "SegmentedControl",
         "file": "src/app/components/primitives/Toggles.tsx",
-        "notes": "options, selectedId, onSelect, aria-label. The thumb slides on pointer; keyboard and reduced motion move it at once."
+        "notes": "options, selectedId, onSelect, aria-label; density default | compact = Density. The thumb slides on pointer; keyboard and reduced motion move it at once."
       },
       "composedOf": [
         "Segment"

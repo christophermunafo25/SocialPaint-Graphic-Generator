@@ -14,7 +14,7 @@ function Controlled({ compact = false }: { compact?: boolean }) {
   const [value, setValue] = useState("moss");
   return (
     <Select
-      size={compact ? "sm" : undefined}
+      density={compact ? "compact" : undefined}
       hug={compact}
       ariaLabel="Look"
       value={value}

@@ -292,7 +292,7 @@ export function LayersPanel({
               <span className="sp-layer__main">
                 <Icon size={16} className="ui-icon" aria-hidden />
                 <Input
-                  size="sm"
+                  density="compact"
                   autoFocus
                   defaultValue={f.label}
                   aria-label="Name"

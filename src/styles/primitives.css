@@ -169,6 +169,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   width: 16px; /* the icon's own box */
   height: 16px;
 }
+.ui-icon-slot[data-size="18"] {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
 .ui-icon-slot__g {
   grid-area: 1 / 1;
   display: block;
@@ -238,8 +242,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   scale: 0.97;
 }
 
-/* ── Button (2206:542) ─────────────────────────────────────────────────────
-   Small 28, Medium 32, Large 40, all at radius/control. Neutral carries a
+/* ── Button (6:202) ────────────────────────────────────────────────────────
+   Medium hugs a 16 content line with space/control-y above and below, so
+   it lands on size/control: 40 in the app and 30 in the template editor,
+   level with the fields beside it (J55). Small is 28, Large 40 (sign-in and
+   onboarding), all at radius/control. Neutral carries a
    hairline edge, which sits inside the box and takes its own room, as the
    file draws it. */
 .ui-btn {
@@ -260,7 +267,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   margin-inline-end: calc(-1 * var(--space-12));
 }
 .ui-btn[data-size="md"] {
-  height: var(--size-control-md);
+  height: calc(var(--size-control-line) + 2 * var(--space-control-y));
   padding: 0 var(--space-16);
   gap: var(--space-6);
 }
@@ -326,11 +333,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
   align-items: center;
   justify-content: center;
-  --_fg: var(--text-primary);
+  --_fg: var(--icon-default);
+  --_fg-hover: var(--icon-active);
+  --_fg-selected: var(--icon-active);
+}
+/* The glyph lifts to icon/active on hover, press and focus (6:403). */
+.ui-iconbtn:focus-visible,
+.ui-iconbtn[data-demo-state="focus"] {
+  color: var(--_fg-hover);
+}
+/* 32 beside default controls, 28 in page and card headers, 30 at the end
+   of rail rows, 24 in rail and pop-up section headers (6:403). 30 rounds at
+   radius/sm and 24 at radius/xs; the others take radius/control. */
+.ui-iconbtn[data-size="xs"] {
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
 }
 .ui-iconbtn[data-size="sm"] {
   width: var(--size-control-sm);
   height: var(--size-control-sm);
+}
+.ui-iconbtn[data-size="compact"] {
+  width: var(--size-control-compact);
+  height: var(--size-control-compact);
 }
 .ui-iconbtn[data-size="md"] {
   width: var(--size-control-md);
@@ -351,6 +376,12 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-iconbtn[data-variant="ghost"] {
   border-radius: var(--radius-control);
   --_disabled: transparent;
+}
+.ui-iconbtn[data-size="compact"] {
+  border-radius: var(--radius-sm);
+}
+.ui-iconbtn[data-size="xs"] {
+  border-radius: var(--radius-xs);
 }
 /* Outline (Style=Outline): Filled's fill and edge on a rounded square, for
    shell controls (collapse, settings). The glyph rests on text/secondary
@@ -393,28 +424,43 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: block;
 }
 
-/* ── Stepper (2211:227): two ghost Small icon buttons around the value, in
-   a capsule on surface/soft. Inside the composer the capsule has no ground
-   at rest, and each button keeps its own state/hover (CJ, 2026-11-25). ── */
+/* ── Stepper (32:252). Inline is 28 with no ground and 24 ghost buttons
+   at radius/xs around a 28 value. Outlined is size/control on
+   surface/field under a border/field hairline at radius/control, its 32
+   buttons 4 from the edge at radius/xs, so the corners stay concentric
+   (J56). Touch is an Outlined 44 with 44 buttons (the phone composer). ── */
 .ui-stepper {
+  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-md);
-  padding: var(--space-4);
-  border-radius: var(--radius-full);
-  background: var(--surface-soft);
+  height: var(--size-control-sm);
   color: var(--text-primary);
   white-space: nowrap;
 }
-.ui-composer .ui-stepper {
-  background: transparent;
+.ui-stepper[data-kind="outlined"] {
+  height: var(--size-control);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
+}
+.ui-stepper[data-kind="outlined"] .ui-iconbtn {
+  border-radius: var(--radius-xs);
+}
+.ui-stepper[data-density="touch"] {
+  height: var(--size-touch);
+  padding: 0;
+}
+.ui-stepper[data-density="touch"] .ui-iconbtn {
+  width: var(--size-touch);
+  height: var(--size-touch);
 }
 .ui-stepper__value {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px; /* as drawn (2211:227): the value's own box, not a spacing step */
+  width: var(--size-control-sm);
   height: var(--size-control-sm);
   overflow: hidden; /* the roll leaves and arrives out of sight */
 }
@@ -422,12 +468,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: inline-block;
 }
 
-/* ── Input (2207:263) and Text area (2207:298) ───────────────────────────────
-   On surface/field at radius/sm under a border/field hairline. Hover moves
-   the hairline to border/field-hover and an invalid value to the error edge;
-   every edge is drawn inside the box, so the text never shifts. Disabled has
-   no edge. Focus is the global ring. Small is 28 with Body/S;
-   Medium 32 and Large 40 with Body/M.
+/* ── Input (6:474) and Text area (6:526) ─────────────────────────────────────
+   Filled: field/fill with no edge at rest, field/fill-hover on hover, a 1px
+   focus/ring edge while focused and a 1px feedback/error edge while
+   invalid, every edge inside the box so the text never shifts. Default is
+   size/control (40, 30 in the editor) with 16 sides and Body/M; Compact is
+   30 at radius/sm with 8 sides and Compact/Value, for the editor rails;
+   Touch is 44 with Touch/Value, so iOS never zooms (J55).
 
    An input's and a text area's type is set here from the style's variables,
    not with a .t-* class. The classes trim to cap height: Chromium applies
@@ -436,44 +483,47 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input {
   display: block;
   width: 100%;
+  height: var(--size-control);
+  padding: 0 var(--space-16);
   border-radius: var(--radius-control);
-  --_fill: var(--surface-field);
-  --_hover: var(--surface-field);
-  --_pressed: var(--surface-field);
+  --_fill: var(--field-fill);
+  --_hover: var(--field-fill-hover);
+  --_pressed: var(--field-fill-hover);
   --_fg: var(--text-primary);
   caret-color: var(--text-primary);
   white-space: normal;
 }
-.ui-input[data-size="sm"] {
-  height: var(--size-control-sm);
+.ui-input[data-density="compact"] {
+  height: var(--size-control-compact);
   padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
 }
-.ui-input[data-size="md"] {
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
-}
-.ui-input[data-size="lg"] {
-  height: var(--size-control-lg);
-  padding: 0 var(--space-12);
+.ui-input[data-density="touch"] {
+  height: var(--size-touch);
 }
 /* The type has no specificity, so a caller's class on the input (a mono
    value) still wins. It follows the reset's `font: inherit` in this file. */
-:where(.ui-input[data-size="sm"]) {
-  font: var(--type-body-s);
-  letter-spacing: var(--type-body-s-tracking);
-}
-:where(.ui-input[data-size="md"], .ui-input[data-size="lg"], .ui-input[data-size="multiline"]) {
+:where(.ui-input[data-density="default"], .ui-input[data-size="multiline"]) {
   font: var(--type-body-m);
   letter-spacing: var(--type-body-m-tracking);
 }
+:where(.ui-input[data-density="compact"]) {
+  font: var(--type-compact-value);
+  letter-spacing: var(--type-compact-value-tracking);
+}
+:where(.ui-input[data-density="touch"]) {
+  font: var(--type-touch-value);
+  letter-spacing: var(--type-touch-value-tracking);
+}
 /* A text area is 96 tall and grows with its text, with no grip. The file
-   puts 12 between the box and the capitals of the first and the last line.
+   puts 12 between the box and the capitals of the first and the last line,
+   and 16 at the sides (6:526).
    The lines keep their boxes here, so the padding gives the half-leading
    back, and the placeholder and the value sit on the same line. */
 .ui-input[data-size="multiline"] {
   height: auto;
-  min-height: 96px; /* as drawn (2207:298) */
-  padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-12);
+  min-height: 96px; /* as drawn (6:526) */
+  padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-16);
   field-sizing: content;
   resize: none;
 }
@@ -510,23 +560,19 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input__control:disabled::placeholder {
   color: var(--text-disabled);
 }
-.ui-input,
-.ui-select,
 .ui-upload {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
 }
-@media (hover: hover) {
-  .ui-input:not(:disabled):hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
-  }
-}
-.ui-input[data-demo-state="hover"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
-}
-.ui-input:disabled,
-.ui-select:disabled,
 .ui-upload:disabled {
   box-shadow: none;
+}
+/* A field shows its focus as a 1px focus/ring edge inside the box, from the
+   pointer as well as the keyboard, in place of the global ring. */
+.ui-input:focus,
+.ui-input--box:focus-within,
+.ui-input[data-demo-state="focus"] {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
 }
 .ui-input[aria-invalid="true"]:not(:disabled),
 .ui-input--box:has(.ui-input__control[aria-invalid="true"]) {
@@ -556,17 +602,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input__control:focus-visible {
   outline: none;
 }
-.ui-input--box:has(.ui-input__control:focus-visible) {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+/* Text before and after the value: a rail's axis letter and its unit. */
+.ui-input__affix {
+  flex: none;
+  color: var(--text-secondary);
 }
 .ui-input--box:has(.ui-input__control:disabled) {
   background: var(--action-disabled);
-  box-shadow: none;
   color: var(--text-disabled);
   cursor: default;
 }
-.ui-input--box:has(.ui-input__control:disabled) .ui-input__icon {
+.ui-input--box:has(.ui-input__control:disabled) :is(.ui-input__icon, .ui-input__affix) {
   color: var(--text-disabled);
 }
 .ui-input__control::-webkit-search-cancel-button {
@@ -749,32 +795,35 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
 }
 
-/* ── Select (2207:410): the Input's box at each size, with the chevron on
-   text/secondary. Hover darkens the hairline to border/field-hover. Open
-   draws border/strong and the ring, as drawn, while focus is in the list. ── */
+/* ── Select (6:515): outlined, on select/fill under a select/border hairline
+   (transparent in Dark, so only the edge shows, D30), at the Input's
+   densities with 16 sides (8 at Compact, with a 12 chevron). Hover moves
+   the edge to select/border-hover; open swaps it for focus/ring. ── */
 .ui-select {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   width: 100%;
+  height: var(--size-control);
+  padding: 0 var(--space-16);
   border-radius: var(--radius-control);
-  --_fill: var(--surface-field);
-  --_hover: var(--surface-field);
-  --_pressed: var(--surface-field);
-  --_selected: var(--surface-field);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border);
+  --_fill: var(--select-fill);
+  --_hover: var(--select-fill);
+  --_pressed: var(--select-fill);
+  --_selected: var(--select-fill);
   --_fg: var(--text-primary);
 }
-.ui-select[data-size="sm"] {
-  height: var(--size-control-sm);
+.ui-select[data-density="compact"] {
+  height: var(--size-control-compact);
   padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
 }
-.ui-select[data-size="md"] {
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
+.ui-select[data-density="touch"] {
+  height: var(--size-touch);
 }
-.ui-select[data-size="lg"] {
-  height: var(--size-control-lg);
-  padding: 0 var(--space-12);
+.ui-select:disabled {
+  box-shadow: none;
 }
 /* In a toolbar the select is as wide as its value. */
 .ui-select[data-hug] {
@@ -782,20 +831,15 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 @media (hover: hover) {
   .ui-select:not(:disabled):hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border-hover);
   }
 }
 .ui-select[data-demo-state="hover"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border-hover);
 }
 .ui-select[aria-expanded="true"],
 .ui-select[data-demo-state="open"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
-}
-.ui-select[aria-expanded="true"],
-.ui-select[data-demo-state="open"] {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
 }
 .ui-select[aria-invalid="true"]:not(:disabled) {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--feedback-error);
@@ -1254,41 +1298,53 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--surface-raised);
 }
 
-/* ── Segment (2211:211) and Segmented control (2211:213): 28 segments at
-   radius/xs, 2 apart, on a 36 track at radius/sm. The selected one rides
-   control/thumb with a border/subtle hairline under Elevation/Thumb
-   (Studio Components, Segment 6:118). ── */
+/* ── Segment (7:239) and Segmented control (8:105): the track is
+   size/control (40, 30 in the editor) on segment/track at radius/lg, with
+   2 around segments 4 shorter at radius/md, so the corners stay concentric
+   (J55, J56). The selected one rides segment/thumb with a
+   segment/thumb-border hairline under Elevation/Thumb. In the editor the
+   label is Compact/Value. ── */
 .ui-segmented {
+  --_segment-h: calc(var(--size-control) - 2 * var(--space-2));
   position: relative;
   isolation: isolate;
   display: inline-flex;
-  padding: var(--space-4);
+  padding: var(--space-2);
   gap: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--control-track);
+  border-radius: var(--radius-lg);
+  background: var(--segment-track);
 }
 .ui-segment {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--size-control-sm);
+  height: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0 var(--space-12);
   gap: var(--space-6);
-  border-radius: var(--radius-xs);
-  --_selected: var(--control-thumb);
+  border-radius: var(--radius-md);
+  --_hover: var(--segment-hover);
+  --_selected: var(--segment-thumb);
   --_disabled: transparent;
   --_fg: var(--text-secondary);
   --_fg-hover: var(--text-primary);
+  --_fg-selected: var(--text-primary);
 }
-/* An icon segment is square: the 28 row, the icon centred. */
+.ui-segmented[data-density="compact"] {
+  --_segment-h: calc(var(--size-control-compact) - 2 * var(--space-2));
+}
+:is([data-context="editor"], .ui-segmented[data-density="compact"]) .ui-segment > .t-label-m {
+  font: var(--type-compact-value);
+  letter-spacing: var(--type-compact-value-tracking);
+}
+/* An icon segment is square, the icon centred. */
 .ui-segment[data-icon] {
-  width: var(--size-control-sm);
+  width: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0;
 }
 .ui-segment[data-selected],
 .ui-segment[data-demo-state="selected"] {
   box-shadow:
-    inset 0 0 0 var(--stroke-hairline) var(--border-subtle),
+    inset 0 0 0 var(--stroke-hairline) var(--segment-thumb-border),
     var(--elevation-thumb);
 }
 
@@ -1342,17 +1398,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: none;
 }
 .ui-segmented__goo {
-  inset: var(--space-4);
+  inset: var(--space-2);
   z-index: 0;
   filter: url(#sp-goo) drop-shadow(0 1px 3px var(--shadow-thumb));
 }
 .ui-segmented__blob,
 .ui-segmented__thumb {
-  height: var(--size-control-sm);
+  height: var(--_segment-h);
   width: var(--_thumb-w, 0px);
   translate: var(--_thumb-x, 0px) 0;
-  border-radius: var(--radius-xs);
-  background: var(--control-thumb);
+  border-radius: var(--radius-md);
+  background: var(--segment-thumb);
   transition:
     translate var(--motion-duration-base) var(--motion-easing-standard),
     width var(--motion-duration-base) var(--motion-easing-standard);
@@ -1363,10 +1419,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   left: 0;
 }
 .ui-segmented__thumb {
-  top: var(--space-4);
-  left: var(--space-4);
+  top: var(--space-2);
+  left: var(--space-2);
   z-index: 1;
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--segment-thumb-border);
 }
 /* The drop holds for half of fast while the thumb pulls away, then follows
    on slow, so a strand stretches between them. */
@@ -1374,11 +1430,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   position: absolute;
   top: 50%;
   left: 0;
-  width: 18px; /* two thirds of the 28 thumb, as drawn (6262:353) */
+  width: 18px; /* as drawn (6262:353) */
   height: 18px;
   margin: -9px 0 0 -9px;
   border-radius: var(--radius-full);
-  background: var(--control-thumb);
+  background: var(--segment-thumb);
   translate: var(--_drop-x, 0px) 0;
   scale: var(--_drop-s, 0);
   transition:
@@ -1441,13 +1497,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-tab {
   display: inline-flex;
   flex: 1 1 0;
-  /* 28 tall with the label 12 above the underline, as drawn. The height is
-     the tab's own, not padding around the label. */
+  /* 32 tall with the label 8 above the underline, as drawn (7:252). The
+     height is the tab's own, not padding around the label. */
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  height: var(--size-control-sm);
-  padding: 0 0 var(--space-12);
+  height: var(--size-control-md);
+  padding: 0 0 var(--space-8);
   border-bottom: 2px solid transparent; /* the underline, as drawn (4015:635) */
   color: var(--text-secondary);
 }
@@ -1492,6 +1548,12 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-chip:disabled,
 .ui-chip[aria-disabled="true"] {
   border-color: transparent;
+}
+.ui-chip__count {
+  color: var(--text-secondary);
+}
+.ui-chip:disabled .ui-chip__count {
+  color: var(--text-disabled);
 }
 
 /* ── Platform chip (53:96): 32 tall (size/control-md, its hairline edge
@@ -1558,6 +1620,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--_fg, inherit);
 }
 
+/* ── Color dot (16:196): a content colour in a circle, its 1px
+   border/control ring drawn inside so dark and light colours both show on
+   every surface. Selected adds a text/primary ring outside, 1 clear of it.
+   ── */
+.ui-color-dot {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 12px; /* as drawn (16:196) */
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--_dot);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-control);
+}
+.ui-color-dot[data-size="24"] {
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+}
+.ui-color-dot[data-selected] {
+  outline: 1.5px solid var(--text-primary); /* as drawn (16:196) */
+  outline-offset: var(--focus-offset);
+}
+
 /* ── A detail on a message. Editable (the composer) it is the Chip with its
    remove button; sent (inside a message) it is a Default Tag. ── */
 .ui-detail-tag {
@@ -1596,16 +1681,21 @@ button.ui-detail-tag__value {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Badge (Studio Components, Badge 6:136): a 24 badge at radius/tag in
-   Label/XS naming a state. ── */
+/* ── Badge (7:280): a 20 pill at radius/full in Label/XS naming a state.
+   ── */
 .ui-badge {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: var(--size-control-xs);
+  height: 20px; /* as drawn (7:280); no size token is 20 */
   padding: 0 var(--space-8);
   gap: var(--space-4);
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-full);
   white-space: nowrap;
+}
+.ui-badge[data-tone="outline"] {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-secondary);
 }
 .ui-badge[data-tone="positive"] {
   background: var(--status-positive-surface);
@@ -1668,7 +1758,7 @@ button.ui-detail-tag__value {
   justify-content: center;
 }
 
-/* ── Avatar (2212:214): initials on surface/sunken, 28, 32 or 40. The
+/* ── Avatar (7:287): initials on surface/sunken, 24, 30 or 36. The
    component draws its edge at no width, and every screen that places one
    gives it a hairline on border/subtle, so the hairline is built. ── */
 .ui-avatar {
@@ -1683,39 +1773,40 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 .ui-avatar[data-size="sm"] {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
 }
 .ui-avatar[data-size="md"] {
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: var(--size-control-compact);
+  height: var(--size-control-compact);
 }
 .ui-avatar[data-size="lg"] {
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
+  width: 36px; /* as drawn (7:287); no size token is 36 */
+  height: 36px;
 }
 .ui-avatar[data-shape="square"] {
   border-radius: var(--radius-sm);
 }
 
-/* ── Tooltip (2213:206): a raised bubble at radius/sm with a hairline edge,
-   under Elevation/2 Overlay. As a control's hint it floats on the tooltip
-   layer and takes no pointer. ── */
+/* ── Tooltip (7:299): a 24 bubble at radius/xs on menu/surface, its text
+   in Caption/M on menu/text, under Elevation/2 Overlay; dark in both
+   themes. As a control's hint it floats on the tooltip layer and takes no
+   pointer. ── */
 .ui-tooltip {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  padding: var(--space-8) var(--space-12);
+  min-height: var(--size-control-xs);
+  padding: var(--space-4) var(--space-8);
   gap: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
+  border-radius: var(--radius-xs);
+  background: var(--menu-surface);
   box-shadow: var(--elevation-overlay);
-  color: var(--text-primary);
+  color: var(--menu-text);
   white-space: nowrap;
 }
 .ui-tooltip__label {
-  color: var(--text-secondary);
+  color: var(--menu-text);
 }
 .ui-tooltip--hint {
   z-index: 700; /* the tooltip layer; z-index is not a Figma token */

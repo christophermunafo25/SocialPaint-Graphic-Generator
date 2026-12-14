@@ -110,12 +110,23 @@ async function exportSection(section) {
     for (const v of inOrder(S)) {
       if (v.resolvedType !== "FLOAT" && v.resolvedType !== "STRING")
         throw new Error(`Scale "${v.name}" is ${v.resolvedType}`);
-      const value = only(v);
+      // A Scale token may alias another (radius/chip is radius/sm): export the
+      // number it resolves to and name the token it aliases.
+      let value = only(v);
+      let alias;
+      if (value && value.type === "VARIABLE_ALIAS") {
+        const target = byId.get(value.id);
+        if (!target || target.variableCollectionId !== S.id)
+          throw new Error(`Scale "${v.name}" must alias a Scale token`);
+        alias = target.name;
+        value = only(target);
+      }
       out[v.name] = withDescription(
         {
           css: cssName(v),
           type: v.resolvedType,
           value: typeof value === "number" ? Math.round(value * 100) / 100 : value,
+          ...(alias ? { alias } : {}),
           scopes: v.scopes,
         },
         v.description,

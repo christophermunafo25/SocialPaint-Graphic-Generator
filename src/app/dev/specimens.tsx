@@ -62,6 +62,7 @@ import {
   type TagKind,
 } from "@/app/components/primitives";
 import type { DemoStateAttr } from "@/app/components/primitives/cx";
+import type { FieldDensity } from "@/app/components/primitives/Field";
 
 /** One variant as the file draws it: the value of each variant property
  * ("State" is "Hover"), and its sample texts in reading order. */
@@ -80,6 +81,14 @@ export interface Specimen {
 const noop = () => {};
 const SIZE = { Small: "sm", Medium: "md", Large: "lg" } as const;
 type FileSize = keyof typeof SIZE;
+/** A field's density from the file's variant: Density when it has one,
+ * otherwise Small is Compact and the rest Default. */
+const density = (values: Record<string, string>): FieldDensity =>
+  values.Density
+    ? (values.Density.toLowerCase() as FieldDensity)
+    : values.Size === "Small"
+      ? "compact"
+      : "default";
 
 /** The demo state a file state stands for. Selected, Disabled, Error and
  * the rest are props of the component itself. */
@@ -153,7 +162,7 @@ export const SPECIMENS: Record<string, Specimen> = {
       const filled = values.State === "Filled" || values.State === "Error";
       return (
         <Input
-          size={SIZE[values.Size as FileSize]}
+          density={density(values)}
           aria-label="Headline"
           placeholder={texts[0]}
           value={filled ? texts[0] : ""}
@@ -186,7 +195,7 @@ export const SPECIMENS: Record<string, Specimen> = {
     fill: true,
     render: ({ values }) => (
       <Select
-        size={SIZE[values.Size as FileSize]}
+        density={density(values)}
         ariaLabel="Variation"
         placeholder="Choose a variation"
         value={values.State === "Placeholder" ? undefined : "moss"}
@@ -219,7 +228,7 @@ export const SPECIMENS: Record<string, Specimen> = {
         ) : values.Kind === "Upload" ? (
           <Upload placeholder={texts[1]} />
         ) : (
-          <Input size="sm" placeholder={texts[1]} readOnly />
+          <Input density="compact" placeholder={texts[1]} readOnly />
         )}
       </Field>
     ),
@@ -285,8 +294,9 @@ export const SPECIMENS: Record<string, Specimen> = {
     ),
   },
   "Segmented Control": {
-    render: () => (
+    render: ({ values }) => (
       <SegmentedControl
+        density={values.Density === "Compact" ? "compact" : "default"}
         aria-label="Platform"
         options={PLATFORMS}
         selectedId="instagram"
@@ -295,7 +305,17 @@ export const SPECIMENS: Record<string, Specimen> = {
     ),
   },
   Stepper: {
-    render: () => <Stepper label="Variations" value={1} min={1} max={4} onChange={noop} />,
+    render: ({ values }) => (
+      <Stepper
+        label="Variations"
+        kind={values.Style === "Outlined" ? "outlined" : "inline"}
+        density={values.Density === "Touch" ? "touch" : "default"}
+        value={values.State === "At max" ? 4 : values.State === "Default" ? 2 : 1}
+        min={1}
+        max={4}
+        onChange={noop}
+      />
+    ),
   },
   Upload: {
     fill: true,
@@ -313,7 +333,17 @@ export const SPECIMENS: Record<string, Specimen> = {
   },
   Badge: {
     render: ({ values, texts }) => (
-      <Badge tone={values.Tone.toLowerCase() as BadgeTone}>{texts[0]}</Badge>
+      <Badge
+        tone={
+          (values.Style ?? values.Tone) === "Danger"
+            ? "error"
+            : (values.Style ?? values.Tone) === "Inverse"
+              ? "neutral"
+              : ((values.Style ?? values.Tone).toLowerCase() as BadgeTone)
+        }
+      >
+        {texts[0]}
+      </Badge>
     ),
   },
   Tag: {

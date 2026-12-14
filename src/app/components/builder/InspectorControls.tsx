@@ -383,7 +383,7 @@ export function NumericField({
       className={
         bare ? "sp-numfield sp-numfield--bare" : "ui-fill ui-input ui-input--box sp-numfield"
       }
-      data-size={bare ? undefined : "md"}
+      data-density={bare ? undefined : "compact"}
     >
       {leading !== undefined && (
         <span

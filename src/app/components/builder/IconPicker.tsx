@@ -130,7 +130,7 @@ export function IconPicker({ anchorRef, side, selected, onPick, onClose }: IconP
       }}
     >
       <Input
-        size="sm"
+        density="compact"
         icon={SearchIcon}
         autoFocus
         className="w-full"
