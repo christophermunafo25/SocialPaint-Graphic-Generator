@@ -32,7 +32,9 @@
 // Template card names and Variation labels running past their columns, and
 // 28 scaled specimen copies the tracking check now skips; all were fixed and
 // the next run found 0 across 14,301 text layers. Explorations is not
-// audited. docs/design-system/design-code.md section 5 says when to run it.
+// audited. On 2026-12-14, after Label/XS caps (J61), a run found 0 across
+// 14,405 text layers. docs/design-system/design-code.md section 5 says when
+// to run it.
 
 const TRACKING = {
   8: -2,
@@ -178,7 +180,8 @@ async function auditText() {
         size !== figma.mixed &&
         ls !== figma.mixed
       ) {
-        const want = TRACKING[size];
+        // Capitals (Label/XS caps) track at 0% (J61).
+        const want = t.textCase === "UPPER" ? 0 : TRACKING[size];
         const got = ls.unit === "PERCENT" ? ls.value : (ls.value / size) * 100;
         if (want !== undefined && Math.abs(got - want) > 0.05) {
           counts.tracking++;

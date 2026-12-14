@@ -333,7 +333,7 @@
         "Sentences."
       ],
       "api": "Style Neutral | Positive | Active | Warning | Danger | Outline | Inverse. Label (text).",
-      "states": "Static. 20 tall, radius/full, Label/XS.",
+      "states": "Static. 20 tall, radius/full, Label/XS caps (capitals at 0% tracking, J61).",
       "accessibility": "Presentational. The text inside is read in order; nothing is focusable.",
       "tokens": "status/*, feedback/*-surface and -text, border/strong (Outline), surface/inverse (Inverse).",
       "code": {
@@ -975,9 +975,9 @@
         "Showing it when the Sidebar is collapsed."
       ],
       "api": "Label (text).",
-      "states": "Label/XS on text/secondary, sentence case.",
+      "states": "Label/XS caps on text/secondary, in capitals (J61).",
       "accessibility": "Presentational. The text inside is read in order; nothing is focusable.",
-      "tokens": "text/secondary, Label/XS.",
+      "tokens": "text/secondary, Label/XS caps.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
@@ -2540,7 +2540,7 @@
         "Revoke as a button beside Copy: one slip ends a live link."
       ],
       "api": "Kind Header | Active | Expiring | Revoked.",
-      "states": "Name with status Badge, template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.",
+      "states": "Name with status Badge (they wrap, Badge under the name, when the Link column is narrow), template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.",
       "accessibility": "A real <table> (or role=table) with header cells; row actions are labelled buttons.",
       "tokens": "border/subtle, Label/M, Body/S, Caption/M.",
       "code": {

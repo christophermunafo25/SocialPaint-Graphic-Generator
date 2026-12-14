@@ -179,6 +179,8 @@
   --type-label-s-tracking: -0.021em;
   --type-label-xs: var(--type-weight-medium) var(--type-size-11)/14px var(--font-sans);
   --type-label-xs-tracking: -0.02em;
+  --type-label-xs-caps: var(--type-weight-medium) var(--type-size-11)/14px var(--font-sans);
+  --type-label-xs-caps-tracking: 0;
   --type-caption-m: var(--type-weight-regular) var(--type-size-11)/16px var(--font-sans);
   --type-caption-m-tracking: -0.02em;
   --type-caption-s: var(--type-weight-regular) var(--type-size-11)/14px var(--font-sans);
@@ -552,6 +554,13 @@
 .t-label-xs {
   font: var(--type-label-xs);
   letter-spacing: var(--type-label-xs-tracking);
+  text-box: trim-both cap alphabetic;
+}
+
+.t-label-xs-caps {
+  font: var(--type-label-xs-caps);
+  letter-spacing: var(--type-label-xs-caps-tracking);
+  text-transform: uppercase;
   text-box: trim-both cap alphabetic;
 }
 

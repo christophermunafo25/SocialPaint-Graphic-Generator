@@ -459,7 +459,7 @@ Names a state in one to three words.
 
 **Properties.** Style Neutral | Positive | Active | Warning | Danger | Outline | Inverse. Label (text).
 
-**States and look.** Static. 20 tall, radius/full, Label/XS.
+**States and look.** Static. 20 tall, radius/full, Label/XS caps (capitals at 0% tracking, J61).
 
 **Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
 

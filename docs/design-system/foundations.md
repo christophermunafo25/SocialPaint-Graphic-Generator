@@ -84,7 +84,8 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
 | Label/M | 14 / 18 | Medium | -2.3% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
 | Label/S | 12 / 16 | Medium | -2.1% | Field labels in Default density, small buttons | `.t-label-s` |
-| Label/XS | 11 / 14 | Medium | -2% | Badges, nav group labels, table headers | `.t-label-xs` |
+| Label/XS | 11 / 14 | Medium | -2% | Chips, tags, table headers, small labels | `.t-label-xs` |
+| Label/XS caps | 11 / 14 | Medium | 0% | Status badges, nav group labels, in capitals (J61) | `.t-label-xs-caps` |
 | Caption/M | 11 / 16 | Regular | -2% | Captions, comparison text, keyboard hints | `.t-caption-m` |
 | Caption/S | 11 / 14 | Regular | -2% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
 | Compact/Section | 11 / 16 | Semi Bold | -2% | Rail section titles. Rails only | `.t-compact-section` |
@@ -95,7 +96,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 **Rules**
 
-- Tracking is set by size and is never a flat 0% (D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20. Titles follow the same scale: -3.5% at 32, -3.3% at 28, -2.7% at 18, -2.5% at 16, -2.3% at 14 (J57, which ends D41's flat -4%). A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
+- Tracking is set by size and is never a flat 0% (D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20. Titles follow the same scale: -3.5% at 32, -3.3% at 28, -2.7% at 18, -2.5% at 16, -2.3% at 14 (J57, which ends D41's flat -4%). Text set in capitals (Label/XS caps) tracks at 0%, because capitals already sit apart. A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
 - Body text is 13 (Body/M) and rail field labels are 8 (Compact/Field label); CJ kept both on 2026-12-11 (D22). Outside the rails nothing is smaller than 11.
 - Numbers that line up or change (metrics, counts in tables, the Stepper) use tabular figures.
 - Text is sentence case everywhere, including labels, badges and table headers.

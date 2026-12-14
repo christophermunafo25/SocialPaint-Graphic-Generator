@@ -1796,11 +1796,11 @@ Heads a group of Nav items.
 
 **Properties.** Label (text).
 
-**States and look.** Label/XS on text/secondary, sentence case.
+**States and look.** Label/XS caps on text/secondary, in capitals (J61).
 
 **Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
 
-**Tokens.** text/secondary, Label/XS.
+**Tokens.** text/secondary, Label/XS caps.
 
 <a id="breadcrumb"></a>
 
@@ -2229,7 +2229,7 @@ One public link in the links table.
 
 **Properties.** Kind Header | Active | Expiring | Revoked.
 
-**States and look.** Name with status Badge, template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.
+**States and look.** Name with status Badge (they wrap, Badge under the name, when the Link column is narrow), template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.
 
 **Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
 

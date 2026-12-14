@@ -2067,8 +2067,20 @@
           "lineHeight": "14px",
           "letterSpacing": "-2%"
         },
-        "$description": "Badges, nav group labels, table headers.",
+        "$description": "Chips, tags, table headers and small labels, in sentence case. Badges and nav group labels use Label/XS caps.",
         "$extensions": { "ai.socialpaint.class": ".t-label-xs" }
+      },
+      "XS caps": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": 500,
+          "fontSize": "11px",
+          "lineHeight": "14px",
+          "letterSpacing": "0%"
+        },
+        "$description": "Status badges and the Sidebar nav group labels: Label/XS in capitals at 0% tracking (J61).",
+        "$extensions": { "ai.socialpaint.class": ".t-label-xs-caps" }
       }
     },
     "Body": {

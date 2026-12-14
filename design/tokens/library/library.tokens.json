@@ -2770,7 +2770,24 @@
         "family": "font/sans"
       },
       "class": ".t-label-xs",
-      "description": "Badges, nav group labels, table headers."
+      "description": "Chips, tags, table headers and small labels, in sentence case. Badges and nav group labels use Label/XS caps."
+    },
+    "Label/XS caps": {
+      "family": "Inter",
+      "style": "Medium",
+      "weight": 500,
+      "size": 11,
+      "lineHeight": "14px",
+      "letterSpacing": "0%",
+      "textCase": "UPPER",
+      "leadingTrim": "CAP_HEIGHT",
+      "bound": {
+        "size": "type/size/11",
+        "weight": "type/weight/medium",
+        "family": "font/sans"
+      },
+      "class": ".t-label-xs-caps",
+      "description": "Status badges and the Sidebar nav group labels: Label/XS in capitals at 0% tracking (J61)."
     },
     "Caption/M": {
       "family": "Inter",
