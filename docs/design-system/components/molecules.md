@@ -1220,7 +1220,7 @@ Chooses one of two to four options that stay visible, or groups related one-shot
 
 **Built from.** [Segment](atoms.md#segment)
 
-**Code notes.** options, selectedId, onSelect, aria-label. The thumb slides on pointer; keyboard and reduced motion move it at once.
+**Code notes.** options, selectedId, onSelect, aria-label; density default | compact = Density. The thumb slides on pointer; keyboard and reduced motion move it at once.
 
 <a id="search-field"></a>
 

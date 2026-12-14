@@ -27,7 +27,7 @@ The smallest parts: controls and display elements bound straight to tokens. 29 c
 | [Divider](#divider) | Display | Spec | `MenuDivider` |
 | [Swatch](#swatch) | Display | Spec | `FillPicker` |
 | [Tag](#tag) | Display | Spec | `Tag` |
-| [Color dot](#color-dot) | Display | Spec | `VariationTile` |
+| [Color dot](#color-dot) | Display | Spec | `ColorDot` |
 | [Preview well](#preview-well) | Display | Spec | `TemplateThumbnail` |
 | [Bar](#bar) | Display | Spec | `BarTrack` |
 | [Delta pill](#delta-pill) | Display | Spec | `ChangeBadge` |
@@ -117,7 +117,7 @@ Every action that is not a link.
 
 **Tokens.** action/primary, action/neutral, action/danger and their -hover, -pressed and on- tokens; border/strong on Secondary; radius/control; Label/M; padding 16 (M) or 12 (S), gap 8 (M) or 6 (S).
 
-**Code notes.** kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S; children = Label; icon = Icon.
+**Code notes.** kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S (lg 40 for sign-in and onboarding; L at 44 is L13); children = Label; icon = Icon.
 
 <a id="icon-button"></a>
 
@@ -145,7 +145,7 @@ A single icon action whose meaning is obvious from the icon and its tooltip.
 
 **Tokens.** state/hover, state/pressed, icon/default, icon/active; radius/control.
 
-**Code notes.** variant ghost | filled = Style Ghost | Secondary; size md | sm = 32 | 28; the 30 and 24 sizes need a size prop (Phase L2); label is required.
+**Code notes.** variant ghost | filled = Style Ghost | Secondary; size md | compact | sm | xs = 32 | 30 | 28 | 24; label is required.
 
 <a id="input"></a>
 
@@ -175,7 +175,7 @@ A one-line type-in field.
 
 **Tokens.** field/fill, field/fill-hover, focus/ring, feedback/error; Body/M (Default) or Compact/Value (Compact); radius/control; padding 12 (Default) or 8 (Compact).
 
-**Code notes.** value = Value; wrap in Field for label and error; add density compact | default (Phase L2).
+**Code notes.** value = Value; density default | compact | touch = Density; icon = Leading icon; prefix and suffix = Prefix and Suffix; wrap in Field for label and error.
 
 <a id="select"></a>
 
@@ -204,7 +204,7 @@ Chooses one value from a list that opens as a menu.
 
 **Tokens.** select/fill, select/border, select/border-hover, focus/ring; Body/M or Compact/Value; chevron 16 (Default) or 12 (Compact); radius/control.
 
-**Code notes.** options, value, onChange, ariaLabel; the open list uses the Menu surface (menu/*).
+**Code notes.** options, value, onSelect, ariaLabel; density default | compact | touch = Density; the open list uses the Menu surface (menu/*).
 
 <a id="text-area"></a>
 
@@ -232,7 +232,7 @@ Multi-line type-in, same treatment as Input.
 
 **Tokens.** As Input; Body/M; padding 12.
 
-**Code notes.** value = Value.
+**Code notes.** value = Value; Touch comes from the field context below 1024.
 
 <a id="checkbox"></a>
 
@@ -334,6 +334,8 @@ One option inside a Segmented control. Never used alone.
 
 **Tokens.** segment/thumb, segment/thumb-border, segment/hover, Label/M or Compact/Value, radius/xs.
 
+**Code notes.** selected, disabled, icon = Content Icon; Density comes from its Segmented control.
+
 <a id="tab"></a>
 
 ### Tab
@@ -357,6 +359,8 @@ Switches between views of one object.
 **Accessibility.** role=tablist with role=tab items and aria-selected; arrow keys move, panels are role=tabpanel labelled by their tab.
 
 **Tokens.** text/primary, text/secondary, Label/M.
+
+**Code notes.** selected, children = Label; Tabs gives the group its role and keyboard.
 
 <a id="chip"></a>
 
@@ -383,7 +387,7 @@ A filter or a choice in a row of options.
 
 **Tokens.** action/neutral, border/strong, state/selected, radius/chip, Label/M; count Label/XS on text/secondary.
 
-**Code notes.** selected, children; add a count prop (Phase L2).
+**Code notes.** selected, children = Label; count = Count.
 
 <a id="send-button"></a>
 
@@ -438,6 +442,8 @@ Counts small whole numbers.
 
 **Tokens.** surface/field, border/field, Label/M.
 
+**Code notes.** kind inline | outlined = Style; density default | touch = Density (Outlined only); value, min, max, onChange; at a limit the end button stays focusable.
+
 ## Display
 
 <a id="badge"></a>
@@ -465,7 +471,7 @@ Names a state in one to three words.
 
 **Tokens.** status/*, feedback/*-surface and -text, border/strong (Outline), surface/inverse (Inverse).
 
-**Code notes.** tone neutral | positive | active | warning | error = Style; Outline is Tag kind="outline"; Inverse is Figma only.
+**Code notes.** tone neutral | positive | active | warning | error | outline = Style Neutral | Positive | Active | Warning | Danger | Outline; Inverse is Figma only.
 
 <a id="avatar"></a>
 
@@ -490,6 +496,8 @@ A person, shown as a photo or initials.
 **Accessibility.** Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.
 
 **Tokens.** surface/sunken, text/primary, radius/full.
+
+**Code notes.** size sm | md | lg = 24 | 30 | 36; initials = Initials.
 
 <a id="kbd"></a>
 
@@ -601,7 +609,7 @@ A small label that tags a thing with a fact.
 
 ### Color dot
 
-**Spec** · Figma `16:196` · Code `VariationTile` in `src/app/components/primitives/Previews.tsx`
+**Spec** · Figma `16:196` · Code `ColorDot` in `src/app/components/primitives/Chips.tsx`
 
 A brand or variation color as a dot.
 
@@ -621,7 +629,7 @@ A brand or variation color as a dot.
 
 **Tokens.** border/control, text/primary.
 
-**Code notes.** no standalone component yet (Phase L2).
+**Code notes.** color; size 12 | 24 = Size; selected = State Selected; label names it for assistive tech.
 
 <a id="preview-well"></a>
 
@@ -776,6 +784,8 @@ Names an icon-only control.
 **Accessibility.** Rendered with role=tooltip and tied to its control with aria-describedby; the control keeps its own aria-label.
 
 **Tokens.** menu/surface, menu/text, Caption/M.
+
+**Code notes.** label = Label; wraps a control as its hint (opens after 500 ms), or stands alone as a chart bubble.
 
 <a id="spinner"></a>
 

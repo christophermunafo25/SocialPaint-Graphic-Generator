@@ -21,8 +21,8 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | Phase | Name | Builds | Done when | Gate | Status |
 |---|---|---|---|---|---|
 | L0 | Hand-off | The library tokens and their scripts, `components.json` and its reference, the docs for all 20 areas, this program | CJ merges it | CJ reviews | Done (#266) |
-| L1 | Tokens and the clip check | `src/styles/tokens.css` from the library; every removed name's readers moved; the `fit` glyph check; the readiness tests run (`PHASE-L1.md`) | `npm run tokens` reads the library JSON; no reader of a removed name; zero clipped text on every route; T1 to T20 recorded | Stop if a route changes layout beyond the token values (smaller type, 32 controls, crisper radii) | In review |
-| L2 | Atoms and icons | The 29 atoms and the 13 library icon roles components use (`PHASE-L2.md`) | Every atom matches its entry in both themes | | Not started |
+| L1 | Tokens and the clip check | `src/styles/tokens.css` from the library; every removed name's readers moved; the `fit` glyph check; the readiness tests run (`PHASE-L1.md`) | `npm run tokens` reads the library JSON; no reader of a removed name; zero clipped text on every route; T1 to T20 recorded | Stop if a route changes layout beyond the token values (smaller type, 32 controls, crisper radii) | Done (#273) |
+| L2 | Atoms and icons | The 29 atoms and the 13 library icon roles components use (`PHASE-L2.md`) | Every atom matches its entry in both themes | | In review |
 | L3 | Molecules, menus and overlays | 25 shared molecules and organisms: Field, Segmented control, Menu, Modal, Confirm dialog, the image dialogs, Card, Toast, Empty and Error states (`PHASE-L3.md`) | Every menu and Toast is dark; every field is filled | | Not started |
 | L4 | Shell | The Sidebar, Page header, App shell and their molecules (`PHASE-L4.md`) | Every Sidebar route sits on the white shell with the new header | | Not started |
 | L5 | Home | The member library, template page, fill panel, bulk fill and the public fill page (`PHASE-L5.md`) | `/templates`, `/templates/:id`, `/templates/:id/bulk`, `/l/:token` match their patterns | Fidelity checker passes | Not started |
@@ -67,7 +67,7 @@ Every component, the phase that builds it, its node in the library file and its 
 | [Spinner](../../design-system/components/atoms.md#spinner) | Atom | Spec | `7:304` | `Button` |
 | [Tag](../../design-system/components/atoms.md#tag) | Atom | Spec | `16:174` | `Tag` |
 | [Send button](../../design-system/components/atoms.md#send-button) | Atom | Spec | `16:187` | `SendButton` |
-| [Color dot](../../design-system/components/atoms.md#color-dot) | Atom | Spec | `16:196` | `VariationTile` |
+| [Color dot](../../design-system/components/atoms.md#color-dot) | Atom | Spec | `16:196` | `ColorDot` |
 | [Preview well](../../design-system/components/atoms.md#preview-well) | Atom | Spec | `16:205` | `TemplateThumbnail` |
 | [Bar](../../design-system/components/atoms.md#bar) | Atom | Spec | `16:212` | `BarTrack` |
 | [Stepper](../../design-system/components/atoms.md#stepper) | Atom | Spec | `32:252` | `Stepper` |

@@ -29,7 +29,7 @@
       "code": {
         "component": "Button",
         "file": "src/app/components/primitives/Button.tsx",
-        "notes": "kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S; children = Label; icon = Icon."
+        "notes": "kind primary | neutral | ghost | destructive = Style Primary | Secondary | Ghost | Danger; size md | sm = M | S (lg 40 for sign-in and onboarding; L at 44 is L13); children = Label; icon = Icon."
       },
       "composedOf": []
     },
@@ -58,7 +58,7 @@
       "code": {
         "component": "IconButton",
         "file": "src/app/components/primitives/IconButton.tsx",
-        "notes": "variant ghost | filled = Style Ghost | Secondary; size md | sm = 32 | 28; the 30 and 24 sizes need a size prop (Phase L2); label is required."
+        "notes": "variant ghost | filled = Style Ghost | Secondary; size md | compact | sm | xs = 32 | 30 | 28 | 24; label is required."
       },
       "composedOf": []
     },
@@ -89,7 +89,7 @@
       "code": {
         "component": "Input",
         "file": "src/app/components/primitives/Field.tsx",
-        "notes": "value = Value; wrap in Field for label and error; add density compact | default (Phase L2)."
+        "notes": "value = Value; density default | compact | touch = Density; icon = Leading icon; prefix and suffix = Prefix and Suffix; wrap in Field for label and error."
       },
       "composedOf": []
     },
@@ -119,7 +119,7 @@
       "code": {
         "component": "Select",
         "file": "src/app/components/primitives/Select.tsx",
-        "notes": "options, value, onChange, ariaLabel; the open list uses the Menu surface (menu/*)."
+        "notes": "options, value, onSelect, ariaLabel; density default | compact | touch = Density; the open list uses the Menu surface (menu/*)."
       },
       "composedOf": []
     },
@@ -148,7 +148,7 @@
       "code": {
         "component": "TextArea",
         "file": "src/app/components/primitives/Field.tsx",
-        "notes": "value = Value."
+        "notes": "value = Value; Touch comes from the field context below 1024."
       },
       "composedOf": []
     },
@@ -256,7 +256,7 @@
       "code": {
         "component": "Segment",
         "file": "src/app/components/primitives/Toggles.tsx",
-        "notes": ""
+        "notes": "selected, disabled, icon = Content Icon; Density comes from its Segmented control."
       },
       "composedOf": []
     },
@@ -283,7 +283,7 @@
       "code": {
         "component": "Tab",
         "file": "src/app/components/primitives/Toggles.tsx",
-        "notes": ""
+        "notes": "selected, children = Label; Tabs gives the group its role and keyboard."
       },
       "composedOf": []
     },
@@ -311,7 +311,7 @@
       "code": {
         "component": "Chip",
         "file": "src/app/components/primitives/Chips.tsx",
-        "notes": "selected, children; add a count prop (Phase L2)."
+        "notes": "selected, children = Label; count = Count."
       },
       "composedOf": []
     },
@@ -339,7 +339,7 @@
       "code": {
         "component": "Badge",
         "file": "src/app/components/primitives/Chips.tsx",
-        "notes": "tone neutral | positive | active | warning | error = Style; Outline is Tag kind=\"outline\"; Inverse is Figma only."
+        "notes": "tone neutral | positive | active | warning | error | outline = Style Neutral | Positive | Active | Warning | Danger | Outline; Inverse is Figma only."
       },
       "composedOf": []
     },
@@ -366,7 +366,7 @@
       "code": {
         "component": "Avatar",
         "file": "src/app/components/primitives/Navigation.tsx",
-        "notes": ""
+        "notes": "size sm | md | lg = 24 | 30 | 36; initials = Initials."
       },
       "composedOf": []
     },
@@ -502,7 +502,7 @@
       "code": {
         "component": "Tooltip",
         "file": "src/app/components/primitives/Overlays.tsx",
-        "notes": ""
+        "notes": "label = Label; wraps a control as its hint (opens after 500 ms), or stands alone as a chart bubble."
       },
       "composedOf": []
     },
@@ -638,9 +638,9 @@
       "accessibility": "When it is a choice (24), it is a radio named by the variation (Variation 1). Otherwise decorative.",
       "tokens": "border/control, text/primary.",
       "code": {
-        "component": "VariationTile",
-        "file": "src/app/components/primitives/Previews.tsx",
-        "notes": "no standalone component yet (Phase L2)."
+        "component": "ColorDot",
+        "file": "src/app/components/primitives/Chips.tsx",
+        "notes": "color; size 12 | 24 = Size; selected = State Selected; label names it for assistive tech."
       },
       "composedOf": []
     },
@@ -724,7 +724,7 @@
       "code": {
         "component": "Stepper",
         "file": "src/app/components/primitives/IconButton.tsx",
-        "notes": ""
+        "notes": "kind inline | outlined = Style; density default | touch = Density (Outlined only); value, min, max, onChange; at a limit the end button stays focusable."
       },
       "composedOf": []
     },
@@ -865,7 +865,7 @@
       "code": {
         "component": "SegmentedControl",
         "file": "src/app/components/primitives/Toggles.tsx",
-        "notes": "options, selectedId, onSelect, aria-label. The thumb slides on pointer; keyboard and reduced motion move it at once."
+        "notes": "options, selectedId, onSelect, aria-label; density default | compact = Density. The thumb slides on pointer; keyboard and reduced motion move it at once."
       },
       "composedOf": [
         "Segment"
