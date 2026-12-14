@@ -105,7 +105,7 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   const header = (
     <PageHeader
       crumbs={[
-        { label: "Brand Templates", onClick: () => navigate({ name: "portal" }) },
+        { label: "Home", onClick: () => navigate({ name: "portal" }) },
         { label: template.name },
       ]}
       actions={
