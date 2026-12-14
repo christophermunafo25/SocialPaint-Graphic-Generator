@@ -178,7 +178,7 @@ export const TriggerButton = React.forwardRef<
       onClick={onOpen}
       onKeyDown={onKeyDown}
       className={className ?? "ui-reset ui-fill ui-ring ui-select"}
-      data-size={className ? undefined : "md"}
+      data-density={className ? undefined : "default"}
       data-placeholder={value ? undefined : true}
       style={triggerStyle}
     >
@@ -403,7 +403,7 @@ export function Select<T extends string>({
           >
             <div className="sp-select-search">
               <Input
-                size="sm"
+                density="compact"
                 autoFocus
                 placeholder={searchPlaceholder}
                 value={query}

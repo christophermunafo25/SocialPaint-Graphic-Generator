@@ -225,7 +225,7 @@ export function CanvasSizePicker({
                   {label}
                 </span>
                 <Input
-                  size="sm"
+                  density="compact"
                   type="number"
                   inputMode="numeric"
                   min={MIN_SIDE}

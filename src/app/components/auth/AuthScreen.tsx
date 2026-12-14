@@ -90,7 +90,7 @@ export function AuthScreen({
   const emailField = (
     <Field label="Email" error={errors.email}>
       <Input
-        size="lg"
+        density="default"
         type="email"
         value={email}
         autoComplete="email"
@@ -103,7 +103,7 @@ export function AuthScreen({
   const passwordField = (
     <Field label={view === "setPassword" ? "New password" : "Password"} error={errors.password}>
       <Input
-        size="lg"
+        density="default"
         type="password"
         value={password}
         autoComplete={view === "signin" ? "current-password" : "new-password"}

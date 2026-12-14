@@ -614,7 +614,7 @@ function ValueInput({
 
   return (
     <Input
-      size="sm"
+      density="compact"
       className="sp-bs-style__value-input"
       aria-label={`Edit ${VALUE_NAME[field]}`}
       inputMode="decimal"

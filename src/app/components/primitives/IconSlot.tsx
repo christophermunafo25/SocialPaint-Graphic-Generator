@@ -5,13 +5,13 @@ import { motionMs, pointerLed, useDelayedFlag } from "./motion";
 
 /** The spinner a busy control shows once its wait passes 400 ms: a quiet
  * ring with a quarter arc that turns (PROMPT.md section 7.3). */
-function SpinnerGlyph(props: { className?: string }) {
+function SpinnerGlyph(props: { className?: string; size: number }) {
   return (
     <svg
       className={props.className}
       viewBox="0 0 16 16"
-      width="16"
-      height="16"
+      width={props.size}
+      height={props.size}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
@@ -26,13 +26,13 @@ function SpinnerGlyph(props: { className?: string }) {
 
 /** The check, drawn: the Checkbox's mark on the 16 box at a 1.5 stroke, on
  * pathLength 1 so the stroke can draw itself in. */
-function CheckGlyph(props: { className?: string }) {
+function CheckGlyph(props: { className?: string; size: number }) {
   return (
     <svg
       className={props.className}
       viewBox="0 0 16 16"
-      width="16"
-      height="16"
+      width={props.size}
+      height={props.size}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
@@ -67,7 +67,16 @@ interface Layer {
  * The swap is direct feedback, so it plays only when the pointer led to it:
  * from the keyboard or under reduced motion the new glyph is simply there
  * (PROMPT.md section 7.3). First paint never animates. */
-export function IconSlot({ icon, busy = false }: { icon: IconComponent; busy?: boolean }) {
+export function IconSlot({
+  icon,
+  busy = false,
+  size = 16,
+}: {
+  icon: IconComponent;
+  busy?: boolean;
+  /** 16, or 18 in a 32 Icon button (6:403). */
+  size?: 16 | 18;
+}) {
   const spinning = useDelayedFlag(busy);
   const shown: Shown = spinning ? SPINNER : icon;
   const slot = useRef<HTMLSpanElement>(null);
@@ -101,7 +110,13 @@ export function IconSlot({ icon, busy = false }: { icon: IconComponent; busy?: b
   }, [shown]);
 
   return (
-    <span ref={slot} className="ui-icon-slot" data-animate={animate || undefined} aria-hidden>
+    <span
+      ref={slot}
+      className="ui-icon-slot"
+      data-size={size === 16 ? undefined : size}
+      data-animate={animate || undefined}
+      aria-hidden
+    >
       {layers.map((layer) => {
         const name = nameOf(layer.icon);
         const common = {
@@ -111,19 +126,19 @@ export function IconSlot({ icon, busy = false }: { icon: IconComponent; busy?: b
         if (layer.icon === SPINNER)
           return (
             <span key={layer.key} className="ui-icon-slot__g" {...common}>
-              <SpinnerGlyph className="ui-icon ui-icon-slot__spinner" />
+              <SpinnerGlyph size={size} className="ui-icon ui-icon-slot__spinner" />
             </span>
           );
         if (name === "CheckIcon")
           return (
             <span key={layer.key} className="ui-icon-slot__g ui-icon-slot__check" {...common}>
-              <CheckGlyph className="ui-icon" />
+              <CheckGlyph size={size} className="ui-icon" />
             </span>
           );
         return (
           <span key={layer.key} className="ui-icon-slot__g" {...common}>
             {React.createElement(layer.icon, {
-              size: 16,
+              size,
               className: "ui-icon",
               "aria-hidden": true,
             })}

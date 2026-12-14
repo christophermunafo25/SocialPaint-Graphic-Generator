@@ -433,7 +433,7 @@ function FieldsGroup() {
           <Input />
         </Field>
         <Field label="Location">
-          <Input size="sm" placeholder="Chicago" />
+          <Input density="compact" placeholder="Chicago" />
         </Field>
         <Field label="Description">
           <TextArea placeholder="What the role is and who it is for." />
@@ -459,7 +459,7 @@ function FieldsGroup() {
         <Field label="Look, large">
           <Select
             ariaLabel="Look, large"
-            size="lg"
+            density="default"
             value={look}
             options={LOOKS}
             onSelect={setLook}
@@ -475,7 +475,7 @@ function FieldsGroup() {
         />
         <div className="dev-ui-sheet__line">
           <Select
-            size="sm"
+            density="compact"
             hug
             ariaLabel="Platform"
             value={platform}

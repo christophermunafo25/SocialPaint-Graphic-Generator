@@ -20,12 +20,24 @@ describe("IconButton", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("is Filled at Medium unless told otherwise, with a 16 glyph", () => {
+  it("is Filled at Medium unless told otherwise, with an 18 glyph", () => {
     const { container } = render(<IconButton icon={CloseIcon} label="Close" />);
     const button = screen.getByRole("button", { name: "Close" });
     expect(button.dataset.variant).toBe("filled");
     expect(button.dataset.size).toBe("md");
-    expect(container.querySelector("svg")?.getAttribute("width")).toBe("16");
+    expect(container.querySelector("svg")?.getAttribute("width")).toBe("18");
+  });
+
+  it("draws a 16 glyph below Medium", () => {
+    const { container } = render(
+      <>
+        <IconButton icon={CloseIcon} label="Small" size="sm" />
+        <IconButton icon={CloseIcon} label="Compact" size="compact" />
+        <IconButton icon={CloseIcon} label="XS" size="xs" />
+      </>,
+    );
+    const widths = [...container.querySelectorAll("svg")].map((g) => g.getAttribute("width"));
+    expect(widths).toEqual(["16", "16", "16"]);
   });
 
   it("marks a selected ghost button and passes aria-pressed through", () => {
