@@ -2493,6 +2493,10 @@ button.ui-detail-tag__value {
   flex: none;
   margin-left: auto;
 }
+/* Confirm dialog (2174:2268) is narrower. */
+.ui-modal.ui-confirm {
+  width: 440px; /* as drawn */
+}
 .ui-modal__body {
   margin: 0;
   color: var(--text-primary);

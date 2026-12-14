@@ -374,15 +374,19 @@ export function ModalPanel({
  * string is one paragraph; anything else is laid out 12 apart. */
 export function ModalBody({
   children,
+  size = "md",
   className,
 }: {
   children: React.ReactNode;
+  /** Body/M, or Body/S for a Confirm dialog's detail (2174:2268). */
+  size?: "sm" | "md";
   className?: string;
 }) {
+  const text = size === "sm" ? "t-body-s" : "t-body-m";
   return typeof children === "string" ? (
-    <p className={cx("t-body-m ui-modal__body", className)}>{children}</p>
+    <p className={cx(text, "ui-modal__body", className)}>{children}</p>
   ) : (
-    <div className={cx("t-body-m ui-modal__body", className)}>{children}</div>
+    <div className={cx(text, "ui-modal__body", className)}>{children}</div>
   );
 }
 
