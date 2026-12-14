@@ -2267,26 +2267,6 @@
         ],
         "$description": "The selected segment and the toggle knob."
       },
-      "Composer": {
-        "$type": "shadow",
-        "$value": [
-          {
-            "offsetX": "0px",
-            "offsetY": "1px",
-            "blur": "2px",
-            "spread": "0px",
-            "color": "{color.shadow.composer-near}"
-          },
-          {
-            "offsetX": "0px",
-            "offsetY": "4px",
-            "blur": "16px",
-            "spread": "0px",
-            "color": "{color.shadow.composer-far}"
-          }
-        ],
-        "$description": "Unused since D39: the Generate composer floats as glass (Elevation/Glass). Kept until Phase L6 moves the composer to --elevation-glass, then removed."
-      },
       "Glass": {
         "$extensions": {
           "ai.socialpaint.backdrop": {

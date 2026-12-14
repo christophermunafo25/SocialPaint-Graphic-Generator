@@ -36,7 +36,7 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 - One `action/primary` per view. Every other button is Secondary (`action/neutral` with `border/strong`) or Ghost.
 - Selected is `state/selected` under `text/primary`. Never mark selection with a brand color or a colored stripe.
 - Errors use `feedback/error*` and warnings `feedback/warning*`, always with an icon and words, never color alone.
-- Cards are solid with the glass shadows: `surface/card` with `Elevation/Card` and no border (J49). Cards that show a graphic hold it inside their 8 padding at `radius/xl` with no shadow, the copy under it inside the card (J50); tiles inside cards stay flat.
+- Cards are solid with the glass shadows: `surface/card` with `Elevation/Card` and its edge, a `border/raised` border 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). Cards that show a graphic hold it inside their 8 padding at `radius/xl` with no shadow, the copy under it inside the card (J50); tiles inside cards stay flat.
 - **Dark mode: fields are lighter than the surface they sit on** (CJ, 2026-12-11, D24). `field/fill` is `gray/850` on a `gray/890` shell and `gray/880` raised surfaces; `surface/field` and `segment/track` follow. In Light, fields are a step darker than white (`gray/100`), so a field always sits on `surface/shell`, `surface/card` or `surface/raised`, never on `surface/page`, where it would vanish.
 - **Dark mode: outlined controls keep only their border** (Select, Secondary chips). Their fill is transparent or the surface itself.
 - **Tooltips and Toasts are dark in both themes** (J16) on `menu/*`. Everything else that pops up is floating glass on `text/*` and `state/hover`: Menu, the Composer menu, Pop-up and the editor's settings pop-ups, Modal and every dialog, and the phone Sheet (J40, J48).
@@ -173,9 +173,8 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `Elevation/Overlay` | 0 1 3, 0 6 16 on `shadow/floating` | The lower cards in Brand Studio covers and the color picker thumbs; pop-ups and open Selects moved to glass (J48) |
 | `Elevation/Floating` | 0 2 6, 0 10 28 on `shadow/floating` | Toasts, the selection toolbar, the tool strip, dragged rows, the Workspace preview and the top card in Brand Studio covers; dialogs moved to glass (J48) |
 | `Elevation/Thumb` | 0 1 2 on `shadow/thumb` | The selected segment and the toggle knob |
-| `Elevation/Composer` | 0 1 2 on `shadow/composer-near`, 0 4 16 on `shadow/composer-far` | Unused since D39; removed when L6 moves the composer to glass |
 | `Elevation/Glass` | Inset 0.25 0 0.5 and -0.25 0 0.5 on `glass/edge`, 6 6 25 on `glass/shadow`, inset 0 1 4 and 0 -1 4 on `glass/highlight`, and Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion) | Everything that floats over content: the bars, menus, pop-ups, dialogs and Sheets (below) |
-| `Elevation/Card` | `Elevation/Glass` without the glass and with a slighter drop shadow: inset 0.25 0 0.5 and -0.25 0 0.5 on `glass/edge`, 1 2 6 on `shadow/card`, inset 0 1 4 and 0 -1 4 on `glass/highlight` | Every card on a solid fill, and the stage well of thumbnail-led cards (J49) |
+| `Elevation/Card` | `Elevation/Glass` without the glass and with a slighter drop shadow: 1 2 6 on `shadow/card`, inset 0 1 4 and 0 -1 4 on `glass/highlight`. The edge is a stroke, not a layer: `border/raised`, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14) | Every card on a solid fill, and the stage well of thumbnail-led cards (J49) |
 | `Elevation/Card hover` | `Elevation/Card` with the drop shadow at 2 4 10 on `shadow/card-hover` | A card that is a link, on hover, with no animation (J54) |
 | `Elevation/Backdrop` | Background blur 16 (8 in CSS) | The page behind a dialog or Sheet, on `surface/backdrop` (J48) |
 
