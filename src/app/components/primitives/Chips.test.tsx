@@ -162,17 +162,16 @@ describe("Chip count", () => {
 });
 
 describe("Badge tones", () => {
-  it("takes the Outline and Inverse styles", () => {
+  it("takes the Outline style", () => {
     const { container } = render(
       <>
         <Badge tone="outline">Draft</Badge>
-        <Badge tone="inverse">New</Badge>
       </>,
     );
     const tones = [...container.querySelectorAll(".ui-badge")].map(
       (b) => (b as HTMLElement).dataset.tone,
     );
-    expect(tones).toEqual(["outline", "inverse"]);
+    expect(tones).toEqual(["outline"]);
   });
 });
 

@@ -1497,13 +1497,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-tab {
   display: inline-flex;
   flex: 1 1 0;
-  /* 28 tall with the label 12 above the underline, as drawn. The height is
-     the tab's own, not padding around the label. */
+  /* 32 tall with the label 8 above the underline, as drawn (7:252). The
+     height is the tab's own, not padding around the label. */
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  height: var(--size-control-sm);
-  padding: 0 0 var(--space-12);
+  height: var(--size-control-md);
+  padding: 0 0 var(--space-8);
   border-bottom: 2px solid transparent; /* the underline, as drawn (4015:635) */
   color: var(--text-secondary);
 }
@@ -1694,10 +1694,6 @@ button.ui-detail-tag__value {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
   color: var(--text-secondary);
 }
-.ui-badge[data-tone="inverse"] {
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
-}
 .ui-badge[data-tone="positive"] {
   background: var(--status-positive-surface);
   color: var(--status-positive-text);
@@ -1759,7 +1755,7 @@ button.ui-detail-tag__value {
   justify-content: center;
 }
 
-/* ── Avatar (2212:214): initials on surface/sunken, 28, 32 or 40. The
+/* ── Avatar (7:287): initials on surface/sunken, 24, 30 or 36. The
    component draws its edge at no width, and every screen that places one
    gives it a hairline on border/subtle, so the hairline is built. ── */
 .ui-avatar {
@@ -1774,16 +1770,16 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 .ui-avatar[data-size="sm"] {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
 }
 .ui-avatar[data-size="md"] {
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: var(--size-control-compact);
+  height: var(--size-control-compact);
 }
 .ui-avatar[data-size="lg"] {
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
+  width: 36px; /* as drawn (7:287); no size token is 36 */
+  height: 36px;
 }
 .ui-avatar[data-shape="square"] {
   border-radius: var(--radius-sm);

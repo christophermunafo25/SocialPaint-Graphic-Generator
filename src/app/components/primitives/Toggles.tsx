@@ -428,7 +428,7 @@ export interface TabProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Tab (Figma 4015:635): a text tab in Label/M. The selected one carries
+/** Tab (Figma 7:252): a 32 text tab in Label/M. The selected one carries
  * the underline. Tabs gives it its role and keyboard; on its own it is only
  * a look. */
 export const Tab = React.forwardRef<HTMLButtonElement, TabProps>(function Tab(

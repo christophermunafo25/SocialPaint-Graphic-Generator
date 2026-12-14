@@ -227,7 +227,6 @@ export type BadgeTone =
   | "error"
   | "warning"
   | "outline"
-  | "inverse"
   | "blue"
   | "purple"
   | "pink"
@@ -236,8 +235,8 @@ export type BadgeTone =
 export interface BadgeProps {
   /** Positive for connected integrations, Active for live links, Neutral
    * for everything else that names a state, Error (the file's Danger) and
-   * Warning for a problem, Outline for a quiet one, Inverse on a dark
-   * spot. Blue, Purple, Pink and Warm stand for a chart series. */
+   * Warning for a problem, Outline for a quiet one. The file's Inverse
+   * stays Figma only. Blue, Purple, Pink and Warm stand for a chart series. */
   tone: BadgeTone;
   /** A leading icon, drawn at 16. */
   icon?: IconComponent;

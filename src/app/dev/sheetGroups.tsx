@@ -644,7 +644,6 @@ function ChipsGroup() {
         <Badge tone="pink">New</Badge>
         <Badge tone="warm">Hot</Badge>
         <Badge tone="outline">Draft</Badge>
-        <Badge tone="inverse">New</Badge>
         <Tag kind="outline">Optional</Tag>
         <LibraryColorDot color="rgb(20, 20, 20)" label="Ink" />
         <LibraryColorDot color="rgb(255, 255, 255)" label="Paper" />
