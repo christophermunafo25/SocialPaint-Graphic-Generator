@@ -154,6 +154,10 @@
       "css": "--alpha-black-10",
       "value": "#0000001A"
     },
+    "alpha/black-20": {
+      "css": "--alpha-black-20",
+      "value": "#00000033"
+    },
     "alpha/black-30": {
       "css": "--alpha-black-30",
       "value": "#0000004D"
@@ -447,7 +451,22 @@
         "dark": "alpha/ink-50"
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
-      "description": "The dimmer behind a dialog."
+      "description": "Dims a photo where controls sit over it (the Image cropper outside the crop, an uploading tile, the Auth art). The dim behind a dialog is surface/backdrop (J48)."
+    },
+    "surface/backdrop": {
+      "css": "--surface-backdrop",
+      "light": "alpha/black-20",
+      "dark": "alpha/black-35",
+      "resolved": {
+        "light": "#00000033",
+        "dark": "#00000059"
+      },
+      "primitive": {
+        "light": "alpha/black-20",
+        "dark": "alpha/black-35"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The light dim behind a glass Modal, dialog or phone Sheet, with Elevation/Backdrop blurring the page under it (J48). surface/scrim stays for dimming photos."
     },
     "surface/skeleton": {
       "css": "--surface-skeleton",
@@ -2132,7 +2151,7 @@
       "type": "FLOAT",
       "value": 20,
       "scopes": ["CORNER_RADIUS"],
-      "description": "20. Floating glass: the fill and public link Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40)."
+      "description": "20. The floating glass bars: the fill and public link Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40). Menus, pop-ups, dialogs and Sheets keep their own radius (J48)."
     },
     "radius/shell": {
       "css": "--radius-shell",
@@ -2799,7 +2818,7 @@
   },
   "effectStyles": {
     "Elevation/Overlay": {
-      "description": "Menus, pop-ups, selects that are open, the Composer menu.",
+      "description": "The lower cards in Brand Studio covers and the color picker thumbs. Pop-ups and open Selects are glass since J48.",
       "layers": [
         {
           "type": "DROP_SHADOW",
@@ -2820,7 +2839,7 @@
       ]
     },
     "Elevation/Floating": {
-      "description": "Dialogs, toasts, the selection toolbar, dragged rows, floating stage controls.",
+      "description": "Toasts, the selection toolbar, the tool strip, dragged rows, the Workspace preview and the top card in Brand Studio covers. Dialogs are glass since J48.",
       "layers": [
         {
           "type": "DROP_SHADOW",
@@ -2875,7 +2894,7 @@
       ]
     },
     "Elevation/Glass": {
-      "description": "The floating glass (D39): 0.25 hairlines on glass/edge at the left and right edges, Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion), a soft shadow on glass/shadow and highlights on glass/highlight at the top and bottom, over the surface it floats on at 70% (bind the fill to that surface token), at radius/glass. Code: background color-mix(in srgb, var(--surface) 70%, transparent), the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). Only on what floats over content: the fill and public link Download bar, the phone Action bar and Tab bar, the Generate composer.",
+      "description": "The floating glass (D39): 0.25 hairlines on glass/edge at the left and right edges, Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion), a soft shadow on glass/shadow and highlights on glass/highlight at the top and bottom, over the surface it floats on at 65% (bind the fill to that surface token), no border. Code: background color-mix(in srgb, var(--surface) 65%, transparent), the shadows as box-shadow and backdrop-filter: blur(16px) saturate(180%). On everything that floats over content: the Download, Action and Tab bars, the Generate composer, menus, pop-ups, dialogs and phone Sheets (J48).",
       "backdrop": {
         "type": "GLASS",
         "radius": 32,
@@ -2928,6 +2947,14 @@
           "colorVar": "glass/highlight"
         }
       ]
+    },
+    "Elevation/Backdrop": {
+      "description": "The page behind a glass Modal, dialog or phone Sheet: a background blur of 16 (8 in CSS) on the surface/backdrop layer (J48).",
+      "backdrop": {
+        "type": "BACKGROUND_BLUR",
+        "radius": 16
+      },
+      "layers": []
     }
   }
 }

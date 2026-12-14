@@ -1519,11 +1519,11 @@ One action or option in a Menu.
 
 **Properties.** Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).
 
-**States and look.** 28 tall on floating glass (surface/shell at 70%, J40); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.
+**States and look.** 28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** floating glass (surface/shell at 70%, J40), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.
+**Tokens.** floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.
 
 <a id="menu-row"></a>
 
@@ -1685,11 +1685,11 @@ The commit action on a phone, within thumb reach.
 
 **Properties.** Kind Download | Primary | Pair.
 
-**States and look.** Floating glass (D39): the Row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
+**States and look.** Floating glass (D39): the Row is surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass (J40, J48), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/shell at 70%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.
+**Tokens.** surface/shell at 65%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.
 
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 

@@ -147,12 +147,15 @@ for (const [name, style] of Object.entries(tokens.effectStyles)) {
     const c = e.colorVar ? `var(${tokens.color[e.colorVar].css})` : color(e.color);
     return `${e.type === "INNER_SHADOW" ? "inset " : ""}${px(e.x)} ${px(e.y)} ${px(e.blur)} ${px(e.spread || 0)} ${c}`;
   });
-  composite.push(`--${slug(name)}: ${parts.join(", ")};`);
   // Figma's Glass and background blur radius is twice the CSS blur radius.
-  if (style.backdrop)
-    composite.push(
-      `--${slug(name)}-backdrop: blur(${px(style.backdrop.radius / 2)}) saturate(180%);`,
-    );
+  // Glass also saturates what it refracts; a plain background blur only blurs.
+  const backdrop = style.backdrop
+    ? `blur(${px(style.backdrop.radius / 2)})${style.backdrop.type === "GLASS" ? " saturate(180%)" : ""}`
+    : null;
+  // A style with no shadows is a backdrop alone (Elevation/Backdrop), so its own name carries the filter.
+  if (parts.length) composite.push(`--${slug(name)}: ${parts.join(", ")};`);
+  else if (backdrop) composite.push(`--${slug(name)}: ${backdrop};`);
+  if (parts.length && backdrop) composite.push(`--${slug(name)}-backdrop: ${backdrop};`);
 }
 
 // ---------------------------------------------------------------- CSS

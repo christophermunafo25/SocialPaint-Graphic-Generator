@@ -1003,9 +1003,9 @@
         "Items that lead to a submenu or show a value: use Menu row."
       ],
       "api": "Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).",
-      "states": "28 tall on floating glass (surface/shell at 70%, J40); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.",
+      "states": "28 tall on floating glass (surface/shell at 65%, J48); hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "floating glass (surface/shell at 70%, J40), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.",
+      "tokens": "floating glass (surface/shell at 65%, J48), text/primary, text/secondary, state/hover, feedback/error-text, radius/xs.",
       "code": {
         "component": "MenuItem",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -2773,9 +2773,9 @@
         "Covering content: the scroll area pads its bottom by the bar height."
       ],
       "api": "Kind Download | Primary | Pair.",
-      "states": "Floating glass (D39): the Row is surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass (J40), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
+      "states": "Floating glass (D39): the Row is surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass (J40, J48), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/shell at 70%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.",
+      "tokens": "surface/shell at 65%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.",
       "code": {
         "component": "ActionBar",
         "file": "src/app/components/mobile/ActionBar.tsx",
@@ -2871,9 +2871,9 @@
         "Settings that need explanation: use a Pop-up or a page."
       ],
       "api": "No properties; swap Menu item, Menu row and Menu label instances.",
-      "states": "Floating glass in both themes (surface/shell at 70%, J40), no border, radius/lg, 4 padding, Elevation/Glass.",
+      "states": "Floating glass in both themes (surface/shell at 65%, J48), no border, radius/lg, 4 padding, Elevation/Glass.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
-      "tokens": "floating glass (surface/shell at 70%, J40), no border, Elevation/Glass, radius/lg.",
+      "tokens": "floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/lg.",
       "code": {
         "component": "Menu",
         "file": "src/app/components/primitives/Menu.tsx",
@@ -2901,9 +2901,9 @@
         "Repeating a control that is already in the rail."
       ],
       "api": "No properties; replace Content with Field, Segmented control or Fill row instances.",
-      "states": "surface/raised, border/raised, radius/card, Elevation/Overlay. Light: pop-ups are panels, menus are dark.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, radius/card. Settings sit on it; their fields keep their own fills.",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, radius/card.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card.",
       "code": {
         "component": "FillPicker",
         "file": "src/app/components/builder/FillPicker.tsx",
@@ -2931,9 +2931,9 @@
         "Forms that deserve a page or focused flow."
       ],
       "api": "Title, Body (text).",
-      "states": "surface/raised over surface/scrim, radius/card, Elevation/Floating, close X top right.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, surface/scrim, radius/card, Elevation/Floating, Title/Card, Body/L.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/L.",
       "code": {
         "component": "Modal",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -3206,9 +3206,9 @@
         "A fourth tab without a decision."
       ],
       "api": "Active Home | Generate | More.",
-      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, lighter than the 70% of other glass so more of the page shows through, J47) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
+      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "surface/shell at 65% (J47), Elevation/Glass, radius/glass.",
+      "tokens": "surface/shell at 65% (J48), Elevation/Glass, radius/glass.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
@@ -3234,12 +3234,12 @@
       ],
       "avoid": [
         "Long forms: push a screen instead.",
-        "Dark menu styling: sheets are light panels in both themes, like pop-ups."
+        "Dark menu styling: sheets are glass in both themes, like pop-ups and menus."
       ],
       "api": "Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).",
-      "states": "surface/raised, radius/card on the top corners, Elevation/Floating, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/scrim behind; tapping it or dragging down closes.",
+      "states": "Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, radius/card on the top corners, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/backdrop with Elevation/Backdrop behind; tapping it or dragging down closes.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, surface/scrim, border/strong, radius/card, Elevation/Floating, Title/Group.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, border/strong, radius/card, Title/Group.",
       "code": {
         "component": "Sheet",
         "file": "src/app/components/mobile/Sheet.tsx",
@@ -3364,7 +3364,7 @@
       "purpose": "The member fill panel on a template page.",
       "use": [
         "Size and variation first, then fields in Form order, then the caption with Copy on its label row.",
-        "Download with its format in a floating glass bar (D39): surface/card at 70% (the panel beneath) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
+        "Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel."
       ],
       "avoid": [
         "Helper text; placeholders come from the template."
@@ -3465,7 +3465,7 @@
         "Describe-to-create, Canva links and the size Select on New template before their Roadmap phase."
       ],
       "api": "Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).",
-      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40), docked over the thread on desktop and phones.",
+      "states": "New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40, J48), docked over the thread on desktop and phones.",
       "accessibility": "A form; the text area is labelled by the page question; Send is a labelled button.",
       "tokens": "",
       "code": {
@@ -3497,7 +3497,7 @@
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Floating glass like Menu (J40); scrolls past its max height.",
+      "states": "Floating glass like Menu (surface/shell at 65%, J48); scrolls past its max height.",
       "accessibility": "role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.",
       "tokens": "",
       "code": {
@@ -5459,9 +5459,9 @@
         "Publishing without the dialog when checks have issues; the checks show first."
       ],
       "api": "Kind Publish | Published.",
-      "states": "A Modal at 440 in the Editor context, Elevation/Floating.",
+      "states": "A Modal at 440 in the Editor context, on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating, Title/Card, Body/M.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/M.",
       "code": {
         "component": "PublishDialog",
         "file": "src/app/components/builder/PublishDialog.tsx",
@@ -5492,7 +5492,7 @@
       "api": "Source Figma | Canva x State Ready | Importing | Error | Not connected.",
       "states": "Importing shows a Progress bar; Error says the frame or design didn't import, with Try again.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
       "code": {
         "component": "FigmaImportDialog",
         "file": "src/app/components/builder/FigmaImportDialog.tsx",
@@ -5524,7 +5524,7 @@
       "api": "State Ready | Building.",
       "states": "Building marks each step done, current or waiting.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
       "code": {
         "component": "AutoBuildDialog",
         "file": "src/app/components/builder/AutoBuildDialog.tsx",
@@ -5555,7 +5555,7 @@
       "api": "No properties.",
       "states": "The choice shows its crop preview; one is preselected.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
       "code": {
         "component": "BackgroundReflowDialog",
         "file": "src/app/components/builder/BackgroundReflowDialog.tsx",
@@ -5586,7 +5586,7 @@
       "api": "No properties.",
       "states": "The chosen tile is Selected; custom size takes width and height in pixels.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
       "code": {
         "component": "SizeGallery",
         "file": "src/app/components/builder/SizeGallery.tsx",
@@ -5618,7 +5618,7 @@
       "api": "No properties.",
       "states": "Rows pair a Kbd with what it does.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.",
       "code": {
         "component": "ShortcutsPanel",
         "file": "src/app/components/builder/ShortcutsPanel.tsx",
@@ -5648,7 +5648,7 @@
       "api": "Kind Solid | Gradient.",
       "states": "Solid: saturation square, hue bar, hex and opacity, Brand colors and Recent. Gradient: type, stops, angle. The color art is content, not tokens. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, radius/card, editor/selection for stops.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card, editor/selection for stops.",
       "code": {
         "component": "FillPicker",
         "file": "src/app/components/builder/FillPicker.tsx",
@@ -5680,7 +5680,7 @@
       "api": "No properties.",
       "states": "X, Y, Blur, Spread and a color row with opacity. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, radius/card.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card.",
       "code": {
         "component": "EffectsEditor",
         "file": "src/app/components/builder/EffectsEditor.tsx",
@@ -5712,7 +5712,7 @@
       "api": "No properties.",
       "states": "A widget marks the pinned edges in editor/selection beside the Horizontal and Vertical Selects; Left and right and Top and bottom mark both edges, Scale marks none. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, editor/selection.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, editor/selection.",
       "code": {
         "component": "—",
         "file": "",
@@ -5742,7 +5742,7 @@
       "api": "No properties.",
       "states": "One Menu item per mode, Selected on the current one, icons off. Normal clears the setting. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass.",
       "code": {
         "component": "—",
         "file": "",
@@ -5772,7 +5772,7 @@
       "api": "No properties.",
       "states": "Platform sizes as rows with dimensions; Custom size with W, H and Lock the aspect ratio. Errors: Enter both sides., Numbers only., Whole pixels only. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, state/selected.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, state/selected.",
       "code": {
         "component": "CanvasSizePicker",
         "file": "src/app/components/builder/CanvasSizePicker.tsx",
@@ -5803,7 +5803,7 @@
       "api": "No properties.",
       "states": "32 cells, the current icon on state/selected. Editor context (Compact).",
       "accessibility": "dialog (non-modal): focus moves in, Escape closes and returns focus to the opener. The grid is a listbox; arrow keys move.",
-      "tokens": "surface/raised, border/raised, Elevation/Overlay, state/selected, radius/sm.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, state/selected, radius/sm.",
       "code": {
         "component": "IconPicker",
         "file": "src/app/components/builder/IconPicker.tsx",
@@ -6073,7 +6073,7 @@
       "api": "Kind Default | Destructive | Typed.",
       "states": "The title names the thing and the action as a question; the body says what happens next. Cancel is neutral and comes first.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating, action/danger.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, action/danger.",
       "code": {
         "component": "ConfirmModal",
         "file": "src/app/components/admin/settings/SettingsConfirm.tsx",
@@ -6104,7 +6104,7 @@
       "api": "View Choose | Your brand.",
       "states": "The brand option hides when there are none. The picked asset shows the focus ring.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The grid is a listbox; the picked asset is aria-selected.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating, radius/md.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, radius/md.",
       "code": {
         "component": "ImageSourceDialog",
         "file": "src/app/components/ImageSourceChooser.tsx",
@@ -6132,9 +6132,9 @@
         "Free-form crops on fields that fix the aspect."
       ],
       "api": "No properties.",
-      "states": "The crop window has a white edge; outside it the photo sits under surface/scrim. Zoom is a slider; drag the photo to place it.",
+      "states": "The crop window has a white edge; outside it the photo sits under surface/scrim. Zoom is a slider; drag the photo to place it. The dialog itself is glass (the surface beneath at 65%, J48) with Elevation/Glass and no border.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The slider is labelled Zoom.",
-      "tokens": "surface/scrim, surface/raised, border/subtle, text/primary.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, border/subtle, text/primary.",
       "code": {
         "component": "ImageCropper",
         "file": "src/app/components/ImageCropper.tsx",
@@ -6163,7 +6163,7 @@
       "api": "State Links | Just created | Empty | Loading | Error.",
       "states": "Loading uses Skeletons; Error uses the inline Error state; Just created shows a Positive Alert.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
-      "tokens": "surface/raised, radius/card, Elevation/Floating, border/subtle.",
+      "tokens": "surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, border/subtle.",
       "code": {
         "component": "TemplateLinksDialog",
         "file": "src/app/components/admin/TemplateLinksDialog.tsx",

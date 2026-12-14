@@ -35,8 +35,9 @@ Start from the role, never from the color you see.
 | The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
 | A card | `surface/card` with `border/raised` (`border/card-hover` on hover when the whole card is a link) |
 | A thumbnail that leads a card | A `surface/stage` well with a `border/raised` hairline at `radius/lg`, no card frame around it |
-| A panel, pop-up or dialog | `surface/raised` with `border/raised` |
-| A menu, open Select, Tooltip or Toast | `menu/surface` with `menu/border`, text on `menu/text` and `menu/text-secondary`, hover `menu/hover` |
+| A panel | `surface/raised` with `border/raised` |
+| A menu, open Select, pop-up, dialog or Sheet | Glass: the surface beneath at 65% with `Elevation/Glass` and no border; a dialog or Sheet sits on `surface/backdrop` with `Elevation/Backdrop` (J48) |
+| A Tooltip or Toast | `menu/surface` with `menu/border`, text on `menu/text` and `menu/text-secondary`, hover `menu/hover` |
 | An input, text area or search field | `field/fill` with no border, `field/fill-hover` on hover, a 1px `focus/ring` when focused, a 1px `feedback/error` when invalid |
 | A Select | `select/fill` with `select/border` (`select/border-hover` on hover) |
 | A segmented control | `segment/track`; the selected segment `segment/thumb` with `segment/thumb-border` and `Elevation/Thumb`; hover `segment/hover` |
@@ -155,6 +156,8 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `glass/fill`, `alpha/frost-70`, `alpha/graphite-70` | Removed | Glass is the surface it floats over at 70%, so it has no color token (J40) |
 | `alpha/black-35`, `radius/glass` (20); `glass/edge` to black 35% in Light; `Elevation/Glass` to CJ's layers with no dispersion | Added and changed | The glass from the Fill panel footer (J40) |
 | `Elevation/Composer` | Unused | The Generate composer moved to glass (D39); remove in L6 |
+| `alpha/black-20`, `surface/backdrop`, `Elevation/Backdrop` | Added | The light, blurred dim behind a glass dialog or Sheet; `surface/scrim` keeps dimming photos (J48) |
+| Every glass fill | 70% to 65% | All glass is the surface beneath at 65%, and pop-ups, dialogs and Sheets are glass (J48) |
 | The six Title styles, `type/size/28` | Titles to -4% (D41); Title/Page to 28/34 on the new `type/size/28` (D42) | CJ, 2026-12-13, resolving the library against main |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.

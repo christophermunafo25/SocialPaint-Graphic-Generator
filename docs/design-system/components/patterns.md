@@ -841,7 +841,7 @@ Every public link for one template, opened from the template's hub.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/raised, radius/card, Elevation/Floating, border/subtle.
+**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, border/subtle.
 
 **Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button), [Badge](atoms.md#badge), [Alert](molecules.md#alert), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
 
@@ -1017,7 +1017,7 @@ Where a request starts.
 
 **Properties.** Kind New template | Generate. Size Default | Phone (Generate only: 358 wide, Touch/Value text, 40 Attach and Send, the Touch Stepper; Detail tags and the template Select move to the Attach sheet).
 
-**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 70% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40), docked over the thread on desktop and phones.
+**States and look.** New template: surface/field, border/field, radius/composer. Generate floats as glass (D39): surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass and no border (J40, J48), docked over the thread on desktop and phones.
 
 **Accessibility.** A form; the text area is labelled by the page question; Send is a labelled button.
 
@@ -1040,7 +1040,7 @@ The plus menu of the Generate composer.
 
 **Properties.** No properties.
 
-**States and look.** Floating glass like Menu (J40); scrolls past its max height.
+**States and look.** Floating glass like Menu (surface/shell at 65%, J48); scrolls past its max height.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
@@ -1234,7 +1234,7 @@ The member fill panel on a template page.
 **Use**
 
 - Size and variation first, then fields in Form order, then the caption with Copy on its label row.
-- Download with its format in a floating glass bar (D39): surface/card at 70% (the panel beneath) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
+- Download with its format in a floating glass bar (D39): surface/card at 65% (the panel beneath, J48) with Elevation/Glass at radius/glass (J40), 12 padding, 12 in from the panel edges; the form scrolls under it and pads its bottom by 96 so the caption clears it. The public link page uses the same panel.
 
 **Avoid**
 
