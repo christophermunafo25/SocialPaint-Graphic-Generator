@@ -2379,6 +2379,11 @@ button.ui-detail-tag__value {
   border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The card's own title and description start flush. A page that lays out
@@ -2409,6 +2414,11 @@ button.ui-detail-tag__value {
   border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 .ui-settings-card h2,
@@ -2457,6 +2467,11 @@ button.ui-detail-tag__value {
   border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The label after an 8 dot in its chart series' colour, where the number
