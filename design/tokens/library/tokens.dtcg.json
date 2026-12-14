@@ -1375,6 +1375,18 @@
         },
         "$description": "The slight drop shadow under a card (J49): far lighter and closer than glass/shadow, so cards sit close to the page and only what floats looks raised."
       },
+      "card-hover": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-10}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-10}",
+            "dark": "{primitive.alpha.black-30}"
+          },
+          "ai.socialpaint.css": "--shadow-card-hover"
+        },
+        "$description": "The raised shadow under a card on hover (J54): a step up from shadow/card."
+      },
       "composer-near": {
         "$type": "color",
         "$value": "{primitive.alpha.black-5}",
@@ -2341,6 +2353,47 @@
           }
         ],
         "$description": "Cards (J49): the glass layers without the glass, with a slight drop shadow so cards sit close to the page. 0.25 hairlines on glass/edge at the left and right edges, a 1 2 6 shadow on shadow/card and highlights on glass/highlight at the top and bottom, on a solid surface/card and no border. Thumbnail-led cards carry it on their stage well. Code: box-shadow var(--elevation-card)."
+      },
+      "Card hover": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "offsetX": "0.25px",
+            "offsetY": "0px",
+            "blur": "0.5px",
+            "spread": "0px",
+            "color": "{color.glass.edge}"
+          },
+          {
+            "offsetX": "-0.25px",
+            "offsetY": "0px",
+            "blur": "0.5px",
+            "spread": "0px",
+            "color": "{color.glass.edge}"
+          },
+          {
+            "offsetX": "2px",
+            "offsetY": "4px",
+            "blur": "10px",
+            "spread": "0px",
+            "color": "{color.shadow.card-hover}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "1px",
+            "blur": "4px",
+            "spread": "0px",
+            "color": "{color.glass.highlight}"
+          },
+          {
+            "offsetX": "0px",
+            "offsetY": "-1px",
+            "blur": "4px",
+            "spread": "0px",
+            "color": "{color.glass.highlight}"
+          }
+        ],
+        "$description": "A card on hover (J54): Elevation/Card with the drop shadow raised to 2 4 10 on shadow/card-hover, so a card that is a link lifts instead of gaining a hairline. It changes at once, with no animation. Code: box-shadow var(--elevation-card-hover)."
       },
       "Backdrop": {
         "$extensions": { "ai.socialpaint.backdrop": { "type": "BACKGROUND_BLUR", "radius": 16 } },

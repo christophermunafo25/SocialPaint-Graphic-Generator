@@ -2362,9 +2362,9 @@
         "Mixing card heights in one grid."
       ],
       "api": "Kind Color | Logo | Image | Add. State Default | Hover.",
-      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover a border/card-hover hairline on the card. Add is a dashed slot of the same height.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.",
       "accessibility": "The card is a button that opens the asset; More is a labelled Icon button.",
-      "tokens": "surface/card, Elevation/Card, border/card-hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
+      "tokens": "surface/card, Elevation/Card, Elevation/Card hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.",
       "code": {
         "component": "ColorsDetail",
         "file": "src/app/components/admin/brand/ColorsDetail.tsx",
@@ -2964,9 +2964,9 @@
         "Cards inside cards."
       ],
       "api": "State Default | Hover | Loading.",
-      "states": "surface/card with Elevation/Card and no border (J49); a card that is a link shows a border/card-hover hairline on hover. radius/card; Loading swaps content for Skeletons of the same shape.",
+      "states": "surface/card with Elevation/Card and no border (J49); on hover, a card that is a link lifts to Elevation/Card hover at once, with no animation (J54). radius/card; Loading swaps content for Skeletons of the same shape.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/card, Elevation/Card, border/card-hover, radius/card.",
+      "tokens": "surface/card, Elevation/Card, Elevation/Card hover, radius/card.",
       "code": {
         "component": "Card",
         "file": "src/app/components/primitives/Containers.tsx",
@@ -3309,9 +3309,9 @@
         "A gray well around the graphic: the graphic is the whole preview (J50)."
       ],
       "api": "Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).",
-      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover a border/card-hover hairline on the card and a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.",
+      "states": "A card: surface/card with Elevation/Card at radius/card, 8 padding and no border (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover the card lifts to Elevation/Card hover at once, with no animation (J54), and shows a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.",
       "accessibility": "The card is a link to the template; More is a labelled Icon button.",
-      "tokens": "surface/card, Elevation/Card, border/card-hover, border/raised, radius/card, radius/xl, space/8, space/16, Label/M, Caption/M.",
+      "tokens": "surface/card, Elevation/Card, Elevation/Card hover, border/raised, radius/card, radius/xl, space/8, space/16, Label/M, Caption/M.",
       "code": {
         "component": "TemplateCard",
         "file": "src/app/components/templates/TemplateCard.tsx",

@@ -59,11 +59,11 @@ Groups related content on a page.
 
 **Properties.** State Default | Hover | Loading.
 
-**States and look.** surface/card with Elevation/Card and no border (J49); a card that is a link shows a border/card-hover hairline on hover. radius/card; Loading swaps content for Skeletons of the same shape.
+**States and look.** surface/card with Elevation/Card and no border (J49); on hover, a card that is a link lifts to Elevation/Card hover at once, with no animation (J54). radius/card; Loading swaps content for Skeletons of the same shape.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, Elevation/Card, border/card-hover, radius/card.
+**Tokens.** surface/card, Elevation/Card, Elevation/Card hover, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button)
 

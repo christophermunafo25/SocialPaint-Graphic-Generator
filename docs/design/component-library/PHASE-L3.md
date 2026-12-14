@@ -41,7 +41,7 @@ The shared molecules and organisms every area uses match the library: filled fie
 - **Menu, Menu item, Menu row, Menu label**: glass in both themes (the surface beneath at 65%, J40 and J48), `radius/lg`, 4 padding, `Elevation/Glass`, rows 28 tall, Danger last after a Divider. Add `MenuRow` to `Menu.tsx` and move `AttachMenu` onto it. Select's open list uses the Menu surface.
 - **Toast**: dark, bottom center, one at a time, 5 seconds or until its action, waits while hovered or focused.
 - **Modal**: glass (the surface beneath at 65%, `Elevation/Glass`, no border) over `surface/backdrop` with `backdrop-filter: var(--elevation-backdrop)` (J48), `radius/card`, close top right, focus trapped and returned.
-- **Card**: `surface/card` with `box-shadow: var(--elevation-card)` and no border (J49), a `border/card-hover` hairline on hover when the card is a link, `radius/card`, padding 20, header in Title/Card.
+- **Card**: `surface/card` with `box-shadow: var(--elevation-card)` and no border (J49), `box-shadow: var(--elevation-card-hover)` on hover when the card is a link, with no transition (J54), `radius/card`, padding 20, header in Title/Card.
 - **Section heading**: a shared component (out of `PlatformShelf` and the other places that draw one), Label/L with an optional count and actions, content 16 below.
 - **Alert, Empty state, Error state, Save status, Table row, Option tile, Upload, Metric, Search field, Breadcrumb, Tabs, Platform chip**: match the entries. Save status keeps Undo live after save only in L9 where its behavior changes.
 

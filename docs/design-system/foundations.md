@@ -28,7 +28,7 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 | Canvas | `editor/selection` | Selection outlines, handles and labels in the editor |
 | Logo | `logo/mark`, `logo/ink`, `plate/dark`, `plate/light` | The Slime mark; the wordmark; logo proof grounds that keep one color in both themes |
 | Brand families | `accent/*`, `deep/*`, `tint/*`, `wash/*` for green, blue, pink, warm and purple | Chart bars and trend lines, the Insights summary, setup progress, and template content |
-| Shadows | `shadow/floating`, `shadow/thumb`, `shadow/card`, `shadow/composer-near`, `shadow/composer-far` | Only inside effect styles (section 5) |
+| Shadows | `shadow/floating`, `shadow/thumb`, `shadow/card`, `shadow/card-hover`, `shadow/composer-near`, `shadow/composer-far` | Only inside effect styles (section 5) |
 
 **Usage rules**
 
@@ -176,6 +176,7 @@ Corners are crisp and follow nesting: an inner corner equals the outer corner mi
 | `Elevation/Composer` | 0 1 2 on `shadow/composer-near`, 0 4 16 on `shadow/composer-far` | Unused since D39; removed when L6 moves the composer to glass |
 | `Elevation/Glass` | Inset 0.25 0 0.5 and -0.25 0 0.5 on `glass/edge`, 6 6 25 on `glass/shadow`, inset 0 1 4 and 0 -1 4 on `glass/highlight`, and Figma Glass (radius 32, refraction 0.29, depth 12, no dispersion) | Everything that floats over content: the bars, menus, pop-ups, dialogs and Sheets (below) |
 | `Elevation/Card` | `Elevation/Glass` without the glass and with a slighter drop shadow: inset 0.25 0 0.5 and -0.25 0 0.5 on `glass/edge`, 1 2 6 on `shadow/card`, inset 0 1 4 and 0 -1 4 on `glass/highlight` | Every card on a solid fill, and the stage well of thumbnail-led cards (J49) |
+| `Elevation/Card hover` | `Elevation/Card` with the drop shadow at 2 4 10 on `shadow/card-hover` | A card that is a link, on hover, with no animation (J54) |
 | `Elevation/Backdrop` | Background blur 16 (8 in CSS) | The page behind a dialog or Sheet, on `surface/backdrop` (J48) |
 
 The Sidebar, Tooltips, tiles and the New template composer cast no shadow.

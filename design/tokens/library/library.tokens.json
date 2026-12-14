@@ -1923,6 +1923,21 @@
       "scopes": ["EFFECT_COLOR"],
       "description": "The slight drop shadow under a card (J49): far lighter and closer than glass/shadow, so cards sit close to the page and only what floats looks raised."
     },
+    "shadow/card-hover": {
+      "css": "--shadow-card-hover",
+      "light": "alpha/black-10",
+      "dark": "alpha/black-30",
+      "resolved": {
+        "light": "#0000001A",
+        "dark": "#0000004D"
+      },
+      "primitive": {
+        "light": "alpha/black-10",
+        "dark": "alpha/black-30"
+      },
+      "scopes": ["EFFECT_COLOR"],
+      "description": "The raised shadow under a card on hover (J54): a step up from shadow/card."
+    },
     "glass/highlight": {
       "css": "--glass-highlight",
       "light": "alpha/white-10",
@@ -3010,6 +3025,51 @@
           "blur": 6,
           "spread": 0,
           "colorVar": "shadow/card"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": 1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": 0,
+          "y": -1,
+          "blur": 4,
+          "spread": 0,
+          "colorVar": "glass/highlight"
+        }
+      ]
+    },
+    "Elevation/Card hover": {
+      "description": "A card on hover (J54): Elevation/Card with the drop shadow raised to 2 4 10 on shadow/card-hover, so a card that is a link lifts instead of gaining a hairline. It changes at once, with no animation. Code: box-shadow var(--elevation-card-hover).",
+      "layers": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "INNER_SHADOW",
+          "x": -0.25,
+          "y": 0,
+          "blur": 0.5,
+          "spread": 0,
+          "colorVar": "glass/edge"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 2,
+          "y": 4,
+          "blur": 10,
+          "spread": 0,
+          "colorVar": "shadow/card-hover"
         },
         {
           "type": "INNER_SHADOW",

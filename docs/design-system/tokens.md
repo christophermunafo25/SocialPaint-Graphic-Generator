@@ -33,7 +33,7 @@ Start from the role, never from the color you see.
 | You need | Use |
 |---|---|
 | The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
-| A card | `surface/card` with `Elevation/Card` and no border; a `border/card-hover` hairline on hover when the whole card is a link (J49) |
+| A card | `surface/card` with `Elevation/Card` and no border; `Elevation/Card hover` on hover when the whole card is a link (J49, J54) |
 | A card that shows a graphic | A framed card: `surface/card` with `Elevation/Card`, 8 padding, the graphic inside at `radius/xl` with no shadow and the copy under it (J50) |
 | A panel | `surface/raised` with `border/raised` |
 | A menu, open Select, pop-up, dialog or Sheet | Glass: the surface beneath at 65% with `Elevation/Glass` and no border; a dialog or Sheet sits on `surface/backdrop` with `Elevation/Backdrop` (J48) |
@@ -159,6 +159,7 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `alpha/black-20`, `surface/backdrop`, `Elevation/Backdrop` | Added | The light, blurred dim behind a glass dialog or Sheet; `surface/scrim` keeps dimming photos (J48) |
 | Every glass fill | 70% to 65% | All glass is the surface beneath at 65%, and pop-ups, dialogs and Sheets are glass (J48) |
 | `Elevation/Card`, `shadow/card` | Added again | Cards carry the glass edge and highlights with a slight 1 2 6 shadow on a solid fill and drop their border (J49), which ends D12 |
+| `Elevation/Card hover`, `shadow/card-hover` | Added; `border/card-hover` no longer drawn | A linked card lifts on hover instead of gaining a hairline (J54) |
 | The six Title styles, `type/size/28` | Titles to -4% (D41); Title/Page to 28/34 on the new `type/size/28` (D42) | CJ, 2026-12-13, resolving the library against main |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.
