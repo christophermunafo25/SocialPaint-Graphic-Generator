@@ -140,7 +140,7 @@
 .sp-bs-cat__cover {
   display: block;
   aspect-ratio: 3 / 2;
-  border-radius: var(--radius-lg); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
   background: var(--surface-sunken);
 }
 /* Loading, the cover is a skeleton of the same shape. */
@@ -267,7 +267,7 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-color__swatch {
   height: 88px;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 .sp-bs-color__fill {
   position: absolute;
@@ -463,7 +463,7 @@ label.sp-bs-add:focus-within {
 .sp-bs-logo__plate {
   display: block;
   height: 132px;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 /* The proof plate: one fixed ground per surface, never inverting. */
 .sp-bs-plate {
@@ -564,7 +564,7 @@ label.sp-bs-add:focus-within {
   padding: 0 var(--space-16);
 }
 .sp-bs-list > .sp-bs-add {
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 /* Rows 1px apart; the open editor sits under its row with no divider. */
 .sp-bs-style + .sp-bs-style {
@@ -841,7 +841,7 @@ label.sp-bs-add:focus-within {
   display: block;
   height: 132px;
   overflow: hidden;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
 }
 .sp-bs-image__plate::after {
   content: "";

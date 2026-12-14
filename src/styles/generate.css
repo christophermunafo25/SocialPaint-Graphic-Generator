@@ -124,7 +124,7 @@ button.sp-gen-card {
   justify-content: center;
   height: 104px;
   overflow: hidden;
-  border-radius: var(--radius-lg); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
   background: var(--surface-sunken);
 }
 .sp-gen-card__art {
@@ -345,7 +345,7 @@ button.sp-gen-card {
   align-items: center;
   justify-content: center;
   padding: var(--space-16);
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
   background: var(--surface-sunken);
   container-type: size;
 }

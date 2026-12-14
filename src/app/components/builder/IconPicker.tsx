@@ -123,7 +123,7 @@ export function IconPicker({ anchorRef, side, selected, onPick, onClose }: IconP
         zIndex: "var(--z-popover)" as unknown as number,
         background: "var(--surface-raised)",
         border: "1px solid var(--border-subtle)",
-        borderRadius: "var(--radius-lg)",
+        borderRadius: "var(--radius-card)",
         boxShadow: "var(--elevation-overlay)",
         padding: "var(--space-8)",
         gap: "var(--space-8)",

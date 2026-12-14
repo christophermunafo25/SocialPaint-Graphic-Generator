@@ -348,8 +348,8 @@ export function ResultCardSkeleton({ withSizes = true }: { withSizes?: boolean }
         <Skeleton height={10} width={420} />
       </span>
       <div className="ui-result-card__foot" data-spread>
-        <Skeleton shape="block" width={138} height="var(--size-control-md)" radius="sm" />
-        <Skeleton shape="block" width={148} height="var(--size-control-md)" radius="sm" />
+        <Skeleton shape="block" width={138} height="var(--size-control-md)" radius="control" />
+        <Skeleton shape="block" width={148} height="var(--size-control-md)" radius="control" />
       </div>
     </div>
   );

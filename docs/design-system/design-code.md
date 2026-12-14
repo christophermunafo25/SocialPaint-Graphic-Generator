@@ -52,7 +52,7 @@ Nothing is copied by hand from one side to the other. When the library and `comp
 
 ## 4. Known drift
 
-What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and nothing in the editor portals out of it).
+What differs between the library and the code on 2026-12-13, and the phase that closes each item. Phase L1 closed the token source, the text styles, the effect names and the field, button and card corners (the editor root carries `data-context="editor"`, and the Modal and the colour popover, which Radix portals to the page body, carry it themselves through `UiContextProvider`).
 
 | Drift | Library | Code today | Closed in |
 |---|---|---|---|

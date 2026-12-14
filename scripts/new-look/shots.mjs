@@ -1184,7 +1184,8 @@ async function scanFit(context, url, opts) {
       if (!rects.length) return null;
       let pos = cs.position;
       // Past a real scroller on an axis, its content is scrolled, not cut:
-      // ancestors above it no longer judge that axis.
+      // ancestors above it no longer judge that axis. (A scroller cut by an
+      // outer clip goes unreported on that axis; its own box is not text.)
       let scrolledX = false;
       let scrolledY = false;
       for (

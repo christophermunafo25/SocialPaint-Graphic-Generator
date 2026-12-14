@@ -21,7 +21,7 @@ export interface IconButtonProps extends Omit<
    * rest (the shell's collapse and settings). Ghost has no fill until it is
    * hovered, and the control radius. */
   variant?: "filled" | "outline" | "ghost";
-  /** Small 28, Medium 36. */
+  /** Small 28, Medium 32. */
   size?: "sm" | "md";
   /** The glyph, drawn at 16. A pair draws both and CSS shows the one for
    * the nearest [data-theme], so a button inside a nested theme shows that

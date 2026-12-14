@@ -19,6 +19,7 @@ import {
 } from "./Containers";
 import { EmptyState } from "./EmptyState";
 import { Skeleton, SkeletonLines, SkeletonRows } from "./Skeleton";
+import { UiContextProvider } from "./UiContext";
 import { Table, TableCell, TableRow } from "./TableRow";
 
 describe("Card", () => {
@@ -418,5 +419,25 @@ describe("Empty state", () => {
     const tile = container.querySelector(".ui-empty__tile");
     expect(tile?.getAttribute("aria-hidden")).toBe("true");
     expect(tile?.querySelector("svg")?.getAttribute("width")).toBe("18");
+  });
+});
+
+describe("Modal context", () => {
+  it("carries the editor's data-context through its portal, and none in the app", () => {
+    const { unmount } = render(
+      <UiContextProvider value="editor">
+        <Modal open onOpenChange={() => {}} title="Publish">
+          <p>Body</p>
+        </Modal>
+      </UiContextProvider>,
+    );
+    expect(screen.getByRole("dialog").getAttribute("data-context")).toBe("editor");
+    unmount();
+    render(
+      <Modal open onOpenChange={() => {}} title="Publish">
+        <p>Body</p>
+      </Modal>,
+    );
+    expect(screen.getByRole("dialog").hasAttribute("data-context")).toBe(false);
   });
 });

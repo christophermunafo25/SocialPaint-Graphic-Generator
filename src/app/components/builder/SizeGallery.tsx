@@ -340,7 +340,7 @@ export function SizeGallery({
       {state.status === "loading" ? (
         <div className="sp-size__categories" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} width="100%" height="var(--size-control-md)" radius="sm" />
+            <Skeleton key={i} width="100%" height="var(--size-control-md)" radius="control" />
           ))}
         </div>
       ) : (

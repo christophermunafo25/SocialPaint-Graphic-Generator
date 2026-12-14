@@ -11,7 +11,7 @@
    2308:739) ───────────────────────────────────────────────────────────────── */
 
 /* The filter bar scrolls with the page (CJ, 2026-11-16: nothing sticks).
-   The search button, then the chips, 8 apart, in a 36 row like every other
+   The search button, then the chips, 8 apart, in a 32 row like every other
    toolbar (CJ, 2026-11-25). */
 .sp-lib-filterbar {
   display: flex;
@@ -19,8 +19,8 @@
   gap: var(--space-8);
   min-height: var(--size-control-md);
 }
-/* The search (50:62) at Medium: a 36 square at radius/sm that opens into
-   the 280 field, beside the 36 chips (CJ, 2026-11-25). */
+/* The search (50:62) at Medium: a 32 square at radius/control that opens into
+   the 280 field, beside the 32 chips (CJ, 2026-11-25). */
 .sp-lib-search {
   flex: none;
   display: flex;
@@ -292,7 +292,7 @@ button.sp-tcard {
   justify-content: center;
   aspect-ratio: var(--frame-ratio, 4 / 5);
   overflow: hidden;
-  border-radius: var(--radius-lg); /* 8 inside a 12 card (D15) */
+  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
   background: var(--surface-sunken);
 }
 /* A white template on the white card keeps its canvas edge: a hairline

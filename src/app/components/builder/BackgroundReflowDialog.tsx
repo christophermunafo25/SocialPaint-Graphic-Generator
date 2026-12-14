@@ -93,7 +93,7 @@ export function BackgroundReflowDialog({
         style={{
           background: "var(--surface-raised)",
           border: "1px solid var(--border-strong)",
-          borderRadius: "var(--radius-xl)",
+          borderRadius: "var(--radius-card)",
         }}
         onClick={(e) => e.stopPropagation()}
       >

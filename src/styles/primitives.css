@@ -239,7 +239,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Button (2206:542) ─────────────────────────────────────────────────────
-   Small 28, Medium 36, Large 44, all at radius/sm. Neutral carries a
+   Small 28, Medium 32, Large 40, all at radius/control. Neutral carries a
    hairline edge, which sits inside the box and takes its own room, as the
    file draws it. */
 .ui-btn {
@@ -427,7 +427,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
    the hairline to border/field-hover and an invalid value to the error edge;
    every edge is drawn inside the box, so the text never shifts. Disabled has
    no edge. Focus is the global ring. Small is 28 with Body/S;
-   Medium 36 and Large 44 with Body/M.
+   Medium 32 and Large 40 with Body/M.
 
    An input's and a text area's type is set here from the style's variables,
    not with a .t-* class. The classes trim to cap height: Chromium applies
@@ -819,7 +819,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Search field (50:62): a square button that opens into a field. Large
-   is 46 at radius/chip, beside Platform Chips; Medium is 36 at radius/sm,
+   is 46 at radius/chip, beside Platform Chips; Medium is 32 at radius/control,
    beside other controls. Both are the control height plus the hairline on
    each side at Large, and hover is a fill of its own. Open, the field is 440
    or 280 wide with 16 or 12 before the glyph and 8 or 4 after the clear,
@@ -1494,7 +1494,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
 }
 
-/* ── Platform chip (53:96): 36 tall (size/control-md, its hairline edge
+/* ── Platform chip (53:96): 32 tall (size/control-md, its hairline edge
    inside) at radius/sm, so it lines up with the Medium Search Field and
    every other toolbar (CJ, 2026-11-25). It keeps its container (CJ,
    2026-11-26): action/neutral with a border/strong hairline at rest and
@@ -1644,7 +1644,7 @@ button.ui-detail-tag__value {
   color: var(--accent-warm);
 }
 
-/* ── Nav item (2213:109): a 36 row at radius/sm, the icon and label on
+/* ── Nav item (2213:109): a 32 row at radius/sm, the icon and label on
    text/item (CJ, 2026-11-25). Hover lifts them to text/primary over state/hover, and
    Selected holds them there over state/selected. The Settings rail uses the
    same item. ── */
@@ -1668,7 +1668,7 @@ button.ui-detail-tag__value {
   justify-content: center;
 }
 
-/* ── Avatar (2212:214): initials on surface/sunken, 28, 36 or 44. The
+/* ── Avatar (2212:214): initials on surface/sunken, 28, 32 or 40. The
    component draws its edge at no width, and every screen that places one
    gives it a hairline on border/subtle, so the hairline is built. ── */
 .ui-avatar {
@@ -2200,7 +2200,7 @@ button.ui-detail-tag__value {
   gap: var(--space-20);
   padding: var(--space-20);
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
   color: var(--text-primary);
 }
@@ -2502,6 +2502,10 @@ button.ui-detail-tag__value {
 .ui-skeleton[data-radius="lg"] {
   border-radius: var(--radius-lg);
 }
+/* Standing in for a field or button: the control's corner. */
+.ui-skeleton[data-radius="control"] {
+  border-radius: var(--radius-control);
+}
 .ui-skeleton[data-radius="full"] {
   border-radius: var(--radius-full);
 }
@@ -2761,7 +2765,7 @@ button.ui-detail-tag__value {
   gap: var(--space-12);
   max-width: 440px; /* as drawn (new brand, 13:2985) */
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--surface-sunken);
   color: var(--text-primary);
 }
