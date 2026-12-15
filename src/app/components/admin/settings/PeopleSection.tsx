@@ -15,6 +15,12 @@ import {
   SkeletonRows,
 } from "../../primitives";
 import { ConfirmModal } from "./SettingsConfirm";
+import {
+  TransferOwnershipModal,
+  transferCandidates,
+  useCanTransferOwnership,
+  useTransferOwnership,
+} from "./TransferOwnership";
 import { DevBackendNotice } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
 
@@ -78,6 +84,7 @@ export function PeopleSection() {
   const [busy, setBusy] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
+  const [transferTo, setTransferTo] = useState<Member | null>(null);
 
   /** Bumped after mutations so the list reloads through the same hook. */
   const [version, setVersion] = useState(0);
@@ -91,6 +98,12 @@ export function PeopleSection() {
 
   const failed = (e: unknown, fallback: string) =>
     toast(e instanceof Error && e.message ? e.message : fallback);
+
+  // Transfer ownership, the same flow as the Danger zone's, opened with the
+  // row's member chosen. Offered on every row but your own, on the
+  // Supabase backend only.
+  const canTransfer = useCanTransferOwnership();
+  const { transfer } = useTransferOwnership((msg) => msg && toast(msg));
 
   const addresses = parseInvites(email);
   const invite = async () => {
@@ -159,6 +172,13 @@ export function PeopleSection() {
         confirmLabel="Remove member"
         onCancel={() => setRemoving(null)}
         onConfirm={confirmRemove}
+      />
+      <TransferOwnershipModal
+        open={transferTo !== null}
+        candidates={transferCandidates(members, user?.id)}
+        initialTargetId={transferTo?.userId}
+        onClose={() => setTransferTo(null)}
+        onConfirm={(target) => void transfer(target)}
       />
 
       <SettingsCard
@@ -252,6 +272,18 @@ export function PeopleSection() {
                     label={`More actions for ${name}`}
                     disabled={you}
                     groups={[
+                      ...(canTransfer
+                        ? [
+                            {
+                              items: [
+                                {
+                                  label: "Transfer ownership",
+                                  onSelect: () => setTransferTo(m),
+                                },
+                              ],
+                            },
+                          ]
+                        : []),
                       {
                         items: [
                           {

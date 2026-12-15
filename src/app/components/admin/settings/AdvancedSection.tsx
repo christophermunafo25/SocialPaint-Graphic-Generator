@@ -6,17 +6,13 @@ import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { buildWorkspaceExport } from "@/lib/export/workspaceExport";
 import { toSlug } from "@/lib/companySettings";
-import {
-  Button,
-  Field,
-  Modal,
-  ModalActions,
-  ModalBody,
-  Select,
-  SettingsCard,
-  Tooltip,
-} from "../../primitives";
+import { Button, SettingsCard, Tooltip } from "../../primitives";
 import { TypedConfirmModal } from "./SettingsConfirm";
+import {
+  TransferOwnershipModal,
+  transferCandidates,
+  useTransferOwnership,
+} from "./TransferOwnership";
 import { SettingRow } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
 
@@ -97,39 +93,16 @@ function ExportRow({ onError }: { onError: OnError }) {
 }
 
 function TransferRow({ onError }: { onError: OnError }) {
-  const { company, user, isDevAuth, refresh } = useAuth();
-  const [targetId, setTargetId] = useState("");
+  const { company, user, isDevAuth } = useAuth();
   const [choosing, setChoosing] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { busy, transfer } = useTransferOwnership(onError);
   const membersState = useAsync<Member[]>(
     () => (company && !isDevAuth ? stores.people.list(company.id) : Promise.resolve([])),
     [company, isDevAuth],
   );
   const members = membersState.status === "ready" ? membersState.data : [];
-  const others = members.filter((m) => m.userId !== user?.id);
-  const target = others.find((m) => m.userId === targetId) ?? null;
+  const others = transferCandidates(members, user?.id);
 
-  const transfer = async () => {
-    setChoosing(false);
-    if (!company || !user || !target) return;
-    setBusy(true);
-    onError(null);
-    try {
-      // Promote first, then demote self — at no instant is the company
-      // without an admin.
-      if (target.role !== "admin") {
-        await stores.people.setRole(company.id, target.userId, "admin");
-      }
-      await stores.people.setRole(company.id, user.id, "member");
-      await refresh();
-    } catch (e) {
-      onError(e instanceof Error ? e.message : "Transfer failed.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const who = (m: Member) => (m.name ? `${m.name} (${m.email})` : m.email);
   // Transfer waits for someone to hand it to: disabled while you are the
   // only member (or on the local backend, which has no real accounts), its
   // Tooltip saying why (Settings card 43:3178).
@@ -151,7 +124,6 @@ function TransferRow({ onError }: { onError: OnError }) {
       aria-disabled={blocked || undefined}
       onClick={() => {
         if (blocked) return;
-        setTargetId("");
         setChoosing(true);
       }}
     >
@@ -161,34 +133,12 @@ function TransferRow({ onError }: { onError: OnError }) {
 
   return (
     <>
-      <Modal
+      <TransferOwnershipModal
         open={choosing}
-        onOpenChange={(next) => !next && setChoosing(false)}
-        title="Transfer ownership"
-        className="ui-confirm"
-      >
-        <ModalBody size="sm">
-          They become an admin and you become a member. Only they, or another admin, can give admin
-          back to you afterwards.
-        </ModalBody>
-        <Field label="New owner">
-          <Select
-            ariaLabel="New owner"
-            placeholder="Choose a member…"
-            value={targetId || undefined}
-            options={others.map((m) => ({ value: m.userId, label: who(m) }))}
-            onSelect={setTargetId}
-          />
-        </Field>
-        <ModalActions>
-          <Button kind="neutral" onClick={() => setChoosing(false)}>
-            Cancel
-          </Button>
-          <Button kind="primary" disabled={!target} onClick={() => void transfer()}>
-            Transfer
-          </Button>
-        </ModalActions>
-      </Modal>
+        candidates={others}
+        onClose={() => setChoosing(false)}
+        onConfirm={(target) => void transfer(target)}
+      />
       <SettingRow
         label="Transfer ownership"
         control={() => (reason ? <Tooltip label={reason}>{button}</Tooltip> : button)}
