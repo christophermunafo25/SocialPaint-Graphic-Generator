@@ -178,3 +178,58 @@ describe("versionName", () => {
     expect(versionName("Promo", { width: 999, height: 777 })).toBe("Promo — 999×777");
   });
 });
+
+describe("reflowTemplate — constraints (J44)", () => {
+  // A top-left field (60, 60, 300 x 90) whose guess would be start/start.
+  it("pins a top field to the bottom when it says Bottom", () => {
+    const f = field({ constraints: { vertical: "bottom" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    // Bottom gap 1080 - 150 = 930 survives at u = 1.
+    expect(out.fields[0]).toMatchObject({ x: 60, y: 1920 - 930 - 90, height: 90 });
+  });
+
+  it("stretches between both margins on Top and bottom", () => {
+    const f = field({ constraints: { vertical: "topBottom" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0]).toMatchObject({ y: 60, height: 1920 - 930 - 60 });
+  });
+
+  it("moves and sizes by the axis's own factor on Scale", () => {
+    const f = field({ constraints: { vertical: "scale" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0]).toMatchObject({ y: Math.round(60 * (16 / 9)), height: 160 });
+  });
+
+  it("keeps the guess on an axis without a constraint", () => {
+    const f = field({ x: 720, y: 900, constraints: { horizontal: "left" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0].x).toBe(720);
+    expect(out.fields[0].y).toBe(1920 - 90 - 90);
+  });
+
+  it("centers on Center whatever third the field sits in", () => {
+    const f = field({ constraints: { vertical: "center" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    // Center fraction 105 / 1080 kept on 1920.
+    expect(out.fields[0].y).toBe(Math.round((105 / 1080) * 1920 - 45));
+  });
+
+  it("keeps an aspect-locked image's size inside a stretched span", () => {
+    const f = field({
+      type: "image",
+      aspectRatio: 300 / 90,
+      constraints: { vertical: "topBottom" },
+    });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    const span = 1920 - 930 - 60;
+    expect(out.fields[0]).toMatchObject({ height: 90, y: Math.round(60 + (span - 90) / 2) });
+  });
+
+  it("ignores an unknown stored value", () => {
+    const f = field({
+      constraints: { vertical: "sideways" as unknown as "top" },
+    });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0].y).toBe(60);
+  });
+});

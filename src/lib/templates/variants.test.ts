@@ -174,6 +174,18 @@ describe("applyVariant", () => {
     });
     expect(rebound.typeStyleKey).toBe("headline-on-dark");
   });
+
+  it("applies a blend mode (J44) and keeps constraints shared", () => {
+    const base = { ...headline, constraints: { horizontal: "left" as const } };
+    const merged = applyVariant(base, {
+      ...blue,
+      overrides: {
+        headline: { blendMode: "multiply", constraints: { horizontal: "right" } },
+      } as unknown as typeof blue.overrides,
+    });
+    expect(merged.blendMode).toBe("multiply");
+    expect(merged.constraints).toEqual({ horizontal: "left" });
+  });
 });
 
 describe("applyVariantToFields / applyVariantToSchema", () => {

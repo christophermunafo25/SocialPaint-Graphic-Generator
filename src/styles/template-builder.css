@@ -2674,3 +2674,81 @@
   flex: none;
   margin: 0;
 }
+
+/* Constraints (J44): the pinned-edge widget beside the Horizontal and
+   Vertical Selects, as tall as the two of them. */
+.sp-constraints-row {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-8);
+}
+.sp-constraints-selects {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sp-constraints {
+  position: relative;
+  flex: none;
+  width: calc(var(--size-control) * 2 + var(--space-4));
+  height: calc(var(--size-control) * 2 + var(--space-4));
+  border: var(--stroke-hairline) solid var(--border-control);
+  border-radius: var(--radius-sm);
+}
+.sp-constraints__box {
+  position: absolute;
+  inset: var(--space-20);
+  border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+}
+.sp-constraints__mark {
+  position: absolute;
+  background: var(--border-control);
+  border-radius: var(--radius-full);
+}
+.sp-constraints__mark[data-on] {
+  background: var(--editor-selection);
+}
+.sp-constraints__mark[data-edge="left"],
+.sp-constraints__mark[data-edge="right"] {
+  top: 50%;
+  width: var(--space-12);
+  height: var(--stroke-focus);
+  transform: translateY(-50%);
+}
+.sp-constraints__mark[data-edge="left"] {
+  left: var(--space-4);
+}
+.sp-constraints__mark[data-edge="right"] {
+  right: var(--space-4);
+}
+.sp-constraints__mark[data-edge="top"],
+.sp-constraints__mark[data-edge="bottom"] {
+  left: 50%;
+  width: var(--stroke-focus);
+  height: var(--space-12);
+  transform: translateX(-50%);
+}
+.sp-constraints__mark[data-edge="top"] {
+  top: var(--space-4);
+}
+.sp-constraints__mark[data-edge="bottom"] {
+  bottom: var(--space-4);
+}
+.sp-constraints__mark[data-edge="hcenter"] {
+  top: calc(var(--space-20) + var(--space-4));
+  bottom: calc(var(--space-20) + var(--space-4));
+  left: 50%;
+  width: var(--stroke-focus);
+  transform: translateX(-50%);
+}
+.sp-constraints__mark[data-edge="vcenter"] {
+  left: calc(var(--space-20) + var(--space-4));
+  right: calc(var(--space-20) + var(--space-4));
+  top: 50%;
+  height: var(--stroke-focus);
+  transform: translateY(-50%);
+}

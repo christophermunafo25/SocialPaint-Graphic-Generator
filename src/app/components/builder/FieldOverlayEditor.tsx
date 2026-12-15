@@ -13,7 +13,12 @@ import {
   type Rect,
 } from "@/lib/render/layout";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
-import { cornerRadiusCss, DEFAULT_FILL_HEX, FieldBoxContent } from "../SchemaRenderer";
+import {
+  blendModeCss,
+  cornerRadiusCss,
+  DEFAULT_FILL_HEX,
+  FieldBoxContent,
+} from "../SchemaRenderer";
 import {
   innerShadowFrames,
   noiseEffects,
@@ -2391,6 +2396,9 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   height: box.height * scale,
                   zIndex: (f.zIndex ?? 0) + 2, // above the background AND group frames
                   transform: v.rotation ? `rotate(${v.rotation}deg)` : undefined,
+                  // On the box, as SchemaRenderer does: the box is the
+                  // stacking context the element paints in (J44).
+                  mixBlendMode: blendModeCss(v.blendMode),
                   // Outlines are for the element you are working with, not for
                   // every element at once — a canvas of dashed boxes hides the
                   // design it is supposed to show.

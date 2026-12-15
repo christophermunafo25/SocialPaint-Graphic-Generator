@@ -24,11 +24,15 @@ import {
   ZoomInIcon,
 } from "@/app/components/icons";
 import type {
+  BlendMode,
   CornerRadius,
+  FieldConstraints,
   FieldType,
+  HorizontalConstraint,
   TemplateField,
   TemplateVariant,
   VariantFieldOverride,
+  VerticalConstraint,
 } from "@/lib/types";
 import { VARIANT_OVERRIDE_KEYS } from "@/lib/templates/variants";
 import { IconGlyph, IconPicker } from "./IconPicker";
@@ -162,6 +166,63 @@ const gradientName = (kind: string | undefined) =>
   kind === "radial" ? "Radial gradient" : "Linear gradient";
 
 type TextSizingMode = "free" | "shrink" | "fill";
+
+/** The six drawn blend modes (J44); Normal is the property being absent. */
+const BLEND_OPTIONS: Array<{ value: BlendMode | ""; label: string }> = [
+  { value: "", label: "Normal" },
+  { value: "darken", label: "Darken" },
+  { value: "multiply", label: "Multiply" },
+  { value: "lighten", label: "Lighten" },
+  { value: "screen", label: "Screen" },
+  { value: "overlay", label: "Overlay" },
+];
+
+/** Figma's constraint set (J44); Auto is the axis being absent. */
+const H_CONSTRAINT_OPTIONS: Array<{ value: HorizontalConstraint | ""; label: string }> = [
+  { value: "", label: "Auto" },
+  { value: "left", label: "Left" },
+  { value: "right", label: "Right" },
+  { value: "leftRight", label: "Left and right" },
+  { value: "center", label: "Center" },
+  { value: "scale", label: "Scale" },
+];
+const V_CONSTRAINT_OPTIONS: Array<{ value: VerticalConstraint | ""; label: string }> = [
+  { value: "", label: "Auto" },
+  { value: "top", label: "Top" },
+  { value: "bottom", label: "Bottom" },
+  { value: "topBottom", label: "Top and bottom" },
+  { value: "center", label: "Center" },
+  { value: "scale", label: "Scale" },
+];
+
+/** The Constraints pop-up's widget: the pinned edges lit in editor/selection
+ * beside the two Selects. Left and right and Top and bottom light both
+ * edges, Center the middle line, Scale and Auto nothing. */
+function ConstraintsWidget({ constraints }: { constraints?: FieldConstraints }) {
+  const h = constraints?.horizontal;
+  const v = constraints?.vertical;
+  const marks: Array<[string, boolean]> = [
+    ["left", h === "left" || h === "leftRight"],
+    ["right", h === "right" || h === "leftRight"],
+    ["hcenter", h === "center"],
+    ["top", v === "top" || v === "topBottom"],
+    ["bottom", v === "bottom" || v === "topBottom"],
+    ["vcenter", v === "center"],
+  ];
+  return (
+    <div className="sp-constraints" aria-hidden>
+      <span className="sp-constraints__box" />
+      {marks.map(([edge, on]) => (
+        <span
+          key={edge}
+          className="sp-constraints__mark"
+          data-edge={edge}
+          data-on={on || undefined}
+        />
+      ))}
+    </div>
+  );
+}
 
 /** The inspector for the selected element (322:380): its header, then
  * Design and Field. Design holds the frame's Text, Image and Fill sections
@@ -473,6 +534,51 @@ export function FieldInspector(props: FieldInspectorProps) {
       value={merged.opacity ?? 100}
       onCommit={(v) => look({ opacity: v === undefined || v >= 100 ? undefined : v })}
     />
+  );
+
+  /** Blend mode (J44): beside Opacity in Layer, and in a variation's own
+   * section, where it writes the look's override. Normal clears it. */
+  const blendField = (
+    <Select
+      ariaLabel="Blend mode"
+      value={merged.blendMode ?? ""}
+      options={BLEND_OPTIONS}
+      onSelect={(mode) => look({ blendMode: (mode || undefined) as BlendMode | undefined })}
+    />
+  );
+
+  /** Constraints (J44): how the element holds its place on a new canvas
+   * shape. Auto keeps the guess from where it sits. */
+  const setConstraint = (patch: FieldConstraints) => {
+    const next: FieldConstraints = { ...field.constraints, ...patch };
+    if (!next.horizontal) delete next.horizontal;
+    if (!next.vertical) delete next.vertical;
+    onChange({ constraints: next.horizontal || next.vertical ? next : undefined });
+  };
+  const constraintRows = (
+    <PropertyRow label="Constraints">
+      <div className="sp-constraints-row">
+        <ConstraintsWidget constraints={field.constraints} />
+        <div className="sp-constraints-selects">
+          <Select
+            ariaLabel="Horizontal constraint"
+            value={field.constraints?.horizontal ?? ""}
+            options={H_CONSTRAINT_OPTIONS}
+            onSelect={(h) =>
+              setConstraint({ horizontal: (h || undefined) as HorizontalConstraint | undefined })
+            }
+          />
+          <Select
+            ariaLabel="Vertical constraint"
+            value={field.constraints?.vertical ?? ""}
+            options={V_CONSTRAINT_OPTIONS}
+            onSelect={(v) =>
+              setConstraint({ vertical: (v || undefined) as VerticalConstraint | undefined })
+            }
+          />
+        </div>
+      </div>
+    </PropertyRow>
   );
 
   /** The brand type style binding and its rules. Text in the base panel; the
@@ -795,6 +901,7 @@ export function FieldInspector(props: FieldInspectorProps) {
             }
           />
         </PropertyRow>
+        {!inStack && constraintRows}
         {!inStack && (
           <PropertyRow label="Anchor">
             <Select
@@ -1248,6 +1355,7 @@ export function FieldInspector(props: FieldInspectorProps) {
             onChange={(next) => variantMode.onOverride({ hidden: next || undefined })}
           />
           <PropertyRow label="Opacity">{opacityField}</PropertyRow>
+          <PropertyRow label="Blend">{blendField}</PropertyRow>
           {isText && typeStyleRows}
           {hasOverride && (
             <Button kind="neutral" size="sm" onClick={() => variantMode.onOverride(null)}>
@@ -1429,6 +1537,7 @@ export function FieldInspector(props: FieldInspectorProps) {
       {!variantMode && (
         <InspectorSection id="layer" title="Layer">
           <PropertyRow label="Opacity">{opacityField}</PropertyRow>
+          <PropertyRow label="Blend">{blendField}</PropertyRow>
         </InspectorSection>
       )}
 

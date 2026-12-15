@@ -147,6 +147,7 @@ const VARIANT_OVERRIDE_KEYS = [
   "textGradient",
   "typeStyleKey",
   "opacity",
+  "blendMode",
   "staticValue",
   "effects",
   "hidden",
