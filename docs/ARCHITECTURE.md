@@ -671,6 +671,21 @@ the two agree about the room: copy as long as the limit, in the sample's
 own letters, is copy the measurement accepts. A limit counts characters and
 the room is in pixels, so a value inside it in wider letters can still
 measure too long.
+A stack changes that room: a pill in a row pushes its neighbours and is
+bounded by the canvas. The fill page stops typing at the limit, so when the
+editor makes a stack (⇧A, or the Auto layout switch on a plain group) a
+pill's limit that is exactly what its old room held is measured again in
+the stack and raised, in the same history entry
+(`limitsRaisedByStack` in `src/lib/templates/stackLimits.ts`). The pills
+of one stack share its room, so they are measured together, with
+everything else members type into the stack at its own limit: all of them
+at their limits at once still fit, which matters because the fill page has
+no guard but the limit. A limit that is anything else was chosen and
+stays, no limit is lowered, a pill whose face is not loaded is not
+measured, and a stack that shrinks its text to fit is left alone. A layer's
+`max` key the import had to lower reads like a measured limit once it has
+landed; the editor remembers those for the session and never raises such a
+pill past its key, and after a reload that is no longer known.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that
 measurement, the server rewrites only those, and the result is measured
