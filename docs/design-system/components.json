@@ -1531,9 +1531,9 @@
         "Use-case filters: use Chip."
       ],
       "api": "State Default | Hover | Selected. Label (text).",
-      "states": "32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16.",
+      "states": "32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16 and the label in Label/S, sentence case, not all caps (CJ, 2026-12-14).",
       "accessibility": "role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.",
-      "tokens": "action/neutral, border/strong, state/selected, radius/sm.",
+      "tokens": "action/neutral, border/strong, state/selected, radius/sm, Label/S.",
       "code": {
         "component": "PlatformChip",
         "file": "src/app/components/primitives/Chips.tsx",

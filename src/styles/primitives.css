@@ -1711,7 +1711,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
    every other toolbar (CJ, 2026-11-25). It keeps its container (CJ,
    2026-11-26): action/neutral with a border/strong hairline at rest and
    action/neutral-hover on hover. The mark at 16 with no tile, the label in
-   Label/XS, 8 apart, 12 in from the edge. Selected, it takes state/selected
+   Label/S in sentence case (CJ, 2026-12-14), 8 apart, 12 in from the edge. Selected, it takes state/selected
    under text/primary with its edge in its own fill. No chevron, since a
    chip opens no menu (CJ, 2026-11-26). ── */
 .ui-platform-chip {

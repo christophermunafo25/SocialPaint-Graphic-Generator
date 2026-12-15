@@ -632,11 +632,11 @@ Picks a platform.
 
 **Properties.** State Default | Hover | Selected. Label (text).
 
-**States and look.** 32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16.
+**States and look.** 32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16 and the label in Label/S, sentence case, not all caps (CJ, 2026-12-14).
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** action/neutral, border/strong, state/selected, radius/sm.
+**Tokens.** action/neutral, border/strong, state/selected, radius/sm, Label/S.
 
 **Code notes.** platform, selected; PlatformLogo.
 
