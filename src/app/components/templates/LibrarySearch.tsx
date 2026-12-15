@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SearchField } from "../primitives";
 import { cx } from "../primitives/cx";
 
@@ -26,7 +26,13 @@ export function LibrarySearch({
   size = "md",
   shortcut = true,
   className,
+  startOpen = false,
+  onClosed,
 }: {
+  /** Opens with the field focused (the Phone header's Search action). */
+  startOpen?: boolean;
+  /** The field closed empty. */
+  onClosed?(): void;
   value: string;
   onChange(next: string): void;
   /** The field's name; History's is "Search chats". */
@@ -40,7 +46,11 @@ export function LibrarySearch({
   className?: string;
 }) {
   const [draft, setDraft] = useState(value);
-  const [open, setOpen] = useState(value !== "");
+  const [open, setOpen] = useState(startOpen || value !== "");
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (startOpen) root.current?.querySelector("input")?.focus();
+  }, [startOpen]);
 
   useEffect(() => setDraft(value), [value]);
   // A committed query arriving from outside reopens the field.
@@ -56,11 +66,15 @@ export function LibrarySearch({
 
   return (
     <div
+      ref={root}
       className={cx("sp-lib-search", className)}
       onBlur={(e) => {
         const next = e.relatedTarget as Node | null;
         if (next && e.currentTarget.contains(next)) return;
-        if (draft === "" && value === "") setOpen(false);
+        if (draft === "" && value === "") {
+          setOpen(false);
+          onClosed?.();
+        }
       }}
     >
       <SearchField

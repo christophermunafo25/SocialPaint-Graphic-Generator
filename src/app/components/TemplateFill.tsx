@@ -18,6 +18,8 @@ import { celebrate } from "@/lib/celebrate";
 import { openLinkedInComposer } from "@/lib/share/linkedin";
 import { DownloadIcon } from "@/app/components/icons";
 import { DetailsPanel } from "./details/DetailsPanel";
+import { ActionBar } from "./mobile/ActionBar";
+import { useNarrowViewport } from "@/lib/viewport";
 import { Button, FooterLinks, Toast, focusFirstInvalid } from "./primitives";
 import { PublicFillView, type PublicHead } from "../public/PublicFillView";
 
@@ -95,6 +97,8 @@ export function TemplateFill({
    * the VALUES: they are keyed by fieldKey, which every variation shares,
    * so switching keeps every entry. */
   const multiLook = hasVariants(template);
+  /** Below 1024 Download is the Action bar's (Phone/Fill, 2054:544). */
+  const narrow = useNarrowViewport();
   const [variantId, setVariantId] = useState<string | null>(null);
   const look = getVariant(template, variantId);
   /** The schema as the chosen variation renders it: the form reads from
@@ -394,10 +398,16 @@ export function TemplateFill({
               : null
           }
           formRef={formRef}
-          footerLead={footer}
-          footer={actions}
+          footerLead={narrow ? undefined : footer}
+          footer={narrow ? undefined : actions}
         />
       </div>
+      {narrow && (
+        <ActionBar label="Download">
+          {footer}
+          {actions}
+        </ActionBar>
+      )}
     </>
   );
 }

@@ -19,6 +19,9 @@ export interface SheetProps {
   returnFocus?: React.RefObject<HTMLElement | null>;
   closeLabel?: string;
   className?: string;
+  /** The control that opens it. Radix hands it aria-expanded and gives
+   * focus back to it on close. */
+  trigger?: React.ReactElement;
 }
 
 /** Sheet (Figma 2053:197): a panel that rises from the bottom of a phone
@@ -37,12 +40,15 @@ export function Sheet({
   returnFocus,
   closeLabel = "Close",
   className,
+  trigger,
 }: SheetProps) {
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    // Only the grabber and header start a drag, so the list still scrolls.
+    // Only the grabber and header start a drag, so the list still scrolls;
+    // Close keeps its own press.
+    if ((e.target as HTMLElement).closest("button")) return;
     start.current = e.clientY;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
   };
@@ -60,6 +66,7 @@ export function Sheet({
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay className="sp-sheet-backdrop" />
         <Dialog.Content
