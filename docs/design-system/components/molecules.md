@@ -1519,7 +1519,7 @@ A headline number for Insights.
 
 **Properties.** Series Green | Blue | Purple | None. Label, Value, Comparison (text). Show sparkline (boolean).
 
-**States and look.** Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer.
+**States and look.** Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer. The footer fills the card and wraps: when the card is narrow (two to a row on phones), the comparison drops under the Delta pill, 8 below it.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
