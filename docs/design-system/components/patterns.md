@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 74 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 73 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -45,7 +45,6 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
 | [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
 | [Post preview](#post-preview) | Home | Spec | `PublicFillView` |
-| [Insights summary](#insights-summary) | Insights | Spec | `InsightsSummary` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
@@ -1399,33 +1398,6 @@ The post as the visitor's network will see it, on the public link page's stage.
 **Code notes.** The sp-pub__post article.
 
 ## Insights
-
-<a id="insights-summary"></a>
-
-### Insights summary
-
-**Spec** · Figma `41:2646` · Code `InsightsSummary` in `src/app/components/admin/insights/InsightsSummary.tsx` · Route `/insights`
-
-A written summary of the period.
-
-**Use**
-
-- Three sentences built from the numbers on the page; figures in Medium weight.
-
-**Avoid**
-
-- A photo behind text.
-- Claims the data does not support.
-
-**Properties.** No properties.
-
-**States and look.** wash/green surface with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). The heading in Label/L over the window's dates, then up to three sentences in Body/L with the figures in Medium. The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Tokens.** wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.
-
-**Code notes.** heading, dates, sentences (digestSentences in src/lib/insights/digest.ts).
 
 <a id="insights-filters"></a>
 

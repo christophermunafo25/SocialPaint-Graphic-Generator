@@ -22,16 +22,16 @@ import {
   type InsightsMetric,
   type InsightsRange,
 } from "@/lib/insights/buildInsights";
-import { digestHeading, digestSentences, windowDates } from "@/lib/insights/digest";
+import { windowDates } from "@/lib/insights/digest";
 import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { routeToUrl, useRouter, type Route } from "../../router";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
 import { Button, PageHeader, Skeleton } from "../primitives";
 import { useLinkClick } from "./brand/useLinkClick";
+import { isLinkLive } from "./LinkTable";
 import { ChangeBadge, changeCopy } from "./insights/ChangeBadge";
 import { StatCard } from "./insights/StatCard";
-import { InsightsSummary } from "./insights/InsightsSummary";
 import { KPIS } from "./insights/kpis";
 import { TrendCard } from "./insights/TrendCard";
 import { RankedListCard } from "./insights/RankedListCard";
@@ -58,8 +58,9 @@ const TITLE = "Insights & Analytics";
 type DashboardRoute = Extract<Route, { name: "dashboard" }>;
 
 /** Insights & Analytics (library screen 2130:9365; PHASE-L10.md): the
- * filters with Export CSV, the summary, the Stat row, the Chart card beside
- * Top templates, and Public links. The range and the filters live in the URL; every number
+ * filters with Export CSV, the Stat row, the Chart card beside Top
+ * templates, and Public links. The 30-day summary is gone (CJ,
+ * 2026-12-15). The range and the filters live in the URL; every number
  * compares with the previous window of the same length. Events are
  * recorded in SchemaRenderer and the public link functions; this page
  * only reads. */
@@ -318,9 +319,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
           if (l.revokedAt) return false;
           if (filtered && !scopedTemplateIds.has(l.templateId)) return false;
           const link = linkById.get(l.linkId);
-          if (link?.expiresAt && Date.parse(link.expiresAt) <= now) return false;
-          if (link && link.useCap !== null && link.useCount >= link.useCap) return false;
-          return true;
+          return !link || isLinkLive(link, now);
         })
       : [];
   const expiries = linkList ? new Map(linkList.map((l) => [l.id, l.expiresAt])) : null;
@@ -330,17 +329,6 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
       {insights && (
         <div className="sp-in-content" aria-busy={refreshing || undefined}>
           {filterRow}
-
-          <InsightsSummary
-            heading={digestHeading(loaded.range)}
-            dates={windowDates(insights.window, loaded.range)}
-            sentences={digestSentences(
-              insights,
-              loaded.range,
-              filters,
-              filters.member ? labelOf(memberOptions, filters.member) : undefined,
-            )}
-          />
 
           <div className="sp-in-results">
             <div className="sp-in-stats">
