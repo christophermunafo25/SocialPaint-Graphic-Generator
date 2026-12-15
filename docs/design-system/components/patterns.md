@@ -95,7 +95,8 @@ One Brand Studio section on its home page.
 
 **Use**
 
-- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid.
+- Colors, Logos, Fonts, Type styles, Images, Import in a three-column grid on desktop, Layout Tile.
+- On phones they stack one per row as framed cards, Layout Card (J65): surface/card with Elevation/Card at radius/card, 8 padding, the cover inside at radius/xl, and the title, count and chevron inside the card under it.
 - Ready covers are SocialPaint brand art, the same for every workspace (J42): one brand family per section (Colors green, Logos and Import blue, Fonts violet and pink, Type styles purple, Images pink to peach) on a soft field of that family, with one oversized card that says what the section holds.
 
 **Avoid**
@@ -104,13 +105,13 @@ One Brand Studio section on its home page.
 - Text straight on the field: it always sits on a card.
 - Flat cards: each card carries a 6 white edge at 45% and a shadow for its layer, Elevation/Overlay on a lower card and Elevation/Floating on the top one.
 
-**Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty).
+**Properties.** Section Colors | Logos | Fonts | Type styles | Images | Import. State Ready | Empty (Import has no Empty). Layout Tile | Card.
 
-**States and look.** Thumbnail first: the cover carries a border/raised hairline at radius/card; title and count under it. Covers stay in Light in both themes, like the art they are. Empty keeps the gray cover with what to add and Not set up in feedback/warning-text.
+**States and look.** Tile (desktop) is thumbnail first: the cover carries a border/raised hairline at radius/card, with the title and count under it and no frame. Card (phones) frames the same cover and copy in a card (J65). Covers stay in Light in both themes, like the art they are. Empty keeps the gray cover with what to add and Not set up in feedback/warning-text.
 
 **Accessibility.** The tile is a link to its section.
 
-**Tokens.** green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, Elevation/Overlay, Elevation/Floating, surface/raised, border/raised, radius/card, feedback/warning-text.
+**Tokens.** green/*, blue/*, pink/*, purple/*, warm/* (the brand families), alpha/white-45, Elevation/Overlay, Elevation/Floating, Elevation/Card, surface/raised, surface/card, border/raised, radius/card, radius/xl, space/8, space/16, feedback/warning-text.
 
 <a id="setup-banner"></a>
 
