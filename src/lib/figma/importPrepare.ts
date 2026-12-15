@@ -6,8 +6,8 @@
 // builder, the fidelity replay and vitest run the same code.
 
 import type { BrandKit, ImportIntentReport, ImportIssue, TemplateField } from "../types";
-import { clampToPalette, resolveFieldStyle } from "../brand/resolveStyle";
-import { characterBudget } from "../generate/measureProposal";
+import { clampToPalette, resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
+import { characterBudget, type MeasurableSchema } from "../generate/measureProposal";
 import {
   DEFAULT_FONT_SIZE,
   DEFAULT_LINE_HEIGHT,
@@ -115,6 +115,22 @@ function longSample(field: TemplateField): string {
   return out;
 }
 
+/** A pill's measured character limit in a template: the most of its own
+ * copy that measures as fitting where it stands, as it paints. Outside a
+ * stack that is the room it has (plateRoom); in a stack it is what the
+ * stack can hold before it leaves the canvas. The import gives a pill this
+ * limit, and the editor measures it again when a pill joins a stack
+ * (../templates/stackLimits.ts). */
+export function pillLimit(
+  scene: MeasurableSchema,
+  field: TemplateField,
+  style: ResolvedFieldStyle,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+): number {
+  return characterBudget(scene, {}, kit, measure, field, style, longSample(field));
+}
+
 /** The floor a character limit is measured at when a field has no floor of
  * its own. Such a field shrinks to the 18px default (CJ, 2026-10-04), which
  * fits a member's longer copy, but a limit measured there would let a
@@ -177,7 +193,7 @@ export function measureLimits(
       // A multiline plate hugs its height, so only its keys bound it.
       if (field.type === "multiline") return field;
       // A pill never shrinks: measured where it stands, as it paints.
-      budget = characterBudget(scene, {}, opts.kit, opts.measure, field, style, longSample(field));
+      budget = pillLimit(scene, field, style, opts.kit, opts.measure);
     } else {
       const probeStyle =
         style.minFontScale === undefined && style.minFontSizePx === undefined
@@ -298,7 +314,7 @@ const MAX_NAMED = 4;
 
 /** "Headline", "Headline and Photo", "Headline, Call to action and Photo",
  * and past four names, the rest as a count. */
-function nameList(names: string[]): string {
+export function nameList(names: string[]): string {
   const shown = names.slice(0, MAX_NAMED);
   const rest = names.length - shown.length;
   if (rest > 0) return `${shown.join(", ")} and ${rest} more`;

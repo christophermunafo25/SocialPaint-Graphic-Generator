@@ -237,7 +237,7 @@ export function fitsInContext(
 /** Safety margin on a measured budget: the repair writes DIFFERENT glyphs
  * than the ones measured, so the budget backs off rather than handing the
  * model a limit that only the failed value's exact letters could meet. */
-const BUDGET_MARGIN = 0.9;
+export const BUDGET_MARGIN = 0.9;
 
 /** characterBudget with the template's rooms already in hand. */
 function budgetWith(

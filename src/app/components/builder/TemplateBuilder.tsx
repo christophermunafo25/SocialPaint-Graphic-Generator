@@ -125,6 +125,7 @@ import {
 } from "@/lib/figma/importPrepare";
 import { isFigmaNodeUrl } from "@/lib/figma/figmaUrl";
 import {
+  familyLoadedNow,
   fieldsFontUsage,
   fontUsageLoaded,
   loadGoogleFonts,
@@ -184,6 +185,11 @@ import { aspectRatioOf, classifySize } from "@/lib/templates/platforms";
 import { CrumbRename } from "./CrumbRename";
 import { PublishDialog, PublishedDialog } from "./PublishDialog";
 import { limitOverflows } from "@/lib/templates/publishChecks";
+import {
+  limitsRaisedByStack,
+  raisedLimitsNotice,
+  withRaisedLimits,
+} from "@/lib/templates/stackLimits";
 import { BackgroundReflowDialog } from "./BackgroundReflowDialog";
 import { ShortcutsPanel } from "./ShortcutsPanel";
 import { AlignControls } from "./AlignControls";
@@ -219,6 +225,10 @@ const TOOL_ORDER: Array<{
  * the variations above (16 + 44 + 16), the tools on the left (16 + 40 + 16)
  * and the selects below (16 + 28 + 16). */
 const STAGE_FIT_INSETS = { top: 76, right: 72, bottom: 60, left: 72 };
+
+/** A limit is only measured in a face that is here to measure. */
+const faceLoadedNow = (style: { fontFamily?: string }): boolean =>
+  familyLoadedNow(style.fontFamily);
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -916,12 +926,13 @@ export function TemplateBuilder({
    * frame flashes on the canvas, the group is selected (so the inspector
    * shows it), and a toast names what just happened. */
   const announceGroup = useCallback(
-    (g: LayoutGroup) => {
+    (g: LayoutGroup, also = "") => {
       setSelectedIds([groupChildRef(g.id)]);
       setFlashGroupId(g.id);
       window.clearTimeout(flashTimer.current);
       flashTimer.current = window.setTimeout(() => setFlashGroupId(null), 1600);
-      showNotice(`Grouped ${g.children.length} elements as “${g.name}”`, 5000);
+      const grouped = `Grouped ${g.children.length} elements as “${g.name}”`;
+      showNotice(also ? `${grouped}. ${also}` : grouped, 5000);
     },
     [showNotice],
   );
@@ -1247,14 +1258,35 @@ export function TemplateBuilder({
   const [pendingStack, setPendingStack] = useState<{ name: string; next: LayoutGroup } | null>(
     null,
   );
+  /** By field id, the `max` a layer was keyed with where this session's
+   * import had to lower it to fit. Once landed such a limit reads like a
+   * measured one, so this is what keeps a stack from raising it past its
+   * key. Nothing on a template records it, so a reload forgets it. */
+  const keyedMaxRef = useRef(new Map<string, number>());
   const applyStackConversion = useCallback(
     (next: LayoutGroup) => {
+      const swapIn = (all: LayoutGroup[] | undefined) =>
+        (all ?? []).map((g) => (g.id === next.id ? next : g));
+      // A pill's measured limit follows it into the stack, in the same
+      // history entry.
+      const raised = limitsRaisedByStack(
+        draft,
+        { ...draft, layoutGroups: swapIn(draft.layoutGroups) },
+        next,
+        kit,
+        // A fresh measurer, as the import takes for limits: the shared one
+        // may hold widths from before a face arrived.
+        createCanvasMeasurer(),
+        { canMeasure: faceLoadedNow, ceilings: keyedMaxRef.current },
+      );
       setDraft((d) => ({
         ...d,
-        layoutGroups: (d.layoutGroups ?? []).map((g) => (g.id === next.id ? next : g)),
+        fields: withRaisedLimits(d.fields, raised),
+        layoutGroups: swapIn(d.layoutGroups),
       }));
+      if (raised.length) showNotice(raisedLimitsNotice(raised), 5000);
     },
-    [setDraft],
+    [draft, kit, setDraft, showNotice],
   );
   const setGroupMode = useCallback(
     (id: string, nextMode: "free" | "stack") => {
@@ -1290,10 +1322,22 @@ export function TemplateBuilder({
   const [pendingNewStack, setPendingNewStack] = useState<LayoutGroup | null>(null);
   const addStack = useCallback(
     (g: LayoutGroup) => {
-      setDraft((d) => ({ ...d, layoutGroups: [...(d.layoutGroups ?? []), g] }));
-      announceGroup(g);
+      const raised = limitsRaisedByStack(
+        draft,
+        { ...draft, layoutGroups: [...(draft.layoutGroups ?? []), g] },
+        g,
+        kit,
+        createCanvasMeasurer(),
+        { canMeasure: faceLoadedNow, ceilings: keyedMaxRef.current },
+      );
+      setDraft((d) => ({
+        ...d,
+        fields: withRaisedLimits(d.fields, raised),
+        layoutGroups: [...(d.layoutGroups ?? []), g],
+      }));
+      announceGroup(g, raisedLimitsNotice(raised));
     },
-    [setDraft, announceGroup],
+    [draft, kit, setDraft, announceGroup],
   );
 
   /** ⇧A: auto layout in one step. One plain group alone turns its auto
@@ -2296,6 +2340,16 @@ export function TemplateBuilder({
         missingFonts,
         context,
       });
+      for (const declared of intent?.limits ?? []) {
+        const landed = prepared.fields.find((f) => f.id === declared.fieldId);
+        if (
+          declared.max !== undefined &&
+          landed?.maxLength !== undefined &&
+          landed.maxLength < declared.max
+        ) {
+          keyedMaxRef.current.set(declared.fieldId, declared.max);
+        }
+      }
       return { ...prepared, missingFonts };
     } catch (e) {
       console.error("Import preparation failed", e);
