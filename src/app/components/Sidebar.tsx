@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from "react";
-import {
-  ChevronDownIcon,
-  MoonIcon,
-  SettingsIcon,
-  SidebarIcon,
-  SunIcon,
-} from "@/app/components/icons";
+import { ChevronDownIcon, SettingsIcon, SidebarIcon } from "@/app/components/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useColorScheme } from "@/lib/colorScheme";
 import { useRouter, type Route } from "../router";
 import { useChrome } from "./layout/ChromeContext";
 import { settingsSectionsFor } from "./admin/settings/settingsSections";
@@ -79,36 +72,6 @@ const NAV: NavDef[] = [
 /** The nav items a role sees. */
 export function navFor(role: "admin" | "member"): NavDef[] {
   return NAV.filter((item) => role === "admin" || !item.adminOnly);
-}
-
-/** The sun in Light and the moon in Dark. The icon button shows the one
- * for the nearest theme. */
-const THEME_GLYPHS = { light: SunIcon, dark: MoonIcon };
-
-/** The light and dark quick toggle. It writes the same colour scheme
- * Settings' System / Light / Dark control does, so the two always agree.
- * Ghost Small beside Collapse in the header (10:189), above Settings on the
- * collapsed rail, and in the mobile bar. */
-function SidebarThemeToggle({ tooltip = false }: { tooltip?: boolean }) {
-  const { resolved, setScheme } = useColorScheme();
-  const next = resolved === "dark" ? "light" : "dark";
-  const label = `Switch to ${next} mode`;
-  const button = (
-    <IconButton
-      variant="ghost"
-      size="sm"
-      icon={THEME_GLYPHS}
-      label={label}
-      onClick={() => setScheme(next)}
-    />
-  );
-  return tooltip ? (
-    <Tooltip label={label} placement="right">
-      {button}
-    </Tooltip>
-  ) : (
-    button
-  );
 }
 
 const ROLE_LABEL = { admin: "Admin", member: "Member" } as const;
@@ -204,7 +167,7 @@ function WorkspaceSwitcher({
 
 /** The account row (8:256): the 30 avatar, the name in Label/M over the role
  * in Caption/M, and Settings, 12 apart, selected while Settings shows. The
- * collapsed rail draws the theme toggle over Settings instead (10:189). */
+ * theme is chosen in Settings alone (CJ, 2026-12-15). */
 function SidebarAccount({
   collapsed,
   onOpenSettings,
@@ -259,7 +222,7 @@ function SidebarAccount({
 /** App-shell navigation. At 1024 and wider: the Sidebar (10:189), flush on
  * surface/shell with a border/subtle hairline on its right, open at
  * layout/sidebar-width (240) or collapsed to the 68 rail of icons. Narrower: no
- * rail, a slim top bar with the lockup, the theme toggle and a menu button,
+ * rail, a slim top bar with the lockup and a menu button,
  * the nav dropping down over a scrim (no frame draws it; it keeps its
  * earlier behavior on the new tokens). SocialPaint product UI: tenant
  * brand kits never recolour it. */
@@ -376,7 +339,6 @@ export function Sidebar() {
               <BrandLockup height={18} />
             </button>
             <div className="sp-mobilebar__end">
-              <SidebarThemeToggle />
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-expanded={menuOpen}
@@ -462,10 +424,7 @@ export function Sidebar() {
               >
                 <BrandLockup height={18} />
               </button>
-              <div className="sp-shell-panel__utility">
-                <SidebarThemeToggle />
-                {collapseButton}
-              </div>
+              <div className="sp-shell-panel__utility">{collapseButton}</div>
             </>
           )}
         </div>
@@ -478,7 +437,6 @@ export function Sidebar() {
         </nav>
 
         <div className="sp-shell-panel__foot">
-          {collapsed && <SidebarThemeToggle tooltip />}
           <SidebarAccount collapsed={collapsed} onOpenSettings={openSettings} />
         </div>
       </aside>
