@@ -3,6 +3,7 @@ import type { LayoutGroup, TemplateField } from "@/lib/types";
 import type { LineMeasurer } from "@/lib/render/autoFit";
 import { computeLayout } from "@/lib/render/layout";
 import {
+  asksBeforeStacking,
   conversionShift,
   deriveFreeGroup,
   deriveGroup,
@@ -125,6 +126,38 @@ describe("deriveGroup", () => {
         measure,
       }),
     ).toBeNull();
+  });
+
+  it("refuses a group that already sits inside another", () => {
+    // The Layers panel can select a nested group. A second parent would
+    // claim children the first one places.
+    const c = mkField({ fieldKey: "c", y: 400 });
+    const inner: LayoutGroup = {
+      id: "inner",
+      name: "Inner",
+      direction: "vertical",
+      gap: 24,
+      anchor: "start",
+      align: "start",
+      x: 100,
+      y: 100,
+      crossSize: 400,
+      children: ["a", "b"],
+    };
+    const outer: LayoutGroup = { ...inner, id: "outer", name: "Outer", children: ["group:inner"] };
+    const input = {
+      fields: [a, b, c],
+      groups: [inner, outer],
+      fieldIds: [c.id],
+      groupIds: ["inner"],
+      layout: layoutOf([a, b, c], [inner, outer]),
+      kit: null,
+      measure,
+    };
+    expect(deriveGroup(input)).toBeNull();
+    expect(deriveFreeGroup(input)).toBeNull();
+    // Its parent is free to join a new group.
+    expect(deriveGroup({ ...input, groupIds: ["outer"] })).not.toBeNull();
   });
 
   it("nests a selected group as a child", () => {
@@ -449,17 +482,22 @@ describe("adding auto layout to a selection", () => {
   // it would move what it holds before anything is written.
   const box = (fieldKey: string, x: number, y = 100) =>
     mkField({ fieldKey, type: "shape", x, y, width: 100, height: 60 });
+  const stackOf = (
+    fields: TemplateField[],
+    groups: LayoutGroup[],
+    fieldIds: string[],
+    groupIds: string[],
+    layout: ReturnType<typeof layoutOf>,
+  ) => deriveGroup({ fields, groups, fieldIds, groupIds, layout, kit: null, measure })!;
   const ask = (fields: TemplateField[]) => {
     const layout = layoutOf(fields);
-    const stack = deriveGroup({
+    const stack = stackOf(
       fields,
-      groups: [],
-      fieldIds: fields.map((f) => f.id),
-      groupIds: [],
+      [],
+      fields.map((f) => f.id),
+      [],
       layout,
-      kit: null,
-      measure,
-    })!;
+    );
     const shift = newStackShift(stack, { fields, ...canvas }, layout, null, measure);
     return { stack, shift };
   };
@@ -474,25 +512,178 @@ describe("adding auto layout to a selection", () => {
   });
 
   it("stays under the asking point for the rounding of a real row", () => {
-    // Gaps of 12 and 13 become one gap of 13 (12.5 rounded), and the last
-    // box moves half a pixel: nothing anyone would see.
+    // Gaps of 12 and 13 become one gap of 13 (12.5 rounded), so the two
+    // later boxes move a pixel each: nothing anyone would see.
     const { stack, shift } = ask([box("a", 100), box("b", 212), box("c", 325)]);
     expect(stack.gap).toBe(13);
-    expect(shift).toBeGreaterThan(0);
-    expect(shift).toBeLessThanOrEqual(STACK_ASK_PX);
+    expect(shift).toBe(1);
+    expect(asksBeforeStacking(shift)).toBe(false);
   });
 
-  it("says how far an uneven row would move, past the asking point", () => {
+  it("asks between a 2px and a 2.5px move", () => {
+    // Every gap of 12.5 becomes 13, so each box moves half a pixel further
+    // than the one before it: the fifth by 2 and the sixth by 2.5.
+    const lastMove = (count: number, gap = 12.5) =>
+      ask(Array.from({ length: count }, (_, i) => box(`r${count}_${i}`, 100 + i * (100 + gap))))
+        .shift;
+    expect(lastMove(5)).toBe(2);
+    expect(asksBeforeStacking(lastMove(5))).toBe(false);
+    expect(lastMove(6)).toBe(2.5);
+    expect(asksBeforeStacking(lastMove(6))).toBe(true);
+    // Gaps of 12.3 become 12, and the eighth box moves 2.1.
+    expect(lastMove(8, 12.3)).toBeCloseTo(2.1, 6);
+    expect(asksBeforeStacking(lastMove(8, 12.3))).toBe(true);
+    expect(asksBeforeStacking(STACK_ASK_PX)).toBe(false);
+  });
+
+  it("says how far an uneven row or column would move, past the asking point", () => {
     // Gaps of 10 and 50 become one gap of 30, so the middle box moves 20.
-    const { stack, shift } = ask([box("a", 100), box("b", 210), box("c", 360)]);
-    expect(stack.gap).toBe(30);
-    expect(shift).toBe(20);
-    expect(shift).toBeGreaterThan(STACK_ASK_PX);
+    const row = ask([box("a", 100), box("b", 210), box("c", 360)]);
+    expect(row.stack.gap).toBe(30);
+    expect(row.shift).toBe(20);
+    expect(asksBeforeStacking(row.shift)).toBe(true);
+    const column = ask([box("d", 100, 100), box("e", 100, 170), box("f", 100, 280)]);
+    expect(column.stack.direction).toBe("vertical");
+    expect(column.stack.gap).toBe(30);
+    expect(column.shift).toBe(20);
   });
 
   it("says so for elements that are not lined up at all", () => {
     const { shift } = ask([box("a", 100, 100), box("b", 180, 150), box("c", 420, 400)]);
-    expect(shift).toBeGreaterThan(STACK_ASK_PX);
+    expect(asksBeforeStacking(shift)).toBe(true);
+  });
+
+  it("measures text where it paints at rest, on its placeholders", () => {
+    // Three labels whose runs sit 20 apart. Laid out on anything but their
+    // placeholders the runs would be other widths and the row would move.
+    const label = (fieldKey: string, placeholder: string, x: number) =>
+      mkField({ fieldKey, placeholder, x, width: placeholder.length * 15 });
+    const { stack, shift } = ask([
+      label("a", "one", 100),
+      label("b", "three", 165),
+      label("c", "five5", 260),
+    ]);
+    expect(stack.direction).toBe("horizontal");
+    expect(stack.gap).toBe(20);
+    expect(shift).toBe(0);
+  });
+
+  describe("a turned or mirrored line", () => {
+    // "hello" is 75 wide at 30px in a 400 wide box, so its run sits 162.5
+    // left of the box's centre. A row gives it a rect that hugs the run, and
+    // the renderer turns and mirrors an element about its rect's centre.
+    const line = (fieldKey: string, x: number, over: Partial<TemplateField> = {}) =>
+      mkField({ fieldKey, placeholder: "hello", x, verticalAlign: "middle", ...over });
+    const row = (middle: Partial<TemplateField>, every: Partial<TemplateField> = {}) =>
+      ask([line("a", 100, every), line("b", 520, { ...every, ...middle }), line("c", 940, every)]);
+
+    it("is measured where it paints, not at its unturned corner", () => {
+      // The three runs are evenly spaced, so no unturned corner moves.
+      expect(row({}).shift).toBe(0);
+      // A quarter turn about the box's centre paints the run 162.5 above
+      // that centre; about its own centre, back in the row.
+      expect(row({ rotation: 90 }).shift).toBeCloseTo(162.5, 6);
+      // Mirrored in the box the run paints at its far end, 325 away.
+      expect(row({ flipX: true }).shift).toBe(325);
+      expect(asksBeforeStacking(row({ rotation: 5 }).shift)).toBe(true);
+      // A positive turn is clockwise, which lifts a run left of the centre.
+      // A box that keeps its 60 height holds a top aligned run 15 above its
+      // centre as well, and 30 degrees takes that run 79.24 up from its
+      // place in the row (the other way round it would be 83.26 down).
+      const fixed = { verticalAlign: "top", textSizing: "shrink" } as const;
+      expect(row({}, fixed).shift).toBe(0);
+      expect(row({ rotation: 30 }, fixed).shift).toBeCloseTo(79.24, 2);
+      // Mirrored top to bottom, that run paints 15 below the centre instead.
+      expect(row({ flipY: true }, fixed).shift).toBe(30);
+    });
+
+    it("stays put when its rect keeps its centre", () => {
+      // A centred run already turns about its own centre.
+      expect(row({ rotation: 15 }, { align: "center" }).shift).toBeCloseTo(0, 6);
+      // A shape keeps its rect, turned or not.
+      const shapes = ask([
+        box("a", 100),
+        { ...box("b", 220), rotation: 30, flipX: true },
+        box("c", 340),
+      ]);
+      expect(shapes.shift).toBeCloseTo(0, 6);
+    });
+
+    it("is measured the same way by the Auto layout switch", () => {
+      const fields = [line("a", 100), line("b", 520, { rotation: 90 }), line("c", 940)];
+      const free = deriveFreeGroup({
+        fields,
+        groups: [],
+        fieldIds: fields.map((f) => f.id),
+        groupIds: [],
+        layout: layoutOf(fields),
+        kit: null,
+        measure,
+      })!;
+      const before = layoutOf(fields, [free]);
+      const next = toStackGroup(free, fields, [free], before, null, measure);
+      const after = layoutOf(fields, [next]);
+      expect(conversionShift(next, fields, before, after, null, measure)).toBeCloseTo(162.5, 6);
+    });
+  });
+
+  it("leaves a stack the template already has where it is", () => {
+    // The stack becomes a child of the new one and keeps its place, which
+    // the simulation only sees if it lays out the groups the template has.
+    const kids = [
+      mkField({ fieldKey: "t1", placeholder: "Title", y: 100 }),
+      mkField({ fieldKey: "t2", placeholder: "Sub", y: 150 }),
+    ];
+    const loose = box("img", 600, 100);
+    const all = [...kids, loose];
+    const existing = stackOf(
+      all,
+      [],
+      kids.map((f) => f.id),
+      [],
+      layoutOf(all),
+    );
+    const before = layoutOf(all, [existing]);
+    const stack = stackOf(all, [existing], [loose.id], [existing.id], before);
+    expect(stack.children).toEqual([`group:${existing.id}`, "img"]);
+    const schema = { fields: all, layoutGroups: [existing], ...canvas };
+    expect(newStackShift(stack, schema, before, null, measure)).toBe(0);
+  });
+
+  it("counts a stack that stops shrinking to fit once it is inside another", () => {
+    // Two 600 wide names 40 apart from x 400 run past the 1440 canvas, so
+    // the row shrinks them to fit. Only a stack at the top level shrinks:
+    // as a child of the new stack the row keeps its corner and grows back.
+    const name = (fieldKey: string, x: number) =>
+      mkField({
+        fieldKey,
+        placeholder: "0123456789",
+        x,
+        width: 600,
+        height: 120,
+        fontSizePx: 120,
+        textSizing: "free",
+      });
+    const names = [name("first", 400), name("last", 1040)];
+    const logo = box("logo", 400, 400);
+    const all = [...names, logo];
+    const row = {
+      ...stackOf(
+        all,
+        [],
+        names.map((f) => f.id),
+        [],
+        layoutOf(all),
+      ),
+      shrinkToFit: true,
+    };
+    const before = layoutOf(all, [row]);
+    expect(before.fontSizes.get(names[0].id)).toBeLessThan(120);
+    const stack = stackOf(all, [row], [logo.id], [row.id], before);
+    const schema = { fields: all, layoutGroups: [row], ...canvas };
+    const shift = newStackShift(stack, schema, before, null, measure);
+    expect(layoutOf(all, [row, stack]).fontSizes.get(names[0].id)).toBe(120);
+    expect(asksBeforeStacking(shift)).toBe(true);
   });
 
   it("measures against the template with the stack added, beside the groups it has", () => {
@@ -502,25 +693,21 @@ describe("adding auto layout to a selection", () => {
     const kept = [box("k1", 600, 600), box("k2", 720, 600)];
     const loose = [box("a", 100), box("b", 210), box("c", 360)];
     const all = [...kept, ...loose];
-    const existing = deriveGroup({
-      fields: all,
-      groups: [],
-      fieldIds: kept.map((f) => f.id),
-      groupIds: [],
-      layout: layoutOf(all),
-      kit: null,
-      measure,
-    })!;
+    const existing = stackOf(
+      all,
+      [],
+      kept.map((f) => f.id),
+      [],
+      layoutOf(all),
+    );
     const before = layoutOf(all, [existing]);
-    const stack = deriveGroup({
-      fields: all,
-      groups: [existing],
-      fieldIds: loose.map((f) => f.id),
-      groupIds: [],
-      layout: before,
-      kit: null,
-      measure,
-    })!;
+    const stack = stackOf(
+      all,
+      [existing],
+      loose.map((f) => f.id),
+      [],
+      before,
+    );
     const schema = { fields: all, layoutGroups: [existing], ...canvas };
     expect(newStackShift(stack, schema, before, null, measure)).toBe(20);
     // The template it was given is not changed.

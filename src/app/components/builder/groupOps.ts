@@ -21,6 +21,7 @@ import {
   measuredTextHeight,
   measuredTextWidth,
   outermostGroupOf,
+  parentGroupOf,
   platedRect,
   plateFontSize,
   renderedText,
@@ -182,14 +183,17 @@ export interface DeriveInput {
 
 /** Eligible members of the current selection with their visual extents, or
  * null when the selection can't group (fewer than two eligible members, or a
- * field already grouped — ungroup first). Selected groups nest as children;
- * their computed rects are their extents. */
+ * field or a group that already sits inside a group: ungroup first).
+ * Selected groups nest as children; their computed rects are their extents. */
 function selectionMembers(input: DeriveInput): Array<{ ref: string; ext: MemberExtents }> | null {
   const { fields, groups, fieldIds, groupIds, layout, kit, measure } = input;
   const selectedFields = fields.filter((f) => fieldIds.includes(f.id));
   // A field already inside a group can't join another — ungroup first.
   if (selectedFields.some((f) => outermostGroupOf(f.fieldKey, groups))) return null;
   const selectedGroups = groups.filter((g) => groupIds.includes(g.id));
+  // Nor can a group that already has a parent: a second parent would claim
+  // children the first one places, and the layout would skip them there.
+  if (selectedGroups.some((g) => parentGroupOf(g.id, groups))) return null;
 
   const members: Array<{ ref: string; ext: MemberExtents }> = [
     ...selectedFields.map((f) => ({
@@ -372,12 +376,47 @@ export function toStackGroup(
   return { ...group, mode: "stack", ...derived };
 }
 
-/** The exact displacement turning on auto layout would cause: max shift of
- * any direct child's visual block from where it paints today to where the
- * CONVERTED stack (whose direction picks the comparable extent) would place
- * it. Text compares painted content blocks — a stack hugs text, so box
- * rects are incomparable; nested groups compare frames, and their
- * descendants travel with them. */
+type Point = { x: number; y: number };
+
+const cornersOf = (r: Rect): Point[] => [
+  { x: r.x, y: r.y },
+  { x: r.x + r.width, y: r.y },
+  { x: r.x, y: r.y + r.height },
+  { x: r.x + r.width, y: r.y + r.height },
+];
+
+/** Where a point of an element paints. The renderer turns an element about
+ * the centre of the rect the layout gives it and mirrors its content inside
+ * that rect (boxStyle and contentBaseStyle in SchemaRenderer). So when a
+ * stack gives a turned or mirrored line a rect that hugs its text, the text
+ * travels with the new centre even where the rect's own corner stays put. */
+function paintedAt(
+  p: Point,
+  held: Rect,
+  f: Pick<TemplateField, "rotation" | "flipX" | "flipY">,
+): Point {
+  if (!f.rotation && !f.flipX && !f.flipY) return p;
+  const cx = held.x + held.width / 2;
+  const cy = held.y + held.height / 2;
+  const dx = (p.x - cx) * (f.flipX ? -1 : 1);
+  const dy = (p.y - cy) * (f.flipY ? -1 : 1);
+  const turn = ((f.rotation ?? 0) * Math.PI) / 180;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+}
+
+/** The exact displacement turning on auto layout would cause: the furthest
+ * any corner of a direct child's visual block travels from where it paints
+ * today to where the CONVERTED stack (whose direction picks the comparable
+ * extent) would paint it. Text compares painted content blocks, since a
+ * stack hugs text and box rects are incomparable; nested groups compare
+ * frames, and their descendants travel with them.
+ *
+ * Every corner counts, so a block that keeps its place and changes size is
+ * a move too (a nested stack that no longer shrinks to fit), and each
+ * corner is taken where it paints, so a turned or mirrored element is not
+ * read as still because its unturned corner is. */
 export function conversionShift(
   converted: LayoutGroup,
   fields: TemplateField[],
@@ -388,21 +427,32 @@ export function conversionShift(
 ): number {
   const vertical = converted.direction === "vertical";
   let max = 0;
-  const bump = (a: Rect | undefined, b: Rect | undefined) => {
-    if (a && b) max = Math.max(max, Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const bump = (from: Point[], to: Point[]) => {
+    from.forEach((p, i) => {
+      max = Math.max(max, Math.abs(p.x - to[i].x), Math.abs(p.y - to[i].y));
+    });
   };
   for (const ref of converted.children) {
     const nestedId = parseGroupChildRef(ref);
     if (nestedId !== null) {
-      bump(before.groupRects.get(nestedId), after.groupRects.get(nestedId));
+      const b = before.groupRects.get(nestedId);
+      const a = after.groupRects.get(nestedId);
+      if (a && b) bump(cornersOf(b), cornersOf(a));
       continue;
     }
     const f = fields.find((x) => x.fieldKey === ref);
     if (!f) continue;
     const isText = f.type === "text" || f.type === "multiline" || f.type === "select";
+    // The rect the element is turned about today, and the one it will be.
+    const held = before.fieldRects.get(f.id);
+    const placed = after.fieldRects.get(f.id);
     const ext = memberExtents(f, kit, measure);
-    const b = isText ? (vertical ? ext.v : ext.h) : before.fieldRects.get(f.id);
-    bump(b, after.fieldRects.get(f.id));
+    const block = isText ? (vertical ? ext.v : ext.h) : held;
+    if (!block || !placed) continue;
+    bump(
+      cornersOf(block).map((p) => paintedAt(p, held ?? block, f)),
+      cornersOf(placed).map((p) => paintedAt(p, placed, f)),
+    );
   }
   return max;
 }
@@ -411,6 +461,10 @@ export function conversionShift(
  * first, in canvas pixels. An arrangement that already reads as a row or a
  * column converts within the rounding of its gap and anchor, well under it. */
 export const STACK_ASK_PX = 2;
+
+/** Whether a move that far is one the builder asks about before it makes
+ * it. Shift A and the Auto layout switch both ask through this. */
+export const asksBeforeStacking = (shiftPx: number): boolean => shiftPx > STACK_ASK_PX;
 
 /** How far making a selection a stack would move what it holds: the same
  * exact simulation the Auto layout switch runs for a plain group, for a

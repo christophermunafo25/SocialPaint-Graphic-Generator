@@ -135,6 +135,7 @@ import { celebrate } from "@/lib/celebrate";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
 import { computeLayout, outermostGroupOf, parentGroupOf } from "@/lib/render/layout";
 import {
+  asksBeforeStacking,
   conversionShift,
   deriveFreeGroup,
   deriveGroup,
@@ -145,7 +146,6 @@ import {
   renameKeyInGroups,
   selectedFieldIds,
   selectedGroupIds,
-  STACK_ASK_PX,
   stripFieldsFromGroups,
   toFreeGroup,
   toStackGroup,
@@ -941,9 +941,10 @@ export function TemplateBuilder({
     });
     if (!g) {
       // Silence is the worst answer to ⌘G. Say why nothing happened.
-      const alreadyGrouped = draft.fields.some(
-        (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
-      );
+      const alreadyGrouped =
+        draft.fields.some(
+          (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
+        ) || selGroupIds.some((id) => parentGroupOf(id, groups));
       showNotice(
         alreadyGrouped
           ? "Those elements are already in a group. Ungroup them first."
@@ -1273,7 +1274,9 @@ export function TemplateBuilder({
       );
       // Exact simulation, not a heuristic: a roughly-stacked arrangement
       // converts within rounding; anything that would jump asks first.
-      if (conversionShift(next, draft.fields, builderLayout, after, kit, measurer) > STACK_ASK_PX) {
+      if (
+        asksBeforeStacking(conversionShift(next, draft.fields, builderLayout, after, kit, measurer))
+      ) {
         setPendingStack({ name: g.name, next });
       } else {
         applyStackConversion(next);
@@ -1318,9 +1321,10 @@ export function TemplateBuilder({
       measure: measurer,
     });
     if (!g) {
-      const alreadyGrouped = draft.fields.some(
-        (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
-      );
+      const alreadyGrouped =
+        draft.fields.some(
+          (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
+        ) || selGroupIds.some((id) => parentGroupOf(id, groups));
       const plainGroup = groups.some((x) => selGroupIds.includes(x.id) && isFreeGroup(x));
       showNotice(
         alreadyGrouped
@@ -1332,7 +1336,7 @@ export function TemplateBuilder({
       );
       return;
     }
-    if (newStackShift(g, draft, builderLayout, kit, measurer) > STACK_ASK_PX) {
+    if (asksBeforeStacking(newStackShift(g, draft, builderLayout, kit, measurer))) {
       setPendingNewStack(g);
       return;
     }
@@ -2011,7 +2015,9 @@ export function TemplateBuilder({
         setShortcutsOpen((open) => !open);
       } else if (!mod && !e.altKey && e.shiftKey && e.code === "KeyA" && selectedIds.length) {
         e.preventDefault();
-        addAutoLayout();
+        // A held key repeats, and the second run would land on the stack the
+        // first one made.
+        if (!e.repeat) addAutoLayout();
       } else if (!mod && !e.altKey && TOOL_KEYS[e.code]) {
         // Shift LOCKS the tool for repeated draws; plain is one draw and
         // back to Move. Every other modifier belongs to another shortcut.
