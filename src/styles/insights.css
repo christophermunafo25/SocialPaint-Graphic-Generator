@@ -1,7 +1,7 @@
 /* ── Insights (component library Phase L10; screen 2130:9365, Dark
-   2179:27730, phone 2181:28618). The filters, the summary, then the Stat
-   row over the Chart card beside Top templates, then Public links.
-   Semantic tokens and .t-* classes only. */
+   2179:27730, phone 2181:28618). The filters, then the Stat row over
+   the Chart card beside Top templates, then Public links. Semantic
+   tokens and .t-* classes only. */
 
 .sp-in-page {
   display: flex;
@@ -81,40 +81,6 @@
     grid-column: 1 / -1;
     margin-left: 0;
   }
-}
-
-/* ── Insights summary: wash/green under the card's elevation and edge, 20
-   in; the heading over its dates, 12, then the sentences in Body/L with
-   the figures in Medium. Pinned to Light (J43). ── */
-.sp-in-summary {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  padding: var(--space-20);
-  border-radius: var(--radius-card);
-  background: var(--wash-green);
-  box-shadow: var(--elevation-card);
-  border: solid var(--border-raised);
-  border-width: var(--stroke-thin) var(--stroke-hairline);
-  color: var(--text-primary);
-}
-.sp-in-summary h2,
-.sp-in-summary p {
-  margin: 0;
-}
-.sp-in-summary__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-4) var(--space-12);
-}
-.sp-in-summary__text {
-  max-width: 860px; /* a reading measure */
-}
-.sp-in-summary__figure {
-  font-weight: var(--type-weight-medium);
 }
 
 /* ── Stat row (41:2686): four Stat cards, equal widths, 16 apart; two

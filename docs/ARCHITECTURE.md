@@ -434,10 +434,6 @@ since PostgREST caps an unpaged read without saying so.
   events and never redefine a count. The member filter's last entry, Public
   links, keeps `actor = 'public'` rows. Platform matches a template by
   `classifySize`. An unknown id reads as "all".
-- **The digest** (`src/lib/insights/digest.ts`) builds its heading and
-  sentence from the numbers alone: the export count and change, the leading
-  template's share when it is 20% or more, and the busiest weekday and part
-  of day in the workspace's zone.
 - **Export CSV** writes one row per template in scope, and its filename
   carries the filters.
 - **Public links** lists the five busiest active links. Copy is disabled

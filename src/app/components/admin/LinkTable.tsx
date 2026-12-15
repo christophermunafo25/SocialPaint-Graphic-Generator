@@ -1,4 +1,5 @@
 import React from "react";
+import type { CompanyTemplateLink } from "@/lib/types";
 import { Badge } from "../primitives";
 
 const count = (n: number) => n.toLocaleString("en-US");
@@ -18,6 +19,17 @@ const dayStart = (t: number): number => {
   const d = new Date(t);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 };
+
+/** Whether a link still opens: not past its expiry and under its open
+ * limit. Revoked links are the caller's to drop. */
+export function isLinkLive(
+  link: Pick<CompanyTemplateLink, "expiresAt" | "useCap" | "useCount">,
+  now: number = Date.now(),
+): boolean {
+  if (link.expiresAt && Date.parse(link.expiresAt) <= now) return false;
+  if (link.useCap !== null && link.useCount >= link.useCap) return false;
+  return true;
+}
 
 /** A live link's Kind: Expiring within a week of its expiry, else Active.
  * The days are calendar days: a link ending tomorrow morning reads "Ends in
