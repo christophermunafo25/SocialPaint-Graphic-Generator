@@ -87,7 +87,7 @@ export const PlatformChip = React.forwardRef<HTMLButtonElement, PlatformChipProp
         {...rest}
       >
         <PlatformLogo platform={platform} size={16} />
-        <span className="t-label-xs">{children}</span>
+        <span className="t-label-s">{children}</span>
       </button>
     );
   },
@@ -185,7 +185,7 @@ export function DetailTag({
     return (
       <span className={cx("ui-tag ui-detail-tag", className)} data-kind="default" data-state="sent">
         {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
-        <span className="t-label-xs">{children}</span>
+        <span className="t-label-s">{children}</span>
       </span>
     );
   }

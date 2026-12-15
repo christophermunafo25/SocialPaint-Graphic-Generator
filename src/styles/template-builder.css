@@ -104,6 +104,14 @@
   justify-content: space-between;
   gap: var(--space-12) var(--space-8);
 }
+/* Beside the 40 Selects the search is 40 too, shut and open (CJ,
+   2026-12-14); beside 32 chips it keeps Medium's 32. */
+.sp-tb-filterbar .ui-search[data-size="md"] {
+  height: var(--size-control-lg);
+}
+.sp-tb-filterbar .ui-search[data-size="md"]:not(.ui-search--open) {
+  width: var(--size-control-lg);
+}
 /* Search and the selects start at the left; grid or list sits at the end. */
 .sp-tb-filterbar__filters {
   display: flex;
