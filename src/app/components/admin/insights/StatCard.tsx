@@ -38,12 +38,12 @@ export function StatCard({
       aria-busy={loading || undefined}
       data-series={series}
     >
-      <span className="sp-in-stat__label">
+      <div className="sp-in-stat__label">
         {series && <span className="sp-in-stat__dot" aria-hidden />}
         <h2 id={id} className="t-body-s">
           {label}
         </h2>
-      </span>
+      </div>
       {loading ? (
         <>
           <Skeleton width={96} height={32} />
