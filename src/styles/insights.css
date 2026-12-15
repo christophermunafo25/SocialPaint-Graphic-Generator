@@ -257,14 +257,24 @@
 .sp-in-chart__tooltip {
   position: absolute;
   z-index: 1;
-  transform: translate(-50%, -100%);
+  /* Its bottom is placed 10 above the bar; no lift of its own height on
+     top of that (it used to float 36 above). */
+  transform: translateX(-50%);
   pointer-events: none;
 }
 .sp-in-chart__tooltip[data-edge="start"] {
-  transform: translate(calc(-1 * var(--space-12)), -100%);
+  transform: translateX(calc(-1 * var(--space-12)));
 }
 .sp-in-chart__tooltip[data-edge="end"] {
-  transform: translate(calc(-100% + var(--space-12)), -100%);
+  transform: translateX(calc(-100% + var(--space-12)));
+}
+/* Beside a bar too tall to clear: its top level with the bar's, 8 off the
+   bar's side, so it stays inside the plot. */
+.sp-in-chart__tooltip[data-beside="end"] {
+  transform: translateX(calc(var(--sp-in-bar-half) + var(--space-8)));
+}
+.sp-in-chart__tooltip[data-beside="start"] {
+  transform: translateX(calc(-100% - var(--sp-in-bar-half) - var(--space-8)));
 }
 .sp-in-chart__tooltip > .ui-tooltip {
   white-space: nowrap;

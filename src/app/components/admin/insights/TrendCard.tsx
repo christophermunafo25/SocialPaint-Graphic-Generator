@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { InsightsMetric, InsightsRange, TrendPoint } from "@/lib/insights/buildInsights";
 import { SegmentedControl, Tooltip } from "../../primitives";
 
@@ -41,6 +41,9 @@ export const pointLabel = (key: string, range: InsightsRange): string =>
 /** An axis label: "Aug 17" (shown upper case), or "Sep" on 12 months. */
 const axisLabel = (key: string, range: InsightsRange): string =>
   range === "12m" ? fmt(key, { month: "short" }) : fmt(key, { month: "short", day: "numeric" });
+
+/** Between a bar's top and the tooltip above it. */
+const TIP_GAP = 10;
 
 /** A round axis top with four steps of 1, 2 or 5 × 10ⁿ (0–80 for a peak
  * of 56): the axis comes from the data, not a fixed 80 (D9). */
@@ -87,6 +90,20 @@ export function TrendCard({
   const barWidth = Math.max(3, Math.min(14, Math.floor(560 / Math.max(series.length, 1)) - 4));
   // An axis label every 7th day from the first; every month on 12 months.
   const labelEvery = range === "12m" ? 1 : 7;
+
+  // Above its bar the tooltip needs the bar's height, a 10 gap and its own
+  // height inside the plot. A taller bar would lift it over the metric tabs,
+  // so it hangs beside the bar instead, toward the chart's middle.
+  const plotRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [beside, setBeside] = useState(false);
+  const ratio = point ? point.current / top : 0;
+  useLayoutEffect(() => {
+    const plot = plotRef.current;
+    const tip = tipRef.current;
+    if (!plot || !tip) return;
+    setBeside(ratio * plot.clientHeight + TIP_GAP + tip.offsetHeight > plot.clientHeight);
+  }, [ratio, metric, shown]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const last = series.length - 1;
@@ -138,9 +155,14 @@ export function TrendCard({
         onKeyDown={onKeyDown}
         onMouseLeave={() => setActive(null)}
         onBlur={() => setActive(null)}
-        style={{ "--sp-in-series": METRIC_COLOUR[metric] } as React.CSSProperties}
+        style={
+          {
+            "--sp-in-series": METRIC_COLOUR[metric],
+            "--sp-in-bar-half": `${barWidth / 2}px`,
+          } as React.CSSProperties
+        }
       >
-        <div className="sp-in-chart__plot" aria-hidden>
+        <div className="sp-in-chart__plot" ref={plotRef} aria-hidden>
           {[0, 1, 2, 3, 4].map((i) => (
             <React.Fragment key={i}>
               <span className="sp-in-chart__grid" style={{ bottom: `${(i / 4) * 100}%` }} />
@@ -165,13 +187,18 @@ export function TrendCard({
           </div>
           {point && (
             <div
+              ref={tipRef}
               className="sp-in-chart__tooltip"
-              // Near an end the tooltip hangs off its bar's inner side, so it
-              // never leaves the card.
-              data-edge={left < 12 ? "start" : left > 88 ? "end" : undefined}
+              // Beside a tall bar it sits on the side facing the middle.
+              // Above a bar near an end it hangs off the bar's inner side.
+              // Either way it never leaves the card.
+              data-beside={beside ? (left > 50 ? "start" : "end") : undefined}
+              data-edge={beside ? undefined : left < 12 ? "start" : left > 88 ? "end" : undefined}
               style={{
                 left: `calc(${left}% + ${(0.5 - left / 100) * barWidth}px)`,
-                bottom: `calc(${(point.current / top) * 100}% + 10px)`,
+                ...(beside
+                  ? { top: `${(1 - ratio) * 100}%` }
+                  : { bottom: `calc(${ratio * 100}% + ${TIP_GAP}px)` }),
               }}
             >
               <Tooltip
