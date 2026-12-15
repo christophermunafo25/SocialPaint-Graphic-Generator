@@ -1,7 +1,14 @@
 import React, { useState } from "react";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { routeToUrl, useRouter, type BrandCategory } from "../../../router";
-import { Alert, Button, PreviewOverlay, Skeleton } from "../../primitives";
+import {
+  ChevronRightIcon,
+  CloseIcon,
+  PlusIcon,
+  UploadIcon,
+  type IconComponent,
+} from "@/app/components/icons";
+import { Alert, Button, IconButton, PreviewOverlay, Skeleton } from "../../primitives";
 import { roleStyle } from "@/lib/brand/fontRoles";
 import { requestAddFlow } from "./addFlow";
 import { CATEGORY_ORDER, CATEGORY_TITLES, categoryCount } from "./categories";
@@ -31,10 +38,22 @@ interface SetupSection {
   reason: string;
   /** The strip's one primary action, named for this section. */
   action: string;
+  /** The action's leading icon: a plus to add, an upload to upload. */
+  icon?: IconComponent;
   /** The action opens the page without starting its add flow (the fonts
    * check, which is about roles, not a new style). */
   openOnly?: boolean;
 }
+
+/** What an empty section's gray cover offers to add (40:2559, Empty). */
+const EMPTY_ADD: Record<BrandCategory, string> = {
+  colors: "Add colors",
+  logos: "Add logos",
+  typography: "Add fonts",
+  "type-styles": "Add type styles",
+  images: "Add images",
+  import: "",
+};
 
 const dismissKey = (companyId: string) => `sp:brand-setup-dismissed:${companyId}`;
 
@@ -47,10 +66,11 @@ const readDismissed = (companyId: string | undefined): boolean => {
   }
 };
 
-/** The overview (13:9043): the setup strip, then three columns of category
- * cards. Each card is a REAL link to its detail page; its cover carries the
- * edit overlay on hover and keyboard focus, drawn as part of the card
- * (PHASE-6 §9 D8). */
+/** The overview (13:9043): the Setup banner (40:2601), then three columns of
+ * Studio section tiles (40:2559). Each tile is a REAL link to its section;
+ * a Ready tile shows the SocialPaint brand cover (J42) with the edit overlay
+ * on hover and keyboard focus, an Empty one the gray cover with what to add
+ * and Not set up. */
 export function BrandOverview({ brand, companyId }: { brand: BrandDraft; companyId?: string }) {
   const linkClick = useLinkClick();
   const { navigate } = useRouter();
@@ -66,12 +86,14 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
       ready: draft.colors.length >= 4,
       reason: "The palette is still under 4 colors.",
       action: "Add color",
+      icon: PlusIcon,
     },
     {
       category: "logos",
       ready: logoCount >= 1,
       reason: "Logos is still empty.",
       action: "Upload logo",
+      icon: UploadIcon,
     },
     // Type styles: ready with one style used for Heading and one for Body.
     // The fonts check reads Type styles (PHASE-6 §9 D3), so it is this
@@ -84,6 +106,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
           ready: false,
           reason: "Type styles is still empty.",
           action: "Add style",
+          icon: PlusIcon,
         }
       : {
           category: "type-styles",
@@ -97,6 +120,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
       ready: imageCount >= 1,
       reason: "Images is still empty.",
       action: "Upload images",
+      icon: UploadIcon,
     },
   ];
   const readyCount = sections.filter((s) => s.ready).length;
@@ -127,8 +151,8 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
         {brand.error && <Alert tone="error" title={brand.error} className="sp-bs-error" />}
 
         {showStrip && (
-          <section className="sp-bs-strip" aria-label="Setup">
-            <div className="sp-bs-strip__progress">
+          <section className="sp-bs-strip" data-done={allReady || undefined} aria-label="Setup">
+            <div className="sp-bs-strip__progress" role="status" aria-live="polite">
               <p className="sp-bs-strip__status">
                 <span className="t-label-m">
                   {allReady
@@ -146,11 +170,14 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
               </div>
             </div>
             {allReady ? (
-              <Button kind="neutral" onClick={dismiss}>
-                Dismiss
-              </Button>
+              <IconButton icon={CloseIcon} size="sm" label="Dismiss setup" onClick={dismiss} />
             ) : (
-              <Button kind="primary" onClick={() => startAddFlow(firstUnfinished)}>
+              <Button
+                kind="neutral"
+                size="sm"
+                icon={firstUnfinished.icon}
+                onClick={() => startAddFlow(firstUnfinished)}
+              >
                 {firstUnfinished.action}
               </Button>
             )}
@@ -164,11 +191,10 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
             <div className="sp-bs-strip__progress">
               <div className="sp-bs-strip__status">
                 <Skeleton width={128} height={10} />
-                <Skeleton width={112} height={10} />
               </div>
-              <Skeleton width={176} height={4} radius="full" />
+              <Skeleton width={296} height={4} radius="full" />
             </div>
-            <Skeleton width={104} height="var(--size-control-md)" radius="sm" />
+            <Skeleton width={120} height="var(--size-control-sm)" radius="sm" />
           </div>
         )}
 
@@ -183,8 +209,10 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
               <div key={category} className="sp-bs-cat" aria-hidden>
                 <Skeleton className="sp-bs-cat__cover" />
                 <span className="sp-bs-cat__meta">
-                  <Skeleton width={64} height={10} />
-                  <Skeleton width={48} height={8} />
+                  <span className="sp-bs-cat__text">
+                    <Skeleton width={64} height={10} />
+                    <Skeleton width={48} height={8} />
+                  </span>
                 </span>
               </div>
             ))}
@@ -193,6 +221,8 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
           <div className="sp-bs-overview__grid">
             {CATEGORY_ORDER.map((category) => {
               const route = { name: "brandStudio" as const, category };
+              const count = categoryCount(category, draft, assets);
+              const empty = count === null;
               return (
                 <a
                   key={category}
@@ -201,14 +231,35 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
                   aria-label={`Edit ${CATEGORY_TITLES[category]}`}
                   className="ui-ring sp-bs-cat"
                 >
-                  <PreviewOverlay decorative className="sp-bs-cat__cover">
-                    <img src={COVERS[category]} alt="" />
-                  </PreviewOverlay>
-                  <span className="sp-bs-cat__meta">
-                    <span className="t-label-l sp-bs-cat__title">{CATEGORY_TITLES[category]}</span>
-                    <span className="t-caption-m sp-bs-cat__count">
-                      {categoryCount(category, draft, assets)}
+                  {empty ? (
+                    <span className="sp-bs-cat__cover" data-empty>
+                      <span className="sp-bs-cat__plus" aria-hidden>
+                        <PlusIcon size={18} className="ui-icon" />
+                      </span>
+                      <span className="t-label-s sp-bs-cat__add">{EMPTY_ADD[category]}</span>
                     </span>
+                  ) : (
+                    <PreviewOverlay decorative className="sp-bs-cat__cover">
+                      <img src={COVERS[category]} alt="" />
+                    </PreviewOverlay>
+                  )}
+                  <span className="sp-bs-cat__meta">
+                    <span className="sp-bs-cat__text">
+                      <span className="t-label-l sp-bs-cat__title">
+                        {CATEGORY_TITLES[category]}
+                      </span>
+                      <span
+                        className="t-caption-m sp-bs-cat__count"
+                        data-empty={empty || undefined}
+                      >
+                        {count ?? "Not set up"}
+                      </span>
+                    </span>
+                    <ChevronRightIcon
+                      size={16}
+                      className="ui-icon sp-bs-cat__chevron"
+                      aria-hidden
+                    />
                   </span>
                 </a>
               );
