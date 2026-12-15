@@ -1007,11 +1007,18 @@ async function a11y(file) {
                   );
                 });
                 // So does an outline on a near ancestor, drawn by :has() or
-                // :focus-within around a bare input (the search field's box).
+                // :focus-within around a bare input, or a box-shadow there in
+                // the focus/ring color (the open search field's box).
+                const probe = document.createElement("span");
+                probe.style.color = "var(--focus-ring)";
+                document.body.append(probe);
+                const focusColor = getComputedStyle(probe).color;
+                probe.remove();
                 let around = false;
                 for (let n = el.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
                   const as = getComputedStyle(n);
                   if (as.outlineStyle !== "none" && parseFloat(as.outlineWidth) > 0) around = true;
+                  if (focusColor && as.boxShadow.includes(focusColor)) around = true;
                 }
                 return {
                   key: path.join(" > ") + "|" + name,

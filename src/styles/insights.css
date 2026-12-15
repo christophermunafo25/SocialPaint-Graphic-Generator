@@ -13,8 +13,10 @@
   flex-direction: column;
   gap: var(--space-24);
 }
-/* While a range change loads, the numbers dim; the filters stay usable. */
-.sp-in-content[aria-busy="true"] > :not(.sp-in-filters) {
+/* While a range change loads, the numbers dim; the filters stay usable.
+   The first load's skeleton screen is busy too, but has no numbers to dim,
+   and its Stat card labels keep their contrast. */
+.sp-in-content[aria-busy="true"]:not([role="status"]) > :not(.sp-in-filters) {
   opacity: 0.56;
 }
 /* The Stat row over the chart and the ranked list, 16 apart (2300:26223). */
