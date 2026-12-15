@@ -42,12 +42,15 @@ const people = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/stores", () => ({ stores: { people } }));
 
-function renderSection() {
+const refresh = vi.hoisted(() => vi.fn(async () => {}));
+
+function renderSection({ isDevAuth = false } = {}) {
   people.list.mockResolvedValue(TEAM);
   const auth = {
     company: { id: "c1", name: "Acme Health" } as Company,
     user: { id: "u1" },
-    isDevAuth: false,
+    isDevAuth,
+    refresh,
   } as unknown as AuthState;
   render(
     <AuthContext.Provider value={auth}>
@@ -96,6 +99,42 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
     expect(dialog.textContent).toContain("Remove Ana Ruiz from Acme Health?");
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove member" }));
     expect(people.remove).toHaveBeenCalledWith("c1", "u4");
+  });
+
+  it("transfers ownership from a member's More menu, that member already chosen", async () => {
+    people.setRole.mockClear();
+    renderSection();
+    await userEvent.click(await screen.findByRole("button", { name: "More actions for Ana Ruiz" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Transfer ownership" }));
+    const dialog = await screen.findByRole("dialog", { name: "Transfer ownership" });
+    expect(within(dialog).getByRole("combobox", { name: "New owner" }).textContent).toContain(
+      "Ana Ruiz (ana@acme.com)",
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Transfer" }));
+    expect(people.setRole.mock.calls).toEqual([
+      ["c1", "u4", "admin"],
+      ["c1", "u1", "member"],
+    ]);
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("hands ownership to an admin without promoting them again", async () => {
+    people.setRole.mockClear();
+    renderSection();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "More actions for Marcus Lee" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Transfer ownership" }));
+    const dialog = await screen.findByRole("dialog", { name: "Transfer ownership" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Transfer" }));
+    expect(people.setRole.mock.calls).toEqual([["c1", "u1", "member"]]);
+  });
+
+  it("offers no transfer on the local backend", async () => {
+    renderSection({ isDevAuth: true });
+    await userEvent.click(await screen.findByRole("button", { name: "More actions for Ana Ruiz" }));
+    expect(await screen.findByRole("menuitem", { name: "Remove from workspace" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Transfer ownership" })).toBeNull();
   });
 
   it("invites, then says so in a toast", async () => {
