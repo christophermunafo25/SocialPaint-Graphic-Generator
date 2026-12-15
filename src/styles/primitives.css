@@ -1095,9 +1095,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: none;
 }
 
-/* ── Menu (10:214): floating glass in both themes, the surface beneath at
-   65% under Elevation/Glass with no hairline (J40, J48), 4 around its rows
-   and 2 between them, at radius/xl as drawn. ── */
+/* ── Menu (10:214): solid surface/raised under Elevation/Overlay, with
+   the card's edge drawn as a border (border/raised, stroke/thin at the top
+   and bottom, a hairline at the sides) in place of glass and its inner
+   shadows (CJ, 2026-12-14). 4 around its rows and 2 between them, at
+   radius/xl as drawn. ── */
 .ui-menu {
   box-sizing: border-box;
   display: flex;
@@ -1105,11 +1107,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   gap: var(--space-2);
   min-width: 200px;
   padding: var(--space-4);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
-  box-shadow: var(--elevation-glass);
-  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
-  backdrop-filter: var(--elevation-glass-backdrop);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
   outline: none;
 }
@@ -2544,8 +2546,8 @@ button.ui-detail-tag__value {
   grid-area: 1 / 1;
 }
 
-/* ── Modal (10:290): floating glass, the surface beneath at 65% under
-   Elevation/Glass with no hairline (J48), at radius/card over
+/* ── Modal (10:290): solid surface/raised under Elevation/Overlay with
+   the card's edge as a border, no glass (CJ, 2026-12-14), at radius/card over
    surface/backdrop, which blurs the page (Elevation/Backdrop). 20 above
    and 24 at the sides and below; the Dialog header (the title in
    Title/Section and a Secondary 32 close button on its right), 16 to the
@@ -2567,11 +2569,11 @@ button.ui-detail-tag__value {
   width: 480px; /* as drawn (10:290) */
   max-width: calc(100vw - 2 * var(--space-16));
   padding: var(--space-20) var(--space-24) var(--space-24);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
-  box-shadow: var(--elevation-glass);
-  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
-  backdrop-filter: var(--elevation-glass-backdrop);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
 }
 .ui-modal[data-wide] {

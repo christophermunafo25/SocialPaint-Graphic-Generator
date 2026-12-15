@@ -873,7 +873,7 @@ Every public link for one template, opened from the template's hub.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, border/subtle.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card, border/subtle.
 
 **Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button), [Badge](atoms.md#badge), [Alert](molecules.md#alert), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
 
@@ -1080,11 +1080,11 @@ The plus menu of the Generate composer.
 
 **Properties.** No properties.
 
-**States and look.** Floating glass like Menu (surface/shell at 65% with Elevation/Glass, J48), 260 wide at radius/glass, 6 in; scrolls past its max height.
+**States and look.** Solid like Menu (surface/raised, Elevation/Overlay, border/raised edge), 260 wide at radius/glass, 6 in; scrolls past its max height.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** surface/shell, Elevation/Glass, radius/glass.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, radius/glass.
 
 **Built from.** [Menu label](molecules.md#menu-label), [Menu row](molecules.md#menu-row), [Menu item](molecules.md#menu-item)
 

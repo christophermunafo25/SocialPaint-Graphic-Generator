@@ -91,7 +91,7 @@ Choose where a replacement image comes from: the brand's images or this device.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The grid is a listbox; the picked asset is aria-selected.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, radius/md.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card, radius/md.
 
 **Built from.** [Option tile](molecules.md#option-tile), [Button](atoms.md#button)
 
@@ -115,11 +115,11 @@ Crop a photo to the shape its field needs before it goes in.
 
 **Properties.** No properties.
 
-**States and look.** The crop window has a white edge; outside it the photo sits under surface/scrim. Zoom is a slider; drag the photo to place it. The dialog itself is glass (the surface beneath at 65%, J48) with Elevation/Glass and no border.
+**States and look.** The crop window has a white edge; outside it the photo sits under surface/scrim. Zoom is a slider; drag the photo to place it. The dialog itself is solid surface/raised with Elevation/Overlay and a border/raised edge.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes. The slider is labelled Zoom.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, surface/scrim, text/on-color at stroke/focus (the window), border/subtle, text/primary.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, surface/scrim, text/on-color at stroke/focus (the window), border/subtle, text/primary.
 
 **Built from.** [Button](atoms.md#button)
 
@@ -143,11 +143,11 @@ Make the editor's changes live for members, then offer a public link.
 
 **Properties.** Kind Publish | Published.
 
-**States and look.** A Modal at 440 that opens above the editor, so it takes the app's corners like every dialog (radius/card 20, controls 9, J51), on glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop.
+**States and look.** A Modal at 440 that opens above the editor, so it takes the app's corners like every dialog (radius/card 20, controls 9, J51), on solid surface/raised with Elevation/Overlay and a border/raised edge (stroke/thin at the top and bottom, a hairline at the sides; CJ, 2026-12-14), over surface/backdrop.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/M.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card, Title/Card, Body/M.
 
 **Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
@@ -173,7 +173,7 @@ Bring a Figma frame or a Canva design in as a template.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card.
 
 **Built from.** [Field](molecules.md#field), [Button](atoms.md#button), [Progress bar](atoms.md#progress-bar)
 
@@ -201,7 +201,7 @@ Build a first draft of a template from a description and the brand.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card.
 
 **Built from.** [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
@@ -229,7 +229,7 @@ Ask how a background image should fit when a new size changes its shape.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card.
 
 **Built from.** [Option tile](molecules.md#option-tile), [Button](atoms.md#button)
 
@@ -255,7 +255,7 @@ Choose a size for a new template or a new version of one.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card.
 
 **Built from.** [Search field](molecules.md#search-field), [Size tile](patterns.md#size-tile), [Button](atoms.md#button)
 
@@ -283,7 +283,7 @@ Every shortcut the canvas answers to, grouped the way an admin thinks about them
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card.
 
 **Built from.** [Kbd](atoms.md#kbd)
 
@@ -307,11 +307,11 @@ A decision that blocks the page.
 
 **Properties.** Title, Body (text).
 
-**States and look.** Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.
+**States and look.** Solid surface/raised with Elevation/Overlay and a border/raised edge (stroke/thin at the top and bottom, a hairline at the sides; CJ, 2026-12-14), over surface/backdrop with Elevation/Backdrop blurring the page. radius/card, close X top right. Fields and buttons on it keep their own fills.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, Title/Section (Title/Card for the Image cropper), Body/M.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card, Title/Section (Title/Card for the Image cropper), Body/M.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Button](atoms.md#button)
 
@@ -339,7 +339,7 @@ Asks once before a change that is hard to take back.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, radius/card, action/danger.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card, action/danger.
 
 **Built from.** [Field](molecules.md#field), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
@@ -366,11 +366,11 @@ A floating list of actions or options.
 
 **Properties.** No properties; swap Menu item, Menu row and Menu label instances.
 
-**States and look.** Floating glass in both themes (surface/shell at 65%, J48), no border, radius/xl, 4 padding, Elevation/Glass.
+**States and look.** Solid surface/raised with Elevation/Overlay and a border/raised edge (stroke/thin at the top and bottom, a hairline at the sides; CJ, 2026-12-14), radius/xl, 4 padding.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** floating glass (surface/shell at 65%, J48), no border, Elevation/Glass, radius/xl.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, radius/xl.
 
 **Built from.** [Menu item](molecules.md#menu-item), [Divider](atoms.md#divider)
 
@@ -428,11 +428,11 @@ A panel that rises from the bottom of a phone screen.
 
 **Properties.** Kind Options | Field. Title (text). Show row 3, Show row 4, Show row 5 (boolean).
 
-**States and look.** Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, radius/card on the top corners, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/backdrop with Elevation/Backdrop behind; tapping it or dragging down closes.
+**States and look.** Solid surface/raised with Elevation/Overlay and a border/raised edge (stroke/thin at the top and bottom, a hairline at the sides; CJ, 2026-12-14), radius/card on the top corners, a 36 by 4 grabber on border/strong, Title/Group header with a Close icon button, then the content and the bottom safe area. surface/backdrop with Elevation/Backdrop behind; tapping it or dragging down closes.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, surface/backdrop, Elevation/Backdrop, border/strong, radius/card, Title/Group.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, border/strong, radius/card, Title/Group.
 
 **Built from.** [Touch row](molecules.md#touch-row), [Icon button](atoms.md#icon-button), [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
@@ -490,11 +490,11 @@ The shell for every rail pop-up.
 
 **Properties.** No properties; replace Content with Field, Segmented control or Fill row instances.
 
-**States and look.** Floating glass (the surface beneath at 65%, J48) with Elevation/Glass and no border, radius/card. Settings sit on it; their fields keep their own fills.
+**States and look.** Solid surface/raised with Elevation/Overlay and a border/raised edge (stroke/thin at the top and bottom, a hairline at the sides; CJ, 2026-12-14), radius/card. Settings sit on it; their fields keep their own fills.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, radius/card.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Field](molecules.md#field)
 
@@ -697,7 +697,7 @@ The Fill pop-up: a solid color or a gradient, with the brand's colors first.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card, editor/selection for stops.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, radius/card, editor/selection for stops.
 
 **Built from.** [Select](atoms.md#select), [Input](atoms.md#input), [Color dot](atoms.md#color-dot)
 
@@ -725,7 +725,7 @@ Settings for one effect on the selection: drop shadow, inner shadow or blur.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, radius/card.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, radius/card.
 
 **Built from.** [Select](atoms.md#select), [Input](atoms.md#input), [Color dot](atoms.md#color-dot)
 
@@ -751,7 +751,7 @@ How the selection holds its place when the canvas changes size.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, editor/selection.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, editor/selection.
 
 **Built from.** [Select](atoms.md#select)
 
@@ -779,7 +779,7 @@ How a layer mixes with what is under it.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised.
 
 **Built from.** [Menu item](molecules.md#menu-item)
 
@@ -807,7 +807,7 @@ The canvas size for the current variation, from platform sizes or custom.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, state/selected.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, state/selected.
 
 **Built from.** [Input](atoms.md#input), [Icon button](atoms.md#icon-button)
 
@@ -833,7 +833,7 @@ Choose an icon for an Icon element on the canvas.
 
 **Accessibility.** dialog (non-modal): focus moves in, Escape closes and returns focus to the opener. The grid is a listbox; arrow keys move.
 
-**Tokens.** surface/shell at 65% (the surface beneath), Elevation/Glass, state/selected, radius/sm.
+**Tokens.** surface/raised, Elevation/Overlay, border/raised, state/selected, radius/sm.
 
 **Built from.** [Input](atoms.md#input)
 
