@@ -9,7 +9,7 @@ import {
   type InsightsFilters,
   type InsightsRange,
 } from "./buildInsights";
-import { digestHeading, digestSentence, windowDates } from "./digest";
+import { digestHeading, digestSentence, digestSentences, windowDates } from "./digest";
 
 /** A Tuesday, as the existing tests use. */
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -134,11 +134,11 @@ describe("digest (D5)", () => {
     );
   });
 
-  it("writes one sentence from the numbers: the change, the leading template, the busiest slot", () => {
+  it("writes three sentences from the numbers: the change, the leading template, the busiest slot", () => {
     const previous = event({ createdAt: "2026-08-05T15:00:00Z" });
     const sentence = digestSentence(build([...EVENTS, previous]), "30d");
     expect(sentence).toBe(
-      "Your team exported 5 graphics, 400% more than the previous 30 days. Stat highlight drove 80% of them, and Tuesday mornings were the busiest.",
+      "Your team exported 5 graphics, 400% more than the previous 30 days. Stat highlight drove 80% of them. Tuesday mornings were the busiest.",
     );
   });
 
@@ -166,5 +166,26 @@ describe("digest (D5)", () => {
     );
     const square = { templateId: "square" };
     expect(digestSentence(build(EVENTS, square), "30d", square)).not.toMatch(/drove/);
+  });
+});
+
+describe("digest sentences (Insights summary)", () => {
+  it("marks every figure and keeps to three sentences", () => {
+    const previous = event({ createdAt: "2026-08-05T15:00:00Z" });
+    const sentences = digestSentences(build([...EVENTS, previous]), "30d");
+    expect(sentences).toHaveLength(3);
+    const figures = sentences
+      .flat()
+      .filter((p) => p.figure)
+      .map((p) => p.text);
+    expect(figures).toEqual(["5 graphics", "400% more", "80%", "Tuesday mornings"]);
+  });
+
+  it("closes with the opens and posts only when the share is missing and something was opened", () => {
+    const square = { templateId: "square" };
+    const sentences = digestSentences(build(EVENTS, square), "30d", square);
+    expect(sentences.length).toBeLessThanOrEqual(3);
+    const opened = sentences.some((parts) => parts[0].text.startsWith("Templates were opened"));
+    expect(opened).toBe(build(EVENTS, square).kpis.opens.current > 0);
   });
 });

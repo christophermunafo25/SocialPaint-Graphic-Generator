@@ -700,11 +700,13 @@ Change against the previous period.
 
 **Properties.** Direction Up | Down | Flat. Value (text, no sign).
 
-**States and look.** Up wash/green under deep/green; Down feedback/error-surface under feedback/error-text; Flat surface/sunken under text/secondary, no arrow.
+**States and look.** Up status/positive-surface under status/positive-text; Down feedback/error-surface under feedback/error-text; Flat surface/sunken under text/secondary, no arrow. A change with nothing to compare reads Flat.
 
 **Accessibility.** The arrow is decorative; the accessible text says the direction in words (Up 100%).
 
-**Tokens.** wash/green, deep/green, feedback/error-surface, feedback/error-text, surface/sunken, Label/XS, radius/full.
+**Tokens.** status/positive-surface, status/positive-text, feedback/error-surface, feedback/error-text, surface/sunken, Label/XS, radius/full.
+
+**Code notes.** change: InsightChange; the arrow is a 12 arrow-up, turned for Down.
 
 ## Feedback
 

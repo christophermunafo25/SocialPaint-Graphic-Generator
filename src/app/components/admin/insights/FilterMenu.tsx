@@ -10,7 +10,7 @@ export interface FilterOption {
 /** The select's value for "all": its options are strings. */
 const ALL = "";
 
-/** One of Insights' filters (6095:1036): a Select 159 wide, the current
+/** One of Insights' filters (41:2657): a Select 160 wide, the current
  * choice checked in its list. Choosing one replaces the filter in
  * the URL. */
 export function FilterMenu({

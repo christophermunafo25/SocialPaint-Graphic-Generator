@@ -745,13 +745,13 @@
         "Coloring by direction when less is better: pass the opposite tone."
       ],
       "api": "Direction Up | Down | Flat. Value (text, no sign).",
-      "states": "Up wash/green under deep/green; Down feedback/error-surface under feedback/error-text; Flat surface/sunken under text/secondary, no arrow.",
+      "states": "Up status/positive-surface under status/positive-text; Down feedback/error-surface under feedback/error-text; Flat surface/sunken under text/secondary, no arrow. A change with nothing to compare reads Flat.",
       "accessibility": "The arrow is decorative; the accessible text says the direction in words (Up 100%).",
-      "tokens": "wash/green, deep/green, feedback/error-surface, feedback/error-text, surface/sunken, Label/XS, radius/full.",
+      "tokens": "status/positive-surface, status/positive-text, feedback/error-surface, feedback/error-text, surface/sunken, Label/XS, radius/full.",
       "code": {
         "component": "ChangeBadge",
         "file": "src/app/components/admin/insights/ChangeBadge.tsx",
-        "notes": ""
+        "notes": "change: InsightChange; the arrow is a 12 arrow-up, turned for Down."
       },
       "composedOf": []
     },
@@ -2193,14 +2193,14 @@
       "avoid": [
         "Numbers inside other cards: use Metric."
       ],
-      "api": "Series Green | Blue | Purple | None. Label, Value, Comparison (text). Show sparkline (boolean).",
-      "states": "Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer.",
+      "api": "Series Green | Blue | Purple | None. Label, Value, Comparison (text).",
+      "states": "Card surface with Elevation/Card and its edge; the label in Body/S on text/secondary after an 8 series dot; Title/Metric value; the Delta pill and the comparison in Caption/M in the footer. The footer fills the card and wraps: when the card is narrow (two to a row on phones), the comparison drops under the Delta pill, 8 below it.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/card, Elevation/Card, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.",
+      "tokens": "surface/card, Elevation/Card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.",
       "code": {
-        "component": "Dashboard",
-        "file": "src/app/components/admin/Dashboard.tsx",
-        "notes": "KPI cards today; add StatCard (Phase L10)."
+        "component": "StatCard",
+        "file": "src/app/components/admin/insights/StatCard.tsx",
+        "notes": "label, series, value, delta, comparison, roll, loading. Dashboard draws four in the Stat row."
       },
       "composedOf": [
         "Delta pill"
@@ -2545,9 +2545,9 @@
       "accessibility": "A real <table> (or role=table) with header cells; row actions are labelled buttons.",
       "tokens": "border/subtle, Label/M, Body/S, Caption/M.",
       "code": {
-        "component": "SharingSection",
-        "file": "src/app/components/admin/settings/SharingSection.tsx",
-        "notes": "PublicLinksCard in Insights."
+        "component": "LinkTable",
+        "file": "src/app/components/admin/LinkTable.tsx",
+        "notes": "rows, renderActions, label; linkKind gives Active or Expiring (within 7 days). Insights' Public links card since L10; SharingSection moves onto it in L11."
       },
       "composedOf": [
         "Badge",
@@ -4880,13 +4880,13 @@
         "Claims the data does not support."
       ],
       "api": "No properties.",
-      "states": "wash/green surface with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).",
+      "states": "wash/green surface with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). The heading in Label/L over the window's dates, then up to three sentences in Body/L with the figures in Medium. The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.",
       "code": {
-        "component": "Dashboard",
-        "file": "src/app/components/admin/Dashboard.tsx",
-        "notes": ""
+        "component": "InsightsSummary",
+        "file": "src/app/components/admin/insights/InsightsSummary.tsx",
+        "notes": "heading, dates, sentences (digestSentences in src/lib/insights/digest.ts)."
       },
       "composedOf": [],
       "route": "/insights"
@@ -4941,7 +4941,7 @@
       "code": {
         "component": "Dashboard",
         "file": "src/app/components/admin/Dashboard.tsx",
-        "notes": "kpis.ts."
+        "notes": "kpis.ts; StatCard."
       },
       "composedOf": [
         "Stat card"
@@ -4957,20 +4957,21 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2090:3030"
       },
-      "purpose": "Daily bars for the chosen metric.",
+      "purpose": "A daily line for the chosen metric.",
       "use": [
         "Metric switch (Exports, Opens, Posted); range on the right; Tooltip on hover.",
-        "At rest the busiest day is highlighted with its Tooltip.",
-        "Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping a bar moves it."
+        "At rest the busiest day is highlighted with its Marker, Guide and Tooltip.",
+        "Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping the plot moves the highlight to the nearest day."
       ],
       "avoid": [
-        "A Tooltip over its own bar or above the plot, where a tall bar pushes it into the switch.",
-        "A floating Tooltip on phones."
+        "A Tooltip over its own Marker or above the plot, where a high point pushes it into the switch.",
+        "A floating Tooltip on phones.",
+        "Markers or value labels on every day."
       ],
       "api": "Size Default | Phone.",
-      "states": "Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary in sentence case; gridlines border/subtle. The Tooltip sits beside its bar, 8 from it, level with the bar top and clamped inside the plot; past two thirds of the width it takes the left side.",
+      "states": "Line 2px in the metric's series accent (accent/green for Exports) with round caps and joins, a monotone curve through each day's value so it never dips below zero, running the full width of the gridlines; zero days sit on the baseline. The area under it fills with the accent at 50% at the top of the plot fading to clear at the baseline. Highlighted day: a 1px border/strong Guide from the top gridline to the baseline and an 8 Marker with a 2px surface/card ring. Three gridlines on border/subtle; axes Caption/S in sentence case (text/secondary until Q9); x labels centered under their day and kept inside the gridlines. The Tooltip sits beside its Marker, 8 from the ring, level with the point and clamped inside the plot; past two thirds of the width it takes the left side.",
       "accessibility": "The chart has an aria-label summary and a visually hidden data table.",
-      "tokens": "surface/card, Elevation/Card, radius/card.",
+      "tokens": "surface/card, Elevation/Card, radius/card, accent/green, accent/blue, accent/purple, border/strong, border/subtle, Caption/S, Caption/M.",
       "code": {
         "component": "TrendCard",
         "file": "src/app/components/admin/insights/TrendCard.tsx",
@@ -4991,19 +4992,19 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "41:2812"
       },
-      "purpose": "A ranked list with share bars.",
+      "purpose": "A ranked list: each row a name and its count, highest first.",
       "use": [
         "Top templates, Top members."
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Bars scale to the top item.",
+      "states": "Rows are separated by border/subtle hairlines, with one above the first row and one below the last; no share bars. Beside the Chart card it stretches to the chart's height, with the rows at the top.",
       "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
       "tokens": "surface/card, Elevation/Card, radius/card.",
       "code": {
-        "component": "TopTemplatesCard",
-        "file": "src/app/components/admin/insights/TopTemplatesCard.tsx",
-        "notes": ""
+        "component": "RankedListCard",
+        "file": "src/app/components/admin/insights/RankedListCard.tsx",
+        "notes": "id, title, items, viewAll, empty, error. Top templates on Insights."
       },
       "composedOf": [
         "Button"

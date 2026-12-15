@@ -1,6 +1,6 @@
 import React from "react";
 import type { InsightChange } from "@/lib/insights/buildInsights";
-import { Badge } from "../../primitives";
+import { ArrowUpIcon } from "@/app/components/icons";
 
 /** "Up 18%", "Down 4%", "Up 5" (members carry an absolute delta), "No
  * change", "New this period": the change in words, for assistive tech and
@@ -18,30 +18,41 @@ export function changeCopy(change: InsightChange): string {
   }
 }
 
-/** What the chip shows: "↗ 18%", "↘ 4%", "↗ 5", "New", "→ 0%" (flat
- * keeps the drawn chip's width, so the comparison stays on its line). */
-export function chipText(change: InsightChange): string {
+/** What the pill shows, with no sign: "18%", "4%", "5", "0%", "New". */
+export function pillText(change: InsightChange): string {
   switch (change.direction) {
-    case "flat":
-      return change.delta !== undefined ? "→ 0" : "→ 0%";
     case "new":
       return "New";
-    case "up":
-      return `↗ ${change.delta ?? `${change.percent ?? 0}%`}`;
-    case "down":
-      return `↘ ${change.delta ?? `${change.percent ?? 0}%`}`;
+    case "flat":
+      return change.delta !== undefined ? "0" : "0%";
+    default:
+      return change.delta !== undefined ? String(change.delta) : `${change.percent ?? 0}%`;
   }
 }
 
-/** A headline number's change: a Neutral Badge for every metric, the
- * arrow and words carrying the direction, read out in words. The colour
- * that ties a number to its chart is the Metric's series dot, not the
- * badge (CJ, 2026-11-25: chrome colour comes from content). */
+/** The Delta pill's Direction (32:265). A new series has nothing to compare
+ * with, so it reads as Flat: no arrow, no colour. */
+const DIRECTION: Record<InsightChange["direction"], "up" | "down" | "flat"> = {
+  up: "up",
+  down: "down",
+  flat: "flat",
+  new: "flat",
+};
+
+/** Delta pill (32:265): a headline number's change against the previous
+ * window. Up and Down carry a 12 arrow, Flat none; the arrow is decoration
+ * and the words are read out. */
 export function ChangeBadge({ change }: { change: InsightChange }) {
+  const direction = DIRECTION[change.direction];
   return (
-    <Badge tone="neutral">
-      <span aria-hidden>{chipText(change)}</span>
+    <span className="sp-in-delta" data-direction={direction}>
+      {direction !== "flat" && (
+        <ArrowUpIcon size={12} className="ui-icon sp-in-delta__arrow" aria-hidden />
+      )}
+      <span className="t-label-xs" aria-hidden>
+        {pillText(change)}
+      </span>
       <span className="sr-only">{changeCopy(change)}</span>
-    </Badge>
+    </span>
   );
 }

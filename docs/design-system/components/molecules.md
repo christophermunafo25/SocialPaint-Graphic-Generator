@@ -45,7 +45,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Message](#message) | Generate | Spec | `MessageBubble` |
 | [Template interview](#template-interview) | Generate | Spec | `TemplateInterviewLive` |
 | [Attachment tile](#attachment-tile) | Generate | Spec | `PhotoTile` |
-| [Stat card](#stat-card) | Insights | Spec | `Dashboard` |
+| [Stat card](#stat-card) | Insights | Spec | `StatCard` |
 | [Menu item](#menu-item) | Menus | Spec | `MenuItem` |
 | [Menu row](#menu-row) | Menus | Spec | `MenuRow` |
 | [Menu label](#menu-label) | Menus | Spec | `MenuLabel` |
@@ -71,7 +71,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Workspace row](#workspace-row) | Settings | Spec | `WorkspacesCard` |
 | [Member row](#member-row) | Settings | Spec | `PeopleSection` |
 | [Invite bar](#invite-bar) | Settings | Spec | `PeopleSection` |
-| [Link table row](#link-table-row) | Settings | Spec | `SharingSection` |
+| [Link table row](#link-table-row) | Settings | Spec | `LinkTable` |
 | [Figma connect form](#figma-connect-form) | Settings | Spec | `FigmaConnectForm` |
 | [Page footer](#page-footer) | Shell | Spec | `FooterLinks` |
 | [Palette swatch](#palette-swatch) | Brand Studio | Roadmap | None yet |
@@ -1476,7 +1476,7 @@ A photo or file attached to a Generate message before it is sent.
 
 ### Stat card
 
-**Spec** · Figma `34:323` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx`
+**Spec** · Figma `34:323` · Code `StatCard` in `src/app/components/admin/insights/StatCard.tsx`
 
 A headline number for Insights.
 
@@ -1489,17 +1489,17 @@ A headline number for Insights.
 
 - Numbers inside other cards: use Metric.
 
-**Properties.** Series Green | Blue | Purple | None. Label, Value, Comparison (text). Show sparkline (boolean).
+**Properties.** Series Green | Blue | Purple | None. Label, Value, Comparison (text).
 
-**States and look.** Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer.
+**States and look.** Card surface with Elevation/Card and its edge; the label in Body/S on text/secondary after an 8 series dot; Title/Metric value; the Delta pill and the comparison in Caption/M in the footer. The footer fills the card and wraps: when the card is narrow (two to a row on phones), the comparison drops under the Delta pill, 8 below it.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, Elevation/Card, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
+**Tokens.** surface/card, Elevation/Card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
 
 **Built from.** [Delta pill](atoms.md#delta-pill)
 
-**Code notes.** KPI cards today; add StatCard (Phase L10).
+**Code notes.** label, series, value, delta, comparison, roll, loading. Dashboard draws four in the Stat row.
 
 ## Menus
 
@@ -2193,7 +2193,7 @@ Invites people by email with a role.
 
 ### Link table row
 
-**Spec** · Figma `36:567` · Code `SharingSection` in `src/app/components/admin/settings/SharingSection.tsx`
+**Spec** · Figma `36:567` · Code `LinkTable` in `src/app/components/admin/LinkTable.tsx`
 
 One public link in the links table.
 
@@ -2216,7 +2216,7 @@ One public link in the links table.
 
 **Built from.** [Badge](atoms.md#badge), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
-**Code notes.** PublicLinksCard in Insights.
+**Code notes.** rows, renderActions, label; linkKind gives Active or Expiring (within 7 days). Insights' Public links card since L10; SharingSection moves onto it in L11.
 
 <a id="figma-connect-form"></a>
 
