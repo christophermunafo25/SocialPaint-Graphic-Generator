@@ -88,12 +88,14 @@ Deprecate with a replacement and a removal condition, never by deleting first. S
 | The 36 default control height (`size/control-md` 36) and 44 large | 32 and 40 | L1 changes the value; L2 checks every control | Removed in L1 and L2 |
 | Outlined inputs on `surface/field` | Filled fields on `field/fill` | L2 | Removed in L2 |
 | Light menus, Tooltips and Toasts | `menu/*` | L3 | Removed in L3 |
-| Main on `surface/page` | `surface/shell` | L4 | Removed in L4; no reader in `src` (checked in L12) |
+| Main on `surface/page` | `surface/shell` | L4 | Removed in L4: Main reads `surface/shell`. `surface/page` itself stays, for what sits outside the shell: the app frame, the crash and missing-config screens and the dev sheet (checked in L12) |
 | The 56 top bars | 48 | L7, L8 | Removed in L7 and L8 |
 | "Creator" as a label | "Create templates" (D26) | L4 (Sidebar) and L7 (titles, breadcrumbs) | Removed in L4 and L7 |
 | Named variations | Variation 1, Variation 2 (D27) | L8 | Removed in L8 |
 | `stroke/thin` | `stroke/hairline` | Its last reader is gone and the variable is deleted | Kept: the card edge reads it again since #279 (0.5 at the top and bottom, CJ, 2026-12-14), so it is no longer removable (L12) |
 | Inter Tight, Lucide in the interface, Geist Mono's import, the mono styles | Inter, Solar, nothing | Done | Removed in DS 1 (S1 to S7) |
+| `border/card-hover` | `Elevation/Card hover` (J54): a card that is a link lifts, its edge does not change | Deleted in Figma, then by the export | Unread since L12, when the draft cards and size tiles took the card recipe (Figma, CJ) |
+| `shadow/composer-near`, `shadow/composer-far` | Nothing: they went with `Elevation/Composer` in L6 | Deleted in Figma, then by the export | Unread since L6 (Figma, CJ) |
 | `lucide-react` in the builder's icon picker | Nothing yet: the picker puts Lucide glyphs into templates as icon fields | CJ's call | Kept |
 
 ### 10. Prioritization
@@ -107,3 +109,4 @@ Rank work by the goals first (one product, no guessing, quiet precision, templat
 | 2026-12-10 | DS 0 · Studio system | The Studio file becomes the source; the kit in `docs/design-system/`; no code changes |
 | 2026-12-11 | DS 1 · Studio restyle | S1 (#243) to S7: tokens from the Studio file, Solar icons, flat cards and the new logo; the 240 shell and the page header; every area on the kit; the readiness tests pass 15 of 15 |
 | 2026-12-11 | DS 2 · Component library | The library copy becomes the source (D23): the Figma-inspired restyle (D20), 181 components with specs in `components.json` (12 for phones, D37), library token outputs, the size-based tracking scale (D33, D35), the 20-area docs and the L1 to L13 program. No app code changes yet |
+| 2026-12-15 | DS 3 · Component library restyle | L1 to L13 (#273 to #300) and the L12 sweep: the whole app on the library, phones and tablets included; every drift row closed or owned; zero clipped text on every route in both themes at 1440, 1024 and 390; the readiness tests 20 of 20. Lands when CJ merges L12; CJ saves the library file's named version for it |
