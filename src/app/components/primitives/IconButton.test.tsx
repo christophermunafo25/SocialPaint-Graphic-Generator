@@ -20,12 +20,24 @@ describe("IconButton", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("is Filled at Medium unless told otherwise, with a 16 glyph", () => {
+  it("is Filled at Medium unless told otherwise, with an 18 glyph", () => {
     const { container } = render(<IconButton icon={CloseIcon} label="Close" />);
     const button = screen.getByRole("button", { name: "Close" });
     expect(button.dataset.variant).toBe("filled");
     expect(button.dataset.size).toBe("md");
-    expect(container.querySelector("svg")?.getAttribute("width")).toBe("16");
+    expect(container.querySelector("svg")?.getAttribute("width")).toBe("18");
+  });
+
+  it("draws a 16 glyph below Medium", () => {
+    const { container } = render(
+      <>
+        <IconButton icon={CloseIcon} label="Small" size="sm" />
+        <IconButton icon={CloseIcon} label="Compact" size="compact" />
+        <IconButton icon={CloseIcon} label="XS" size="xs" />
+      </>,
+    );
+    const widths = [...container.querySelectorAll("svg")].map((g) => g.getAttribute("width"));
+    expect(widths).toEqual(["16", "16", "16"]);
   });
 
   it("marks a selected ghost button and passes aria-pressed through", () => {
@@ -132,5 +144,30 @@ describe("Stepper", () => {
     render(<Controlled />);
     const group = screen.getByRole("group", { name: "Variations" });
     expect(group.textContent).not.toContain("Variations");
+  });
+});
+
+describe("Stepper kinds", () => {
+  it("is Inline with 24 buttons unless told otherwise, and Outlined with 32", () => {
+    const { container } = render(
+      <>
+        <Stepper label="Inline" value={1} min={1} max={3} onChange={() => {}} />
+        <Stepper label="Outlined" kind="outlined" value={1} min={1} max={3} onChange={() => {}} />
+        <Stepper
+          label="Touch"
+          kind="outlined"
+          density="touch"
+          value={1}
+          min={1}
+          max={3}
+          onChange={() => {}}
+        />
+      </>,
+    );
+    const groups = [...container.querySelectorAll(".ui-stepper")] as HTMLElement[];
+    expect(groups.map((g) => g.dataset.kind)).toEqual(["inline", "outlined", "outlined"]);
+    expect(groups[2].dataset.density).toBe("touch");
+    const sizes = groups.map((g) => (g.querySelector(".ui-iconbtn") as HTMLElement).dataset.size);
+    expect(sizes).toEqual(["xs", "md", "md"]);
   });
 });

@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { clearStart, handOffStart, peekStart } from "./startHandoff";
+import {
+  clearFormMode,
+  clearStart,
+  handOffStart,
+  openInForm,
+  peekFormMode,
+  peekStart,
+} from "./startHandoff";
 
 afterEach(() => {
   clearStart();
@@ -20,5 +27,17 @@ describe("the start handoff", () => {
     handOffStart({ kind: "blank", size: { width: 1080, height: 1080 } });
     handOffStart({ kind: "blank", size: { width: 1080, height: 1920 } });
     expect(peekStart()).toEqual({ kind: "blank", size: { width: 1080, height: 1920 } });
+  });
+});
+
+describe("Edit form's handoff", () => {
+  it("opens the named template on Form once, and no other template", () => {
+    expect(peekFormMode("t1")).toBe(false);
+    openInForm("t1");
+    expect(peekFormMode("t2")).toBe(false);
+    expect(peekFormMode(null)).toBe(false);
+    expect(peekFormMode("t1")).toBe(true);
+    clearFormMode();
+    expect(peekFormMode("t1")).toBe(false);
   });
 });

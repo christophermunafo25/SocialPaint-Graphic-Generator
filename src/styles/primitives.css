@@ -169,6 +169,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   width: 16px; /* the icon's own box */
   height: 16px;
 }
+.ui-icon-slot[data-size="18"] {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
 .ui-icon-slot__g {
   grid-area: 1 / 1;
   display: block;
@@ -238,15 +242,18 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   scale: 0.97;
 }
 
-/* ── Button (2206:542) ─────────────────────────────────────────────────────
-   Small 28, Medium 36, Large 44, all at radius/sm. Neutral carries a
+/* ── Button (6:202) ────────────────────────────────────────────────────────
+   Medium hugs a 16 content line with space/control-y above and below, so
+   it lands on size/control: 40 in the app and 30 in the template editor,
+   level with the fields beside it (J55). Small is 28, Large 40 (sign-in and
+   onboarding), all at radius/control. Neutral carries a
    hairline edge, which sits inside the box and takes its own room, as the
    file draws it. */
 .ui-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 .ui-btn[data-size="sm"] {
   height: var(--size-control-sm);
@@ -260,9 +267,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   margin-inline-end: calc(-1 * var(--space-12));
 }
 .ui-btn[data-size="md"] {
-  height: var(--size-control-md);
+  height: calc(var(--size-control-line) + 2 * var(--space-control-y));
   padding: 0 var(--space-16);
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 .ui-btn[data-size="lg"] {
   height: var(--size-control-lg);
@@ -326,11 +333,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
   align-items: center;
   justify-content: center;
-  --_fg: var(--text-primary);
+  --_fg: var(--icon-default);
+  --_fg-hover: var(--icon-active);
+  --_fg-selected: var(--icon-active);
+}
+/* The glyph lifts to icon/active on hover, press and focus (6:403). */
+.ui-iconbtn:focus-visible,
+.ui-iconbtn[data-demo-state="focus"] {
+  color: var(--_fg-hover);
+}
+/* 32 beside default controls, 28 in page and card headers, 30 at the end
+   of rail rows, 24 in rail and pop-up section headers (6:403). 30 rounds at
+   radius/sm and 24 at radius/xs; the others take radius/control. */
+.ui-iconbtn[data-size="xs"] {
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
 }
 .ui-iconbtn[data-size="sm"] {
   width: var(--size-control-sm);
   height: var(--size-control-sm);
+}
+.ui-iconbtn[data-size="compact"] {
+  width: var(--size-control-compact);
+  height: var(--size-control-compact);
 }
 .ui-iconbtn[data-size="md"] {
   width: var(--size-control-md);
@@ -338,7 +363,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-iconbtn[data-variant="filled"] {
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -349,8 +374,14 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
 }
 .ui-iconbtn[data-variant="ghost"] {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   --_disabled: transparent;
+}
+.ui-iconbtn[data-size="compact"] {
+  border-radius: var(--radius-sm);
+}
+.ui-iconbtn[data-size="xs"] {
+  border-radius: var(--radius-xs);
 }
 /* Outline (Style=Outline): Filled's fill and edge on a rounded square, for
    shell controls (collapse, settings). The glyph rests on text/secondary
@@ -358,7 +389,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
    a border/subtle hairline. */
 .ui-iconbtn[data-variant="outline"] {
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -393,28 +424,46 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: block;
 }
 
-/* ── Stepper (2211:227): two ghost Small icon buttons around the value, in
-   a capsule on surface/soft. Inside the composer the capsule has no ground
-   at rest, and each button keeps its own state/hover (CJ, 2026-11-25). ── */
+/* ── Stepper (32:252). Inline is 28 with no ground and 24 ghost buttons
+   at radius/xs around a 28 value. Outlined is size/control on
+   surface/field under a border/field hairline at radius/control, its 32
+   buttons 4 from the edge at radius/xs, so the corners stay concentric
+   (J56). Touch is an Outlined 44 with 44 buttons (the phone composer). ── */
 .ui-stepper {
+  box-sizing: border-box;
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-md);
-  padding: var(--space-4);
-  border-radius: var(--radius-full);
-  background: var(--surface-soft);
+  height: var(--size-control-sm);
   color: var(--text-primary);
   white-space: nowrap;
 }
-.ui-composer .ui-stepper {
-  background: transparent;
+.ui-stepper[data-kind="outlined"] {
+  height: var(--size-control);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface-field);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
+}
+.ui-stepper[data-kind="outlined"] .ui-iconbtn {
+  border-radius: var(--radius-xs);
+}
+.ui-stepper[data-kind="outlined"] .ui-stepper__value {
+  width: calc(var(--space-20) + var(--space-2));
+}
+.ui-stepper[data-density="touch"] {
+  height: var(--size-touch);
+  padding: 0;
+}
+.ui-stepper[data-density="touch"] .ui-iconbtn {
+  width: var(--size-touch);
+  height: var(--size-touch);
 }
 .ui-stepper__value {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px; /* as drawn (2211:227): the value's own box, not a spacing step */
+  width: var(--space-20); /* as drawn (32:252): 20 inline, 22 outlined */
   height: var(--size-control-sm);
   overflow: hidden; /* the roll leaves and arrives out of sight */
 }
@@ -422,12 +471,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: inline-block;
 }
 
-/* ── Input (2207:263) and Text area (2207:298) ───────────────────────────────
-   On surface/field at radius/sm under a border/field hairline. Hover moves
-   the hairline to border/field-hover and an invalid value to the error edge;
-   every edge is drawn inside the box, so the text never shifts. Disabled has
-   no edge. Focus is the global ring. Small is 28 with Body/S;
-   Medium 36 and Large 44 with Body/M.
+/* ── Input (6:474) and Text area (6:526) ─────────────────────────────────────
+   Filled: field/fill with no edge at rest, field/fill-hover on hover, a 1px
+   focus/ring edge while focused and a 1px feedback/error edge while
+   invalid, every edge inside the box so the text never shifts. Default is
+   size/control (40, 30 in the editor) with 16 sides and Body/M; Compact is
+   30 at radius/sm with 8 sides and Compact/Value, for the editor rails;
+   Touch is 44 with Touch/Value, so iOS never zooms (J55).
 
    An input's and a text area's type is set here from the style's variables,
    not with a .t-* class. The classes trim to cap height: Chromium applies
@@ -436,44 +486,47 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input {
   display: block;
   width: 100%;
-  border-radius: var(--radius-sm);
-  --_fill: var(--surface-field);
-  --_hover: var(--surface-field);
-  --_pressed: var(--surface-field);
+  height: var(--size-control);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-control);
+  --_fill: var(--field-fill);
+  --_hover: var(--field-fill-hover);
+  --_pressed: var(--field-fill-hover);
   --_fg: var(--text-primary);
   caret-color: var(--text-primary);
   white-space: normal;
 }
-.ui-input[data-size="sm"] {
-  height: var(--size-control-sm);
+.ui-input[data-density="compact"] {
+  height: var(--size-control-compact);
   padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
 }
-.ui-input[data-size="md"] {
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
-}
-.ui-input[data-size="lg"] {
-  height: var(--size-control-lg);
-  padding: 0 var(--space-12);
+.ui-input[data-density="touch"] {
+  height: var(--size-touch);
 }
 /* The type has no specificity, so a caller's class on the input (a mono
    value) still wins. It follows the reset's `font: inherit` in this file. */
-:where(.ui-input[data-size="sm"]) {
-  font: var(--type-body-s);
-  letter-spacing: var(--type-body-s-tracking);
-}
-:where(.ui-input[data-size="md"], .ui-input[data-size="lg"], .ui-input[data-size="multiline"]) {
+:where(.ui-input[data-density="default"], .ui-input[data-size="multiline"]) {
   font: var(--type-body-m);
   letter-spacing: var(--type-body-m-tracking);
 }
+:where(.ui-input[data-density="compact"]) {
+  font: var(--type-compact-value);
+  letter-spacing: var(--type-compact-value-tracking);
+}
+:where(.ui-input[data-density="touch"]) {
+  font: var(--type-touch-value);
+  letter-spacing: var(--type-touch-value-tracking);
+}
 /* A text area is 96 tall and grows with its text, with no grip. The file
-   puts 12 between the box and the capitals of the first and the last line.
+   puts 12 between the box and the capitals of the first and the last line,
+   and 16 at the sides (6:526).
    The lines keep their boxes here, so the padding gives the half-leading
    back, and the placeholder and the value sit on the same line. */
 .ui-input[data-size="multiline"] {
   height: auto;
-  min-height: 96px; /* as drawn (2207:298) */
-  padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-12);
+  min-height: 96px; /* as drawn (6:526) */
+  padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-16);
   field-sizing: content;
   resize: none;
 }
@@ -510,23 +563,19 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input__control:disabled::placeholder {
   color: var(--text-disabled);
 }
-.ui-input,
-.ui-select,
 .ui-upload {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
 }
-@media (hover: hover) {
-  .ui-input:not(:disabled):hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
-  }
-}
-.ui-input[data-demo-state="hover"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
-}
-.ui-input:disabled,
-.ui-select:disabled,
 .ui-upload:disabled {
   box-shadow: none;
+}
+/* A field shows its focus as a 1px focus/ring edge inside the box, from the
+   pointer as well as the keyboard, in place of the global ring. */
+.ui-input:focus,
+.ui-input--box:focus-within,
+.ui-input[data-demo-state="focus"] {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
 }
 .ui-input[aria-invalid="true"]:not(:disabled),
 .ui-input--box:has(.ui-input__control[aria-invalid="true"]) {
@@ -556,17 +605,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input__control:focus-visible {
   outline: none;
 }
-.ui-input--box:has(.ui-input__control:focus-visible) {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+/* Text before and after the value: a rail's axis letter and its unit. */
+.ui-input__affix {
+  flex: none;
+  color: var(--text-secondary);
 }
 .ui-input--box:has(.ui-input__control:disabled) {
   background: var(--action-disabled);
-  box-shadow: none;
   color: var(--text-disabled);
   cursor: default;
 }
-.ui-input--box:has(.ui-input__control:disabled) .ui-input__icon {
+.ui-input--box:has(.ui-input__control:disabled) :is(.ui-input__icon, .ui-input__affix) {
   color: var(--text-disabled);
 }
 .ui-input__control::-webkit-search-cancel-button {
@@ -610,8 +659,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   gap: var(--space-8);
   min-width: 0;
 }
+/* Field (8:62): the label 8 over its control, on text/primary; Compact
+   labels are on text/field-label. */
 .ui-field__label {
-  color: var(--text-secondary);
+  color: var(--text-primary);
+}
+.ui-field[data-density="compact"] .ui-field__label {
+  color: var(--text-field-label);
 }
 .ui-field__end {
   display: flex;
@@ -667,7 +721,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   width: 100%;
   height: 56px; /* as drawn (2211:278) */
   padding: var(--space-8);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   --_fill: var(--surface-field);
   --_hover: var(--surface-field);
   --_pressed: var(--surface-field);
@@ -749,32 +803,119 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
 }
 
-/* ── Select (2207:410): the Input's box at each size, with the chevron on
-   text/secondary. Hover darkens the hairline to border/field-hover. Open
-   draws border/strong and the ring, as drawn, while focus is in the list. ── */
+/* ── Upload field (36:715): the image field members fill. Empty and
+   Hover dashed on field/fill (border/field, then border/control on
+   field/fill-hover), the upload icon on a 40 surface/card tile at
+   radius/sm, the prompt in Label/S over the formats in Caption/M, 6
+   apart. Filled is solid field/fill: the crop's thumbnail, the file name
+   over what was done, Replace, and room for the remove button the field
+   sets beside it. ── */
+.ui-upload[data-appearance="field"] {
+  height: auto;
+  --_fill: var(--field-fill);
+  --_hover: var(--field-fill-hover);
+  --_pressed: var(--field-fill-hover);
+  box-shadow: none;
+  outline: var(--stroke-hairline) dashed var(--border-field);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+}
+@media (hover: hover) {
+  .ui-upload[data-appearance="field"]:not(:disabled):hover {
+    box-shadow: none;
+    outline-color: var(--border-control);
+  }
+}
+.ui-upload[data-appearance="field"][data-demo-state="hover"] {
+  box-shadow: none;
+  outline-color: var(--border-control);
+}
+.ui-upload[data-appearance="field"][data-value="filled"] {
+  padding-right: calc(var(--size-control-sm) + var(--space-8) + var(--space-8));
+  outline: none;
+}
+.ui-upload[data-appearance="field"]:focus-visible {
+  outline: var(--stroke-hairline) solid var(--focus-ring);
+}
+.ui-upload[data-appearance="field"][aria-invalid="true"]:not(:disabled) {
+  box-shadow: none;
+  outline: var(--stroke-hairline) solid var(--feedback-error);
+}
+.ui-upload[data-appearance="field"] .ui-upload__tile {
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--icon-default);
+}
+.ui-upload[data-appearance="field"] .ui-upload__thumb {
+  border-radius: var(--radius-sm);
+  background: var(--surface-stage);
+}
+.ui-upload__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.ui-upload[data-appearance="field"] .ui-upload__placeholder {
+  color: var(--text-primary);
+}
+.ui-upload__note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+  color: var(--text-secondary);
+}
+.ui-upload[data-appearance="field"] .ui-upload__replace {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-12);
+  font: var(--type-label-m);
+  letter-spacing: var(--type-label-m-tracking);
+}
+/* The remove button sits on the filled field's end, 8 in. */
+.ui-upload-field {
+  position: relative;
+  display: block;
+}
+.ui-upload-field__remove {
+  position: absolute;
+  top: 50%;
+  right: var(--space-8);
+  transform: translateY(-50%);
+}
+
+/* ── Select (6:515): outlined, on select/fill under a select/border hairline
+   (transparent in Dark, so only the edge shows, D30), at the Input's
+   densities with 16 sides (8 at Compact, with a 12 chevron). Hover moves
+   the edge to select/border-hover; open swaps it for focus/ring. ── */
 .ui-select {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   width: 100%;
-  border-radius: var(--radius-sm);
-  --_fill: var(--surface-field);
-  --_hover: var(--surface-field);
-  --_pressed: var(--surface-field);
-  --_selected: var(--surface-field);
+  height: var(--size-control);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border);
+  --_fill: var(--select-fill);
+  --_hover: var(--select-fill);
+  --_pressed: var(--select-fill);
+  --_selected: var(--select-fill);
   --_fg: var(--text-primary);
 }
-.ui-select[data-size="sm"] {
-  height: var(--size-control-sm);
-  padding: 0 var(--space-8);
+.ui-select[data-density="compact"] {
+  height: var(--size-control-compact);
+  padding: 0 var(--space-12) 0 var(--space-8);
+  border-radius: var(--radius-sm);
 }
-.ui-select[data-size="md"] {
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
+.ui-select[data-density="touch"] {
+  height: var(--size-touch);
 }
-.ui-select[data-size="lg"] {
-  height: var(--size-control-lg);
-  padding: 0 var(--space-12);
+.ui-select:disabled {
+  box-shadow: none;
 }
 /* In a toolbar the select is as wide as its value. */
 .ui-select[data-hug] {
@@ -782,20 +923,15 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 @media (hover: hover) {
   .ui-select:not(:disabled):hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border-hover);
   }
 }
 .ui-select[data-demo-state="hover"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field-hover);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border-hover);
 }
 .ui-select[aria-expanded="true"],
 .ui-select[data-demo-state="open"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
-}
-.ui-select[aria-expanded="true"],
-.ui-select[data-demo-state="open"] {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
 }
 .ui-select[aria-invalid="true"]:not(:disabled) {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--feedback-error);
@@ -819,7 +955,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Search field (50:62): a square button that opens into a field. Large
-   is 46 at radius/chip, beside Platform Chips; Medium is 36 at radius/sm,
+   is 46 at radius/chip, beside Platform Chips; Medium is 32 at radius/control,
    beside other controls. Both are the control height plus the hairline on
    each side at Large, and hover is a fill of its own. Open, the field is 440
    or 280 wide with 16 or 12 before the glyph and 8 or 4 after the clear,
@@ -837,12 +973,12 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-search[data-size="lg"] {
   width: calc(var(--size-control-lg) + 2 * var(--stroke-hairline));
   height: calc(var(--size-control-lg) + 2 * var(--stroke-hairline));
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-control);
 }
 .ui-search[data-size="md"] {
   width: var(--size-control-md);
   height: var(--size-control-md);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 /* Collapsed, the button fills the box, and the box draws its ring. */
 .ui-search__trigger {
@@ -870,15 +1006,27 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-search__trigger:focus-visible {
   outline: none;
 }
+/* Open, it is the Search field (8:130): filled like an Input, with no
+   edge; hover takes field/fill-hover and focus the 1px focus/ring edge
+   inside the box. The shortcut's Kbd shows until it has focus. */
 .ui-search--open {
   max-width: 100%;
   gap: var(--space-8);
-  background: var(--action-neutral);
+  border-color: transparent;
+  background: var(--field-fill);
   color: var(--text-primary);
+}
+@media (hover: hover) {
+  .ui-search--open:hover {
+    background: var(--field-fill-hover);
+  }
 }
 .ui-search--open[data-size="lg"] {
   width: 440px; /* as drawn (50:61) */
   padding: 0 var(--space-8) 0 var(--space-16);
+}
+.ui-search--open[data-size="lg"]:has(.ui-kbd) {
+  padding-right: var(--space-16);
 }
 .ui-search--open[data-size="md"] {
   width: 280px; /* as drawn (6203:1754) */
@@ -887,9 +1035,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-search--open > .ui-icon {
   flex: none;
 }
-.ui-search--open:has(.ui-search__input:focus-visible) {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
+.ui-search--open:has(.ui-search__input:focus) {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
+}
+
+/* ── Kbd (7:288): a shortcut hint in Caption/M on text/secondary inside a
+   border/strong hairline at radius/xs, 16 tall with 6 at the sides. ── */
+.ui-kbd {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-control-line);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 /* Once you have opened it or typed (never on first paint), the query fades
    in as the box begins to grow, and the clear button pops in with the
@@ -933,20 +1095,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: none;
 }
 
-/* ── Menu (2213:159) and Menu item (2213:157). Shared by Menu and the
-   Select's list. The item under the pointer or the keyboard takes
-   state/hover; the keyboard's also takes the ring. ── */
+/* ── Menu (10:214): solid surface/raised under Elevation/Overlay, with
+   the card's edge drawn as a border (border/raised, stroke/thin at the top
+   and bottom, a hairline at the sides) in place of glass and its inner
+   shadows (CJ, 2026-12-14). 4 around its rows and 2 between them, at
+   radius/xl as drawn. ── */
 .ui-menu {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 200px;
-  padding: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  border-radius: var(--radius-xl);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
   outline: none;
 }
@@ -961,22 +1126,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-menu__caption {
   margin: 0;
-  padding: var(--space-8) var(--space-12) var(--space-4);
+  padding: var(--space-8) var(--space-8) var(--space-4);
   color: var(--text-secondary);
   white-space: normal;
 }
+/* ── Menu item (8:243): 28 tall, 8 in and 8 between the 16 icon and the
+   Body/M label on text/primary, at radius/lg. Hover and the keyboard's item
+   take state/hover; Selected is the check on the right, with no fill. ── */
 .ui-menu-item {
   box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-8);
   gap: var(--space-8);
-  border-radius: var(--radius-sm);
-  /* At rest on text/item, lifting to text/primary under the pointer and
-     when selected (CJ, 2026-11-25). */
-  color: var(--text-item);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
   cursor: pointer;
   outline: none;
   user-select: none;
@@ -987,16 +1153,18 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--state-hover);
   color: var(--text-primary);
 }
-.ui-menu-item[data-selected],
-.ui-menu-item[data-demo-state="selected"] {
-  background: var(--state-selected);
-  color: var(--text-primary);
+/* The keyboard's item takes the hover fill as drawn (8:243) and keeps the
+   focus ring, since state/hover alone is near 1:1 on the glass (WCAG
+   1.4.11). A Radix item has focus itself; a Select's option is the list's
+   active descendant, so the ring follows the list's focus. A menu also
+   moves focus to the item under the pointer, and :focus-visible cannot
+   tell that apart, so the ring waits for a key (inputModality.ts marks the
+   root). Under the pointer an item takes the hover fill alone. */
+.ui-menu-item:focus-visible,
+.ui-menu-item[data-demo-state="focus"] {
+  background: var(--state-hover);
+  outline: none;
 }
-/* The keyboard's item: a Radix item has focus itself; a Select's option is
-   the list's active descendant, so the ring follows the list's focus. A
-   menu also moves focus to the item under the pointer, and :focus-visible
-   cannot tell that apart, so the ring waits for a key (inputModality.ts
-   marks the root). Under the pointer an item takes the hover fill alone. */
 :root[data-input="keyboard"] .ui-menu-item:focus-visible,
 :root[data-input="keyboard"] .ui-menu:focus-visible .ui-menu-item[data-highlighted],
 .ui-menu-item[data-demo-state="focus"] {
@@ -1026,13 +1194,21 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
+/* A Menu row rounds at radius/sm, as drawn (36:807). */
+.ui-menu-row {
+  border-radius: var(--radius-sm);
+}
 .ui-menu-item:not([data-disabled]) .ui-menu-item__meta,
 .ui-menu-item:not([data-disabled]) .ui-menu-item__chevron {
   color: var(--text-secondary);
 }
+/* ── Menu label (36:808): Caption/S on text/secondary, 28 tall with the
+   label 8 from the top and the sides. ── */
 .ui-menu-label {
+  box-sizing: border-box;
   flex: none;
-  padding: var(--space-8) var(--space-12);
+  min-height: var(--size-control-sm);
+  padding: var(--space-8) var(--space-8) 0;
   color: var(--text-secondary);
 }
 .ui-menu-divider {
@@ -1046,18 +1222,18 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   background: var(--border-subtle);
 }
 
-/* ── Switch (Studio Components, Toggle 6:141): a native checkbox over a 34
-   by 20 track with a 14 knob, 4 in from each end. On is control/on with
-   the knob in control/on-mark (text/inverse's value); off is control/track
-   with a border/control hairline and the knob in control/thumb. The knob
-   lifts on Elevation/Thumb. Hover draws a halo 4 larger than the track,
-   behind it. ── */
+/* ── Switch (Toggle 7:190): a native checkbox over a 34 by 20 track with a
+   16 knob, 2 in from each end, in control/thumb. On is control/on; off is
+   control/track with a border/control hairline (the entry's state text).
+   The knob lifts on Elevation/Thumb. Hover recolours the track. Disabled
+   off keeps control/track under a border/strong edge; disabled on is
+   action/disabled under a surface/raised knob; either way the label goes
+   to text/disabled (CJ, 2026-12-14). ── */
 .ui-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  isolation: isolate; /* keeps the halo above what the switch sits on */
   cursor: pointer;
 }
 /* The input covers the switch and its label, and 2 above and below the
@@ -1077,9 +1253,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
   display: inline-flex;
   align-items: center;
-  width: 34px; /* as drawn (Toggle 6:141) */
+  width: 34px; /* as drawn (Toggle 7:190) */
   height: 20px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-full);
   background: var(--control-track);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-control);
@@ -1087,28 +1263,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
     background-color var(--motion-duration-fast) var(--motion-easing-standard),
     box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
-.ui-switch__track::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-4));
-  z-index: -1;
-  border-radius: var(--radius-full);
-}
-@media (hover: hover) {
-  .ui-switch:not([data-disabled]):hover .ui-switch__track::before {
-    background: var(--state-pressed);
-  }
-}
-.ui-switch[data-demo-state="hover"] .ui-switch__track::before {
-  background: var(--state-pressed);
-}
 .ui-switch[data-checked] .ui-switch__track {
   background: var(--control-on);
   box-shadow: none;
 }
+/* Hover recolours the track (7:190): off takes state/pressed, on
+   action/primary-hover. */
+@media (hover: hover) {
+  .ui-switch:not([data-disabled]):hover .ui-switch__track {
+    background: var(--state-pressed);
+  }
+  .ui-switch[data-checked]:not([data-disabled]):hover .ui-switch__track {
+    background: var(--action-primary-hover);
+  }
+}
+.ui-switch[data-demo-state="hover"] .ui-switch__track {
+  background: var(--state-pressed);
+}
+.ui-switch[data-checked][data-demo-state="hover"] .ui-switch__track {
+  background: var(--action-primary-hover);
+}
 .ui-switch__knob {
-  width: 14px;
-  height: 14px;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   border-radius: var(--radius-full);
   background: var(--control-thumb);
   box-shadow: var(--elevation-thumb);
@@ -1117,8 +1294,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
     background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .ui-switch[data-checked] .ui-switch__knob {
-  background: var(--control-on-mark);
-  transform: translateX(12px);
+  transform: translateX(calc(34px - 2 * var(--space-2) - var(--size-icon-sm)));
 }
 .ui-switch__input:focus-visible + .ui-switch__track,
 .ui-switch[data-demo-state="focus"] .ui-switch__track {
@@ -1126,27 +1302,33 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   outline-offset: var(--focus-offset);
 }
 .ui-switch[data-disabled] {
+  color: var(--text-disabled);
   cursor: default;
 }
+.ui-switch[data-disabled] > :not(.ui-switch__input, .ui-switch__track) {
+  color: var(--text-disabled);
+}
 .ui-switch[data-disabled] .ui-switch__track {
-  background: var(--surface-soft);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
 }
 .ui-switch[data-disabled][data-checked] .ui-switch__track {
-  background: var(--text-disabled);
-}
-.ui-switch[data-disabled] .ui-switch__knob {
-  background: var(--surface-raised);
+  background: var(--action-disabled);
   box-shadow: none;
 }
+.ui-switch[data-disabled] .ui-switch__knob {
+  box-shadow: none;
+}
+.ui-switch[data-disabled][data-checked] .ui-switch__knob {
+  background: var(--surface-raised);
+}
 
-/* ── Checkbox (2211:148) and Radio (2211:187): a 16 mark with a Body/M
-   label, 8 apart, over a native input. Off is surface/raised with a
-   border/control edge; on is control/on with the mark on control/on-mark.
-   Hover lays a halo 4 larger than the box over it and under its mark, as
-   the file layers it, so an empty box takes the halo's tint. The box keeps
-   a hairline of room in every state, so the halo and the ring never
-   move. ── */
+/* ── Checkbox (7:160) and Radio (7:173): a 16 mark with a Body/M label,
+   8 apart, over a native input. Off is surface/field with a border/control
+   edge; on is control/on with the mark on control/on-mark. Hover fills the
+   box with state/hover off and action/primary-hover on. Disabled off takes
+   a border/strong edge, disabled on is action/disabled under an
+   icon/disabled mark, and the label goes to text/disabled. The box keeps a hairline of room in every state, so
+   the ring never moves. ── */
 .ui-check {
   position: relative;
   display: inline-flex;
@@ -1176,29 +1358,27 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   height: 16px;
   border: var(--stroke-hairline) solid var(--border-control);
   border-radius: var(--radius-xs);
-  background: var(--surface-raised);
+  background: var(--surface-field);
   color: var(--control-on-mark);
 }
 .ui-check[data-kind="radio"] .ui-check__box {
   border-radius: var(--radius-full);
 }
-.ui-check__box::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * (var(--space-4) + var(--stroke-hairline)));
-  border-radius: var(--radius-sm);
-  pointer-events: none;
-}
-.ui-check[data-kind="radio"] .ui-check__box::before {
-  border-radius: var(--radius-full);
-}
+/* Hover recolours the box (7:160, 7:173): off takes state/hover, on
+   action/primary-hover, as the Toggle does (CJ, 2026-12-14). */
 @media (hover: hover) {
-  .ui-check:not([data-disabled]):hover .ui-check__box::before {
-    background: var(--state-pressed);
+  .ui-check:not([data-disabled]):hover .ui-check__box:not([data-on]) {
+    background: var(--state-hover);
+  }
+  .ui-check:not([data-disabled]):hover .ui-check__box[data-on] {
+    background: var(--action-primary-hover);
   }
 }
-.ui-check[data-demo-state="hover"] .ui-check__box::before {
-  background: var(--state-pressed);
+.ui-check[data-demo-state="hover"] .ui-check__box:not([data-on]) {
+  background: var(--state-hover);
+}
+.ui-check[data-demo-state="hover"] .ui-check__box[data-on] {
+  background: var(--action-primary-hover);
 }
 .ui-check__box[data-on] {
   border-color: transparent;
@@ -1246,49 +1426,75 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-check[data-disabled] .ui-check__box {
   border-color: var(--border-strong);
-  background: var(--action-disabled);
 }
 .ui-check[data-disabled] .ui-check__box[data-on] {
   border-color: transparent;
-  background: var(--text-disabled);
-  color: var(--surface-raised);
+  background: var(--action-disabled);
+  color: var(--icon-disabled);
 }
 
-/* ── Segment (2211:211) and Segmented control (2211:213): 28 segments at
-   radius/xs, 2 apart, on a 36 track at radius/sm. The selected one rides
-   control/thumb with a border/subtle hairline under Elevation/Thumb
-   (Studio Components, Segment 6:118). ── */
+/* ── Segment (7:239) and Segmented control (8:105): the track is
+   size/control (40, 30 in the editor) on segment/track at radius/lg, with
+   2 around segments 4 shorter at radius/md, so the corners stay concentric
+   (J55, J56). The selected one rides segment/thumb with a
+   segment/thumb-border hairline under Elevation/Thumb. In the editor the
+   label is Compact/Value. ── */
 .ui-segmented {
+  --_segment-h: calc(var(--size-control) - 2 * var(--space-2));
   position: relative;
   isolation: isolate;
   display: inline-flex;
-  padding: var(--space-4);
-  gap: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--control-track);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--segment-track);
 }
 .ui-segment {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--size-control-sm);
+  height: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0 var(--space-12);
   gap: var(--space-6);
-  border-radius: var(--radius-xs);
-  --_selected: var(--control-thumb);
+  border-radius: var(--radius-md);
+  --_hover: var(--segment-hover);
+  --_selected: var(--segment-thumb);
   --_disabled: transparent;
   --_fg: var(--text-secondary);
   --_fg-hover: var(--text-primary);
+  --_fg-selected: var(--text-primary);
 }
-/* An icon segment is square: the 28 row, the icon centred. */
+.ui-segmented[data-density="compact"] {
+  --_segment-h: calc(var(--size-control-compact) - 2 * var(--space-2));
+}
+/* Labels rest in Body/M and take Label/M when selected (7:239); Compact
+   (and the editor) rest in Compact/Value and take Compact/Value strong. */
+.ui-segment > .t-label-m {
+  font: var(--type-body-m);
+  letter-spacing: var(--type-body-m-tracking);
+}
+.ui-segment:is([data-selected], [data-demo-state="selected"]) > .t-label-m {
+  font: var(--type-label-m);
+  letter-spacing: var(--type-label-m-tracking);
+}
+:is([data-context="editor"], .ui-segmented[data-density="compact"]) .ui-segment > .t-label-m {
+  font: var(--type-compact-value);
+  letter-spacing: var(--type-compact-value-tracking);
+}
+:is([data-context="editor"], .ui-segmented[data-density="compact"])
+  .ui-segment:is([data-selected], [data-demo-state="selected"])
+  > .t-label-m {
+  font: var(--type-compact-value-strong);
+  letter-spacing: var(--type-compact-value-strong-tracking);
+}
+/* An icon segment is square, the icon centred. */
 .ui-segment[data-icon] {
-  width: var(--size-control-sm);
+  width: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0;
 }
 .ui-segment[data-selected],
 .ui-segment[data-demo-state="selected"] {
   box-shadow:
-    inset 0 0 0 var(--stroke-hairline) var(--border-subtle),
+    inset 0 0 0 var(--stroke-hairline) var(--segment-thumb-border),
     var(--elevation-thumb);
 }
 
@@ -1342,17 +1548,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: none;
 }
 .ui-segmented__goo {
-  inset: var(--space-4);
+  inset: var(--space-2);
   z-index: 0;
   filter: url(#sp-goo) drop-shadow(0 1px 3px var(--shadow-thumb));
 }
 .ui-segmented__blob,
 .ui-segmented__thumb {
-  height: var(--size-control-sm);
+  height: var(--_segment-h);
   width: var(--_thumb-w, 0px);
   translate: var(--_thumb-x, 0px) 0;
-  border-radius: var(--radius-xs);
-  background: var(--control-thumb);
+  border-radius: var(--radius-md);
+  background: var(--segment-thumb);
   transition:
     translate var(--motion-duration-base) var(--motion-easing-standard),
     width var(--motion-duration-base) var(--motion-easing-standard);
@@ -1363,10 +1569,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   left: 0;
 }
 .ui-segmented__thumb {
-  top: var(--space-4);
-  left: var(--space-4);
+  top: var(--space-2);
+  left: var(--space-2);
   z-index: 1;
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--segment-thumb-border);
 }
 /* The drop holds for half of fast while the thumb pulls away, then follows
    on slow, so a strand stretches between them. */
@@ -1374,11 +1580,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   position: absolute;
   top: 50%;
   left: 0;
-  width: 18px; /* two thirds of the 28 thumb, as drawn (6262:353) */
+  width: 18px; /* as drawn (6262:353) */
   height: 18px;
   margin: -9px 0 0 -9px;
   border-radius: var(--radius-full);
-  background: var(--control-thumb);
+  background: var(--segment-thumb);
   translate: var(--_drop-x, 0px) 0;
   scale: var(--_drop-s, 0);
   transition:
@@ -1441,13 +1647,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-tab {
   display: inline-flex;
   flex: 1 1 0;
-  /* 28 tall with the label 12 above the underline, as drawn. The height is
-     the tab's own, not padding around the label. */
+  /* 32 tall with the label 8 above the underline, as drawn (7:252). The
+     height is the tab's own, not padding around the label. */
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  height: var(--size-control-sm);
-  padding: 0 0 var(--space-12);
+  height: var(--size-control-md);
+  padding: 0 0 var(--space-8);
   border-bottom: 2px solid transparent; /* the underline, as drawn (4015:635) */
   color: var(--text-secondary);
 }
@@ -1493,13 +1699,19 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-chip[aria-disabled="true"] {
   border-color: transparent;
 }
+.ui-chip__count {
+  color: var(--text-secondary);
+}
+.ui-chip:disabled .ui-chip__count {
+  color: var(--text-disabled);
+}
 
-/* ── Platform chip (53:96): 36 tall (size/control-md, its hairline edge
+/* ── Platform chip (53:96): 32 tall (size/control-md, its hairline edge
    inside) at radius/sm, so it lines up with the Medium Search Field and
    every other toolbar (CJ, 2026-11-25). It keeps its container (CJ,
    2026-11-26): action/neutral with a border/strong hairline at rest and
    action/neutral-hover on hover. The mark at 16 with no tile, the label in
-   Label/XS, 8 apart, 12 in from the edge. Selected, it takes state/selected
+   Label/S in sentence case (CJ, 2026-12-14), 8 apart, 12 in from the edge. Selected, it takes state/selected
    under text/primary with its edge in its own fill. No chevron, since a
    chip opens no menu (CJ, 2026-11-26). ── */
 .ui-platform-chip {
@@ -1511,7 +1723,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding: 0 var(--space-12);
   gap: var(--space-8);
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -1558,6 +1770,29 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--_fg, inherit);
 }
 
+/* ── Color dot (16:196): a content colour in a circle, its 1px
+   border/control ring drawn inside so dark and light colours both show on
+   every surface. Selected adds a text/primary ring outside, 1 clear of it.
+   ── */
+.ui-color-dot {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 12px; /* as drawn (16:196) */
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--_dot);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-control);
+}
+.ui-color-dot[data-size="24"] {
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
+}
+.ui-color-dot[data-selected] {
+  outline: 1.5px solid var(--text-primary); /* as drawn (16:196) */
+  outline-offset: 1.5px; /* the ring's box is 18 round a 12 dot, as drawn */
+}
+
 /* ── A detail on a message. Editable (the composer) it is the Chip with its
    remove button; sent (inside a message) it is a Default Tag. ── */
 .ui-detail-tag {
@@ -1596,16 +1831,21 @@ button.ui-detail-tag__value {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Badge (Studio Components, Badge 6:136): a 24 badge at radius/tag in
-   Label/XS naming a state. ── */
+/* ── Badge (7:280): a 20 pill at radius/full in Label/XS naming a state.
+   ── */
 .ui-badge {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: var(--size-control-xs);
+  height: 20px; /* as drawn (7:280); no size token is 20 */
   padding: 0 var(--space-8);
   gap: var(--space-4);
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-full);
   white-space: nowrap;
+}
+.ui-badge[data-tone="outline"] {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-secondary);
 }
 .ui-badge[data-tone="positive"] {
   background: var(--status-positive-surface);
@@ -1644,8 +1884,8 @@ button.ui-detail-tag__value {
   color: var(--accent-warm);
 }
 
-/* ── Nav item (2213:109): a 36 row at radius/sm, the icon and label on
-   text/item (CJ, 2026-11-25). Hover lifts them to text/primary over state/hover, and
+/* ── Nav item (8:164): a 32 row at radius/lg, 8 in, the 18 icon and the
+   Label/M label 12 apart on text/item (CJ, 2026-11-25). Hover lifts them to text/primary over state/hover, and
    Selected holds them there over state/selected. The Settings rail uses the
    same item. ── */
 .ui-nav-item {
@@ -1653,9 +1893,9 @@ button.ui-detail-tag__value {
   align-items: center;
   width: 100%;
   height: var(--size-control-md);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-8);
   gap: var(--space-12);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   --_disabled: transparent;
   --_fg: var(--text-item);
   --_fg-hover: var(--text-primary);
@@ -1668,7 +1908,7 @@ button.ui-detail-tag__value {
   justify-content: center;
 }
 
-/* ── Avatar (2212:214): initials on surface/sunken, 28, 36 or 44. The
+/* ── Avatar (7:287): initials on surface/sunken, 24, 30 or 36. The
    component draws its edge at no width, and every screen that places one
    gives it a hairline on border/subtle, so the hairline is built. ── */
 .ui-avatar {
@@ -1683,39 +1923,40 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 .ui-avatar[data-size="sm"] {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
+  width: var(--size-control-xs);
+  height: var(--size-control-xs);
 }
 .ui-avatar[data-size="md"] {
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: var(--size-control-compact);
+  height: var(--size-control-compact);
 }
 .ui-avatar[data-size="lg"] {
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
+  width: 36px; /* as drawn (7:287); no size token is 36 */
+  height: 36px;
 }
 .ui-avatar[data-shape="square"] {
   border-radius: var(--radius-sm);
 }
 
-/* ── Tooltip (2213:206): a raised bubble at radius/sm with a hairline edge,
-   under Elevation/2 Overlay. As a control's hint it floats on the tooltip
-   layer and takes no pointer. ── */
+/* ── Tooltip (7:299): a 24 bubble at radius/xs on menu/surface, its text
+   in Caption/M on menu/text, under Elevation/2 Overlay; dark in both
+   themes. As a control's hint it floats on the tooltip layer and takes no
+   pointer. ── */
 .ui-tooltip {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  padding: var(--space-8) var(--space-12);
-  gap: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
-  color: var(--text-primary);
+  min-height: var(--size-control-xs);
+  padding: 0 var(--space-8);
+  gap: var(--space-6);
+  border-radius: var(--radius-xs);
+  background: var(--menu-surface);
+  box-shadow: var(--elevation-overlay);
+  color: var(--menu-text);
   white-space: nowrap;
 }
 .ui-tooltip__label {
-  color: var(--text-secondary);
+  color: var(--menu-text);
 }
 .ui-tooltip--hint {
   z-index: 700; /* the tooltip layer; z-index is not a Figma token */
@@ -1723,25 +1964,44 @@ button.ui-detail-tag__value {
   user-select: none;
 }
 
-/* ── Toast (2213:213): raised at radius/lg under Elevation/2 Overlay, 16
-   before the message and 8 around its action, a ghost Small button. The
-   file draws it only with the action, 46 tall. Without one it keeps that
-   height and takes 16 after the message too. ── */
+/* ── Toast (9:304): dark in both themes, menu/surface under menu/text at
+   radius/md with Elevation/Floating. 12 around the Body/M message, 12
+   before its action, a Label/M text button, and 8 after it. ── */
 .ui-toast {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  min-height: 46px; /* as drawn (2213:213) */
-  padding: var(--space-8) var(--space-16);
-  gap: var(--space-16);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-2-overlay);
-  color: var(--text-primary);
+  padding: var(--space-12);
+  gap: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--menu-surface);
+  box-shadow: var(--elevation-floating);
+  color: var(--menu-text);
 }
 .ui-toast[data-action] {
   padding-right: var(--space-8);
+}
+/* The action's box is its capitals, so it is padded out and pulled back by
+   the same amount: the ring clears the letters and the toast does not grow. */
+.ui-toast__action {
+  flex: none;
+  position: relative;
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  border-radius: var(--radius-xs);
+  color: var(--menu-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-toast__action::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) 0;
+}
+@media (hover: hover) {
+  .ui-toast__action:hover {
+    color: var(--menu-text-secondary);
+  }
 }
 /* It eases in from 8 below as it mounts and back down as it leaves; a new
    message while it leaves turns it back from where it is (PROMPT.md section
@@ -1765,7 +2025,7 @@ button.ui-detail-tag__value {
   transition-timing-function: var(--motion-easing-exit);
 }
 
-/* ── Breadcrumb (patterns.md section 2): the trail in Body/S, 8 apart.
+/* ── Breadcrumb (8:252): the trail in Body/S, 4 apart.
    Earlier crumbs and the 14 chevrons are on text/secondary; the last, the
    page's heading, on text/primary. ── */
 .ui-breadcrumb {
@@ -1776,7 +2036,7 @@ button.ui-detail-tag__value {
 .ui-breadcrumb > ol {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1784,7 +2044,7 @@ button.ui-detail-tag__value {
 .ui-breadcrumb li {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
   min-width: 0;
 }
 .ui-breadcrumb li:not(:last-child) {
@@ -1838,7 +2098,7 @@ button.ui-detail-tag__value {
    12 over the title row; the title in Title/Page, a Badge 12 after it, and
    the actions 8 apart on the right, centred on the title row, with a quiet
    status line 16 before them; the meta line in Body/S on text/secondary,
-   8 under the title. ── */
+   12 under the title (10:190). ── */
 .ui-page-header {
   display: flex;
   flex-direction: column;
@@ -1878,7 +2138,7 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 .ui-page-header__meta {
-  margin: calc(var(--space-8) - var(--space-12)) 0 0;
+  margin: 0;
   color: var(--text-secondary);
 }
 .ui-page-header__end {
@@ -1972,18 +2232,21 @@ button.ui-detail-tag__value {
   outline: 2px solid transparent;
 }
 
-/* ── Result card (2216:287): 12 in and 16 between its rows, a flat card
-   on surface/card with a border/raised hairline at radius/lg. ── */
+/* ── Result card (21:311): 16 in and 16 between its rows, on the card
+   recipe at radius/card. ── */
 .ui-result-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
-  padding: var(--space-12);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  padding: var(--space-16);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
+  /* The card recipe (21:311): Elevation/Card and its edge. */
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The switch on the left; the size, Edit and Download 8 apart on the
@@ -2014,10 +2277,10 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 340px; /* as drawn */
+  height: 400px; /* as drawn (21:311) */
   padding: var(--space-16);
-  border-radius: var(--radius-md);
-  background: var(--surface-stage);
+  border-radius: var(--radius-xl);
+  background: var(--surface-inverse);
   container-type: size;
 }
 .ui-result-card__art {
@@ -2042,19 +2305,20 @@ button.ui-detail-tag__value {
   position: absolute;
   inset: -1px;
 }
+/* The caption sits in its own panel on surface/page, 20 in (21:311). */
 .ui-result-card__caption {
   margin: 0;
+  padding: var(--space-20);
+  border-radius: var(--radius-xl);
+  background: var(--surface-page);
   white-space: pre-wrap;
 }
-/* Copy caption on the left, the card's Download on the right. */
+/* Copy caption and Download, 8 apart at the right (21:311). */
 .ui-result-card__foot {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-8);
-}
-.ui-result-card__download,
-.ui-result-card__foot[data-spread] > :last-child {
-  margin-left: auto;
 }
 /* Two lines 8 apart in a 30 box, as tall as two lines of Body/M. */
 .ui-result-card__lines {
@@ -2064,40 +2328,45 @@ button.ui-detail-tag__value {
   padding-block: 1px; /* as drawn */
 }
 
-/* ── Variation Tile (2216:315) ── */
+/* ── Variation tile (21:327): an 88 ring at radius/lg, 4 in, round an
+   80 square thumbnail on surface/stage at radius/xl, the name 8 under it.
+   Hover rings it 2 on border/strong, selected 2 on text/primary. ── */
 .ui-variation-tile {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-8);
-  width: 132px;
+  width: 88px;
   color: var(--text-primary);
 }
 .ui-variation-tile__ring {
   box-sizing: border-box;
   display: block;
-  width: 132px;
-  padding: 2px; /* as drawn (104:918) */
-  border-radius: var(--radius-sm);
+  width: 88px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
 }
 .ui-variation-tile__thumb {
-  display: block;
-  width: 128px;
-  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xl);
+  background: var(--surface-stage);
 }
 @media (hover: hover) {
   .ui-variation-tile:hover .ui-variation-tile__ring {
-    box-shadow: 0 0 0 1px var(--border-strong);
+    box-shadow: inset 0 0 0 2px var(--border-strong);
   }
 }
 .ui-variation-tile[data-demo-state="hover"] .ui-variation-tile__ring {
-  box-shadow: 0 0 0 1px var(--border-strong);
+  box-shadow: inset 0 0 0 2px var(--border-strong);
 }
 .ui-variation-tile[data-selected] .ui-variation-tile__ring,
 .ui-variation-tile[data-demo-state="selected"] .ui-variation-tile__ring {
-  box-shadow: 0 0 0 1px var(--text-primary);
+  box-shadow: inset 0 0 0 2px var(--text-primary);
 }
 .ui-variation-tile:focus-visible {
   outline: none;
@@ -2108,18 +2377,24 @@ button.ui-detail-tag__value {
   box-shadow: 0 0 0 var(--stroke-focus) var(--border-focus);
 }
 
-/* ── Card (2215:141): a flat card on surface/card at radius/lg with a
-   border/raised hairline, 24 around its content and 16 between its parts. The header holds the title
-   and, on the right, an optional ghost Small action. ── */
+/* ── Card (10:346): solid surface/card with Elevation/Card and its edge
+   (J49; CJ, 2026-12-14), at radius/card, 20 around its content and 24 between its parts.
+   The header holds the title and, on the right, an optional action. A card
+   that is a link lifts to Elevation/Card hover at once (J54). ── */
 .ui-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-24);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  gap: var(--space-24);
+  padding: var(--space-20);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The card's own title and description start flush. A page that lays out
@@ -2138,19 +2413,23 @@ button.ui-detail-tag__value {
   color: var(--text-secondary);
 }
 
-/* ── Settings card (Settings frames 6095:1220 to 6095:1664): a flat card
-   on surface/card at radius/lg, 24 in, the header in Title/Card, then 20
-   to what it holds. Its border/raised hairline is drawn inside so nothing
-   moves. ── */
+/* ── Settings card (Settings frames 6095:1220 to 6095:1664): a Card (J49)
+   on surface/card with Elevation/Card, 24 in, the header in Title/Card,
+   then 20 to what it holds. ── */
 .ui-settings-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
   padding: var(--space-24);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 .ui-settings-card h2,
@@ -2171,19 +2450,16 @@ button.ui-detail-tag__value {
   margin-block: calc(-1 * var(--size-control-md));
 }
 
-/* ── Stat (6095:1451, 6095:1464): a label over its value, 8 apart, the
-   label in Label/XS on text/secondary and the value in Body/M. Large is a
-   figure: Label/M, Title/Metric and a Body/S line on text/secondary, 12
-   apart. ── */
+/* ── Stat (6095:1451): a label over its value, 8 apart, the label in
+   Label/XS on text/secondary and the value in Body/M. Large is the Metric
+   (9:370): the label in Body/S on text/secondary, the value in Title/Metric
+   and a Body/S line on text/secondary, 8 apart. ── */
 .ui-stat {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
   min-width: 0;
   color: var(--text-primary);
-}
-.ui-stat[data-size="lg"] {
-  gap: var(--space-12);
 }
 .ui-stat__label,
 .ui-stat__sub {
@@ -2199,9 +2475,14 @@ button.ui-detail-tag__value {
   align-items: flex-start;
   gap: var(--space-20);
   padding: var(--space-20);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 /* The label after an 8 dot in its chart series' colour, where the number
@@ -2265,16 +2546,19 @@ button.ui-detail-tag__value {
   grid-area: 1 / 1;
 }
 
-/* ── Dialog (2215:203): a raised panel at radius/xl under Elevation/3
-   Floating, over surface/scrim. 24 around, and 24 between the title, the
-   body and the actions. The close button sits in the top right corner, 12
-   from the panel's edges. A dialog that holds a form or a picker keeps the
-   wider panel until its own screen is rebuilt. ── */
+/* ── Modal (10:290): solid surface/raised under Elevation/Overlay with
+   the card's edge as a border, no glass (CJ, 2026-12-14), at radius/card over
+   surface/backdrop, which blurs the page (Elevation/Backdrop). 20 above
+   and 24 at the sides and below; the Dialog header (the title in
+   Title/Section and a Secondary 32 close button on its right), 16 to the
+   body, then 24 to the actions. ── */
 .ui-modal-scrim {
   position: fixed;
   inset: 0;
   z-index: 400; /* the modal layer; z-index is not a Figma token */
-  background: var(--surface-scrim);
+  background: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--elevation-backdrop);
+  backdrop-filter: var(--elevation-backdrop);
 }
 .ui-modal {
   box-sizing: border-box;
@@ -2282,13 +2566,14 @@ button.ui-detail-tag__value {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  width: 480px; /* as drawn (2215:203) */
+  width: 480px; /* as drawn (10:290) */
   max-width: calc(100vw - 2 * var(--space-16));
-  padding: var(--space-24);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-xl);
+  padding: var(--space-20) var(--space-24) var(--space-24);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  border-radius: var(--radius-card);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-3-floating);
+  box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
 }
 .ui-modal[data-wide] {
@@ -2312,8 +2597,9 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  /* The close button's room beside the title. */
-  padding-right: var(--space-24);
+  min-height: var(--size-control-md);
+  /* 16 to what follows, inside the panel's 24. */
+  margin-bottom: calc(var(--space-16) - var(--space-24));
 }
 .ui-modal__title {
   flex: 1;
@@ -2321,13 +2607,16 @@ button.ui-detail-tag__value {
   margin: 0;
 }
 .ui-modal__close {
-  position: absolute;
-  top: calc(var(--space-12) - var(--stroke-hairline));
-  right: calc(var(--space-12) - var(--stroke-hairline));
+  flex: none;
+  margin-left: auto;
+}
+/* Confirm dialog (2174:2268) is narrower. */
+.ui-modal.ui-confirm {
+  width: 440px; /* as drawn */
 }
 .ui-modal__body {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 /* Its parts are 12 apart, whatever margin a part's own class sets. The body
    stays a block, so its Body/M trims the first and the last line. */
@@ -2337,15 +2626,94 @@ button.ui-detail-tag__value {
 .ui-modal .ui-modal__body > * + * {
   margin-top: var(--space-12);
 }
+/* ── Image source dialog (2174:2339): two Option tiles 8 apart; the brand
+   view is a grid of square tiles at radius/md, four across and 8 apart,
+   then Back. ── */
+.ui-image-source__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+.ui-image-source__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  max-height: 360px; /* two and a half rows, then it scrolls */
+  overflow-y: auto;
+  /* Room for the focus ring inside the scroll box. */
+  padding: var(--space-4);
+  margin: calc(-1 * var(--space-4));
+}
+.ui-image-source__asset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  cursor: pointer;
+}
+.ui-image-source__asset > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A logo sits whole in its tile, a third of its width. */
+.ui-image-source__asset[data-kind="logo"] > img {
+  width: 34%;
+  height: 34%;
+  object-fit: contain;
+}
+.ui-image-source__asset[data-selected] {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.ui-image-source__actions {
+  justify-content: flex-start;
+}
+
+/* ── Image cropper (2174:2361): the crop area 320 tall at radius/md, 16 over
+   the Zoom row (Label/M, 12 before the slider). ── */
+.ui-cropper__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.ui-cropper__area {
+  position: relative;
+  height: 320px; /* as drawn (2174:2361) */
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+/* The crop window: a 2 white edge; react-easy-crop dims the photo outside
+   it with a shadow in its current colour. */
+.ui-cropper__area .ui-cropper__window {
+  border: var(--stroke-focus) solid var(--text-on-color);
+  color: var(--surface-scrim);
+}
+.ui-cropper__zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.ui-cropper__slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--action-primary);
+  cursor: pointer;
+}
 .ui-modal__actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-8);
 }
 
-/* ── Table row (2215:270): 52 tall at radius/sm, 12 around and 24 between
-   cells. The primary cell takes the room, value cells are 64 wide and set
-   right, and the action hugs. ── */
+/* ── Table row (9:356): 48 tall over a border/subtle hairline, 16 at the
+   sides and between cells; hover takes state/hover. The primary cell takes
+   the room, value cells are 64 wide in Body/S and set right, and the action
+   hugs. ── */
 .ui-table {
   display: flex;
   flex-direction: column;
@@ -2354,10 +2722,10 @@ button.ui-detail-tag__value {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: var(--space-24);
-  min-height: calc(var(--size-control-sm) + 2 * var(--space-12));
-  padding: var(--space-12);
-  border-radius: var(--radius-sm);
+  gap: var(--space-16);
+  min-height: 48px; /* as drawn (9:356) */
+  padding: var(--space-12) var(--space-16);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
   color: var(--text-primary);
 }
 @media (hover: hover) {
@@ -2467,8 +2835,8 @@ button.ui-detail-tag__value {
 }
 
 /* ── Skeleton (2215:286): the shape of what is loading, on
-   surface/skeleton. Line is 12 tall at radius/xs, Block 96 at radius/md and
-   Circle 36 across. The fill fades to half and back over
+   surface/skeleton. Line is 12 tall at radius/xs, Block 96 at radius/card
+   and Circle 36 across (7:293). The fill fades to half and back over
    motion/duration/pulse; the file names the duration and nothing else about
    the pulse. A skeleton that stands in for a control takes that control's
    corner. ── */
@@ -2482,12 +2850,12 @@ button.ui-detail-tag__value {
 }
 .ui-skeleton[data-shape="block"] {
   height: 96px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 .ui-skeleton[data-shape="circle"] {
   flex: none;
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: 36px; /* as drawn (7:293), the large Avatar */
+  height: 36px;
   border-radius: var(--radius-full);
 }
 .ui-skeleton[data-radius="xs"] {
@@ -2501,6 +2869,10 @@ button.ui-detail-tag__value {
 }
 .ui-skeleton[data-radius="lg"] {
   border-radius: var(--radius-lg);
+}
+/* Standing in for a field or button: the control's corner. */
+.ui-skeleton[data-radius="control"] {
+  border-radius: var(--radius-control);
 }
 .ui-skeleton[data-radius="full"] {
   border-radius: var(--radius-full);
@@ -2546,91 +2918,245 @@ button.ui-detail-tag__value {
   }
 }
 
-/* ── Alert (2215:302): a message set into the page at radius/md, 16 around
-   and 12 between the title and its line. The tone colors the ground and
-   the title. ── */
+/* ── Alert (9:303): a message set into the page at radius/lg, 12 around and
+   12 after the 18 icon; the title 8 over its line. The tone colors the
+   ground, the icon and the title. ── */
 .ui-alert {
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-12);
-  padding: var(--space-16);
-  border-radius: var(--radius-md);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
   background: var(--status-neutral-surface);
   color: var(--text-primary);
+}
+.ui-alert__icon {
+  flex: none;
+  color: var(--text-primary);
+}
+.ui-alert__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  /* The title trims to its capitals: centre its first line on the icon. */
+  padding-top: calc((18px - 1cap) / 2);
 }
 .ui-alert p {
   margin: 0;
 }
+.ui-alert[data-tone="positive"] {
+  background: var(--status-active-surface);
+}
+.ui-alert[data-tone="positive"] :is(.ui-alert__icon, .ui-alert__title) {
+  color: var(--status-active-text);
+}
 .ui-alert[data-tone="error"] {
   background: var(--feedback-error-surface);
 }
-.ui-alert[data-tone="error"] .ui-alert__title {
+.ui-alert[data-tone="error"] :is(.ui-alert__icon, .ui-alert__title) {
   color: var(--feedback-error-text);
 }
 .ui-alert[data-tone="warning"] {
   background: var(--feedback-warning-surface);
 }
-.ui-alert[data-tone="warning"] .ui-alert__title {
+.ui-alert[data-tone="warning"] :is(.ui-alert__icon, .ui-alert__title) {
   color: var(--feedback-warning-text);
 }
 
-/* ── Empty state (2215:304): an icon tile, a title, a line and one action,
-   centered and 20 apart with 32 around them. ── */
+/* ── Empty state (9:375): centered in the area the content would fill; the
+   24 icon, the title, a line and one action 12 apart, 32 above and below
+   and 24 at the sides. ── */
 .ui-empty {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-20);
-  padding: var(--space-32);
+  gap: var(--space-12);
+  padding: var(--space-32) var(--space-24);
   color: var(--text-primary);
   text-align: center;
 }
 .ui-empty p {
   margin: 0;
 }
-.ui-empty__tile {
-  display: flex;
+.ui-empty__icon {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
+  color: var(--icon-default);
 }
 .ui-empty__body {
   max-width: 320px; /* as drawn */
   color: var(--text-secondary);
 }
-/* The error state (ErrorState.tsx) takes the Empty state's layout, with its
-   title in the Alert's Error tone. */
-.ui-error-state__title {
-  color: var(--feedback-error-text);
+/* The action keeps 12 more from the words above it. */
+.ui-empty > :is(.ui-btn, a.ui-btn):last-child {
+  margin-top: var(--space-12);
 }
 
-/* The Composer (6024:218): one line on radius/composer, 8 in from a
-   border/raised hairline on surface/raised. The line holds the plus, the
-   message, the count stepper and Send, bottom-aligned so a longer message
-   grows upward past them. Attachments and details stack above the line,
-   8 in, 12 apart, 8 over it. The hairline stays, and in Light it lifts on
-   Elevation/Composer (RULES.md section 4). */
+/* ── Save status (34:375): the mark and the words 6 apart in Caption/M on
+   text/secondary, then the action 12 on. ── */
+.ui-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.ui-save-status__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.ui-save-status__mark {
+  flex: none;
+}
+.ui-save-status[data-state="failed"] .ui-save-status__mark {
+  color: var(--feedback-error-text);
+}
+.ui-save-status__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--feedback-warning);
+}
+
+/* ── Section heading (18:238): the title in Label/L (Title/Group on long
+   pages) with its count 8 after it, an optional line under it, and the
+   actions on the right, centred on the title row. ── */
+.ui-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: var(--size-control-sm);
+  min-width: 0;
+}
+.ui-section-heading__lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.ui-section-heading__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.ui-section-heading__title {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+}
+.ui-section-heading__count,
+.ui-section-heading__meta {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.ui-section-heading__count {
+  flex: none;
+  white-space: nowrap;
+}
+.ui-section-heading__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Error state (34:408). Panel: centered, 16 apart with 48 above and
+   below and 32 at the sides; the warning on a 40 circle of
+   feedback/error-surface. Inline: a row on feedback/error-surface at
+   radius/xl, 16 in and 12 apart; the warning on a 28 surface/card circle,
+   Try again on the right. The title is Label/M over the detail in Body/S
+   on text/secondary, 6 apart. ── */
+.ui-error-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-32);
+  color: var(--text-primary);
+  text-align: center;
+}
+.ui-error-state p {
+  margin: 0;
+}
+.ui-error-state__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-full);
+  background: var(--feedback-error-surface);
+  color: var(--feedback-error-text);
+}
+.ui-error-state__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.ui-error-state__detail {
+  color: var(--text-secondary);
+}
+.ui-error-state[data-layout="inline"] {
+  flex-direction: row;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+  background: var(--feedback-error-surface);
+  text-align: left;
+}
+.ui-error-state[data-layout="inline"] .ui-error-state__tile {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  background: var(--surface-card);
+}
+.ui-error-state[data-layout="inline"] .ui-error-state__body {
+  flex: 1;
+}
+
+/* The Composer (21:199): Generate's request box floats as glass (D39):
+   the shell it floats over at 65% with Elevation/Glass at radius/glass and
+   no border (J40, J48). The message runs full width, then the actions row
+   24 under it: Attach on the left, the count stepper and Send on the
+   right. Attachments and details stack above the message. */
 .ui-composer {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-16);
   width: 100%;
-  padding: var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-composer);
-  background: var(--surface-raised);
-  /* It lifts off the page in Light (CJ, 2026-11-25). Dark's layers are
-     transparent, since the composer lifts there by value. */
-  box-shadow: var(--elevation-composer);
+  padding: var(--space-12) var(--space-20);
+  border-radius: var(--radius-glass);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
   color: var(--text-primary);
+}
+/* Where glass can't draw, or the person asks for less transparency, the
+   fill is solid surface/raised (foundations.md section 5). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-composer {
+    background: var(--surface-raised);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-composer {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 /* The text area's focus rings the whole box, as a field's does. */
 .ui-composer:has(.ui-composer__input:focus-visible) {
@@ -2643,18 +3169,19 @@ button.ui-detail-tag__value {
 .ui-composer[data-drag-active] {
   box-shadow:
     inset 0 0 0 var(--stroke-hairline) var(--editor-selection),
-    var(--elevation-composer);
+    var(--elevation-glass);
 }
 .ui-composer__top {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  padding: var(--space-8) var(--space-8) 0;
+  padding-top: var(--space-6);
   min-width: 0;
 }
 .ui-composer__bar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-8);
   min-width: 0;
 }
@@ -2666,6 +3193,7 @@ button.ui-detail-tag__value {
   box-sizing: border-box;
   flex: 1;
   min-width: 0;
+  width: 100%;
   min-height: var(--size-control-md);
   margin: 0;
   padding: calc((var(--size-control-md) - 1lh) / 2) 0;
@@ -2688,10 +3216,10 @@ button.ui-detail-tag__value {
   align-items: center;
   gap: var(--space-8);
 }
-/* An error under the line, 8 in. */
+/* An error under the actions row. */
 .ui-composer__error {
   margin: 0;
-  padding: 0 var(--space-8) var(--space-4);
+  padding: 0 0 var(--space-4);
   color: var(--feedback-error-text);
 }
 .ui-composer__inputs {
@@ -2736,10 +3264,10 @@ button.ui-detail-tag__value {
   width: 121px;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--surface-raised) 0%, transparent) 0%,
-    color-mix(in srgb, var(--surface-raised) 55%, transparent) 40%,
-    color-mix(in srgb, var(--surface-raised) 92%, transparent) 75%,
-    var(--surface-raised) 100%
+    color-mix(in srgb, var(--surface-shell) 0%, transparent) 0%,
+    color-mix(in srgb, var(--surface-shell) 55%, transparent) 40%,
+    color-mix(in srgb, var(--surface-shell) 92%, transparent) 75%,
+    var(--surface-shell) 100%
   );
   pointer-events: none;
   opacity: 0;
@@ -2761,7 +3289,7 @@ button.ui-detail-tag__value {
   gap: var(--space-12);
   max-width: 440px; /* as drawn (new brand, 13:2985) */
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card); /* 20 (2171:39) */
   background: var(--surface-sunken);
   color: var(--text-primary);
 }
@@ -2808,29 +3336,40 @@ button.ui-detail-tag__value {
   margin-top: var(--space-8);
 }
 
-/* ── Option tile (257:4145, Create account 6101:967) and its groups ──────
-   Onboarding's answers. Default is raised with a border/raised hairline,
-   hover lays state/hover over it, selected is sunken with no edge and
-   shows the check. 44 tall, 12 by 16 in, radius/md. In the grid and full
-   layouts the check keeps its space in every state; a hug tile grows by
-   it when chosen, as drawn. */
+/* ── Option tile (9:328) and its groups ──
+   action/neutral with a border/strong hairline at radius/lg, 12 in, the
+   18 icon beside or over the Label/M title and its Caption/M line. Hover
+   takes action/neutral-hover; Selected is state/selected with no edge, and
+   in a group shows the check. In the grid and full layouts the check keeps
+   its space in every state; a hug tile grows by it when chosen. A stacked
+   tile puts the icon over the text, 8 apart, as drawn. */
 .ui-option-tile {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: var(--size-control-lg);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
-  --_fill: var(--surface-raised);
+  min-height: var(--size-control);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  --_fill: var(--action-neutral);
+  --_hover: var(--action-neutral-hover);
+  --_pressed: var(--action-neutral-pressed);
+  --_selected: var(--state-selected);
+  --_fg: var(--text-primary);
   /* Drawn inside so nothing moves. */
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-  color: var(--text-primary);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
   text-align: left;
 }
 .ui-option-tile[data-selected] {
-  --_fill: var(--surface-sunken);
   box-shadow: none;
+}
+.ui-option-tile[data-stacked] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.ui-option-tile[data-stacked] .ui-option-tile__check {
+  display: none;
 }
 .ui-option-tile__mark {
   display: inline-flex;
@@ -2843,9 +3382,12 @@ button.ui-detail-tag__value {
   gap: var(--space-8);
   min-width: 0;
 }
+/* A narrow tile wraps its title rather than letting it run out. */
+.ui-option-tile__text > * {
+  white-space: normal;
+}
 .ui-option-tile__desc {
   color: var(--text-secondary);
-  white-space: normal;
 }
 .ui-option-tile__check {
   flex: none;

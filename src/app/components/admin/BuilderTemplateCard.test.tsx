@@ -64,4 +64,52 @@ describe("BuilderTemplateCard", () => {
     expect(variationDots(t)).toEqual(["#111111", "#FFFFFF", "#DDEEFF"]);
     expect(variationDots(schema("published"))).toEqual([]);
   });
+
+  it("reads its name before More, so the keyboard reaches the card first", () => {
+    render(
+      <BuilderTemplateCard
+        template={schema("published")}
+        exports={0}
+        menu={[]}
+        onOpen={() => {}}
+      />,
+    );
+    const buttons = screen.getAllByRole("button");
+    expect(buttons[0].textContent).toBe("Event promo");
+    expect(buttons[1].getAttribute("aria-label")).toBe("More actions for Event promo");
+  });
+});
+
+describe("TemplateListRow (view=list)", () => {
+  it("lays out the size, exports, last edit and status, and opens from its name", () => {
+    const onOpen = vi.fn();
+    render(
+      <BuilderTemplateCard
+        view="list"
+        template={schema("published")}
+        exports={56}
+        menu={[]}
+        onOpen={onOpen}
+      />,
+    );
+    expect(screen.getByText("1080 × 1920")).toBeTruthy();
+    expect(screen.getByText("56 exports")).toBeTruthy();
+    expect(screen.getByText(/^Edited /)).toBeTruthy();
+    expect(screen.getByText("Published")).toBeTruthy();
+    screen.getByRole("button", { name: "Event promo" }).click();
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it("says Draft for a draft", () => {
+    render(
+      <BuilderTemplateCard
+        view="list"
+        template={schema("draft")}
+        exports={0}
+        menu={[]}
+        onOpen={() => {}}
+      />,
+    );
+    expect(screen.getByText("Draft")).toBeTruthy();
+  });
 });

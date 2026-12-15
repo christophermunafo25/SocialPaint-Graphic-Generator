@@ -71,3 +71,4 @@ One phase is one prompt, one branch and one pull request. Gates are where the se
 - 0050: Phase 4 (`template_fields.image_rect`).
 - 0052: Phase 5 (`brand_kits.system`). 0051 is left for the size-families program, whose open PR also numbered a migration 0049.
 - 0053: public link pages, outside this program (`template_links.heading`, `.message` and `.page_style`, CJ, 2026-12-08).
+- 0054: blend modes and constraints, outside this program (`template_fields.blend_mode`, `template_fields.constraints`; component library J44, CJ, 2026-12-13).

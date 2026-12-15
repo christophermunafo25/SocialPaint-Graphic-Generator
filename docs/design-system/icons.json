@@ -112,7 +112,20 @@
     "card": "card",
     "plug": "plug",
     "book": "book-minimalistic",
-    "box": "box"
+    "box": "box",
+
+    "bolt": "bolt",
+    "carousel": "posts-carousel-vertical",
+    "close-circle": "close-circle",
+    "database": "database",
+    "graph-up": "graph-up",
+    "hashtag": "hashtag",
+    "info": "info-circle",
+    "layers": "layers",
+    "paperclip": "paperclip",
+    "ruler": "ruler",
+    "share": "share",
+    "tag": "tag"
   },
   "lucide": {
     "Plus": "plus",

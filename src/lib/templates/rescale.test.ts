@@ -212,6 +212,8 @@ describe("rescaleTemplate — completeness", () => {
     staticValue: "",
     cornerRadius: { tl: 8, tr: 8, br: 8, bl: 8 },
     opacity: 80,
+    blendMode: "multiply", // a look, not a length
+    constraints: { horizontal: "leftRight", vertical: "top" }, // read by reflow only
     shape: "rect",
     strokeColor: "#445566",
     strokeWidthPx: 4,

@@ -127,7 +127,7 @@ function DisplayName({
       value={
         editing ? (
           <Input
-            size="sm"
+            density="compact"
             aria-label="Display name"
             defaultValue={name}
             maxLength={80}

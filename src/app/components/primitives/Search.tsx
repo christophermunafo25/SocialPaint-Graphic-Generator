@@ -17,7 +17,7 @@ export interface SearchProps extends Omit<
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Search (Figma 2207:455): a field that is always open, 36 tall on
+/** Search (Figma 2207:455): a field that is always open, 32 tall on
  * surface/field, with the search icon before the query and a clear button
  * while it holds one. It goes where search is the main control of a panel
  * or picker; the collapsing one in a filter bar is SearchField. `className`
@@ -41,7 +41,7 @@ export const Search = React.forwardRef<HTMLInputElement, SearchProps>(function S
   return (
     <label
       className={cx("ui-fill ui-ring ui-input ui-input--box", className)}
-      data-size="md"
+      data-density="default"
       data-demo-state={demoState}
     >
       <SearchIcon size={16} className="ui-icon ui-input__icon" aria-hidden />

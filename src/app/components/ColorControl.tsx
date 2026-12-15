@@ -6,7 +6,7 @@ import { PenIcon } from "@/app/components/icons";
 import type { BrandColor } from "@/lib/types";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useMotionTokens } from "@/lib/motionTokens";
-import { Button, Input } from "./primitives";
+import { Button, Input, useUiContextAttr } from "./primitives";
 
 interface ColorControlProps {
   value: string | undefined; // #RRGGBB
@@ -82,6 +82,7 @@ export function ColorControl({
   const palette = brandSwatches ? (kit?.colors ?? []) : [];
   const [draft, setDraft] = useState(value ?? "");
   const [open, setOpen] = useState(defaultOpen);
+  const uiContext = useUiContextAttr();
   const openedOn = useRef<string | undefined>(defaultOpen ? value : undefined);
   const m = useMotionTokens();
 
@@ -108,7 +109,7 @@ export function ColorControl({
 
   const hexInput = (
     <Input
-      size="sm"
+      density="compact"
       value={draft}
       placeholder="#RRGGBB"
       spellCheck={false}
@@ -149,6 +150,7 @@ export function ColorControl({
             {open && (
               <Popover.Portal forceMount>
                 <Popover.Content
+                  {...uiContext}
                   forceMount
                   asChild
                   side="bottom"

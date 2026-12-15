@@ -56,7 +56,7 @@ export interface BreadcrumbProps {
   className?: string;
 }
 
-/** Breadcrumb (patterns.md section 2): the trail in Body/S, 8 apart, with a
+/** Breadcrumb (8:252): the trail in Body/S, 4 apart, with a
  * 14 chevron between crumbs. Earlier crumbs are links on text/secondary;
  * the last names the page, on text/primary, and is its heading. */
 export function Breadcrumb({
@@ -134,7 +134,7 @@ export type PageHeaderProps = PageHeaderShared &
 /** Page header (patterns.md section 2; Studio 01 `10:2`, 02 `11:254`, 03
  * `12:378`), at the top of the page's content. A breadcrumb one level up
  * when the page sits under another, the title in Title/Page 12 under it,
- * an optional Badge 12 after the title, and a meta line 8 under the title;
+ * an optional Badge 12 after the title, and a meta line 12 under the title;
  * the actions on the right, centred on the title row. The area's icon no
  * longer leads it (J8): the sidebar names the area. */
 export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(function PageHeader(

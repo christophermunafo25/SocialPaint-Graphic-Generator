@@ -11,7 +11,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    * action, on the page or on a raised surface. Ghost has no fill until it
    * is hovered. Destructive deletes. */
   kind?: ButtonKind;
-  /** Small 28, Medium 36, Large 44. */
+  /** Small 28 in rows, cards and Toasts. Medium hugs a 16 content line to
+   * size/control: 40 in the app, 30 in the template editor (J55). Large is
+   * 40, for sign-in and onboarding. */
   size?: ButtonSize;
   /** A leading icon, drawn at 16. A change of icon crossfades in its slot,
    * and Check draws itself in (Copy to Check). */
@@ -25,9 +27,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Button (Figma 2206:542). Each state is a color of its kind's own;
+/** Button (Figma 6:202). Each state is a color of its kind's own;
  * disabled is action/disabled under text/disabled; focus is the 2 px ring,
- * 2 px out. */
+ * focus/offset out. */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     kind = "neutral",

@@ -27,6 +27,7 @@ The admin library, New template, the template page and the public link page edit
 | [Focused top bar](../../design-system/components/patterns.md#focused-top-bar) | Pattern | Spec | `23:624` | `TemplateLinkPage` |
 | [Device preview](../../design-system/components/patterns.md#device-preview) | Pattern | Spec | `23:703` | `DevicePreview` |
 | [Settings section](../../design-system/components/patterns.md#settings-section) | Pattern | Spec | `24:782` | `LinkPageEditor` |
+| [Public links dialog](../../design-system/components/patterns.md#public-links-dialog) | Pattern | Spec | `2174:5662` | `TemplateLinksDialog` |
 
 - **Library** (`/template-builder`): Page header "Create templates" with New template as the Primary; the Filter bar (search icon that expands, status, size and sort Selects, grid or list, all in the URL); admin Template cards (use case and sizes, variation dots, exports, More on hover) or Template list rows. Keep every row-menu action `AdminTemplates` has today.
 - **New template** (`/template-builder/start`): the Title/Display question, the Composer (Kind=New template, no shadow) as the paste target for a Figma link, the Sources row (Figma frame, Upload an image or PDF), Start blank with five Size tiles.

@@ -339,13 +339,18 @@ expression lives in the template graphics. Fonts load via the Google Fonts css2 
 runtime `@font-face` with data URLs for uploads (export-safe — see
 `src/lib/render/fonts.ts`).
 
-Token values come from the Figma file "SocialPaint · Studio Reimagined"
-(`YrOEt4BJQa1T45FBZ56TWr`), the source of truth since 2026-12-10
-(`docs/design-system/decisions.md`, D5). It replaced "Master UX-UI New Brand Eleven Labs
-Inspired" (`dQ8bQq3V7Bue5pvFrI2g9X`, `docs/design/elevenlabs/`), whose boards stay a
-reference for the Carried components. `design/tokens/master.tokens.json` is its export
-(made with the development plugin in `design/tokens/figma-export/`), and
-`npm run tokens` generates `src/styles/tokens.css` from it with `scripts/build-tokens.mjs`.
+Token values come from the Figma file "SocialPaint · Component Library (Copy)"
+(`8K6iN4Sdy9B7CeXeyPFm73`), the design system's source of truth since 2026-12-11
+(`docs/design-system/decisions.md`, D23). It replaced "SocialPaint · Studio Reimagined"
+(`YrOEt4BJQa1T45FBZ56TWr`) and, before it, the ElevenLabs master (`dQ8bQq3V7Bue5pvFrI2g9X`),
+whose programs in `docs/design/` stay as history. `design/tokens/library/library.tokens.json`
+is its export (made by running `design/tokens/library/export.js` through the Figma
+connector, `docs/design-system/tokens.md` section 5), and `npm run tokens` generates
+`src/styles/tokens.css` from it with `scripts/build-tokens.mjs`. `npm run ds:tokens` writes
+the same CSS to `design/tokens/library/tokens.css`, with the W3C format beside it; both
+scripts build the CSS in `scripts/design-system/library-css.mjs`, so the two files differ
+only in their header comments. The template editor's root carries `data-context="editor"`,
+which switches `--radius-control` and `--radius-card` to the editor's tighter corners (D38).
 Nobody edits either file by hand. Stylesheets read the semantic tokens and markup uses
 the trimmed `.t-*` text classes. The older names (the theme layer in `src/styles/socialpaint.css`, the shadcn names in
 `src/styles/theme.css` and the canvas editor's names, most of them aliases of a token)

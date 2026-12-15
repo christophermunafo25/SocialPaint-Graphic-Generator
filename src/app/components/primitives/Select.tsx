@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
-import { fieldTextClass, type FieldSize } from "./Field";
+import { fieldTextClass, type FieldDensity } from "./Field";
 import { trackInputModality } from "./inputModality";
 
 export interface SelectOption<T extends string> {
@@ -26,9 +26,9 @@ export interface SelectProps<T extends string> {
   onSelect(value: T): void;
   placeholder?: string;
   disabled?: boolean;
-  /** Small 28, Medium 36, Large 44: the Input's heights, so the two line
-   * up side by side. */
-  size?: FieldSize;
+  /** The Input's densities, so the two line up side by side: Default 40
+   * (30 in the editor), Compact 30 in the rails, Touch 44. */
+  density?: FieldDensity;
   /** As wide as its value, for a toolbar. Otherwise it fills its row. */
   hug?: boolean;
   /** The value is invalid: the select takes the error edge. */
@@ -89,7 +89,7 @@ export function Select<T extends string>({
   onSelect,
   placeholder,
   disabled,
-  size = "md",
+  density = "default",
   hug = false,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
@@ -209,15 +209,22 @@ export function Select<T extends string>({
           }
         }}
         className={cx("ui-reset ui-fill ui-ring ui-select", className)}
-        data-size={size}
+        data-density={density}
         data-hug={hug || undefined}
         data-placeholder={selected ? undefined : true}
         data-demo-state={demoState}
       >
-        <span className={cx("ui-select__value", fieldTextClass(size))}>
+        <span
+          className={cx("ui-select__value", fieldTextClass(density))}
+          title={typeof selected?.label === "string" ? selected.label : undefined}
+        >
           {selected?.label ?? placeholder}
         </span>
-        <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
+        <ChevronDownIcon
+          size={density === "compact" ? 12 : 16}
+          className="ui-icon ui-select__chevron"
+          aria-hidden
+        />
       </button>
       {open && rect && (
         <div

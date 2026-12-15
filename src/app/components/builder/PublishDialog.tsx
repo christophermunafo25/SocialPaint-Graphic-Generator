@@ -194,7 +194,7 @@ export function PublishedDialog({
       titleStyle="card"
       className="sp-published-dialog"
     >
-      <ModalBody>{`${name} is live in Brand Templates for your team.`}</ModalBody>
+      <ModalBody>{`${name} is live on Home for your team.`}</ModalBody>
       <ModalActions>
         <Button kind="neutral" icon={LinkIcon} onClick={onPublicLink}>
           Create a public link

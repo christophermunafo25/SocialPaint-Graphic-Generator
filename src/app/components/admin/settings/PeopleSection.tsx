@@ -124,7 +124,7 @@ export function PeopleSection() {
       <SettingsCard
         title="People"
         action={
-          members.length > 0 && <span className="t-label-xs sp-st-meta">{peopleMeta(members)}</span>
+          members.length > 0 && <span className="t-body-s sp-st-meta">{peopleMeta(members)}</span>
         }
       >
         {isDevAuth && (
@@ -166,6 +166,7 @@ export function PeopleSection() {
           <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading your team" />
         ) : membersState.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load your team."
             detail="Check your connection and try again."
             onRetry={membersState.retry}
@@ -186,7 +187,7 @@ export function PeopleSection() {
                       {you && <span className="t-label-m sp-st-meta">(you)</span>}
                     </span>
                     {m.name && (
-                      <span className="t-label-xs sp-st-meta sp-st-member__email">{m.email}</span>
+                      <span className="t-body-s sp-st-meta sp-st-member__email">{m.email}</span>
                     )}
                   </span>
                   <Select

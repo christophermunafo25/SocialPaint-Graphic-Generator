@@ -48,7 +48,6 @@ import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useRouter } from "../../router";
-import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
 import { Button, FooterLinks, PageHeader, Toast } from "../primitives";
 import { ChatComposer } from "../chat/ChatComposer";
@@ -65,8 +64,6 @@ import { TemplateLinksDialog } from "../admin/TemplateLinksDialog";
 import { ChatLoading, ChatUnavailable, THREAD_PLACEHOLDER } from "./ChatLoadStates";
 import { EXPORT_TOAST_MS, EditorPanel, type EditorSaveToLibrary } from "./EditorPanel";
 import { RecentChats } from "./RecentChats";
-import { useScrollFades } from "../layout/useScrollFades";
-import { ScrollFade } from "./ScrollFade";
 import { UserMessage } from "../chat/Messages";
 import { requestComposerFocus, requestHistoryFocus, takeComposerFocus } from "./composerFocus";
 import { useChatController } from "./useChatController";
@@ -152,8 +149,9 @@ type SaveState =
  *    is a log of user messages and assistant turns, 24 apart in a 720
  *    column anchored to the bottom (short threads sit on the dock, as chats
  *    do); it follows new content while the member is at the latest turn,
- *    never scrolling that turn's head (status and progress) under the top
- *    scroll fade, which appears once the thread has scrolled.
+ *    never scrolling that turn's head (status and progress) off the top.
+ *    The page scrolls as one with no fades: the header scrolls away and the
+ *    composer docks at the window's foot (CJ, 2026-12-14).
  *  - Edit (13:3150): a card's Edit, a Fill in tag or Try next's fill chip
  *    opens the editor panel on that turn. The chat column fills and the 380
  *    panel sits 24 to its right, running to Main's foot, with the legal
@@ -289,7 +287,6 @@ export function GenerateChat({
   const inThread = thread.turns.length > 0;
   // A template chat opens straight into its questions, laid out as a thread.
   const threadLayout = inThread || Boolean(template);
-  useFullViewport(threadLayout);
 
   // ── The Start column's first paint ─────────────────────────────────────
   // The column is centred in the page, so a row that lands under the
@@ -359,7 +356,6 @@ export function GenerateChat({
 
   // ── The thread ─────────────────────────────────────────────────────────
   const { scrollRef, columnRef, follow, preserve } = useThreadScroll(threadLayout);
-  const fades = useScrollFades(scrollRef);
   // The thread as of the last render, for callbacks that stay stable (the
   // turns are memoized on them) but act on the current drafts.
   const threadRef = useRef(thread);
@@ -576,7 +572,7 @@ export function GenerateChat({
     navigate(template ? { name: "templateChat", templateId: template.id } : { name: "generate" });
   }, [clearChat, navigate, template]);
 
-  /** Brand Templates, from the breadcrumb and "Change template": the chat
+  /** Home, from the breadcrumb and "Change template": the chat
    * stays saved in History (§12.4). */
   const openBrandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
 
@@ -1106,7 +1102,7 @@ export function GenerateChat({
           <div className="sp-gen-start">
             <div className="sp-gen-start__column" data-pending={startReady ? undefined : true}>
               <div className="sp-gen-start__lead">
-                <h1 className="t-title-section sp-gen-start__title">What are we painting today?</h1>
+                <h1 className="t-title-display sp-gen-start__title">What are we painting today?</h1>
                 {configured ? (
                   <ChatComposer
                     value={text}
@@ -1176,11 +1172,11 @@ export function GenerateChat({
       crumbs={
         editView
           ? [
-              { label: "Brand Templates", onClick: openBrandTemplates },
+              { label: "Home", onClick: openBrandTemplates },
               { label: template.name, onClick: closeEditor },
               { label: "Edit details" },
             ]
-          : [{ label: "Brand Templates", onClick: openBrandTemplates }, { label: template.name }]
+          : [{ label: "Home", onClick: openBrandTemplates }, { label: template.name }]
       }
       actions={
         editView ? (
@@ -1228,7 +1224,6 @@ export function GenerateChat({
     <>
       {exportExtras}
       <Page
-        kind="self"
         layout={{ className: "sp-chat-page", state: "thread" }}
         header={threadHeader}
         // Beside the inline editor the links sit under the chat column and
@@ -1250,9 +1245,6 @@ export function GenerateChat({
               <div
                 ref={scrollRef}
                 className="sp-chat-thread"
-                // A classic scrollbar's gutter, given back from the side
-                // padding so the column keeps its box (the CSS says how).
-                style={{ "--thread-scrollbar": `${fades.gutter}px` } as React.CSSProperties}
                 role="log"
                 aria-live="polite"
                 aria-relevant="additions"
@@ -1358,12 +1350,6 @@ export function GenerateChat({
                   )}
                 </div>
               </div>
-              <ScrollFade position="top" visible={fades.top} gutter={fades.gutter} />
-              {!template && (
-                // Generate's thread also fades at the foot while more lies
-                // below (13:2807).
-                <ScrollFade position="bottom" visible={fades.bottom} gutter={fades.gutter} />
-              )}
             </div>
             <div className="sp-chat-dock">
               <div className="sp-chat-dock__composer">

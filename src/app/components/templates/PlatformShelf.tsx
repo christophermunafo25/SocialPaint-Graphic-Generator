@@ -1,7 +1,7 @@
 import React from "react";
 import type { CatalogTemplate } from "@/lib/templates/catalog";
 import type { TemplateGroup } from "@/lib/templates/groups";
-import { Button } from "../primitives";
+import { Button, SectionHeading } from "../primitives";
 import { TemplateCard } from "./TemplateCard";
 import { useEdgeFade } from "./useEdgeFade";
 
@@ -28,24 +28,23 @@ export function PlatformShelf({
 
   return (
     <section className="sp-lib-shelf" aria-labelledby={`shelf-${group.id}`}>
-      <div className="sp-lib-shelf__header">
-        {/* The shape as the title and its platforms in Caption under it, so
-            a long platform list never wraps the title (spacing audit
-            finding 6). The heading still names both for a screen reader. */}
-        <div className="sp-lib-shelf__titles">
-          <h2 className="t-title-group" id={`shelf-${group.id}`} aria-label={group.label}>
-            {group.shapeLabel}
-          </h2>
-          <p className="t-caption-m sp-lib-shelf__platforms" aria-hidden>
-            {group.platformsLabel}
-          </p>
-        </div>
-        {/* View all: Ghost Small, its label on the content edge, as every
-            View all is (premium polish D19; spacing audit finding 6). */}
-        <Button kind="ghost" size="sm" data-flush="end" onClick={onViewAll}>
-          View all
-        </Button>
-      </div>
+      {/* The shape as the title and its platforms in Caption under it, so a
+          long platform list never wraps the title (spacing audit finding
+          6). The heading still names both for a screen reader. View all is
+          Ghost Small, its label on the content edge (premium polish D19). */}
+      <SectionHeading
+        className="sp-lib-shelf__header"
+        size="group"
+        id={`shelf-${group.id}`}
+        aria-label={group.label}
+        title={group.shapeLabel}
+        meta={group.platformsLabel}
+        actions={
+          <Button kind="ghost" size="sm" data-flush="end" onClick={onViewAll}>
+            View all
+          </Button>
+        }
+      />
 
       <div
         className="sp-lib-rail"

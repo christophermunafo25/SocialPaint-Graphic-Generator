@@ -7,7 +7,7 @@ The system follows the designsystems.surf "AI-ready design system roadmap": 20 a
 ## 1. Read order
 
 1. `define.md`: goals, principles and their order, scope, architecture, ownership.
-2. `foundations.md`: color, typography, spacing, radius, borders, elevation, layout, motion, icons, logo, accessibility, and phones and tablets (section 12).
+2. `foundations.md`: color, typography, spacing, radius, borders, elevation and layering, layout, motion, icons, logo, accessibility, phones and tablets (section 12), imagery (13), and data and charts (14).
 3. `content.md`: voice, the product glossary and the copy rules.
 4. `tokens.md`: the token model, how to pick a token, how a token changes, and what the library changes in code.
 5. `components.md`: the conventions every component follows, then the index into the generated reference in `components/`.

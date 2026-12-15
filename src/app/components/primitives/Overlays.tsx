@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { Button } from "./Button";
 import { cx } from "./cx";
 import { motionMs } from "./motion";
 
 /** How long the pointer or keyboard focus rests before a hint shows. */
-const OPEN_DELAY_MS = 300;
+const OPEN_DELAY_MS = 500;
 
 // ── Input modality ────────────────────────────────────────────────────────
 // A hint opens on focus only when the member moved focus with Tab. Focus a
@@ -65,7 +64,7 @@ function BubbleContent({ label, value }: Pick<TooltipProps, "label" | "value">) 
 /** A hint on a control, on Radix Tooltip with `open` held here, so the
  * rules are this component's:
  *
- *  - opens 300ms after the pointer enters, or after focus that came from
+ *  - opens 500ms after the pointer enters, or after focus that came from
  *    the Tab key (never from a click, a script, or a menu handing focus
  *    back);
  *  - closes on pointer leave, blur, Escape, and when `suppressed` turns on;
@@ -122,7 +121,11 @@ function Hint({
 
   const child = children as React.ReactElement<React.HTMLAttributes<HTMLElement>>;
   const own = child.props;
+  // data-tooltip marks the control as carrying a Tooltip, so the fit check
+  // (scripts/new-look/shots.mjs) knows a truncated label keeps its text.
+  const marker = { "data-tooltip": "" } as React.HTMLAttributes<HTMLElement>;
   const trigger = React.cloneElement(child, {
+    ...marker,
     onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
       own.onPointerEnter?.(e);
       if (e.pointerType !== "touch") showSoon();
@@ -170,8 +173,8 @@ function Hint({
   );
 }
 
-/** Tooltip (Figma 2213:206): a small raised bubble, the label in Caption/M
- * on text/secondary and an optional value in Label/XS. Around a control it
+/** Tooltip (Figma 7:299): a 24 dark bubble on menu/surface, the label in
+ * Caption/M on menu/text and an optional value in Label/XS. Around a control it
  * is that control's hint. On its own it is the bubble alone, which a chart
  * places over the point it reads out. */
 export function Tooltip(props: TooltipProps) {
@@ -202,8 +205,8 @@ export interface ToastProps {
   className?: string;
 }
 
-/** Toast (Figma 2213:213): a confirmation in Body/M with an optional action,
- * a ghost Small button. A polite status, so it is read out without taking
+/** Toast (9:304): a confirmation in Body/M with an optional text action in
+ * Label/M, dark in both themes. A polite status, so it is read out without taking
  * focus.
  *
  * It eases in from 8 below as it mounts and eases back out when it closes
@@ -323,9 +326,14 @@ export function Toast({
     >
       <span className="t-body-m ui-toast__message">{now.message}</span>
       {now.actionLabel && (
-        <Button kind="ghost" size="sm" onClick={now.onAction} tabIndex={leaving ? -1 : undefined}>
+        <button
+          type="button"
+          className="ui-reset ui-ring t-label-m ui-toast__action"
+          onClick={now.onAction}
+          tabIndex={leaving ? -1 : undefined}
+        >
           {now.actionLabel}
-        </Button>
+        </button>
       )}
     </div>
   );

@@ -2,43 +2,52 @@
 
 # Molecules
 
-Rows, fields and items built only from atoms. 70 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Rows, fields and items built only from atoms. 82 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
 | [Asset card](#asset-card) | Brand Studio | Spec | `ColorsDetail` |
 | [Font row](#font-row) | Brand Studio | Spec | `FontsDetail` |
 | [Type style row](#type-style-row) | Brand Studio | Spec | `TypeStylesDetail` |
+| [Add slot](#add-slot) | Brand Studio | Spec | `AddSlot` |
+| [Inline edit](#inline-edit) | Brand Studio | Spec | `InlineEdit` |
 | [Table row](#table-row) | Content | Spec | `TableRow` |
 | [Metric](#metric) | Content | Spec | `Metric` |
-| [Section heading](#section-heading) | Content | Spec | `PlatformShelf` |
+| [Section heading](#section-heading) | Content | Spec | `SectionHeading` |
 | [Member field row](#member-field-row) | Content | Spec | `TemplateHubPage` |
 | [Link row](#link-row) | Content | Spec | `TemplateHubPage` |
 | [Row link](#row-link) | Content | Spec | `TemplateHubPage` |
-| [Caption box](#caption-box) | Content | Spec | `CaptionEditor` |
+| [Caption box](#caption-box) | Content | Spec | `DetailsPanel` |
 | [Platform chip](#platform-chip) | Controls | Spec | `PlatformChip` |
-| [Template list row](#template-list-row) | Create templates | Spec | `AdminTemplates` |
+| [Template list row](#template-list-row) | Create templates | Spec | `TemplateListRow` |
 | [Variation item](#variation-item) | Editor | Spec | `VariationSwitch` |
 | [Size item](#size-item) | Editor | Spec | `SizeGallery` |
 | [Element tile](#element-tile) | Editor | Spec | `ElementPalette` |
 | [Form field row](#form-field-row) | Editor | Spec | `FieldListPanel` |
+| [Crumb rename](#crumb-rename) | Editor | Spec | `CrumbRename` |
+| [Canvas selection](#canvas-selection) | Editor | Spec | `FieldOverlayEditor` |
+| [Snap guides](#snap-guides) | Editor | Spec | None yet |
 | [Alert](#alert) | Feedback | Spec | `Alert` |
 | [Toast](#toast) | Feedback | Spec | `Toast` |
 | [Empty state](#empty-state) | Feedback | Spec | `EmptyState` |
 | [Status line](#status-line) | Feedback | Spec | None yet |
-| [Save status](#save-status) | Feedback | Spec | `BrandDetailHeader` |
+| [Save status](#save-status) | Feedback | Spec | `SaveStatus` |
 | [Error state](#error-state) | Feedback | Spec | `ErrorState` |
+| [Field crash fallback](#field-crash-fallback) | Feedback | Spec | `FieldCrashFallback` |
 | [Field](#field) | Forms | Spec | `Field` |
 | [Segmented control](#segmented-control) | Forms | Spec | `SegmentedControl` |
 | [Search field](#search-field) | Forms | Spec | `SearchField` |
 | [Option tile](#option-tile) | Forms | Spec | `OptionTile` |
 | [Upload](#upload) | Forms | Spec | `Upload` |
 | [Detail tag](#detail-tag) | Forms | Spec | `DetailTag` |
-| [Upload field](#upload-field) | Forms | Spec | `TemplateFill` |
+| [Upload field](#upload-field) | Forms | Spec | `Upload` |
 | [Chat card](#chat-card) | Generate | Spec | `RecentCard` |
-| [Stat card](#stat-card) | Insights | Spec | `Dashboard` |
+| [Message](#message) | Generate | Spec | `MessageBubble` |
+| [Template interview](#template-interview) | Generate | Spec | `TemplateInterviewLive` |
+| [Attachment tile](#attachment-tile) | Generate | Spec | `PhotoTile` |
+| [Stat card](#stat-card) | Insights | Spec | `StatCard` |
 | [Menu item](#menu-item) | Menus | Spec | `MenuItem` |
-| [Menu row](#menu-row) | Menus | Spec | `AttachMenu` |
+| [Menu row](#menu-row) | Menus | Spec | `MenuRow` |
 | [Menu label](#menu-label) | Menus | Spec | `MenuLabel` |
 | [Touch row](#touch-row) | Mobile | Spec | `TouchRow` |
 | [Tab bar item](#tab-bar-item) | Mobile | Spec | `TabBar` |
@@ -50,6 +59,8 @@ Rows, fields and items built only from atoms. 70 components. Read `../components
 | [Breadcrumb](#breadcrumb) | Navigation | Spec | `Breadcrumb` |
 | [Account row](#account-row) | Navigation | Spec | `Sidebar` |
 | [Workspace switcher](#workspace-switcher) | Navigation | Spec | `Sidebar` |
+| [Progress segments](#progress-segments) | Onboarding | Spec | `ProgressSegments` |
+| [Workspace preview](#workspace-preview) | Onboarding | Spec | `WorkspacePreview` |
 | [Inspector header](#inspector-header) | Rails | Spec | `InspectorHeader` |
 | [Section header](#section-header) | Rails | Spec | `InspectorControls` |
 | [Switch row](#switch-row) | Rails | Spec | `FieldInspector` |
@@ -60,7 +71,8 @@ Rows, fields and items built only from atoms. 70 components. Read `../components
 | [Workspace row](#workspace-row) | Settings | Spec | `WorkspacesCard` |
 | [Member row](#member-row) | Settings | Spec | `PeopleSection` |
 | [Invite bar](#invite-bar) | Settings | Spec | `PeopleSection` |
-| [Link table row](#link-table-row) | Settings | Spec | `SharingSection` |
+| [Link table row](#link-table-row) | Settings | Spec | `LinkTable` |
+| [Figma connect form](#figma-connect-form) | Settings | Spec | `FigmaConnectForm` |
 | [Page footer](#page-footer) | Shell | Spec | `FooterLinks` |
 | [Palette swatch](#palette-swatch) | Brand Studio | Roadmap | None yet |
 | [Color role row](#color-role-row) | Brand Studio | Roadmap | None yet |
@@ -97,11 +109,11 @@ One color, logo or image in a Brand Studio manager grid.
 
 **Properties.** Kind Color | Logo | Image | Add. State Default | Hover.
 
-**States and look.** Thumbnail first: the preview carries a border/raised hairline at radius/card (border/card-hover on hover); name and detail sit under it with no card frame. Logo previews sit on plate/light or plate/dark.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The preview (the color, the logo on plate/light or plate/dark, or the image) sits inside at radius/xl with no shadow; name, detail and More sit under it inside the card. On hover the card lifts to Elevation/Card hover at once, with no animation (J54). Add is a dashed slot of the same height.
 
 **Accessibility.** The card is a button that opens the asset; More is a labelled Icon button.
 
-**Tokens.** border/raised, border/card-hover, plate/light, plate/dark, surface/stage, Label/M, Caption/M, radius/card.
+**Tokens.** surface/card, Elevation/Card, Elevation/Card hover, plate/light, plate/dark, surface/stage, radius/card, radius/xl, Label/M, Caption/M.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Tag](atoms.md#tag)
 
@@ -159,6 +171,56 @@ One brand type style.
 **Tokens.** state/hover, Title/Section (specimen stand-in), Caption/S, Label/S.
 
 **Built from.** [Badge](atoms.md#badge), [Icon button](atoms.md#icon-button)
+
+<a id="add-slot"></a>
+
+### Add slot
+
+**Spec** · Figma `2175:1397` · Code `AddSlot` in `src/app/components/admin/brand/primitives/AddSlot.tsx` · Route `/brand-studio`
+
+The dashed slot that ends every Brand Studio collection.
+
+**Use**
+
+- After the last color, logo, font or image. Button runs an action (Add color); File opens a picker and takes a drop (Add logo, SVG or PNG).
+
+**Avoid**
+
+- A separate Add button above the collection.
+
+**Properties.** Kind Button | File x State Default | Hover.
+
+**States and look.** radius/lg (radius/sm inside a list card), a 1 dashed edge in text/secondary, a 16 plus 8 before a Label/M label. Hover and Drag over fill with state/hover.
+
+**Accessibility.** A button, or a label wrapping a file input whose ring follows the input's focus.
+
+**Tokens.** text/secondary, state/hover, radius/lg, Label/M, Caption/M.
+
+<a id="inline-edit"></a>
+
+### Inline edit
+
+**Spec** · Figma `2175:1426` · Code `InlineEdit` in `src/app/components/admin/brand/primitives/InlineEdit.tsx` · Route `/brand-studio`
+
+Rename a color, logo, font or image where its name sits.
+
+**Use**
+
+- Click the name; it becomes a field with the text selected, with Save and Cancel beside it (under it on a narrow card). Enter or Save keeps it, Escape or Cancel drops it, leaving the field keeps it.
+
+**Avoid**
+
+- A rename dialog. Empty or unchanged names are dropped silently.
+
+**Properties.** State Rest | Hover | Editing.
+
+**States and look.** The pen shows on hover and keyboard focus only. The field is the Small control height with the focus ring.
+
+**Accessibility.** The field is named Rename and the item's name; Save and Cancel are labelled icon buttons.
+
+**Tokens.** state/hover, field/fill, border/focus, state/selected, radius/xs.
+
+**Built from.** [Icon button](atoms.md#icon-button)
 
 <a id="palette-swatch"></a>
 
@@ -370,7 +432,7 @@ A row in a list table.
 
 **Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
 
-**Tokens.** border/subtle, state/hover, state/selected, Label/XS, Body/M.
+**Tokens.** border/subtle, state/hover, state/selected, Label/XS, Body/S.
 
 **Code notes.** Table, TableCell.
 
@@ -404,13 +466,13 @@ A number with its label and change, inside a card.
 
 ### Section heading
 
-**Spec** · Figma `18:238` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx`
+**Spec** · Figma `18:238` · Code `SectionHeading` in `src/app/components/primitives/SectionHeading.tsx`
 
 Heads a section of a page.
 
 **Use**
 
-- Size groups on Brand Templates, Recent in Generate, In progress.
+- Size groups on Home, Recent in Generate, In progress.
 - An optional count and section actions on the right.
 
 **Avoid**
@@ -425,7 +487,7 @@ Heads a section of a page.
 
 **Tokens.** Label/L, Label/M, text/secondary.
 
-**Code notes.** no shared component yet; add SectionHeading (Phase L3).
+**Code notes.** title, count, countLabel, meta, actions, size default | group; PlatformShelf and Portal groups.
 
 <a id="member-field-row"></a>
 
@@ -445,7 +507,7 @@ One field members fill, on the template page.
 
 **Properties.** Need Required | Optional. Name, Meta (text). Type icon (swap).
 
-**States and look.** Type tile, name, kind and limits, Required or Optional; border/subtle between rows.
+**States and look.** Type tile 32 on surface/sunken, name, kind and limits, Required (text/primary) or Optional (text/secondary); border/subtle between rows.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
@@ -505,27 +567,28 @@ A row that opens another place.
 
 ### Caption box
 
-**Spec** · Figma `18:329` · Code `CaptionEditor` in `src/app/components/builder/CaptionEditor.tsx`
+**Spec** · Figma `18:329` · Code `DetailsPanel` in `src/app/components/details/DetailsPanel.tsx`
 
 The post caption with its field tokens.
 
 **Use**
 
-- Template page, Fill panel (read only, with Copy on the label row).
+- The template page Fill panel, with Copy on the label row. The public link page and Generate's edit panel draw the caption as a plain Text area for now.
 
 **Avoid**
 
-- Editing the caption here; it is edited in the editor.
+- A field fill at rest: the caption reads as finished content until someone points at it or clicks it.
+- Helper text saying it can be edited.
 
 **Properties.** Caption (text).
 
-**States and look.** field/fill well; {Field} tokens render as Tag chips in code.
+**States and look.** Rest: no fill, a border/subtle hairline at radius/control, Body/M, with the words that came from the fields (or {Field} tokens on the hub) on text/primary and the template's own words on text/secondary. Hover: the field look, field/fill-hover. Focus: field/fill with focus/ring, every word on text/primary, as a Text area. Once the person types in it, the caption stops following the fields and becomes a plain Text area on field/fill; a generated caption (Generate) has no template words, so it is all text/primary (J63).
 
-**Accessibility.** Read-only text; Copy is a labelled button beside its label.
+**Accessibility.** A Text area labelled Caption; Copy is a labelled button on its label row. The coloured words are a copy drawn under the area's own text and hidden from assistive tech.
 
-**Tokens.** field/fill, Body/M, radius/control.
+**Tokens.** border/subtle, field/fill, field/fill-hover, focus/ring, text/primary, text/secondary, Body/M, radius/control.
 
-**Code notes.** read-only display on the fill page.
+**Code notes.** The fill page passes the caption with onChange and its runs (captionRuns in src/lib/caption.ts) while it follows the fields (TemplateFill); the editor keeps its own CaptionEditor.
 
 <a id="spec-row"></a>
 
@@ -561,7 +624,7 @@ Picks a platform.
 
 **Use**
 
-- Brand Templates and History filters; All first.
+- Home and History filters; All first.
 
 **Avoid**
 
@@ -569,11 +632,11 @@ Picks a platform.
 
 **Properties.** State Default | Hover | Selected. Label (text).
 
-**States and look.** 32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16.
+**States and look.** 32 tall on action/neutral with border/strong; selected state/selected under text/primary; the platform mark at 16 and the label in Label/S, sentence case, not all caps (CJ, 2026-12-14).
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** action/neutral, border/strong, state/selected, radius/sm.
+**Tokens.** action/neutral, border/strong, state/selected, radius/sm, Label/S.
 
 **Code notes.** platform, selected; PlatformLogo.
 
@@ -583,7 +646,7 @@ Picks a platform.
 
 ### Template list row
 
-**Spec** · Figma `36:672` · Code `AdminTemplates` in `src/app/components/admin/AdminTemplates.tsx`
+**Spec** · Figma `36:672` · Code `TemplateListRow` in `src/app/components/admin/BuilderTemplateCard.tsx`
 
 List view of the Create templates library.
 
@@ -605,7 +668,7 @@ List view of the Create templates library.
 
 **Built from.** [Badge](atoms.md#badge), [Icon button](atoms.md#icon-button)
 
-**Code notes.** view=list.
+**Code notes.** view=list; BuilderTemplateCard draws it.
 
 ## Editor
 
@@ -703,6 +766,84 @@ One field in the editor Form tab.
 **Accessibility.** A reorderable list: the handle is a button with keyboard move (Alt plus arrow).
 
 **Tokens.** state/hover, state/selected, Compact/Value, Compact/Value strong.
+
+<a id="crumb-rename"></a>
+
+### Crumb rename
+
+**Spec** · Figma `2170:527` · Code `CrumbRename` in `src/app/components/builder/CrumbRename.tsx` · Route `/template-builder/:id`
+
+The template's name in the editor top bar, renamed in place.
+
+**Use**
+
+- Double-click or Enter on the name; Enter saves, Escape cancels.
+
+**Avoid**
+
+- A separate rename dialog.
+
+**Properties.** State Rest | Editing.
+
+**States and look.** Editing swaps the name for a Compact Input at 160.
+
+**Accessibility.** The name is a button named Template name; the field keeps that name.
+
+**Tokens.** text/secondary, text/primary, Label/M.
+
+**Built from.** [Input](atoms.md#input)
+
+<a id="canvas-selection"></a>
+
+### Canvas selection
+
+**Spec** · Figma `2170:560` · Code `FieldOverlayEditor` in `src/app/components/builder/FieldOverlayEditor.tsx` · Route `/template-builder/:id`
+
+What the canvas draws around the layers you point at or pick.
+
+**Use**
+
+- Hover draws a 2 outline; Selected adds eight handles and the size under it; Text editing keeps the outline with the caret; Multiple outlines each layer inside the group's box.
+
+**Avoid**
+
+- Handles on locked layers; any color but editor/selection.
+
+**Properties.** Kind Hover | Selected | Text editing | Multiple.
+
+**States and look.** Handles are 7 squares, white on a 1 editor/selection edge; the size pill is Caption/S on editor/selection.
+
+**Accessibility.** The canvas announces the selection through the Layers panel and the Inspector header.
+
+**Tokens.** editor/selection, text/on-color, Caption/S.
+
+**Code notes.** Gestures come from canvasGesture.ts.
+
+<a id="snap-guides"></a>
+
+### Snap guides
+
+**Spec** · Figma `2170:574` · Code: none yet · Route `/template-builder/:id`
+
+The lines and distances the canvas shows while you move or resize.
+
+**Use**
+
+- Align shows the edge or center a layer snaps to; Spacing shows the gap to its neighbours. Holding the modifier key suppresses them.
+
+**Avoid**
+
+- Guides at rest; they show only during a drag.
+
+**Properties.** Kind Align | Spacing.
+
+**States and look.** 1 lines and Caption/S distance pills on editor/selection.
+
+**Accessibility.** Decorative; the result is read from the Inspector's position fields.
+
+**Tokens.** editor/selection, text/on-color, Caption/S.
+
+**Code notes.** L8 draws them from canvasGesture.ts while a drag is live (J44). The Shortcuts panel already lists the modifier that suppresses snapping.
 
 <a id="check-row"></a>
 
@@ -833,11 +974,11 @@ An inline message about the state of what is on screen.
 
 **Properties.** Tone Info | Positive | Warning | Danger. Title, Body (text). Show body (boolean).
 
-**States and look.** Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/md.
+**States and look.** Tone surfaces (status/neutral-surface, status/active-surface, feedback/warning-surface, feedback/error-surface); radius/lg.
 
 **Accessibility.** role=alert for errors that need attention now; role=status otherwise.
 
-**Tokens.** status/*, feedback/*, radius/md, Label/M, Body/S.
+**Tokens.** status/*, feedback/*, radius/lg, Label/M, Body/S.
 
 <a id="toast"></a>
 
@@ -919,7 +1060,7 @@ One line that says what is left or that something is ready.
 
 ### Save status
 
-**Spec** · Figma `34:375` · Code `BrandDetailHeader` in `src/app/components/admin/brand/BrandDetailHeader.tsx`
+**Spec** · Figma `34:375` · Code `SaveStatus` in `src/app/components/primitives/SaveStatus.tsx`
 
 Autosave status with Undo.
 
@@ -941,7 +1082,7 @@ Autosave status with Undo.
 
 **Built from.** [Button](atoms.md#button)
 
-**Code notes.** Undo is disabled after save today; keep it live.
+**Code notes.** state saved | saving | unsaved | failed, message, action; BrandDetailHeader. Undo is disabled after save today; keep it live (L9).
 
 <a id="error-state"></a>
 
@@ -968,6 +1109,32 @@ What a card, dialog or page shows when its data fails to load.
 **Tokens.** feedback/error-surface, feedback/error-text, Label/M, Body/S.
 
 **Built from.** [Button](atoms.md#button)
+
+**Code notes.** layout panel | inline; Inline in the Settings cards.
+
+<a id="field-crash-fallback"></a>
+
+### Field crash fallback
+
+**Spec** · Figma `2175:1663` · Code `FieldCrashFallback` in `src/app/components/ErrorBoundary.tsx` · Route `/template-builder/:id`
+
+Stands in for one canvas field that failed to draw, so one bad field never takes the canvas.
+
+**Use**
+
+- Fills the field's own box in the builder; the element stays selectable and deletable.
+
+**Avoid**
+
+- Error detail; it goes to monitoring.
+
+**Properties.** No properties.
+
+**States and look.** A 1.5 dashed border/strong edge on border/subtle at 18%; the line scales with the field (at least 16), in text/secondary.
+
+**Accessibility.** The text is read as the element's content.
+
+**Tokens.** border/strong, border/subtle, text/secondary.
 
 <a id="banner"></a>
 
@@ -1027,7 +1194,7 @@ A label above a control, with the error under it when invalid.
 
 **Built from.** [Input](atoms.md#input), [Select](atoms.md#select)
 
-**Code notes.** label, error, children; focusFirstInvalid on submit.
+**Code notes.** label, error, children, density default | compact | touch; focusFirstInvalid on submit.
 
 <a id="segmented-control"></a>
 
@@ -1048,15 +1215,15 @@ Chooses one of two to four options that stay visible, or groups related one-shot
 
 **Properties.** Density Default | Compact. Count 2 | 3 | 4.
 
-**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/sm. Exactly one Selected for a choice; none for an action group. Default 32 track, Compact 30.
+**States and look.** Track segment/track (the field color in both themes), 2 padding, radius/lg (9). Exactly one Selected for a choice; none for an action group. Default track at size/control (40), Compact 30 (J55).
 
 **Accessibility.** role=radiogroup (choice) or role=group (action set) with aria-label. Arrow keys move between segments; the selected one has aria-checked.
 
-**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/sm.
+**Tokens.** segment/track, segment/thumb, segment/thumb-border, Elevation/Thumb, radius/lg.
 
 **Built from.** [Segment](atoms.md#segment)
 
-**Code notes.** options, selectedId, onSelect, aria-label. The thumb slides on pointer; keyboard and reduced motion move it at once.
+**Code notes.** options, selectedId, onSelect, aria-label; density default | compact = Density. The thumb slides on pointer; keyboard and reduced motion move it at once.
 
 <a id="search-field"></a>
 
@@ -1068,7 +1235,7 @@ Search with its shortcut hint.
 
 **Use**
 
-- Library search (opens from the search icon on Brand Templates and Create templates), History search.
+- Library search (opens from the search icon on Home and Create templates), History search.
 - In the Sidebar it opens command search (Roadmap R5).
 
 **Avoid**
@@ -1105,13 +1272,13 @@ A large choice with an icon.
 
 **Properties.** State Default | Hover | Selected. Title, Meta (text). Icon (swap).
 
-**States and look.** Selected gets a text/primary edge and state/selected.
+**States and look.** No edge and state/selected when Selected; in a group the check shows. Stacked puts the icon over the text.
 
 **Accessibility.** Native radio inside a named group. Arrow keys move the choice.
 
-**Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/chip.
+**Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/lg.
 
-**Code notes.** OptionRadioGroup, OptionCheckboxGroup.
+**Code notes.** OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog).
 
 <a id="upload"></a>
 
@@ -1169,7 +1336,7 @@ A detail attached in the Generate composer.
 
 ### Upload field
 
-**Spec** · Figma `36:715` · Code `TemplateFill` in `src/app/components/TemplateFill.tsx`
+**Spec** · Figma `36:715` · Code `Upload` in `src/app/components/primitives/Upload.tsx`
 
 An image field members fill.
 
@@ -1183,13 +1350,13 @@ An image field members fill.
 
 **Properties.** State Empty | Hover | Filled.
 
-**States and look.** Empty and Hover dashed on field/fill; Filled shows the crop, file name, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control.
+**States and look.** Empty and Hover dashed on field/fill (border/field, then border/control on field/fill-hover); the upload icon on a 40 surface/card tile at radius/sm, the prompt in Label/S over the formats in Caption/M. Filled is solid field/fill: the crop, the file name over what was done, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control. Its label is Label/S on text/primary above the box, as Field.
 
 **Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
 
-**Tokens.** field/fill, field/fill-hover, border/field, border/control.
+**Tokens.** field/fill, field/fill-hover, border/field, border/control, surface/card, surface/stage, radius/control, radius/sm, Label/S, Caption/M.
 
-**Code notes.** ImageSourceChooser, ImageCropper.
+**Code notes.** appearance="field" with a note; the photo field in DetailsPanel adds the remove button and opens ImageSourceChooser and ImageCropper.
 
 ## Generate
 
@@ -1211,13 +1378,97 @@ One past Generate chat.
 
 **Properties.** State Ready | No preview | Generating. Title, Detail (text).
 
-**States and look.** Thumbnail first; Generating shows progress in the tile.
+**States and look.** A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The preview is 150 tall on surface/stage at radius/xl with no shadow; the title and detail sit 16 under it, 8 in and 6 apart. A chat with no draft shows the image glyph. Generating shows progress in the preview.
 
 **Accessibility.** The card is a link to the chat.
 
-**Tokens.** surface/stage, border/raised, Label/M, Caption/M, radius/card.
+**Tokens.** surface/card, Elevation/Card, surface/stage, radius/card, radius/xl, Label/M, Caption/M.
 
 **Code notes.** HistoryCard.
+
+<a id="message"></a>
+
+### Message
+
+**Spec** · Figma `2171:39` · Code `MessageBubble` in `src/app/components/chat/Messages.tsx` · Route `/generate/c/:id`
+
+One turn in a Generate thread.
+
+**Use**
+
+- User is what the member typed, right-aligned in a bubble; Assistant is the reply under the mark; Question asks one thing with tappable answers.
+
+**Avoid**
+
+- Long replies; results carry the detail. More than one question in a turn.
+
+**Properties.** Role User | Assistant | Question.
+
+**States and look.** Body/L. The bubble is surface/sunken at radius/card, 16 by 12 in, at most 420 wide.
+
+**Accessibility.** Turns are a log; the newest is announced politely.
+
+**Tokens.** surface/sunken, radius/card, Body/L, text/primary.
+
+**Built from.** [Chip](atoms.md#chip)
+
+**Code notes.** UserMessage, AssistantMessage; GenerateTurn places them.
+
+<a id="template-interview"></a>
+
+### Template interview
+
+**Spec** · Figma `2171:108` · Code `TemplateInterviewLive` in `src/app/components/chat/TemplateChatViews.tsx` · Route `/templates/:id/chat`
+
+Filling a template by answering one question at a time in its chat.
+
+**Use**
+
+- Question asks for one field with Back, Skip and Fill in; Answers lists what was given (Photo attached, Skipped); Done offers Build it.
+
+**Avoid**
+
+- Asking for fields the template does not have; asking twice.
+
+**Properties.** Kind Question | Answers | Done.
+
+**States and look.** A Card on surface/raised at radius/card, 20 in, 560 wide.
+
+**Accessibility.** Answers is a list labelled Answers; the live question moves focus to its field.
+
+**Tokens.** surface/raised, border/raised, radius/card, Title/Section, Caption/M.
+
+**Built from.** [Field](#field), [Button](atoms.md#button)
+
+**Code notes.** TemplateInterviewTranscript for Answers.
+
+<a id="attachment-tile"></a>
+
+### Attachment tile
+
+**Spec** · Figma `2171:137` · Code `PhotoTile` in `src/app/components/chat/Attachments.tsx` · Route `/generate`
+
+A photo or file attached to a Generate message before it is sent.
+
+**Use**
+
+- Above the composer's text: photos as 64 squares with Remove, files as a row with name and size.
+
+**Avoid**
+
+- Previews inside the sent bubble; the turn says Attached photo.
+
+**Properties.** Kind Photo | File x State Ready | Uploading.
+
+**States and look.** Photos are 64 squares at radius/md with a 20 Remove on surface/inverse; files sit on surface/sunken at radius/md, 8 by 12 in, the document glyph, then the name over its type 6 apart. Uploading lays surface/scrim and a Spinner over it.
+
+**Accessibility.** Remove is a button named Remove photo.
+
+**Tokens.** surface/sunken, surface/scrim, surface/inverse, radius/md, Label/S, Caption/M.
+
+**Built from.** [Spinner](atoms.md#spinner)
+
+**Code notes.** FileTile for Kind File.
 
 ## Insights
 
@@ -1225,7 +1476,7 @@ One past Generate chat.
 
 ### Stat card
 
-**Spec** · Figma `34:323` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx`
+**Spec** · Figma `34:323` · Code `StatCard` in `src/app/components/admin/insights/StatCard.tsx`
 
 A headline number for Insights.
 
@@ -1238,17 +1489,17 @@ A headline number for Insights.
 
 - Numbers inside other cards: use Metric.
 
-**Properties.** Series Green | Blue | Purple | None. Label, Value, Comparison (text). Show sparkline (boolean).
+**Properties.** Series Green | Blue | Purple | None. Label, Value, Comparison (text).
 
-**States and look.** Card surface; Title/Metric value; sparkline of the last 30 days in the series accent; Delta pill and comparison in the footer.
+**States and look.** Card surface with Elevation/Card and its edge; the label in Body/S on text/secondary after an 8 series dot; Title/Metric value; the Delta pill and the comparison in Caption/M in the footer. The footer fills the card and wraps: when the card is narrow (two to a row on phones), the comparison drops under the Delta pill, 8 below it.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
+**Tokens.** surface/card, Elevation/Card, border/raised, accent/green, accent/blue, accent/purple, Title/Metric, Body/S, Caption/M.
 
 **Built from.** [Delta pill](atoms.md#delta-pill)
 
-**Code notes.** KPI cards today; add StatCard (Phase L10).
+**Code notes.** label, series, value, delta, comparison, roll, loading. Dashboard draws four in the Stat row.
 
 ## Menus
 
@@ -1271,17 +1522,17 @@ One action or option in a Menu.
 
 **Properties.** Tone Default | Danger. State Default | Hover | Selected | Disabled. Label (text). Show icon + Icon (swap). Show shortcut + Shortcut (text).
 
-**States and look.** 28 tall on menu/surface; hover menu/hover; Selected shows a check on the right; Danger menu/danger-text; disabled menu/text-disabled. Body/M, icon 16.
+**States and look.** 28 tall on the Menu's solid surface/raised; hover state/hover; Selected shows a check on the right; Danger feedback/error-text; disabled text/disabled. Body/M, icon 16.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
-**Tokens.** menu/surface, menu/text, menu/text-secondary, menu/hover, menu/danger-text, radius/xs.
+**Tokens.** surface/raised, text/primary, text/secondary, state/hover, feedback/error-text, radius/lg (radius/sm for a Menu row).
 
 <a id="menu-row"></a>
 
 ### Menu row
 
-**Spec** · Figma `36:807` · Code `AttachMenu` in `src/app/components/chat/AttachMenu.tsx`
+**Spec** · Figma `36:807` · Code `MenuRow` in `src/app/components/primitives/Menu.tsx`
 
 A menu row that leads somewhere or shows its current value.
 
@@ -1295,13 +1546,13 @@ A menu row that leads somewhere or shows its current value.
 
 **Properties.** State Default | Hover. Label, Value (text). Show value, Show chevron (boolean). Icon (swap).
 
-**States and look.** As Menu item; Value in menu/text-secondary; chevron 14.
+**States and look.** As Menu item; Value in text/secondary; chevron 14.
 
 **Accessibility.** role=menu with menuitem rows; arrow keys move, Enter activates, Escape closes and returns focus to the trigger. Type-ahead jumps by first letter.
 
 **Tokens.** menu/*.
 
-**Code notes.** add a MenuRow to Menu.tsx (Phase L3).
+**Code notes.** icon, label, value, chevron; AttachMenu renders its rows with it.
 
 <a id="menu-label"></a>
 
@@ -1321,11 +1572,11 @@ Heads a group inside a menu.
 
 **Properties.** Label (text).
 
-**States and look.** Caption/S on menu/text-secondary; a Divider above every group after the first.
+**States and look.** Label/XS on text/secondary (J58); a Divider above every group after the first.
 
 **Accessibility.** role=presentation; the group is role=group with aria-label.
 
-**Tokens.** menu/text-secondary, Caption/S.
+**Tokens.** text/secondary, Label/XS.
 
 ## Mobile
 
@@ -1395,7 +1646,7 @@ The top of a phone screen.
 
 **Use**
 
-- Root on a tab root (Brand Templates, Generate, More): Title/Page.
+- Root on a tab root (Home, Generate, More): Title/Page.
 - Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.
 - At most two icon actions, 12 apart so each keeps a 44 target.
 
@@ -1437,11 +1688,11 @@ The commit action on a phone, within thumb reach.
 
 **Properties.** Kind Download | Primary | Pair.
 
-**States and look.** Floating glass (D39): the Row is glass/fill with Elevation/Glass at radius/card, 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
+**States and look.** Floating glass (D39): the Row is surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass (J40, J48), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** glass/fill, Elevation/Glass, radius/card, size/touch, space/8, space/12.
+**Tokens.** surface/shell at 65%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.
 
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 
@@ -1492,11 +1743,11 @@ A destination in the Sidebar or Settings nav.
 
 **Properties.** Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).
 
-**States and look.** Rest text/item; hover state/hover; selected state/selected under text/primary. 32 tall, radius/sm, Label/M, icon 18.
+**States and look.** Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, 8 in, radius/lg as drawn, Label/M, icon 18 12 from the label.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** text/item, text/primary, state/hover, state/selected, radius/sm, Label/M.
+**Tokens.** text/item, text/primary, state/hover, state/selected, radius/lg, Label/M.
 
 **Code notes.** selected, icon, children; showLabel={false} when collapsed; SettingsRailItem in Settings.
 
@@ -1518,11 +1769,13 @@ Heads a group of Nav items.
 
 **Properties.** Label (text).
 
-**States and look.** Label/XS on text/secondary, sentence case.
+**States and look.** Label/XS caps on text/secondary (J58), 6 above and below and 2 in.
 
-**Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
+**Accessibility.** Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.
 
 **Tokens.** text/secondary, Label/XS.
+
+**Code notes.** Drawn only when more than one group shows; a member's lone Content group has none.
 
 <a id="breadcrumb"></a>
 
@@ -1566,13 +1819,15 @@ The signed-in person at the foot of the Sidebar.
 
 **Properties.** Name, Role (text).
 
-**States and look.** Avatar 30, name Label/M, role Caption/M on text/secondary, Settings Icon button.
+**States and look.** 42 tall, 6 in (2 on the right). Avatar 30, name Label/M over the role Caption/M on text/secondary 6 apart, Settings Icon button (Ghost, 28).
 
 **Accessibility.** The settings button is labelled Settings; the name is text.
 
 **Tokens.** text/primary, text/secondary.
 
 **Built from.** [Avatar](atoms.md#avatar), [Icon button](atoms.md#icon-button)
+
+**Code notes.** SidebarAccount. Collapsed, Settings alone, under the theme toggle.
 
 <a id="workspace-switcher"></a>
 
@@ -1592,11 +1847,13 @@ Shows and switches the current workspace.
 
 **Properties.** State Default | Hover. Workspace (text).
 
-**States and look.** Outlined like a Select; opens the dark Menu of workspaces with Current checked and Workspace settings last.
+**States and look.** 32 tall, outlined like a Select (border/strong at radius/lg), 12 in; the name in Body/S and a 16 chevron, 8 apart. Opens the dark Menu of workspaces with Current checked and Workspace settings last. Collapsed, the square 30 initials mark on surface/inverse at radius/md.
 
-**Accessibility.** Button with aria-haspopup=listbox and aria-expanded; the list is role=listbox with options. Arrow keys move, Enter picks, Escape closes and returns focus.
+**Accessibility.** Button with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus. Collapsed, the mark is labelled Workspace: name.
 
-**Tokens.** select/fill, select/border, Label/M.
+**Tokens.** action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.
+
+**Code notes.** WorkspaceSwitcher; 40 tall in the phone drawer, as its nav rows are.
 
 <a id="sub-nav-item"></a>
 
@@ -1623,6 +1880,62 @@ A page in the Brand Studio second-column nav.
 **Tokens.** state/selected, Label/M.
 
 **Code notes.** Roadmap: Brand Studio nav.
+
+## Onboarding
+
+<a id="progress-segments"></a>
+
+### Progress segments
+
+**Spec** · Figma `2126:44` · Code `ProgressSegments` in `src/app/components/onboarding/pieces.tsx` · Route `/onboarding`
+
+How far through onboarding someone is: six segments, the current step counted as done.
+
+**Use**
+
+- Under the actions on every onboarding step except the last.
+
+**Avoid**
+
+- Numbers or step names beside it; the title says where you are.
+
+**Properties.** Done 1 to 6.
+
+**States and look.** Segments are 4 tall, 4 apart, radius/chip; text/primary when done, surface/sunken ahead.
+
+**Accessibility.** role progressbar, aria-label Setup progress, aria-valuemin 0, aria-valuemax 6, aria-valuenow the steps done.
+
+**Tokens.** text/primary, surface/sunken, radius/chip, space/4.
+
+**Code notes.** done = Done; total stays 6.
+
+<a id="workspace-preview"></a>
+
+### Workspace preview
+
+**Spec** · Figma `2126:177` · Code `WorkspacePreview` in `src/app/components/onboarding/pieces.tsx` · Route `/onboarding`
+
+The card on the onboarding art that fills in as someone answers: You, Workspace, First up, Brand and Templates.
+
+**Use**
+
+- Only on the onboarding panel. Empty on the first step, Partial while answers arrive, Complete once the brand is in.
+
+**Avoid**
+
+- Making it interactive: it is decorative, like the panel it sits on.
+
+**Properties.** State Empty | Partial | Complete.
+
+**States and look.** 440 wide, 24 in, rows 24 apart, inside a 6 edge on border/raised, with Elevation/Floating. Skeletons are surface/skeleton. Brand colors and template thumbnails are content, not tokens.
+
+**Accessibility.** Hidden from assistive tech with the panel (aria-hidden, inert).
+
+**Tokens.** surface/raised, border/raised, surface/sunken, surface/skeleton, text/primary, text/secondary, radius/card, radius/sm, space/24, space/12, space/8.
+
+**Built from.** [Avatar](atoms.md#avatar), [Preview well](atoms.md#preview-well)
+
+**Code notes.** state = State.
 
 ## Rails
 
@@ -1880,7 +2193,7 @@ Invites people by email with a role.
 
 ### Link table row
 
-**Spec** · Figma `36:567` · Code `SharingSection` in `src/app/components/admin/settings/SharingSection.tsx`
+**Spec** · Figma `36:567` · Code `LinkTable` in `src/app/components/admin/LinkTable.tsx`
 
 One public link in the links table.
 
@@ -1889,9 +2202,13 @@ One public link in the links table.
 - Settings Sharing and Insights.
 - Expiring warns before a link stops; Revoked keeps its numbers and offers Restore.
 
+**Avoid**
+
+- Revoke as a button beside Copy: one slip ends a live link.
+
 **Properties.** Kind Header | Active | Expiring | Revoked.
 
-**States and look.** Name with status Badge, template, opens, exports, last used, expiry, Copy, Revoke, More.
+**States and look.** Name with status Badge, template, opens, exports, last used, expiry, then Copy (Secondary S) and More. Revoke lives in More as a Danger item after a Divider and asks to confirm, so it never sits beside Copy (J53). Revoked rows offer Restore and More. Actions is one fixed width on every Kind so the columns line up.
 
 **Accessibility.** A real <table> (or role=table) with header cells; row actions are labelled buttons.
 
@@ -1899,7 +2216,33 @@ One public link in the links table.
 
 **Built from.** [Badge](atoms.md#badge), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
-**Code notes.** PublicLinksCard in Insights.
+**Code notes.** rows, renderActions, label; linkKind gives Active or Expiring (within 7 days). Insights' Public links card since L10; SharingSection moves onto it in L11.
+
+<a id="figma-connect-form"></a>
+
+### Figma connect form
+
+**Spec** · Figma `2174:7205` · Code `FigmaConnectForm` in `src/app/components/admin/settings/FigmaConnectForm.tsx` · Route `/settings/integrations`
+
+Connect a workspace to Figma with a personal access token.
+
+**Use**
+
+- In Settings, Integrations, when Figma is not connected; the Import dialog sends admins here.
+
+**Avoid**
+
+- Showing the token after it is saved; the field is a password field.
+
+**Properties.** State Default | Connecting | Error.
+
+**States and look.** The label row carries How to get a token and ends where the field ends. The field and Connect share one row, centered on the field, so Connect stays beside the field in every state. Connect reads Connecting… and is disabled while it works; a failure shows under that row and never moves Connect.
+
+**Accessibility.** The field is labelled Personal access token; the error is tied to it with aria-describedby.
+
+**Tokens.** text/field-label, feedback/error-text, Label/M, Caption/M.
+
+**Built from.** [Input](atoms.md#input), [Button](atoms.md#button)
 
 ## Shell
 
@@ -1922,3 +2265,5 @@ Legal links at the bottom of every scrolling page.
 **Accessibility.** <footer> with links.
 
 **Tokens.** text/secondary, Caption/M.
+
+**Code notes.** layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own.

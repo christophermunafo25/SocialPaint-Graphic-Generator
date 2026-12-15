@@ -104,7 +104,7 @@ export function NewTemplatePage() {
     <PageHeader
       crumbs={[
         {
-          label: "Creator",
+          label: "Create templates",
           href: routeToUrl({ name: "adminTemplates" }),
           onClick: () => navigate({ name: "adminTemplates" }),
         },

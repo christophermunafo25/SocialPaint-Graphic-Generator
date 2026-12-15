@@ -81,13 +81,44 @@ function MenuItemContent({ icon: Icon, children, meta, chevron, selected }: Menu
   );
 }
 
+/** Menu row (36:807): a row that opens a choice of its own, the current value
+ *  in Caption/M on text/secondary before a 14 chevron. The label is Label/S.
+ *  It is a plain button, so a hand-built panel (the Composer's attach menu)
+ *  can lay its rows out and move focus itself. */
+export interface MenuRowProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
+  icon: React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  value?: string;
+  chevron?: boolean;
+}
+
+export function MenuRow({
+  icon: Icon,
+  label,
+  value,
+  chevron = true,
+  className,
+  ...rest
+}: MenuRowProps) {
+  return (
+    <button type="button" className={cx("ui-reset ui-menu-item ui-menu-row", className)} {...rest}>
+      <Icon size={16} className="ui-icon" aria-hidden />
+      <span className="ui-menu-item__label t-label-s">{label}</span>
+      {value && <span className="ui-menu-item__meta t-caption-m">{value}</span>}
+      {chevron && (
+        <ChevronRightIcon size={14} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+    </button>
+  );
+}
+
 export interface MenuItemProps extends MenuItemContentProps {
   onSelect?(event: Event): void;
   disabled?: boolean;
   className?: string;
 }
 
-/** Menu item (Figma 2213:157): 36 tall in Body/M with a 16 icon. Hover
+/** Menu item (Figma 2213:157): 32 tall in Body/M with a 16 icon. Hover
  * and keyboard focus take state/hover, the keyboard's item also takes the
  * ring, and the current choice state/selected with a check. */
 export function MenuItem({ onSelect, disabled, className, ...content }: MenuItemProps) {
@@ -103,7 +134,7 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Label/XS. */
+/** A group's heading inside a menu, in Label/XS (J58). */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
   return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
 }
@@ -237,11 +268,19 @@ export function RowMenu({
   label,
   className,
   disabled = false,
+  variant = "ghost",
+  icon = MoreIcon,
 }: {
   groups: RowMenuGroup[];
+  /** The trigger's glyph: More by default; a rail section's own menu
+   * (Text styles) shows what it opens. */
+  icon?: IconComponent;
   /** Names the trigger and the menu: "More actions for Montserrat". */
   label: string;
   className?: string;
+  /** Ghost in a row; Secondary (filled) where it sits over a graphic, as
+   * on the admin Template card (21:45). */
+  variant?: "ghost" | "filled";
   /** The trigger disabled, with no menu (the viewer's own row in People). */
   disabled?: boolean;
 }) {
@@ -251,9 +290,9 @@ export function RowMenu({
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
         <IconButton
-          variant="ghost"
+          variant={variant}
           size="sm"
-          icon={MoreIcon}
+          icon={icon}
           label={label}
           className={cx("ui-rowmenu", className)}
           disabled={disabled}

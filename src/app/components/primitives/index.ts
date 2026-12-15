@@ -3,6 +3,7 @@
 // new-brand program's Phase 2 and moved onto that file in the ElevenLabs
 // program's Phase E1 (docs/design/elevenlabs/PHASE-E1.md). Styles live in
 // src/styles/primitives.css.
+export * from "./UiContext";
 export * from "./Button";
 export * from "./IconButton";
 export * from "./Field";
@@ -21,6 +22,8 @@ export * from "./Containers";
 export * from "./TableRow";
 export * from "./Skeleton";
 export * from "./Alert";
+export * from "./SectionHeading";
+export * from "./SaveStatus";
 export * from "./EmptyState";
 export * from "./OptionTile";
 export { CONFIRM_MS, BUSY_DELAY_MS } from "./motion";

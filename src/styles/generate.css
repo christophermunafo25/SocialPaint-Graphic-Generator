@@ -5,24 +5,23 @@
    Tokens and .t-* classes only; nothing here declares a token.
    ========================================================================== */
 
-/* ── Start (new brand, 13:1453) ──────────────────────────────────────────
-   The greeting in Title/Section (24; it was Title/Display, CJ,
-   2026-11-25, premium polish D17) over the Composer, Recent 48 under it,
-   the column centred in the room above the footer links. */
+/* ── Generate home (38:2131) ────────────────────────────────────────────
+   One Title/Display question 96 under the top, the Composer 32 under it,
+   then Recent 64 under that with the last four Chat cards. */
 .sp-gen-start {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding-top: var(--space-96);
 }
 .sp-gen-start__column {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-48);
+  align-items: center;
+  gap: var(--space-64);
   width: 100%;
-  max-width: 720px; /* the chat column (new brand, 13:1453) */
+  max-width: 1008px; /* Recent's four cards (38:2167) */
 }
 /* Laid out but unseen until Recent has settled (at most 400ms), so the
    column shows once, in its final place. */
@@ -34,6 +33,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-32);
+  width: 100%;
+  max-width: 760px; /* the composer (38:2133) */
 }
 .sp-gen-start__title {
   margin: 0;
@@ -55,12 +56,14 @@
   color: var(--text-secondary);
 }
 
-/* ── Recent (13:1453): the header row, then one row of three cards 16
+/* ── Recent (38:2167): the header row, then one row of four cards 16
    under it ── */
 .sp-gen-recent {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+  width: 100%;
+  container-type: inline-size;
 }
 .sp-gen-recent__head {
   display: flex;
@@ -72,73 +75,70 @@
 .sp-gen-recent__head > h2 {
   margin: 0;
 }
+/* Four across, 16 apart (38:2176); two when the row has less than 720. */
 .sp-gen-recent__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-12);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
 }
-@media (max-width: 599px) {
+@container (max-width: 719px) {
   .sp-gen-recent__grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* ── A chat's card, on Recent and in History (sp-recent-card,
-   sp-history-card): one button, 8 around its preview, on surface/card at
-   radius/lg under its hairline edge, which hover turns to border/card-hover
-   (as the library's cards). The preview sits in a sunken well at
-   radius/sm, 8 inside the 12 card (D15), then the title and meta. ── */
-/* Recent Card 4018:183, History Card 4018:1728. Cards on surface/card draw
-   the border/raised hairline and no shadow (D12, CJ 2026-12-10). */
+/* ── Chat card (36:591), on Recent and in History (sp-recent-card,
+   sp-history-card): one button on the card recipe, surface/card with
+   Elevation/Card and its edge at radius/card, 8 padding (J49, J50). The
+   preview sits inside at radius/xl on surface/stage with no shadow, then
+   the title and detail 16 under it. A card that opens a chat lifts to
+   Elevation/Card hover at once, with no animation (J54). ── */
 .sp-gen-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
   width: 100%;
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
 }
-/* Hover turns the edge to border/card-hover and a pointer press shrinks
-   the card to 0.98, as the library's cards do (RULES.md section 6). */
-button.sp-gen-card {
-  transition:
-    scale var(--motion-duration-fast) var(--motion-easing-standard),
-    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
-}
 @media (hover: hover) and (pointer: fine) {
   button.sp-gen-card:hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
+    box-shadow: var(--elevation-card-hover);
   }
-}
-:root[data-input="pointer"] button.sp-gen-card:active {
-  scale: 0.98;
 }
 .sp-gen-card__well {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   align-items: center;
   justify-content: center;
-  height: 104px;
+  height: 150px; /* as drawn (36:569) */
   overflow: hidden;
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
-  background: var(--surface-sunken);
+  border-radius: var(--radius-xl);
+  background: var(--surface-stage);
+  color: var(--icon-default);
 }
 .sp-gen-card__art {
   height: 100%;
   aspect-ratio: var(--fit-ratio, 1);
   max-width: 100%;
 }
-/* 12 over the title, 8 at the sides and under the meta, 8 between. */
+/* 8 in from the preview's sides, 6 above the card's padding at the foot,
+   the title and detail 6 apart (36:571). */
 .sp-gen-card__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   min-width: 0;
-  padding: var(--space-12) var(--space-8) var(--space-8);
+  padding: 0 var(--space-8) var(--space-6);
 }
 .sp-gen-card__title,
 .sp-gen-card__line {
@@ -176,39 +176,33 @@ button.sp-gen-card {
 }
 .sp-chat-tile__photo {
   display: block;
-  width: 56px;
-  height: 56px;
+  width: 64px; /* as drawn (2171:137) */
+  height: 64px;
   border-radius: var(--radius-md);
   object-fit: cover;
 }
+/* A file (2171:137): the document glyph, the name over its type 6 apart,
+   8 and 12 in, on surface/sunken at radius/md with no edge. */
 .sp-chat-tile--file {
   box-sizing: border-box;
   align-items: center;
   gap: var(--space-8);
-  width: 256px;
-  max-width: 100%;
-  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-subtle);
+  max-width: 256px;
+  padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  background: var(--surface-sunken);
   color: var(--text-primary);
 }
-/* ElevenLabs E1: an icon tile sits on surface/soft (PROMPT.md section 3.2). */
 .sp-chat-tile__type {
   flex: none;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
+  color: var(--icon-default);
 }
 .sp-chat-tile__text {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
   min-width: 0;
 }
 /* Cap-trimmed, so the clip box reaches past the descenders without moving
@@ -230,8 +224,8 @@ button.sp-gen-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 20px; /* as drawn (2171:137) */
+  height: 20px;
   border-radius: var(--radius-full);
   background: var(--surface-inverse);
   color: var(--text-inverse);
@@ -239,17 +233,19 @@ button.sp-gen-card {
 .sp-chat-tile__remove::after {
   content: "";
   position: absolute;
-  inset: -4px; /* a 24 hit area */
+  inset: -2px; /* a 24 hit area */
 }
 
-/* ── Attach menu (13:1601) and Add a detail (13:2140) ──
-   On the Menu primitive's panel, rows and labels: 240 wide, fixed off the
-   plus by AttachMenu. The platform list is the menu with a head; Add a
+/* ── Composer menu (38:2015) and Add a detail (13:2140) ──
+   On the Menu primitive's panel, rows and labels: 260 wide at
+   radius/glass, 6 in, fixed off Attach by AttachMenu. The platform list is the menu with a head; Add a
    detail is a 280 popover, 12 in and 12 between its rows. */
 .sp-attach {
   position: fixed;
   z-index: 500; /* the popover layer; z-index is not a Figma token */
-  width: 240px;
+  width: 260px; /* the Composer menu (38:2015) */
+  padding: var(--space-2) var(--space-6) var(--space-6);
+  border-radius: var(--radius-glass);
   max-width: calc(100vw - 16px);
   overflow-y: auto;
 }
@@ -270,6 +266,7 @@ button.sp-gen-card {
 }
 .sp-attach--detail {
   width: 280px;
+  border-radius: var(--radius-xl); /* a popover, not the Composer menu */
   gap: var(--space-12);
   padding: var(--space-12);
 }
@@ -321,16 +318,10 @@ button.sp-gen-card {
   color: var(--text-secondary);
 }
 
-/* Generate's thread fades 68 at the top and 56 at the foot; the fade and
-   the scroller's focus line both read it. */
-.sp-chat-thread-frame[data-chat="generate"] {
-  --chat-fade-top: 68px;
-}
-
 /* ── History (13:3359) ── */
-/* A square card: the stage takes what the meta leaves, sunken and padded
-   16, centring the draft at its own ratio (container units resolve against
-   the stage's content box) at the control radius. */
+/* A square card: the stage takes what the meta leaves, on surface/stage
+   at radius/xl padded 16, centring the draft at its own ratio (container
+   units resolve against the stage's content box). */
 .sp-gen-card--history {
   aspect-ratio: 1;
   min-width: 0;
@@ -345,8 +336,8 @@ button.sp-gen-card {
   align-items: center;
   justify-content: center;
   padding: var(--space-16);
-  border-radius: var(--radius-sm); /* 8 inside a 12 card (D15) */
-  background: var(--surface-sunken);
+  border-radius: var(--radius-xl);
+  background: var(--surface-stage);
   container-type: size;
 }
 .sp-gen-card__graphic {
@@ -361,10 +352,10 @@ button.sp-gen-card {
   position: absolute;
   inset: -1px;
 }
-/* A chat that made no draft: Generate's area icon, centred in the well
-   (premium polish D19, CJ, 2026-11-25). */
+/* A chat that made no draft: the image glyph, centred in the preview,
+   never an empty gray box (36:576). */
 .sp-gen-card__empty {
-  color: var(--text-secondary);
+  color: var(--icon-default);
 }
 
 /* The page's heading is the trail's last crumb (6023:3648). It is a

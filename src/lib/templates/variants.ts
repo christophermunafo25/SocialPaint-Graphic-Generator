@@ -29,6 +29,7 @@ export const VARIANT_OVERRIDE_KEYS = [
   "textGradient",
   "typeStyleKey",
   "opacity",
+  "blendMode",
   "plateColor",
   "strokeColor",
   "effects",
@@ -52,6 +53,8 @@ type StructuralKey =
   | "flipY"
   | "anchor"
   | "zIndex"
+  // How an element holds its place on a new canvas is geometry (J44).
+  | "constraints"
   | "static"
   | "cornerRadius"
   | "shape"
@@ -194,6 +197,10 @@ export function applyVariant(field: TemplateField, variant?: TemplateVariant): T
   }
   if (over.opacity !== undefined) {
     next.opacity = over.opacity;
+    changed = true;
+  }
+  if (over.blendMode !== undefined) {
+    next.blendMode = over.blendMode;
     changed = true;
   }
   if (over.plateColor !== undefined) {
@@ -436,4 +443,18 @@ export function nextVariantName(variants: TemplateVariant[] | undefined): string
   let n = (variants?.length ?? 0) + 1;
   while (taken.has(`variation ${n}`)) n += 1;
   return `Variation ${n}`;
+}
+
+/** The colour a variation shows as its Color dot: its canvas colour, or
+ * its gradient's first stop, falling back to the template's own and then
+ * to a white canvas, which is what an unset background paints. */
+export function variationColor(
+  template: Pick<TemplateSchema, "backgroundColor" | "backgroundGradient">,
+  variant: TemplateVariant,
+): string {
+  const own = variant.backgroundGradient ?? null;
+  if (variant.backgroundColor || own) {
+    return variant.backgroundColor || own?.stops[0]?.color || "white";
+  }
+  return template.backgroundColor || template.backgroundGradient?.stops[0]?.color || "white";
 }

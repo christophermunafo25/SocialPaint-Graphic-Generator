@@ -717,7 +717,7 @@ function MissingMarker({
 
 /** Save to library in the footer (PROMPT §8.5; the one-shot page's copy).
  * Busy keeps the button (and focus on it) but refuses clicks; once saved,
- * the button gives way to "Saved to Brand Templates." and Open in the
+ * the button gives way to "Saved to Home." and Open in the
  * builder, and focus follows to it when it was on Save. A failed save shows
  * its message over the button, which stays to try again. */
 export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibrary) {
@@ -737,7 +737,7 @@ export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSav
     return (
       <>
         <p className="t-caption-m sp-details__note" role="status">
-          Saved to Brand Templates.
+          Saved to Home.
         </p>
         <Button ref={builderRef} kind="neutral" size="lg" onClick={onOpenBuilder}>
           Open in the builder

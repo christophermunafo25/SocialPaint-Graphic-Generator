@@ -83,8 +83,8 @@ export function TemplateLinkPage({
         <div className="sp-linkpage__body" role="status" aria-busy="true" aria-label="Loading">
           <div className="sp-linkpage__settings">
             <Skeleton width="30%" height={13} />
-            <Skeleton width="100%" height={36} radius="sm" />
-            <Skeleton width="100%" height={36} radius="sm" />
+            <Skeleton width="100%" height="var(--size-control-md)" radius="control" />
+            <Skeleton width="100%" height="var(--size-control-md)" radius="control" />
           </div>
           <div className="sp-linkpage__preview">
             <Skeleton width={390} height={600} radius="lg" />
@@ -121,7 +121,7 @@ export function TemplateLinkPage({
             title="This template no longer exists"
             action={
               <Button kind="neutral" onClick={() => navigate({ name: "adminTemplates" })}>
-                Back to Creator
+                Back to Create templates
               </Button>
             }
           />
@@ -655,7 +655,7 @@ function LinkEditor({
             </h2>
             {pinnable && (
               <div className="ui-field">
-                <span className="t-label-xs ui-field__label" id="sp-linkpage-variation">
+                <span className="t-label-s ui-field__label" id="sp-linkpage-variation">
                   Variation
                 </span>
                 <div className="sp-linkpage__variation">

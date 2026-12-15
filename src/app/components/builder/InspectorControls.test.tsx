@@ -9,7 +9,7 @@ import { InspectorSection, PropertyRow, SwitchRow } from "./InspectorControls";
 // Label/XS, and every field label under them in Label/XS, a switch's
 // name included.
 describe("Inspector labels", () => {
-  it("heads a section in Label/XS and labels its fields in Label/XS", () => {
+  it("heads a section in Compact/Section and labels its fields in Compact/Field label", () => {
     render(
       <InspectorSection id="layout" title="Layout">
         <PropertyRow label="Rotation">
@@ -18,15 +18,15 @@ describe("Inspector labels", () => {
       </InspectorSection>,
     );
     const heading = screen.getByRole("heading", { name: "Layout" });
-    expect(heading.classList.contains("t-label-xs")).toBe(true);
+    expect(heading.classList.contains("t-compact-section")).toBe(true);
     const label = screen.getByText("Rotation");
-    expect(label.classList.contains("t-label-xs")).toBe(true);
+    expect(label.classList.contains("t-compact-field-label")).toBe(true);
   });
 
-  it("names a switch in Label/XS too", () => {
+  it("names a switch in Compact/Row label too", () => {
     render(<SwitchRow label="Auto layout" checked={false} onChange={() => {}} />);
     const name = screen.getByText("Auto layout");
-    expect(name.classList.contains("t-label-xs")).toBe(true);
+    expect(name.classList.contains("t-compact-row-label")).toBe(true);
     expect(name.classList.contains("t-label-s")).toBe(false);
     expect(screen.getByRole("switch", { name: "Auto layout" })).toBeTruthy();
   });
@@ -57,6 +57,6 @@ describe("Inspector labels", () => {
     const position = within(screen.getByRole("region", { name: "Position" }));
     expect(position.getAllByText("Position")).toHaveLength(1);
     expect(position.getByLabelText("X position")).toBeTruthy();
-    expect(position.getByText("Size").classList.contains("t-label-xs")).toBe(true);
+    expect(position.getByText("Size").classList.contains("t-compact-field-label")).toBe(true);
   });
 });

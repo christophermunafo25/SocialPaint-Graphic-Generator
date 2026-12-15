@@ -44,3 +44,97 @@ describe("DetailsPanel, Caption", () => {
     expect(screen.queryByRole("button", { name: "Copy caption" })).toBeNull();
   });
 });
+
+describe("DetailsPanel, the Fill panel", () => {
+  it("picks a variation by its numbered Color dot and keeps Download in the form", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <DetailsPanel
+        title="Details"
+        titleHidden
+        footerInFlow
+        look={{
+          options: [
+            { id: "a", label: "Variation 1", color: "white" },
+            { id: "b", label: "Variation 2", color: "black" },
+          ],
+          selectedId: "a",
+          onSelect,
+        }}
+        caption={{
+          value: "Meet Chef.",
+          onChange: () => {},
+          runs: [
+            { text: "Meet ", fromField: false },
+            { text: "Chef", fromField: true },
+            { text: ".", fromField: false },
+          ],
+        }}
+        footer={<button type="button">Download</button>}
+      />,
+    );
+    // The title still names the region.
+    expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Variation 1" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    await user.click(screen.getByRole("radio", { name: "Variation 2" }));
+    expect(onSelect).toHaveBeenCalledWith("b");
+    // Download is the form's last item, and the caption stays the labelled control.
+    const form = screen.getByLabelText("Caption").closest("form");
+    expect(form?.lastElementChild?.textContent).toBe("Download");
+  });
+
+  it("moves between Color dots with the arrows, one tab stop for the group", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <DetailsPanel
+        title="Details"
+        titleHidden
+        look={{
+          options: [
+            { id: "a", label: "Variation 1", color: "white" },
+            { id: "b", label: "Variation 2", color: "black" },
+          ],
+          selectedId: "a",
+          onSelect,
+        }}
+        footer={null}
+      />,
+    );
+    const first = screen.getByRole("radio", { name: "Variation 1" });
+    expect(first.getAttribute("tabindex")).toBe("0");
+    expect(screen.getByRole("radio", { name: "Variation 2" }).getAttribute("tabindex")).toBe("-1");
+    first.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onSelect).toHaveBeenCalledWith("b");
+  });
+
+  it("keeps the caption focused while typing stops it following the fields", async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [value, setValue] = React.useState<string | null>(null);
+      return (
+        <DetailsPanel
+          title="Details"
+          caption={{
+            value: value ?? "Meet Chef.",
+            onChange: setValue,
+            runs: value === null ? [{ text: "Meet Chef.", fromField: false }] : null,
+          }}
+          footer={null}
+        />
+      );
+    }
+    render(<Harness />);
+    const area = screen.getByLabelText("Caption") as HTMLTextAreaElement;
+    await user.click(area);
+    await user.keyboard("{End} Hi");
+    const now = screen.getByLabelText("Caption") as HTMLTextAreaElement;
+    expect(now).toBe(area);
+    expect(document.activeElement).toBe(area);
+    expect(area.value).toBe("Meet Chef. Hi");
+  });
+});

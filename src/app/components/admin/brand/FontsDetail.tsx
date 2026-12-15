@@ -77,12 +77,12 @@ export function FontsDetail({ brand }: { brand: BrandDraft }) {
           {pending.map((p) => (
             <div key={p.key} className="sp-bs-font" data-uploading>
               <span className="sp-bs-font__aa sp-bs-font__aa--pending" aria-hidden>
-                Aa
+                <span className="t-title-group">Aa</span>
               </span>
               <span className="sp-bs-font__id sp-bs-font__id--pending">
-                <span className="t-label-s sp-bs-font__family">{p.family}</span>
+                <span className="t-label-m sp-bs-font__family">{p.family}</span>
                 {p.done ? (
-                  <span className="t-label-xs sp-bs-font__added" role="status">
+                  <span className="t-label-s sp-bs-font__added" role="status">
                     <CheckIcon size={16} className="ui-icon" aria-hidden />
                     Added
                   </span>
@@ -96,13 +96,13 @@ export function FontsDetail({ brand }: { brand: BrandDraft }) {
       )}
 
       <AddSlot
+        variant="row"
         label="Add font"
         onFiles={(files) => {
           for (const f of files) void uploadRef.current(f);
         }}
         accept={FONT_ACCEPT}
         multiple
-        style={{ minHeight: 56 }}
       />
       {/* The setup strip's add flow opens the picker straight away. */}
       <input
@@ -203,11 +203,13 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
     <div className="sp-bs-font-wrap">
       <RowContextMenu groups={groups} label={label} disabled={renaming}>
         <div className="sp-bs-font">
-          <span className="sp-bs-font__aa" style={face} aria-hidden>
-            Aa
+          <span className="sp-bs-font__aa" aria-hidden>
+            <span className="t-title-group" style={face}>
+              Aa
+            </span>
           </span>
           <span className="sp-bs-font__id">
-            <span className="t-label-s sp-bs-font__family">{family}</span>
+            <span className="t-label-m sp-bs-font__family">{family}</span>
             <InlineEdit
               value={asset.name}
               label={asset.name}
@@ -217,7 +219,7 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
               onSave={rename}
             />
           </span>
-          <span className="sp-bs-font__specimen" style={face}>
+          <span className="t-body-l sp-bs-font__specimen" style={face}>
             {SPECIMEN}
           </span>
           <RowMenu groups={groups} label={label} />

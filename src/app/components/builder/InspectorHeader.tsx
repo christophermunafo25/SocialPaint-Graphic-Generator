@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import type { IconComponent } from "@/app/components/icons";
 import { Input, RowMenu, type RowMenuGroup } from "../primitives";
 
-/** The inspector's header (322:381): what is selected, as its 18 glyph and
- * its name in Title/Card, then its more menu. A name that can change
+/** Inspector header (9:110): what is selected, as its glyph on a 32 tile
+ * and its name in Compact/Section, then its more menu. The kind (Paragraph,
+ * Image) names the tile for screen readers and on hover. A name that can change
  * renames in place, as the trail's last crumb does: a click turns it into a
  * Small input, Enter or a click away keeps the new name, and Escape keeps
  * the old one. Enter and Escape hand focus back to the name.
@@ -78,14 +79,15 @@ export function InspectorHeader({
 
   return (
     <header className="sp-insp-head">
-      <span className="sp-insp-head__tile" aria-hidden>
-        <Icon size={16} className="ui-icon" />
+      <span className="sp-insp-head__tile" title={kind}>
+        <Icon size={16} className="ui-icon" aria-hidden />
+        {kind && <span className="sp-live">{kind}</span>}
       </span>
       <span className="sp-insp-head__text">
         {editing ? (
           <Input
             ref={input}
-            size="sm"
+            density="compact"
             aria-label="Name"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -103,7 +105,7 @@ export function InspectorHeader({
             className="sp-insp-head__input"
           />
         ) : (
-          <h2 className="t-label-m sp-insp-head__title">
+          <h2 className="t-compact-section sp-insp-head__title">
             {onRename ? (
               <button
                 ref={button}
@@ -122,7 +124,6 @@ export function InspectorHeader({
             )}
           </h2>
         )}
-        {kind && !editing && <span className="t-caption-m sp-insp-head__kind">{kind}</span>}
       </span>
       {actions && actions.length > 0 && (
         <RowMenu label={`More actions for ${name}`} groups={actions} />

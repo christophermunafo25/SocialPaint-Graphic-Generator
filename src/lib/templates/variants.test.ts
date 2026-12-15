@@ -16,6 +16,7 @@ import {
   unstyledKeys,
   unstyledVariantCount,
   variantByName,
+  variationColor,
 } from "./variants";
 
 let n = 0;
@@ -172,6 +173,18 @@ describe("applyVariant", () => {
       overrides: { headline: { typeStyleKey: "headline-on-dark" } },
     });
     expect(rebound.typeStyleKey).toBe("headline-on-dark");
+  });
+
+  it("applies a blend mode (J44) and keeps constraints shared", () => {
+    const base = { ...headline, constraints: { horizontal: "left" as const } };
+    const merged = applyVariant(base, {
+      ...blue,
+      overrides: {
+        headline: { blendMode: "multiply", constraints: { horizontal: "right" } },
+      } as unknown as typeof blue.overrides,
+    });
+    expect(merged.blendMode).toBe("multiply");
+    expect(merged.constraints).toEqual({ horizontal: "left" });
   });
 });
 
@@ -355,5 +368,14 @@ describe("cloneVariant keeps canvas effects (brand-system Phase 1)", () => {
     const copy = cloneVariant(source, "v2", "Grain 2");
     expect(copy.canvasEffects).toEqual(grain);
     expect(copy.canvasEffects).not.toBe(source.canvasEffects);
+  });
+});
+
+describe("variationColor", () => {
+  it("is the variation's own background, its gradient's first stop, else the template's", () => {
+    const s = schema([green, blue]);
+    expect(variationColor(s, green)).toBe("#0B3D2E");
+    expect(variationColor(s, blue)).toBe("#000");
+    expect(variationColor(s, { id: "v-plain", name: "Plain", overrides: {} })).toBe("#F9F9F8");
   });
 });

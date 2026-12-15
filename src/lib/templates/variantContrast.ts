@@ -83,7 +83,9 @@ export function variantContrastWarnings(
   kit: BrandKit | null,
 ): ContrastWarning[] {
   const out: ContrastWarning[] = [];
-  for (const variant of schema.variants ?? []) {
+  for (const [index, variant] of (schema.variants ?? []).entries()) {
+    // Variations are numbered, never named (D27); the stored name can drift.
+    const variantName = `Variation ${index + 1}`;
     const bg = resolveVariantBackground(schema, variant);
     if (bg.url) continue;
     const backdrop = fillColors(bg.color ?? "#ffffff", bg.gradient);
@@ -110,13 +112,13 @@ export function variantContrastWarnings(
       if (ratio >= required) continue;
       out.push({
         variantId: variant.id,
-        variantName: variant.name,
+        variantName,
         fieldKey: base.fieldKey,
         label: base.label,
         ratio,
         required,
         message:
-          `"${base.label}" in ${variant.name} is ${ratio.toFixed(2)}:1 against the background; ` +
+          `"${base.label}" in ${variantName} is ${ratio.toFixed(2)}:1 against the background; ` +
           `${required}:1 is the floor for ${size >= LARGE_TEXT_PX ? "large" : "small"} text.`,
       });
     }

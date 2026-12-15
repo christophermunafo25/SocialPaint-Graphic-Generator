@@ -75,7 +75,7 @@
   justify-content: center;
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-sunken);
 }
 .sp-auth__art {
@@ -118,9 +118,9 @@
   box-sizing: border-box;
   max-width: calc(100% - 2 * var(--space-24));
   border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-3-floating);
+  box-shadow: var(--elevation-floating);
 }
 
 /* ── The gate's form (200:174): title, fields, actions, 32 apart ── */
@@ -165,8 +165,10 @@
 .sp-auth-muted {
   color: var(--text-secondary);
 }
+/* Emphasis inside a sentence: the sentence's own style at Medium. */
 .sp-auth-strong {
   color: var(--text-primary);
+  font-weight: var(--type-weight-medium);
   text-decoration: none;
 }
 a.sp-auth-strong {

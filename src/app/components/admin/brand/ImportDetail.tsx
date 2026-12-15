@@ -4,6 +4,7 @@ import { stores } from "@/lib/stores";
 import { parseDesignTokens } from "@/lib/brand/designSystemImport";
 import { useFileDrop } from "@/lib/useFileDrop";
 import { useAsync } from "@/lib/useAsync";
+import { DatabaseIcon, FigmaIcon, UploadIcon } from "@/app/components/icons";
 import { Alert, Button, Input, ProgressBar } from "../../primitives";
 import { routeToUrl } from "../../../router";
 import { mergeImportedColors } from "./kitOps";
@@ -126,9 +127,14 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
       <div className="sp-bs-import">
         {figmaConfigured && (
           <section className="sp-bs-import__leg" aria-labelledby="sp-bs-import-figma">
-            <p id="sp-bs-import-figma" className="t-label-l">
-              From a Figma file
-            </p>
+            <div className="sp-bs-import__head">
+              <span className="sp-bs-import__icon" aria-hidden>
+                <FigmaIcon size={18} className="ui-icon" />
+              </span>
+              <p id="sp-bs-import-figma" className="t-label-l">
+                From a Figma file
+              </p>
+            </div>
             {figmaConnected ? (
               <>
                 <div className="sp-bs-import__row">
@@ -164,24 +170,29 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
                 )}
               </>
             ) : (
-              <p className="t-body-m sp-bs-import__note">
-                <a
-                  href={routeToUrl(settingsRoute)}
-                  onClick={linkClick(settingsRoute)}
-                  className="ui-ring sp-bs-link"
-                >
-                  Connect Figma in Settings
-                </a>{" "}
-                to import its color and text styles.
-              </p>
+              <a
+                href={routeToUrl(settingsRoute)}
+                onClick={linkClick(settingsRoute)}
+                className="ui-reset ui-fill ui-ring ui-btn"
+                data-kind="neutral"
+                data-size="md"
+              >
+                <FigmaIcon size={16} className="ui-icon" aria-hidden />
+                <span className="t-label-m">Connect Figma</span>
+              </a>
             )}
           </section>
         )}
 
         <section className="sp-bs-import__leg" aria-labelledby="sp-bs-import-tokens">
-          <p id="sp-bs-import-tokens" className="t-label-l">
-            From a tokens file
-          </p>
+          <div className="sp-bs-import__head">
+            <span className="sp-bs-import__icon" aria-hidden>
+              <DatabaseIcon size={18} className="ui-icon" />
+            </span>
+            <p id="sp-bs-import-tokens" className="t-label-l">
+              From a tokens file
+            </p>
+          </div>
           <label
             {...tokensDrop.bind}
             data-active={tokensDrop.active}
@@ -189,6 +200,7 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
             data-kind="neutral"
             data-size="md"
           >
+            <UploadIcon size={16} className="ui-icon" aria-hidden />
             <span className="t-label-m">Choose tokens.json</span>
             <input
               type="file"

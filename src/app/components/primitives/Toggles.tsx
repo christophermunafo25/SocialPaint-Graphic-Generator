@@ -211,8 +211,9 @@ export interface SegmentProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Segment (Figma 2211:211): one option on a control/track, 28 tall.
- * Selected rides control/thumb under Elevation/Thumb. SegmentedControl
+/** Segment (Figma 7:239): one option on a segment/track, 4 shorter than
+ * the track at radius/md. Selected rides segment/thumb under
+ * Elevation/Thumb. SegmentedControl
  * gives it its role and keyboard; on its own it is only a look. */
 export const Segment = React.forwardRef<HTMLButtonElement, SegmentProps>(function Segment(
   { selected = false, dot, icon: Icon, className, children, type = "button", ...rest },
@@ -232,7 +233,7 @@ export const Segment = React.forwardRef<HTMLButtonElement, SegmentProps>(functio
       {Icon ? (
         <Icon size={16} className="ui-icon" aria-hidden />
       ) : (
-        <span className="t-label-s">{children}</span>
+        <span className="t-label-m">{children}</span>
       )}
     </button>
   );
@@ -281,11 +282,14 @@ export interface SegmentedControlProps {
   disabled?: boolean;
   /** The segments share the row's width equally. */
   stretch?: boolean;
+  /** Default takes size/control (40, 30 in the editor); Compact is 30
+   * anywhere, for a dense row. */
+  density?: "default" | "compact";
   className?: string;
 }
 
-/** Segmented control (Figma 2211:213): a radio group of Segments on a 36
- * track, with one tab stop: the arrows select and wrap, and Home and End
+/** Segmented control (Figma 8:105): a radio group of Segments on a
+ * size/control track, with one tab stop: the arrows select and wrap, and Home and End
  * jump to the ends. It needs a name: aria-label or aria-labelledby.
  *
  * The liquid selection (PROMPT.md section 7.1, reference/liquid-selection.html):
@@ -302,6 +306,7 @@ export function SegmentedControl({
   "aria-labelledby": ariaLabelledBy,
   disabled = false,
   stretch = false,
+  density = "default",
   className,
 }: SegmentedControlProps) {
   const selectedIndex = options.findIndex((o) => o.id === selectedId);
@@ -384,6 +389,7 @@ export function SegmentedControl({
       aria-labelledby={ariaLabelledBy}
       aria-disabled={disabled || undefined}
       data-stretch={stretch || undefined}
+      data-density={density === "compact" ? "compact" : undefined}
       className={cx("ui-segmented", className)}
     >
       <span className="ui-segmented__goo" aria-hidden>
@@ -422,7 +428,7 @@ export interface TabProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Tab (Figma 4015:635): a text tab in Label/M. The selected one carries
+/** Tab (Figma 7:252): a 32 text tab in Label/M. The selected one carries
  * the underline. Tabs gives it its role and keyboard; on its own it is only
  * a look. */
 export const Tab = React.forwardRef<HTMLButtonElement, TabProps>(function Tab(

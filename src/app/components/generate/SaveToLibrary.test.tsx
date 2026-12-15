@@ -39,7 +39,7 @@ describe("SaveToLibrary (Generate's editor, PHASE-5 §9 D8)", () => {
     expect(screen.getByRole("button", { name: "Save to library" })).toBeTruthy();
 
     await userEvent.click(screen.getByRole("button", { name: "land" }));
-    expect(screen.getByRole("status").textContent).toBe("Saved to Brand Templates.");
+    expect(screen.getByRole("status").textContent).toBe("Saved to Home.");
     await userEvent.click(screen.getByRole("button", { name: "Open in the builder" }));
     expect(openBuilder).toHaveBeenCalledOnce();
   });

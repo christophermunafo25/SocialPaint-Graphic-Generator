@@ -108,7 +108,7 @@ export function SharingSection() {
 
   const filter = (
     <label className="sp-st-filter">
-      <span className="t-label-xs">Show revoked and expired</span>
+      <span className="t-label-s">Show revoked and expired</span>
       <Switch
         checked={showInactive}
         onChange={setShowInactive}
@@ -204,6 +204,7 @@ export function SharingSection() {
           <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading links" />
         ) : state.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load your links."
             detail="Check your connection and try again."
             onRetry={state.retry}
@@ -240,7 +241,7 @@ export function SharingSection() {
                             <span className="t-label-m">{name}</span>
                             <Badge tone={st.live ? "active" : "neutral"}>{st.label}</Badge>
                           </span>
-                          <span className="t-label-xs sp-st-meta">{link.templateName}</span>
+                          <span className="t-body-s sp-st-meta">{link.templateName}</span>
                         </span>
                       </td>
                       <td className="t-body-m">

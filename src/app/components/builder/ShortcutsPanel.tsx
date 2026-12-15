@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Button } from "../primitives";
+import { Modal } from "../primitives";
 
 interface Row {
   keys: string;
@@ -89,82 +89,47 @@ function sections(isMac: boolean): Section[] {
   ];
 }
 
+/** Shortcuts panel (2169:2587): every shortcut the canvas answers to, in
+ * the groups an admin thinks in, each row what it does beside its Kbd.
+ * Opened with ? and closed with Escape, on the shared Modal. */
 export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): void }) {
+  // ? closes the list as it opened it; the dialog holds focus, so the
+  // builder's own key handler never sees it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
+      if (e.key !== "?") return;
+      e.preventDefault();
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-6"
-      style={{ background: "var(--surface-scrim)" }}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Keyboard shortcuts"
+    <Modal
+      open
+      onOpenChange={(next) => !next && onClose()}
+      title="Keyboard shortcuts"
+      titleStyle="card"
+      className="sp-shortcuts-dialog"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full overflow-y-auto"
-        style={{
-          maxWidth: 860,
-          maxHeight: "80dvh",
-          background: "var(--surface-raised)",
-          border: "1px solid var(--border-subtle)",
-          borderRadius: "var(--radius-xl)",
-          padding: "var(--space-24)",
-        }}
-      >
-        <header className="flex items-center justify-between gap-4 mb-4">
-          <h2 className="t-title-card" style={{ color: "var(--text-primary)" }}>
-            Keyboard shortcuts
-          </h2>
-          <Button kind="ghost" size="sm" onClick={onClose}>
-            Close
-          </Button>
-        </header>
-        <div
-          className="grid gap-x-8 gap-y-5"
-          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}
-        >
-          {sections(isMac).map((section) => (
-            <section key={section.title}>
-              <h3
-                className="t-label-xs"
-                style={{ marginBottom: "var(--space-8)", color: "var(--text-secondary)" }}
-              >
-                {section.title}
-              </h3>
-              <dl className="space-y-1">
-                {section.rows.map((row) => (
-                  <div key={row.keys + row.what} className="flex items-baseline gap-3">
-                    <dt
-                      className="t-label-xs flex-shrink-0 text-right"
-                      style={{
-                        fontVariantNumeric: "tabular-nums",
-                        color: "var(--text-primary)",
-                        minWidth: 96,
-                      }}
-                    >
-                      {row.keys}
-                    </dt>
-                    <dd className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
-                      {row.what}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
-        </div>
+      <div className="sp-shortcuts">
+        {sections(isMac).map((section) => (
+          <section key={section.title} className="sp-shortcuts__group">
+            <h3 className="t-label-xs sp-shortcuts__title">{section.title}</h3>
+            <dl className="sp-shortcuts__rows">
+              {section.rows.map((row) => (
+                <div key={row.keys + row.what} className="sp-shortcuts__row">
+                  <dt className="t-body-s sp-shortcuts__what">{row.what}</dt>
+                  <dd className="sp-shortcuts__keys">
+                    <kbd className="t-caption-m ui-kbd">{row.keys}</kbd>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
       </div>
-    </div>
+    </Modal>
   );
 }

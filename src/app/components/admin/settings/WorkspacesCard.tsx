@@ -68,7 +68,7 @@ export function WorkspacesCard() {
               <div className="sp-workspaces__text">
                 <span className="t-label-m">{c.name}</span>
                 {role && (
-                  <span className="t-label-xs sp-workspaces__meta">
+                  <span className="t-body-s sp-workspaces__meta">
                     {workspaceMeta(ROLE_LABEL[role], countFor(c.id))}
                   </span>
                 )}

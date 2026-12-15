@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { SignedImg } from "../SignedImg";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
 import { dominantEdgeColor } from "@/lib/templates/edgeColor";
-import { Button } from "../primitives";
+import { Button, Modal, ModalActions, OptionRadioGroup } from "../primitives";
 
 /** One crop preview: the background image inside a box of the given canvas
  * aspect, cover-cropped exactly as the renderer will crop it. */
@@ -15,38 +15,27 @@ function CropPreview({
   size: { width: number; height: number };
   label: string;
 }) {
-  const r = size.width / size.height;
   return (
-    <figure className="flex-1 min-w-0">
-      <figcaption
-        className="t-label-xs"
-        style={{ marginBottom: "var(--space-4)", color: "var(--text-secondary)" }}
-      >
-        {label}
-      </figcaption>
-      <div
-        className="mx-auto overflow-hidden"
-        data-radius-control
-        style={{
-          aspectRatio: `${size.width} / ${size.height}`,
-          ...(r >= 1 ? { width: "100%", maxWidth: 200 } : { height: 150, width: 150 * r }),
-          border: "1px solid var(--border-strong)",
-          background: "var(--surface-sunken)",
-        }}
-      >
+    <figure className="sp-reflow__crop">
+      <div className="sp-reflow__well">
         <SignedImg
           src={url}
           alt={`${label} background crop`}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          className="sp-reflow__img"
+          style={{ aspectRatio: `${size.width} / ${size.height}` }}
         />
       </div>
+      <figcaption className="t-caption-m sp-reflow__caption">{label}</figcaption>
     </figure>
   );
 }
 
-/** The 3.2 decision: an uploaded background image cannot be adapted to a new
- * aspect ratio, so the admin — never the code — picks what happens to it.
- * The side-by-side shows exactly what `cover` will crop at the new shape. */
+type Choice = "keep" | "solid" | "remove";
+
+/** Background reflow dialog (2169:2429): an uploaded background image
+ * cannot be adapted to a new aspect ratio, so the admin, never the code,
+ * picks what happens to it. The crops show what `cover` will do at the new
+ * shape; Keep is preselected, and Cancel keeps it too. */
 export function BackgroundReflowDialog({
   backgroundUrl,
   source,
@@ -59,55 +48,49 @@ export function BackgroundReflowDialog({
   backgroundUrl: string;
   source: { width: number; height: number };
   target: { width: number; height: number };
-  /** Fields carry Figma sourceNodeId provenance — the pixel-exact route is a
+  /** Fields carry Figma sourceNodeId provenance: the pixel-exact route is a
    * re-import of the frame at the new size, and the dialog says so. */
   hasFigmaProvenance: boolean;
   /** Keep the image and accept the new crop (also the dismiss default). */
   onKeep(): void;
   /** Drop the image; the admin uploads a replacement in the builder. */
   onRemove(): void;
-  /** Swap to a solid sampled from the image's dominant edge — null when the
+  /** Swap to a solid sampled from the image's dominant edge, null when the
    * image couldn't be read, so the caller can say so instead of guessing. */
   onSolid(hex: string | null): void;
 }) {
   const image = useSignedUrl(backgroundUrl);
+  const [choice, setChoice] = useState<Choice>("keep");
   const [sampling, setSampling] = useState(false);
+  // One decision per dialog: closing while the colour is sampled keeps the
+  // image, and the late sample must not decide a second time.
+  const decided = useRef(false);
+  const decide = (fn: () => void) => {
+    if (decided.current) return;
+    decided.current = true;
+    fn();
+  };
+  const keep = () => decide(onKeep);
 
-  const pickSolid = async () => {
+  const apply = async () => {
+    if (choice === "keep") return keep();
+    if (choice === "remove") return decide(onRemove);
     if (!image.url || sampling) return;
     setSampling(true);
-    onSolid(await dominantEdgeColor(image.url));
+    const hex = await dominantEdgeColor(image.url);
+    decide(() => onSolid(hex));
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Background image at the new shape"
-      style={{ background: "var(--surface-scrim)" }}
-      onClick={onKeep}
+    <Modal
+      open
+      onOpenChange={(next) => !next && keep()}
+      title="The background image can't change shape"
+      titleStyle="card"
+      className="sp-reflow-dialog"
     >
-      <div
-        className="w-full max-w-lg p-5 space-y-4"
-        style={{
-          background: "var(--surface-raised)",
-          border: "1px solid var(--border-strong)",
-          borderRadius: "var(--radius-xl)",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="space-y-1">
-          <h2 className="t-title-card" style={{ color: "var(--text-primary)" }}>
-            The background image can't change shape
-          </h2>
-          <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
-            A {target.width}×{target.height} canvas crops the image differently. Pick what happens
-            to it. Nothing is decided for you.
-          </p>
-        </div>
-
-        <div className="flex gap-4 items-start">
+      <div className="sp-reflow">
+        <div className="sp-reflow__crops">
           <CropPreview
             url={backgroundUrl}
             size={source}
@@ -119,32 +102,40 @@ export function BackgroundReflowDialog({
             label={`New crop: ${target.width}×${target.height}`}
           />
         </div>
-
         {hasFigmaProvenance && (
-          <p className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
+          <p className="t-body-s sp-reflow__note">
             This template came from Figma. For a pixel-exact background, resize the source frame
-            there and re-import it from the canvas footer. That re-renders the design instead of
-            stretching pixels.
+            there and import it again from the canvas footer.
           </p>
         )}
-
-        <div className="space-y-2">
-          <Button kind="primary" className="w-full" onClick={onKeep}>
-            Keep the image and accept the crop
-          </Button>
-          <Button
-            kind="neutral"
-            className="w-full"
-            onClick={() => void pickSolid()}
-            disabled={!image.url || sampling}
-          >
-            {sampling ? "Reading the image…" : "Swap to a solid color from the image's edges"}
-          </Button>
-          <Button kind="ghost" className="w-full" onClick={onRemove}>
-            Remove it (I'll upload a replacement)
-          </Button>
-        </div>
+        <OptionRadioGroup<Choice>
+          aria-label="What happens to the image"
+          layout="full"
+          value={choice}
+          onChange={setChoice}
+          options={[
+            { value: "keep", label: "Keep the image and accept the crop" },
+            {
+              value: "solid",
+              label: "Swap to a solid color from the image's edges",
+            },
+            { value: "remove", label: "Remove it and upload a replacement" },
+          ]}
+        />
       </div>
-    </div>
+      <ModalActions>
+        <Button kind="neutral" onClick={keep}>
+          Cancel
+        </Button>
+        <Button
+          kind="primary"
+          busy={sampling}
+          disabled={choice === "solid" && !image.url}
+          onClick={() => void apply()}
+        >
+          Apply
+        </Button>
+      </ModalActions>
+    </Modal>
   );
 }

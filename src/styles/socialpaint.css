@@ -205,9 +205,10 @@ optgroup {
   width: 240px;
   padding: var(--space-12);
   background: var(--surface-raised);
-  border: var(--stroke-hairline) solid var(--border-raised);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--elevation-2-overlay);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-overlay);
   z-index: var(--z-popover);
   outline: none;
 }
@@ -268,7 +269,7 @@ optgroup {
   }
   .sp-color-pop {
     width: 100%;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
   }
   .sp-color-pop .react-colorful {
@@ -690,13 +691,14 @@ input[type="radio"] {
   }
 }
 
-/* Containers that were reaching for Tailwind's rounded-xl, which resolves to
-   calc(--radius-control + 4px) = 9px — inside the banned 6–19 band. */
+/* Containers and controls that mark their corner role in markup: a card
+   or pop-up takes radius/card, a field or button radius/control (D38).
+   Inside the template editor both resolve to its tighter values. */
 [data-radius-card] {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 [data-radius-control] {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 .sp-dropzone {
   border-radius: var(--radius-sm);
@@ -831,9 +833,9 @@ input[type="radio"] {
 .sp-chat-scroll-fade::after {
   background: linear-gradient(
     var(--fade-dir),
-    var(--surface-page),
-    color-mix(in srgb, var(--surface-page) 85%, transparent) 30%,
-    color-mix(in srgb, var(--surface-page) 40%, transparent) 65%,
+    var(--surface-shell),
+    color-mix(in srgb, var(--surface-shell) 85%, transparent) 30%,
+    color-mix(in srgb, var(--surface-shell) 40%, transparent) 65%,
     transparent
   );
 }
@@ -880,15 +882,24 @@ input[type="radio"] {
     var(--space-48) + var(--frame-inset-bottom, env(safe-area-inset-bottom, 0px))
   );
 }
-.sp-chat-page[data-state="thread"],
 .sp-chat-page[data-state="history"] {
   height: 100%;
   min-height: 0;
 }
+/* The thread scrolls with the page (CJ, 2026-12-14): the header scrolls
+   away, and the page is at least the window's height so a short thread
+   still sits on the dock. */
 .sp-chat-page[data-state="thread"] {
-  padding-bottom: calc(
-    var(--space-24) + var(--frame-inset-bottom, env(safe-area-inset-bottom, 0px))
-  );
+  flex: 1 0 auto;
+}
+/* A turn's head, and a control focus scrolls to, stop 24 under the top,
+   ring and all, and clear of the docked composer at the foot. */
+html:has(.sp-chat-page[data-state="thread"]),
+.sp-frame:has(.sp-chat-page[data-state="thread"]) {
+  scroll-padding-top: calc(var(--space-24) + var(--focus-offset) + var(--stroke-focus));
+  scroll-padding-bottom: calc(
+    200px + var(--dev-banner-h, 0px)
+  ); /* the docked composer and its 24 */
 }
 .sp-chat-page[data-state="history"] {
   padding-bottom: calc(
@@ -911,59 +922,27 @@ input[type="radio"] {
 }
 
 /* ── Generate chat: the thread (frames 04 and 05, "Thread") ──────────────
-   The only scrolling region. The frame holds the top scroll fade beside
-   the scroller (ScrollFade's placement note) and runs into the page
-   gutters, so the scrollbar sits at the window's edge and the wheel works
-   over the whole region; the scroller hands the gutters back as padding,
-   with the frame's 16 on top and 32 under the last turn. The 760 column
-   inside is anchored to the bottom (margin-top: auto rather than
-   justify-content, which would strand overflow above the scroll origin),
-   so a short thread sits on the dock, and its messages stand 24 apart.
+   The page scrolls as one, with no fades (CJ, 2026-12-14): the header
+   scrolls away with the thread, and the composer docks at the window's foot
+   over it. The 720 column is anchored to the bottom (margin-top: auto), so
+   a short thread sits on the dock, and its messages stand 24 apart.
 
-   A classic (always-on) scrollbar takes its width from one side only,
-   which would shift the column off the dock composer's centre line, so
-   the scroller reserves the same gutter on both edges (an overlay
-   scrollbar reserves nothing). The page hands the width of one gutter in
-   as --thread-scrollbar (useScrollFades' `gutter`, 0 for an overlay
-   scrollbar), and the side padding gives it back, so the column keeps
-   the box it has without one: flush with the header and the dock
-   composer where it fills the width, as History's grid does. Beside the
-   inline editor (below) the gutter sits at the end only.
-
-   A control that focus scrolls into view stops under the top fade, with
-   its whole focus ring, rather than veiled by it; useThreadScroll holds
-   the latest turn's head at the same line.
-
-   useThreadScroll owns the scroll position, so the browser's scroll
-   anchoring is off: it would nudge the position a pixel off the head's
-   line as drafts land (read as the member scrolling on, which pins the
-   view to the bottom), and after a Stop shrinks the thread it would put
-   back the position from before the shrink, over a send's own scroll. */
+   useThreadScroll owns the scroll position, following the latest turn on
+   the page's own scroller. */
 .sp-chat-thread-frame {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  margin-inline: calc(-1 * var(--page-pad));
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
 }
-/* Positioned, so screen-reader-only text in the thread is held by the
-   scroller, clipped and scrolled with it. Held by the frame around it, it
-   sat at its place in the thread and stretched the page past the window at
-   1024 and wider, where Main no longer clips. */
+/* Positioned, so screen-reader-only text in the thread is held by it. 12
+   under the last row holds a card's shadow, and with the dock's 12 the
+   composer sits 24 under it (13:2985). */
 .sp-chat-thread {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  box-sizing: border-box;
-  /* The first row (always the member's message) starts at the content's
-     24 under the header; 12 under the last row holds a card's Elevation/1,
-     and with the dock's 12 the composer sits 24 under it (13:2985). */
-  padding: 0 max(0px, var(--page-pad) - var(--thread-scrollbar, 0px)) var(--space-12);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable both-edges;
-  scroll-padding-top: calc(var(--chat-fade-top, 56px) + var(--focus-offset) + var(--stroke-focus));
-  overflow-anchor: none;
+  flex: 1 0 auto;
+  padding-bottom: var(--space-12);
 }
 .sp-chat-thread__column {
   display: flex;
@@ -975,15 +954,24 @@ input[type="radio"] {
 }
 
 /* ── Generate chat: the dock (13:2985) ─────────────────────────────────────
-   12 over the chat box (the chat column's width), which with the thread's
-   12 under its last row makes the frame's 24. A full chat's note sits 8
-   over the chat box, and an unsaved chat's 8 under it, in Caption/M. */
+   Sticks to the window's foot, 24 above it, so the glass composer floats
+   over the thread as it scrolls under (D39). 12 over the chat box, which
+   with the thread's 12 under its last row makes the frame's 24. A full
+   chat's note sits 8 over the chat box, in Caption/M. The dock itself lets
+   the pointer through to the thread beside the composer. */
 .sp-chat-dock {
+  position: sticky;
+  bottom: var(--dev-banner-h, 0px); /* clear of the local backend's banner */
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
   padding-top: var(--space-12);
+  padding-bottom: calc(
+    var(--space-24) + var(--frame-inset-bottom, env(safe-area-inset-bottom, 0px))
+  );
+  pointer-events: none;
 }
 .sp-chat-dock__composer {
   display: flex;
@@ -991,6 +979,7 @@ input[type="radio"] {
   gap: var(--space-8);
   width: 100%;
   max-width: 720px; /* the chat column (new brand, 13:2985) */
+  pointer-events: auto;
 }
 .sp-chat-dock__note {
   margin: 0;
@@ -1015,15 +1004,15 @@ input[type="radio"] {
    scrim, so the row and the chat column keep that layout too. */
 .sp-chat-split {
   display: flex;
-  flex: 1 1 0;
-  min-height: 0;
+  align-items: flex-start;
+  flex: 1 0 auto;
 }
 .sp-chat-split__chat {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   flex: 1 1 0;
   min-width: 0;
-  min-height: 0;
 }
 
 /* Inline (1180px and wider): the frame's Split (new brand, 13:3150). The
@@ -1038,12 +1027,12 @@ input[type="radio"] {
 .sp-chat-split[data-editor="inline"] {
   gap: var(--space-24);
 }
-.sp-chat-split[data-editor="inline"] .sp-chat-thread-frame {
-  margin-inline: calc(-1 * var(--space-12));
-}
-.sp-chat-split[data-editor="inline"] .sp-chat-thread {
-  scrollbar-gutter: stable;
-  padding: 0 var(--space-12) var(--space-12);
+/* The panel stays in view beside the chat as the page scrolls, 24 under
+   the top and 24 over the foot. */
+.sp-chat-split[data-editor="inline"] .sp-tchat-details {
+  position: sticky;
+  top: var(--space-24);
+  max-height: calc(100dvh - 2 * var(--space-24));
 }
 /* The links under the chat column, 24 under the composer, as the page's
    own footer sits. */
@@ -1138,13 +1127,12 @@ input[type="radio"] {
   margin-bottom: var(--space-16);
   box-sizing: border-box;
   padding: 40px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-sunken);
   container-type: size;
 }
 .sp-chat-stage .sp-chat-editor__graphic {
   border-radius: var(--radius-lg);
-  box-shadow: 0 2px 8px 0 var(--shadow-raised);
 }
 @media (max-width: 767px) {
   .sp-chat-stage {

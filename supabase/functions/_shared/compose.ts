@@ -205,6 +205,8 @@ export interface ComposedField {
   objectFit?: "cover" | "contain";
   cornerRadius?: CornersLike;
   opacity?: number;
+  /** J44: how the element mixes with what is under it. Absent: Normal. */
+  blendMode?: "darken" | "multiply" | "lighten" | "screen" | "overlay";
   shape?: "rect" | "ellipse" | "triangle" | "star";
   strokeColor?: string;
   strokeWidthPx?: number;
@@ -457,6 +459,16 @@ export function fieldFromStored(r: Row): ComposedField | null {
   set("objectFit", oneOf(pick("object_fit", "objectFit"), ["cover", "contain"] as const));
   set("cornerRadius", sanitizeCorners(pick("corner_radius", "cornerRadius")));
   set("opacity", numOf(r.opacity));
+  set(
+    "blendMode",
+    oneOf(pick("blend_mode", "blendMode"), [
+      "darken",
+      "multiply",
+      "lighten",
+      "screen",
+      "overlay",
+    ] as const),
+  );
   set("shape", oneOf(r.shape, ["rect", "ellipse", "triangle", "star"] as const));
   set("strokeColor", normalizeHex(pick("stroke_color", "strokeColor")));
   set("strokeWidthPx", numOf(pick("stroke_width_px", "strokeWidthPx")));

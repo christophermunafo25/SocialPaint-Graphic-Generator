@@ -17,7 +17,7 @@ import { buildSearchIndex, searchTemplates } from "@/lib/templates/searchIndex";
 import { useRouter } from "../router";
 import { Page } from "./layout/Page";
 import { ErrorState } from "./ErrorState";
-import { Button, PageHeader } from "./primitives";
+import { Button, PageHeader, SectionHeading } from "./primitives";
 import { LibrarySearch } from "./templates/LibrarySearch";
 import { PlatformFilter } from "./templates/PlatformFilter";
 import { PlatformShelf } from "./templates/PlatformShelf";
@@ -182,7 +182,7 @@ export function Portal() {
 
   if (templatesState.status === "error") {
     return (
-      <Page bleed header={<PageHeader title="Brand Templates" />}>
+      <Page bleed header={<PageHeader title="Home" />}>
         <ErrorState
           title="We couldn't load your templates."
           detail="Check your connection and try again."
@@ -193,7 +193,7 @@ export function Portal() {
   }
 
   return (
-    <Page bleed header={<PageHeader title="Brand Templates" />}>
+    <Page bleed header={<PageHeader title="Home" />}>
       {!empty && (
         <div className="sp-lib-filterbar">
           <LibrarySearch value={query} onChange={(q) => setState({ q }, true)} />
@@ -227,7 +227,7 @@ export function Portal() {
             <LibraryShelfSkeleton />
           </>
         ) : catalog.length === 0 ? (
-          // An admin can publish, so the way forward is Creator; a
+          // An admin can publish, so the way forward is Create templates; a
           // member waits for the team (CJ, 2026-11-25).
           role === "admin" ? (
             <div className="sp-lib-empty">
@@ -237,7 +237,7 @@ export function Portal() {
               </p>
               <div className="sp-lib-empty__actions">
                 <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
-                  Open Creator
+                  Create templates
                 </Button>
               </div>
             </div>
@@ -280,7 +280,7 @@ export function Portal() {
         ) : (
           <>
             <div className="sp-lib-resultline">
-              <p className="t-label-xs sp-lib-eyebrow">{announcement}</p>
+              <p className="t-label-s sp-lib-eyebrow">{announcement}</p>
               <Button kind="neutral" size="sm" onClick={() => setState({ platform: null, q: "" })}>
                 Clear
               </Button>
@@ -330,14 +330,14 @@ function ResultGroup({
 }) {
   return (
     <section className="sp-lib-group" aria-labelledby={`group-${group.id}`}>
-      <div className="sp-lib-group__header">
-        <h2 className="t-title-group" id={`group-${group.id}`}>
-          {group.label}
-        </h2>
-        <span className="t-label-xs sp-lib-group__count">
-          {plural(group.templates.length, "template")}
-        </span>
-      </div>
+      <SectionHeading
+        className="sp-lib-group__header"
+        size="group"
+        id={`group-${group.id}`}
+        title={group.label}
+        count={group.templates.length}
+        countLabel={plural(group.templates.length, "template")}
+      />
       <div className="sp-lib-grid">
         {group.templates.map((t) => (
           <TemplateCard key={t.id} template={t} frame={group.frame} onOpen={onOpen} />

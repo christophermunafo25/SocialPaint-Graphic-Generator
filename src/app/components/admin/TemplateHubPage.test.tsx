@@ -101,11 +101,11 @@ function renderHub() {
 }
 
 describe("A template's hub (Studio 03)", () => {
-  it("names the template with its status, under a trail back to Creator", async () => {
+  it("names the template with its status, under a trail back to Create templates", async () => {
     renderHub();
     expect(await screen.findByRole("heading", { level: 1, name: "Now hiring" })).toBeTruthy();
     expect(screen.getByText("Published")).toBeTruthy();
-    await userEvent.click(screen.getByRole("link", { name: "Creator" }));
+    await userEvent.click(screen.getByRole("link", { name: "Create templates" }));
     expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
   });
 
@@ -130,7 +130,7 @@ describe("A template's hub (Studio 03)", () => {
     expect(await screen.findByText("2 fields")).toBeTruthy();
     expect(screen.getByText("Text · up to 32 characters")).toBeTruthy();
     expect(screen.getAllByText("Optional")).toHaveLength(1);
-    expect(screen.queryByText("Required")).toBeNull();
+    expect(screen.getAllByText("Required")).toHaveLength(1);
     expect(screen.queryByText("Rule")).toBeNull();
     expect(document.querySelector(".sp-hub-token")?.textContent).toBe("Role");
   });

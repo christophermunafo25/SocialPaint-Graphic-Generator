@@ -98,6 +98,27 @@ Shape, plate and mask (migrations 0034 to 0036):
   replacement photo lands in the same rect. Fractions, so a resize keeps the
   crop. Absent, the rect is the box. Structural: a colourway never moves it.
 
+Blend mode and constraints (component library J44, migration 0054):
+
+- `blendMode` — how the element mixes with what is under it: `darken`,
+  `multiply`, `lighten`, `screen` or `overlay`. Absent is Normal. Painted as
+  CSS `mix-blend-mode` on the field's positioned box, so it mixes with every
+  layer below it on the canvas (the canvas isolates itself). A colourway may
+  set its own.
+- `constraints` — `{ horizontal?, vertical? }`, Figma's set: horizontal
+  `left`, `right`, `leftRight`, `center` or `scale`; vertical `top`,
+  `bottom`, `topBottom`, `center` or `scale`. Read by `reflowTemplate`
+  ("Create a version for another platform") when the aspect changes: an edge
+  constraint keeps that margin (scaled, as the reflow scales everything), a
+  centre keeps its fraction, `leftRight` / `topBottom` stretch between both
+  margins and `scale` moves and sizes by the axis's own factor. An absent axis
+  keeps the guess from which third of the canvas the element sits in. An
+  aspect-locked image keeps its proportions and sits in the middle of the
+  stretched span; stack children ignore constraints (the stack places them).
+  Structural: a colourway never changes it. A same-aspect resize scales
+  everything uniformly, where every constraint gives the same answer.
+  Not yet read from Figma imports.
+
 Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. Anything else keeps a Figma render.
 
 Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It decides what an imported field starts as, from the frame itself:
@@ -251,8 +272,8 @@ or a pin to a deleted variation renders), canvas overrides
 set; `backgroundUrl`), and `overrides: Record<fieldKey, VariantFieldOverride>`.
 
 `VariantFieldOverride` is a **closed** set and the whitelist is the product:
-`colorHex`, `textGradient`, `typeStyleKey`, `opacity`, `plateColor`,
-`strokeColor`, `effects` (the field's whole list, replaced as a unit),
+`colorHex`, `textGradient`, `typeStyleKey`, `opacity`, `blendMode`,
+`plateColor`, `strokeColor`, `effects` (the field's whole list, replaced as a unit),
 `staticValue` (fixed elements only), `hidden`. A variation may also replace
 the canvas's `canvasEffects`. Everything else on a field — position, size,
 rotation, z, font, size, tracking, alignment, guardrails, type, identity,

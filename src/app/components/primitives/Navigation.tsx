@@ -31,7 +31,7 @@ function NavContent({
   );
 }
 
-/** Nav item (Figma 2213:109): a 36 row with an icon and a label on
+/** Nav item (Figma 2213:109): a 32 row with an icon and a label on
  * text/secondary. Hover lifts both to text/primary over state/hover;
  * Selected holds text/primary over state/selected. */
 export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(function NavItem(
@@ -99,7 +99,7 @@ export const SettingsRailItem = React.forwardRef<HTMLElement, SettingsRailItemPr
 export interface AvatarProps {
   /** One or two letters. */
   initials: string;
-  /** Small 28, Medium 36, Large 44. Every avatar the screens place is
+  /** Small 24, Medium 30, Large 36. Every avatar the screens place is
    * Medium. */
   size?: "sm" | "md" | "lg";
   /** Square is the workspace tile. */
@@ -110,10 +110,10 @@ export interface AvatarProps {
   className?: string;
 }
 
-const AVATAR_TEXT = { sm: "t-label-xs", md: "t-label-s", lg: "t-label-m" } as const;
+const AVATAR_TEXT = { sm: "t-label-xs", md: "t-label-xs", lg: "t-label-m" } as const;
 
-/** Avatar (Figma 2212:214): initials on surface/sunken with a hairline
- * edge, in Label/XS, Label/S or Label/M by size. */
+/** Avatar (Figma 7:287): initials on surface/sunken with a hairline edge,
+ * in Label/XS at 24 and 30 and Label/M at 36. */
 export function Avatar({ initials, size = "md", shape = "circle", label, className }: AvatarProps) {
   return (
     <span
