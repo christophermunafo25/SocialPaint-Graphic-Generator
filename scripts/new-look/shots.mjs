@@ -81,10 +81,12 @@ async function selectLayer(page, name) {
   await page.getByRole("button", { name, exact: true }).first().click();
 }
 
-/** New template is open (the list, from /template-builder/new): choose a
- * way to start. */
+/** New template is open (/template-builder/new hands over to it): choose a
+ * way to start by its button, the last of that name (the composer's own
+ * Upload button comes first). */
 async function chooseStartPath(page, label) {
-  await page.getByRole("button", { name: new RegExp(`^${label}`) }).click();
+  const name = typeof label === "string" ? { name: label, exact: true } : { name: label };
+  await page.getByRole("button", name).last().click();
 }
 
 /** Below 1024 a template opens in Quick edit, not the builder, and Create
@@ -101,7 +103,15 @@ const ROUTES = [
   [
     "template-fill-links",
     `/templates/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: "Public link", exact: true }).click() },
+    {
+      act: async (page) => {
+        // Below 1024 Public link sits in the Phone header's More menu.
+        const direct = page.getByRole("button", { name: "Public link", exact: true });
+        if (await direct.isVisible()) return direct.click();
+        await page.getByRole("button", { name: "More actions" }).click();
+        await page.getByRole("menuitem", { name: "Public link" }).click();
+      },
+    },
   ],
   // The template chat is hidden (new brand Phase 4): its addresses open the
   // fill page, which "template-fill" already captures. Generate's editor
@@ -261,7 +271,7 @@ const ROUTES = [
     {
       widths: DESKTOP,
       devImport: "connected",
-      act: (page) => chooseStartPath(page, "Start blank"),
+      act: (page) => chooseStartPath(page, /^Custom size/),
     },
   ],
   [
@@ -270,7 +280,7 @@ const ROUTES = [
     {
       widths: DESKTOP,
       devImport: "connected",
-      act: (page) => chooseStartPath(page, "Import from Figma"),
+      act: (page) => chooseStartPath(page, "Figma frame"),
     },
   ],
   [
@@ -279,13 +289,17 @@ const ROUTES = [
     {
       widths: DESKTOP,
       devImport: "connected",
-      act: (page) => chooseStartPath(page, "Import from Canva"),
+      act: (page) => chooseStartPath(page, "Canva design"),
     },
   ],
   [
     "builder-auto-build",
     "/template-builder/new",
-    { widths: DESKTOP, devImport: "connected", act: (page) => chooseStartPath(page, "Auto build") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Upload an image or PDF"),
+    },
   ],
   [
     "builder-auto-build-building",
@@ -295,7 +309,8 @@ const ROUTES = [
       devImport: "connected",
       stall: { "designImport.autoBuild": "hang" },
       act: async (page) => {
-        await chooseStartPath(page, "Auto build");
+        await chooseStartPath(page, "Upload an image or PDF");
+        await page.getByRole("radio", { name: "Figma link" }).click();
         await page
           .getByLabel("Design link")
           .fill("https://www.figma.com/design/acme/Brand?node-id=1-2");
