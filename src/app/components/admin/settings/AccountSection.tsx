@@ -13,7 +13,7 @@ import {
   SkeletonLines,
   Stat,
 } from "../../primitives";
-import { DevBackendNotice, SwitchRow } from "./settingsShared";
+import { DevBackendNotice, SettingRow, SwitchRow } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
 
 const SCHEMES: Array<{ id: ColorScheme; label: string }> = [
@@ -25,8 +25,8 @@ const SCHEMES: Array<{ id: ColorScheme; label: string }> = [
 const ROLE_LABEL = { admin: "Admin", member: "Member" } as const;
 
 /** Settings › Account (13:15649), the one section every member reaches:
- * their profile, appearance (per browser, PHASE-7 §9 D13), notification
- * preferences and the way out. */
+ * their profile, then Preferences: the theme (per browser, PHASE-7 §9 D13)
+ * and the notification switches, then the way out. */
 export function AccountSection() {
   const { company, role, user, backend, signOut } = useAuth();
   const { scheme, setScheme } = useColorScheme();
@@ -48,22 +48,21 @@ export function AccountSection() {
         </div>
       </SettingsCard>
 
-      {/* A card with a row, as Brand enforcement's switches, rather than a
-          title and control on one line (spacing audit finding 4). */}
-      <SettingsCard title="Appearance">
-        <div className="sp-st-switch-row">
-          <span className="t-body-m">Theme</span>
-          <SegmentedControl
-            aria-label="Appearance"
-            className="sp-st-appearance"
-            options={SCHEMES}
-            selectedId={scheme}
-            onSelect={(id) => setScheme(id as ColorScheme)}
-          />
-        </div>
-      </SettingsCard>
-
-      <SettingsCard title="Notifications">
+      {/* Preferences (43:3089): the theme, the one place it changes since
+          #288, then the notification switches, each a Setting row. */}
+      <SettingsCard title="Preferences" layout="rows">
+        <SettingRow
+          label="Theme"
+          control={(labelId) => (
+            <SegmentedControl
+              aria-labelledby={labelId}
+              className="sp-st-appearance"
+              options={SCHEMES}
+              selectedId={scheme}
+              onSelect={(id) => setScheme(id as ColorScheme)}
+            />
+          )}
+        />
         {accountAvailable ? (
           <NotificationRows userId={user!.id} isAdmin={role === "admin"} onFailed={failed} />
         ) : (
@@ -209,7 +208,7 @@ function NotificationRows({
       .finally(() => setBusy(false));
   };
   return (
-    <div className="sp-st-rows">
+    <>
       {PREF_ROWS.filter((r) => isAdmin || !r.adminOnly).map(({ key, title }) => (
         <SwitchRow
           key={key}
@@ -219,6 +218,6 @@ function NotificationRows({
           onChange={(next) => save({ [key]: next })}
         />
       ))}
-    </div>
+    </>
   );
 }

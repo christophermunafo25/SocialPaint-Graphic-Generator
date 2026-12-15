@@ -117,7 +117,7 @@ export function IntegrationsSection() {
           return (
             <SettingsCard
               key={row.provider}
-              className="sp-st-gap-12 sp-st-integration"
+              className="sp-st-integration"
               title={
                 <>
                   {name}
@@ -129,6 +129,7 @@ export function IntegrationsSection() {
                   <span className="sp-st-actions">
                     <Button
                       kind="neutral"
+                      size="sm"
                       disabled={busy}
                       onClick={connect}
                       aria-expanded={row.provider === "figma" ? connecting === "figma" : undefined}
@@ -136,7 +137,12 @@ export function IntegrationsSection() {
                       {row.connected ? "Reconnect" : "Connect"}
                     </Button>
                     {row.connected && (
-                      <Button kind="neutral" disabled={busy} onClick={() => setDisconnecting(row)}>
+                      <Button
+                        kind="neutral"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => setDisconnecting(row)}
+                      >
                         Disconnect
                       </Button>
                     )}
@@ -145,7 +151,7 @@ export function IntegrationsSection() {
               }
             >
               {row.enabled && row.connected && (
-                <p className="t-body-s sp-st-meta sp-st-wrap">
+                <p className="t-caption-m sp-st-meta sp-st-wrap">
                   {row.connectedByEmail
                     ? `Connected by ${row.connectedByEmail}`
                     : "Connected before we started recording who"}

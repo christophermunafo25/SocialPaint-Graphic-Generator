@@ -255,34 +255,42 @@
   padding: 0;
   list-style: none;
 }
+/* Workspace row (35:585): the mark, the name over its meta line 6 apart,
+   then Current or Switch; 12 above and below, rows 16 apart in the card. */
 .sp-workspaces__row {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: 60px; /* as drawn */
   padding: var(--space-12) 0;
   color: var(--text-primary);
 }
 .sp-workspaces__row + .sp-workspaces__row {
-  position: relative;
-  margin-top: calc(2 * var(--space-8) + var(--stroke-hairline));
+  margin-top: var(--space-16);
 }
-.sp-workspaces__row + .sp-workspaces__row::before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * (var(--space-8) + var(--stroke-hairline)));
-  right: 0;
-  left: 0;
-  height: var(--stroke-hairline);
-  background: var(--border-subtle);
+/* The square initials mark, 36 at radius/md: surface/soft, and
+   surface/inverse under text/inverse for the current workspace. */
+.sp-workspaces__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px; /* as drawn; no size token is 36 */
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+}
+.sp-workspaces__mark[data-current] {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
 }
 .sp-workspaces__text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
 .sp-workspaces__text > :first-child {
   overflow: hidden;
@@ -704,14 +712,25 @@
   flex-direction: column;
   gap: var(--space-24);
 }
+/* Settings nav (43:2732): Nav items 4 apart, Account and Advanced 12
+   further down, apart from the workspace's five. */
 .sp-shell-settings__rail {
   display: flex;
   flex-direction: column;
-  gap: 2px; /* as drawn (13:14649) */
+  gap: var(--space-4);
 }
+.sp-shell-settings__rail > [data-group-start] {
+  margin-top: var(--space-12);
+}
+/* The section's cards: 760 wide as drawn (43:3178), Sharing's table card
+   1000. */
 .sp-shell-settings__section {
   flex: 1;
   min-width: 0;
+  max-width: 760px; /* as drawn */
+}
+.sp-shell-settings__section:has(.sp-st-section--wide) {
+  max-width: 1000px; /* as drawn */
 }
 @media (min-width: 900px) {
   .sp-shell-settings {
@@ -721,11 +740,11 @@
   }
   .sp-shell-settings__rail {
     flex: none;
-    width: 200px;
+    width: 216px; /* as drawn */
   }
 }
-/* From 1024 the sidebar takes 240 of the window, so until the window is
-   wide enough the rail narrows to its longest label and the section keeps
+/* From 1024 the sidebar takes its width of the window, so until the window
+   is wide enough the nav narrows to its longest label and the section keeps
    the room its rows need (emails, the month's four figures). */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   .sp-shell-settings {

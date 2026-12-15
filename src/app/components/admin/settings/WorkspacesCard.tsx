@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useRouter } from "../../../router";
-import { Avatar, Badge, Button, SettingsCard } from "../../primitives";
+import { Badge, Button, SettingsCard } from "../../primitives";
 
 /** Two letters for a workspace's tile: the first letters of its first two
  * words, or its first two letters. */
@@ -24,8 +24,9 @@ export function workspaceMeta(role: string | undefined, people: number | undefin
     .join(" · ");
 }
 
-/** Settings › Workspace, Workspaces (Figma 13:14698): every workspace the
- * person belongs to, the current one marked, the others one Switch away,
+/** Settings › Workspace, Workspaces (Settings card 43:2802, Workspace row
+ * 35:585): every workspace the person belongs to, the current one on a
+ * dark initials mark with a Current badge, the others one Switch away,
  * and Add workspace, which opens the Create company flow. The meta line is
  * the person's role there, then its head count where they are an admin:
  * a member can read only their own membership, so no count is ever made up
@@ -50,10 +51,14 @@ export function WorkspacesCard() {
 
   return (
     <SettingsCard
-      className="sp-st-gap-8"
       title="Workspaces"
       action={
-        <Button kind="neutral" icon={PlusIcon} onClick={() => navigate({ name: "onboarding" })}>
+        <Button
+          kind="neutral"
+          size="sm"
+          icon={PlusIcon}
+          onClick={() => navigate({ name: "onboarding" })}
+        >
           Add workspace
         </Button>
       }
@@ -64,17 +69,25 @@ export function WorkspacesCard() {
           const current = c.id === company?.id;
           return (
             <li key={c.id} className="sp-workspaces__row">
-              <Avatar initials={workspaceInitials(c.name)} shape="square" />
+              <span
+                className="t-label-s sp-workspaces__mark"
+                data-current={current || undefined}
+                aria-hidden
+              >
+                {workspaceInitials(c.name)}
+              </span>
               <div className="sp-workspaces__text">
-                <span className="t-label-m">{c.name}</span>
+                <span className="t-label-m" title={c.name}>
+                  {c.name}
+                </span>
                 {role && (
-                  <span className="t-body-s sp-workspaces__meta">
+                  <span className="t-caption-m sp-workspaces__meta">
                     {workspaceMeta(ROLE_LABEL[role], countFor(c.id))}
                   </span>
                 )}
               </div>
               {current ? (
-                <Badge tone="neutral">Current</Badge>
+                <Badge tone="outline">Current</Badge>
               ) : (
                 <Button
                   kind="neutral"

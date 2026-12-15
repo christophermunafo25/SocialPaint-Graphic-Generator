@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { PlusIcon } from "@/app/components/icons";
+import { PaperclipIcon } from "@/app/components/icons";
 import watercolor from "@/assets/socialpaint/watercolor.webp";
 import { IconButton, SendButton, Stepper } from "../primitives";
 
@@ -20,22 +20,24 @@ export function AuthPanel({ children }: { children?: React.ReactNode }) {
   );
 }
 
-/** The gate panel's composer (Figma 6101:662): the message, then Attach on
- * the left and the count and Send on the right, drawn from the primitives
- * as an illustration (PHASE-8B §9 D6). Nothing in it responds; the panel
- * around it is inert. */
+/** The gate panel's composer: the library Composer (21:199, Kind
+ * Generate) as the Auth art panel draws it (2126:306), 560 wide on glass.
+ * The message, then Attach on the left and the Variations stepper and Send
+ * on the right, from the same primitives and classes as Generate's
+ * composer. Nothing in it responds; the panel around it is inert. */
 export function ComposerIllustration() {
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(2);
   return (
-    <div className="sp-auth__card sp-auth-composer">
+    <div className="ui-composer sp-auth-composer">
       <p className="t-body-l sp-auth-composer__prompt">
         Make a hiring post for our creative director role
       </p>
-      <div className="sp-auth-composer__toolbar">
-        <IconButton icon={PlusIcon} label="Attach" tabIndex={-1} />
-        <span className="sp-auth-composer__spacer" />
-        <Stepper label="Variations" value={count} min={1} max={3} onChange={setCount} />
-        <SendButton label="Send" tabIndex={-1} />
+      <div className="ui-composer__bar">
+        <IconButton variant="filled" icon={PaperclipIcon} label="Attach" tabIndex={-1} />
+        <div className="ui-composer__output">
+          <Stepper label="Variations" value={count} min={1} max={3} onChange={setCount} />
+          <SendButton label="Send" tabIndex={-1} />
+        </div>
       </div>
     </div>
   );

@@ -64,7 +64,6 @@ import {
   Input,
   OptionCheckboxGroup,
   OptionRadioGroup,
-  PlatformLogo,
   Select,
   Upload,
   type OptionTileOption,
@@ -121,7 +120,7 @@ const PLATFORM_OPTIONS: OptionTileOption<PostPlatform>[] = (
 ).map((value) => ({
   value,
   label: POST_PLATFORMS[value],
-  icon: <PlatformLogo platform={value} size={16} />,
+  platform: value,
 }));
 const HEARD_OPTIONS = HEARD_FROM.map((h) => ({ value: h, label: h }));
 const FONT_OPTIONS = (extra: string[]) =>
@@ -571,6 +570,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-invalid={!!errors.role || undefined}
                 aria-describedby={errors.role ? `${ids.role}-e` : undefined}
                 layout="grid"
+                stacked
                 options={ROLE_OPTIONS}
                 value={answers.role}
                 onChange={(v) => set("role", v)}
@@ -596,6 +596,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-invalid={!!errors.setupFor || undefined}
                 aria-describedby={errors.setupFor ? `${ids.role}-s` : undefined}
                 layout="full"
+                stacked
                 options={SETUP_OPTIONS}
                 value={answers.setupFor}
                 onChange={(v) => set("setupFor", v)}
@@ -656,7 +657,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-labelledby={ids.size}
                 aria-invalid={!!errors.teamSize || undefined}
                 aria-describedby={errors.teamSize ? `${ids.size}-e` : undefined}
-                layout="hug"
+                layout="chips"
                 options={SIZE_OPTIONS}
                 value={answers.teamSize}
                 onChange={(v: TeamSize) => set("teamSize", v)}
@@ -665,7 +666,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="Who will be making graphics?" labelId={ids.makers}>
               <OptionCheckboxGroup
                 aria-labelledby={ids.makers}
-                layout="hug"
+                layout="chips"
                 options={MAKER_OPTIONS}
                 values={answers.makers}
                 onChange={(v: Maker[]) => set("makers", v)}
@@ -697,6 +698,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <OptionCheckboxGroup
               aria-labelledby={titleId}
               layout="grid"
+              stacked
               options={FIRST_UP_OPTIONS}
               values={answers.firstUp}
               onChange={(v: FirstUp[]) => set("firstUp", v)}
@@ -704,7 +706,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="Where do you post the most?" labelId={ids.platforms}>
               <OptionCheckboxGroup
                 aria-labelledby={ids.platforms}
-                layout="hug"
+                layout="chips"
                 options={PLATFORM_OPTIONS}
                 values={answers.platforms}
                 onChange={(v: PostPlatform[]) => set("platforms", v)}

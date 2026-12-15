@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -36,16 +36,18 @@ describe("AdvancedSection (PHASE-7 §9 D5)", () => {
         </SettingsToastProvider>
       </AuthContext.Provider>,
     );
+    expect(screen.getByRole("heading", { name: "Danger zone" })).toBeTruthy();
     const transfer = screen.getByRole("button", { name: "Transfer" }) as HTMLButtonElement;
-    expect(transfer.disabled).toBe(true);
-    await userEvent.click(await screen.findByRole("combobox", { name: "Transfer ownership to" }));
+    await waitFor(() => expect(transfer.disabled).toBe(false));
+    await userEvent.click(transfer);
+    const dialog = await screen.findByRole("dialog");
+    const confirm = within(dialog).getByRole("button", { name: "Transfer" }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    await userEvent.click(within(dialog).getByRole("combobox", { name: "New owner" }));
     await userEvent.click(
       await screen.findByRole("option", { name: "Priya Shah (priya@acme.com)" }),
     );
-    await userEvent.click(transfer);
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("Hand admin to Priya Shah?");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Transfer" }));
+    await userEvent.click(confirm);
     expect(stores.people.setRole.mock.calls).toEqual([
       ["c1", "u2", "admin"],
       ["c1", "u1", "member"],

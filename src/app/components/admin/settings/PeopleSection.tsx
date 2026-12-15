@@ -23,6 +23,21 @@ const ROLE_OPTIONS: Array<{ value: Role; label: string }> = [
   { value: "admin", label: "Admin" },
 ];
 
+/** A plain email check: something@something.tld, no spaces. */
+const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+
+/** The addresses an Invite bar entry holds: commas (or spaces) apart,
+ * lowercased, each once. Null when any of them is not an email, so Invite
+ * stays disabled until every one is (Invite bar 35:697). */
+export function parseInvites(raw: string): string[] | null {
+  const parts = raw
+    .split(/[\s,;]+/)
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  if (parts.length === 0 || !parts.every((p) => EMAIL.test(p))) return null;
+  return [...new Set(parts)];
+}
+
 /** Rows shown before "Show all {n} people" (PHASE-7 §9 D8). */
 const CAP = 8;
 
@@ -49,7 +64,8 @@ export function memberInitials(m: Member): string {
   return (words[0] ?? local).slice(0, 2).toUpperCase();
 }
 
-/** Settings › People (13:14769): invite by email, change roles, remove.
+/** Settings › People (Settings card 43:2888): the Invite bar, then a
+ * Member row per person: invite by email, change roles, remove.
  * Invites are sent by the invite-member Edge Function (admin-verified
  * server-side), and an invited person is a member at once. Rows show the
  * name over the email; the list stops at eight with "Show all {n} people"
@@ -76,20 +92,44 @@ export function PeopleSection() {
   const failed = (e: unknown, fallback: string) =>
     toast(e instanceof Error && e.message ? e.message : fallback);
 
+  const addresses = parseInvites(email);
   const invite = async () => {
-    const address = email.trim().toLowerCase();
-    if (!company || !address) return;
+    if (!company || !addresses) return;
     setBusy(true);
-    try {
-      await stores.people.invite(company.id, address, role);
-      toast(`Invite sent to ${address}.`);
-      setEmail("");
-      reload();
-    } catch (e) {
-      failed(e, "Invite failed.");
-    } finally {
-      setBusy(false);
+    // Every address is tried; the ones that fail stay in the field so
+    // Invite can try them again.
+    const sent: string[] = [];
+    const missed: string[] = [];
+    let firstError: unknown = null;
+    for (const address of addresses) {
+      try {
+        await stores.people.invite(company.id, address, role);
+        sent.push(address);
+      } catch (e) {
+        missed.push(address);
+        firstError ??= e;
+      }
     }
+    setBusy(false);
+    setEmail(missed.join(", "));
+    if (sent.length) reload();
+    const sentLine =
+      sent.length === 0
+        ? ""
+        : sent.length === 1
+          ? `Invite sent to ${sent[0]}.`
+          : `Invites sent to ${sent.length} people.`;
+    if (!missed.length) {
+      toast(sentLine);
+      return;
+    }
+    const reason =
+      firstError instanceof Error && firstError.message ? firstError.message : "Invite failed.";
+    const missedLine =
+      missed.length === 1
+        ? `${missed[0]} wasn't sent: ${reason}`
+        : `${missed.length} weren't sent: ${reason}`;
+    toast(sentLine ? `${sentLine} ${missedLine}` : missedLine);
   };
 
   const confirmRemove = () => {
@@ -124,7 +164,9 @@ export function PeopleSection() {
       <SettingsCard
         title="People"
         action={
-          members.length > 0 && <span className="t-body-s sp-st-meta">{peopleMeta(members)}</span>
+          members.length > 0 && (
+            <span className="t-caption-m sp-st-meta">{peopleMeta(members)}</span>
+          )
         }
       >
         {isDevAuth && (
@@ -134,13 +176,22 @@ export function PeopleSection() {
           </DevBackendNotice>
         )}
 
-        <div className="sp-st-invite">
+        <form
+          className="sp-st-invite"
+          aria-label="Invite people"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void invite();
+          }}
+        >
           <Input
-            type="email"
-            aria-label="Invite email"
+            type="text"
+            inputMode="email"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Emails to invite"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && void invite()}
             placeholder="name@company.com"
             disabled={isDevAuth}
           />
@@ -152,15 +203,10 @@ export function PeopleSection() {
             onSelect={(v) => setRole(v as Role)}
             disabled={isDevAuth}
           />
-          <Button
-            kind="primary"
-            size="md"
-            disabled={busy || !email.trim() || isDevAuth}
-            onClick={() => void invite()}
-          >
+          <Button type="submit" kind="primary" disabled={busy || !addresses || isDevAuth}>
             {busy ? "Inviting…" : "Invite"}
           </Button>
-        </div>
+        </form>
 
         {membersState.status === "loading" ? (
           <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading your team" />
@@ -180,14 +226,18 @@ export function PeopleSection() {
               const name = m.name ?? m.email;
               return (
                 <li key={m.userId} className="sp-st-member">
-                  <Avatar initials={memberInitials(m)} />
+                  <Avatar initials={memberInitials(m)} size="lg" />
                   <span className="sp-st-member__text">
                     <span className="sp-st-member__name">
-                      <span className="t-label-m">{name}</span>
-                      {you && <span className="t-label-m sp-st-meta">(you)</span>}
+                      <span className="t-label-m" title={name}>
+                        {name}
+                      </span>
+                      {you && <span className="t-caption-m sp-st-member__you">You</span>}
                     </span>
                     {m.name && (
-                      <span className="t-body-s sp-st-meta sp-st-member__email">{m.email}</span>
+                      <span className="t-caption-m sp-st-meta sp-st-member__email" title={m.email}>
+                        {m.email}
+                      </span>
                     )}
                   </span>
                   <Select
