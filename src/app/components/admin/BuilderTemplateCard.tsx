@@ -44,8 +44,8 @@ type CardProps = {
 /**
  * A template in the Create templates library. In the grid it is the
  * library's Template card for admins (21:45): a card on surface/card with
- * Elevation/Card and its edge, 8 around a square well on surface/stage at
- * radius/xl holding the template at its own ratio; 16 under it the name in
+ * Elevation/Card and its edge, 8 around a square frame holding the graphic
+ * whole at its own ratio and radius/xl, with no well (J50); 16 under it the name in
  * Label/M over its use case and size in Caption/M, and on the right the
  * variations' colors over its exports. Hover lifts the card to
  * Elevation/Card hover and shows a Secondary More on the graphic's

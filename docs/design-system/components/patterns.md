@@ -29,7 +29,7 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Inspector section/Canvas](#inspector-section-canvas) | Create templates | Spec | `InspectorControls` |
 | [Focused top bar](#focused-top-bar) | Create templates | Spec | `TemplateLinkPage` |
 | [Device preview](#device-preview) | Create templates | Spec | `DevicePreview` |
-| [Settings section](#settings-section) | Create templates | Spec | `LinkPageEditor` |
+| [Settings section](#settings-section) | Create templates | Spec | `TemplateLinkPage` |
 | [Public links dialog](#public-links-dialog) | Create templates | Spec | `TemplateLinksDialog` |
 | [Composer](#composer) | Generate | Spec | `ChatComposer` |
 | [Composer menu](#composer-menu) | Generate | Spec | `AttachMenu` |
@@ -559,7 +559,7 @@ The fields members fill and the caption.
 
 **Use**
 
-- Edit form opens the editor in Form mode.
+- Edit form opens the editor in Form mode (openInForm, builder/startHandoff.ts).
 
 **Properties.** No properties.
 
@@ -827,19 +827,19 @@ The visitor's page, as it will look, at device size beside the link's settings.
 
 **Built from.** [Segmented control](molecules.md#segmented-control), [Post preview](#post-preview), [Phone/Fill](#phone-fill), [Fill panel](#fill-panel)
 
-**Code notes.** LinkPageEditor.
+**Code notes.** TemplateLinkPage.
 
 <a id="settings-section"></a>
 
 ### Settings section
 
-**Spec** · Figma `24:782` · Code `LinkPageEditor` in `src/app/components/admin/LinkPageEditor.tsx` · Route `/template-builder/:id/links/:linkId`
+**Spec** · Figma `24:782` · Code `TemplateLinkPage` in `src/app/components/admin/TemplateLinkPage.tsx` · Route `/template-builder/:id/links/:linkId`
 
 A titled group of fields in a focused flow.
 
 **Use**
 
-- Title Label/L, fields 16 apart, sections 32 apart.
+- Title Label/L 12 over the fields, fields 24 apart (J39), sections 32 apart.
 
 **Avoid**
 
@@ -1245,7 +1245,7 @@ A template in a card grid.
 
 **Built from.** [Preview well](atoms.md#preview-well), [Color dot](atoms.md#color-dot)
 
-**Code notes.** BuilderTemplateCard for admins.
+**Code notes.** BuilderTemplateCard for admins; its More is a Secondary RowMenu (variant filled).
 
 <a id="template-shelf"></a>
 

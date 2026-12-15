@@ -19,7 +19,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Row link](#row-link) | Content | Spec | `TemplateHubPage` |
 | [Caption box](#caption-box) | Content | Spec | `DetailsPanel` |
 | [Platform chip](#platform-chip) | Controls | Spec | `PlatformChip` |
-| [Template list row](#template-list-row) | Create templates | Spec | `AdminTemplates` |
+| [Template list row](#template-list-row) | Create templates | Spec | `TemplateListRow` |
 | [Variation item](#variation-item) | Editor | Spec | `VariationSwitch` |
 | [Size item](#size-item) | Editor | Spec | `SizeGallery` |
 | [Element tile](#element-tile) | Editor | Spec | `ElementPalette` |
@@ -507,7 +507,7 @@ One field members fill, on the template page.
 
 **Properties.** Need Required | Optional. Name, Meta (text). Type icon (swap).
 
-**States and look.** Type tile, name, kind and limits, Required or Optional; border/subtle between rows.
+**States and look.** Type tile 32 on surface/sunken, name, kind and limits, Required (text/primary) or Optional (text/secondary); border/subtle between rows.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
@@ -646,7 +646,7 @@ Picks a platform.
 
 ### Template list row
 
-**Spec** · Figma `36:672` · Code `AdminTemplates` in `src/app/components/admin/AdminTemplates.tsx`
+**Spec** · Figma `36:672` · Code `TemplateListRow` in `src/app/components/admin/BuilderTemplateCard.tsx`
 
 List view of the Create templates library.
 
@@ -668,7 +668,7 @@ List view of the Create templates library.
 
 **Built from.** [Badge](atoms.md#badge), [Icon button](atoms.md#icon-button)
 
-**Code notes.** view=list.
+**Code notes.** view=list; BuilderTemplateCard draws it.
 
 ## Editor
 

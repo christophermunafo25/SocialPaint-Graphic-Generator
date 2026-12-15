@@ -201,15 +201,15 @@
   outline: none;
   box-shadow: none;
 }
+/* A square frame, as drawn (252), with the graphic fitted whole at its own
+   ratio on the card's own surface, with no well (J50), so a grid of mixed
+   shapes keeps even rows, as the library's one grid does. */
 .sp-tbcard__preview {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  background: var(--surface-stage);
   container-type: size;
 }
 .sp-tbcard__art {
@@ -219,10 +219,14 @@
   width: min(100cqw, 100cqh * var(--fit-ratio));
   overflow: hidden;
 }
+.sp-tbcard .sp-tbcard__art {
+  border-radius: var(--radius-xl);
+}
 .sp-tbcard__art::after {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   pointer-events: none;
 }
@@ -305,6 +309,7 @@
   }
 }
 .sp-tbcard__preview[data-loading] {
+  border-radius: var(--radius-xl);
   background: var(--surface-skeleton);
 }
 
@@ -646,8 +651,8 @@
   align-items: center;
   gap: var(--space-12);
   box-sizing: border-box;
-  height: 56px; /* as drawn */
-  padding: 0 var(--space-12);
+  height: 56px; /* as drawn (23:624) */
+  padding: 0 var(--space-16) 0 var(--space-12);
   background: var(--surface-raised);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
@@ -1878,10 +1883,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: var(--space-20);
+  /* 16 over the header row, 20 at the sides and foot (23:165). */
+  padding: var(--space-16) var(--space-20) var(--space-20);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  /* The card recipe (J49): Elevation/Card and its edge, stroke/thin at the
+     top and bottom and a hairline at the sides (CJ, 2026-12-14). */
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 .sp-hub-card--loading {
@@ -1896,10 +1906,13 @@
   gap: var(--space-8);
   min-height: var(--size-control-sm);
 }
+/* On a narrow card the count drops under the title instead of either
+   breaking. */
 .sp-hub-card__title {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-8);
+  gap: var(--space-4) var(--space-8);
   min-width: 0;
   margin: 0;
 }
@@ -2125,8 +2138,8 @@
   justify-content: space-between;
   gap: var(--space-12);
   box-sizing: border-box;
-  height: 56px; /* as drawn */
-  padding: 0 var(--space-12);
+  height: 56px; /* as drawn (23:624) */
+  padding: 0 var(--space-16) 0 var(--space-12);
   background: var(--surface-raised);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
@@ -2189,8 +2202,9 @@
   place-items: center;
   padding: var(--space-40);
 }
-/* Sections 32 apart, 32 from the top and 40 in from the sides; fields 16
-   apart inside a section, under its Label/L title. */
+/* Settings sections (24:782): 32 apart, 32 from the top and 40 in from the
+   sides of the 480 column; inside one, its Label/L title 12 over the
+   fields, and the fields 24 apart (J39). */
 .sp-linkpage__settings {
   display: flex;
   flex-direction: column;
@@ -2203,10 +2217,10 @@
 .sp-linkpage__section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
 }
 .sp-linkpage__section > h2 {
-  margin: 0;
+  margin: 0 0 calc(var(--space-12) - var(--space-24));
   color: var(--text-primary);
 }
 .sp-linkpage__note {
