@@ -443,11 +443,14 @@ function ResizeHandles({
             pointerEvents: "auto",
           }}
         >
+          {/* Canvas selection spec: 7 squares, white on a 1 editor/selection
+          edge, in both themes. */}
           <span
             style={{
-              width: 8,
-              height: 8,
-              background: "var(--surface-raised)",
+              boxSizing: "border-box",
+              width: 7,
+              height: 7,
+              background: "var(--text-on-color)",
               border: "var(--stroke-hairline) solid var(--editor-selection)",
             }}
           />
@@ -2401,11 +2404,15 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   // taking a visible bite out of any corner radius. An outline
                   // occupies no layout at all, and the negative offset puts it
                   // exactly where the border used to sit, so nothing moves.
-                  outline: isSelected
-                    ? "var(--stroke-hairline) solid var(--editor-selection)"
-                    : hoveredId === f.id || hasOverride
-                      ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--editor-selection) 65%, transparent)"
-                      : "var(--stroke-hairline) solid transparent",
+                  // Hover and selection draw the same 2 outline (Canvas
+                  // selection spec); a multi-selection keeps the hairline on
+                  // each layer inside the group's box.
+                  outline:
+                    (isSelected && selectedIds.length === 1) || hoveredId === f.id || hasOverride
+                      ? "calc(var(--stroke-hairline) * 2) solid var(--editor-selection)"
+                      : isSelected
+                        ? "var(--stroke-hairline) solid var(--editor-selection)"
+                        : "var(--stroke-hairline) solid transparent",
                   outlineOffset: "calc(var(--stroke-hairline) * -1)",
                   // The outline follows the element's corner radius wherever the
                   // renderer honors one (images, rect shapes) — a square outline
@@ -2560,27 +2567,26 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   </>
                 )}
 
-                {/* Live readout under the box: dimensions while moving/resizing,
+                {/* The size pill under a single selection (Canvas selection spec),
                 the angle while rotating. Derived from the same frame state
-                that renders the box — it can never disagree with what shows. */}
-                {showHandles && frame && (
+                that renders the box, so it can never disagree with what shows. */}
+                {showHandles && (
                   <span
-                    className="absolute whitespace-nowrap rounded"
+                    className="t-caption-s absolute whitespace-nowrap"
+                    data-size-pill=""
                     style={{
                       top: "100%",
                       left: "50%",
                       transform: "translateX(-50%)",
-                      marginTop: 6,
+                      marginTop: "var(--space-8)",
                       background: "var(--editor-selection)",
                       color: "var(--text-on-color)",
-                      fontSize: 9,
-                      letterSpacing: "var(--type-caption-s-tracking)",
-                      fontWeight: 500,
-                      padding: "1px 4px",
+                      borderRadius: "var(--radius-xs)",
+                      padding: "var(--space-4) var(--space-6)",
                       pointerEvents: "none",
                     }}
                   >
-                    {frame.kind === "rotate"
+                    {frame?.kind === "rotate"
                       ? `${Math.round(v.rotation ?? 0)}°`
                       : `${Math.round(box.width)} × ${Math.round(box.height)}`}
                   </span>

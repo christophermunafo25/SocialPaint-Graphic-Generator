@@ -197,10 +197,13 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
       role="toolbar"
       aria-label="Selection actions"
       style={{
-        padding: 3,
+        padding: "var(--space-4)",
         background: "var(--surface-raised)",
-        border: "1px solid var(--border-strong)",
-        borderRadius: "var(--radius-sm)",
+        borderStyle: "solid",
+        borderColor: "var(--border-raised)",
+        borderWidth: "var(--stroke-thin) var(--stroke-hairline)",
+        borderRadius: "var(--radius-md)",
+        boxShadow: "var(--elevation-floating)",
       }}
     >
       {count >= 2 && (
