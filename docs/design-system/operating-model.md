@@ -83,16 +83,16 @@ Deprecate with a replacement and a removal condition, never by deleting first. S
 
 | Deprecated | Use instead | Removed when | State |
 |---|---|---|---|
-| The Studio file as the source of truth, `design/tokens/master.tokens.json`, `design/tokens/figma-export/code.js` | The library file and `design/tokens/library/` | Phase L1 points `npm run tokens` at the library JSON | Deprecated 2026-12-11 (D23) |
-| `--elevation-1-raised`, `--elevation-2-overlay`, `--elevation-3-floating`, `--shadow-raised`, `--glow-accent`, `--bevel-*`, `--type-size-24`, `30`, `40`, `44` | `tokens.md` section 6 | L1 | Deprecated 2026-12-11 |
-| The 36 default control height (`size/control-md` 36) and 44 large | 32 and 40 | L1 changes the value; L2 checks every control | Deprecated 2026-12-11 |
-| Outlined inputs on `surface/field` | Filled fields on `field/fill` | L2 | Deprecated 2026-12-11 |
-| Light menus, Tooltips and Toasts | `menu/*` | L3 | Deprecated 2026-12-11 |
-| Main on `surface/page` | `surface/shell` | L4 | Deprecated 2026-12-11 |
-| The 56 top bars | 48 | L7, L8 | Deprecated 2026-12-11 |
-| "Creator" as a label | "Create templates" (D26) | L4 (Sidebar) and L7 (titles, breadcrumbs) | Deprecated 2026-12-11 |
-| Named variations | Variation 1, Variation 2 (D27) | L8 | Deprecated 2026-12-11 |
-| `stroke/thin` | `stroke/hairline` | Its last reader is gone and the variable is deleted | Nothing reads it |
+| The Studio file as the source of truth, `design/tokens/master.tokens.json`, `design/tokens/figma-export/code.js` | The library file and `design/tokens/library/` | Phase L1 points `npm run tokens` at the library JSON | Removed in L1 (#273); checked in L12 |
+| `--elevation-1-raised`, `--elevation-2-overlay`, `--elevation-3-floating`, `--shadow-raised`, `--glow-accent`, `--bevel-*`, `--type-size-24`, `30`, `40`, `44` | `tokens.md` section 6 | L1 | Removed in L1; no reader in `src` (checked in L12) |
+| The 36 default control height (`size/control-md` 36) and 44 large | 32 and 40 | L1 changes the value; L2 checks every control | Removed in L1 and L2 |
+| Outlined inputs on `surface/field` | Filled fields on `field/fill` | L2 | Removed in L2 |
+| Light menus, Tooltips and Toasts | `menu/*` | L3 | Removed in L3 |
+| Main on `surface/page` | `surface/shell` | L4 | Removed in L4; no reader in `src` (checked in L12) |
+| The 56 top bars | 48 | L7, L8 | Removed in L7 and L8 |
+| "Creator" as a label | "Create templates" (D26) | L4 (Sidebar) and L7 (titles, breadcrumbs) | Removed in L4 and L7 |
+| Named variations | Variation 1, Variation 2 (D27) | L8 | Removed in L8 |
+| `stroke/thin` | `stroke/hairline` | Its last reader is gone and the variable is deleted | Kept: the card edge reads it again since #279 (0.5 at the top and bottom, CJ, 2026-12-14), so it is no longer removable (L12) |
 | Inter Tight, Lucide in the interface, Geist Mono's import, the mono styles | Inter, Solar, nothing | Done | Removed in DS 1 (S1 to S7) |
 | `lucide-react` in the builder's icon picker | Nothing yet: the picker puts Lucide glyphs into templates as icon fields | CJ's call | Kept |
 
