@@ -45,11 +45,11 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
 | [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
 | [Post preview](#post-preview) | Home | Spec | `PublicFillView` |
-| [Insights summary](#insights-summary) | Insights | Spec | `Dashboard` |
+| [Insights summary](#insights-summary) | Insights | Spec | `InsightsSummary` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
-| [Ranked list card](#ranked-list-card) | Insights | Spec | `TopTemplatesCard` |
+| [Ranked list card](#ranked-list-card) | Insights | Spec | `RankedListCard` |
 | [Phone/Home](#phone-home) | Mobile | Spec | `BrandTemplatesPage` |
 | [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
@@ -1404,7 +1404,7 @@ The post as the visitor's network will see it, on the public link page's stage.
 
 ### Insights summary
 
-**Spec** · Figma `41:2646` · Code `Dashboard` in `src/app/components/admin/Dashboard.tsx` · Route `/insights`
+**Spec** · Figma `41:2646` · Code `InsightsSummary` in `src/app/components/admin/insights/InsightsSummary.tsx` · Route `/insights`
 
 A written summary of the period.
 
@@ -1419,11 +1419,13 @@ A written summary of the period.
 
 **Properties.** No properties.
 
-**States and look.** wash/green surface with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
+**States and look.** wash/green surface with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (J49; CJ, 2026-12-14). The heading in Label/L over the window's dates, then up to three sentences in Body/L with the figures in Medium. The wash is a brand color that stays the same in Dark, so the pattern keeps its Light mode there and its ink text stays readable (J43).
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
 **Tokens.** wash/green, Elevation/Card, text/primary, text/secondary, surface/card, Body/L.
+
+**Code notes.** heading, dates, sentences (digestSentences in src/lib/insights/digest.ts).
 
 <a id="insights-filters"></a>
 
@@ -1465,7 +1467,7 @@ Four Stat cards.
 
 **Built from.** [Stat card](molecules.md#stat-card)
 
-**Code notes.** kpis.ts.
+**Code notes.** kpis.ts; StatCard.
 
 <a id="chart-card"></a>
 
@@ -1473,22 +1475,23 @@ Four Stat cards.
 
 **Spec** · Figma `2090:3030` · Code `TrendCard` in `src/app/components/admin/insights/TrendCard.tsx` · Route `/insights`
 
-Daily bars for the chosen metric.
+A daily line for the chosen metric.
 
 **Use**
 
 - Metric switch (Exports, Opens, Posted); range on the right; Tooltip on hover.
-- At rest the busiest day is highlighted with its Tooltip.
-- Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping a bar moves it.
+- At rest the busiest day is highlighted with its Marker, Guide and Tooltip.
+- Size=Phone below 768: the switch full width, then the highlighted day read out on one line (date in Body/S on text/secondary, value in Label/M) with the range on its right; tapping the plot moves the highlight to the nearest day.
 
 **Avoid**
 
-- A Tooltip over its own bar or above the plot, where a tall bar pushes it into the switch.
+- A Tooltip over its own Marker or above the plot, where a high point pushes it into the switch.
 - A floating Tooltip on phones.
+- Markers or value labels on every day.
 
 **Properties.** Size Default | Phone.
 
-**States and look.** Hovered day accent/green, others tint/green, zero days a 2px border/strong tick; axes Caption/S text/tertiary in sentence case; gridlines border/subtle. The Tooltip sits beside its bar, 8 from it, level with the bar top and clamped inside the plot; past two thirds of the width it takes the left side.
+**States and look.** Line 2px in the metric's series accent (accent/green for Exports) with round caps and joins, a monotone curve through each day's value so it never dips below zero, running the full width of the gridlines; zero days sit on the baseline. The area under it fills with the accent at 50% at the top of the plot fading to clear at the baseline. Highlighted day: a 1px border/strong Guide from the top gridline to the baseline and an 8 Marker with a 2px surface/card ring. Three gridlines on border/subtle; axes Caption/S in sentence case (text/secondary until Q9); x labels centered under their day and kept inside the gridlines. The Tooltip sits beside its Marker, 8 from the ring, level with the point and clamped inside the plot; past two thirds of the width it takes the left side.
 
 **Accessibility.** The chart has an aria-label summary and a visually hidden data table.
 
@@ -1500,9 +1503,9 @@ Daily bars for the chosen metric.
 
 ### Ranked list card
 
-**Spec** · Figma `41:2812` · Code `TopTemplatesCard` in `src/app/components/admin/insights/TopTemplatesCard.tsx` · Route `/insights`
+**Spec** · Figma `41:2812` · Code `RankedListCard` in `src/app/components/admin/insights/RankedListCard.tsx` · Route `/insights`
 
-A ranked list with share bars.
+A ranked list: each row a name and its count, highest first.
 
 **Use**
 
@@ -1510,13 +1513,15 @@ A ranked list with share bars.
 
 **Properties.** No properties.
 
-**States and look.** Bars scale to the top item.
+**States and look.** Rows are separated by border/subtle hairlines, with one above the first row and one below the last; no share bars. Beside the Chart card it stretches to the chart's height, with the rows at the top.
 
 **Accessibility.** A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.
 
 **Tokens.** surface/card, Elevation/Card, radius/card.
 
 **Built from.** [Button](atoms.md#button)
+
+**Code notes.** id, title, items, viewAll, empty, error. Top templates on Insights.
 
 ## Mobile
 
