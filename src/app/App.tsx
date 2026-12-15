@@ -32,6 +32,8 @@ import { NewTemplatePage } from "./components/admin/NewTemplatePage";
 import { TemplateHubPage } from "./components/admin/TemplateHubPage";
 import { TemplateLinkPage } from "./components/admin/TemplateLinkPage";
 import { TemplateBuilder } from "./components/builder/TemplateBuilder";
+import { QuickEdit } from "./components/mobile/QuickEdit";
+import { useNarrowViewport } from "@/lib/viewport";
 import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
 import { SettingsAdmin } from "./components/admin/SettingsAdmin";
@@ -121,6 +123,8 @@ function Onboarding({ inApp }: { inApp: boolean }) {
 }
 
 function Screen() {
+  // Below 1024 a template opens in Quick edit, not the builder (L13).
+  const narrow = useNarrowViewport();
   const { loading, error, retry, company, role, user, backend } = useAuth();
   const brand = useBrand();
   const { route } = useRouter();
@@ -299,7 +303,10 @@ function Screen() {
             />
           </Page>
         )}
-        {!gated && route.name === "builder" && (
+        {!gated && route.name === "builder" && narrow && route.templateId && (
+          <QuickEdit key={route.templateId} templateId={route.templateId} />
+        )}
+        {!gated && route.name === "builder" && !(narrow && route.templateId) && (
           // The editor fills Main with its own bar and regions. Keyed: the
           // builder's saved-id and wizard state assume one template per
           // mount, and create-a-version navigates builder → builder (the

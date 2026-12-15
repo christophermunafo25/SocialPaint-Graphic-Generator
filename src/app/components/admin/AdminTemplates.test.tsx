@@ -80,11 +80,11 @@ describe("Create templates' library (Studio 01)", () => {
     expect(navigate).toHaveBeenCalledWith({ name: "newTemplate" });
   });
 
-  it("goes straight to the editor below its minimum width", async () => {
+  it("has no New template below the editor's minimum width", async () => {
     wide = false;
     renderList();
-    await userEvent.click(await screen.findByRole("button", { name: "New template" }));
-    expect(navigate).toHaveBeenCalledWith({ name: "builder", templateId: null });
+    await screen.findByText(/6 templates|templates/);
+    expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
   });
 
   it("counts the templates and the published ones, and shows the latest three drafts", async () => {
