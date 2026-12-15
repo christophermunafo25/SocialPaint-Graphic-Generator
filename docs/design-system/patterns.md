@@ -80,7 +80,8 @@ Below 1024 the Sidebar gives way to the Tab bar and Phone header (`foundations.m
 | `/l/:token` | [Phone/Fill](components/patterns.md#phone-fill) Public link | Focused: the workspace, Action bar |
 | `/generate` | [Phone/Generate](components/patterns.md#phone-generate) | Tab bar, Generate active |
 | `/generate/c/:id` | [Phone/Generate thread](components/patterns.md#phone-generate-thread) | Focused: Back, docked composer |
-| More (a tab, no route of its own) | [Phone/More](components/patterns.md#phone-more) | Tab bar, More active |
+| `/profile` | [Phone/Profile](components/patterns.md#phone-profile) | Tab bar, Profile active |
+| `/studio` (admins) | [Phone/Studio](components/patterns.md#phone-studio) | Tab bar, Studio active |
 | `/template-builder/:id` | [Phone/Quick edit](components/patterns.md#phone-quick-edit) | Focused: Back, Action bar |
 
 Screens pushed from a tab keep the Tab bar with their tab active (Generate history, a Settings section). Every Menu and Select becomes a [Sheet](components/organisms.md#sheet). New template is hidden below 1024.

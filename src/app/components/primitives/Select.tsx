@@ -114,7 +114,10 @@ export function Select<T extends string>({
     triggerRef.current?.focus();
   }, []);
   const dismissRefs = useMemo(() => [triggerRef, surfaceRef], []);
-  useDismiss(open, dismissRefs, () => setOpen(false));
+  // A Sheet closes itself (its backdrop, Close, a drag); a tap inside it is
+  // not outside the popover, so the popover's dismiss stays off.
+  const sheet = useSheetMenus();
+  useDismiss(open && !sheet, dismissRefs, () => setOpen(false));
   useScrollActiveIntoView(open, active, surfaceRef);
 
   const pendingActive = useRef<number | null>(null);
@@ -178,7 +181,6 @@ export function Select<T extends string>({
   };
 
   const selected = options.find((o) => o.value === value);
-  const sheet = useSheetMenus();
   const rect = open && !sheet ? triggerRef.current?.getBoundingClientRect() : undefined;
 
   const face = (

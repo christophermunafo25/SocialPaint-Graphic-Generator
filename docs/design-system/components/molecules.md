@@ -1591,7 +1591,7 @@ One choice or destination in a phone list or sheet.
 **Use**
 
 - Sheet options (Trailing Check on the current one).
-- The More tab and phone Settings (Trailing Chevron).
+- The Profile and Studio tabs and phone Settings (Trailing Chevron).
 - Quick edit elements with their current value.
 
 **Avoid**
@@ -1607,7 +1607,7 @@ One choice or destination in a phone list or sheet.
 
 **Tokens.** size/touch, state/pressed, Body/L, text/primary, text/secondary, radius/xl.
 
-**Code notes.** new in L13.
+**Code notes.** TouchList frames a group (4 padding, radius/card).
 
 <a id="tab-bar-item"></a>
 
@@ -1623,18 +1623,18 @@ One destination in the phone Tab bar.
 
 **Avoid**
 
-- More than three items without a decision.
+- More than four items without a decision.
 - Color alone for the current tab.
 
 **Properties.** State Default | Selected. Label (text). Icon (swap).
 
-**States and look.** The icon (20) sits in a 48 by 28 indicator at radius/full; Selected fills it with state/selected and sets the Label/XS label on text/primary, Default leaves it clear on text/secondary. The whole column is the target, at least 56 tall.
+**States and look.** Icon only: the icon at 24 on icon/active in every state, in a 48 slot; the current item sits in a state/selected pill at radius/full. The label is the item's accessible name.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** state/selected, text/primary, text/secondary, Label/XS, radius/full.
+**Tokens.** state/selected, icon/active, radius/full.
 
-**Code notes.** one button per item, aria-current=page on the current one.
+**Code notes.** one link per item, aria-current=page on the current one.
 
 <a id="phone-header"></a>
 
@@ -1646,13 +1646,13 @@ The top of a phone screen.
 
 **Use**
 
-- Root on a tab root (Home, Generate, More): Title/Page.
+- Root on a tab root (Home, Generate, Studio, Profile): Title/Page.
 - Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.
 - At most two icon actions, 12 apart so each keeps a 44 target.
 
 **Avoid**
 
-- The logo or the theme toggle (Appearance lives in More).
+- The logo or the theme toggle (Appearance lives in Profile).
 - A primary text button: commit actions go in the Action bar.
 
 **Properties.** Kind Root | Pushed. Title (text). Show action 1, Show action 2 (boolean); each action is an Icon button with its Icon swapped.
@@ -1695,6 +1695,8 @@ The commit action on a phone, within thumb reach.
 **Tokens.** surface/shell at 65%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.
 
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
+
+**Code notes.** Download on the fill page and the public link, Publish in Quick edit.
 
 ## Navigation
 

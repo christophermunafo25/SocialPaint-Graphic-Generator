@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 73 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 74 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -49,11 +49,12 @@ Organisms composed for one product area, with the route each one serves. 73 comp
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
 | [Ranked list card](#ranked-list-card) | Insights | Spec | `RankedListCard` |
-| [Phone/Home](#phone-home) | Mobile | Spec | `BrandTemplatesPage` |
-| [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateFillPage` |
+| [Phone/Home](#phone-home) | Mobile | Spec | `Portal` |
+| [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateUsePage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
 | [Phone/Generate thread](#phone-generate-thread) | Mobile | Spec | `ChatThread` |
-| [Phone/More](#phone-more) | Mobile | Spec | `MoreScreen` |
+| [Phone/Profile](#phone-profile) | Mobile | Spec | `ProfileScreen` |
+| [Phone/Studio](#phone-studio) | Mobile | Spec | `StudioScreen` |
 | [Phone/Quick edit](#phone-quick-edit) | Mobile | Spec | `QuickEdit` |
 | [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
 | [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
@@ -1501,7 +1502,7 @@ A ranked list: each row a name and its count, highest first.
 
 ### Phone/Home
 
-**Spec** · Figma `2054:161` · Code `BrandTemplatesPage` in `src/app/components/templates/` · Route `/templates`
+**Spec** · Figma `2054:161` · Code `Portal` in `src/app/components/Portal.tsx` · Route `/templates`
 
 The member library on a phone.
 
@@ -1525,13 +1526,13 @@ The member library on a phone.
 
 **Built from.** [Phone header](molecules.md#phone-header), [Platform chip](molecules.md#platform-chip), [Template card](#template-card), [Tab bar](organisms.md#tab-bar)
 
-**Code notes.** phone layout in L13.
+**Code notes.** each size a grid of up to two rows below 1024 (PlatformShelf), Search in the Phone header.
 
 <a id="phone-fill"></a>
 
 ### Phone/Fill
 
-**Spec** · Figma `2054:544` · Code `TemplateFillPage` in `src/app/components/templates/` · Route `/templates/:id, /l/:token`
+**Spec** · Figma `2054:544` · Code `TemplateUsePage` in `src/app/components/TemplateUsePage.tsx` · Route `/templates/:id, /l/:token`
 
 Filling a template on a phone, signed in or from a public link.
 
@@ -1556,13 +1557,13 @@ Filling a template on a phone, signed in or from a public link.
 
 **Built from.** [Phone header](molecules.md#phone-header), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Color dot](atoms.md#color-dot), [Action bar](molecules.md#action-bar)
 
-**Code notes.** PublicLinkPage for Public link.
+**Code notes.** TemplateFill below 1024 puts Download in the Action bar; PublicFillView for Public link.
 
 <a id="phone-generate"></a>
 
 ### Phone/Generate
 
-**Spec** · Figma `2055:382` · Code `GeneratePage` in `src/app/components/generate/` · Route `/generate`
+**Spec** · Figma `2055:382` · Code `GeneratePage` in `src/app/components/generate/GeneratePage.tsx` · Route `/generate`
 
 Generate home on a phone.
 
@@ -1611,22 +1612,51 @@ A Generate chat on a phone.
 
 **Code notes.** phone layout in L13.
 
-<a id="phone-more"></a>
+<a id="phone-profile"></a>
 
-### Phone/More
+### Phone/Profile
 
-**Spec** · Figma `2056:527` · Code `MoreScreen` in `src/app/components/mobile/MoreScreen.tsx` · Route `More tab`
+**Spec** · Figma `2056:527` · Code `ProfileScreen` in `src/app/components/mobile/ProfileScreen.tsx` · Route `/profile`
 
-Everything that is not a tab, on a phone.
+The account, the workspace, Settings and Appearance on a phone.
 
 **Use**
 
-- The workspace (opens the workspace Sheet), Studio for admins (Creator, Brand Studio, Insights), Settings and Appearance (System, Light, Dark), the account row, then Terms of Service and Privacy Policy.
-- Members see the workspace, Settings, Appearance and the account.
+- Account card (36 avatar, Label/L name, Caption/M role) to Settings, Account; the workspace card opens the switcher Sheet.
+- A list card with Settings and Appearance (its value is the theme, the same store Settings, Account writes), then the legal links.
 
 **Avoid**
 
-- Terms and Privacy at the foot of every app screen: they live here.
+- A second theme control: Appearance reads and writes the one Settings holds.
+- Studio areas: they live in the Studio tab.
+
+**Properties.** No properties.
+
+**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** border/card, radius/xl, space/24.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** new in L13; replaces More.
+
+<a id="phone-studio"></a>
+
+### Phone/Studio
+
+**Spec** · Figma `2149:1859` · Code `StudioScreen` in `src/app/components/mobile/StudioScreen.tsx` · Route `/studio`
+
+The admin areas on a phone.
+
+**Use**
+
+- One list card: Create templates, Brand Studio and Insights, each a Touch row with a chevron.
+
+**Avoid**
+
+- Members: they have no Studio tab.
 
 **Properties.** No properties.
 
@@ -1667,7 +1697,7 @@ Quick edits to a template on a phone.
 
 **Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Color dot](atoms.md#color-dot), [Sheet](organisms.md#sheet), [Action bar](molecules.md#action-bar)
 
-**Code notes.** replaces the "needs a bigger screen" block in L13.
+**Code notes.** replaces the "needs a bigger screen" block below 1024 (App.tsx routes builder to it).
 
 ## Settings
 

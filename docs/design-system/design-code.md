@@ -57,7 +57,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Drift | Library | Code today | Closed in |
 |---|---|---|---|
 | Badge Inverse | A Style value | No tone for it; Figma only until a screen needs it | Not planned |
-| Home (J45) | The member library is Home: nav item, page title, phone tab and breadcrumbs. Its strings become Open Home (Insights empty), Back to Home (template chat), Saved to Home. (Edit panel) and “{name} is live on Home for your team.” (Publish dialog) | Home in the nav since L4, the page title and breadcrumbs since L5, the Publish dialog since L8 and Insights' empty state since L10; Brand Templates still in the dev sheet | L13 (tab) |
+| Home (J45) | The member library is Home: nav item, page title, phone tab and breadcrumbs. Its strings become Open Home (Insights empty), Back to Home (template chat), Saved to Home. (Edit panel) and “{name} is live on Home for your team.” (Publish dialog) | Home in the nav since L4, the page title and breadcrumbs since L5, the Publish dialog since L8 and Insights' empty state since L10; the phone tab since L13; Brand Templates still in the dev sheet | L12 (dev sheet) |
 | Template interview | A card on `surface/raised` with its own Field and Back, Skip and Fill in buttons (2171:108) | A chat: each question is an assistant turn, answered in the Composer, with Back, Skip and Build it as quick-reply chips; L6 kept it, since the card would change how the interview works, not only how it looks | Proposed (CJ) |
 | Composer template Select | The Generate composer carries a template or size Select | Not built: Generate makes new designs from the brief, so nothing backs the choice and a control that does nothing is not allowed | Proposed (CJ) |
 | Chat card Generating | State Generating shows progress in the preview | Not built: the chat list carries no running state, so a card cannot know a chat is still generating | Proposed |
@@ -84,12 +84,12 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Top members | PHASE-L10 and the Ranked list card's Use name a Top members list beside Top templates | Not built: the Insights screen (2130:9365) draws one Ranked list card, Top templates, and `buildInsights` has no member ranking, so it would be a new feature (P3) | CJ |
 | Link table row More | Copy and More on every row (36:567) | Insights' Public links card shows Copy only: More holds Revoke, which Insights never offered, and P3 adds no feature. Settings Sharing has used the shared Link table with Copy and More since L11 | L12 |
 | `text/tertiary` | Drawn on five components | Held at `text/secondary` in code (Q9) | When CJ answers Q9 |
-| Floating glass | The phone Action bar and Tab bar, the Generate composer and every menu as the surface beneath at 65% with `Elevation/Glass` (J48); since J64 the fill and public link Download sits in the form's flow with no glass | Solid phone bars; the Generate composer matches since L6 | L13 (phone bars) |
-| Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Overlays are solid since D45 (CJ, 2026-12-14): `surface/raised`, `--elevation-overlay` and the `border/raised` edge, which every editor dialog and pop-up carries since L8 | Figma (D45), L13 (Sheet) |
-| Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | A top bar with the logo, a theme toggle and a menu drawer; Terms and Privacy on every page | L13 |
-| Touch controls | Touch density at 44 with values at 16, Button L | 32 controls with 13 values on phones | L13 |
-| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Sideways shelves, a sticky bar over the form, a squeezed composer | L13 |
-| Phone editor | Quick edit | "The builder needs a bigger screen" | L13 |
+| Floating glass | The phone Action bar and Tab bar, the Generate composer and every menu as the surface beneath at 65% with `Elevation/Glass` (J48); since J64 the fill and public link Download sits in the form's flow with no glass | The Tab bar and Action bar are glass since L13; the Generate composer since L6 | Closed (L13) |
+| Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Overlays are solid since D45 (CJ, 2026-12-14): `surface/raised`, `--elevation-overlay` and the `border/raised` edge, which every editor dialog and pop-up carries since L8, and the Sheet since L13 | Figma (D45) |
+| Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | Built in L13; the library's Tab bar is Home, Generate, Studio (admins) and Profile, newer than the More screen these docs described | Closed (L13) |
+| Touch controls | Touch density at 44 with values at 16, Button L | Built in L13 below 1024 on a coarse pointer | Closed (L13) |
+| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Built in L13; the public link keeps its #262 layout with the Action bar added | Closed (L13) |
+| Phone editor | Quick edit | `QuickEdit` below 1024 | Closed (L13) |
 
 ## 5. Checks
 

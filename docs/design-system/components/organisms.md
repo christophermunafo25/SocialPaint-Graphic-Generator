@@ -388,17 +388,17 @@ Phone and tablet navigation below 1024.
 
 **Use**
 
-- Home, Generate and More on every tab root and on screens pushed from them.
-- More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account.
+- Members: Home, Generate and Profile. Admins: Home, Generate, Studio and Profile.
+- Studio holds Create templates, Brand Studio and Insights; Profile holds the account, the workspace, Settings, Appearance and the legal links.
 
 **Avoid**
 
 - Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.
-- A fourth tab without a decision.
+- A fifth tab without a decision.
 
-**Properties.** Active Home | Generate | More.
+**Properties.** Active Home | Generate | Studio | Profile.
 
-**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
+**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/full, 4 padding, 12 in from the screen edges, holding equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
@@ -436,7 +436,7 @@ A panel that rises from the bottom of a phone screen.
 
 **Built from.** [Touch row](molecules.md#touch-row), [Icon button](atoms.md#icon-button), [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
-**Code notes.** Menu and Select render as a Sheet when the pointer is coarse and the viewport is under 768.
+**Code notes.** Menu, RowMenu and Select render as a Sheet when the pointer is coarse and the viewport is under 768.
 
 ## Onboarding
 
