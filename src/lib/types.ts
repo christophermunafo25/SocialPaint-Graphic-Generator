@@ -302,6 +302,31 @@ export interface VectorPath {
 /** Decorative shape kinds (a "line" is a thin rect). */
 export type ShapeKind = "rect" | "ellipse" | "triangle" | "star";
 
+/** How an element mixes with what is under it (J44). The five drawn modes
+ * beside Normal, which is the property being absent. Painted as CSS
+ * mix-blend-mode against everything below it on the canvas. */
+export type BlendMode = "darken" | "multiply" | "lighten" | "screen" | "overlay";
+export const BLEND_MODES: readonly BlendMode[] = [
+  "darken",
+  "multiply",
+  "lighten",
+  "screen",
+  "overlay",
+];
+
+/** Figma's constraint set, per axis (J44): how an element holds its place
+ * when the canvas changes shape. `leftRight` and `topBottom` keep both
+ * margins and stretch the element between them; `scale` moves and sizes it
+ * by that axis's own factor; `center` keeps its centre's fraction. */
+export type HorizontalConstraint = "left" | "right" | "leftRight" | "center" | "scale";
+export type VerticalConstraint = "top" | "bottom" | "topBottom" | "center" | "scale";
+export interface FieldConstraints {
+  /** Absent: the reflow's guess from which third of the canvas the element
+   * sits in, as before constraints existed. */
+  horizontal?: HorizontalConstraint;
+  vertical?: VerticalConstraint;
+}
+
 /** Per-corner radius for image fields (px, canvas space). Uniform radius is
  * simply all four corners equal — the builder's link toggle edits them
  * together. */
@@ -344,6 +369,13 @@ export interface TemplateField {
   cornerRadius?: CornerRadius;
   /** Element opacity, 0–100 (default 100). */
   opacity?: number;
+  /** How the element mixes with what is under it (J44). Absent: Normal. */
+  blendMode?: BlendMode;
+  /** How the element holds its place when the canvas changes aspect (J44),
+   * read by reflowTemplate. Absent, or an absent axis: the guess from where
+   * the element sits. Ignored for children of stack groups, which the stack
+   * places. */
+  constraints?: FieldConstraints;
   /** Shape fields only: which shape to draw. Fill comes from colorHex /
    * textGradient (same fill pipeline as text); rects also honor
    * cornerRadius. Shapes are always static — never member-editable. */
@@ -514,6 +546,9 @@ export interface VariantFieldOverride {
   typeStyleKey?: string;
   /** Element opacity, 0–100. */
   opacity?: number;
+  /** Blend mode in this variation (J44). Absent: the field's own. A
+   * variation cannot set Normal over a base mode; it clears its override. */
+  blendMode?: BlendMode;
   /** Text plate fill, replacing the field's plateColor in this variation
    * (the plate's geometry — paddings, radius — stays shared). */
   plateColor?: string;

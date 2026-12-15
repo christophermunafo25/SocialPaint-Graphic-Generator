@@ -473,6 +473,15 @@ describe("fieldFromStored", () => {
     expect(fromClient).toMatchObject({ fieldKey: "headline", fontSizePx: 88 });
   });
 
+  it("reads a blend mode (J44) and drops one outside the five", () => {
+    const box = { type: "shape", x: 0, y: 0, width: 10, height: 10 };
+    expect(fieldFromStored({ ...box, blend_mode: "multiply" })).toMatchObject({
+      blendMode: "multiply",
+    });
+    expect(fieldFromStored({ ...box, blendMode: "screen" })).toMatchObject({ blendMode: "screen" });
+    expect(fieldFromStored({ ...box, blend_mode: "color-burn" })?.blendMode).toBeUndefined();
+  });
+
   it("turns a center-anchored box into its top-left box", () => {
     const f = fieldFromStored({
       type: "text",

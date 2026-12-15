@@ -8,7 +8,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import type { BlendMode, BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import { BLEND_MODES } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "./ErrorBoundary";
 import { useDataUrl } from "@/lib/render/useDataUrl";
 import { createCanvasMeasurer, fitText } from "@/lib/render/autoFit";
@@ -403,7 +404,21 @@ function boxStyle(field: TemplateField, rect?: Rect): React.CSSProperties {
     // Canvas layer order. Fields array order is the member FORM order; paint
     // order is zIndex (ties fall back to DOM order = form order).
     zIndex: field.zIndex ?? 0,
+    // Blend mode (J44) sits here, not on the content: a z-indexed box is its
+    // own stacking context, so a mode set inside it would blend with
+    // nothing. Here it mixes with everything below it on the canvas, which
+    // isolates itself so nothing outside the graphic joins in.
+    mixBlendMode: blendModeCss(field.blendMode),
   };
+}
+
+/** The CSS mix-blend-mode for a field's blend mode, or undefined at Normal.
+ * Stored values are read, not trusted: anything outside the five is
+ * Normal. Shared with the builder's interaction boxes. */
+export function blendModeCss(mode: unknown): React.CSSProperties["mixBlendMode"] {
+  return typeof mode === "string" && (BLEND_MODES as readonly string[]).includes(mode)
+    ? (mode as BlendMode)
+    : undefined;
 }
 
 /** Appearance base for a field's content: fills the positioning parent (the

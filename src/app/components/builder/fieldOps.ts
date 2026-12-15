@@ -539,18 +539,27 @@ const TEXT_STYLE_PROPS = [
   "colorHex",
   "textGradient",
   "opacity",
+  "blendMode",
   "effects",
 ] as const;
-const IMAGE_STYLE_PROPS = ["cornerRadius", "opacity", "objectFit", "imageRect", "effects"] as const;
+const IMAGE_STYLE_PROPS = [
+  "cornerRadius",
+  "opacity",
+  "blendMode",
+  "objectFit",
+  "imageRect",
+  "effects",
+] as const;
 const SHAPE_STYLE_PROPS = [
   "colorHex",
   "textGradient",
   "cornerRadius",
   "opacity",
+  "blendMode",
   "effects",
 ] as const;
 /** An icon's look. Its artwork and line weight are content, not style. */
-const ICON_STYLE_PROPS = ["colorHex", "textGradient", "opacity", "effects"] as const;
+const ICON_STYLE_PROPS = ["colorHex", "textGradient", "opacity", "blendMode", "effects"] as const;
 
 type StyleProp =
   | (typeof TEXT_STYLE_PROPS)[number]

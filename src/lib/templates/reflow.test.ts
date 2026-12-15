@@ -178,3 +178,115 @@ describe("versionName", () => {
     expect(versionName("Promo", { width: 999, height: 777 })).toBe("Promo — 999×777");
   });
 });
+
+describe("reflowTemplate — constraints (J44)", () => {
+  // A top-left field (60, 60, 300 x 90) whose guess would be start/start.
+  it("pins a top field to the bottom when it says Bottom", () => {
+    const f = field({ constraints: { vertical: "bottom" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    // Bottom gap 1080 - 150 = 930 survives at u = 1.
+    expect(out.fields[0]).toMatchObject({ x: 60, y: 1920 - 930 - 90, height: 90 });
+  });
+
+  it("stretches between both margins on Top and bottom", () => {
+    const f = field({ constraints: { vertical: "topBottom" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0]).toMatchObject({ y: 60, height: 1920 - 930 - 60 });
+  });
+
+  it("moves and sizes by the axis's own factor on Scale", () => {
+    const f = field({ constraints: { vertical: "scale" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0]).toMatchObject({ y: Math.round(60 * (16 / 9)), height: 160 });
+  });
+
+  it("keeps the guess on an axis without a constraint", () => {
+    const f = field({ x: 720, y: 900, constraints: { horizontal: "left" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0].x).toBe(720);
+    expect(out.fields[0].y).toBe(1920 - 90 - 90);
+  });
+
+  it("centers on Center whatever third the field sits in", () => {
+    const f = field({ constraints: { vertical: "center" } });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    // Center fraction 105 / 1080 kept on 1920.
+    expect(out.fields[0].y).toBe(Math.round((105 / 1080) * 1920 - 45));
+  });
+
+  it("keeps an aspect-locked image's size inside a stretched span", () => {
+    const f = field({
+      type: "image",
+      aspectRatio: 300 / 90,
+      constraints: { vertical: "topBottom" },
+    });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    const span = 1920 - 930 - 60;
+    expect(out.fields[0]).toMatchObject({ height: 90, y: Math.round(60 + (span - 90) / 2) });
+  });
+
+  it("ignores an unknown stored value", () => {
+    const f = field({
+      constraints: { vertical: "sideways" as unknown as "top" },
+    });
+    const { draft: out } = reflowTemplate(draft({ fields: [f] }), STORY);
+    expect(out.fields[0].y).toBe(60);
+  });
+});
+
+describe("reflowTemplate — constraints off a uniform scale (J44)", () => {
+  // 1080 x 1920 → 1080 x 1080: sx = 1, sy = 0.5625, u = 0.5625.
+  const SQUARE = { width: 1080, height: 1080 };
+  const tall = (extra: Partial<NewTemplateInput>) =>
+    draft({ canvasWidth: 1080, canvasHeight: 1920, ...extra });
+
+  it("scales both margins by u on Left and right", () => {
+    const f = field({ x: 100, y: 100, width: 600, constraints: { horizontal: "leftRight" } });
+    const { draft: out } = reflowTemplate(tall({ fields: [f] }), SQUARE);
+    // Left 100 * u = 56; right margin 380 * u = 214; width 1080 - 270.
+    expect(out.fields[0]).toMatchObject({ x: 56, width: 1080 - 56 - 214 });
+  });
+
+  it("pins the right edge on Right, the gap scaled by u", () => {
+    const f = field({ x: 100, y: 100, constraints: { horizontal: "right" } });
+    const { draft: out } = reflowTemplate(tall({ fields: [f] }), SQUARE);
+    // Right gap 680 * u = 382.5, width 300 * u = 168.75.
+    expect(out.fields[0]).toMatchObject({ x: Math.round(1080 - 382.5 - 168.75), width: 169 });
+  });
+
+  it("uses the axis's own factor on Scale", () => {
+    const f = field({ x: 100, y: 960, height: 400, constraints: { vertical: "scale" } });
+    const { draft: out } = reflowTemplate(tall({ fields: [f] }), SQUARE);
+    expect(out.fields[0]).toMatchObject({ y: 540, height: 225, width: 169 });
+  });
+
+  it("honors a center-anchored field", () => {
+    // Box center (540, 300) on x = 540 anchor center; Bottom keeps its gap.
+    const f = field({
+      anchor: "center",
+      x: 540,
+      y: 300,
+      width: 400,
+      height: 200,
+      constraints: { vertical: "bottom" },
+    });
+    const { draft: out } = reflowTemplate(tall({ fields: [f] }), SQUARE);
+    // Bottom gap 1520 * u = 855, height 112.5: center y = 1080 - 855 - 56.25.
+    expect(out.fields[0].y).toBe(Math.round(1080 - 855 - 56.25));
+    expect(out.fields[0].height).toBe(113);
+  });
+
+  it("keeps a rotated, aspect-locked image's proportions", () => {
+    const f = field({
+      type: "image",
+      rotation: 10,
+      aspectRatio: 2,
+      x: 100,
+      width: 600,
+      height: 300,
+      constraints: { horizontal: "leftRight" },
+    });
+    const { draft: out } = reflowTemplate(tall({ fields: [f] }), SQUARE);
+    expect(out.fields[0].width).toBe(Math.round(600 * 0.5625));
+  });
+});
