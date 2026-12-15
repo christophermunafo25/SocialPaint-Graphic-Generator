@@ -30,7 +30,7 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | L7 | Create templates | The library, New template, the template page and the public link page editor (`PHASE-L7.md`) | `/template-builder`, `/start`, `/:id/overview`, `/:id/links/:linkId` match | Fidelity checker passes | Done (#284) |
 | L8 | The editor | The editor's top bar, panels, stage controls, Inspector and Pop-ups, the dialogs it opens and the canvas chrome (43 Spec components, 7 Roadmap left out), with blend modes and constraints on template fields (J44) (`PHASE-L8.md`) | `/template-builder/:id` matches in Design and Form, both themes | Fidelity checker passes; stop for CJ if a render changes | Done (#285) |
 | L9 | Brand Studio | The overview and every manager (11 Spec components, 23 Roadmap or Exploration left out) (`PHASE-L9.md`) | Every `/brand-studio` route restyled, layout and function kept (D10) | | Done (#287) |
-| L10 | Insights | Filters, summary, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`) | `/insights` matches | | In review (#292) |
+| L10 | Insights | Filters, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`; the summary removed, J65) | `/insights` matches | | In review (#292) |
 | L11 | Settings, sign in and onboarding | Settings nav and cards, and the sign in and onboarding screens (`PHASE-L11.md`) | `/settings/*`, sign in and `/onboarding` match | | Not started |
 | L13 | Phones and tablets | Touch density, the Tab bar, Phone header, Action bar, Sheet and Touch row, the member screens, More and quick edit below 1024. Runs after L11 and before the L12 sweep (`PHASE-L13.md`) | Every route at 390 and 768 has no horizontal scroll, nothing under a fixed bar, no clipped text and 44 targets; the member routes, More and quick edit match their Phone patterns | Fidelity checker passes; CJ reviews the 390 captures | Not started |
 | L12 | Sweep | Dark mode, accessibility and clipping across every route; deprecated names removed; the readiness tests again; the release line (`PHASE-L12.md`) | No drift item open except planned ones; 20 of 20 tests | CJ reviews the sweep | Not started |
@@ -272,7 +272,7 @@ Every component, the phase that builds it, its node in the library file and its 
 |---|---|---|---|---|
 | [Stat card](../../design-system/components/molecules.md#stat-card) | Molecule | Spec | `34:323` | `Dashboard` |
 | [Link table row](../../design-system/components/molecules.md#link-table-row) | Molecule | Spec | `36:567` | `SharingSection` |
-| [Insights summary](../../design-system/components/patterns.md#insights-summary) | Pattern | Spec | `41:2646` | `Dashboard` |
+| Insights summary | Pattern | Removed (J65) | `41:2646` | |
 | [Insights filters](../../design-system/components/patterns.md#insights-filters) | Pattern | Spec | `41:2657` | `FilterMenu` |
 | [Stat row](../../design-system/components/patterns.md#stat-row) | Pattern | Spec | `41:2686` | `Dashboard` |
 | [Chart card](../../design-system/components/patterns.md#chart-card) | Pattern | Spec | `41:2758` | `TrendCard` |

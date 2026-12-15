@@ -7,7 +7,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 - **Plain and calm.** Short sentences in everyday words. The interface states what is, what happened and what to do next; it does not sell, joke or cheer. SocialPaint's marketing voice (fun and casual) lives on the marketing site, not in the product.
 - **Second person, present tense.** "Your templates", "You can't change your own role". The product never says "I" or "we" except in legal text.
 - **Built right, so nothing needs explaining** (principle 5). No helper lines, hints or explainer sublines under titles, fields or settings. If a label needs a sentence, change the control.
-- **Honest.** Copy never presents sample data as real, never promises what the product does not do, and never claims a result the data does not show (the Insights summary is built only from the numbers on the page).
+- **Honest.** Copy never presents sample data as real, never promises what the product does not do, and never claims a result the data does not show.
 
 ## 2. Mechanics
 
