@@ -801,9 +801,13 @@
   color: var(--text-secondary);
 }
 /* The stage (13:1144): surface/stage edge to edge, the artboard in the
-   middle and its controls floating over it. */
+   middle and its controls floating over it. The stage is one layer of the
+   page: what it stacks inside (the selection toolbar sits far above the
+   artboard) stays inside, so a dialog, a menu, a toast or a tooltip opened
+   over it covers all of it. */
 .sp-builder__canvas {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-width: 0;

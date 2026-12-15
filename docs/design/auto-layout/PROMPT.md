@@ -110,6 +110,7 @@ Out: the importer (Phase 2), how stacks place their children, and new stack abil
   - otherwise `deriveGroup` from the selection. On success, one draft write (one undo entry), then the same selection, flash and notice tail as `groupSelection`; factor that tail out of `groupSelection` rather than copying it. On failure, say why in the notice the way ⌘G does: already in a group, fewer than two elements, or a plain group in the selection, which a stack can't hold.
 - "Add auto layout" (shortcut "⇧A") in the element menu right after "Group selection", shown whenever "Group selection" is, and at the top of a plain group frame's menu. A stack's menu gains nothing.
 - A row in `ShortcutsPanel.tsx` after Ungroup: "⇧ A", "Add auto layout".
+- Added on 2026-12-15, after this phase merged, as a call CJ has not marked: `deriveGroup` moves nothing only where the selection already reads as an even row or column, and it rearranges anything else. So ⇧A simulates the new stack before it writes (`newStackShift`, on the same `conversionShift` and the same asking point as the Auto layout switch) and asks first when something would move, with a confirm of its own. `conversionShift` compares every corner of a child where it paints, so a turned or mirrored line and a nested stack that stops shrinking count as moves on both paths. A group that already has auto layout gets a notice, a held key runs once, and a group that already sits inside another can't join a new group, as a field can't.
 
 #### Plates and stacks in measurement (D2)
 
