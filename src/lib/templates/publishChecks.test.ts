@@ -59,6 +59,26 @@ describe("limitOverflows", () => {
     ]);
   });
 
+  it("holds a pill's limit to the room it has, not the box it was drawn in", () => {
+    // A pill drawn around its sample (148 wide), held at its left edge,
+    // with a logo starting at 700: less 24 of gap, its plate may be 576
+    // wide, which is 26 characters with its 48 of padding.
+    const pill = mkField({
+      label: "Call to action",
+      plateColor: "#F2F3F0",
+      x: 100,
+      y: 200,
+      width: 148,
+      height: 64,
+      maxLength: 26,
+    });
+    const logo = mkField({ type: "image", static: true, x: 700, y: 200, width: 120, height: 64 });
+    expect(limitOverflows(schema([pill, logo]), {}, null, measure)).toEqual([]);
+    expect(limitOverflows(schema([{ ...pill, maxLength: 27 }, logo]), {}, null, measure)).toEqual([
+      { fieldId: pill.id, label: "Call to action", maxLength: 27 },
+    ]);
+  });
+
   it("leaves out fixed text, fields with no limit, and images", () => {
     const fixed = mkField({ static: true, maxLength: 200 });
     const open = mkField({ maxLength: undefined });

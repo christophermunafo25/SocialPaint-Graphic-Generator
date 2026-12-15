@@ -275,19 +275,20 @@ describe("checkRows — stacks", () => {
       canvasHeight: 267,
     };
     const loose = { ...stacked, layoutGroups: undefined };
+    const rowOf = (s: typeof stacked | typeof loose, first: string) =>
+      checkRows(s, null, [[first, "Chicago/Remote"]], ["type", "where"], measure)[0];
     const problemsOf = (s: typeof stacked | typeof loose, first: string) =>
-      checkRows(s, null, [[first, "Chicago/Remote"]], ["type", "where"], measure)[0].problems.map(
-        (p) => p.kind,
-      );
+      rowOf(s, first).problems.map((p) => p.kind);
     expect(problemsOf(stacked, "Part time contractor")).toEqual([]);
-    // Outside a stack a pill keeps the measure it had before auto layout:
-    // read as Shrink text in its own box, this value shrinks to fit and the
-    // row goes through.
-    expect(problemsOf(loose, "Part time contractor")).toEqual([]);
-    // Past that floor the stack is what lets a value through. 28 characters
-    // need a 512px plate, the row still ends at 937 of 953, and the loose
-    // pill refuses them.
+    // 28 characters need a 512px plate, and the row still ends at 937 of 953.
     expect(problemsOf(stacked, "Part time contractor, nights")).toEqual([]);
-    expect(problemsOf(loose, "Part time contractor, nights")).toEqual(["overflows"]);
+    // Outside a stack the pill is held to the room it has. Centred, with
+    // the second pill beside it, that is its own 208px: "Full Time" paints
+    // exactly that, and "Part time contractor" would paint 384 wide over
+    // the second pill. The row is refused with the budget of that room.
+    expect(problemsOf(loose, "Full Time")).toEqual([]);
+    expect(rowOf(loose, "Part time contractor").problems).toEqual([
+      { kind: "overflows", fieldKey: "type", label: "Type", characterBudget: 9 },
+    ]);
   });
 });
