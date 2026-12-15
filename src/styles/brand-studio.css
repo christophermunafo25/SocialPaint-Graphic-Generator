@@ -129,20 +129,36 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-16);
   min-width: 0;
+  padding: var(--space-8) var(--space-8) var(--space-12);
   border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  /* The card's edge, as the Asset card: border/raised, stroke/thin at the
+     top and bottom and a hairline at the sides (CJ, 2026-12-14). */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
   text-decoration: none;
 }
-/* The cover is SocialPaint brand art at the library's 352 by 188, its own
-   border/raised hairline and corners drawn in, and stays Light in both
-   themes (J42). */
+/* A section card lifts at once, with no animation (J54). */
+@media (hover: hover) and (pointer: fine) {
+  a.sp-bs-cat:hover {
+    box-shadow: var(--elevation-card-hover);
+  }
+}
+/* Studio section tile, Layout Card (2376:27237): the cover inset in the
+   card at 336 by 188, radius/xl with a border/raised hairline. The art is
+   the shared SocialPaint covers, never workspace content, centred and
+   cropped to the card's shape. It stays Light in both themes (J42). */
 .sp-bs-cat__cover {
+  box-sizing: border-box;
   position: relative;
   display: block;
-  aspect-ratio: 352 / 188;
-  border-radius: var(--radius-card);
+  aspect-ratio: 336 / 188;
+  border: var(--stroke-hairline) solid var(--border-raised);
+  border-radius: var(--radius-xl);
 }
 .sp-bs-cat__cover:not([data-empty]) {
   overflow: hidden;
@@ -190,7 +206,7 @@
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
-  padding-left: var(--space-2);
+  padding: 0 var(--space-8) var(--space-8);
 }
 .sp-bs-cat__text {
   flex: 1;
