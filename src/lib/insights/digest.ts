@@ -42,54 +42,108 @@ export function windowDates(window: Insights["window"], range: InsightsRange): s
 export const digestHeading = (range: InsightsRange): string =>
   `Your last ${RANGE_LABEL[range]} in brief`;
 
+/** A run of summary text; a figure is drawn in Medium. */
+export interface DigestPart {
+  text: string;
+  figure?: boolean;
+}
+
 /**
- * One sentence, in three parts, each only when its numbers exist:
+ * Up to three sentences, each only when its numbers exist, every figure a
+ * number already on the page:
  *  - the exports and how they moved against the previous window;
- *  - the template behind 20% or more of them (templateShare);
- *  - the weekday and part of day with the most exports.
+ *  - the template behind 20% or more of them (templateShare, the head of
+ *    Top templates);
+ *  - the weekday and part of day with the most exports (the chart's peak).
+ * When the share or the slot is missing, the opens and posts (two of the
+ * Stat cards) take its place.
  * "Your team exported 1,128 graphics, 18% more than the previous 30 days.
- * Product launch drove 22% of them, and Tuesday mornings were the busiest."
+ * Product launch drove 22% of them. Tuesday mornings were the busiest."
  * The subject follows the member filter ("Jordan Lee", "Public link
  * visitors"), and a template filter drops the share: one template is all
  * of them.
  */
-export function digestSentence(
+export function digestSentences(
   insights: Insights,
   range: InsightsRange,
   filters: InsightsFilters = {},
   /** The filtered member's name, when the filter is one member. */
   memberName?: string,
-): string {
+): DigestPart[][] {
   const filtered = hasFilters(filters);
   const exports = insights.kpis.exports;
   const window = RANGE_LABEL[range];
   if (exports.current === 0) {
-    return filtered ? "No exports match these filters." : `No exports in the last ${window}.`;
+    return [
+      [
+        {
+          text: filtered ? "No exports match these filters." : `No exports in the last ${window}.`,
+        },
+      ],
+    ];
   }
   const graphics = `${count(exports.current)} ${exports.current === 1 ? "graphic" : "graphics"}`;
   const { change } = exports;
-  const movement =
+  const movement: DigestPart[] =
     change.direction === "new"
-      ? `, none in the previous ${window}`
+      ? [{ text: `, none in the previous ${window}.` }]
       : change.direction === "flat"
-        ? `, the same as the previous ${window}`
-        : `, ${change.percent}% ${change.direction === "up" ? "more" : "fewer"} than the previous ${window}`;
+        ? [{ text: `, the same as the previous ${window}.` }]
+        : [
+            { text: ", " },
+            {
+              text: `${change.percent}% ${change.direction === "up" ? "more" : "fewer"}`,
+              figure: true,
+            },
+            { text: ` than the previous ${window}.` },
+          ];
   const subject =
     filters.member === PUBLIC_MEMBER
       ? "Public link visitors"
       : filters.member && memberName
         ? memberName
         : "Your team";
-  const first = `${subject} exported ${graphics}${movement}.`;
+  const sentences: DigestPart[][] = [
+    [{ text: `${subject} exported ` }, { text: graphics, figure: true }, ...movement],
+  ];
 
   const share = filters.templateId ? null : insights.templateShare;
-  const slot = insights.busiestSlot;
-  const busiest = slot ? `${WEEKDAYS[slot.weekday]} ${PART_PLURAL[slot.part]}` : null;
-  if (share && busiest) {
-    return `${first} ${share.name} drove ${share.percent}% of them, and ${busiest} were the busiest.`;
-  }
   if (share) {
-    return `${first} ${share.name} drove ${share.percent}% of them.`;
+    sentences.push([
+      { text: `${share.name} drove ` },
+      { text: `${share.percent}%`, figure: true },
+      { text: " of them." },
+    ]);
   }
-  return busiest ? `${first} ${busiest} were the busiest.` : first;
+  const slot = insights.busiestSlot;
+  if (slot) {
+    sentences.push([
+      { text: `${WEEKDAYS[slot.weekday]} ${PART_PLURAL[slot.part]}`, figure: true },
+      { text: " were the busiest." },
+    ]);
+  }
+  if (sentences.length < 3) {
+    const opens = insights.kpis.opens.current;
+    const posted = insights.kpis.posted.current;
+    sentences.splice(1, 0, [
+      { text: "Templates were opened " },
+      { text: `${count(opens)} ${opens === 1 ? "time" : "times"}`, figure: true },
+      { text: ", and " },
+      { text: `${count(posted)} ${posted === 1 ? "export went" : "exports went"}`, figure: true },
+      { text: " to LinkedIn." },
+    ]);
+  }
+  return sentences.slice(0, 3);
+}
+
+/** The summary as plain text, one sentence after another. */
+export function digestSentence(
+  insights: Insights,
+  range: InsightsRange,
+  filters: InsightsFilters = {},
+  memberName?: string,
+): string {
+  return digestSentences(insights, range, filters, memberName)
+    .map((parts) => parts.map((p) => p.text).join(""))
+    .join(" ");
 }
