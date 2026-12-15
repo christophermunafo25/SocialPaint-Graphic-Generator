@@ -542,7 +542,11 @@ export function FieldInspector(props: FieldInspectorProps) {
     <Select
       ariaLabel="Blend mode"
       value={merged.blendMode ?? ""}
-      options={BLEND_OPTIONS}
+      // A look cannot set Normal over a base mode (absent means "the
+      // base's"), so it is not offered there; Use the base styling clears.
+      options={
+        variantMode && field.blendMode ? BLEND_OPTIONS.filter((o) => o.value) : BLEND_OPTIONS
+      }
       onSelect={(mode) => look({ blendMode: (mode || undefined) as BlendMode | undefined })}
     />
   );

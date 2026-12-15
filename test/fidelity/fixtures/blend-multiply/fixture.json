@@ -1,0 +1,163 @@
+{
+  "name": "blend-multiply",
+  "kind": "synthetic",
+  "schema": {
+    "id": "blend-multiply",
+    "companyId": "fidelity",
+    "name": "Blend multiply",
+    "description": "",
+    "category": "",
+    "tags": [],
+    "status": "published",
+    "canvasWidth": 1080,
+    "canvasHeight": 1350,
+    "backgroundColor": "#F4F4F2",
+    "backgroundUrl": "",
+    "captionTemplate": "",
+    "createdAt": "2026-12-15T00:00:00.000Z",
+    "updatedAt": "2026-12-15T00:00:00.000Z",
+    "fields": [
+      {
+        "id": "bl-ground",
+        "fieldKey": "ground",
+        "label": "Dark half (normal)",
+        "type": "shape",
+        "static": true,
+        "required": false,
+        "zIndex": 1,
+        "x": 540,
+        "y": 0,
+        "width": 540,
+        "height": 1350,
+        "shape": "rect",
+        "colorHex": "#1E2A44"
+      },
+      {
+        "id": "bl-swatch",
+        "fieldKey": "swatch",
+        "label": "Solid swatch",
+        "type": "shape",
+        "static": true,
+        "required": false,
+        "zIndex": 2,
+        "x": 80,
+        "y": 100,
+        "width": 920,
+        "height": 200,
+        "shape": "rect",
+        "colorHex": "#FF6B35",
+        "blendMode": "multiply"
+      },
+      {
+        "id": "bl-gradient",
+        "fieldKey": "gradient",
+        "label": "Gradient bar",
+        "type": "shape",
+        "static": true,
+        "required": false,
+        "zIndex": 3,
+        "x": 80,
+        "y": 360,
+        "width": 920,
+        "height": 160,
+        "shape": "rect",
+        "textGradient": {
+          "angle": 90,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#3D7BFF"
+            },
+            {
+              "position": 1,
+              "color": "#FFD23F"
+            }
+          ]
+        },
+        "cornerRadius": {
+          "tl": 24,
+          "tr": 24,
+          "br": 24,
+          "bl": 24
+        },
+        "blendMode": "multiply"
+      },
+      {
+        "id": "bl-stacked",
+        "fieldKey": "stacked",
+        "label": "Over the swatch",
+        "type": "shape",
+        "static": true,
+        "required": false,
+        "zIndex": 4,
+        "x": 380,
+        "y": 200,
+        "width": 320,
+        "height": 260,
+        "shape": "ellipse",
+        "colorHex": "#2EC4B6",
+        "blendMode": "multiply"
+      },
+      {
+        "id": "bl-faded",
+        "fieldKey": "faded",
+        "label": "Opacity 60",
+        "type": "shape",
+        "static": true,
+        "required": false,
+        "zIndex": 5,
+        "x": 80,
+        "y": 560,
+        "width": 920,
+        "height": 120,
+        "shape": "rect",
+        "colorHex": "#9B5DE5",
+        "opacity": 60,
+        "blendMode": "multiply"
+      },
+      {
+        "id": "bl-word",
+        "fieldKey": "word",
+        "label": "Text",
+        "type": "text",
+        "static": true,
+        "required": false,
+        "zIndex": 6,
+        "x": 80,
+        "y": 720,
+        "width": 920,
+        "height": 200,
+        "staticValue": "Blend mode",
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 150,
+        "lineHeight": 1.1,
+        "align": "center",
+        "colorHex": "#E63946",
+        "blendMode": "multiply"
+      },
+      {
+        "id": "bl-photo",
+        "fieldKey": "photo",
+        "label": "Photo",
+        "type": "image",
+        "static": true,
+        "required": false,
+        "zIndex": 7,
+        "x": 240,
+        "y": 960,
+        "width": 600,
+        "height": 320,
+        "staticValue": "/test/fidelity/fixtures/feature-highlight/photo.png",
+        "objectFit": "cover",
+        "cornerRadius": {
+          "tl": 32,
+          "tr": 32,
+          "br": 32,
+          "bl": 32
+        },
+        "blendMode": "multiply"
+      }
+    ]
+  }
+}

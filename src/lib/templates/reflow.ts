@@ -176,7 +176,9 @@ export function reflowTemplate(
     const top = f.anchor === "center" ? f.y - f.height / 2 : f.y;
     // An axis with a constraint (J44) does what the admin said; one without
     // keeps the guess from which third of the canvas the element sits in.
-    const keepSize = reason === "aspect-locked";
+    // Checked directly: uniformOnlyReason names rotation first, and a
+    // rotated image with a locked ratio still keeps it.
+    const keepSize = f.type === "image" && f.aspectRatio != null;
     const h = placeConstrained(
       axisConstraint(f, "horizontal") ?? bucketOf((left + f.width / 2) / draft.canvasWidth),
       left,

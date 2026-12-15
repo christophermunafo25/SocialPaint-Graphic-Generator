@@ -2752,3 +2752,9 @@
   height: var(--stroke-focus);
   transform: translateY(-50%);
 }
+
+/* A blended element's selection chrome twin (FieldOverlayEditor): the box
+   lets the pointer through to the element; its handles take it. */
+.sp-blend-chrome > * {
+  pointer-events: auto;
+}
