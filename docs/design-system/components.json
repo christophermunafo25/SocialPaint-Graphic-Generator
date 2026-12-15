@@ -1400,7 +1400,7 @@
       "code": {
         "component": "OptionTile",
         "file": "src/app/components/primitives/OptionTile.tsx",
-        "notes": "OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog)."
+        "notes": "OptionRadioGroup, OptionCheckboxGroup (layout grid, full, hug or chips, where chips draws Chips and Platform chips); stacked for a tile on its own (Image source dialog) and for onboarding's groups, whose check sits in the corner."
       },
       "composedOf": []
     },
@@ -2535,7 +2535,8 @@
       "purpose": "One public link in the links table.",
       "use": [
         "Settings Sharing and Insights.",
-        "Expiring warns before a link stops; Revoked keeps its numbers and offers Restore."
+        "Expiring warns before a link stops; Revoked keeps its numbers and offers Restore.",
+        "Insights lists live links only: revoked, expired and capped links are left out (J66). Settings Sharing keeps every link."
       ],
       "avoid": [
         "Revoke as a button beside Copy: one slip ends a live link."
@@ -2547,7 +2548,7 @@
       "code": {
         "component": "LinkTable",
         "file": "src/app/components/admin/LinkTable.tsx",
-        "notes": "rows, renderActions, label; linkKind gives Active or Expiring (within 7 days). Insights' Public links card since L10; SharingSection moves onto it in L11."
+        "notes": "rows, renderActions, label; linkKind gives Active or Expiring (within 7 days); isLinkLive drops expired and capped links. Insights' Public links card since L10; SharingSection moves onto it in L11."
       },
       "composedOf": [
         "Badge",

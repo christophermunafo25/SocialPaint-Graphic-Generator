@@ -1,34 +1,46 @@
 import React, { useState } from "react";
-import { DownloadIcon } from "@/app/components/icons";
+import { DownloadIcon, TrashIcon } from "@/app/components/icons";
 import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { buildWorkspaceExport } from "@/lib/export/workspaceExport";
 import { toSlug } from "@/lib/companySettings";
-import { Button, Select, SettingsCard } from "../../primitives";
-import { ConfirmModal, TypedConfirmModal } from "./SettingsConfirm";
-import { DevBackendNotice } from "./settingsShared";
+import {
+  Button,
+  Field,
+  Modal,
+  ModalActions,
+  ModalBody,
+  Select,
+  SettingsCard,
+  Tooltip,
+} from "../../primitives";
+import { TypedConfirmModal } from "./SettingsConfirm";
+import { SettingRow } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
 
 type OnError = (msg: string | null) => void;
 
-/** Settings › Advanced (13:15837), the ways out: take your data, hand the
- * keys over, or delete everything. Each action sits in its card's header;
- * transfer and delete keep their confirms (PHASE-7 §9 D5). */
+/** Settings › Advanced: the Danger zone card (43:3127), last, its title on
+ * feedback/error-text and every action a Button S on the right of its
+ * Setting row: take your data, hand the keys over, or delete everything.
+ * Transfer and delete keep their confirms (PHASE-7 §9 D5). */
 export function AdvancedSection() {
   const toast = useSettingsToast();
   const onError: OnError = (msg) => msg && toast(msg);
   return (
     <div className="sp-st-section">
-      <ExportCard onError={onError} />
-      <TransferCard onError={onError} />
-      <DeleteCard onError={onError} />
+      <SettingsCard title="Danger zone" tone="danger" layout="rows">
+        <ExportRow onError={onError} />
+        <TransferRow onError={onError} />
+        <DeleteRow onError={onError} />
+      </SettingsCard>
     </div>
   );
 }
 
-function ExportCard({ onError }: { onError: OnError }) {
+function ExportRow({ onError }: { onError: OnError }) {
   const { company } = useAuth();
   const [busy, setBusy] = useState(false);
 
@@ -67,26 +79,27 @@ function ExportCard({ onError }: { onError: OnError }) {
   };
 
   return (
-    <SettingsCard
-      title="Export workspace data"
-      action={
+    <SettingRow
+      label="Export workspace data"
+      control={() => (
         <Button
-          kind="primary"
+          kind="neutral"
+          size="sm"
           icon={DownloadIcon}
           disabled={busy}
           onClick={() => void exportData()}
         >
           {busy ? "Assembling…" : "Export as JSON"}
         </Button>
-      }
+      )}
     />
   );
 }
 
-function TransferCard({ onError }: { onError: OnError }) {
+function TransferRow({ onError }: { onError: OnError }) {
   const { company, user, isDevAuth, refresh } = useAuth();
   const [targetId, setTargetId] = useState("");
-  const [confirming, setConfirming] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const membersState = useAsync<Member[]>(
     () => (company && !isDevAuth ? stores.people.list(company.id) : Promise.resolve([])),
@@ -97,7 +110,7 @@ function TransferCard({ onError }: { onError: OnError }) {
   const target = others.find((m) => m.userId === targetId) ?? null;
 
   const transfer = async () => {
-    setConfirming(false);
+    setChoosing(false);
     if (!company || !user || !target) return;
     setBusy(true);
     onError(null);
@@ -117,52 +130,74 @@ function TransferCard({ onError }: { onError: OnError }) {
   };
 
   const who = (m: Member) => (m.name ? `${m.name} (${m.email})` : m.email);
+  // Transfer waits for someone to hand it to: disabled while you are the
+  // only member (or on the local backend, which has no real accounts), its
+  // Tooltip saying why (Settings card 43:3178).
+  const reason = isDevAuth
+    ? "Transferring ownership needs the Supabase backend"
+    : membersState.status === "error"
+      ? "Your team couldn't be loaded. Reload the page to try again."
+      : membersState.status === "ready" && others.length === 0
+        ? "You are the only member. Invite someone in People first."
+        : null;
+  // With a reason the button stays focusable (aria-disabled) so its
+  // Tooltip can be reached and read.
+  const blocked = reason !== null;
+  const button = (
+    <Button
+      kind="neutral"
+      size="sm"
+      disabled={busy || (!blocked && membersState.status !== "ready")}
+      aria-disabled={blocked || undefined}
+      onClick={() => {
+        if (blocked) return;
+        setTargetId("");
+        setChoosing(true);
+      }}
+    >
+      {busy ? "Transferring…" : "Transfer"}
+    </Button>
+  );
 
   return (
-    <SettingsCard title="Transfer ownership">
-      <ConfirmModal
-        open={confirming}
-        destructive={false}
-        title={`Hand admin to ${target ? (target.name ?? target.email) : ""}?`}
-        body="They become an admin and you become a member. Only they (or another admin) can give admin back to you afterwards."
-        confirmLabel="Transfer"
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => void transfer()}
-      />
-      {isDevAuth ? (
-        <DevBackendNotice>
-          Transferring ownership needs the Supabase backend with auth enabled. This dev backend has
-          no real accounts.
-        </DevBackendNotice>
-      ) : membersState.status === "ready" && others.length === 0 ? (
-        <p className="t-body-m sp-st-empty">
-          There is nobody to transfer to because you are the only member. Invite someone in People
-          first.
-        </p>
-      ) : (
-        <div className="sp-st-transfer">
+    <>
+      <Modal
+        open={choosing}
+        onOpenChange={(next) => !next && setChoosing(false)}
+        title="Transfer ownership"
+        className="ui-confirm"
+      >
+        <ModalBody size="sm">
+          They become an admin and you become a member. Only they, or another admin, can give admin
+          back to you afterwards.
+        </ModalBody>
+        <Field label="New owner">
           <Select
-            ariaLabel="Transfer ownership to"
+            ariaLabel="New owner"
             placeholder="Choose a member…"
             value={targetId || undefined}
             options={others.map((m) => ({ value: m.userId, label: who(m) }))}
             onSelect={setTargetId}
           />
-          <Button
-            kind="primary"
-            size="md"
-            disabled={busy || !target}
-            onClick={() => setConfirming(true)}
-          >
-            {busy ? "Transferring…" : "Transfer"}
+        </Field>
+        <ModalActions>
+          <Button kind="neutral" onClick={() => setChoosing(false)}>
+            Cancel
           </Button>
-        </div>
-      )}
-    </SettingsCard>
+          <Button kind="primary" disabled={!target} onClick={() => void transfer()}>
+            Transfer
+          </Button>
+        </ModalActions>
+      </Modal>
+      <SettingRow
+        label="Transfer ownership"
+        control={() => (reason ? <Tooltip label={reason}>{button}</Tooltip> : button)}
+      />
+    </>
   );
 }
 
-function DeleteCard({ onError }: { onError: OnError }) {
+function DeleteRow({ onError }: { onError: OnError }) {
   const { company, signOut, refresh } = useAuth();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -206,14 +241,21 @@ function DeleteCard({ onError }: { onError: OnError }) {
   };
 
   return (
-    <SettingsCard
-      title="Delete workspace"
-      action={
-        <Button kind="destructive" disabled={busy || !company} onClick={() => setConfirming(true)}>
-          Delete this workspace
-        </Button>
-      }
-    >
+    <>
+      <SettingRow
+        label="Delete this workspace"
+        control={() => (
+          <Button
+            kind="destructive"
+            size="sm"
+            icon={TrashIcon}
+            disabled={busy || !company}
+            onClick={() => setConfirming(true)}
+          >
+            Delete workspace
+          </Button>
+        )}
+      />
       <TypedConfirmModal
         open={confirming}
         title={`Delete ${company?.name ?? "this workspace"}?`}
@@ -245,6 +287,6 @@ function DeleteCard({ onError }: { onError: OnError }) {
         onCancel={() => setConfirming(false)}
         onConfirm={() => void destroy()}
       />
-    </SettingsCard>
+    </>
   );
 }

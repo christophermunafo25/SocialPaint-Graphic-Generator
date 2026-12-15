@@ -1278,7 +1278,7 @@ A large choice with an icon.
 
 **Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/lg.
 
-**Code notes.** OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog).
+**Code notes.** OptionRadioGroup, OptionCheckboxGroup (layout grid, full, hug or chips, where chips draws Chips and Platform chips); stacked for a tile on its own (Image source dialog) and for onboarding's groups, whose check sits in the corner.
 
 <a id="upload"></a>
 
@@ -2201,6 +2201,7 @@ One public link in the links table.
 
 - Settings Sharing and Insights.
 - Expiring warns before a link stops; Revoked keeps its numbers and offers Restore.
+- Insights lists live links only: revoked, expired and capped links are left out (J66). Settings Sharing keeps every link.
 
 **Avoid**
 
@@ -2216,7 +2217,7 @@ One public link in the links table.
 
 **Built from.** [Badge](atoms.md#badge), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
 
-**Code notes.** rows, renderActions, label; linkKind gives Active or Expiring (within 7 days). Insights' Public links card since L10; SharingSection moves onto it in L11.
+**Code notes.** rows, renderActions, label; linkKind gives Active or Expiring (within 7 days); isLinkLive drops expired and capped links. Insights' Public links card since L10; SharingSection moves onto it in L11.
 
 <a id="figma-connect-form"></a>
 

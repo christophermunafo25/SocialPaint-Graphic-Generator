@@ -60,7 +60,8 @@
   align-items: center;
   gap: var(--space-6) var(--space-8);
 }
-.sp-links__meta {
+.sp-links__meta,
+.sp-links__unknown {
   color: var(--text-secondary);
 }
 .sp-links__counts,
