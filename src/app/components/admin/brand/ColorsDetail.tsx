@@ -7,8 +7,9 @@ import { CONTRAST_PASS, contrastReadout } from "./contrast";
 import { assignColorRole, newCustomColor, type ColorRole } from "./kitOps";
 import { propagationNote, type BrandDraft, type useBrandBindings } from "./kitPlumbing";
 import { ColorControl } from "../../ColorControl";
-import { Button, Chip, Input, PreviewOverlay, Tag } from "../../primitives";
+import { Button, Chip, Input, Tag } from "../../primitives";
 import { AddSlot } from "./primitives/AddSlot";
+import { AssetCard } from "./primitives/AssetCard";
 import { useInPlaceEdit, type InPlaceEdit } from "./primitives/useInPlaceEdit";
 
 const ROLES: readonly ColorRole[] = ["primary", "secondary", "accent"];
@@ -20,8 +21,8 @@ const ROLE_LABELS: Record<ColorRole, string> = {
 
 type Bindings = ReturnType<typeof useBrandBindings>;
 
-/** The Colors page (13:9309): the palette as six columns of swatch cards,
- * each a button with the edit overlay (PHASE-6 §9 D8), then the roles
+/** The Colors page (13:9309): the palette as an Asset grid (40:2666) of
+ * Asset cards (35:485), each a button that lifts on hover, then the roles
  * summary. Opening a card rings it and floats its editor 10 below it
  * (13:9470), with the rest of the grid and the summary blurred; a click on
  * a blurred card only closes the editor. Every change autosaves, and Done
@@ -54,35 +55,36 @@ export function ColorsDetail({ brand, bindings }: { brand: BrandDraft; bindings:
   const editing = edit.editingId !== null;
   return (
     <div className="sp-bs-colors-page" data-editing={editing || undefined}>
-      <div className="sp-bs-colors">
+      <div className="sp-bs-assets" aria-label="Colors" role="region">
         {colors.map((c) => {
           const open = c.key === edit.editingId;
           return (
             <div key={c.key} className="sp-bs-color-cell" data-open={open || undefined}>
-              <button
-                type="button"
-                className="ui-reset ui-ring sp-bs-color"
+              <AssetCard
+                as="button"
+                kind="color"
                 aria-label={`Edit ${c.name}`}
                 aria-expanded={open}
                 data-edit-item={c.key}
                 onClick={() => (open ? edit.done() : edit.start(c.key))}
-              >
-                <PreviewOverlay decorative className="sp-bs-color__swatch">
-                  <span
-                    className="sp-bs-color__fill"
-                    style={{ "--swatch": c.hex } as React.CSSProperties}
-                  />
-                  {c.role && (
-                    <Tag kind="overlay" className="sp-bs-color__role">
-                      {ROLE_LABELS[c.role]}
-                    </Tag>
-                  )}
-                </PreviewOverlay>
-                <span className="sp-bs-color__meta">
-                  <span className="t-label-l sp-bs-color__name">{c.name}</span>
-                  <span className="t-caption-m tabular-nums sp-bs-color__hex">{c.hex}</span>
-                </span>
-              </button>
+                preview={
+                  <>
+                    <span
+                      className="sp-bs-asset__swatch"
+                      style={{ "--swatch": c.hex } as React.CSSProperties}
+                    />
+                    {c.role && (
+                      <Tag kind="overlay" className="sp-bs-asset__role">
+                        {ROLE_LABELS[c.role]}
+                      </Tag>
+                    )}
+                  </>
+                }
+                name={<span className="t-label-m sp-bs-asset__name">{c.name}</span>}
+                detail={
+                  <span className="t-caption-m tabular-nums sp-bs-asset__detail">{c.hex}</span>
+                }
+              />
               {open && (
                 <ColorPopover
                   color={c}
@@ -95,7 +97,7 @@ export function ColorsDetail({ brand, bindings }: { brand: BrandDraft; bindings:
             </div>
           );
         })}
-        <AddSlot label="Add color" onClick={addColor} style={{ alignSelf: "stretch" }} />
+        <AddSlot variant="tile" label="Add color" onClick={addColor} />
       </div>
 
       <RolesSummary colors={colors} />
@@ -170,7 +172,7 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
   // with its text selected.
   useLayoutEffect(() => {
     const el = rootRef.current;
-    const grid = el?.closest(".sp-bs-colors");
+    const grid = el?.closest(".sp-bs-assets");
     const cell = el?.parentElement;
     if (el && grid && cell) {
       const g = grid.getBoundingClientRect();

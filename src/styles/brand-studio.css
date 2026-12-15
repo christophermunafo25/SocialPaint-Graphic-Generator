@@ -51,31 +51,36 @@
   flex-direction: column;
   gap: var(--space-24);
 }
-/* The setup strip: the status and the reason on one baseline row, the five
-   bars under them, and the action. */
+/* The Setup banner (40:2601): the status and its reason over five
+   segments, then the action, 20 apart. Partial is surface/card with a
+   border/raised edge; Done is wash/green with a tint/green edge. */
 .sp-bs-strip {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-24);
-  padding: var(--space-16) var(--space-24);
+  gap: var(--space-20);
+  padding: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
+  border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
 }
+.sp-bs-strip[data-done] {
+  border-color: var(--tint-green);
+  background: var(--wash-green);
+}
 .sp-bs-strip__progress {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-width: 0;
 }
 .sp-bs-strip__status {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-24) var(--space-12);
+  gap: var(--space-8) var(--space-12);
   margin: 0;
 }
 .sp-bs-strip__reason {
@@ -85,23 +90,28 @@
   display: flex;
   gap: var(--space-4);
 }
-/* A step's bar, as the Progress steps draw it: a track on surface/soft,
-   done in text/primary. */
+/* A segment: accent/green when its section is ready, border/strong when
+   not. */
 .sp-bs-strip__bar {
-  width: 32px;
+  width: 56px;
   height: 4px;
   border-radius: var(--radius-full);
-  background: var(--surface-soft);
+  background: var(--border-strong);
 }
 .sp-bs-strip__bar[data-ready="true"] {
-  background: var(--text-primary);
+  background: var(--accent-green);
+}
+.sp-bs-strip > .ui-btn,
+.sp-bs-strip > .ui-iconbtn {
+  flex: none;
 }
 
-/* Three columns of category cards, 16 apart; two under 1024, one under 480. */
+/* Three columns of Studio section tiles, 16 apart; two under 1024, one
+   under 480. */
 .sp-bs-overview__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-16);
+  gap: var(--space-24) var(--space-16);
 }
 @media (max-width: 1023.98px) {
   .sp-bs-overview__grid {
@@ -113,40 +123,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* A Studio section tile (40:2559): thumbnail first, then the title and
+   count with a chevron, 8 under it. The tile is a link with no card. */
 .sp-bs-cat {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
   min-width: 0;
-  padding: var(--space-8);
   border-radius: var(--radius-card);
-  background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   color: var(--text-primary);
   text-decoration: none;
 }
-/* The cards you click as a whole (a section, a color, a logo): hover turns
-   the edge to border/card-hover and nothing moves, as Creator's cards
-   (patterns.md section 5). */
-:is(a.sp-bs-cat, button.sp-bs-color, button.sp-bs-logo) {
-  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
-}
-@media (hover: hover) and (pointer: fine) {
-  :is(a.sp-bs-cat, button.sp-bs-color:not([aria-expanded="true"]), button.sp-bs-logo):hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
-  }
-}
-/* The cover keeps its 3:2 shape at every width (CJ, 2026-11-20). */
+/* The cover is SocialPaint brand art at the library's 352 by 188, its own
+   border/raised hairline and corners drawn in, and stays Light in both
+   themes (J42). */
 .sp-bs-cat__cover {
+  position: relative;
   display: block;
-  aspect-ratio: 3 / 2;
-  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
-  background: var(--surface-sunken);
+  aspect-ratio: 352 / 188;
+  border-radius: var(--radius-card);
 }
-/* Loading, the cover is a skeleton of the same shape. */
-.sp-bs-cat__cover.ui-skeleton {
-  height: auto;
-  background-color: var(--surface-skeleton);
+.sp-bs-cat__cover:not([data-empty]) {
+  overflow: hidden;
 }
 .sp-bs-cat__cover img {
   display: block;
@@ -154,12 +153,51 @@
   height: 100%;
   object-fit: cover;
 }
+/* Empty: the gray cover with its edge, a 36 plus on a card circle and what
+   to add, 8 apart. */
+.sp-bs-cat__cover[data-empty] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  border: var(--stroke-hairline) solid var(--border-raised);
+  background: var(--surface-soft);
+}
+.sp-bs-cat__plus {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: var(--stroke-hairline) solid var(--border-raised);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+.sp-bs-cat__add {
+  color: var(--text-secondary);
+}
+/* Loading, the cover is a skeleton of the same shape. */
+.sp-bs-cat__cover.ui-skeleton {
+  height: auto;
+  background-color: var(--surface-skeleton);
+}
 .sp-bs-cat__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  padding-left: var(--space-2);
+}
+.sp-bs-cat__text {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   min-width: 0;
-  padding: var(--space-24) var(--space-8) var(--space-16);
 }
 .sp-bs-cat__title,
 .sp-bs-cat__count {
@@ -171,6 +209,13 @@
 }
 .sp-bs-cat__count {
   color: var(--text-secondary);
+}
+.sp-bs-cat__count[data-empty] {
+  color: var(--feedback-warning-text);
+}
+.sp-bs-cat__chevron {
+  flex: none;
+  color: var(--icon-default);
 }
 
 /* The Add slot that ends every collection (13:9455). */
@@ -184,7 +229,7 @@
   width: 100%;
   padding: var(--space-16);
   border: var(--stroke-hairline) dashed var(--text-secondary);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background: none;
   color: var(--text-secondary);
   cursor: pointer;
@@ -215,61 +260,122 @@ label.sp-bs-add:focus-within {
 .sp-bs-add__detail {
   color: var(--text-secondary);
 }
+/* Tile: the Asset card's Add (35:485), closing an Asset grid at a card's
+   height: a 1 dashed border/control edge at radius/card, a 32 plus on a
+   card circle over the label in Label/M on text/primary, 8 apart. */
+.sp-bs-add[data-variant="tile"] {
+  height: 100%;
+  min-height: 190px;
+  padding: var(--space-8) var(--space-8) var(--space-12);
+  border-color: var(--border-control);
+  border-radius: var(--radius-card);
+  color: var(--text-primary);
+}
+.sp-bs-add__tile {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: var(--stroke-hairline) solid var(--border-raised);
+  border-radius: var(--radius-full);
+  background: var(--surface-card);
+}
+/* Row: the Style list's Add row (40:2819), 44 tall at radius/xl, a 16
+   plus 8 before the label in Label/S on text/primary. */
+.sp-bs-add[data-variant="row"] {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-16);
+  border-color: var(--border-control);
+  border-radius: var(--radius-xl);
+  color: var(--text-primary);
+}
 
-/* ── Colors (13:9309, 13:9470) ── */
-/* Six columns of swatch cards, 12 apart; four under 1280, three under 1024,
-   two under 480. */
-.sp-bs-colors {
+/* ── The Asset grid (40:2666) and Asset card (35:485): Colors, Logos and
+   Images. Five columns 16 apart at 1120; four under 1280, three under
+   1024, two under 480. Equal rows, so Add keeps a card's height on a row
+   of its own. ── */
+.sp-bs-assets {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  /* Equal rows, so Add color keeps a card's height on a row of its own. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: var(--space-12);
+  gap: var(--space-16);
+}
+/* An open logo editor or a blocked image runs taller than a card; the
+   other cards keep their own height instead of the row's. */
+.sp-bs-assets:has(> [data-editing], .sp-bs-asset__blocked) {
+  grid-auto-rows: auto;
   align-items: start;
 }
 @media (max-width: 1279.98px) {
-  .sp-bs-colors {
+  .sp-bs-assets {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 1023.98px) {
-  .sp-bs-colors {
+  .sp-bs-assets {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 479.98px) {
-  .sp-bs-colors {
+  .sp-bs-assets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.sp-bs-color-cell {
-  position: relative;
-  min-width: 0;
-}
-.sp-bs-color-cell[data-open] {
-  z-index: 2;
-}
-.sp-bs-color {
+.sp-bs-asset {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
   width: 100%;
+  min-width: 0;
   padding: var(--space-8);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14). */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
   text-align: left;
 }
-/* The open card (13:9632): a hairline ring in text/primary on its own edge. */
-.sp-bs-color[aria-expanded="true"] {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--text-primary);
+/* A card that opens its asset lifts at once, with no animation (J54). */
+@media (hover: hover) and (pointer: fine) {
+  button.sp-bs-asset:not([aria-expanded="true"]):hover {
+    box-shadow: var(--elevation-card-hover);
+  }
 }
-.sp-bs-color__swatch {
-  height: 88px;
-  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
+/* The open color (13:9632): its edge in text/primary. */
+.sp-bs-asset[aria-expanded="true"] {
+  border-color: var(--text-primary);
 }
-.sp-bs-color__fill {
+/* The preview: 128 at radius/xl with no shadow. */
+.sp-bs-asset__preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 128px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+.sp-bs-asset[data-kind="image"] .sp-bs-asset__preview:not(.ui-skeleton) {
+  background: var(--surface-stage);
+}
+.sp-bs-asset__preview.ui-skeleton {
+  width: auto;
+}
+.sp-bs-asset__preview > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A color's swatch fills the preview, a hairline holding a pale one. */
+.sp-bs-asset__swatch {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -277,33 +383,82 @@ label.sp-bs-add:focus-within {
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
 }
 /* The role, an overlay Tag 8 in from the swatch's corner. */
-.sp-bs-color__role {
+.sp-bs-asset__role {
   position: absolute;
   top: var(--space-8);
   left: var(--space-8);
 }
-.sp-bs-color__meta {
+/* Name over detail 6 apart, with More beside them, 8 in from the card's
+   sides and 6 above its foot. */
+.sp-bs-asset__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: 0 var(--space-8) var(--space-6);
+}
+.sp-bs-asset__text {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   min-width: 0;
-  padding: var(--space-20) var(--space-4) var(--space-6);
 }
-.sp-bs-color__name,
-.sp-bs-color__hex {
+.sp-bs-asset__name,
+.sp-bs-asset__detail {
   overflow: hidden;
   text-overflow: ellipsis;
   padding-block: 0.3em;
   margin-block: -0.3em;
   white-space: nowrap;
 }
-.sp-bs-color__hex {
+.sp-bs-asset__detail {
   color: var(--text-secondary);
+}
+.sp-bs-asset__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+/* An image's More sits on its name's line; it steps aside while the name
+   is a field. */
+.sp-bs-asset__meta > .ui-rowmenu {
+  flex: none;
+  margin-block: calc(-1 * var(--space-6));
+  color: var(--text-primary);
+}
+.sp-bs-asset__meta:has(.sp-bs-inline[data-editing]) > .ui-rowmenu {
+  display: none;
+}
+.sp-bs-asset__blocked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: 0 var(--space-8) var(--space-6);
+}
+/* A logo's proof plates fill the preview. */
+.sp-bs-asset__preview > .sp-bs-plate {
+  border-radius: inherit;
+}
+.sp-bs-plate__half img {
+  max-width: 70%;
+  max-height: 60%;
+  object-fit: contain;
+}
+
+/* ── Colors (13:9309, 13:9470) ── */
+.sp-bs-color-cell {
+  position: relative;
+  min-width: 0;
+}
+.sp-bs-color-cell[data-open] {
+  z-index: 2;
 }
 /* Behind an open editor, the rest of the grid and the summary blur 1.5px
    and take no clicks: a click there only closes the editor (§8). */
 .sp-bs-colors-page[data-editing] .sp-bs-color-cell:not([data-open]),
-.sp-bs-colors-page[data-editing] .sp-bs-colors > .sp-bs-add,
+.sp-bs-colors-page[data-editing] .sp-bs-assets > .sp-bs-add,
 .sp-bs-colors-page[data-editing] .sp-bs-roles {
   filter: blur(1.5px);
   pointer-events: none;
@@ -417,12 +572,9 @@ label.sp-bs-add:focus-within {
 .sp-bs-roles__role {
   color: var(--text-secondary);
 }
-/* The open card shows its ring, not the edit overlay. */
-.sp-bs-color[aria-expanded="true"] .ui-preview__overlay {
-  opacity: 0;
-}
 
 /* ── Logos (13:10014, 13:10150) ── */
+/* The surface filter, then the grid, 16 apart. */
 .sp-bs-logos-page {
   display: flex;
   flex-direction: column;
@@ -431,41 +583,6 @@ label.sp-bs-add:focus-within {
 .sp-bs-logos-filter {
   align-self: flex-start;
 }
-/* Four columns, 16 apart; three under 1024, two under 768. */
-.sp-bs-logos {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-16);
-  align-items: start;
-}
-@media (max-width: 1023.98px) {
-  .sp-bs-logos {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 767.98px) {
-  .sp-bs-logos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.sp-bs-logo {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  padding: var(--space-8);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-  color: var(--text-primary);
-  text-align: left;
-}
-.sp-bs-logo__plate {
-  display: block;
-  height: 132px;
-  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
-}
 /* The proof plate: one fixed ground per surface, never inverting. */
 .sp-bs-plate {
   position: absolute;
@@ -473,7 +590,6 @@ label.sp-bs-add:focus-within {
   display: flex;
   overflow: hidden;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
 }
 .sp-bs-plate__half {
   flex: 1;
@@ -488,40 +604,12 @@ label.sp-bs-add:focus-within {
 .sp-bs-plate__half[data-plate="light"] {
   background: var(--plate-light);
 }
-.sp-bs-plate__half img {
-  max-width: 70%;
-  max-height: 60%;
-  object-fit: contain;
-}
-.sp-bs-logo__plate:not(.ui-preview) {
-  position: relative;
-  overflow: hidden;
-}
-.sp-bs-logo__meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  padding: var(--space-16) var(--space-4) var(--space-8);
-}
-.sp-bs-logo__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-block: 0.3em;
-  margin-block: -0.3em;
-  white-space: nowrap;
-}
-.sp-bs-logo__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
 /* The card, editing in place (13:10267). */
 .sp-bs-logo__fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  padding: var(--space-12) 0 var(--space-2);
+  padding: 0 var(--space-4) var(--space-6);
 }
 .sp-bs-choice-row {
   display: flex;
@@ -547,36 +635,48 @@ label.sp-bs-add:focus-within {
   }
 }
 
-/* ── Type styles and Fonts: one flat list card (13:10975, 13:13776) ── */
+/* ── The Style list (40:2819): Fonts and Type styles in one card with
+   its edge, rows 4 apart and the dashed Add row last, 12 under them. ── */
 .sp-bs-list {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-12);
   padding: var(--space-8);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
 .sp-bs-list__rows {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-16);
+  gap: var(--space-4);
 }
-.sp-bs-list > .sp-bs-add {
-  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
+/* A row takes state/hover under the pointer; the open editor sits under
+   its row on the same fill. */
+.sp-bs-style {
+  border-radius: var(--radius-md);
 }
-/* Rows 1px apart; the open editor sits under its row with no divider. */
-.sp-bs-style + .sp-bs-style {
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
+@media (hover: hover) {
+  .sp-bs-style:hover,
+  .sp-bs-font-wrap:hover {
+    background: var(--state-hover);
+  }
 }
+.sp-bs-style[data-expanded] {
+  background: var(--state-hover);
+}
+/* The Type style row (35:563): 16 above and below, 12 at the sides, its
+   parts 24 apart. */
 .sp-bs-style__row {
   display: flex;
   align-items: center;
   gap: var(--space-24);
   min-width: 0;
-  padding: var(--space-20) 0;
+  padding: var(--space-16) var(--space-12);
 }
 .sp-bs-style__spec {
   flex: none;
@@ -618,14 +718,34 @@ label.sp-bs-add:focus-within {
   margin-block: -0.3em;
   white-space: nowrap;
 }
+/* Size, Line and Tracking: a Caption/S label over each value, 72 wide,
+   24 apart. */
 .sp-bs-style__values {
   display: flex;
-  align-items: center;
-  gap: var(--space-6);
+  align-items: flex-start;
+  gap: var(--space-24);
   flex: none;
 }
-.sp-bs-style__slash {
+.sp-bs-style__metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  width: 72px;
+}
+.sp-bs-style__metric-label {
   color: var(--text-secondary);
+}
+/* Under 1280 the metrics hug their values, so the face beside them keeps
+   its room. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .sp-bs-style__values {
+    gap: var(--space-16);
+  }
+  .sp-bs-style__metric {
+    width: auto;
+    min-width: 40px;
+  }
 }
 .sp-bs-style__value {
   border-radius: var(--radius-sm);
@@ -639,7 +759,7 @@ label.sp-bs-add:focus-within {
   width: 64px;
 }
 .sp-bs-style__blocked {
-  padding-bottom: var(--space-16);
+  padding: 0 var(--space-12) var(--space-16);
 }
 /* The editor (13:11314): 640 wide, two columns of fields 16 apart. */
 .sp-bs-style__editor {
@@ -647,7 +767,7 @@ label.sp-bs-add:focus-within {
   flex-direction: column;
   gap: var(--space-24);
   max-width: 640px;
-  padding-bottom: var(--space-24);
+  padding: 0 var(--space-12) var(--space-24);
 }
 .sp-bs-style__fields {
   display: grid;
@@ -712,27 +832,34 @@ label.sp-bs-add:focus-within {
   color: var(--text-primary);
 }
 
-/* ── Fonts (13:13689, 13:13980) ── */
-.sp-bs-font-wrap + .sp-bs-font-wrap,
-.sp-bs-font-wrap + .sp-bs-font,
-.sp-bs-font + .sp-bs-font {
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
+/* ── The Font row (35:516): the Aa tile, family over its file, then the
+   specimen in the face, 12 in and 16 apart at radius/lg. ── */
+.sp-bs-font-wrap {
+  border-radius: var(--radius-lg);
 }
 .sp-bs-font {
   display: flex;
   align-items: center;
   gap: var(--space-16);
   min-width: 0;
-  padding: var(--space-20) 0;
+  padding: var(--space-12);
 }
+/* A 48 tile on surface/soft at radius/md, Aa in the face. */
 .sp-bs-font__aa {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 48px;
-  font-size: 36px;
-  line-height: 1;
-  /* A tenant's face, so its own spacing, not the interface's tracking. */
-  letter-spacing: 0;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
   color: var(--text-primary);
+}
+/* A tenant's face, so its own spacing, not the interface's tracking. */
+.sp-bs-font__aa > span,
+.sp-bs-font__specimen {
+  letter-spacing: 0;
 }
 /* The face isn't loaded while it uploads: the chrome face, greyed. */
 .sp-bs-font__aa--pending {
@@ -770,8 +897,6 @@ label.sp-bs-add:focus-within {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 18px;
-  letter-spacing: 0;
   text-overflow: ellipsis;
   padding-block: 0.3em;
   margin-block: -0.3em;
@@ -783,7 +908,7 @@ label.sp-bs-add:focus-within {
   color: var(--text-primary);
 }
 .sp-bs-font__blocked {
-  padding-bottom: var(--space-16);
+  padding: 0 var(--space-12) var(--space-12);
 }
 @media (max-width: 767.98px) {
   .sp-bs-font__specimen {
@@ -806,97 +931,6 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-images-empty[data-active="true"] {
   background: var(--state-hover);
-}
-/* Four columns, 16 apart; three under 1024, two under 768. */
-.sp-bs-images {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  /* Equal rows, so Add images keeps a card's height on a row of its own. */
-  grid-auto-rows: 1fr;
-  gap: var(--space-16);
-  align-items: start;
-}
-@media (max-width: 1023.98px) {
-  .sp-bs-images {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 767.98px) {
-  .sp-bs-images {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.sp-bs-image {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--space-8);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
-  color: var(--text-primary);
-}
-.sp-bs-image__plate {
-  position: relative;
-  display: block;
-  height: 132px;
-  overflow: hidden;
-  border-radius: var(--radius-lg); /* 8 inside a 16 card (J35) */
-}
-.sp-bs-image__plate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
-  pointer-events: none;
-}
-.sp-bs-image__plate img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.sp-bs-image__meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-  padding: var(--space-6) 0 var(--space-8) var(--space-4);
-}
-.sp-bs-image[data-uploading] .sp-bs-image__meta {
-  gap: var(--space-8);
-  padding-right: var(--space-4);
-}
-.sp-bs-image__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  min-height: var(--size-control-sm);
-}
-.sp-bs-image__name,
-.sp-bs-image__size {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-block: 0.3em;
-  margin-block: -0.3em;
-  white-space: nowrap;
-}
-.sp-bs-image__size {
-  color: var(--text-secondary);
-}
-.sp-bs-image__row > .ui-rowmenu {
-  flex: none;
-  color: var(--text-primary);
-}
-.sp-bs-image__blocked {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding-top: var(--space-8);
 }
 
 /* ── Import (13:12670, 13:12871, 13:12978) ── */
@@ -928,11 +962,40 @@ label.sp-bs-add:focus-within {
   border-radius: var(--radius-card);
   color: var(--text-primary);
 }
-/* The two legs are item cards; the status under them is a panel. */
+/* The Import source card (40:2924): a card with its edge, 20 padding, the
+   header 16 over its field or button. The status under them is a panel. */
 .sp-bs-import__leg {
-  gap: var(--space-24);
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-20);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+}
+.sp-bs-import__leg > .sp-bs-import__row {
+  align-self: stretch;
+}
+/* A 36 icon tile on surface/soft at radius/md, 12 before the title. */
+.sp-bs-import__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.sp-bs-import__head > p {
+  margin: 0;
+}
+.sp-bs-import__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  color: var(--icon-default);
 }
 .sp-bs-import__status {
   background: var(--surface-raised);
@@ -966,9 +1029,6 @@ label.sp-bs-add:focus-within {
 .sp-bs-import__choose[data-active="true"] {
   --_fill: var(--action-neutral-hover);
 }
-.sp-bs-import__note {
-  color: var(--text-secondary);
-}
 .sp-bs-import__status--done {
   gap: var(--space-6);
 }
@@ -995,11 +1055,6 @@ label.sp-bs-add:focus-within {
   .sp-bs-link:hover {
     color: var(--text-primary);
   }
-}
-.sp-bs-import__note .sp-bs-link {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 /* ── Inline edit (CJ's reference, 2026-11-25): the name is a quiet button
@@ -1064,29 +1119,25 @@ label.sp-bs-add:focus-within {
 .sp-bs-inline__edit[data-stacked] .sp-bs-inline__input {
   flex-basis: 100%;
 }
-/* An image's menu steps aside while its name is a field. */
-.sp-bs-image__row:has(.sp-bs-inline[data-editing]) .ui-rowmenu {
-  display: none;
-}
-/* The field: Small control height, Body S unless the row's own look (a
-   type style's specimen) is set on it, the field hairline that moves on
-   hover, and the focus ring. */
+/* The field (2175:1426): Small control height on field/fill, Body S unless
+   the row's own look (a type style's specimen) is set on it, a lighter fill
+   on hover, and the focus ring. */
 .sp-bs-inline__input {
   box-sizing: border-box;
   flex: 1;
   min-width: 0;
   min-height: var(--size-control-sm);
   padding: 0 var(--space-8);
-  border: var(--stroke-hairline) solid var(--border-field);
+  border: none;
   border-radius: var(--radius-xs);
-  background: var(--surface-field);
+  background: var(--field-fill);
   color: var(--text-primary);
   font: var(--type-body-s);
   letter-spacing: var(--type-body-s-tracking);
 }
 @media (hover: hover) {
   .sp-bs-inline__input:hover {
-    border-color: var(--border-field-hover);
+    background: var(--field-fill-hover);
   }
 }
 .sp-bs-inline__input:focus-visible {

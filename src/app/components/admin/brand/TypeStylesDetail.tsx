@@ -13,6 +13,7 @@ import {
 import { ruleSentences } from "@/lib/brand/resolveStyle";
 import { assignFontRole, type FontRole } from "@/lib/brand/fontRoles";
 import {
+  Badge,
   Button,
   Chip,
   Field,
@@ -20,7 +21,6 @@ import {
   RowContextMenu,
   RowMenu,
   Select,
-  Tag,
   type RowMenuGroup,
 } from "../../primitives";
 import { consumeAddFlow } from "./addFlow";
@@ -39,6 +39,12 @@ type Bindings = ReturnType<typeof useBrandBindings>;
 type ValueField = "size" | "lineHeight" | "tracking";
 
 const VALUE_ORDER: readonly ValueField[] = ["size", "lineHeight", "tracking"];
+/** Each value's label over it in the row (35:563). */
+const VALUE_LABEL: Record<ValueField, string> = {
+  size: "Size",
+  lineHeight: "Line",
+  tracking: "Tracking",
+};
 const VALUE_NAME: Record<ValueField, string> = {
   size: "size",
   lineHeight: "line height",
@@ -138,7 +144,7 @@ export function TypeStylesDetail({ brand, bindings }: { brand: BrandDraft; bindi
           />
         ))}
       </div>
-      <AddSlot label="Add style" onClick={addStyle} style={{ minHeight: 56 }} />
+      <AddSlot variant="row" label="Add style" onClick={addStyle} />
     </section>
   );
 }
@@ -235,6 +241,7 @@ function StyleRow({
   };
 
   const label = `More actions for ${s.name}`;
+  const faceLabel = `${s.font?.family ?? "Any face"}${s.weight ? ` · ${s.weight}` : ""}`;
   return (
     <div ref={rowRef} className="sp-bs-style" data-expanded={expanded || undefined}>
       <RowContextMenu groups={groups} label={label} disabled={renaming || editingValue !== null}>
@@ -250,20 +257,15 @@ function StyleRow({
             onSave={(next) => update({ name: next })}
           />
           <span className="t-body-s sp-bs-style__face">
-            <span>
-              {s.font?.family ?? "Any face"}
-              {s.weight ? ` · ${s.weight}` : ""}
-            </span>
-            {s.useFor && <Tag>{ROLE_LABELS[s.useFor]}</Tag>}
+            <span title={faceLabel}>{faceLabel}</span>
+            {s.useFor && <Badge tone="neutral">{ROLE_LABELS[s.useFor]}</Badge>}
           </span>
-          <span className="t-body-s sp-bs-style__values">
+          <span className="sp-bs-style__values">
             {VALUE_ORDER.map((field, i) => (
-              <React.Fragment key={field}>
-                {i > 0 && (
-                  <span aria-hidden className="sp-bs-style__slash">
-                    /
-                  </span>
-                )}
+              <span key={field} className="sp-bs-style__metric">
+                <span aria-hidden className="t-caption-s sp-bs-style__metric-label">
+                  {VALUE_LABEL[field]}
+                </span>
                 {editingValue === field ? (
                   <ValueInput
                     field={field}
@@ -283,7 +285,7 @@ function StyleRow({
                 ) : (
                   <button
                     type="button"
-                    className="ui-reset ui-ring sp-bs-style__value"
+                    className="ui-reset ui-ring t-label-s sp-bs-style__value"
                     data-value={field}
                     data-auto={valueFor(field) === undefined || undefined}
                     aria-label={`${s.name} ${VALUE_NAME[field]}: ${displayFor(field)}`}
@@ -292,7 +294,7 @@ function StyleRow({
                     {displayFor(field)}
                   </button>
                 )}
-              </React.Fragment>
+              </span>
             ))}
           </span>
           <RowMenu groups={groups} label={label} />

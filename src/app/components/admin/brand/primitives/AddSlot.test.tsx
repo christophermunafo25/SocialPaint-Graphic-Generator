@@ -25,4 +25,15 @@ describe("AddSlot", () => {
     fireEvent.change(input, { target: { files: [file] } });
     expect(onFiles).toHaveBeenCalledWith([file]);
   });
+
+  it("draws the tile and row looks with the label in their own text styles", () => {
+    const { rerender, container } = render(
+      <AddSlot variant="tile" label="Add color" detail="Hex or picker" onClick={() => {}} />,
+    );
+    expect(container.querySelector("[data-variant=tile] .sp-bs-add__tile")).toBeTruthy();
+    expect(screen.getByText("Add color").className).toBe("t-label-m");
+    rerender(<AddSlot variant="row" label="Add style" onClick={() => {}} />);
+    expect(container.querySelector("[data-variant=row]")).toBeTruthy();
+    expect(screen.getByText("Add style").className).toBe("t-label-s");
+  });
 });

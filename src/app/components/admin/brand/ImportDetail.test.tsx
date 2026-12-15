@@ -35,7 +35,7 @@ describe("ImportDetail Figma card (PHASE-6 §9 D11)", () => {
   it("not connected: points to Settings › Integrations instead", async () => {
     designImport.isConnected.mockResolvedValueOnce(false);
     render(<ImportDetail brand={brand} />);
-    const link = await screen.findByRole("link", { name: "Connect Figma in Settings" });
+    const link = await screen.findByRole("link", { name: "Connect Figma" });
     expect(link.getAttribute("href")).toBe("/settings/integrations");
     expect(screen.queryByRole("textbox", { name: "Figma file link" })).toBeNull();
     expect(screen.getByText("Choose tokens.json")).toBeTruthy();

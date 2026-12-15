@@ -133,7 +133,7 @@ export function InlineEdit({
           aria-label={`Rename ${label}`}
           onClick={() => onEditingChange(true)}
         >
-          <span className={cx("sp-bs-inline__text", className)} style={style}>
+          <span className={cx("sp-bs-inline__text", className)} style={style} title={value}>
             {value}
           </span>
           <PenIcon size={16} className="ui-icon sp-bs-inline__pencil" aria-hidden />
