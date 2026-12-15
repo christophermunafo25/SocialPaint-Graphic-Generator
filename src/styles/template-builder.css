@@ -800,9 +800,6 @@
 .sp-rail-head__count {
   color: var(--text-secondary);
 }
-.sp-builder__rail--right .sp-builder__rail-body {
-  padding: var(--space-16);
-}
 /* The stage (13:1144): surface/stage edge to edge, the artboard in the
    middle and its controls floating over it. */
 .sp-builder__canvas {
@@ -2301,8 +2298,6 @@
 .sp-hub-bulk__chevron {
   color: var(--text-secondary);
 }
-/* In the editor's inspector the header spans the panel with a border/subtle
-   edge under it (13:1254), and the panel's content starts 16 below. */
 
 /* ── A public link's page (Studio 06 `18:1316`, patterns.md sections 11 and
    12): the 56 top bar, then a 560 settings column on surface/raised beside
@@ -2654,7 +2649,7 @@
 
 .sp-shortcuts__title {
   margin: 0;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .sp-shortcuts__rows {

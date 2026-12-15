@@ -161,13 +161,6 @@ const FIELD_TYPES: Array<{ value: FieldType; label: string }> = [
 const gradientName = (kind: string | undefined) =>
   kind === "radial" ? "Radial gradient" : "Linear gradient";
 
-const SHAPE_KINDS: Array<{ value: NonNullable<TemplateField["shape"]>; label: string }> = [
-  { value: "rect", label: "Rectangle" },
-  { value: "ellipse", label: "Ellipse" },
-  { value: "triangle", label: "Triangle" },
-  { value: "star", label: "Star" },
-];
-
 type TextSizingMode = "free" | "shrink" | "fill";
 
 /** The inspector for the selected element (322:380): its header, then
@@ -752,7 +745,7 @@ export function FieldInspector(props: FieldInspectorProps) {
                 onAlign={(axis, edge) => (axis === "h" ? alignBoxH(edge) : alignBoxV(edge))}
               />
             </PropertyRow>
-            <PropertyRow label="Position">
+            <PropertyRow>
               <NumericField
                 label="X"
                 ariaLabel="X position"
@@ -1161,28 +1154,14 @@ export function FieldInspector(props: FieldInspectorProps) {
         </InspectorSection>
       )}
 
-      {isShape && (
+      {/* A shape's kind is chosen when it is inserted, and its type is a
+      form setting, so neither is in the Design rail (D29). */}
+      {isShape && hasRadius && (
         <InspectorSection id="shape" title="Shape">
           <PropertyGrid>
-            <PropertyRow>
-              <Select
-                ariaLabel="Shape"
-                value={field.shape ?? "rect"}
-                options={SHAPE_KINDS}
-                onSelect={(v) => onChange({ shape: v })}
-              />
-            </PropertyRow>
-            {hasRadius && <PropertyRow label="Corners">{radiusControl}</PropertyRow>}
+            <PropertyRow label="Corners">{radiusControl}</PropertyRow>
           </PropertyGrid>
-          {hasRadius && cornersGrid}
-          <PropertyRow label="Type">
-            <Select
-              ariaLabel="Type"
-              value={field.type}
-              options={FIELD_TYPES}
-              onSelect={changeType}
-            />
-          </PropertyRow>
+          {cornersGrid}
         </InspectorSection>
       )}
 
@@ -1894,20 +1873,32 @@ function AppliedStyle({
   onDetach(): void;
 }) {
   return (
-    <div className="sp-applied-style" title={rules.join("\n")}>
-      <span className="t-compact-value-strong sp-applied-style__ag" aria-hidden>
-        Ag
-      </span>
-      <span className="t-compact-value sp-applied-style__name">{name}</span>
-      <span className="t-compact-value sp-applied-style__spec">{spec}</span>
-      <IconButton
-        variant="ghost"
-        size="xs"
-        icon={UnlinkIcon}
-        label={`Detach ${name}`}
-        title="Detach"
-        onClick={onDetach}
-      />
-    </div>
+    <>
+      <div className="sp-applied-style">
+        <span className="t-compact-value-strong sp-applied-style__ag" aria-hidden>
+          Ag
+        </span>
+        <span className="t-compact-value sp-applied-style__name">{name}</span>
+        <span className="t-compact-value sp-applied-style__spec">{spec}</span>
+        <IconButton
+          variant="ghost"
+          size="xs"
+          icon={UnlinkIcon}
+          label={`Detach ${name}`}
+          title="Detach"
+          onClick={onDetach}
+        />
+      </div>
+      {rules.length > 0 && (
+        <ul className="sp-insp-rules">
+          {rules.map((r) => (
+            <li key={r} className="t-caption-m">
+              <LockIcon size={12} className="ui-icon" aria-hidden />
+              {r}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

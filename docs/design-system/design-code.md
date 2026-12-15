@@ -68,6 +68,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Figma connect form | The field and Connect on one row centered on the field, the error under that row | `.sp-st-token` aligns Connect to the bottom of the field, so an error pushes it down | L11 |
 | Public link row | Copy and More; Revoke inside More as a Danger item (J53) | Copy and Revoke side by side in `SharingSection` | L11 |
 | Blend mode and Constraints (J44) | Blend mode and Constraints pop-ups backed by `TemplateField.blendMode` and `TemplateField.constraints`, with `blendMode` on variant overrides | Not built: both need new properties on the frozen `TemplateField` and a migration, proposed to CJ in L8 | CJ |
+| Text sizing | Shrink, Wrap and Grow (D29) | Grows, Shrinks and Fills: `textSizing` is `free`, `shrink` or `fill`, so there is no Wrap to offer and Fills has no drawn place | CJ |
 | Snap guides Spacing | Spacing shows the gap to a neighbour in a Caption/S pill | Align guides only; `canvasGesture` snaps to edges and centres and measures no gaps | Proposed |
 | Loading, empty and error screens | Every page that loads data has all three on the Screens page, with the code's own titles (D44) | The same copy, per page; the Insights skeleton already matches | L12 |
 | Icon `reorder` | The Form field row and Form panel draw Solar `reorder` | `grip`, the existing drag handle (L2, proposed to CJ) | CJ |

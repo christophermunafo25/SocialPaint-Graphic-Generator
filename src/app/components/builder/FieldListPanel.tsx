@@ -34,8 +34,6 @@ type DragSource =
   | { kind: "group"; groupId: string }
   | { kind: "child"; groupId: string; ref: string };
 
-/** What the member actually sees a control for. Fixed elements and shapes
- * never reach the form. */
 /** What members fill in: the Form panel's rows and its count. */
 export const inForm = (f: TemplateField) => !f.static && f.type !== "shape" && f.type !== "icon";
 

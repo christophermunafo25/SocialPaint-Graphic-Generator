@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { SignedImg } from "../SignedImg";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
 import { dominantEdgeColor } from "@/lib/templates/edgeColor";
@@ -62,19 +62,29 @@ export function BackgroundReflowDialog({
   const image = useSignedUrl(backgroundUrl);
   const [choice, setChoice] = useState<Choice>("keep");
   const [sampling, setSampling] = useState(false);
+  // One decision per dialog: closing while the colour is sampled keeps the
+  // image, and the late sample must not decide a second time.
+  const decided = useRef(false);
+  const decide = (fn: () => void) => {
+    if (decided.current) return;
+    decided.current = true;
+    fn();
+  };
+  const keep = () => decide(onKeep);
 
   const apply = async () => {
-    if (choice === "keep") return onKeep();
-    if (choice === "remove") return onRemove();
+    if (choice === "keep") return keep();
+    if (choice === "remove") return decide(onRemove);
     if (!image.url || sampling) return;
     setSampling(true);
-    onSolid(await dominantEdgeColor(image.url));
+    const hex = await dominantEdgeColor(image.url);
+    decide(() => onSolid(hex));
   };
 
   return (
     <Modal
       open
-      onOpenChange={(next) => !next && onKeep()}
+      onOpenChange={(next) => !next && keep()}
       title="The background image can't change shape"
       titleStyle="card"
       className="sp-reflow-dialog"
@@ -109,12 +119,12 @@ export function BackgroundReflowDialog({
               value: "solid",
               label: "Swap to a solid color from the image's edges",
             },
-            { value: "remove", label: "Remove it (I'll upload a replacement)" },
+            { value: "remove", label: "Remove it and upload a replacement" },
           ]}
         />
       </div>
       <ModalActions>
-        <Button kind="neutral" onClick={onKeep}>
+        <Button kind="neutral" onClick={keep}>
           Cancel
         </Button>
         <Button

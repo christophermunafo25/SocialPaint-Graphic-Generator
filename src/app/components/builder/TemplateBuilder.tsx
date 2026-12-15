@@ -3301,7 +3301,7 @@ export function TemplateBuilder({
                             variant="ghost"
                             size="xs"
                             icon={addOpen ? ChevronDownIcon : ChevronRightIcon}
-                            label="Add an element"
+                            label="Add"
                             aria-expanded={addOpen}
                             aria-controls={addOpen ? "sp-builder-add" : undefined}
                             onClick={() => setAddOpen((o) => !o)}
@@ -3378,9 +3378,9 @@ export function TemplateBuilder({
                         <div className="sp-rail-head">
                           <h2 className="t-compact-section">Form</h2>
                           <span className="t-compact-value sp-rail-head__count">
-                            {draft.fields.filter(inForm).length === 1
-                              ? "1 field"
-                              : `${draft.fields.filter(inForm).length} fields`}
+                            {((n) => (n === 1 ? "1 field" : `${n} fields`))(
+                              draft.fields.filter(inForm).length,
+                            )}
                           </span>
                         </div>
                         <FieldListPanel
@@ -3561,10 +3561,6 @@ export function TemplateBuilder({
                   </ErrorBoundary>
                 </div>
 
-                {/* The canvas size (bottom left) and the zoom (bottom right), as
-                  Small selects (322:379); the checks between them. The size
-                  opens the picker creation uses, for rescaling in place.
-                  Preview keeps the size and reads the zoom (326:924). */}
                 {/* Size switcher (23:503), bottom center: the template's
                   size as a Size item, its shape, name and ratio; it opens
                   the Canvas size pop-up for resizing in place. */}
@@ -3574,7 +3570,7 @@ export function TemplateBuilder({
                     className="ui-reset ui-ring sp-stage-item"
                     data-selected
                     aria-haspopup="dialog"
-                    aria-label={`Canvas size, ${sizeLabel}`}
+                    aria-label={`${classifySize(draft.canvasWidth, draft.canvasHeight).assetType} ${aspectRatioOf(draft.canvasWidth, draft.canvasHeight)}, canvas size ${draft.canvasWidth} × ${draft.canvasHeight}`}
                     title={sizeLabel}
                     onClick={(e) => {
                       const r = e.currentTarget.getBoundingClientRect();
@@ -3816,7 +3812,7 @@ export function TemplateBuilder({
                               swatch={fillSwatchCss(backgroundColor)}
                               swatchLabel={
                                 variantScoped
-                                  ? `Background color of ${selectedVariant?.name ?? ""}`
+                                  ? `Background color of Variation ${(draft.variants ?? []).findIndex((v) => v.id === selectedVariant?.id) + 1}`
                                   : "Background color"
                               }
                               expanded={bgPickerOpen}
