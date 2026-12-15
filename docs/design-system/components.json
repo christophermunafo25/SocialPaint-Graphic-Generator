@@ -1642,7 +1642,7 @@
         "Editing the field here; Edit form opens the editor in Form mode."
       ],
       "api": "Need Required | Optional. Name, Meta (text). Type icon (swap).",
-      "states": "Type tile, name, kind and limits, Required or Optional; border/subtle between rows.",
+      "states": "Type tile 32 on surface/sunken, name, kind and limits, Required (text/primary) or Optional (text/secondary); border/subtle between rows.",
       "accessibility": "A list (ul/li or role=list). Each row's main action is one focusable element; secondary actions are buttons with labels.",
       "tokens": "surface/sunken, border/subtle, Label/M, Body/S.",
       "code": {
@@ -2603,9 +2603,9 @@
       "accessibility": "The row is a link; More is a labelled Icon button.",
       "tokens": "state/hover, surface/stage, Label/M, Body/S.",
       "code": {
-        "component": "AdminTemplates",
-        "file": "src/app/components/admin/AdminTemplates.tsx",
-        "notes": "view=list."
+        "component": "TemplateListRow",
+        "file": "src/app/components/admin/BuilderTemplateCard.tsx",
+        "notes": "view=list; BuilderTemplateCard draws it."
       },
       "composedOf": [
         "Badge",
@@ -3316,7 +3316,7 @@
       "code": {
         "component": "TemplateCard",
         "file": "src/app/components/templates/TemplateCard.tsx",
-        "notes": "BuilderTemplateCard for admins."
+        "notes": "BuilderTemplateCard for admins; its More is a Secondary RowMenu (variant filled)."
       },
       "composedOf": [
         "Preview well",
@@ -3770,7 +3770,7 @@
       },
       "purpose": "The fields members fill and the caption.",
       "use": [
-        "Edit form opens the editor in Form mode."
+        "Edit form opens the editor in Form mode (openInForm, builder/startHandoff.ts)."
       ],
       "avoid": [],
       "api": "No properties.",
@@ -4297,7 +4297,7 @@
       "code": {
         "component": "DevicePreview",
         "file": "src/app/components/admin/DevicePreview.tsx",
-        "notes": "LinkPageEditor."
+        "notes": "TemplateLinkPage."
       },
       "composedOf": [
         "Segmented control",
@@ -4318,7 +4318,7 @@
       },
       "purpose": "A titled group of fields in a focused flow.",
       "use": [
-        "Title Label/L, fields 16 apart, sections 32 apart."
+        "Title Label/L 12 over the fields, fields 24 apart (J39), sections 32 apart."
       ],
       "avoid": [
         "Settings pages: use Settings card."
@@ -4328,8 +4328,8 @@
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "",
       "code": {
-        "component": "LinkPageEditor",
-        "file": "src/app/components/admin/LinkPageEditor.tsx",
+        "component": "TemplateLinkPage",
+        "file": "src/app/components/admin/TemplateLinkPage.tsx",
         "notes": ""
       },
       "composedOf": [

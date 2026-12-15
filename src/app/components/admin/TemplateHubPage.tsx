@@ -22,6 +22,7 @@ import { TemplateThumbnail } from "../TemplateThumbnail";
 import { elementIcon } from "../builder/elementIcons";
 import { linkState } from "./TemplateLinksDialog";
 import { rememberLinkPageReturn } from "./TemplateLinkPage";
+import { openInForm } from "../builder/startHandoff";
 import { useTemplateActions } from "./useTemplateActions";
 import {
   Badge,
@@ -292,10 +293,28 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                 ? rows.map((v) => (
                     <React.Fragment key={v.id}>
                       <div className="sp-hub-matrix__variant">
-                        <span className="t-label-m">{v.name.trim() || "Untitled"}</span>
-                        {v.isDefault && (
-                          <span className="t-caption-m sp-hub-matrix__default">Default</span>
+                        {/* The variation's own background, a data mark; none
+                            when it has no color of its own (an image or a
+                            gradient). */}
+                        {(v.backgroundColor ?? (v.isDefault && template.backgroundColor)) && (
+                          <span
+                            className="sp-hub-matrix__swatch"
+                            style={{
+                              background:
+                                v.backgroundColor ??
+                                (v.isDefault ? template.backgroundColor : undefined),
+                            }}
+                            aria-hidden
+                          />
                         )}
+                        <span className="sp-hub-matrix__name">
+                          <span className="t-label-m sp-hub-matrix__label">
+                            {v.name.trim() || "Untitled"}
+                          </span>
+                          {v.isDefault && (
+                            <span className="t-caption-m sp-hub-matrix__default">Default</span>
+                          )}
+                        </span>
                       </div>
                       {cell(v.id)}
                     </React.Fragment>
@@ -312,6 +331,19 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                   {plural(fields.length, "field")}
                 </span>
               </h2>
+              <div className="sp-hub-card__actions">
+                <Button
+                  kind="ghost"
+                  size="sm"
+                  icon={PenIcon}
+                  onClick={() => {
+                    openInForm(template.id);
+                    navigate({ name: "builder", templateId: template.id });
+                  }}
+                >
+                  Edit form
+                </Button>
+              </div>
             </div>
             {fields.length > 0 ? (
               <ul className="sp-hub-fields">
@@ -326,9 +358,12 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                         <span className="t-label-m">{f.label.trim() || f.fieldKey}</span>
                         <span className="t-caption-m sp-hub-field__kind">{fieldKindLine(f)}</span>
                       </span>
-                      {f.optional && (
-                        <span className="t-caption-m sp-hub-field__need">Optional</span>
-                      )}
+                      <span
+                        className="t-caption-m sp-hub-field__need"
+                        data-need={f.optional ? "optional" : "required"}
+                      >
+                        {f.optional ? "Optional" : "Required"}
+                      </span>
                     </li>
                   );
                 })}
@@ -358,7 +393,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
               </h2>
               {linksReady && published && (
                 <div className="sp-hub-card__actions">
-                  <Button kind="ghost" size="sm" icon={PlusIcon} onClick={() => openLink(null)}>
+                  <Button kind="neutral" size="sm" icon={PlusIcon} onClick={() => openLink(null)}>
                     New link
                   </Button>
                 </div>

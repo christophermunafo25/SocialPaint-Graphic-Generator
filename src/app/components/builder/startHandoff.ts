@@ -30,3 +30,22 @@ export function peekStart(): BuilderStart | null {
 export function clearStart(): void {
   pending = null;
 }
+
+/** The template page's Edit form opens the editor on its Form tab (Hub
+ * card/What members fill, 23:219). Held like a start: it names the
+ * template, and the editor takes it once as it opens that template. */
+let formFor: string | null = null;
+
+export function openInForm(templateId: string): void {
+  formFor = templateId;
+}
+
+/** Whether the editor opening `templateId` should start on Form. Read in a
+ * state initializer, so it is only peeked; clearFormMode drops it. */
+export function peekFormMode(templateId: string | null): boolean {
+  return templateId !== null && formFor === templateId;
+}
+
+export function clearFormMode(): void {
+  formFor = null;
+}

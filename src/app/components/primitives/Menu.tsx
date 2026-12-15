@@ -268,11 +268,15 @@ export function RowMenu({
   label,
   className,
   disabled = false,
+  variant = "ghost",
 }: {
   groups: RowMenuGroup[];
   /** Names the trigger and the menu: "More actions for Montserrat". */
   label: string;
   className?: string;
+  /** Ghost in a row; Secondary (filled) where it sits over a graphic, as
+   * on the admin Template card (21:45). */
+  variant?: "ghost" | "filled";
   /** The trigger disabled, with no menu (the viewer's own row in People). */
   disabled?: boolean;
 }) {
@@ -282,7 +286,7 @@ export function RowMenu({
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
         <IconButton
-          variant="ghost"
+          variant={variant}
           size="sm"
           icon={MoreIcon}
           label={label}
