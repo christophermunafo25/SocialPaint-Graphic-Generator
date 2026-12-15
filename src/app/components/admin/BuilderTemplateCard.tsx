@@ -23,6 +23,7 @@ function Art({ template }: { template: TemplateSchema }) {
   return (
     <span
       className="sp-tbcard__art"
+      aria-hidden
       style={{ "--fit-ratio": template.canvasWidth / template.canvasHeight } as React.CSSProperties}
     >
       <span className="sp-tbcard__overscan">
@@ -69,15 +70,6 @@ function GridCard({ template, exports, menu, onOpen }: CardProps) {
   const meta = templateMetaLine(template);
   return (
     <article className="sp-tbcard" aria-labelledby={nameId}>
-      <span className="sp-tbcard__preview" aria-hidden>
-        <Art template={template} />
-      </span>
-      <RowMenu
-        groups={menu}
-        label={`More actions for ${name}`}
-        variant="filled"
-        className="sp-tbcard__menu"
-      />
       <div className="sp-tbcard__meta">
         <div className="sp-tbcard__text">
           <h3 className="t-label-m sp-tbcard__name">
@@ -115,6 +107,25 @@ function GridCard({ template, exports, menu, onOpen }: CardProps) {
           </div>
         )}
       </div>
+      {/* Drawn first (CSS order) but read after the name, so the keyboard
+          reaches the card's own action before More. More sits on the
+          fitted graphic's top-right corner, whatever its shape. */}
+      <span className="sp-tbcard__preview">
+        <span
+          className="sp-tbcard__fit"
+          style={
+            { "--fit-ratio": template.canvasWidth / template.canvasHeight } as React.CSSProperties
+          }
+        >
+          <Art template={template} />
+          <RowMenu
+            groups={menu}
+            label={`More actions for ${name}`}
+            variant="filled"
+            className="sp-tbcard__menu"
+          />
+        </span>
+      </span>
     </article>
   );
 }
@@ -129,6 +140,8 @@ function TemplateListRow({ template, exports, menu, onOpen }: CardProps) {
   const published = template.status === "published";
   const meta = templateMetaLine(template);
   const ago = editedAgo(template.updatedAt, new Date());
+  const edited = ago ? `Edited ${ago}` : "";
+  const dots = variationDots(template);
   return (
     <article className="sp-tbrow" aria-labelledby={nameId}>
       <span className="sp-tbrow__thumb" aria-hidden>
@@ -152,14 +165,21 @@ function TemplateListRow({ template, exports, menu, onOpen }: CardProps) {
           </span>
         )}
       </span>
+      {dots.length > 0 && (
+        <span className="sp-tbcard__dots sp-tbrow__dots" aria-hidden>
+          {dots.map((color, i) => (
+            <span key={i} className="sp-tbcard__dot" style={{ background: color }} />
+          ))}
+        </span>
+      )}
       <span className="t-body-s sp-tbrow__cell sp-tbrow__cell--size">
         {template.canvasWidth} × {template.canvasHeight}
       </span>
       <span className="t-body-s sp-tbrow__cell sp-tbrow__cell--exports">
         {exports !== null ? exportsLine(exports) : ""}
       </span>
-      <span className="t-body-s sp-tbrow__cell sp-tbrow__cell--edited">
-        {ago ? `Edited ${ago}` : ""}
+      <span className="t-body-s sp-tbrow__cell sp-tbrow__cell--edited" title={edited || undefined}>
+        {edited}
       </span>
       <span className="sp-tbrow__status">
         <Badge tone={published ? "positive" : "neutral"}>{published ? "Published" : "Draft"}</Badge>

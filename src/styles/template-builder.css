@@ -144,7 +144,7 @@
 }
 .sp-tb-grid[data-view="list"] {
   grid-template-columns: 1fr;
-  gap: var(--space-8);
+  gap: 0;
 }
 .sp-tb-empty {
   margin-top: var(--space-48);
@@ -153,9 +153,9 @@
 /* ── The card: the library's Template card for admins (21:45) ──
    A card on surface/card with Elevation/Card and its edge: border/raised,
    stroke/thin at the top and bottom and a hairline at the sides (CJ,
-   2026-12-14), at radius/card with 8 around. A square well on
-   surface/stage at radius/xl holds the template at its own ratio; 16 under
-   it the meta row. The name is the card's button, stretched over the whole
+   2026-12-14), at radius/card with 8 around. A square frame holds the
+   whole graphic at its own ratio and radius/xl, with no well (J50); 16
+   under it the meta row. The name is the card's button, stretched over the whole
    card; the menu sits above it. Hover lifts the card to Elevation/Card
    hover at once, with no animation (J54), and shows a Secondary More on the
    graphic's top-right corner, so nothing moves. */
@@ -205,6 +205,7 @@
    ratio on the card's own surface, with no well (J50), so a grid of mixed
    shapes keeps even rows, as the library's one grid does. */
 .sp-tbcard__preview {
+  order: -1;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -221,6 +222,14 @@
 }
 .sp-tbcard .sp-tbcard__art {
   border-radius: var(--radius-xl);
+}
+/* The fitted graphic's own box, so More can sit on its corner. */
+.sp-tbcard__fit {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  aspect-ratio: var(--fit-ratio);
+  width: min(100cqw, 100cqh * var(--fit-ratio));
 }
 .sp-tbcard__art::after {
   content: "";
@@ -295,8 +304,8 @@
    it always. */
 .sp-tbcard__menu {
   position: absolute;
-  top: var(--space-16);
-  right: var(--space-16);
+  top: var(--space-8);
+  right: var(--space-8);
   z-index: 1;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -319,9 +328,6 @@
    its size, exports and last edit in Body/S (80, 96 and 112 wide), its
    status (96) and More. Hover is state/hover; the name's button covers
    the row. Narrower, the three cells give way to the name. */
-.sp-tb-grid[data-view="list"] {
-  gap: 0;
-}
 .sp-tbrow {
   position: relative;
   box-sizing: border-box;
@@ -364,8 +370,13 @@
 }
 .sp-tbrow__cell {
   flex: none;
+  overflow: hidden;
   color: var(--text-secondary);
   white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-tbrow__dots {
+  flex: none;
 }
 .sp-tbrow__cell--size {
   width: 80px; /* as drawn */
@@ -1898,6 +1909,7 @@
   min-height: 240px; /* a card's rough height while it loads */
   background: var(--surface-skeleton);
   box-shadow: none;
+  border-color: transparent;
 }
 .sp-hub-card__head {
   display: flex;
@@ -1939,7 +1951,7 @@
   align-items: center;
 }
 .sp-hub-matrix[data-rows] {
-  grid-template-columns: minmax(80px, 92px) minmax(0, 140px);
+  grid-template-columns: minmax(96px, 128px) minmax(0, 140px);
 }
 .sp-hub-matrix__size {
   display: flex;

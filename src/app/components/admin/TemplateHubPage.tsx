@@ -293,16 +293,20 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                 ? rows.map((v) => (
                     <React.Fragment key={v.id}>
                       <div className="sp-hub-matrix__variant">
-                        {/* The variation's own background, a data mark. */}
-                        <span
-                          className="sp-hub-matrix__swatch"
-                          style={{
-                            background:
-                              v.backgroundColor ??
-                              (v.isDefault ? template.backgroundColor : undefined),
-                          }}
-                          aria-hidden
-                        />
+                        {/* The variation's own background, a data mark; none
+                            when it has no color of its own (an image or a
+                            gradient). */}
+                        {(v.backgroundColor ?? (v.isDefault && template.backgroundColor)) && (
+                          <span
+                            className="sp-hub-matrix__swatch"
+                            style={{
+                              background:
+                                v.backgroundColor ??
+                                (v.isDefault ? template.backgroundColor : undefined),
+                            }}
+                            aria-hidden
+                          />
+                        )}
                         <span className="sp-hub-matrix__name">
                           <span className="t-label-m sp-hub-matrix__label">
                             {v.name.trim() || "Untitled"}
