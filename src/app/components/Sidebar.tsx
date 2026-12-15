@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { ChevronDownIcon, SettingsIcon, SidebarIcon } from "@/app/components/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useRouter, type Route } from "../router";
@@ -76,7 +76,7 @@ export function navFor(role: "admin" | "member"): NavDef[] {
 
 const ROLE_LABEL = { admin: "Admin", member: "Member" } as const;
 
-function useAccount() {
+export function useAccount() {
   const { company, role, user } = useAuth();
   const source = user?.email ?? company?.name ?? "?";
   const initials = source
@@ -219,18 +219,14 @@ function SidebarAccount({
   );
 }
 
-/** App-shell navigation. At 1024 and wider: the Sidebar (10:189), flush on
- * surface/shell with a border/subtle hairline on its right, open at
- * layout/sidebar-width (240) or collapsed to the 68 rail of icons. Narrower: no
- * rail, a slim top bar with the lockup and a menu button,
- * the nav dropping down over a scrim (no frame draws it; it keeps its
- * earlier behavior on the new tokens). SocialPaint product UI: tenant
- * brand kits never recolour it. */
+/** The Sidebar (10:189), at 1024 and wider: flush on surface/shell with a
+ * border/subtle hairline on its right, open at layout/sidebar-width (240)
+ * or collapsed to the 68 rail of icons. Below 1024 the phone shell's Tab
+ * bar and Phone header take its place (AppShell, L13). SocialPaint product
+ * UI: tenant brand kits never recolour it. */
 export function Sidebar() {
   const { role } = useAuth();
   const { route, navigate } = useRouter();
-  const [isNarrow, setIsNarrow] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
-  const [menuOpen, setMenuOpen] = useState(false);
   // Collapse state lives in ChromeContext: the template editor borrows the
   // rail for as long as it is open, and hands it back untouched.
   const { sidebarCollapsed, setSidebarCollapsed } = useChrome();
@@ -239,28 +235,7 @@ export function Sidebar() {
   // animates on first paint.
   const [animate, setAnimate] = useState(false);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    const onChange = () => {
-      setIsNarrow(mq.matches);
-      setMenuOpen(false);
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  // Escape closes the mobile menu.
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
-  const go = (target: Route) => {
-    navigate(target);
-    setMenuOpen(false);
-  };
+  const go = (target: Route) => navigate(target);
   const home: Route = { name: role === "admin" ? "adminTemplates" : "portal" };
   const items = navFor(role);
   const openSettings = () => go({ name: "settings" });
@@ -321,59 +296,6 @@ export function Sidebar() {
       </>
     );
   };
-
-  // ── Narrow: top bar + drop-down navigation ──────────────────────────────
-  if (isNarrow) {
-    return (
-      <>
-        {menuOpen && (
-          <div className="sp-mobilebar__scrim" onClick={() => setMenuOpen(false)} aria-hidden />
-        )}
-        <header className="sp-mobilebar" data-menu-open={menuOpen || undefined}>
-          <div className="sp-mobilebar__row">
-            <button
-              className="sp-shell-logo"
-              onClick={() => go(home)}
-              aria-label="SocialPaint home"
-            >
-              <BrandLockup height={18} />
-            </button>
-            <div className="sp-mobilebar__end">
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-expanded={menuOpen}
-                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-                data-open={menuOpen}
-                className="sp-nav-toggle sp-mobilebar__toggle"
-              >
-                <span aria-hidden className="sp-nav-toggle__bar sp-nav-toggle__bar--top" />
-                <span aria-hidden className="sp-nav-toggle__bar sp-nav-toggle__bar--mid" />
-                <span aria-hidden className="sp-nav-toggle__bar sp-nav-toggle__bar--bot" />
-              </button>
-            </div>
-          </div>
-
-          {/* The drop-down panel, sliding down from under the bar. Collapsed,
-              the nav is clipped, not gone: without visibility its buttons
-              would stay in the tab order and the accessibility tree. */}
-          <div className="sp-mobilebar__drawer" data-open={menuOpen || undefined}>
-            <div className="sp-mobilebar__clip">
-              <nav aria-label="Primary" className="sp-mobilebar__nav">
-                <WorkspaceSwitcher
-                  collapsed={false}
-                  onOpenWorkspaceSettings={openWorkspaceSettings}
-                />
-                <div className="sp-shell-nav">{navRows(false, "sp-nav-m")}</div>
-                <div className="sp-mobilebar__account">
-                  <SidebarAccount collapsed={false} onOpenSettings={openSettings} />
-                </div>
-              </nav>
-            </div>
-          </div>
-        </header>
-      </>
-    );
-  }
 
   // ── Desktop: the Sidebar ────────────────────────────────────────────────
   const collapsed = sidebarCollapsed;

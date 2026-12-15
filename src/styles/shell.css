@@ -23,14 +23,14 @@
     --page-pad: var(--space-32);
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   :root {
     --page-pad: var(--space-24);
     /* The bar's 56 row and the notch inset it carries as padding. */
     --chrome-top: calc(56px + env(safe-area-inset-top, 0px));
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   :root {
     --page-pad: var(--space-16);
   }
@@ -112,7 +112,7 @@
    what the links leave (Generate Start). The footer carries the
    home-indicator inset, so a page's content above it takes none
    (--frame-inset-bottom, read by the pages' bottom padding). */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-frame__head {
     padding: var(--space-24) var(--page-pad) 0;
   }
@@ -149,7 +149,7 @@
     margin-top: var(--space-4);
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-frame[data-foot] {
     --frame-inset-bottom: 0px;
     display: flex;
@@ -580,130 +580,6 @@
 .sp-shell-account__detail {
   color: var(--text-secondary);
 }
-/* ── The mobile bar (below 1024; no frame draws it) ──
-   The lockup, the theme toggle and the menu button in a 56 row, sticky
-   at the top, with the nav dropping down from under it over a scrim. At
-   rest it wears a frosted fade over the page (constant rather than
-   scroll-gated: on bare page it is invisible). The ramp is in px, solid
-   until 32 from the skirt's end, because the bar's height moves with the
-   safe-area inset. Open, the panel takes surface/raised and its hairline
-   and drops the fade. */
-.sp-mobilebar {
-  position: sticky;
-  top: 0;
-  z-index: 200; /* the drawer layer, as socialpaint.css's --z-drawer */
-  width: 100%;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  border-bottom: var(--stroke-hairline) solid transparent;
-  background: transparent;
-}
-.sp-mobilebar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -28px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--surface-shell) calc(100% - 32px), transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to bottom, black calc(100% - 32px), transparent);
-}
-.sp-mobilebar[data-menu-open] {
-  background: var(--surface-raised);
-  border-bottom-color: var(--border-subtle);
-}
-.sp-mobilebar[data-menu-open]::before {
-  content: none;
-}
-/* One layer under the bar, so the open menu's scrim covers the page's
-   sticky chrome (the filter bar's 100, --z-sticky) too. */
-.sp-mobilebar__scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 199;
-  background: var(--surface-scrim);
-}
-.sp-mobilebar__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 56px;
-  padding-inline: var(--space-16);
-}
-.sp-mobilebar__end {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-/* The menu button, size/control-lg (40). */
-.sp-mobilebar__toggle {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-  padding: 0;
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-/* The drop-down: rows 0fr to 1fr. Shut, the nav is held visible until the
-   collapse finishes, and hidden at once on the way open. */
-.sp-mobilebar__drawer {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--motion-duration-base) var(--motion-easing-standard);
-}
-.sp-mobilebar__drawer[data-open] {
-  grid-template-rows: 1fr;
-}
-.sp-mobilebar__clip {
-  overflow: hidden;
-  visibility: hidden;
-  transition: visibility 0s linear var(--motion-duration-base);
-}
-.sp-mobilebar__drawer[data-open] .sp-mobilebar__clip {
-  visibility: visible;
-  transition: visibility 0s;
-}
-/* dvh, not vh: mobile browser chrome shrinks the visual viewport, and the
-   last nav item must stay reachable under the bar and the notch inset. */
-.sp-mobilebar__nav {
-  max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px));
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-12) var(--space-12);
-}
-/* The switcher is as tall as the nav rows here. */
-.sp-mobilebar__nav > .sp-shell-switcher {
-  height: var(--size-control-lg);
-  margin-bottom: var(--space-8);
-}
-.sp-mobilebar__account {
-  margin-top: var(--space-12);
-  padding-top: var(--space-12);
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
-}
-/* Touch reaches the bar and the drawer, so they hold the menu button's
-   size/control-lg (40): the home lockup (18 tall), the nav rows (8 apart, groups 24 apart) and the account row's
-   Settings. The glyphs
-   keep their size (mobile pass, 2026-11-30). */
-.sp-mobilebar__row .sp-shell-logo {
-  align-items: center;
-  min-height: var(--size-control-lg);
-}
-.sp-mobilebar__account .ui-iconbtn[data-size] {
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-}
-.sp-mobilebar__nav .ui-nav-item {
-  height: var(--size-control-lg);
-}
-
 /* ── Settings: the rail (8:678) and the section column ──
    200 wide, 32 from the section column at desktop width; above it on
    narrow screens. */

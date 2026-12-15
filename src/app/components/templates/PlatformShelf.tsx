@@ -4,6 +4,12 @@ import type { TemplateGroup } from "@/lib/templates/groups";
 import { Button, SectionHeading } from "../primitives";
 import { TemplateCard } from "./TemplateCard";
 import { useEdgeFade } from "./useEdgeFade";
+import { useViewportRange } from "@/lib/viewport";
+
+/** Below 1024 a shelf is a grid of two rows with no sideways scroll
+ * (Phone/Home 2054:161): two across on a phone, three on a tablet, and
+ * View all for the rest. */
+const NARROW_ROW = { phone: 2, tablet: 3 } as const;
 
 /**
  * One shelf of the library (6010:2084): its title and View all, over a
@@ -25,6 +31,7 @@ export function PlatformShelf({
 }) {
   const { templates } = group;
   const { ref, atStart, atEnd } = useEdgeFade<HTMLDivElement>([templates.length]);
+  const range = useViewportRange();
 
   return (
     <section className="sp-lib-shelf" aria-labelledby={`shelf-${group.id}`}>
@@ -46,25 +53,33 @@ export function PlatformShelf({
         }
       />
 
-      <div
-        className="sp-lib-rail"
-        data-at-start={atStart || undefined}
-        data-at-end={atEnd || undefined}
-      >
-        <div
-          ref={ref}
-          className="ui-ring sp-lib-rail__track sp-lib-shelf__track"
-          tabIndex={0}
-          role="group"
-          aria-label={`${group.label} templates`}
-        >
-          {templates.map((t) => (
-            <div key={t.id} className="sp-lib-shelf__item">
-              <TemplateCard template={t} frame={group.frame} onOpen={onOpen} />
-            </div>
+      {range !== "desktop" ? (
+        <div className="sp-lib-shelf__grid" role="group" aria-label={`${group.label} templates`}>
+          {templates.slice(0, NARROW_ROW[range] * 2).map((t) => (
+            <TemplateCard key={t.id} template={t} frame={group.frame} onOpen={onOpen} />
           ))}
         </div>
-      </div>
+      ) : (
+        <div
+          className="sp-lib-rail"
+          data-at-start={atStart || undefined}
+          data-at-end={atEnd || undefined}
+        >
+          <div
+            ref={ref}
+            className="ui-ring sp-lib-rail__track sp-lib-shelf__track"
+            tabIndex={0}
+            role="group"
+            aria-label={`${group.label} templates`}
+          >
+            {templates.map((t) => (
+              <div key={t.id} className="sp-lib-shelf__item">
+                <TemplateCard template={t} frame={group.frame} onOpen={onOpen} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

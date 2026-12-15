@@ -2679,7 +2679,7 @@
       "purpose": "One choice or destination in a phone list or sheet.",
       "use": [
         "Sheet options (Trailing Check on the current one).",
-        "The More tab and phone Settings (Trailing Chevron).",
+        "The Profile and Studio tabs and phone Settings (Trailing Chevron).",
         "Quick edit elements with their current value."
       ],
       "avoid": [
@@ -2693,7 +2693,7 @@
       "code": {
         "component": "TouchRow",
         "file": "src/app/components/mobile/TouchRow.tsx",
-        "notes": "new in L13."
+        "notes": "TouchList frames a group (4 padding, radius/card)."
       },
       "composedOf": []
     },
@@ -2711,17 +2711,17 @@
         "Inside Tab bar only."
       ],
       "avoid": [
-        "More than three items without a decision.",
+        "More than four items without a decision.",
         "Color alone for the current tab."
       ],
       "api": "State Default | Selected. Label (text). Icon (swap).",
-      "states": "The icon (20) sits in a 48 by 28 indicator at radius/full; Selected fills it with state/selected and sets the Label/XS label on text/primary, Default leaves it clear on text/secondary. The whole column is the target, at least 56 tall.",
+      "states": "Icon only: the icon at 24 on icon/active in every state, in a 48 slot; the current item sits in a state/selected pill at radius/full. The label is the item's accessible name.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "state/selected, text/primary, text/secondary, Label/XS, radius/full.",
+      "tokens": "state/selected, icon/active, radius/full.",
       "code": {
         "component": "TabBar",
         "file": "src/app/components/mobile/TabBar.tsx",
-        "notes": "one button per item, aria-current=page on the current one."
+        "notes": "one link per item, aria-current=page on the current one."
       },
       "composedOf": []
     },
@@ -2736,12 +2736,12 @@
       },
       "purpose": "The top of a phone screen.",
       "use": [
-        "Root on a tab root (Home, Generate, More): Title/Page.",
+        "Root on a tab root (Home, Generate, Studio, Profile): Title/Page.",
         "Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.",
         "At most two icon actions, 12 apart so each keeps a 44 target."
       ],
       "avoid": [
-        "The logo or the theme toggle (Appearance lives in More).",
+        "The logo or the theme toggle (Appearance lives in Profile).",
         "A primary text button: commit actions go in the Action bar."
       ],
       "api": "Kind Root | Pushed. Title (text). Show action 1, Show action 2 (boolean); each action is an Icon button with its Icon swapped.",
@@ -2783,7 +2783,7 @@
       "code": {
         "component": "ActionBar",
         "file": "src/app/components/mobile/ActionBar.tsx",
-        "notes": ""
+        "notes": "Download on the fill page and the public link, Publish in Quick edit."
       },
       "composedOf": [
         "Button",
@@ -3202,15 +3202,15 @@
       },
       "purpose": "Phone and tablet navigation below 1024.",
       "use": [
-        "Home, Generate and More on every tab root and on screens pushed from them.",
-        "More holds the workspace, the Studio areas for admins (Creator, Brand Studio, Insights), Settings, Appearance and the account."
+        "Members: Home, Generate and Profile. Admins: Home, Generate, Studio and Profile.",
+        "Studio holds Create templates, Brand Studio and Insights; Profile holds the account, the workspace, Settings, Appearance and the legal links."
       ],
       "avoid": [
         "Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.",
-        "A fourth tab without a decision."
+        "A fifth tab without a decision."
       ],
-      "api": "Active Home | Generate | More.",
-      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/glass (J40), 4 padding, 12 in from the screen edges, holding three equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
+      "api": "Active Home | Generate | Studio | Profile.",
+      "states": "Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/full, 4 padding, 12 in from the screen edges, holding equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "surface/shell at 65% (J48), Elevation/Glass, radius/glass.",
       "code": {
@@ -3247,7 +3247,7 @@
       "code": {
         "component": "Sheet",
         "file": "src/app/components/mobile/Sheet.tsx",
-        "notes": "Menu and Select render as a Sheet when the pointer is coarse and the viewport is under 768."
+        "notes": "Menu, RowMenu and Select render as a Sheet when the pointer is coarse and the viewport is under 768."
       },
       "composedOf": [
         "Touch row",
@@ -5072,9 +5072,9 @@
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "space/12, space/16, space/20.",
       "code": {
-        "component": "BrandTemplatesPage",
-        "file": "src/app/components/templates/",
-        "notes": "phone layout in L13."
+        "component": "Portal",
+        "file": "src/app/components/Portal.tsx",
+        "notes": "each size a grid of up to two rows below 1024 (PlatformShelf), Search in the Phone header."
       },
       "composedOf": [
         "Phone header",
@@ -5108,9 +5108,9 @@
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "surface/stage, radius/card, space/16, space/20.",
       "code": {
-        "component": "TemplateFillPage",
-        "file": "src/app/components/templates/",
-        "notes": "PublicLinkPage for Public link."
+        "component": "TemplateUsePage",
+        "file": "src/app/components/TemplateUsePage.tsx",
+        "notes": "TemplateFill below 1024 puts Download in the Action bar; PublicFillView for Public link."
       },
       "composedOf": [
         "Phone header",
@@ -5144,7 +5144,7 @@
       "tokens": "",
       "code": {
         "component": "GeneratePage",
-        "file": "src/app/components/generate/",
+        "file": "src/app/components/generate/GeneratePage.tsx",
         "notes": "phone layout in L13."
       },
       "composedOf": [
@@ -5191,7 +5191,7 @@
       "route": "/generate/:id"
     },
     {
-      "name": "Phone/More",
+      "name": "Phone/Profile",
       "layer": "pattern",
       "group": "Mobile",
       "status": "Spec",
@@ -5199,21 +5199,55 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2056:527"
       },
-      "purpose": "Everything that is not a tab, on a phone.",
+      "purpose": "The account, the workspace, Settings and Appearance on a phone.",
       "use": [
-        "The workspace (opens the workspace Sheet), Studio for admins (Creator, Brand Studio, Insights), Settings and Appearance (System, Light, Dark), the account row, then Terms of Service and Privacy Policy.",
-        "Members see the workspace, Settings, Appearance and the account."
+        "Account card (36 avatar, Label/L name, Caption/M role) to Settings, Account; the workspace card opens the switcher Sheet.",
+        "A list card with Settings and Appearance (its value is the theme, the same store Settings, Account writes), then the legal links."
       ],
       "avoid": [
-        "Terms and Privacy at the foot of every app screen: they live here."
+        "A second theme control: Appearance reads and writes the one Settings holds.",
+        "Studio areas: they live in the Studio tab."
       ],
       "api": "No properties.",
       "states": "Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "border/card, radius/xl, space/24.",
       "code": {
-        "component": "MoreScreen",
-        "file": "src/app/components/mobile/MoreScreen.tsx",
+        "component": "ProfileScreen",
+        "file": "src/app/components/mobile/ProfileScreen.tsx",
+        "notes": "new in L13; replaces More."
+      },
+      "composedOf": [
+        "Phone header",
+        "Touch row",
+        "Avatar",
+        "Tab bar"
+      ],
+      "route": "/profile"
+    },
+    {
+      "name": "Phone/Studio",
+      "layer": "pattern",
+      "group": "Mobile",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "2149:1859"
+      },
+      "purpose": "The admin areas on a phone.",
+      "use": [
+        "One list card: Create templates, Brand Studio and Insights, each a Touch row with a chevron."
+      ],
+      "avoid": [
+        "Members: they have no Studio tab."
+      ],
+      "api": "No properties.",
+      "states": "Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.",
+      "accessibility": "A labelled region (aria-labelledby its title).",
+      "tokens": "border/card, radius/xl, space/24.",
+      "code": {
+        "component": "StudioScreen",
+        "file": "src/app/components/mobile/StudioScreen.tsx",
         "notes": "new in L13."
       },
       "composedOf": [
@@ -5222,7 +5256,7 @@
         "Avatar",
         "Tab bar"
       ],
-      "route": "More tab"
+      "route": "/studio"
     },
     {
       "name": "Phone/Quick edit",
@@ -5248,7 +5282,7 @@
       "code": {
         "component": "QuickEdit",
         "file": "src/app/components/mobile/QuickEdit.tsx",
-        "notes": "replaces the \"needs a bigger screen\" block in L13."
+        "notes": "replaces the \"needs a bigger screen\" block below 1024 (App.tsx routes builder to it)."
       },
       "composedOf": [
         "Phone header",

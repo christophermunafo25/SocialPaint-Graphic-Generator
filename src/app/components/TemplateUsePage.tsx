@@ -10,7 +10,9 @@ import { ErrorState } from "./ErrorState";
 import { TemplateFill } from "./TemplateFill";
 import { TemplateLinksDialog } from "./admin/TemplateLinksDialog";
 import { Page } from "./layout/Page";
-import { Button, PageHeader, Skeleton } from "./primitives";
+import { Button, PageHeader, RowMenu, Skeleton } from "./primitives";
+import { usePhoneHeader } from "./mobile/phoneChrome";
+import { useNarrowViewport } from "@/lib/viewport";
 
 /** Member self-service flow. Loads the template through the authenticated
  * store, then hands it to the shared fill surface — the same component the
@@ -23,6 +25,39 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   const template = templateState.status === "ready" ? templateState.data : null;
   const [values, setValues] = useState<FieldValues>({});
   const [sharing, setSharing] = useState(false);
+  const narrow = useNarrowViewport();
+  const canShare = role === "admin";
+  const canBulkFill = role === "admin" && template?.status === "published";
+  // Below 1024 the Phone header carries the template's name, with Bulk fill
+  // and Public link in its More menu (Phone/Fill, 2054:335).
+  usePhoneHeader({
+    title: template?.name,
+    actions:
+      template && (canBulkFill || canShare) ? (
+        <RowMenu
+          label="More actions"
+          size="md"
+          groups={[
+            {
+              items: [
+                ...(canBulkFill
+                  ? [
+                      {
+                        label: "Bulk fill",
+                        icon: GridIcon,
+                        onSelect: () => navigate({ name: "bulk", templateId: template.id }),
+                      },
+                    ]
+                  : []),
+                ...(canShare
+                  ? [{ label: "Public link", icon: LinkIcon, onSelect: () => setSharing(true) }]
+                  : []),
+              ],
+            },
+          ]}
+        />
+      ) : undefined,
+  });
 
   if (templateState.status === "loading") {
     // The fill page's shape (header, stage, panel), so nothing jumps when
@@ -95,14 +130,12 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
    * for them, not merely disabled. Draft templates have nothing to share
    * yet, and the dialog says so rather than the button vanishing without
    * explanation. */
-  const canShare = role === "admin";
-  /** Bulk fill follows the same rule: admin-only, and only once there is a
+  /* Bulk fill follows the same rule: admin-only, and only once there is a
    * published template to fill. A draft has nothing to run forty times. */
-  const canBulkFill = role === "admin" && template.status === "published";
 
   // The page is form only (new brand, PLAN.md decision 9): no way into the
   // template chat from here.
-  const header = (
+  const header = narrow ? undefined : (
     <PageHeader
       crumbs={[
         { label: "Home", onClick: () => navigate({ name: "portal" }) },

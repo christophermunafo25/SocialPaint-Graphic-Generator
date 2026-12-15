@@ -78,7 +78,7 @@ export interface DetailsPanelProps {
   isEdited?(fieldKey: string): boolean;
   caption?: DetailsCaption | null;
   /** The footer's buttons. */
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
   /** Above the footer's row, full width (Generate's Save to library). */
   footerLead?: React.ReactNode;
   /** The form the fields sit in, for focusFirstInvalid; it is also the
@@ -147,14 +147,17 @@ export function DetailsPanel({
     copiedTimer.current = window.setTimeout(() => setCopied(false), CONFIRM_MS);
   };
 
-  const foot = footerLead ? (
-    <div className="sp-details__footer">
-      {footerLead}
+  // Below 1024 the fill page moves its buttons to the Action bar and
+  // passes no footer, so nothing is drawn here.
+  const foot =
+    footer == null && !footerLead ? null : footerLead ? (
+      <div className="sp-details__footer">
+        {footerLead}
+        <div className="sp-details__foot">{footer}</div>
+      </div>
+    ) : (
       <div className="sp-details__foot">{footer}</div>
-    </div>
-  ) : (
-    <div className="sp-details__foot">{footer}</div>
-  );
+    );
 
   return (
     <section

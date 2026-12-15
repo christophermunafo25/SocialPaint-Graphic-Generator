@@ -56,3 +56,8 @@ export function resolveSettingsSection(
   const visible = settingsSectionsFor(viewer);
   return visible.some((s) => s.key === requested) ? requested! : settingsFallback(viewer.role);
 }
+
+/** Each section's name, for the phone's header. */
+export const SETTINGS_SECTION_LABEL = Object.fromEntries(
+  SETTINGS_SECTION_DEFS.map((s) => [s.key, s.label]),
+) as Record<SettingsSection, string>;

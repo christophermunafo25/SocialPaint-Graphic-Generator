@@ -17,7 +17,10 @@ import { buildSearchIndex, searchTemplates } from "@/lib/templates/searchIndex";
 import { useRouter } from "../router";
 import { Page } from "./layout/Page";
 import { ErrorState } from "./ErrorState";
-import { Button, PageHeader, SectionHeading } from "./primitives";
+import { Button, IconButton, PageHeader, SectionHeading } from "./primitives";
+import { SearchIcon } from "@/app/components/icons";
+import { usePhoneHeader } from "./mobile/phoneChrome";
+import { useNarrowViewport } from "@/lib/viewport";
 import { LibrarySearch } from "./templates/LibrarySearch";
 import { PlatformFilter } from "./templates/PlatformFilter";
 import { PlatformShelf } from "./templates/PlatformShelf";
@@ -59,6 +62,24 @@ export function Portal() {
 
   // ── URL is the source of truth ──────────────────────────────────────────
   const query = (route.name === "portal" && route.q) || "";
+
+  // Below 1024 Search is the Phone header's action (Phone/Home 2054:161):
+  // it opens the field across the row above the chips, focused, and the
+  // field leaves again once it closes empty.
+  const narrow = useNarrowViewport();
+  const [searching, setSearching] = useState(false);
+  const showSearch = !narrow || searching || query !== "";
+  usePhoneHeader({
+    actions: narrow ? (
+      <IconButton
+        variant="ghost"
+        icon={SearchIcon}
+        label="Search templates"
+        selected={showSearch || undefined}
+        onClick={() => setSearching(true)}
+      />
+    ) : undefined,
+  });
   const rawPlatform = route.name === "portal" ? route.platform : undefined;
 
   const setState = (next: { platform?: PlatformId | null; q?: string }, replace = false) =>
@@ -196,7 +217,15 @@ export function Portal() {
     <Page bleed header={<PageHeader title="Home" />}>
       {!empty && (
         <div className="sp-lib-filterbar">
-          <LibrarySearch value={query} onChange={(q) => setState({ q }, true)} />
+          {showSearch && (
+            <LibrarySearch
+              className="sp-lib-search--row"
+              value={query}
+              onChange={(q) => setState({ q }, true)}
+              startOpen={narrow}
+              onClosed={() => setSearching(false)}
+            />
+          )}
           {catalog.length > 0 && (
             <PlatformFilter
               allLabel="All templates"

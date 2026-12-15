@@ -18,6 +18,7 @@ import { seedStarterTemplates } from "@/lib/templates/starters/seed";
 import { consumeSeedNotice } from "@/lib/templates/starters/seedNotice";
 import { useRouter, type LibrarySort, type Route } from "../../router";
 import { Page } from "../layout/Page";
+import { usePhoneHeader } from "../mobile/phoneChrome";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { LibrarySearch } from "../templates/LibrarySearch";
 import { toCatalogTemplate } from "@/lib/templates/catalog";
@@ -197,11 +198,10 @@ export function AdminTemplates() {
     }
   };
 
-  // The editor works from 1024 wide; narrower, New template goes straight
-  // to it, which says so, rather than to a page whose result it can't open.
+  // The editor works from 1024 wide; narrower, templates open in Quick
+  // edit and there is no New template (L13).
   const viewportOk = useViewportAtLeast(BUILDER_MIN_VIEWPORT_PX);
-  const openNewTemplate = () =>
-    navigate(viewportOk ? { name: "newTemplate" } : { name: "builder", templateId: null });
+  const openNewTemplate = () => navigate({ name: "newTemplate" });
   const openHub = (t: TemplateSchema) => navigate({ name: "templateHub", templateId: t.id });
 
   const ready = templatesState.status === "ready";
@@ -214,6 +214,26 @@ export function AdminTemplates() {
         .join(" · ")
     : undefined;
 
+  const moreMenu = (
+    <Menu
+      align="end"
+      aria-label="More actions"
+      trigger={
+        <IconButton variant="outline" icon={MoreIcon} label="More actions" busy={restoring} />
+      }
+    >
+      <MenuItem
+        icon={UndoIcon}
+        disabled={restoring || !kit}
+        onSelect={() => setConfirmingRestore(true)}
+      >
+        Restore starters
+      </MenuItem>
+    </Menu>
+  );
+  // Below 1024 More sits in the Phone header (L13).
+  usePhoneHeader({ actions: viewportOk ? undefined : moreMenu });
+
   const header = (
     <PageHeader
       title="Create templates"
@@ -223,24 +243,14 @@ export function AdminTemplates() {
           {/* A rare action, in a menu beside the one primary, so the header
               keeps one short button row (spacing audit finding 5, CJ,
               2026-12-12). */}
-          <Menu
-            align="end"
-            aria-label="More actions"
-            trigger={
-              <IconButton variant="outline" icon={MoreIcon} label="More actions" busy={restoring} />
-            }
-          >
-            <MenuItem
-              icon={UndoIcon}
-              disabled={restoring || !kit}
-              onSelect={() => setConfirmingRestore(true)}
-            >
-              Restore starters
-            </MenuItem>
-          </Menu>
-          <Button ref={newButton} kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
-            New template
-          </Button>
+          {viewportOk && moreMenu}
+          {/* Building stays on the desktop: below 1024 a template opens in
+              Quick edit, and there is no New template (L13). */}
+          {viewportOk && (
+            <Button ref={newButton} kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
+              New template
+            </Button>
+          )}
         </>
       }
     />
@@ -289,9 +299,11 @@ export function AdminTemplates() {
           title="Create your first template"
           className="sp-tb-empty"
           action={
-            <Button kind="neutral" icon={PlusIcon} onClick={openNewTemplate}>
-              New template
-            </Button>
+            viewportOk ? (
+              <Button kind="neutral" icon={PlusIcon} onClick={openNewTemplate}>
+                New template
+              </Button>
+            ) : undefined
           }
         />
       ) : (

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DevAuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { SupabaseAuthProvider } from "@/lib/auth/SupabaseAuthProvider";
 import { stores } from "@/lib/stores";
@@ -32,10 +32,13 @@ import { NewTemplatePage } from "./components/admin/NewTemplatePage";
 import { TemplateHubPage } from "./components/admin/TemplateHubPage";
 import { TemplateLinkPage } from "./components/admin/TemplateLinkPage";
 import { TemplateBuilder } from "./components/builder/TemplateBuilder";
+import { QuickEdit } from "./components/mobile/QuickEdit";
+import { useNarrowViewport } from "@/lib/viewport";
 import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
 import { SettingsAdmin } from "./components/admin/SettingsAdmin";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { PhoneTabScreen } from "./components/mobile/PhoneTabScreen";
 import { setMonitoringContext } from "@/lib/monitoring";
 
 /** The primitives sheet (/dev/ui). A production build replaces
@@ -117,6 +120,35 @@ function useCanvaOAuthReturn(companyId: string | undefined) {
 function Onboarding({ inApp }: { inApp: boolean }) {
   const services = useOnboardingServices();
   return <OnboardingFlow services={services} inApp={inApp} />;
+}
+
+/** The builder's route. Below 1024 a template opens in Quick edit (L13),
+ * chosen when the route mounts, so a window that narrows never unmounts a
+ * builder holding unsaved edits (the builder shows its own gate instead).
+ * Quick edit hands over to the builder when the window widens, unless it
+ * holds unpublished changes. */
+function BuilderRoute({
+  templateId,
+  reflow,
+}: {
+  templateId: string | null;
+  reflow: string | null;
+}) {
+  const narrow = useNarrowViewport();
+  const [quick, setQuick] = useState(() => narrow && !!templateId);
+  const [quickDirty, setQuickDirty] = useState(false);
+  useEffect(() => {
+    if (quick && !narrow && !quickDirty) setQuick(false);
+  }, [quick, narrow, quickDirty]);
+  if (quick && templateId) {
+    return <QuickEdit templateId={templateId} onDirtyChange={setQuickDirty} />;
+  }
+  return (
+    // The editor fills Main with its own bar and regions.
+    <Page kind="bare">
+      <TemplateBuilder templateId={templateId} reflowParam={reflow} />
+    </Page>
+  );
 }
 
 function Screen() {
@@ -299,17 +331,14 @@ function Screen() {
           </Page>
         )}
         {!gated && route.name === "builder" && (
-          // The editor fills Main with its own bar and regions. Keyed: the
-          // builder's saved-id and wizard state assume one template per
-          // mount, and create-a-version navigates builder → builder (the
-          // freshly duplicated copy).
-          <Page kind="bare">
-            <TemplateBuilder
-              key={route.templateId ?? "new"}
-              templateId={route.templateId}
-              reflowParam={route.reflow ?? null}
-            />
-          </Page>
+          // Keyed: the builder's saved-id and wizard state assume one
+          // template per mount, and create-a-version navigates builder →
+          // builder (the freshly duplicated copy).
+          <BuilderRoute
+            key={route.templateId ?? "new"}
+            templateId={route.templateId}
+            reflow={route.reflow ?? null}
+          />
         )}
         {!gated && route.name === "brandStudio" && (
           <BrandStudio category={route.category} surface={route.surface} />
@@ -326,6 +355,12 @@ function Screen() {
         {/* Not admin-only: members reach Account (and their workspaces).
             The page gates its own sections (settingsSections.ts). */}
         {route.name === "settings" && <SettingsAdmin section={route.section} />}
+        {/* The phone's Profile and Studio tabs (L13); at 1024 and wider
+            the Sidebar holds both, and these addresses open Settings ›
+            Account and Create templates. */}
+        {(route.name === "profile" || (!gated && route.name === "studio")) && (
+          <PhoneTabScreen tab={route.name} />
+        )}
       </ErrorBoundary>
     </AppShell>
   );

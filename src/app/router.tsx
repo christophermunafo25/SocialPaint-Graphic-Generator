@@ -130,6 +130,14 @@ export type Route =
       platform?: PlatformId;
     }
   | { name: "settings"; section?: SettingsSection }
+  /** The phone's Profile and Studio tabs (PHASE-L13, Phone/Profile
+   * 2056:527 and Phone/Studio 2149:1859): the signed-in person, the
+   * workspace, Settings, Appearance and the legal links; and, for admins,
+   * Create templates, Brand Studio and Insights. At 1024 and wider the
+   * Sidebar holds both, so App opens Settings › Account and Create
+   * templates there instead. */
+  | { name: "profile" }
+  | { name: "studio" }
   /** The primitives sheet and the Figma Interaction states table
    * (docs/design/new-look/PHASE-2.md). Development builds only: urlToRoute
    * never returns it when import.meta.env.DEV is false. */
@@ -236,6 +244,10 @@ export function routeToUrl(route: Route): string {
     }
     case "settings":
       return route.section ? `/settings/${route.section}` : "/settings";
+    case "profile":
+      return "/profile";
+    case "studio":
+      return "/studio";
     case "devUi":
       return "/dev/ui";
     case "devAuth": {
@@ -399,6 +411,10 @@ export function urlToRoute(pathname: string, search: string): Route {
         return { name: "settings", section: tail as SettingsSection };
       }
       return { name: "settings" };
+    case "profile":
+      return { name: "profile" };
+    case "studio":
+      return { name: "studio" };
     case "dev":
       // Read at call time so a test can stub it; a production build
       // replaces it with false and drops this branch.
@@ -454,6 +470,7 @@ const ADMIN_ONLY: ReadonlySet<Route["name"]> = new Set([
   "builder",
   "brandStudio",
   "dashboard",
+  "studio",
 ]);
 
 /** The screen a route shows for a role: the route's own, or the gallery for

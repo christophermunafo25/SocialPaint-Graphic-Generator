@@ -1,3 +1,5 @@
+import { ActionBar } from "../components/mobile/ActionBar";
+import { useNarrowViewport } from "@/lib/viewport";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicWorkspace } from "@/lib/publicLink/client";
@@ -74,6 +76,8 @@ export function PublicFillView({
   actions,
 }: PublicFillViewProps) {
   const titleId = useId();
+  /** Below 1024 Download is the Action bar's (Phone/Fill, 2054:459). */
+  const narrow = useNarrowViewport();
   const looks = template.variants ?? [];
   const author = useMemo(() => postAuthor(formFields, values), [formFields, values]);
   const ratio = template.canvasWidth / template.canvasHeight;
@@ -123,10 +127,14 @@ export function PublicFillView({
             {caption && <CaptionField value={caption.value} onChange={caption.onChange} />}
           </form>
         </div>
-        <div className="sp-pub__foot">
-          {footerLead}
-          <div className="sp-pub__actions">{actions}</div>
-        </div>
+        {narrow ? (
+          footerLead && <div className="sp-pub__foot">{footerLead}</div>
+        ) : (
+          <div className="sp-pub__foot">
+            {footerLead}
+            <div className="sp-pub__actions">{actions}</div>
+          </div>
+        )}
       </section>
 
       <section className="sp-pub__stage" aria-label="Preview">
@@ -206,6 +214,7 @@ export function PublicFillView({
           <FooterLinks className="sp-pub__legal" />
         </footer>
       </section>
+      {narrow && <ActionBar label="Download">{actions}</ActionBar>}
     </div>
   );
 }
