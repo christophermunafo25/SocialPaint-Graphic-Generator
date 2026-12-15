@@ -287,8 +287,12 @@ body[data-sp-gesture] * {
 
 /* The pan/zoom window. It clips; the artboard inside it carries its own
    clip so bleeding content crops exactly as it exports. The builder's stage
-   behind it is the pasteboard. */
+   behind it is the pasteboard. It is its own stacking context: the guides,
+   draw preview and selection toolbar inside it stack in the 9998 to 10001
+   range, and isolated they stay under the app's dialogs (400) and popovers
+   (500) instead of covering them. */
 .sp-canvas-viewport {
+  isolation: isolate;
   overscroll-behavior: none;
 }
 
