@@ -23,14 +23,14 @@
     --page-pad: var(--space-32);
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   :root {
     --page-pad: var(--space-24);
     /* The bar's 56 row and the notch inset it carries as padding. */
     --chrome-top: calc(56px + env(safe-area-inset-top, 0px));
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   :root {
     --page-pad: var(--space-16);
   }
@@ -112,7 +112,7 @@
    what the links leave (Generate Start). The footer carries the
    home-indicator inset, so a page's content above it takes none
    (--frame-inset-bottom, read by the pages' bottom padding). */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-frame__head {
     padding: var(--space-24) var(--page-pad) 0;
   }
@@ -149,7 +149,7 @@
     margin-top: var(--space-4);
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-frame[data-foot] {
     --frame-inset-bottom: 0px;
     display: flex;

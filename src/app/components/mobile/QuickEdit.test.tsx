@@ -51,10 +51,10 @@ const TEMPLATE: TemplateSchema = {
 };
 
 const COMPANY = { id: "c1", name: "Acme" } as Company;
-const renderQuickEdit = () =>
+const renderQuickEdit = (onDirtyChange?: (dirty: boolean) => void) =>
   render(
     <AuthContext.Provider value={{ company: COMPANY, role: "admin" } as unknown as AuthState}>
-      <QuickEdit templateId="t1" />
+      <QuickEdit templateId="t1" onDirtyChange={onDirtyChange} />
     </AuthContext.Provider>,
   );
 
@@ -92,5 +92,52 @@ describe("QuickEdit", () => {
     expect(payload.status).toBe("published");
     expect(payload.fields[0].staticValue).toBe("See you there");
     expect(payload).not.toHaveProperty("id");
+  });
+
+  it("keeps Publish off until something changes on a published template", async () => {
+    const onDirty = vi.fn();
+    renderQuickEdit(onDirty);
+    const publish = await screen.findByRole("button", { name: "Publish" });
+    expect((publish as HTMLButtonElement).disabled).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: /Headline/ }));
+    await userEvent.type(screen.getByRole("textbox"), " now");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+    expect(onDirty).toHaveBeenLastCalledWith(true);
+  });
+
+  it("asks before publishing a draft", async () => {
+    stores.templates.get.mockResolvedValue({ ...TEMPLATE, status: "draft" });
+    renderQuickEdit();
+    await userEvent.click(await screen.findByRole("button", { name: "Publish" }));
+    expect(stores.templates.update).not.toHaveBeenCalled();
+    const dialog = screen.getByRole("dialog", { name: "Publish this template?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Publish" }));
+    expect(stores.templates.update).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes a fixed text a variation overrides to that variation", async () => {
+    stores.templates.get.mockResolvedValue({
+      ...TEMPLATE,
+      variants: [
+        { id: "v1", name: "1", isDefault: true, overrides: {} },
+        { id: "v2", name: "2", overrides: { headline: { staticValue: "Hola" } } },
+      ],
+    });
+    renderQuickEdit();
+    await userEvent.click(await screen.findByRole("radio", { name: "Variation 2" }));
+    const row = screen.getByRole("button", { name: /Headline/ });
+    expect(row.textContent).toContain("Hola");
+    await userEvent.click(row);
+    const area = within(screen.getByRole("dialog", { name: "Headline" })).getByRole("textbox");
+    await userEvent.clear(area);
+    await userEvent.type(area, "Adios");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.click(screen.getByRole("button", { name: "Publish" }));
+    const payload = stores.templates.update.mock.calls[0][1];
+    expect(payload.variants[1].overrides.headline.staticValue).toBe("Adios");
+    expect(payload.fields[0].staticValue).toBe("I'll be there");
   });
 });

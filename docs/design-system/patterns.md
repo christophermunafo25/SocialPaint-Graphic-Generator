@@ -84,5 +84,5 @@ Below 1024 the Sidebar gives way to the Tab bar and Phone header (`foundations.m
 | `/studio` (admins) | [Phone/Studio](components/patterns.md#phone-studio) | Tab bar, Studio active |
 | `/template-builder/:id` | [Phone/Quick edit](components/patterns.md#phone-quick-edit) | Focused: Back, Action bar |
 
-Screens pushed from a tab keep the Tab bar with their tab active (Generate history, a Settings section). Every Menu and Select becomes a [Sheet](components/organisms.md#sheet). New template is hidden below 1024.
+Screens pushed from a tab keep the Tab bar with their tab active (Generate history, a Settings section). On a phone with a coarse pointer every Menu and Select becomes a [Sheet](components/organisms.md#sheet). New template is hidden below 1024.
 

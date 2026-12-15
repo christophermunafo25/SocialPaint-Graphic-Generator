@@ -615,7 +615,7 @@
 
 /* Narrower than the dialog's two columns: the categories run across the
    top as a row that scrolls. */
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .sp-size {
     flex-direction: column;
     gap: var(--space-16);
@@ -2538,7 +2538,7 @@
 }
 /* Below 1024 the settings and the preview stack and the page scrolls as
    one, the preview 24 under the settings at the room it has. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-linkpage {
     height: auto;
   }

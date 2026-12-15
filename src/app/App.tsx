@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DevAuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { SupabaseAuthProvider } from "@/lib/auth/SupabaseAuthProvider";
 import { stores } from "@/lib/stores";
@@ -122,9 +122,36 @@ function Onboarding({ inApp }: { inApp: boolean }) {
   return <OnboardingFlow services={services} inApp={inApp} />;
 }
 
-function Screen() {
-  // Below 1024 a template opens in Quick edit, not the builder (L13).
+/** The builder's route. Below 1024 a template opens in Quick edit (L13),
+ * chosen when the route mounts, so a window that narrows never unmounts a
+ * builder holding unsaved edits (the builder shows its own gate instead).
+ * Quick edit hands over to the builder when the window widens, unless it
+ * holds unpublished changes. */
+function BuilderRoute({
+  templateId,
+  reflow,
+}: {
+  templateId: string | null;
+  reflow: string | null;
+}) {
   const narrow = useNarrowViewport();
+  const [quick, setQuick] = useState(() => narrow && !!templateId);
+  const [quickDirty, setQuickDirty] = useState(false);
+  useEffect(() => {
+    if (quick && !narrow && !quickDirty) setQuick(false);
+  }, [quick, narrow, quickDirty]);
+  if (quick && templateId) {
+    return <QuickEdit templateId={templateId} onDirtyChange={setQuickDirty} />;
+  }
+  return (
+    // The editor fills Main with its own bar and regions.
+    <Page kind="bare">
+      <TemplateBuilder templateId={templateId} reflowParam={reflow} />
+    </Page>
+  );
+}
+
+function Screen() {
   const { loading, error, retry, company, role, user, backend } = useAuth();
   const brand = useBrand();
   const { route } = useRouter();
@@ -303,21 +330,15 @@ function Screen() {
             />
           </Page>
         )}
-        {!gated && route.name === "builder" && narrow && route.templateId && (
-          <QuickEdit key={route.templateId} templateId={route.templateId} />
-        )}
-        {!gated && route.name === "builder" && !(narrow && route.templateId) && (
-          // The editor fills Main with its own bar and regions. Keyed: the
-          // builder's saved-id and wizard state assume one template per
-          // mount, and create-a-version navigates builder → builder (the
-          // freshly duplicated copy).
-          <Page kind="bare">
-            <TemplateBuilder
-              key={route.templateId ?? "new"}
-              templateId={route.templateId}
-              reflowParam={route.reflow ?? null}
-            />
-          </Page>
+        {!gated && route.name === "builder" && (
+          // Keyed: the builder's saved-id and wizard state assume one
+          // template per mount, and create-a-version navigates builder →
+          // builder (the freshly duplicated copy).
+          <BuilderRoute
+            key={route.templateId ?? "new"}
+            templateId={route.templateId}
+            reflow={route.reflow ?? null}
+          />
         )}
         {!gated && route.name === "brandStudio" && (
           <BrandStudio category={route.category} surface={route.surface} />

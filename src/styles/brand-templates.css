@@ -303,7 +303,7 @@
 
 /* ── Below 768 the library's rails bleed to the screen edge (.sp-page--bleed
    drops the page's side padding); text and grids keep a 16 gutter. ── */
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .sp-page--bleed .sp-lib-body {
     --_lib-gutter: var(--space-16);
   }
@@ -824,7 +824,7 @@
   padding: 0;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-pub {
     flex-direction: column;
   }
@@ -893,7 +893,7 @@
    than 480, then the panel, then Terms and Privacy at the page's foot
    (decision 14). The preview column steps aside so its links can follow
    the panel. Below 1024 the document scrolls. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-fill {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -924,7 +924,7 @@
    the footer's height: 12, a Large button and 20, and on the public link
    its status line too (a Caption/M line, under 12) with the 8 under it.
    The app frame's own stacked column from 1024 (below) does not stick. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   html:has(.sp-fill__details) {
     --_fill-foot: calc(var(--space-12) + var(--size-control-lg) + var(--space-20));
     scroll-padding-bottom: calc(var(--_fill-foot) + var(--space-32) + var(--dev-banner-h, 0px));
@@ -1198,7 +1198,7 @@
   margin: calc(var(--space-8) - var(--space-20)) 0 0;
   color: var(--text-secondary);
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-details__fields {
     overflow: visible;
   }

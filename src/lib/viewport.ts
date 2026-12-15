@@ -23,8 +23,13 @@ const matches = (query: string): boolean =>
     ? window.matchMedia(query).matches
     : false;
 
+/** One subscribe function per query, so useSyncExternalStore keeps its
+ * subscription across renders. */
+const subscribers = new Map<string, (onChange: () => void) => () => void>();
 function subscribe(query: string) {
-  return (onChange: () => void) => {
+  const known = subscribers.get(query);
+  if (known) return known;
+  const fn = (onChange: () => void) => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return () => {};
     }
@@ -32,6 +37,8 @@ function subscribe(query: string) {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   };
+  subscribers.set(query, fn);
+  return fn;
 }
 
 /** Whether a media query matches, kept live. */

@@ -22,6 +22,9 @@ export interface SheetProps {
   /** The control that opens it. Radix hands it aria-expanded and gives
    * focus back to it on close. */
   trigger?: React.ReactElement;
+  /** Set true before closing when the chosen action moves focus itself
+   * (it opens an editor), so the Sheet leaves focus where it lands. */
+  skipReturnFocus?: React.MutableRefObject<boolean>;
 }
 
 /** Sheet (Figma 2053:197): a panel that rises from the bottom of a phone
@@ -38,6 +41,7 @@ export function Sheet({
   children,
   kind = "options",
   returnFocus,
+  skipReturnFocus,
   closeLabel = "Close",
   className,
   trigger,
@@ -76,6 +80,11 @@ export function Sheet({
           aria-describedby={undefined}
           style={drag > 0 ? { transform: `translateY(${drag}px)` } : undefined}
           onCloseAutoFocus={(e) => {
+            if (skipReturnFocus?.current) {
+              skipReturnFocus.current = false;
+              e.preventDefault();
+              return;
+            }
             const target = returnFocus?.current;
             if (!target?.isConnected) return;
             e.preventDefault();

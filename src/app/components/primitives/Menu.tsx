@@ -153,8 +153,11 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
         disabled={disabled}
         className={className}
         onClick={() => {
-          sheet.close();
-          onSelect?.(new Event("select"));
+          // As in the dropdown, an onSelect that prevents the default keeps
+          // the menu open.
+          const event = new Event("select", { cancelable: true });
+          onSelect?.(event);
+          if (!event.defaultPrevented) sheet.close();
         }}
       />
     );
@@ -318,7 +321,7 @@ function SheetRowMenuItems({ groups }: { groups: RowMenuGroup[] }) {
               disabled={item.disabled}
               data-destructive={item.destructive || undefined}
               onClick={() => {
-                sheet?.close();
+                sheet?.close({ keepFocus: item.movesFocus });
                 item.onSelect();
               }}
             />

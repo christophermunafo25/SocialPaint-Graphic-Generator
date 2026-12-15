@@ -6,7 +6,8 @@
 
    The ranges are written the same way everywhere, as src/lib/viewport.ts
    names them: phones `(max-width: 767.98px)`, tablets and phones
-   `(max-width: 1023.98px)`, the desktop `(min-width: 1024px)`. Tokens and
+   `(max-width: 1023.98px)`, the desktop `(min-width: 1024px)`; a few
+   layouts keep a narrower step inside the phone range (599, 479). Tokens and
    .t-* classes only; z-index is not a Figma token, so the layers are
    numbers, as in primitives.css.
    ========================================================================== */
@@ -157,8 +158,9 @@
     backdrop-filter: none;
   }
 }
+/* Quick edit keeps its bar if the window widens with changes unpublished. */
 @media (min-width: 1024px) {
-  .sp-action-bar {
+  .sp-action-bar:not(.sp-action-bar--keep) {
     display: none;
   }
 }
@@ -435,8 +437,10 @@
   }
   /* Icon buttons (32), Chips (28) and Color dots (24) keep their drawn
      size with a 44 hit area padded round them (J29). */
-  :is(.ui-iconbtn, .ui-chip, .ui-platform-chip, .ui-color-dot, .sp-tab-bar__item):not(
-    [data-context="editor"] *
+  /* :where keeps this at zero specificity, so a control placed absolute
+     (an Upload's Remove, a Text area's Copy) stays where it is. */
+  :where(.ui-iconbtn, .ui-chip, .ui-platform-chip, .ui-color-dot, .sp-tab-bar__item):where(
+    :not([data-context="editor"] *)
   ) {
     position: relative;
   }
@@ -667,14 +671,20 @@
 }
 /* The 44 hit areas reach past controls at the screen's edge; they must not
    widen the page. clip, not hidden, so nothing inside stops sticking. */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (pointer: coarse) {
   .sp-appshell > .sp-main {
     overflow-x: clip;
   }
 }
 
-/* Insights below 768: the filters are Chips in one row that scrolls
-   sideways, as the library's are; Export CSV is the Phone header's. */
+/* Insights below 1024: Export CSV is the Phone header's. */
+@media (max-width: 1023.98px) {
+  .sp-in-filters > .sp-in-export {
+    display: none;
+  }
+}
+/* Below 768 the filters are Chips in one row that scrolls sideways, as the
+   library's are. */
 @media (max-width: 767.98px) {
   .sp-in-filters {
     display: flex;
@@ -690,7 +700,8 @@
   .sp-in-filters > .sp-in-filter-chip {
     flex: none;
   }
-  .sp-in-filters > .sp-in-export {
-    display: none;
-  }
+}
+/* A dimmed Select option keeps its dimmed label in a Sheet. */
+.sp-touch-row[data-dimmed] .sp-touch-row__label {
+  color: var(--text-secondary);
 }

@@ -260,7 +260,7 @@ optgroup {
 }
 
 /* Color editors open as a sheet at the window's foot below 1024. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   [data-radix-popper-content-wrapper]:has(> .sp-color-pop) {
     position: fixed !important;
     inset: auto 0 0 0 !important;
@@ -299,7 +299,7 @@ body[data-sp-gesture] * {
    (useFullViewport), so every other route keeps the document scroll. At
    1024 and wider the app frame already holds every page to the window
    (shell.css), so these rules stand down there. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   html[data-sp-fullscreen],
   html[data-sp-fullscreen] body {
     height: 100%;
@@ -587,7 +587,7 @@ input[type="radio"] {
    (Sidebar.tsx matchMedia), so it fires at 1023. With no rail, the
    nav-to-content relationship is vertical: 24px under the sticky 56px
    header instead of the desktop 48px top. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-page {
     /* Bottom keeps the 64px rhythm, plus the home-indicator inset where
        the frame's footer links don't carry it (--frame-inset-bottom). */
@@ -595,7 +595,7 @@ input[type="radio"] {
       calc(var(--space-64) + var(--frame-inset-bottom, env(safe-area-inset-bottom, 0px)));
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   /* Brand Templates mobile gutter model (2026-09 frames, C5): the page
      drops its horizontal padding so the RAILS bleed to the screen edge,
      and the 16px gutter moves onto the children so TEXT stays inset. A
@@ -1070,7 +1070,7 @@ html:has(.sp-chat-page[data-state="thread"]),
 .sp-chat-stage .sp-chat-editor__graphic {
   border-radius: var(--radius-lg);
 }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .sp-chat-stage {
     padding: var(--space-16);
   }

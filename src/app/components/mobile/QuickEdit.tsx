@@ -5,7 +5,12 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
-import { applyVariant, getVariant, hasVariants, variationColor } from "@/lib/templates/variants";
+import {
+  applyVariantToFields,
+  getVariant,
+  hasVariants,
+  variationColor,
+} from "@/lib/templates/variants";
 import { useRouter } from "../../router";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ErrorState } from "../ErrorState";
@@ -53,7 +58,15 @@ function editables(fields: TemplateField[]): Editable[] {
  * before leaving unpublished changes. Saving goes through the same store
  * call the builder uses (stores.templates.update).
  */
-export function QuickEdit({ templateId }: { templateId: string }) {
+export function QuickEdit({
+  templateId,
+  onDirtyChange,
+}: {
+  templateId: string;
+  /** Told when unpublished changes appear or go, so the route can keep
+   * Quick edit on screen while they exist (App.tsx). */
+  onDirtyChange?(dirty: boolean): void;
+}) {
   const { company } = useAuth();
   const { kit, assets } = useBrand();
   const { navigate } = useRouter();
@@ -76,7 +89,20 @@ export function QuickEdit({ templateId }: { templateId: string }) {
   const [leaving, setLeaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [toast, setToast] = useState<{ message: string; n: number } | null>(null);
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
+  // Reload and closing the tab ask too, as the builder does.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   const back = () => navigate({ name: "templateHub", templateId });
   usePhoneHeader({
@@ -93,9 +119,10 @@ export function QuickEdit({ templateId }: { templateId: string }) {
   });
 
   const look = draft ? getVariant(draft, variantId) : undefined;
-  // What each element shows in the chosen variation.
+  // What each element shows in the chosen variation; one it hides is not
+  // listed.
   const rows = useMemo(
-    () => (draft ? editables(draft.fields.map((f) => applyVariant(f, look))) : []),
+    () => (draft ? editables(applyVariantToFields(draft.fields, look)) : []),
     [draft, look],
   );
 
@@ -106,6 +133,17 @@ export function QuickEdit({ templateId }: { templateId: string }) {
           title="We couldn't load this template."
           detail="Check your connection and try again."
           onRetry={loaded.retry}
+        />
+      </Page>
+    );
+  }
+  if (loaded.status === "ready" && !loaded.data) {
+    return (
+      <Page>
+        <ErrorState
+          title="We couldn't find this template."
+          detail="It may have been deleted, or you may not have access to it."
+          onRetry={() => window.location.reload()}
         />
       </Page>
     );
@@ -129,9 +167,11 @@ export function QuickEdit({ templateId }: { templateId: string }) {
   const writeField = (fieldId: string, patch: Partial<TemplateField>) => {
     setDraft((d) => {
       if (!d) return d;
+      // Overrides are keyed by the field's fieldKey, not its id.
+      const key = d.fields.find((f) => f.id === fieldId)?.fieldKey;
       const v = getVariant(d, variantId);
-      const override = v?.overrides[fieldId];
-      if (v && override && "staticValue" in patch && override.staticValue !== undefined) {
+      const override = key ? v?.overrides[key] : undefined;
+      if (v && key && override && "staticValue" in patch && override.staticValue !== undefined) {
         return {
           ...d,
           variants: (d.variants ?? []).map((x) =>
@@ -140,7 +180,7 @@ export function QuickEdit({ templateId }: { templateId: string }) {
                   ...x,
                   overrides: {
                     ...x.overrides,
-                    [fieldId]: { ...override, staticValue: patch.staticValue },
+                    [key]: { ...override, staticValue: patch.staticValue },
                   },
                 }
               : x,
@@ -174,12 +214,23 @@ export function QuickEdit({ templateId }: { templateId: string }) {
     }
   };
 
+  /** A draft goes out to the team only after a yes. */
+  const requestPublish = () => {
+    if (!dirty && draft.status === "published") return;
+    if (draft.status !== "published") setConfirmingPublish(true);
+    else void publish();
+  };
   const publish = async () => {
     if (!company || publishing) return;
     setPublishing(true);
     try {
       const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = draft;
-      const payload: NewTemplateInput = { ...rest, companyId: company.id, status: "published" };
+      const payload: NewTemplateInput = {
+        ...rest,
+        companyId: company.id,
+        status: "published",
+        name: rest.name.trim() || "Untitled template",
+      };
       const saved = await stores.templates.update(draft.id, payload);
       setDraft(saved);
       setDirty(false);
@@ -199,6 +250,7 @@ export function QuickEdit({ templateId }: { templateId: string }) {
     top: `${((box.anchor === "center" ? box.y - box.height / 2 : box.y) / draft.canvasHeight) * 100}%`,
     width: `${(box.width / draft.canvasWidth) * 100}%`,
     height: `${(box.height / draft.canvasHeight) * 100}%`,
+    transform: box.rotation ? `rotate(${box.rotation}deg)` : undefined,
   };
 
   const graphic = (
@@ -275,10 +327,11 @@ export function QuickEdit({ templateId }: { templateId: string }) {
         )}
       </div>
 
-      <ActionBar label="Publish">
+      <ActionBar label="Publish" className="sp-action-bar--keep">
         <Button
           kind="primary"
-          onClick={() => void publish()}
+          onClick={requestPublish}
+          disabled={!dirty && draft.status === "published"}
           aria-disabled={publishing || undefined}
           aria-busy={publishing || undefined}
         >
@@ -315,7 +368,7 @@ export function QuickEdit({ templateId }: { templateId: string }) {
           onClose={() => setChoosingImage(null)}
           title="Replace image"
           assets={pickableAssets(assets)}
-          selectedUrl={draft.fields.find((f) => f.id === choosingImage)?.staticValue}
+          selectedUrl={rows.find((r) => r.field.id === choosingImage)?.value || undefined}
           onPickAsset={(asset) => {
             writeField(choosingImage, { staticValue: asset.url });
             setChoosingImage(null);
@@ -328,6 +381,19 @@ export function QuickEdit({ templateId }: { templateId: string }) {
           accept="image/png,image/jpeg,image/svg+xml,image/webp"
         />
       )}
+
+      <ConfirmDialog
+        open={confirmingPublish}
+        title="Publish this template?"
+        description="It goes live on Home for your team."
+        confirmLabel="Publish"
+        tone="primary"
+        onCancel={() => setConfirmingPublish(false)}
+        onConfirm={() => {
+          setConfirmingPublish(false);
+          void publish();
+        }}
+      />
 
       <ConfirmDialog
         open={leaving}

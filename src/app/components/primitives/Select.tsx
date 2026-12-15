@@ -227,20 +227,25 @@ export function Select<T extends string>({
         }
       >
         <div className="sp-touch-list" role="listbox" aria-label={ariaLabel}>
-          {options.map((o) => (
-            <TouchRow
-              key={o.value}
-              role="option"
-              aria-selected={o.value === value}
-              aria-label={o.ariaLabel}
-              lead={o.icon}
-              label={o.label}
-              trailing={o.value === value ? "check" : "none"}
-              onClick={() => {
-                onSelect(o.value);
-                setOpen(false);
-              }}
-            />
+          {options.map((o, i) => (
+            <React.Fragment key={o.value}>
+              {o.group && o.group !== options[i - 1]?.group && (
+                <div className="ui-menu-label t-label-xs">{o.group}</div>
+              )}
+              <TouchRow
+                data-dimmed={o.dimmed || undefined}
+                role="option"
+                aria-selected={o.value === value}
+                aria-label={o.ariaLabel}
+                lead={o.icon}
+                label={o.label}
+                trailing={o.value === value ? "check" : "none"}
+                onClick={() => {
+                  onSelect(o.value);
+                  setOpen(false);
+                }}
+              />
+            </React.Fragment>
           ))}
           {menuCaption && <p className="ui-menu__caption t-caption-m">{menuCaption}</p>}
         </div>
