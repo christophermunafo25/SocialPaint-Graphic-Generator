@@ -672,9 +672,9 @@ function ChipsGroup() {
 }
 
 const NAV = [
-  { id: "templates", label: "Brand Templates", icon: BrandTemplatesIcon },
+  { id: "templates", label: "Home", icon: BrandTemplatesIcon },
   { id: "generate", label: "Generate", icon: GenerateIcon },
-  { id: "insights", label: "Insights & Analytics", icon: InsightsIcon },
+  { id: "insights", label: "Insights", icon: InsightsIcon },
 ];
 const RAIL = [
   { id: "workspace", label: "Workspace", icon: BuildingIcon },
@@ -758,10 +758,7 @@ function NavigationGroup() {
         <Toast message="Link copied" />
       </div>
       <div className="dev-ui-sheet__stack" style={{ width: 640 }}>
-        <PageHeader
-          title="Insights & Analytics"
-          actions={<Button kind="neutral">Export CSV</Button>}
-        />
+        <PageHeader title="Insights" actions={<Button kind="neutral">Export CSV</Button>} />
         <PageHeader
           crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
           status="All changes saved"

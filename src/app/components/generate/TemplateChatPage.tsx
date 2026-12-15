@@ -92,7 +92,7 @@ export function TemplateChatPage({
     return { kind: "ready", template, initial };
   }, [companyId, configured, openedId, templateId]);
 
-  // Unavailable: the fill page, as the Brand Templates cards fall back.
+  // Unavailable: the fill page, as the Home cards fall back.
   useEffect(() => {
     if (!configured) navigate({ name: "template", templateId }, { replace: true });
   }, [configured, navigate, templateId]);

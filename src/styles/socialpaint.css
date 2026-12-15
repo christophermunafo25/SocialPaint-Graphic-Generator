@@ -416,50 +416,7 @@ input[type="radio"] {
 }
 
 /* --- Upload interactions ---------------------------------------------------
-   Shared motion for every file-upload surface (drop zones, file chips,
-   upload progress). Interaction pattern from the BYQ drop-zone gem; colors,
-   type, and radii stay in this design system (border/focus and
-   state/selected for the drag "pop"). */
-.sp-dropzone {
-  transform: scale(1);
-  transition:
-    border-color 0.25s ease,
-    color 0.25s ease,
-    background 0.25s ease,
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.sp-dropzone[data-active="true"] {
-  border-color: var(--border-focus) !important;
-  transform: scale(1.02);
-  /* The active state steps the fill and the border rather than casting a
-     glow. */
-  background: var(--state-selected);
-}
-.sp-dropzone__icon {
-  transform: translateY(0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.sp-dropzone[data-active="true"] .sp-dropzone__icon {
-  animation: sp-dz-bounce 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes sp-dz-bounce {
-  0% {
-    transform: translateY(0);
-  }
-  35% {
-    transform: translateY(-7px);
-  }
-  65% {
-    transform: translateY(-4px);
-  }
-  85% {
-    transform: translateY(-6px);
-  }
-  100% {
-    transform: translateY(-5px);
-  }
-}
-
+   The upload chip's entrance and exit. */
 /* File chips: enter / leave */
 .sp-chip-in {
   animation: sp-chip-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -492,16 +449,6 @@ input[type="radio"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-dropzone {
-    transition: none;
-  }
-  .sp-dropzone[data-active="true"] {
-    transform: none;
-  }
-  .sp-dropzone[data-active="true"] .sp-dropzone__icon {
-    animation: none;
-    transform: translateY(-4px);
-  }
   .sp-chip-in {
     animation: none;
   }
@@ -607,26 +554,6 @@ input[type="radio"] {
   }
 }
 
-/* --- Reduced motion: the literal-timing holdouts -------------------------
-   Most of the system animates on the --motion-duration-* tokens, which
-   zero out under prefers-reduced-motion for free. These four predate that and carry literal
-   durations, so they need saying explicitly. The timings themselves are left
-   alone — see the note in the report; normalising them onto the token ladder
-   would change how they feel, which is a design call, not a cleanup. */
-@media (prefers-reduced-motion: reduce) {
-  .sp-dropzone,
-  .sp-dropzone__icon {
-    transition: none;
-  }
-  .sp-dropzone[data-active="true"] {
-    transform: none;
-  }
-  .sp-dropzone[data-active="true"] .sp-dropzone__icon,
-  .sp-chip-in {
-    animation: none;
-  }
-}
-
 /* Containers and controls that mark their corner role in markup: a card
    or pop-up takes radius/card, a field or button radius/control (D38).
    Inside the template editor both resolve to its tighter values. */
@@ -635,9 +562,6 @@ input[type="radio"] {
 }
 [data-radius-control] {
   border-radius: var(--radius-control);
-}
-.sp-dropzone {
-  border-radius: var(--radius-sm);
 }
 
 .sp-chat-editor-host {

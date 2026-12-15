@@ -87,6 +87,11 @@ async function chooseStartPath(page, label) {
   await page.getByRole("button", { name: new RegExp(`^${label}`) }).click();
 }
 
+/** Below 1024 a template opens in Quick edit, not the builder, and Create
+ * templates offers no New template (L13), so the acts that drive either run
+ * at the desktop widths only. */
+const DESKTOP = [1440, 1024];
+
 const ROUTES = [
   ["brand-templates", "/templates"],
   ["brand-templates-platform", "/templates?platform=instagram"],
@@ -190,12 +195,16 @@ const ROUTES = [
   [
     "builder-editor-text",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => selectLayer(page, "Headline") },
+    {
+      widths: DESKTOP,
+      act: (page) => selectLayer(page, "Headline"),
+    },
   ],
   [
     "builder-editor-field",
     `/template-builder/${firstTemplate}`,
     {
+      widths: DESKTOP,
       act: async (page) => {
         await selectLayer(page, "Headline");
         await page.getByRole("radio", { name: "Form" }).last().click();
@@ -205,22 +214,32 @@ const ROUTES = [
   [
     "builder-editor-image",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => selectLayer(page, "Product image") },
+    {
+      widths: DESKTOP,
+      act: (page) => selectLayer(page, "Product image"),
+    },
   ],
   [
     "builder-editor-preview",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: "Preview", exact: true }).click() },
+    {
+      widths: DESKTOP,
+      act: (page) => page.getByRole("button", { name: "Preview", exact: true }).click(),
+    },
   ],
   [
     "builder-editor-publish",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: /^Publish( changes)?$/ }).click() },
+    {
+      widths: DESKTOP,
+      act: (page) => page.getByRole("button", { name: /^Publish( changes)?$/ }).click(),
+    },
   ],
   [
     "builder-editor-published",
     `/template-builder/${firstTemplate}`,
     {
+      widths: DESKTOP,
       act: async (page) => {
         await page.getByRole("button", { name: /^Publish( changes)?$/ }).click();
         await page
@@ -239,27 +258,40 @@ const ROUTES = [
   [
     "builder-size-gallery",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Start blank") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Start blank"),
+    },
   ],
   [
     "builder-import-figma",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Import from Figma") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Import from Figma"),
+    },
   ],
   [
     "builder-import-canva",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Import from Canva") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Import from Canva"),
+    },
   ],
   [
     "builder-auto-build",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Auto build") },
+    { widths: DESKTOP, devImport: "connected", act: (page) => chooseStartPath(page, "Auto build") },
   ],
   [
     "builder-auto-build-building",
     "/template-builder/new",
     {
+      widths: DESKTOP,
       devImport: "connected",
       stall: { "designImport.autoBuild": "hang" },
       act: async (page) => {
@@ -290,15 +322,10 @@ const ROUTES = [
   // page, stage and button colors, the theme held to the page color's.
   ["public-link-custom", "/l/shots-link", { publicLink: "custom" }],
   ["public-link-unavailable", "/l/shots-missing", { publicLink: "missing" }],
-  // The narrow layout's navigation drawer.
-  [
-    "nav-drawer",
-    "/templates",
-    {
-      widths: [390],
-      act: (page) => page.getByRole("button", { name: "Open navigation" }).click(),
-    },
-  ],
+  // The phone tabs that replaced the navigation drawer (L13): Profile, and
+  // Studio for admins. Both redirect on desktop, so they run below 1024.
+  ["profile", "/profile", { widths: [390] }],
+  ["studio", "/studio", { widths: [390] }],
   ["onboarding", "/templates", { fresh: true }],
   // Onboarding's steps on stand-in services (PHASE-8B §9 D8).
   ["onboarding-01-about-you", "/dev/onboarding?step=about"],

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /** Turns any element (usually an upload <label>) into a drag-and-drop target
- * with an `active` flag for the .sp-dropzone highlight. Spread `bind` onto
+ * with an `active` flag the drop target draws as its highlight. Spread `bind` onto
  * the element and set data-active={active}. Click-to-pick keeps working —
  * this only ADDS the drop path. */
 export function useFileDrop(onFiles: (files: File[]) => void): {
