@@ -379,9 +379,13 @@
   gap: var(--space-6);
   min-width: 0;
 }
+/* Cap-trimmed, so the clip box reaches past the descenders without moving
+   the line (foundations.md section 2). */
 .sp-tbrow__cell {
   flex: none;
   overflow: hidden;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
   color: var(--text-secondary);
   white-space: nowrap;
   text-overflow: ellipsis;
