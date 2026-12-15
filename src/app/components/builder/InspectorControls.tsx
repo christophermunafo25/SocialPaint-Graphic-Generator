@@ -84,7 +84,7 @@ export function PropertyRow({
   return (
     <div className="sp-insp-row">
       {label !== undefined && !full && (
-        <span className="t-compact-row-label sp-insp-row__label">{label}</span>
+        <span className="t-compact-field-label sp-insp-row__label">{label}</span>
       )}
       <div className="sp-insp-row__control">{children}</div>
     </div>

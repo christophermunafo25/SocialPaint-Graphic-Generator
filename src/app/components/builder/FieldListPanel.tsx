@@ -5,6 +5,7 @@ import { groupChildRef, parseGroupChildRef } from "@/lib/types";
 import { outermostGroupOf, parentGroupOf } from "@/lib/render/layout";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { mergeVisibleOrder, mergeVisibleRefs } from "./formOrder";
+import { elementIcon, elementKind } from "./elementIcons";
 
 interface FieldListPanelProps {
   fields: TemplateField[];
@@ -35,7 +36,8 @@ type DragSource =
 
 /** What the member actually sees a control for. Fixed elements and shapes
  * never reach the form. */
-const inForm = (f: TemplateField) => !f.static && f.type !== "shape" && f.type !== "icon";
+/** What members fill in: the Form panel's rows and its count. */
+export const inForm = (f: TemplateField) => !f.static && f.type !== "shape" && f.type !== "icon";
 
 /** The Form tab's list, in Form Rows (321:64): the fields your team fills in,
  * in the order they fill them in, each with its number and "Optional" when
@@ -288,7 +290,7 @@ export function FieldListPanel({
                 className="ui-reset ui-ring sp-form-row__main"
                 aria-pressed={isSelected}
               >
-                <span className="t-label-s sp-form-row__name">{r.group.name}</span>
+                <span className="t-compact-value-strong sp-form-row__name">{r.group.name}</span>
               </button>
             </div>
           );
@@ -325,17 +327,32 @@ export function FieldListPanel({
               className="ui-reset ui-ring sp-form-row__main"
               aria-pressed={isSelected}
             >
-              <span className="t-caption-m tabular-nums sp-form-row__number">
+              <span className="t-compact-value tabular-nums sp-form-row__number">
                 {String(r.stepNo ?? 0).padStart(2, "0")}
               </span>
-              <span className="t-label-s sp-form-row__name">{f.label}</span>
+              <FieldTypeTile field={f} />
+              <span className="sp-form-row__text">
+                <span className="t-compact-value-strong sp-form-row__name">{f.label}</span>
+                <span className="t-compact-value sp-form-row__type">{elementKind(f)}</span>
+              </span>
               {!isRequiredField(f) && (
-                <span className="t-caption-m sp-form-row__meta">Optional</span>
+                <span className="t-compact-value sp-form-row__meta">Optional</span>
               )}
             </button>
           </div>
         );
       })}
     </div>
+  );
+}
+
+/** A Form field row's type tile (36:780): the element's glyph at 14 on a
+ * 24 surface/soft tile. */
+function FieldTypeTile({ field }: { field: TemplateField }) {
+  const Icon = elementIcon(field);
+  return (
+    <span className="sp-form-row__tile" aria-hidden>
+      <Icon size={14} className="ui-icon" />
+    </span>
   );
 }

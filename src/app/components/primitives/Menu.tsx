@@ -269,8 +269,12 @@ export function RowMenu({
   className,
   disabled = false,
   variant = "ghost",
+  icon = MoreIcon,
 }: {
   groups: RowMenuGroup[];
+  /** The trigger's glyph: More by default; a rail section's own menu
+   * (Text styles) shows what it opens. */
+  icon?: IconComponent;
   /** Names the trigger and the menu: "More actions for Montserrat". */
   label: string;
   className?: string;
@@ -288,7 +292,7 @@ export function RowMenu({
         <IconButton
           variant={variant}
           size="sm"
-          icon={MoreIcon}
+          icon={icon}
           label={label}
           className={cx("ui-rowmenu", className)}
           disabled={disabled}
