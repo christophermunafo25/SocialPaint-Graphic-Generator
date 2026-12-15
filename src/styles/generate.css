@@ -237,7 +237,7 @@
 }
 
 /* ── Composer menu (38:2015) and Add a detail (13:2140) ──
-   On the Menu primitive's glass panel, rows and labels: 260 wide at
+   On the Menu primitive's panel, rows and labels: 260 wide at
    radius/glass, 6 in, fixed off Attach by AttachMenu. The platform list is the menu with a head; Add a
    detail is a 280 popover, 12 in and 12 between its rows. */
 .sp-attach {

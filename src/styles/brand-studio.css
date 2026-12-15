@@ -323,6 +323,7 @@ label.sp-bs-add:focus-within {
   width: 300px;
   max-width: calc(100vw - 32px);
   padding: var(--space-16);
+  border: var(--stroke-hairline) solid var(--border-raised);
   border-radius: var(--radius-card);
   background: var(--surface-raised);
   box-shadow: var(--elevation-overlay);
