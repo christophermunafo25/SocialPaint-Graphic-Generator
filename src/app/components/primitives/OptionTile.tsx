@@ -1,6 +1,8 @@
 import React from "react";
 import { CheckIcon } from "@/app/components/icons";
 import type { IconComponent } from "@/app/components/icons";
+import type { PlatformId } from "@/lib/templates/platforms";
+import { Chip, PlatformChip } from "./Chips";
 import { cx } from "./cx";
 import { useRovingSelect } from "./roving";
 
@@ -10,9 +12,11 @@ export interface OptionTileOption<T extends string> {
   description?: string;
   /** A 16 icon role, or a node (a platform mark). */
   icon?: IconComponent | React.ReactNode;
+  /** In a chips group, the option is a Platform chip with this mark. */
+  platform?: PlatformId;
 }
 
-type Layout = "grid" | "full" | "hug";
+type Layout = "grid" | "full" | "hug" | "chips";
 
 interface TileProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
@@ -63,13 +67,56 @@ export const OptionTile = React.forwardRef<HTMLButtonElement, TileProps>(functio
   );
 });
 
+/** One option of a group: a stacked Option tile in grid and full, a Chip
+ * or Platform chip in chips. The group sets the role and its state. */
+const GroupOption = React.forwardRef<
+  HTMLButtonElement,
+  {
+    option: OptionTileOption<string>;
+    layout: Layout;
+    selected: boolean;
+  } & React.ButtonHTMLAttributes<HTMLButtonElement>
+>(function GroupOption({ option: o, layout, selected, ...rest }, ref) {
+  if (layout === "chips") {
+    // The role carries the state, so the chip's own aria-pressed goes.
+    return o.platform ? (
+      <PlatformChip ref={ref} platform={o.platform} selected={selected} {...rest}>
+        {o.label}
+      </PlatformChip>
+    ) : (
+      <Chip
+        ref={ref}
+        selected={selected}
+        icon={isIcon(o.icon) ? o.icon : undefined}
+        aria-pressed={undefined}
+        {...rest}
+      >
+        {o.label}
+      </Chip>
+    );
+  }
+  return (
+    <OptionTile
+      ref={ref}
+      selected={selected}
+      stacked={layout !== "hug"}
+      label={o.label}
+      description={o.description}
+      icon={o.icon}
+      {...rest}
+    />
+  );
+});
+
 interface GroupBase<T extends string> {
   /** The question that labels the group. */
   "aria-labelledby"?: string;
   "aria-label"?: string;
   options: ReadonlyArray<OptionTileOption<T>>;
-  /** grid: two columns (234 at 480); full: one per row; hug: a wrapping
-   * row of tiles as wide as their label. */
+  /** grid: two columns of stacked tiles (232 at 480); full: one stacked
+   * tile per row; hug: a wrapping row of tiles as wide as their label;
+   * chips: a wrapping row of Chips, or Platform chips for options with a
+   * platform. */
   layout: Layout;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
@@ -98,16 +145,15 @@ export function OptionRadioGroup<T extends string>({
       {options.map((o, i) => {
         const { ref, ...roving } = itemProps(i);
         return (
-          <OptionTile
+          <GroupOption
             key={o.value}
             ref={ref}
             {...roving}
+            option={o}
+            layout={layout}
             role="radio"
             aria-checked={o.value === value}
             selected={o.value === value}
-            label={o.label}
-            description={o.description}
-            icon={o.icon}
             onClick={() => onChange(o.value)}
           />
         );
@@ -131,14 +177,13 @@ export function OptionCheckboxGroup<T extends string>({
       {options.map((o) => {
         const on = values.includes(o.value);
         return (
-          <OptionTile
+          <GroupOption
             key={o.value}
+            option={o}
+            layout={layout}
             role="checkbox"
             aria-checked={on}
             selected={on}
-            label={o.label}
-            description={o.description}
-            icon={o.icon}
             onClick={() =>
               onChange(on ? values.filter((v) => v !== o.value) : [...values, o.value])
             }

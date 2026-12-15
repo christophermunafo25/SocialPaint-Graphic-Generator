@@ -64,7 +64,6 @@ import {
   Input,
   OptionCheckboxGroup,
   OptionRadioGroup,
-  PlatformLogo,
   Select,
   Upload,
   type OptionTileOption,
@@ -121,7 +120,7 @@ const PLATFORM_OPTIONS: OptionTileOption<PostPlatform>[] = (
 ).map((value) => ({
   value,
   label: POST_PLATFORMS[value],
-  icon: <PlatformLogo platform={value} size={16} />,
+  platform: value,
 }));
 const HEARD_OPTIONS = HEARD_FROM.map((h) => ({ value: h, label: h }));
 const FONT_OPTIONS = (extra: string[]) =>
@@ -656,7 +655,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-labelledby={ids.size}
                 aria-invalid={!!errors.teamSize || undefined}
                 aria-describedby={errors.teamSize ? `${ids.size}-e` : undefined}
-                layout="hug"
+                layout="chips"
                 options={SIZE_OPTIONS}
                 value={answers.teamSize}
                 onChange={(v: TeamSize) => set("teamSize", v)}
@@ -665,7 +664,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="Who will be making graphics?" labelId={ids.makers}>
               <OptionCheckboxGroup
                 aria-labelledby={ids.makers}
-                layout="hug"
+                layout="chips"
                 options={MAKER_OPTIONS}
                 values={answers.makers}
                 onChange={(v: Maker[]) => set("makers", v)}
@@ -704,7 +703,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="Where do you post the most?" labelId={ids.platforms}>
               <OptionCheckboxGroup
                 aria-labelledby={ids.platforms}
-                layout="hug"
+                layout="chips"
                 options={PLATFORM_OPTIONS}
                 values={answers.platforms}
                 onChange={(v: PostPlatform[]) => set("platforms", v)}
