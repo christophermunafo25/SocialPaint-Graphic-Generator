@@ -1019,6 +1019,8 @@
   max-height: 320px;
   overflow-y: auto;
   padding: var(--space-16);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   border-radius: var(--radius-card);
   background: var(--surface-raised);
   box-shadow: var(--elevation-overlay);
@@ -1819,7 +1821,8 @@
   z-index: 500; /* the popover layer; z-index is not a Figma token */
   overflow-y: auto;
   padding: var(--space-12);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   border-radius: var(--radius-card);
   background: var(--surface-raised);
   box-shadow: var(--elevation-overlay);
@@ -2586,4 +2589,93 @@
   flex: 1;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+/* Background reflow dialog: the two crops side by side in sunken wells,
+   then the three choices and the note. */
+.sp-reflow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.sp-reflow__crops {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.sp-reflow__crop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.sp-reflow__well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.sp-reflow__img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-xs);
+}
+
+.sp-reflow__caption,
+.sp-reflow__note {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Keyboard shortcuts: groups of rows, what on the left, the keys on the
+   right. */
+.sp-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-height: min(560px, calc(100vh - 160px));
+  overflow-y: auto;
+}
+
+.sp-shortcuts__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.sp-shortcuts__title {
+  margin: 0;
+  color: var(--text-tertiary);
+}
+
+.sp-shortcuts__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.sp-shortcuts__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.sp-shortcuts__what {
+  color: var(--text-primary);
+}
+
+.sp-shortcuts__keys {
+  flex: none;
+  margin: 0;
 }

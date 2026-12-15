@@ -205,7 +205,8 @@ optgroup {
   width: 240px;
   padding: var(--space-12);
   background: var(--surface-raised);
-  border: var(--stroke-hairline) solid var(--border-raised);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   border-radius: var(--radius-card);
   box-shadow: var(--elevation-overlay);
   z-index: var(--z-popover);

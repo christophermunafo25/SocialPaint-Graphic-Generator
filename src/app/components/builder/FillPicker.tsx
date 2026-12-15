@@ -358,8 +358,11 @@ export function FillPicker({
         overflowY: "auto",
         zIndex: "var(--z-popover)" as unknown as number,
         background: "var(--surface-raised)",
-        border: "1px solid var(--border-subtle)",
+        borderStyle: "solid",
+        borderColor: "var(--border-raised)",
+        borderWidth: "var(--stroke-thin) var(--stroke-hairline)",
         borderRadius: "var(--radius-card)",
+        boxShadow: "var(--elevation-overlay)",
         padding: "var(--space-12)",
         gap: "var(--space-12)",
       }}
