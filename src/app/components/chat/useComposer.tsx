@@ -324,7 +324,12 @@ export function useComposer({
       (parseFloat(style.lineHeight) || 24) * MAX_LINES +
       (parseFloat(style.paddingTop) || 0) +
       (parseFloat(style.paddingBottom) || 0);
+    // An empty box holds its placeholder, which can wrap (16 on a phone),
+    // and scrollHeight leaves the placeholder out: measure its words.
+    const empty = el.value === "" && el.placeholder !== "";
+    if (empty) el.value = el.placeholder;
     const full = el.scrollHeight;
+    if (empty) el.value = "";
     el.style.height = `${Math.min(full, cap)}px`;
     el.style.overflowY = full > cap ? "auto" : "hidden";
     el.scrollTop = scrollTop;

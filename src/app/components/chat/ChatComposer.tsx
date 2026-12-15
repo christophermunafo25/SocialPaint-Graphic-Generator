@@ -8,6 +8,7 @@ import { useComposer, type ComposerProps } from "./useComposer";
 import { DetailTag, SendButton, Stepper } from "../primitives";
 import { AttachMenu, platformLabel, type AttachMenuHandle } from "./AttachMenu";
 import { FileTile, PhotoTile } from "./Attachments";
+import { useNarrowViewport } from "@/lib/viewport";
 
 export interface ChatComposerProps extends ComposerProps {
   /** The platform the next message asks for (Generate only): the attach
@@ -56,6 +57,7 @@ export function ChatComposer(props: ChatComposerProps) {
   } = props;
   const menuRef = useRef<AttachMenuHandle>(null);
   const c = useComposer(props);
+  const narrow = useNarrowViewport();
   // A tag's x goes with its tag; focus goes to the text.
   const focusText = () => c.rootRef.current?.querySelector("textarea")?.focus();
   // Only a platform picked for this message is a tag; one reused from the
@@ -161,6 +163,8 @@ export function ChatComposer(props: ChatComposerProps) {
         <div className="ui-composer__output">
           {variations && (
             <Stepper
+              // Outlined Touch in the phone composer (Composer Size=Phone).
+              {...(narrow ? { kind: "outlined" as const, density: "touch" as const } : {})}
               label="Variations"
               value={variations.value}
               min={MIN_VARIATIONS}

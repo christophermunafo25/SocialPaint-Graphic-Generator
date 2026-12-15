@@ -1,4 +1,11 @@
-import { ArrowLeftIcon, GridIcon, LinkIcon, PenIcon } from "@/app/components/icons";
+import {
+  ArrowLeftIcon,
+  GridIcon,
+  HistoryIcon,
+  LinkIcon,
+  PenIcon,
+  PlusIcon,
+} from "@/app/components/icons";
 import React, {
   useCallback,
   useEffect,
@@ -49,7 +56,9 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useRouter } from "../../router";
 import { Page } from "../layout/Page";
-import { Button, FooterLinks, PageHeader, Toast } from "../primitives";
+import { Button, FooterLinks, IconButton, PageHeader, Toast } from "../primitives";
+import { usePhoneHeader } from "../mobile/phoneChrome";
+import { useNarrowViewport } from "@/lib/viewport";
 import { ChatComposer } from "../chat/ChatComposer";
 import {
   TemplateInterviewLive,
@@ -1089,6 +1098,27 @@ export function GenerateChat({
     </>
   );
 
+  // Below 1024 the Phone header carries Generate's actions (Phone/Generate
+  // 2055:382, Phone/Generate thread 2055:550): History on Start, New chat
+  // in a chat, and a template chat's name.
+  const narrow = useNarrowViewport();
+  usePhoneHeader(
+    !threadLayout
+      ? {
+          actions: (
+            <IconButton variant="ghost" icon={HistoryIcon} label="History" onClick={openHistory} />
+          ),
+        }
+      : template
+        ? { title: template.name }
+        : {
+            title: thread.title ?? undefined,
+            actions: (
+              <IconButton variant="ghost" icon={PlusIcon} label="New chat" onClick={startNewChat} />
+            ),
+          },
+  );
+
   // ── Start state (frames 01 to 03) ──────────────────────────────────────
   if (!threadLayout) {
     return (
@@ -1225,7 +1255,8 @@ export function GenerateChat({
       {exportExtras}
       <Page
         layout={{ className: "sp-chat-page", state: "thread" }}
-        header={threadHeader}
+        // Below 1024 the Phone header holds the title and its action.
+        header={narrow ? undefined : threadHeader}
         // Beside the inline editor the links sit under the chat column and
         // the panel runs to Main's foot, 16 short of the window (13:3150).
         footer={editorPresentation !== "inline"}

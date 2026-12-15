@@ -542,3 +542,40 @@
     font: var(--type-touch-value);
   }
 }
+
+/* ── Phone/Generate (2055:382): below 1024 the Phone header names the tab,
+   so the greeting goes; Recent leads, two across (three on a tablet), and
+   the composer comes last, sticky 8 above the Tab bar while Recent scrolls
+   under it, so with no chats it rests under the header. ── */
+@media (max-width: 1023.98px) {
+  .sp-gen-start {
+    padding-top: var(--space-8);
+  }
+  .sp-gen-start__column {
+    gap: var(--space-16);
+  }
+  .sp-gen-start__title {
+    display: none;
+  }
+  .sp-gen-start__lead {
+    order: 2;
+    position: sticky;
+    bottom: calc(var(--tab-bar-h) + var(--dock-bottom) + var(--space-8));
+    z-index: 2;
+  }
+}
+
+/* The phone composer (Composer Size=Phone, 21:199): the message in
+   Touch/Value so iOS never zooms, Attach a 44 Secondary, the Stepper
+   Outlined Touch and Send 44 (the stepper takes its density in code). */
+@media (max-width: 1023.98px) {
+  .ui-composer__input {
+    font: var(--type-touch-value);
+    letter-spacing: var(--type-touch-value-tracking);
+  }
+  .ui-composer__bar .ui-send,
+  .ui-composer__inputs .ui-iconbtn[aria-haspopup="menu"] {
+    width: var(--size-touch);
+    height: var(--size-touch);
+  }
+}
