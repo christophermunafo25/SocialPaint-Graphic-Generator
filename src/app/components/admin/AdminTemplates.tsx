@@ -206,7 +206,10 @@ export function AdminTemplates() {
 
   const ready = templatesState.status === "ready";
   const meta = ready
-    ? [plural(templates.length, "template"), drafts.length ? `${drafts.length} in progress` : null]
+    ? [
+        plural(templates.length, "template"),
+        templates.length ? `${templates.length - drafts.length} published` : null,
+      ]
         .filter(Boolean)
         .join(" · ")
     : undefined;

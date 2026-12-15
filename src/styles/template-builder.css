@@ -150,29 +150,37 @@
   margin-top: var(--space-48);
 }
 
-/* ── The card (patterns.md section 5) ── */
-/* Flat on surface/card under a border/raised hairline, 8 around. The
-   name is the card's button, stretched over the whole card; the menu sits
-   above it. Hover turns the edge to border/card-hover; nothing moves. */
+/* ── The card: the library's Template card for admins (21:45) ──
+   A card on surface/card with Elevation/Card and its edge: border/raised,
+   stroke/thin at the top and bottom and a hairline at the sides (CJ,
+   2026-12-14), at radius/card with 8 around. A square well on
+   surface/stage at radius/xl holds the template at its own ratio; 16 under
+   it the meta row. The name is the card's button, stretched over the whole
+   card; the menu sits above it. Hover lifts the card to Elevation/Card
+   hover at once, with no animation (J54), and shows a Secondary More on the
+   graphic's top-right corner, so nothing moves. */
 .sp-tbcard {
   position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
   min-width: 0;
   padding: var(--space-8);
   border-radius: var(--radius-card);
   background: var(--surface-card);
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
-  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   article.sp-tbcard:hover {
-    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-card-hover);
+    box-shadow: var(--elevation-card-hover);
   }
 }
-.sp-tbcard:has(.sp-tbcard__open:focus-visible) {
+.sp-tbcard:has(.sp-tbcard__open:focus-visible),
+.sp-tbrow:has(.sp-tbcard__open:focus-visible) {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
 }
@@ -189,21 +197,18 @@
   inset: 0;
   border-radius: inherit;
 }
-.sp-tbcard .ui-ring.sp-tbcard__open:focus-visible {
+.ui-ring.sp-tbcard__open:focus-visible {
   outline: none;
   box-shadow: none;
 }
-/* The well: 252 by 236 on surface/stage at radius/sm (8 inside 12, D15),
-   the template fitted 16 in at its own ratio under a border/raised
-   hairline. A size container, so the fit is CSS. */
 .sp-tbcard__preview {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 252 / 236; /* as drawn */
-  padding: var(--space-16);
-  border-radius: var(--radius-lg);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
   background: var(--surface-stage);
   container-type: size;
 }
@@ -225,19 +230,20 @@
   position: absolute;
   inset: -1px;
 }
-/* The meta row, 8 under the well and 8 in: the name over its meta line
-   on the left; the variations' colors over the exports on the right. */
+/* The meta row, 8 in from the graphic's edges and 6 above the card's
+   padding: the name over its use case and size on the left; the
+   variations' colors over the exports on the right. */
 .sp-tbcard__meta {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-8);
-  padding: var(--space-8) var(--space-4) var(--space-4) var(--space-8);
+  padding: 0 var(--space-8) var(--space-6);
 }
 .sp-tbcard__text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
   min-width: 0;
 }
 .sp-tbcard__name {
@@ -263,83 +269,127 @@
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
-.sp-tbcard__end {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  align-self: stretch;
-}
 .sp-tbcard__stats {
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: flex-end;
   gap: var(--space-6);
-  height: 100%;
 }
 .sp-tbcard__dots {
   display: flex;
   gap: var(--space-4);
 }
 .sp-tbcard__dot {
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--space-12);
+  height: var(--space-12);
   border-radius: var(--radius-full);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
 }
-/* The More menu sits over the stats, above the card's button, and shows
-   on hover, on focus and while open. Touch shows it always, beside the
-   stats. */
+/* More: Secondary, 8 in from the graphic's top-right corner, above the
+   card's button. It shows on hover, on focus and while open; touch shows
+   it always. */
 .sp-tbcard__menu {
-  position: relative;
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
   z-index: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .sp-tbcard__menu {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    translate: 0 -50%;
     opacity: 0;
-    transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
-  }
-  .sp-tbcard__stats {
-    transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
   }
   .sp-tbcard:is(:hover, :focus-within) .sp-tbcard__menu,
   .sp-tbcard:has(.ui-rowmenu[aria-expanded="true"]) .sp-tbcard__menu {
     opacity: 1;
   }
-  .sp-tbcard:is(:hover, :focus-within) .sp-tbcard__stats,
-  .sp-tbcard:has(.ui-rowmenu[aria-expanded="true"]) .sp-tbcard__stats {
-    opacity: 0;
-  }
-}
-@media not ((hover: hover) and (pointer: fine)) {
-  .sp-tbcard__end {
-    gap: var(--space-8);
-  }
-}
-/* List: the same parts as a row, a 64 well on the left. */
-.sp-tbcard[data-view="list"] {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-12);
-}
-.sp-tbcard[data-view="list"] .sp-tbcard__preview {
-  flex: none;
-  width: var(--space-64);
-  aspect-ratio: 1;
-  padding: var(--space-8);
-}
-.sp-tbcard[data-view="list"] .sp-tbcard__meta {
-  flex: 1;
-  min-width: 0;
-  padding: 0 var(--space-4) 0 0;
 }
 .sp-tbcard__preview[data-loading] {
   background: var(--surface-skeleton);
+}
+
+/* ── Template list row (36:672) ──
+   60 tall at radius/md, 8 12 8 8 inside, its parts 16 apart: a 44
+   thumbnail on surface/stage, the name over its use case and size, then
+   its size, exports and last edit in Body/S (80, 96 and 112 wide), its
+   status (96) and More. Hover is state/hover; the name's button covers
+   the row. Narrower, the three cells give way to the name. */
+.sp-tb-grid[data-view="list"] {
+  gap: 0;
+}
+.sp-tbrow {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  min-width: 0;
+  min-height: 60px; /* as drawn */
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-8);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  article.sp-tbrow:hover {
+    background: var(--state-hover);
+  }
+}
+.sp-tbrow__thumb {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-stage);
+  container-type: size;
+}
+.sp-tbrow__thumb[data-loading] {
+  background: var(--surface-skeleton);
+}
+.sp-tbrow__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.sp-tbrow__cell {
+  flex: none;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.sp-tbrow__cell--size {
+  width: 80px; /* as drawn */
+}
+.sp-tbrow__cell--exports {
+  width: 96px; /* as drawn */
+}
+.sp-tbrow__cell--edited {
+  width: 112px; /* as drawn */
+}
+.sp-tbrow__status {
+  display: flex;
+  flex: none;
+  width: 96px; /* as drawn */
+}
+.sp-tbrow__menu {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+@media (max-width: 899.98px) {
+  .sp-tbrow__cell {
+    display: none;
+  }
+}
+@media (max-width: 599.98px) {
+  .sp-tbrow__status {
+    width: auto;
+  }
 }
 
 /* ── Starting a template (New template 329:2660 and the dialogs after it:
@@ -1772,7 +1822,7 @@
   height: var(--space-64);
   padding: var(--space-12);
   box-sizing: border-box;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--surface-stage);
   container-type: size;
 }
@@ -1789,7 +1839,7 @@
 .sp-size-tile__text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-width: 0;
 }
 .sp-size-tile__detail {

@@ -87,7 +87,7 @@ describe("Create templates' library (Studio 01)", () => {
     expect(navigate).toHaveBeenCalledWith({ name: "builder", templateId: null });
   });
 
-  it("counts the templates and the drafts in progress, and shows the latest three drafts", async () => {
+  it("counts the templates and the published ones, and shows the latest three drafts", async () => {
     stores.templates.listAll.mockResolvedValue([
       tpl("a"),
       tpl("d1", { status: "draft", updatedAt: "2026-12-01T09:00:00.000Z" }),
@@ -96,7 +96,7 @@ describe("Create templates' library (Studio 01)", () => {
       tpl("d4", { status: "draft", updatedAt: "2026-11-01T09:00:00.000Z" }),
     ]);
     renderList();
-    expect(await screen.findByText("5 templates · 4 in progress")).toBeTruthy();
+    expect(await screen.findByText("5 templates · 1 published")).toBeTruthy();
     const progress = screen.getByRole("region", { name: /In progress/ });
     const names = within(progress)
       .getAllByRole("button")
@@ -128,7 +128,7 @@ describe("Create templates' library (Studio 01)", () => {
   it("hides In progress when nothing is a draft", async () => {
     stores.templates.listAll.mockResolvedValue([tpl("a")]);
     renderList();
-    await screen.findByText("1 template");
+    await screen.findByText("1 template · 1 published");
     expect(screen.queryByRole("region", { name: /In progress/ })).toBeNull();
   });
 
