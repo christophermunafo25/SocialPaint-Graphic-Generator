@@ -11,19 +11,31 @@
    2308:739) ───────────────────────────────────────────────────────────────── */
 
 /* The filter bar scrolls with the page (CJ, 2026-11-16: nothing sticks).
-   The search button, then the chips, 8 apart, in a 32 row like every other
-   toolbar (CJ, 2026-11-25). */
+   The search button, then the chips, 8 apart, in a 40 row, the height of
+   Insights' filters (CJ, 2026-12-15, replacing the 32 row of 2026-11-25). */
 .sp-lib-filterbar {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  min-height: var(--size-control-md);
+  min-height: var(--size-control-lg);
 }
-/* The search (50:62) at Medium: a 32 square at radius/control that opens into
-   the 280 field, beside the 32 chips (CJ, 2026-11-25). */
+/* The chips here match Insights' filter Selects: 40 tall, 16 in from the
+   edge. The mark and its Label/S stay as they are. */
+.sp-lib-filterbar .ui-platform-chip {
+  height: var(--size-control-lg);
+  padding: 0 var(--space-16);
+}
+/* The search (50:62) at Medium, raised to a 40 square to match the chips;
+   open it is still the 280 field. */
 .sp-lib-search {
   flex: none;
   display: flex;
+}
+.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"] {
+  height: var(--size-control-lg);
+}
+.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"]:not(.ui-search--open) {
+  width: var(--size-control-lg);
 }
 
 /* A rail that scrolls sideways and fades out at its right edge to the page,
