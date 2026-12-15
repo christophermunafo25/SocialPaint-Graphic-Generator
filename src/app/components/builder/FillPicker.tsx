@@ -306,7 +306,7 @@ export function FillPicker({
   // --- Positioning: to the LEFT of the anchor (the inspector hugs the
   // viewport's right edge), clamped to the viewport vertically.
   const rect = anchorRef.current?.getBoundingClientRect();
-  const width = 240;
+  const width = 256; // Pop-up spec: 256 beside the rail
   const maxHeight = Math.min(560, window.innerHeight - 16);
   const left = rect ? Math.max(8, rect.left - width - 8) : 8;
   const top = rect ? Math.min(Math.max(8, rect.top), window.innerHeight - maxHeight - 8) : 8;
@@ -358,8 +358,11 @@ export function FillPicker({
         overflowY: "auto",
         zIndex: "var(--z-popover)" as unknown as number,
         background: "var(--surface-raised)",
-        border: "1px solid var(--border-subtle)",
+        borderStyle: "solid",
+        borderColor: "var(--border-raised)",
+        borderWidth: "var(--stroke-thin) var(--stroke-hairline)",
         borderRadius: "var(--radius-card)",
+        boxShadow: "var(--elevation-overlay)",
         padding: "var(--space-12)",
         gap: "var(--space-12)",
       }}

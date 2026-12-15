@@ -179,7 +179,7 @@ describe("FieldListPanel", () => {
       />,
     );
     const rows = screen.getAllByRole("listitem").map((r) => r.textContent);
-    expect(rows).toEqual(["01Role", "02Apply linkOptional"]);
+    expect(rows).toEqual(["01RoleText", "02Apply linkTextOptional"]);
   });
 
   it("says when there is nothing to fill in", () => {

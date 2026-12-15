@@ -198,7 +198,7 @@ const ROUTES = [
     {
       act: async (page) => {
         await selectLayer(page, "Headline");
-        await page.getByRole("tab", { name: "Field" }).click();
+        await page.getByRole("radio", { name: "Form" }).last().click();
       },
     },
   ],

@@ -9,7 +9,7 @@ import { InspectorSection, PropertyRow, SwitchRow } from "./InspectorControls";
 // Label/XS, and every field label under them in Label/XS, a switch's
 // name included.
 describe("Inspector labels", () => {
-  it("heads a section in Compact/Section and labels its fields in Compact/Row label", () => {
+  it("heads a section in Compact/Section and labels its fields in Compact/Field label", () => {
     render(
       <InspectorSection id="layout" title="Layout">
         <PropertyRow label="Rotation">
@@ -20,7 +20,7 @@ describe("Inspector labels", () => {
     const heading = screen.getByRole("heading", { name: "Layout" });
     expect(heading.classList.contains("t-compact-section")).toBe(true);
     const label = screen.getByText("Rotation");
-    expect(label.classList.contains("t-compact-row-label")).toBe(true);
+    expect(label.classList.contains("t-compact-field-label")).toBe(true);
   });
 
   it("names a switch in Compact/Row label too", () => {
@@ -57,6 +57,6 @@ describe("Inspector labels", () => {
     const position = within(screen.getByRole("region", { name: "Position" }));
     expect(position.getAllByText("Position")).toHaveLength(1);
     expect(position.getByLabelText("X position")).toBeTruthy();
-    expect(position.getByText("Size").classList.contains("t-compact-row-label")).toBe(true);
+    expect(position.getByText("Size").classList.contains("t-compact-field-label")).toBe(true);
   });
 });

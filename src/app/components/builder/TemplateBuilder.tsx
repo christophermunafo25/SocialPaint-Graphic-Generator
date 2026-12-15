@@ -3,6 +3,7 @@ import {
   ArrowLeftIcon,
   BringToFrontIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   CircleIcon,
   CopyIcon,
   CursorIcon,
@@ -14,7 +15,6 @@ import {
   MinusIcon,
   MonitorIcon,
   PenIcon,
-  PlusIcon,
   RectIcon,
   RedoIcon,
   SelectionIcon,
@@ -73,12 +73,13 @@ import {
   removeVariant,
   resolveVariantBackground,
   retagVariants,
+  variationColor,
 } from "@/lib/templates/variants";
 import { variantContrastWarnings } from "@/lib/templates/variantContrast";
 import { FigmaImportDialog } from "./FigmaImportDialog";
 import { AutoBuildDialog } from "./AutoBuildDialog";
 import { ElementPalette } from "./ElementPalette";
-import { FieldListPanel } from "./FieldListPanel";
+import { FieldListPanel, inForm } from "./FieldListPanel";
 import { LayersPanel } from "./LayersPanel";
 import { FieldContextMenu, type MenuAction } from "./FieldContextMenu";
 import { inspectorGestureActive } from "./InspectorControls";
@@ -177,7 +178,7 @@ import {
 import { InspectorHeader } from "./InspectorHeader";
 import { HexRow, InspectorSection, PropertyRow } from "./InspectorControls";
 import { FillPicker, fillSwatchCss } from "./FillPicker";
-import { classifySize } from "@/lib/templates/platforms";
+import { aspectRatioOf, classifySize } from "@/lib/templates/platforms";
 import { CrumbRename } from "./CrumbRename";
 import { PublishDialog, PublishedDialog } from "./PublishDialog";
 import { limitOverflows } from "@/lib/templates/publishChecks";
@@ -757,15 +758,6 @@ export function TemplateBuilder({
     });
     setSelectedVariantId(id);
   }, [setDraft, selectedVariantId]);
-
-  const renameVariation = useCallback(
-    (id: string, name: string) =>
-      setDraft((d) => ({
-        ...d,
-        variants: (d.variants ?? []).map((v) => (v.id === id ? { ...v, name } : v)),
-      })),
-    [setDraft],
-  );
 
   /** Delete a variation. Deleting the last returns the template to
    * single-variant: the column goes back to null. */
@@ -3296,27 +3288,25 @@ export function TemplateBuilder({
                   className="sp-builder__rail sp-builder__rail--left"
                   aria-label="Elements and fields"
                 >
-                  <div className="sp-builder__rail-head">
-                    <h2 className="t-label-l sp-builder__rail-title">
-                      {railTab === "layers" ? "Layers" : "Form"}
-                    </h2>
-                    {railTab === "layers" && (
-                      <IconButton
-                        ref={addButtonRef}
-                        variant="ghost"
-                        size="sm"
-                        icon={PlusIcon}
-                        label="Add an element"
-                        aria-expanded={addOpen}
-                        aria-controls={addOpen ? "sp-builder-add" : undefined}
-                        selected={addOpen}
-                        onClick={() => setAddOpen((o) => !o)}
-                      />
-                    )}
-                  </div>
                   <div className="sp-builder__rail-body sp-rail">
                     {railTab === "layers" ? (
                       <>
+                        {/* Add panel (39:2147): its header's chevron folds
+                          the tiles away to give Layers room; it opens on
+                          its own for an empty template. */}
+                        <div className="sp-rail-head">
+                          <h2 className="t-compact-section">Add</h2>
+                          <IconButton
+                            ref={addButtonRef}
+                            variant="ghost"
+                            size="xs"
+                            icon={addOpen ? ChevronDownIcon : ChevronRightIcon}
+                            label="Add"
+                            aria-expanded={addOpen}
+                            aria-controls={addOpen ? "sp-builder-add" : undefined}
+                            onClick={() => setAddOpen((o) => !o)}
+                          />
+                        </div>
                         {addOpen && (
                           <div
                             id="sp-builder-add"
@@ -3356,6 +3346,9 @@ export function TemplateBuilder({
                             />
                           </div>
                         )}
+                        <div className="sp-rail-head">
+                          <h2 className="t-compact-section">Layers</h2>
+                        </div>
                         <LayersPanel
                           fields={draft.fields}
                           groups={groups}
@@ -3381,24 +3374,34 @@ export function TemplateBuilder({
                         />
                       </>
                     ) : (
-                      <FieldListPanel
-                        fields={draft.fields}
-                        groups={groups}
-                        selectedIds={selectedIds}
-                        onSelect={setSelectedIds}
-                        onReorder={setFields}
-                        onReorderChildren={(id, children) => patchGroup(id, { children })}
-                        onContextMenu={(e, fieldId) => {
-                          e.preventDefault();
-                          if (!selectedIds.includes(fieldId)) setSelectedIds([fieldId]);
-                          setMenu({
-                            x: e.clientX,
-                            y: e.clientY,
-                            fieldId,
-                            canvasPoint: { x: 0, y: 0 },
-                          });
-                        }}
-                      />
+                      <>
+                        <div className="sp-rail-head">
+                          <h2 className="t-compact-section">Form</h2>
+                          <span className="t-compact-value sp-rail-head__count">
+                            {((n) => (n === 1 ? "1 field" : `${n} fields`))(
+                              draft.fields.filter(inForm).length,
+                            )}
+                          </span>
+                        </div>
+                        <FieldListPanel
+                          fields={draft.fields}
+                          groups={groups}
+                          selectedIds={selectedIds}
+                          onSelect={setSelectedIds}
+                          onReorder={setFields}
+                          onReorderChildren={(id, children) => patchGroup(id, { children })}
+                          onContextMenu={(e, fieldId) => {
+                            e.preventDefault();
+                            if (!selectedIds.includes(fieldId)) setSelectedIds([fieldId]);
+                            setMenu({
+                              x: e.clientX,
+                              y: e.clientY,
+                              fieldId,
+                              canvasPoint: { x: 0, y: 0 },
+                            });
+                          }}
+                        />
+                      </>
                     )}
                   </div>
                 </section>
@@ -3421,7 +3424,7 @@ export function TemplateBuilder({
                         <IconButton
                           key={key}
                           variant="ghost"
-                          size="sm"
+                          size="compact"
                           icon={Icon}
                           label={`${label} (${TOOL_LETTER[key]})`}
                           title={`${label} (${TOOL_LETTER[key]})`}
@@ -3444,7 +3447,7 @@ export function TemplateBuilder({
                     selectedId={selectedVariant?.id}
                     onSelect={setSelectedVariantId}
                     onAdd={addVariation}
-                    onRename={renameVariation}
+                    colorOf={(v) => variationColor(draft, v)}
                     onRemove={deleteVariation}
                     onSetDefault={setDefaultVariation}
                   />
@@ -3558,26 +3561,31 @@ export function TemplateBuilder({
                   </ErrorBoundary>
                 </div>
 
-                {/* The canvas size (bottom left) and the zoom (bottom right), as
-                  Small selects (322:379); the checks between them. The size
-                  opens the picker creation uses, for rescaling in place.
-                  Preview keeps the size and reads the zoom (326:924). */}
-                <button
-                  type="button"
-                  className="ui-reset ui-fill ui-ring ui-select sp-stage__size"
-                  data-density="compact"
-                  data-hug
-                  aria-haspopup="dialog"
-                  onClick={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    setSizeMenuAt({ x: r.left, y: r.top });
-                  }}
-                >
-                  <span className="ui-select__value t-body-s" title={sizeLabel}>
-                    {sizeLabel}
-                  </span>
-                  <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
-                </button>
+                {/* Size switcher (23:503), bottom center: the template's
+                  size as a Size item, its shape, name and ratio; it opens
+                  the Canvas size pop-up for resizing in place. */}
+                <div className="sp-stage-bar sp-stage__size">
+                  <button
+                    type="button"
+                    className="ui-reset ui-ring sp-stage-item"
+                    data-selected
+                    aria-haspopup="dialog"
+                    aria-label={`${classifySize(draft.canvasWidth, draft.canvasHeight).assetType} ${aspectRatioOf(draft.canvasWidth, draft.canvasHeight)}, canvas size ${draft.canvasWidth} × ${draft.canvasHeight}`}
+                    title={sizeLabel}
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setSizeMenuAt({ x: r.left, y: r.top });
+                    }}
+                  >
+                    <SizeShape width={draft.canvasWidth} height={draft.canvasHeight} />
+                    <span className="t-label-m sp-stage-item__name">
+                      {classifySize(draft.canvasWidth, draft.canvasHeight).assetType}
+                    </span>
+                    <span className="t-caption-m sp-stage-item__ratio">
+                      {aspectRatioOf(draft.canvasWidth, draft.canvasHeight)}
+                    </span>
+                  </button>
+                </div>
                 {mode === "preview" && previewScale !== null && (
                   <span className="t-body-s sp-stage__zoom sp-stage__readout">
                     {Math.round(previewScale * 100)}%
@@ -3600,9 +3608,7 @@ export function TemplateBuilder({
                     </div>
                     <button
                       type="button"
-                      className="ui-reset ui-fill ui-ring ui-select sp-stage__zoom"
-                      data-density="compact"
-                      data-hug
+                      className="ui-reset ui-ring sp-stage-bar sp-stage__zoom"
                       aria-haspopup="menu"
                       aria-label={`Zoom ${Math.round(canvasScale * 100)} percent, view commands`}
                       onClick={(e) => {
@@ -3610,14 +3616,8 @@ export function TemplateBuilder({
                         setViewMenuAt({ x: r.left, y: r.top });
                       }}
                     >
-                      <span className="ui-select__value t-body-s">
-                        {Math.round(canvasScale * 100)}%
-                      </span>
-                      <ChevronDownIcon
-                        size={16}
-                        className="ui-icon ui-select__chevron"
-                        aria-hidden
-                      />
+                      <span className="t-label-m">{Math.round(canvasScale * 100)}%</span>
+                      <ChevronDownIcon size={16} className="ui-icon" aria-hidden />
                     </button>
                   </>
                 )}
@@ -3631,7 +3631,12 @@ export function TemplateBuilder({
                   look={
                     multiLook
                       ? {
-                          options: (draft.variants ?? []).map((v) => ({ id: v.id, label: v.name })),
+                          // Numbered, never named (D27), each shown by its dot.
+                          options: (draft.variants ?? []).map((v, i) => ({
+                            id: v.id,
+                            label: `Variation ${i + 1}`,
+                            color: variationColor(draft, v),
+                          })),
                           selectedId: selectedVariant?.id ?? null,
                           onSelect: setSelectedVariantId,
                         }
@@ -3691,6 +3696,7 @@ export function TemplateBuilder({
                           multiLook && selectedVariant
                             ? {
                                 variant: selectedVariant,
+                                label: `Variation ${(draft.variants ?? []).indexOf(selectedVariant) + 1}`,
                                 merged: applyVariant(singleSelected, selectedVariant),
                                 onOverride: (patch) =>
                                   setVariantOverride(singleSelected.fieldKey, patch),
@@ -3806,7 +3812,7 @@ export function TemplateBuilder({
                               swatch={fillSwatchCss(backgroundColor)}
                               swatchLabel={
                                 variantScoped
-                                  ? `Background color of ${selectedVariant?.name ?? ""}`
+                                  ? `Background color of Variation ${(draft.variants ?? []).findIndex((v) => v.id === selectedVariant?.id) + 1}`
                                   : "Background color"
                               }
                               expanded={bgPickerOpen}
@@ -3983,5 +3989,18 @@ export function TemplateBuilder({
         </div>
       </div>
     </UiContextProvider>
+  );
+}
+
+/** A Size item's shape: the canvas's proportions drawn in a 16 box. */
+function SizeShape({ width, height }: { width: number; height: number }) {
+  const r = width / height;
+  return (
+    <span className="sp-size-shape" aria-hidden>
+      <span
+        className="sp-size-shape__box"
+        style={{ aspectRatio: `${width} / ${height}`, [r >= 1 ? "width" : "height"]: "100%" }}
+      />
+    </span>
   );
 }

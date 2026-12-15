@@ -211,10 +211,7 @@ export function ElementPalette({
   );
   return (
     <>
-      <section className="sp-palette" aria-labelledby="sp-palette-add">
-        <h3 id="sp-palette-add" className="t-compact-section sp-palette__title">
-          Add
-        </h3>
+      <section className="sp-palette" aria-label="Add">
         <div className="sp-palette__grid">
           {BEFORE_LOGO.map(tile)}
           <LogoTile logos={logos} onAdd={onAdd} onOpenLogos={onOpenLogos} />

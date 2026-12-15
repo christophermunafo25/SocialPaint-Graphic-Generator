@@ -19,6 +19,7 @@ import {
   RestartIcon,
   SendToBackIcon,
   TrashIcon,
+  TextIcon,
   UnlinkIcon,
   ZoomInIcon,
 } from "@/app/components/icons";
@@ -73,9 +74,9 @@ import {
   Button,
   IconButton,
   Input,
+  RowMenu,
   SegmentedControl,
   Select,
-  Tabs,
   TextArea,
   Upload,
 } from "../primitives";
@@ -139,6 +140,8 @@ interface FieldInspectorProps {
    * write through `onOverride`, never onto the shared field. */
   variantMode?: {
     variant: TemplateVariant;
+    /** What the variation is called: Variation 1, Variation 2 (D27). */
+    label: string;
     merged: TemplateField;
     /** Patch this variation's override entry for the field. A key set to
      * undefined reverts that property to the base look; null drops the
@@ -157,13 +160,6 @@ const FIELD_TYPES: Array<{ value: FieldType; label: string }> = [
 
 const gradientName = (kind: string | undefined) =>
   kind === "radial" ? "Radial gradient" : "Linear gradient";
-
-const SHAPE_KINDS: Array<{ value: NonNullable<TemplateField["shape"]>; label: string }> = [
-  { value: "rect", label: "Rectangle" },
-  { value: "ellipse", label: "Ellipse" },
-  { value: "triangle", label: "Triangle" },
-  { value: "star", label: "Star" },
-];
 
 type TextSizingMode = "free" | "shrink" | "fill";
 
@@ -511,7 +507,7 @@ export function FieldInspector(props: FieldInspectorProps) {
   /** A fixed element's content: its text, or its image from the brand or
    * this device. In variation mode it reads the variation's merge and writes
    * its override (a wordmark that flips to white, a logo's colourway). */
-  const contentLabel = variantMode ? `Content · ${variantMode.variant.name}` : "Content";
+  const contentLabel = variantMode ? `Content · ${variantMode.label}` : "Content";
   const staticAsset = assets.find((a) => a.url === merged.staticValue);
   const staticContentRows =
     isStatic && isText ? (
@@ -531,7 +527,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         )}
       </PropertyRow>
     ) : isStatic && field.type === "image" ? (
-      <PropertyRow label={variantMode ? `Image · ${variantMode.variant.name}` : "Image"}>
+      <PropertyRow label={variantMode ? `Image · ${variantMode.label}` : "Image"}>
         <Upload
           placeholder={uploadingStatic ? "Uploading…" : "Add an image"}
           thumbnail={merged.staticValue ? signedStatic.url : null}
@@ -663,48 +659,284 @@ export function FieldInspector(props: FieldInspectorProps) {
     field.type === "image" && assets.some((a) => a.kind === "logo" && a.url === field.staticValue);
   const shownSide = hasFieldSide ? side : "design";
 
+  /** Shrink, Wrap and Grow and the floor under them: Layout's text rows
+   * (Inspector section/Layout, 11:315; D29). */
+  const textSizingRows = isText && (
+    <>
+      {canSetSizing && (
+        <PropertyRow label="Text sizing">
+          <SegmentedIconGroup
+            stretch
+            ariaLabel="Text sizing"
+            value={sizingMode}
+            disabled={sizingLocked}
+            options={[
+              { key: "free", label: "Grows" },
+              { key: "shrink", label: "Shrinks" },
+              { key: "fill", label: "Fills" },
+            ]}
+            onSelect={setSizingMode}
+          />
+        </PropertyRow>
+      )}
+      {sizingLocked && boundStyle && (
+        <p className="t-caption-m sp-insp-note">Text sizing is set by {boundStyle.name}.</p>
+      )}
+      {sizingMode === "fill" && !field.plateColor && computedFontSize !== undefined && (
+        <p className="t-caption-m sp-insp-note">
+          The box sets the size: {Math.round(computedFontSize)} px.
+        </p>
+      )}
+      {sizingMode === "shrink" &&
+        !field.plateColor &&
+        computedFontSize !== undefined &&
+        computedFontSize < (resolved.fontSizePx ?? 45) - 0.5 && (
+          <p className="t-caption-m sp-insp-note">
+            The content fits at {Math.round(computedFontSize)} px.
+          </p>
+        )}
+      {/* The floor under Shrinks and Fills, as a share of the set size. */}
+      {sizingMode !== "free" && !field.plateColor && field.type !== "select" && (
+        <PropertyRow label="Min text size">
+          <NumericField
+            suffix="%"
+            ariaLabel="Minimum text size"
+            precision={0}
+            min={25}
+            max={100}
+            allowEmpty
+            placeholder={minTextPlaceholder}
+            value={
+              field.minFontScale === undefined ? undefined : Math.round(field.minFontScale * 100)
+            }
+            onCommit={(v) =>
+              onChange(
+                v === undefined
+                  ? { minFontScale: undefined }
+                  : { minFontScale: v / 100, minFontSizePx: undefined },
+              )
+            }
+          />
+        </PropertyRow>
+      )}
+    </>
+  );
+
+  /** The applied style's spec: its size over its line height. */
+  const appliedSpec = boundStyle
+    ? `${Math.round(resolved.fontSizePx ?? 45)}/${Math.round((resolved.lineHeight ?? 1.1) * 100)}`
+    : "";
+
   const design = (
     <>
+      <InspectorSection id="position" title="Position">
+        {inStack ? (
+          <p className="t-body-s sp-insp-note">
+            Placed by {containingGroup?.name} at X {Math.round(computedRect?.x ?? field.x)}, Y{" "}
+            {Math.round(computedRect?.y ?? field.y)}.
+          </p>
+        ) : (
+          <>
+            <PropertyRow>
+              {/* The same control the selection and the floating toolbar
+                    use; only the reference frame differs. */}
+              <AlignControls
+                scope="canvas"
+                onAlign={(axis, edge) => (axis === "h" ? alignBoxH(edge) : alignBoxV(edge))}
+              />
+            </PropertyRow>
+            <PropertyRow>
+              <NumericField
+                label="X"
+                ariaLabel="X position"
+                precision={0}
+                value={field.x}
+                onCommit={(v) => onChange({ x: v ?? field.x })}
+              />
+              <NumericField
+                label="Y"
+                ariaLabel="Y position"
+                precision={0}
+                value={field.y}
+                onCommit={(v) => onChange({ y: v ?? field.y })}
+              />
+            </PropertyRow>
+          </>
+        )}
+        <PropertyRow label="Rotation">
+          <NumericField
+            icon={<RestartIcon size={16} strokeWidth={1.5} aria-hidden />}
+            suffix="°"
+            ariaLabel="Rotation"
+            precision={0}
+            value={wrapDeg(field.rotation ?? 0)}
+            onCommit={(v) => onChange({ rotation: wrapDeg(v ?? field.rotation ?? 0) || undefined })}
+          />
+          <SegmentedIconGroup
+            ariaLabel="Flip"
+            options={[
+              {
+                key: "flipX",
+                Icon: FlipHorizontalIcon,
+                title: "Flip horizontal",
+                active: Boolean(field.flipX),
+              },
+              {
+                key: "flipY",
+                Icon: FlipVerticalIcon,
+                title: "Flip vertical",
+                active: Boolean(field.flipY),
+              },
+            ]}
+            onSelect={(k) =>
+              k === "flipX"
+                ? onChange({ flipX: field.flipX ? undefined : true })
+                : onChange({ flipY: field.flipY ? undefined : true })
+            }
+          />
+        </PropertyRow>
+        {!inStack && (
+          <PropertyRow label="Anchor">
+            <Select
+              ariaLabel="Anchor"
+              value={field.anchor ?? "topLeft"}
+              options={[
+                { value: "topLeft", label: "Top left corner" },
+                { value: "center", label: "Center" },
+              ]}
+              onSelect={(v) => changeAnchor(v)}
+            />
+          </PropertyRow>
+        )}
+      </InspectorSection>
+
+      <InspectorSection id="layout" title="Layout">
+        <PropertyRow label="Dimensions">
+          {(mainSizeComputed && !groupVertical) ||
+          (isTextish && Boolean(field.plateColor) && field.type !== "multiline") ? (
+            <span className="t-body-s sp-insp-computed">
+              W {Math.round(computedRect?.width ?? field.width)},{" "}
+              {field.plateColor ? "hugs its text" : "set by the group"}
+            </span>
+          ) : (
+            <NumericField
+              label="W"
+              ariaLabel="Width"
+              precision={0}
+              min={1}
+              value={field.width}
+              onCommit={commitW}
+            />
+          )}
+          {(mainSizeComputed && groupVertical) ||
+          (isText && sizingMode === "free") ||
+          (isTextish && Boolean(field.plateColor)) ? (
+            <span className="t-body-s sp-insp-computed">
+              H {Math.round(computedRect?.height ?? field.height)}, hugs its text
+            </span>
+          ) : (
+            <NumericField
+              label="H"
+              ariaLabel="Height"
+              precision={0}
+              min={1}
+              value={field.height}
+              onCommit={commitH}
+            />
+          )}
+          <IconButton
+            variant="ghost"
+            size="sm"
+            icon={constrain ? LinkIcon : UnlinkIcon}
+            label="Keep the proportions"
+            aria-pressed={constrain}
+            selected={constrain}
+            onClick={() => setConstrain(!constrain)}
+          />
+        </PropertyRow>
+        {textSizingRows}
+      </InspectorSection>
+
       {isText && (
-        <InspectorSection id="text" title="Text">
-          {!variantMode && typeStyleRows}
-          <PropertyGrid>
-            <PropertyRow label="Font">
-              <FontFamilySelect
-                value={displayFamily}
-                groups={familyGroups}
-                disabled={locked.has("fontFamily")}
-                onSelect={changeFamily}
+        <InspectorSection
+          id="text"
+          title="Typography"
+          headerExtra={
+            !variantMode && (kit?.typeStyles?.length ?? 0) > 0 ? (
+              <RowMenu
+                icon={TextIcon}
+                label="Text styles"
+                className="sp-insp-section__action"
+                groups={[
+                  {
+                    items: [
+                      {
+                        label: "None",
+                        checked: !merged.typeStyleKey,
+                        onSelect: () => look({ typeStyleKey: undefined }),
+                      },
+                      ...(kit?.typeStyles ?? []).map((ts) => ({
+                        label: ts.name,
+                        checked: merged.typeStyleKey === ts.key,
+                        onSelect: () => look({ typeStyleKey: ts.key }),
+                      })),
+                    ],
+                  },
+                ]}
               />
-            </PropertyRow>
-            <PropertyRow label="Weight">
-              <FontStyleSelect
-                family={displayFamily}
-                styles={styleOptions}
-                value={displayStyle}
-                disabled={!displayFamily || styleLocked}
-                locked={styleLocked}
-                onSelect={changeStyle}
-              />
-            </PropertyRow>
-          </PropertyGrid>
-          {fontCatalog && !fontCatalog.verified && (
-            <p className="t-caption-m sp-insp-note">
-              We don't have {displayFamily} on file, so its weights are a guess. Upload it in Brand
-              Studio for the real ones.
-            </p>
+            ) : undefined
+          }
+        >
+          {!variantMode && boundStyle ? (
+            <AppliedStyle
+              name={boundStyle.name}
+              spec={appliedSpec}
+              rules={ruleSentences(boundStyle, kit)}
+              onDetach={() => look({ typeStyleKey: undefined })}
+            />
+          ) : (
+            <>
+              <PropertyGrid>
+                <PropertyRow label="Font">
+                  <FontFamilySelect
+                    value={displayFamily}
+                    groups={familyGroups}
+                    disabled={locked.has("fontFamily")}
+                    onSelect={changeFamily}
+                  />
+                </PropertyRow>
+                <PropertyRow label="Weight">
+                  <FontStyleSelect
+                    family={displayFamily}
+                    styles={styleOptions}
+                    value={displayStyle}
+                    disabled={!displayFamily || styleLocked}
+                    locked={styleLocked}
+                    onSelect={changeStyle}
+                  />
+                </PropertyRow>
+              </PropertyGrid>
+              {fontCatalog && !fontCatalog.verified && (
+                <p className="t-caption-m sp-insp-note">
+                  We don't have {displayFamily} on file, so its weights are a guess. Upload it in
+                  Brand Studio for the real ones.
+                </p>
+              )}
+            </>
           )}
           <PropertyGrid>
-            <PropertyRow label="Size">
-              <NumericField
-                ariaLabel="Font size"
-                precision={2}
-                min={1}
-                disabled={locked.has("fontSizePx")}
-                value={field.fontSizePx ?? 45}
-                onCommit={(v) => onChange({ fontSizePx: v ?? field.fontSizePx })}
-              />
-            </PropertyRow>
+            {!(!variantMode && boundStyle) && (
+              <PropertyRow label="Size">
+                <NumericField
+                  ariaLabel="Font size"
+                  precision={2}
+                  min={1}
+                  disabled={locked.has("fontSizePx")}
+                  value={field.fontSizePx ?? 45}
+                  onCommit={(v) => onChange({ fontSizePx: v ?? field.fontSizePx })}
+                />
+              </PropertyRow>
+            )}
             <PropertyRow label="Line height">
               <NumericField
                 suffix="%"
@@ -720,7 +952,7 @@ export function FieldInspector(props: FieldInspectorProps) {
                 onCommit={(v) => onChange({ lineHeight: v === undefined ? undefined : v / 100 })}
               />
             </PropertyRow>
-            <PropertyRow label="Spacing">
+            <PropertyRow label="Letter spacing">
               <NumericField
                 suffix="px"
                 ariaLabel="Letter spacing"
@@ -733,122 +965,48 @@ export function FieldInspector(props: FieldInspectorProps) {
               />
             </PropertyRow>
           </PropertyGrid>
-          {sizingMode === "fill" && !field.plateColor && computedFontSize !== undefined && (
-            <p className="t-caption-m sp-insp-note">
-              The box sets the size: {Math.round(computedFontSize)} px.
-            </p>
-          )}
-          {sizingMode === "shrink" &&
-            !field.plateColor &&
-            computedFontSize !== undefined &&
-            computedFontSize < (resolved.fontSizePx ?? 45) - 0.5 && (
-              <p className="t-caption-m sp-insp-note">
-                The content fits at {Math.round(computedFontSize)} px.
-              </p>
-            )}
-          <PropertyGrid columns={canSetSizing ? "auto minmax(0, 1fr)" : undefined}>
-            <PropertyRow label="Align">
-              <SegmentedIconGroup
-                ariaLabel="Text alignment"
-                value={field.align ?? "left"}
-                options={[
-                  { key: "left", Icon: AlignLeftIcon, title: "Align left" },
-                  { key: "center", Icon: AlignCenterIcon, title: "Align center" },
-                  { key: "right", Icon: AlignRightIcon, title: "Align right" },
-                ]}
-                onSelect={(k) => onChange({ align: k as TemplateField["align"] })}
-              />
-            </PropertyRow>
-            {canSetSizing && (
-              <PropertyRow label="Text sizing">
-                <SegmentedIconGroup
-                  stretch
-                  ariaLabel="Text sizing"
-                  value={sizingMode}
-                  disabled={sizingLocked}
-                  options={[
-                    { key: "free", label: "Grows" },
-                    { key: "shrink", label: "Shrinks" },
-                    { key: "fill", label: "Fills" },
-                  ]}
-                  onSelect={setSizingMode}
-                />
-              </PropertyRow>
-            )}
-          </PropertyGrid>
-          {sizingLocked && boundStyle && (
-            <p className="t-caption-m sp-insp-note">Text sizing is set by {boundStyle.name}.</p>
-          )}
-          <PropertyGrid
-            columns={
-              sizingMode !== "free" && !field.plateColor && field.type !== "select"
-                ? "auto auto minmax(0, 1fr)"
-                : "auto auto"
-            }
-          >
+          <div className="sp-insp-row__control">
+            <SegmentedIconGroup
+              ariaLabel="Text alignment"
+              value={field.align ?? "left"}
+              options={[
+                { key: "left", Icon: AlignLeftIcon, title: "Align left" },
+                { key: "center", Icon: AlignCenterIcon, title: "Align center" },
+                { key: "right", Icon: AlignRightIcon, title: "Align right" },
+              ]}
+              onSelect={(k) => onChange({ align: k as TemplateField["align"] })}
+            />
             {/* A grouped text child hugs its content: there is no free
                 vertical space to align within. */}
             {!mainSizeComputed && (
-              <PropertyRow label="Vertical">
-                <SegmentedIconGroup
-                  ariaLabel="Vertical alignment"
-                  value={field.verticalAlign ?? "middle"}
-                  options={[
-                    { key: "top", Icon: AlignTopIcon, title: "Align top" },
-                    { key: "middle", Icon: AlignMiddleIcon, title: "Align middle" },
-                    { key: "bottom", Icon: AlignBottomIcon, title: "Align bottom" },
-                  ]}
-                  onSelect={(k) =>
-                    onChange({
-                      verticalAlign:
-                        k === "middle" ? undefined : (k as TemplateField["verticalAlign"]),
-                    })
-                  }
-                />
-              </PropertyRow>
-            )}
-            <PropertyRow label="Case">
               <SegmentedIconGroup
-                ariaLabel="Letter case"
-                disabled={locked.has("uppercase")}
+                ariaLabel="Vertical alignment"
+                value={field.verticalAlign ?? "middle"}
                 options={[
-                  {
-                    key: "uppercase",
-                    Icon: CaseUpperIcon,
-                    title: "Uppercase",
-                    active: field.uppercase ?? false,
-                  },
+                  { key: "top", Icon: AlignTopIcon, title: "Align top" },
+                  { key: "middle", Icon: AlignMiddleIcon, title: "Align middle" },
+                  { key: "bottom", Icon: AlignBottomIcon, title: "Align bottom" },
                 ]}
-                onSelect={() => onChange({ uppercase: field.uppercase ? undefined : true })}
+                onSelect={(k) =>
+                  onChange({
+                    verticalAlign:
+                      k === "middle" ? undefined : (k as TemplateField["verticalAlign"]),
+                  })
+                }
               />
-            </PropertyRow>
-            {/* The floor under Shrinks and Fills, as a share of the set size. */}
-            {sizingMode !== "free" && !field.plateColor && field.type !== "select" && (
-              <PropertyRow label="Min text">
-                <NumericField
-                  suffix="%"
-                  ariaLabel="Minimum text size"
-                  precision={0}
-                  min={25}
-                  max={100}
-                  allowEmpty
-                  placeholder={minTextPlaceholder}
-                  value={
-                    field.minFontScale === undefined
-                      ? undefined
-                      : Math.round(field.minFontScale * 100)
-                  }
-                  onCommit={(v) =>
-                    onChange(
-                      v === undefined
-                        ? { minFontScale: undefined }
-                        : { minFontScale: v / 100, minFontSizePx: undefined },
-                    )
-                  }
-                />
-              </PropertyRow>
             )}
-          </PropertyGrid>
+            <IconButton
+              variant="ghost"
+              size="compact"
+              icon={CaseUpperIcon}
+              label="Uppercase"
+              title="Uppercase"
+              disabled={locked.has("uppercase")}
+              aria-pressed={field.uppercase ?? false}
+              selected={field.uppercase ?? false}
+              onClick={() => onChange({ uppercase: field.uppercase ? undefined : true })}
+            />
+          </div>
         </InspectorSection>
       )}
 
@@ -996,35 +1154,21 @@ export function FieldInspector(props: FieldInspectorProps) {
         </InspectorSection>
       )}
 
-      {isShape && (
+      {/* A shape's kind is chosen when it is inserted, and its type is a
+      form setting, so neither is in the Design rail (D29). */}
+      {isShape && hasRadius && (
         <InspectorSection id="shape" title="Shape">
           <PropertyGrid>
-            <PropertyRow>
-              <Select
-                ariaLabel="Shape"
-                value={field.shape ?? "rect"}
-                options={SHAPE_KINDS}
-                onSelect={(v) => onChange({ shape: v })}
-              />
-            </PropertyRow>
-            {hasRadius && <PropertyRow label="Corners">{radiusControl}</PropertyRow>}
+            <PropertyRow label="Corners">{radiusControl}</PropertyRow>
           </PropertyGrid>
-          {hasRadius && cornersGrid}
-          <PropertyRow label="Type">
-            <Select
-              ariaLabel="Type"
-              value={field.type}
-              options={FIELD_TYPES}
-              onSelect={changeType}
-            />
-          </PropertyRow>
+          {cornersGrid}
         </InspectorSection>
       )}
 
       {hasFill && (
         <InspectorSection
           id="fill"
-          title={`${isIcon ? "Color" : "Fill"}${variantMode ? ` · ${variantMode.variant.name}` : ""}`}
+          title={`${isIcon ? "Color" : "Fill"}${variantMode ? ` · ${variantMode.label}` : ""}`}
           headerExtra={
             fillLocked ? undefined : (
               <span className="sp-insp-actions">
@@ -1097,7 +1241,7 @@ export function FieldInspector(props: FieldInspectorProps) {
       )}
 
       {variantMode && (
-        <InspectorSection id="variation" title={`Variation · ${variantMode.variant.name}`}>
+        <InspectorSection id="variation" title={`Variation · ${variantMode.label}`}>
           <SwitchRow
             label="Hidden in this variation"
             checked={hiddenHere}
@@ -1247,7 +1391,7 @@ export function FieldInspector(props: FieldInspectorProps) {
       {variantMode && ((isShape && field.strokeColor) || (isTextish && field.plateColor)) && (
         <InspectorSection
           id="look-strokes"
-          title={`${isShape ? "Stroke" : "Plate"} · ${variantMode.variant.name}`}
+          title={`${isShape ? "Stroke" : "Plate"} · ${variantMode.label}`}
         >
           {isShape && merged.strokeColor && (
             <ColorRow
@@ -1281,130 +1425,6 @@ export function FieldInspector(props: FieldInspectorProps) {
           )}
         </InspectorSection>
       )}
-
-      <InspectorSection id="layout" title="Layout">
-        {inStack ? (
-          <p className="t-body-s sp-insp-note">
-            Placed by {containingGroup?.name} at X {Math.round(computedRect?.x ?? field.x)}, Y{" "}
-            {Math.round(computedRect?.y ?? field.y)}.
-          </p>
-        ) : (
-          <>
-            <PropertyRow label="Align">
-              {/* The same control the selection and the floating toolbar
-                    use; only the reference frame differs. */}
-              <AlignControls
-                scope="canvas"
-                onAlign={(axis, edge) => (axis === "h" ? alignBoxH(edge) : alignBoxV(edge))}
-              />
-            </PropertyRow>
-            <PropertyRow label="Position">
-              <NumericField
-                label="X"
-                ariaLabel="X position"
-                precision={0}
-                value={field.x}
-                onCommit={(v) => onChange({ x: v ?? field.x })}
-              />
-              <NumericField
-                label="Y"
-                ariaLabel="Y position"
-                precision={0}
-                value={field.y}
-                onCommit={(v) => onChange({ y: v ?? field.y })}
-              />
-            </PropertyRow>
-          </>
-        )}
-        <PropertyRow label="Size">
-          {(mainSizeComputed && !groupVertical) ||
-          (isTextish && Boolean(field.plateColor) && field.type !== "multiline") ? (
-            <span className="t-body-s sp-insp-computed">
-              W {Math.round(computedRect?.width ?? field.width)},{" "}
-              {field.plateColor ? "hugs its text" : "set by the group"}
-            </span>
-          ) : (
-            <NumericField
-              label="W"
-              ariaLabel="Width"
-              precision={0}
-              min={1}
-              value={field.width}
-              onCommit={commitW}
-            />
-          )}
-          {(mainSizeComputed && groupVertical) ||
-          (isText && sizingMode === "free") ||
-          (isTextish && Boolean(field.plateColor)) ? (
-            <span className="t-body-s sp-insp-computed">
-              H {Math.round(computedRect?.height ?? field.height)}, hugs its text
-            </span>
-          ) : (
-            <NumericField
-              label="H"
-              ariaLabel="Height"
-              precision={0}
-              min={1}
-              value={field.height}
-              onCommit={commitH}
-            />
-          )}
-          <IconButton
-            variant="ghost"
-            size="sm"
-            icon={constrain ? LinkIcon : UnlinkIcon}
-            label="Keep the proportions"
-            aria-pressed={constrain}
-            selected={constrain}
-            onClick={() => setConstrain(!constrain)}
-          />
-        </PropertyRow>
-        <PropertyRow label="Rotation">
-          <NumericField
-            icon={<RestartIcon size={16} strokeWidth={1.5} aria-hidden />}
-            suffix="°"
-            ariaLabel="Rotation"
-            precision={0}
-            value={wrapDeg(field.rotation ?? 0)}
-            onCommit={(v) => onChange({ rotation: wrapDeg(v ?? field.rotation ?? 0) || undefined })}
-          />
-          <SegmentedIconGroup
-            ariaLabel="Flip"
-            options={[
-              {
-                key: "flipX",
-                Icon: FlipHorizontalIcon,
-                title: "Flip horizontal",
-                active: Boolean(field.flipX),
-              },
-              {
-                key: "flipY",
-                Icon: FlipVerticalIcon,
-                title: "Flip vertical",
-                active: Boolean(field.flipY),
-              },
-            ]}
-            onSelect={(k) =>
-              k === "flipX"
-                ? onChange({ flipX: field.flipX ? undefined : true })
-                : onChange({ flipY: field.flipY ? undefined : true })
-            }
-          />
-        </PropertyRow>
-        {!inStack && (
-          <PropertyRow label="Anchor">
-            <Select
-              ariaLabel="Anchor"
-              value={field.anchor ?? "topLeft"}
-              options={[
-                { value: "topLeft", label: "Top left corner" },
-                { value: "center", label: "Center" },
-              ]}
-              onSelect={(v) => changeAnchor(v)}
-            />
-          </PropertyRow>
-        )}
-      </InspectorSection>
 
       {!variantMode && (
         <InspectorSection id="layer" title="Layer">
@@ -1460,73 +1480,85 @@ export function FieldInspector(props: FieldInspectorProps) {
   /** The Field tab (2289:4772): whether your team fills it in, then what
    * they see. Shared structure, except a fixed element's content, which is
    * the selected variation's in variation mode. */
+  const rename = (label: string) =>
+    onChange({
+      label,
+      fieldKey: suggestFieldKey(
+        label,
+        allFields.filter((f) => f.id !== field.id),
+      ),
+    });
+
+  /** The Form tab (Inspector section/Form, 11:481): Members fill this in,
+   * Required, Field name, Answer type, Placeholder, then the type's own
+   * settings (D29). Shared structure, except a fixed element's content,
+   * which is the selected variation's in variation mode. */
   const fieldSide = (
-    <>
+    <section className="sp-insp-section" data-section="form" aria-label="Form">
       {field.type !== "select" && (
         <SwitchRow
-          label="Team fills in"
+          label="Members fill this in"
           checked={!isStatic}
           onChange={(next) => onChange(fixedPatch(field, !next))}
         />
       )}
-      <div className="sp-insp-group">
-        {staticContentRows}
-        {placeholderRow}
-        {!isStatic && (
-          <SwitchRow
-            label="Optional"
-            checked={Boolean(field.optional)}
-            onChange={(next) => onChange({ optional: next || undefined })}
-          />
-        )}
-        {!isStatic && isTextish && (
-          <PropertyRow label="Max characters">
-            <NumericField
-              ariaLabel="Max characters"
-              precision={0}
-              min={1}
-              allowEmpty
-              placeholder="None"
-              disabled={locked.has("maxLength")}
-              value={field.maxLength}
-              onCommit={(v) => onChange({ maxLength: v })}
-            />
-          </PropertyRow>
-        )}
-        {!isStatic && isTextish && onWorstCasePreview && (
-          <Button kind="neutral" size="sm" onClick={() => onWorstCasePreview(!worstCasePreview)}>
-            {worstCasePreview ? "Hide the longest entry" : "Show the longest entry"}
-          </Button>
-        )}
-        {isSelect && (
-          <PropertyRow label="Options">
-            <TextArea
-              aria-label="Options"
-              value={(field.options ?? []).join("\n")}
-              onChange={(e) =>
-                onChange(
-                  {
-                    options: e.target.value
-                      .split("\n")
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  },
-                  true,
-                )
-              }
-            />
-          </PropertyRow>
-        )}
-        <PropertyRow label="Type">
-          <Select
-            ariaLabel="Type"
-            value={field.type}
-            options={FIELD_TYPES.filter((t) => !isStatic || t.value !== "select")}
-            onSelect={changeType}
+      {!isStatic && (
+        <SwitchRow
+          label="Required"
+          checked={!field.optional}
+          onChange={(next) => onChange({ optional: next ? undefined : true })}
+        />
+      )}
+      <FieldNameRow key={field.id} name={field.label} onRename={rename} />
+      <PropertyRow label="Answer type">
+        <Select
+          ariaLabel="Answer type"
+          value={field.type}
+          options={FIELD_TYPES.filter((t) => !isStatic || t.value !== "select")}
+          onSelect={changeType}
+        />
+      </PropertyRow>
+      {staticContentRows}
+      {placeholderRow}
+      {isSelect && (
+        <PropertyRow label="Options">
+          <TextArea
+            aria-label="Options"
+            value={(field.options ?? []).join("\n")}
+            onChange={(e) =>
+              onChange(
+                {
+                  options: e.target.value
+                    .split("\n")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                },
+                true,
+              )
+            }
           />
         </PropertyRow>
-      </div>
-    </>
+      )}
+      {!isStatic && isTextish && (
+        <PropertyRow label="Max characters">
+          <NumericField
+            ariaLabel="Max characters"
+            precision={0}
+            min={1}
+            allowEmpty
+            placeholder="None"
+            disabled={locked.has("maxLength")}
+            value={field.maxLength}
+            onCommit={(v) => onChange({ maxLength: v })}
+          />
+        </PropertyRow>
+      )}
+      {!isStatic && isTextish && onWorstCasePreview && (
+        <Button kind="neutral" size="sm" onClick={() => onWorstCasePreview(!worstCasePreview)}>
+          {worstCasePreview ? "Hide the longest entry" : "Show the longest entry"}
+        </Button>
+      )}
+    </section>
   );
 
   return (
@@ -1537,15 +1569,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         name={field.label}
         kind={elementKind(field, isLogo)}
         renameRequest={focusLabelFieldId === field.id ? field.id : null}
-        onRename={(label) =>
-          onChange({
-            label,
-            fieldKey: suggestFieldKey(
-              label,
-              allFields.filter((f) => f.id !== field.id),
-            ),
-          })
-        }
+        onRename={rename}
         actions={[
           {
             items: [
@@ -1557,21 +1581,25 @@ export function FieldInspector(props: FieldInspectorProps) {
         ]}
       />
       {hasFieldSide && (
-        <Tabs
-          aria-label="Inspector"
-          items={[
-            { id: "design", label: "Design", panelId: `${panelId}-design` },
-            { id: "field", label: "Field", panelId: `${panelId}-field` },
-          ]}
-          selectedId={shownSide}
-          onSelect={(id) => setSide(id as "design" | "field")}
-        />
+        <div className="sp-insp-tabs">
+          <SegmentedControl
+            aria-label="Inspector"
+            density="compact"
+            stretch
+            options={[
+              { id: "design", label: "Design" },
+              { id: "field", label: "Form" },
+            ]}
+            selectedId={shownSide}
+            onSelect={(id) => setSide(id as "design" | "field")}
+          />
+        </div>
       )}
       <div
         className="sp-insp-panel"
         id={`${panelId}-${shownSide}`}
-        role={hasFieldSide ? "tabpanel" : undefined}
-        aria-label={hasFieldSide ? (shownSide === "design" ? "Design" : "Field") : undefined}
+        role={hasFieldSide ? "group" : undefined}
+        aria-label={hasFieldSide ? (shownSide === "design" ? "Design" : "Form") : undefined}
       >
         {shownSide === "design" ? design : fieldSide}
       </div>
@@ -1797,3 +1825,80 @@ const CORNERS: Array<{ key: keyof CornerRadius; label: string }> = [
   { key: "bl", label: "BL" },
   { key: "br", label: "BR" },
 ];
+
+/** Field name on the Form tab: the name members see, kept on Enter or a
+ * click away, as the header's rename keeps it; Escape puts it back. */
+function FieldNameRow({ name, onRename }: { name: string; onRename(next: string): void }) {
+  const [text, setText] = useState(name);
+  useEffect(() => setText(name), [name]);
+  const keep = () => {
+    const next = text.trim();
+    if (next && next !== name) onRename(next);
+    else setText(name);
+  };
+  return (
+    <PropertyRow label="Field name">
+      <Input
+        aria-label="Field name"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={keep}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") {
+            e.preventDefault();
+            keep();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            setText(name);
+          }
+        }}
+      />
+    </PropertyRow>
+  );
+}
+
+/** Applied style (9:180): the brand type style on a text element, in a 30
+ * filled field with Ag, its name and its size spec, then Detach, which
+ * brings the font controls back. What the style holds is its title. */
+function AppliedStyle({
+  name,
+  spec,
+  rules,
+  onDetach,
+}: {
+  name: string;
+  spec: string;
+  rules: string[];
+  onDetach(): void;
+}) {
+  return (
+    <>
+      <div className="sp-applied-style">
+        <span className="t-compact-value-strong sp-applied-style__ag" aria-hidden>
+          Ag
+        </span>
+        <span className="t-compact-value sp-applied-style__name">{name}</span>
+        <span className="t-compact-value sp-applied-style__spec">{spec}</span>
+        <IconButton
+          variant="ghost"
+          size="xs"
+          icon={UnlinkIcon}
+          label={`Detach ${name}`}
+          title="Detach"
+          onClick={onDetach}
+        />
+      </div>
+      {rules.length > 0 && (
+        <ul className="sp-insp-rules">
+          {rules.map((r) => (
+            <li key={r} className="t-caption-m">
+              <LockIcon size={12} className="ui-icon" aria-hidden />
+              {r}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

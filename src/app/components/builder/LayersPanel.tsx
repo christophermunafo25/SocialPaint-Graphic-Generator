@@ -332,9 +332,9 @@ export function LayersPanel({
                 }}
               >
                 <Icon size={16} className="ui-icon" aria-hidden />
-                <span className="t-label-m sp-layer__name">{name}</span>
+                <span className="t-compact-value sp-layer__name">{name}</span>
                 {f && !f.static && f.optional && (
-                  <span className="t-caption-m sp-layer__note">Optional</span>
+                  <span className="t-compact-value sp-layer__note">Optional</span>
                 )}
               </button>
             )}
