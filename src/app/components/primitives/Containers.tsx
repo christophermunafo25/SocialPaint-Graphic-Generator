@@ -56,24 +56,42 @@ export function Card({
   );
 }
 
-/** Settings card (Figma 58:460): a settings section, its title and an
- * optional header action (a Button) over its rows. A Product component:
- * it keeps its earlier look until Settings is rebuilt. */
+/** Settings card (43:3178): one topic on a Settings page, 20 around its
+ * content. The header holds the title in Label/L and at most one action
+ * (a Button S) or a quiet meta line, at least 28 tall; parts sit 16
+ * apart. Kind Danger zone sets its title on feedback/error-text. A card of
+ * Setting rows passes rows, which sets its parts 4 apart as drawn
+ * (Preferences, Brand rules, Danger zone); a form passes form for 24
+ * (Details). The card is a region named by its title. */
 export function SettingsCard({
   title,
   action,
+  tone,
+  layout,
   children,
   className,
 }: {
   title: React.ReactNode;
   action?: React.ReactNode;
+  /** Danger zone: the title on feedback/error-text. */
+  tone?: "danger";
+  /** rows: parts 4 apart (Setting rows); form: 24 apart (fields). */
+  layout?: "rows" | "form";
   children?: React.ReactNode;
   className?: string;
 }) {
+  const titleId = React.useId();
   return (
-    <section className={cx("ui-settings-card", className)}>
+    <section
+      className={cx("ui-settings-card", className)}
+      data-tone={tone}
+      data-layout={layout}
+      aria-labelledby={titleId}
+    >
       <header className="ui-settings-card__header">
-        <h2 className="t-title-card">{title}</h2>
+        <h2 id={titleId} className="t-label-l ui-settings-card__title">
+          {title}
+        </h2>
         {action}
       </header>
       {children}

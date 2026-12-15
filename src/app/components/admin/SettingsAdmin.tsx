@@ -1,9 +1,9 @@
 import React, { useEffect } from "react";
 import {
-  BuildingIcon,
-  CardIcon,
+  FrameIcon,
+  GraphUpIcon,
   LinkIcon,
-  PlugIcon,
+  ShareIcon,
   TuningIcon,
   UserIcon,
   UsersIcon,
@@ -24,13 +24,13 @@ import { WorkspaceSection } from "./settings/WorkspaceSection";
 import { useLinkClick } from "./brand/useLinkClick";
 import { SettingsToastProvider } from "./settings/settingsToast";
 
-/** The rail's icons, as the Settings frames draw them (8:678). */
+/** The nav's icons, as Settings nav draws them (43:2732). */
 const ICONS: Record<SettingsSection, IconComponent> = {
-  workspace: BuildingIcon,
+  workspace: FrameIcon,
   people: UsersIcon,
-  integrations: PlugIcon,
-  usage: CardIcon,
-  sharing: LinkIcon,
+  integrations: LinkIcon,
+  usage: GraphUpIcon,
+  sharing: ShareIcon,
   account: UserIcon,
   advanced: TuningIcon,
 };
@@ -70,14 +70,15 @@ export function SettingsAdmin({ section }: { section?: SettingsSection }) {
   }, [section, active.key, navigate]);
 
   return (
-    <Page layout={{ className: "sp-st-page" }} header={<PageHeader title="Settings & Admin" />}>
+    <Page layout={{ className: "sp-st-page" }} header={<PageHeader title="Settings" />}>
       <SettingsToastProvider>
         <div className="sp-shell-settings">
           <nav className="sp-shell-settings__rail" aria-label="Settings sections">
-            {visible.map(({ key, label }) => (
+            {visible.map(({ key, label, group }, i) => (
               // Real links: cmd-click opens a section in a new tab (D11).
               <SettingsRailItem
                 key={key}
+                data-group-start={(i > 0 && group !== visible[i - 1].group) || undefined}
                 icon={ICONS[key]}
                 selected={key === active.key}
                 href={routeToUrl({ name: "settings", section: key })}

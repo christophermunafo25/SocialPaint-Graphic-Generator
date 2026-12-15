@@ -94,13 +94,13 @@ describe("the Settings rail, for each role", () => {
   const keys = (role: "admin" | "member", canSwitchWorkspace = false): SettingsSection[] =>
     settingsSectionsFor({ role, canSwitchWorkspace }).map((s) => s.key);
 
-  it("shows an admin every section, People in Team's place", () => {
+  it("shows an admin every section in the Settings nav's order (43:2732)", () => {
     expect(keys("admin")).toEqual([
       "workspace",
       "people",
+      "sharing",
       "integrations",
       "usage",
-      "sharing",
       "account",
       "advanced",
     ]);

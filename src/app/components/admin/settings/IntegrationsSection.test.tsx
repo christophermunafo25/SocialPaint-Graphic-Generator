@@ -75,6 +75,6 @@ describe("IntegrationsSection (PHASE-7 §9 D5, D9)", () => {
     renderSection([FIGMA]);
     await userEvent.click(await screen.findByRole("button", { name: "Reconnect" }));
     expect(screen.getByLabelText("Personal access token")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "How to get a token" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "How to get a token" })).toBeTruthy();
   });
 });

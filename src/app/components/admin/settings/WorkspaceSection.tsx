@@ -36,7 +36,7 @@ export function WorkspaceSection() {
         </p>
       )}
       <WorkspacesCard />
-      <SettingsCard title="Workspace details">
+      <SettingsCard title="Workspace details" layout="form">
         <div className="sp-st-grid">
           <NameField onError={setError} />
           <SlugField onError={setError} />
@@ -318,21 +318,19 @@ function BrandEnforcementCard({ onError }: { onError(msg: string | null): void }
   };
 
   return (
-    <SettingsCard title="Brand enforcement">
-      <div className="sp-st-rows">
-        <SwitchRow
-          label="Fields may override bound type styles"
-          checked={kit?.allowStyleOverride ?? false}
-          disabled={busy}
-          onChange={(next) => void save({ allowStyleOverride: next })}
-        />
-        <SwitchRow
-          label="Allow colors outside the palette"
-          checked={kit?.allowOffPalette ?? true}
-          disabled={busy}
-          onChange={(next) => void save({ allowOffPalette: next })}
-        />
-      </div>
+    <SettingsCard title="Brand enforcement" layout="rows">
+      <SwitchRow
+        label="Fields may override bound type styles"
+        checked={kit?.allowStyleOverride ?? false}
+        disabled={busy}
+        onChange={(next) => void save({ allowStyleOverride: next })}
+      />
+      <SwitchRow
+        label="Allow colors outside the palette"
+        checked={kit?.allowOffPalette ?? true}
+        disabled={busy}
+        onChange={(next) => void save({ allowOffPalette: next })}
+      />
     </SettingsCard>
   );
 }

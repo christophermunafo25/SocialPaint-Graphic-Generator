@@ -64,7 +64,7 @@ describe("AccountSection (PHASE-7 §9 D10, D11, D13)", () => {
 
   it("picks the appearance on a segmented control", () => {
     renderSection("admin");
-    expect(screen.getByRole("radiogroup", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Dark" })).toBeTruthy();
   });
 });

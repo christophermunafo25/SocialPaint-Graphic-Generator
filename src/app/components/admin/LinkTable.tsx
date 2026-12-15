@@ -43,7 +43,9 @@ export interface LinkTableRowData {
   lastUsedAt: string | null;
   /** Unknown (the link list did not load) is undefined; no expiry is null. */
   expiresAt: string | null | undefined;
-  kind: "active" | "expiring";
+  /** Inactive is a revoked, expired or used-up link, shown in Settings
+   * Sharing when its filter asks: its numbers stay, its Badge goes neutral. */
+  kind: "active" | "expiring" | "inactive";
   statusLabel: string;
 }
 
@@ -93,7 +95,15 @@ export function LinkTable({
               <span className="sp-links__link">
                 <span className="sp-links__name">
                   <span className="t-label-m">{row.name}</span>
-                  <Badge tone={row.kind === "expiring" ? "warning" : "positive"}>
+                  <Badge
+                    tone={
+                      row.kind === "expiring"
+                        ? "warning"
+                        : row.kind === "inactive"
+                          ? "neutral"
+                          : "positive"
+                    }
+                  >
                     {row.statusLabel}
                   </Badge>
                 </span>

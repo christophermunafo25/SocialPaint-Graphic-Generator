@@ -42,12 +42,11 @@ describe("UsageSection (PHASE-7 §9 D1, D12)", () => {
         <UsageSection />
       </AuthContext.Provider>,
     );
-    expect(screen.getByRole("heading", { name: "Early access" })).toBeTruthy();
+    expect(await screen.findByText("Early access · 2 admins · unlimited members")).toBeTruthy();
     expect(await screen.findByText("1,046")).toBeTruthy();
     expect(screen.getByText("286 via public links")).toBeTruthy();
     expect(await screen.findByText("1.2M")).toBeTruthy();
     expect(screen.getByText("318.4K")).toBeTruthy();
-    expect(screen.getByText("2")).toBeTruthy(); // admins
     expect(screen.queryByRole("button")).toBeNull(); // no plan buttons until 7b
   });
 

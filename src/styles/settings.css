@@ -1,7 +1,6 @@
-/* ── Settings (ElevenLabs Phase E7; frames 6095:1220 to 6095:1664 Light,
-   6110:1347 to 6110:2553 Dark) ──
-   The page column and legal links, the cards' drawn gaps, the confirms,
-   then each section's parts. */
+/* ── Settings (component library L11: Settings nav 43:2732, Settings card
+   43:3178, the worked screens 2137:2 to 2137:1715) ──
+   The page column, Setting rows, then each section's parts. */
 
 /* The page column: the rail and section, then the toast's anchor at its
    foot. The app frame places the header and the legal links
@@ -14,23 +13,10 @@
   flex: 1 0 auto;
 }
 
-/* The section: cards 24 apart (6095:1235). */
+/* The section: cards 16 apart (2137:2). */
 .sp-st-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
-}
-
-/* Cards whose header sits closer to its rows than the primitive's 20, as
-   drawn: Workspaces 8 (6095:1236), the integrations 12 (6095:1408), Public
-   links 16 (6095:1510). */
-.ui-settings-card.sp-st-gap-8 {
-  gap: var(--space-8);
-}
-.ui-settings-card.sp-st-gap-12 {
-  gap: var(--space-12);
-}
-.ui-settings-card.sp-st-gap-16 {
   gap: var(--space-16);
 }
 
@@ -58,22 +44,44 @@
   }
 }
 
-/* Switch rows, 16 apart (6095:1279): the label, then its switch. A row
-   of fields under them sits 24 below (6140:7569). */
-.sp-st-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-.sp-st-rows > .sp-st-grid {
-  margin-top: var(--space-8);
-}
-.sp-st-switch-row {
+/* Setting row (34:448): the label in Label/M, its control on the right,
+   at least 60 tall with 12 above and below, over a border/subtle hairline
+   that the card's last row drops. */
+.sp-st-setting {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
+  min-height: 60px; /* as drawn */
+  padding: var(--space-12) 0;
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
   color: var(--text-primary);
+}
+.sp-st-setting:last-child {
+  border-bottom: 0;
+}
+.sp-st-setting__label {
+  min-width: 0;
+}
+.sp-st-setting__control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+/* A disabled control that says why in a Tooltip: the wrapper takes the
+   pointer and the focus the disabled button cannot. */
+.sp-st-disabled-hint {
+  display: inline-flex;
+  border-radius: var(--radius-control);
+}
+.sp-st-disabled-hint > .ui-btn {
+  pointer-events: none;
+}
+/* A notice or a row of fields under Setting rows sits 12 below them. */
+.ui-settings-card[data-layout="rows"] > .sp-st-notice,
+.ui-settings-card[data-layout="rows"] > .ui-skeleton-lines {
+  padding-top: var(--space-12);
 }
 
 /* The toast: centred on the page column, 75 above the window's foot,
@@ -110,8 +118,8 @@
   color: var(--text-secondary);
 }
 
-/* ── People (6095:1307) ── */
-/* The invite row (6095:1311): the email, the role (167), Invite; 8 apart. */
+/* ── People (Settings card 43:2888) ── */
+/* Invite bar (35:697): the emails, the role (140), Invite; 8 apart. */
 .sp-st-invite {
   display: flex;
   align-items: center;
@@ -123,34 +131,22 @@
 }
 .sp-st-invite__role {
   flex: none;
-  width: 167px; /* as drawn */
+  width: 140px; /* as drawn */
 }
-/* Rows 60 tall, 12 apart inside, divided with 8 either side of the rule
-   (6095:1315). */
+/* Member rows (35:654), 16 apart like the card's parts, no rule between. */
 .sp-st-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.sp-st-list > li + li {
-  position: relative;
-  margin-top: calc(2 * var(--space-8) + var(--stroke-hairline));
-}
-.sp-st-list > li + li::before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * (var(--space-8) + var(--stroke-hairline)));
-  right: 0;
-  left: 0;
-  height: var(--stroke-hairline);
-  background: var(--border-subtle);
 }
 .sp-st-member {
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  min-height: 60px; /* as drawn */
   padding: var(--space-12) 0;
   color: var(--text-primary);
 }
@@ -159,13 +155,18 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
+/* The name, then You in Caption/M on text/tertiary, 6 apart. */
 .sp-st-member__name {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-6);
   min-width: 0;
+}
+.sp-st-member__you {
+  flex: none;
+  color: var(--text-tertiary);
 }
 /* The name and the email each hold one line and end in an ellipsis. */
 .sp-st-member__name > :first-child,
@@ -178,7 +179,7 @@
 }
 .sp-st-member__role {
   flex: none;
-  width: 167px; /* as drawn */
+  width: 140px; /* as drawn */
 }
 /* On a phone the row takes two lines: the person and their menu, then the
    role under their name, so the name and email keep the width the role
@@ -209,6 +210,9 @@
   .sp-st-invite > .ui-input {
     flex-basis: 100%;
   }
+  .sp-st-invite__role {
+    flex: 1;
+  }
 }
 
 /* ── Integrations (6095:1408) ── */
@@ -228,25 +232,49 @@
   margin: 0;
   white-space: normal;
 }
-/* The token form under the Figma card: the field, then Connect on its row. */
+/* Figma connect form (2174:7205): the label 8 over the field and Connect,
+   which share one row centred on the field; the error under that row, so
+   Connect never moves; How to get a token at the row's end, 16 below. */
 .sp-st-token {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.sp-st-token__field {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-8);
 }
-.sp-st-token > .ui-field {
+.sp-st-token__label {
+  color: var(--text-field-label);
+}
+.sp-st-token__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-token__row > .ui-input {
   flex: 1;
   min-width: 0;
 }
-
-/* ── Plan & usage (6095:1442) ── */
-/* Stats in three equal columns, 24 apart (6095:1451, 6095:1481). */
-.sp-st-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-24);
+.sp-st-token__error {
+  color: var(--feedback-error-text);
 }
-/* The month's four figures, equal columns 16 apart (6095:1464). */
+.sp-st-token__help {
+  align-self: flex-end;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2);
+}
+@media (hover: hover) {
+  .sp-st-token__help:hover {
+    color: var(--text-primary);
+  }
+}
+
+/* ── Plan and usage (Settings card 43:3059) ── */
+/* The month's four figures, equal columns 16 apart. */
 .sp-st-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -258,9 +286,37 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* AI usage: Label/M, then its three counts in Body/S on text/secondary,
+   24 apart, 16 under a border/subtle rule. */
+.sp-st-ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-8);
+  padding-top: var(--space-16);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.sp-st-ai > h3 {
+  margin: 0;
+}
+.sp-st-ai__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  color: var(--text-secondary);
+}
+.sp-st-ai__counts > div {
+  display: flex;
+  gap: var(--space-6);
+}
+.sp-st-ai__counts dd {
+  margin: 0;
+}
 
-/* ── Sharing (6095:1509) ── */
-/* "Show revoked and expired", then its switch, 8 apart (6095:1513). */
+/* ── Sharing (Settings card 43:2972) ── */
+/* "Show revoked and expired" in Caption/M, then its switch, 8 apart. */
 .sp-st-filter {
   display: flex;
   align-items: center;
@@ -268,67 +324,6 @@
   color: var(--text-secondary);
   white-space: nowrap;
   cursor: pointer;
-}
-.sp-st-actions--end {
-  justify-content: flex-end;
-}
-/* The table (6095:1516): Link takes the room, then Opens 80, Last used 96,
-   Expires 96 and the actions, 16 apart; the labels 16 above the first
-   rule, rows 20 above and below (8 to the rule, 12 to the row), divided,
-   with no rule after the last. */
-.sp-st-table-wrap {
-  overflow-x: auto;
-}
-.sp-st-table {
-  width: 100%;
-  min-width: 640px; /* scrolls sideways below this */
-  border-collapse: collapse;
-  color: var(--text-primary);
-}
-.sp-st-table th {
-  padding: 0 0 var(--space-16) var(--space-16);
-  color: var(--text-secondary);
-  font-weight: inherit;
-  text-align: left;
-  white-space: nowrap;
-}
-.sp-st-table td {
-  padding: var(--space-20) 0 var(--space-20) var(--space-16);
-  white-space: nowrap;
-}
-.sp-st-table th:first-child,
-.sp-st-table td:first-child {
-  width: 100%;
-  padding-left: 0;
-  white-space: normal;
-}
-.sp-st-table th:nth-child(2),
-.sp-st-table td:nth-child(2) {
-  min-width: 80px; /* as drawn */
-}
-.sp-st-table th:nth-child(3),
-.sp-st-table td:nth-child(3),
-.sp-st-table th:nth-child(4),
-.sp-st-table td:nth-child(4) {
-  min-width: 96px; /* as drawn */
-}
-.sp-st-table thead tr,
-.sp-st-table tbody tr + tr {
-  border-bottom: 0;
-}
-.sp-st-table tbody tr {
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
-}
-.sp-st-link {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  min-width: 0;
-}
-.sp-st-link__name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
 }
 /* A just-regenerated address: the field, then Copy link. */
 .sp-st-fresh {
@@ -341,12 +336,12 @@
   min-width: 0;
 }
 
-/* ── Account (6095:1617) ── */
-/* Stats two a row, 16 across and 20 down (6095:1621). */
+/* ── Account ── */
+/* Profile's stats two a row, 16 across and 20 down. */
 .sp-st-grid--stats {
   row-gap: var(--space-20);
 }
-/* The display name, then its pencil 6 after it (6095:1625). */
+/* The display name, then its pencil 6 after it. */
 .sp-st-name {
   display: inline-flex;
   align-items: center;
@@ -363,24 +358,21 @@
     color: var(--text-primary);
   }
 }
-/* Appearance: the track as wide as its three segments (6095:1643). */
+/* Theme: the track as wide as its three segments. */
 .sp-st-appearance {
   flex: none;
 }
 
-/* ── Advanced (6095:1679) ── */
-/* The member select (240), then Transfer, 8 apart (6095:1687). */
-.sp-st-transfer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.sp-st-transfer > .ui-select {
-  flex: 0 1 240px; /* as drawn */
-  min-width: 0;
-}
+/* ── Advanced: the Danger zone's confirms ── */
 .sp-st-confirm__list {
   margin: 0;
   padding-left: var(--space-20);
   list-style: disc;
+}
+/* A Setting row's label and control stack on a phone when they cannot
+   share the line. */
+@media (max-width: 479.98px) {
+  .sp-st-setting {
+    flex-wrap: wrap;
+  }
 }

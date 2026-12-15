@@ -5,7 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthState } from "@/lib/auth/AuthContext";
 import type { Company } from "@/lib/types";
 import type { Member } from "@/lib/stores/interfaces";
-import { PeopleSection, memberInitials, peopleMeta, sortMembers } from "./PeopleSection";
+import {
+  PeopleSection,
+  memberInitials,
+  parseInvites,
+  peopleMeta,
+  sortMembers,
+} from "./PeopleSection";
 import { SettingsToastProvider } from "./settingsToast";
 
 const member = (userId: string, name: string | undefined, role: Member["role"]): Member => ({
@@ -58,7 +64,7 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
     expect(await screen.findByText("10 people · 3 admins")).toBeTruthy();
     const rows = screen.getAllByRole("listitem");
     expect(rows).toHaveLength(8);
-    expect(rows[0].textContent).toContain("CJ Munafo(you)");
+    expect(rows[0].textContent).toContain("CJ MunafoYou");
     expect(rows[1].textContent).toContain("Marcus Lee");
     expect(rows[2].textContent).toContain("Priya Shah");
     expect(rows[3].textContent).toContain("Ana Ruiz");
@@ -94,12 +100,23 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
 
   it("invites, then says so in a toast", async () => {
     renderSection();
-    const field = await screen.findByRole("textbox", { name: "Invite email" });
+    const field = await screen.findByRole("textbox", { name: "Emails to invite" });
     const invite = screen.getByRole("button", { name: "Invite" }) as HTMLButtonElement;
     expect(invite.disabled).toBe(true);
-    await userEvent.type(field, "New@Acme.com{Enter}");
+    await userEvent.type(field, "New@Acme");
+    expect(invite.disabled).toBe(true); // not an email yet
+    await userEvent.type(field, ".com{Enter}");
     expect(people.invite).toHaveBeenCalledWith("c1", "new@acme.com", "member");
     expect(await screen.findByText("Invite sent to new@acme.com.")).toBeTruthy();
+  });
+
+  it("invites several emails at once", async () => {
+    renderSection();
+    const field = await screen.findByRole("textbox", { name: "Emails to invite" });
+    await userEvent.type(field, "a@acme.com, b@acme.com{Enter}");
+    expect(people.invite).toHaveBeenCalledWith("c1", "a@acme.com", "member");
+    expect(people.invite).toHaveBeenCalledWith("c1", "b@acme.com", "member");
+    expect(await screen.findByText("Invites sent to 2 people.")).toBeTruthy();
   });
 
   it("helpers", () => {
@@ -107,5 +124,8 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
     expect(memberInitials(member("x", "Priya Shah", "member"))).toBe("PS");
     expect(memberInitials(member("x.y", undefined, "member"))).toBe("XY");
     expect(sortMembers(TEAM, "u1")[0].userId).toBe("u1");
+    expect(parseInvites("A@x.com, b@y.org b@y.org")).toEqual(["a@x.com", "b@y.org"]);
+    expect(parseInvites("a@x.com, nope")).toBeNull();
+    expect(parseInvites("  ")).toBeNull();
   });
 });

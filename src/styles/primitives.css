@@ -2420,8 +2420,8 @@ button.ui-detail-tag__value {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-20);
-  padding: var(--space-24);
+  gap: var(--space-16);
+  padding: var(--space-20);
   border-radius: var(--radius-card);
   background: var(--surface-card);
   box-shadow: var(--elevation-card);
@@ -2432,22 +2432,32 @@ button.ui-detail-tag__value {
   border-width: var(--stroke-thin) var(--stroke-hairline);
   color: var(--text-primary);
 }
+/* Setting rows sit 4 under the header and carry their own 12 inside
+   (Preferences, Brand rules, Danger zone); a form's fields 24 (Details). */
+.ui-settings-card[data-layout="rows"] {
+  gap: var(--space-4);
+}
+.ui-settings-card[data-layout="form"] {
+  gap: var(--space-24);
+}
 .ui-settings-card h2,
 .ui-settings-card p {
   margin: 0;
 }
+/* The header (43:2803): the title, then its one action or meta line on
+   the right, at least as tall as a Button S. */
 .ui-settings-card__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
+  min-height: var(--size-control-sm);
 }
-/* The action sits centred on the title without making the header taller,
-   so every card's title starts at its padding, button or not (spacing
-   audit finding 4, CJ, 2026-12-12). */
 .ui-settings-card__header > :not(h2) {
   flex: none;
-  margin-block: calc(-1 * var(--size-control-md));
+}
+.ui-settings-card[data-tone="danger"] .ui-settings-card__title {
+  color: var(--feedback-error-text);
 }
 
 /* ── Stat (6095:1451): a label over its value, 8 apart, the label in
