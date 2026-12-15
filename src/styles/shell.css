@@ -354,7 +354,7 @@
   align-items: center;
   width: calc(var(--size-touch) + 2 * var(--space-12));
 }
-/* The theme toggle, Collapse or Expand and the account's Settings are Ghost
+/* Collapse or Expand and the account's Settings are Ghost
    icon buttons: no fill or edge at rest, the glyph on text/secondary,
    lifting to text/primary over state/hover. The account's Settings does
    the same in the mobile drawer. */
@@ -391,8 +391,8 @@
     var(--motion-duration-fast) both;
 }
 /* The header (10:189, Header): the lockup 18 tall on the left, and on the
-   right the header actions, the theme toggle and Collapse, Ghost Small 2
-   apart inside a border/subtle outline at radius/lg. Collapsed: the mark
+   right the header action, Collapse, Ghost Small inside a border/subtle
+   outline at radius/lg. Collapsed: the mark
    over Expand, 16 apart. */
 .sp-shell-panel__header {
   display: flex;
@@ -681,15 +681,13 @@
   border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
 /* Touch reaches the bar and the drawer, so they hold the menu button's
-   size/control-lg (40): the home lockup (18 tall) and the theme toggle
-   beside it, the nav rows (8 apart, groups 24 apart) and the account row's
+   size/control-lg (40): the home lockup (18 tall), the nav rows (8 apart, groups 24 apart) and the account row's
    Settings. The glyphs
    keep their size (mobile pass, 2026-11-30). */
 .sp-mobilebar__row .sp-shell-logo {
   align-items: center;
   min-height: var(--size-control-lg);
 }
-.sp-mobilebar__end .ui-iconbtn[data-size],
 .sp-mobilebar__account .ui-iconbtn[data-size] {
   width: var(--size-control-lg);
   height: var(--size-control-lg);

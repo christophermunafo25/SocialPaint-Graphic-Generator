@@ -53,14 +53,13 @@ describe("Sidebar", () => {
     })) as unknown as typeof window.matchMedia;
   });
 
-  it("puts the theme toggle beside Collapse in the open header", () => {
+  it("keeps Collapse in the open header, with no theme toggle", () => {
     render(<Sidebar />);
-    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
     const collapse = screen.getByRole("button", { name: "Collapse sidebar" });
-    expect(toggle.parentElement).toBe(collapse.parentElement);
-    // Both are Ghost Small, with no fill or edge at rest (CJ, 2026-11-25).
-    expect(toggle.getAttribute("data-variant")).toBe("ghost");
+    // Ghost Small, with no fill or edge at rest (CJ, 2026-11-25).
     expect(collapse.getAttribute("data-variant")).toBe("ghost");
+    // The theme lives in Settings alone (CJ, 2026-12-15).
+    expect(screen.queryByRole("button", { name: /Switch to (dark|light) mode/ })).toBeNull();
     expect(screen.getByRole("button", { name: "SocialPaint home" })).toBeTruthy();
   });
 
@@ -74,7 +73,7 @@ describe("Sidebar", () => {
     expect(navigate).toHaveBeenCalledWith({ name: "settings" });
   });
 
-  it("collapsed, draws the mark over Expand and the theme toggle over Settings", () => {
+  it("collapsed, draws the mark over Expand and no theme toggle", () => {
     collapsed = true;
     routeName = "settings";
     render(<Sidebar />);
@@ -87,10 +86,7 @@ describe("Sidebar", () => {
     expect(screen.queryByText("Jo Doe")).toBeNull();
     const settings = screen.getByRole("button", { name: "Settings" });
     expect(settings.getAttribute("aria-current")).toBe("page");
-    const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
-    expect(
-      toggle.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Switch to (dark|light) mode/ })).toBeNull();
     const workspace = screen.getByRole("button", { name: "Workspace: Example" });
     expect(workspace.querySelector('.ui-avatar[data-shape="square"]')?.textContent).toBe("EX");
     fireEvent.click(settings);
