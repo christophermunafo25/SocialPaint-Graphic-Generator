@@ -42,6 +42,13 @@ export const ROOM_SLACK_PER_FONT_PX = 0.25;
  * one, so two edges within half a pixel of each other are the same edge. */
 const EDGE_PX = 0.5;
 
+/** How far into a plate's edge a neighbour may reach and still be beside
+ * it. The builder snaps a neighbour to the plate at a whole pixel, up to
+ * half a pixel into it, and one set by hand can land a pixel or two in
+ * without anyone seeing it. Nothing meant to sit under a plate starts that
+ * near its far edge: a card or a photo behind a pill reaches well under it. */
+const LAP_PX = 2;
+
 /** How far a plate may reach along the axis it grows on, paddings included.
  *
  * A pill (a single line) grows along its line from the edge its `align`
@@ -111,12 +118,12 @@ export function plateRoom(
   // made in the builder has a box wider than its plate, and a neighbour set
   // beside the pill sits inside that box. Where the plate shows wider than
   // its box (a new design's), what starts past the box is in its way too,
-  // though the plate already reaches it. What is snapped flush against the
-  // plate lands a fraction of a pixel into it and is still beside it.
+  // though the plate already reaches it. What is set flush against the
+  // plate may reach a pixel or two into it and is still beside it.
   // Whatever overlaps both by more (a panel it sits on, artwork behind it)
   // is under it, not beside it.
-  const nearHi = Math.min(drawn.hi, plate.hi) - EDGE_PX;
-  const nearLo = Math.max(drawn.lo, plate.lo) + EDGE_PX;
+  const nearHi = Math.min(drawn.hi, plate.hi) - LAP_PX;
+  const nearLo = Math.max(drawn.lo, plate.lo) + LAP_PX;
   const after = inRow.filter((m) => m.lo >= nearHi);
   const before = inRow.filter((m) => m.hi <= nearLo);
   const afterEdges = after.map((m) => m.lo - gap);

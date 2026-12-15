@@ -88,20 +88,22 @@ describe("a pill held at its left edge", () => {
     expect(room(pill(), [self, at("logo", 600, 400, 100, 60)])).toBe(480);
   });
 
-  it("stops at what is snapped flush against it, to half a pixel", () => {
+  it("stops at what is set flush against it, or a pixel or two into it", () => {
     // The builder snaps to the plate as it shows and commits whole pixels,
-    // so a logo set flush lands up to half a pixel into the plate. It is
-    // beside the plate, which has its own 200 and no slack.
+    // so a logo set flush lands up to half a pixel into the plate, and one
+    // set by hand a pixel or two. It is beside the plate, which has its
+    // own 200 and no slack.
     expect(room(pill(), [at("logo", 300, 400, 100, 60)])).toBe(200);
     expect(room(pill(), [at("logo", 299.6, 400, 100, 60)])).toBe(200);
-    expect(room(pill(), [at("logo", 299.5, 400, 100, 60)])).toBe(200);
-    // Further in than that, it is under the plate.
-    expect(room(pill(), [at("art", 299.4, 400, 100, 60)])).toBe(800);
+    expect(room(pill(), [at("logo", 298.7, 400, 100, 60)])).toBe(200);
+    expect(room(pill(), [at("logo", 298, 400, 100, 60)])).toBe(200);
+    // Further in than two pixels, it is under the plate.
+    expect(room(pill(), [at("art", 297.9, 400, 100, 60)])).toBe(800);
     // Held right, the same on the other side.
     const held = pill({ x: 700, align: "right" });
     expect(room(held, [at("mark", 600, 400, 100.4, 60)])).toBe(200);
-    expect(room(held, [at("mark", 600, 400, 100.5, 60)])).toBe(200);
-    expect(room(held, [at("art", 600, 400, 100.6, 60)])).toBe(800);
+    expect(room(held, [at("mark", 600, 400, 102, 60)])).toBe(200);
+    expect(room(held, [at("art", 600, 400, 102.1, 60)])).toBe(800);
     // And a hair of rounding where two edges meet.
     expect(room(held, [at("mark", 600, 400, 100 + 1e-9, 60)])).toBe(200);
     expect(room(pill(), [at("logo", 300 - 1e-9, 400, 100, 60)])).toBe(200);
