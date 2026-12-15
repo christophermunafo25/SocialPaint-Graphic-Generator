@@ -27,7 +27,8 @@ import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { routeToUrl, useRouter, type Route } from "../../router";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
-import { Button, PageHeader, Skeleton } from "../primitives";
+import { Button, IconButton, PageHeader, Skeleton } from "../primitives";
+import { usePhoneHeader } from "../mobile/phoneChrome";
 import { useLinkClick } from "./brand/useLinkClick";
 import { isLinkLive } from "./LinkTable";
 import { ChangeBadge, changeCopy } from "./insights/ChangeBadge";
@@ -216,25 +217,38 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   const labelOf = (options: FilterOption[], value: string | null | undefined) =>
     options.find((o) => o.value === value)?.label;
 
+  const runExport = () => {
+    if (!insights || !loaded || !company) return;
+    const active = [
+      labelOf(templateOptions, filters.templateId),
+      filters.member ? labelOf(memberOptions, filters.member) : undefined,
+      filters.platform ? labelOf(platformOptions, filters.platform) : undefined,
+    ].filter((x): x is string => !!x && !x.startsWith("All "));
+    downloadInsightsCsv(insights.templateRows, loaded.range, company.timezone, active);
+  };
   const exportCsv = (
     <Button
       kind="neutral"
       icon={DownloadIcon}
       className="sp-in-export"
       disabled={!insights}
-      onClick={() => {
-        if (!insights || !loaded || !company) return;
-        const active = [
-          labelOf(templateOptions, filters.templateId),
-          filters.member ? labelOf(memberOptions, filters.member) : undefined,
-          filters.platform ? labelOf(platformOptions, filters.platform) : undefined,
-        ].filter((x): x is string => !!x && !x.startsWith("All "));
-        downloadInsightsCsv(insights.templateRows, loaded.range, company.timezone, active);
-      }}
+      onClick={runExport}
     >
       Export CSV
     </Button>
   );
+  // On a phone Export CSV is the Phone header's action (L13).
+  usePhoneHeader({
+    actions: (
+      <IconButton
+        variant="ghost"
+        icon={DownloadIcon}
+        label="Export CSV"
+        disabled={!insights}
+        onClick={runExport}
+      />
+    ),
+  });
 
   // Insights filters (41:2657): four Selects 160 wide, 8 apart, then Export
   // CSV at the end of the row.

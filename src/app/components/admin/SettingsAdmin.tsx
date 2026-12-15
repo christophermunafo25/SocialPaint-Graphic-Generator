@@ -23,6 +23,8 @@ import { UsageSection } from "./settings/UsageSection";
 import { WorkspaceSection } from "./settings/WorkspaceSection";
 import { useLinkClick } from "./brand/useLinkClick";
 import { SettingsToastProvider } from "./settings/settingsToast";
+import { useNarrowViewport } from "@/lib/viewport";
+import { TouchList, TouchRow } from "../mobile/TouchRow";
 
 /** The nav's icons, as Settings nav draws them (43:2732). */
 const ICONS: Record<SettingsSection, IconComponent> = {
@@ -54,6 +56,9 @@ export function SettingsAdmin({ section }: { section?: SettingsSection }) {
   const { role, companies, isDevAuth } = useAuth();
   const { navigate } = useRouter();
   const linkClick = useLinkClick();
+  // Below 1024 Settings is a list of its sections, each pushed on its own
+  // (L13): /settings stays the list rather than opening a section.
+  const narrow = useNarrowViewport();
 
   const viewer = { role, canSwitchWorkspace: companies.length > 1 || isDevAuth };
   const visible = settingsSectionsFor(viewer);
@@ -64,10 +69,36 @@ export function SettingsAdmin({ section }: { section?: SettingsSection }) {
   // Keep the URL honest when the request was corrected (a member deep-linked
   // to an admin section, or no section was given) — without a history entry.
   useEffect(() => {
+    if (narrow && section === undefined) return;
     if (section !== active.key) {
       navigate({ name: "settings", section: active.key }, { replace: true });
     }
-  }, [section, active.key, navigate]);
+  }, [narrow, section, active.key, navigate]);
+
+  if (narrow) {
+    return (
+      <Page layout={{ className: "sp-st-page" }}>
+        <SettingsToastProvider>
+          {section === undefined ? (
+            <nav aria-label="Settings sections">
+              <TouchList framed>
+                {visible.map(({ key, label }) => (
+                  <TouchRow
+                    key={key}
+                    icon={ICONS[key]}
+                    label={label}
+                    onClick={() => navigate({ name: "settings", section: key })}
+                  />
+                ))}
+              </TouchList>
+            </nav>
+          ) : (
+            <div className="sp-shell-settings__section">{RENDER[active.key]()}</div>
+          )}
+        </SettingsToastProvider>
+      </Page>
+    );
+  }
 
   return (
     <Page layout={{ className: "sp-st-page" }} header={<PageHeader title="Settings" />}>

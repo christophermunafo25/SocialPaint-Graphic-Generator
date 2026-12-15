@@ -1,5 +1,6 @@
 import React from "react";
-import { Select } from "../../primitives";
+import { useViewportRange } from "@/lib/viewport";
+import { Chip, Menu, MenuItem, Select } from "../../primitives";
 
 export interface FilterOption {
   /** null is "all" (the filter's first entry). */
@@ -26,6 +27,35 @@ export function FilterMenu({
   onChange(value: string | null): void;
 }) {
   const current = options.find((o) => o.value === value) ?? options[0];
+  // On a phone each filter is a Chip, selected while it narrows the page,
+  // whose choices open in a Menu (a Sheet on touch) (L13).
+  const phone = useViewportRange() === "phone";
+  if (phone) {
+    return (
+      <Menu
+        aria-label={name}
+        trigger={
+          <Chip
+            className="sp-in-filter-chip"
+            selected={current.value !== null}
+            aria-label={`${name}: ${current.label}`}
+          >
+            {current.label}
+          </Chip>
+        }
+      >
+        {options.map((o) => (
+          <MenuItem
+            key={o.value ?? ALL}
+            selected={o.value === current.value}
+            onSelect={() => onChange(o.value)}
+          >
+            {o.label}
+          </MenuItem>
+        ))}
+      </Menu>
+    );
+  }
   return (
     <Select
       className="sp-in-filter"

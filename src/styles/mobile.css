@@ -672,3 +672,25 @@
     overflow-x: clip;
   }
 }
+
+/* Insights below 768: the filters are Chips in one row that scrolls
+   sideways, as the library's are; Export CSV is the Phone header's. */
+@media (max-width: 767.98px) {
+  .sp-in-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--space-4);
+    margin: calc(-1 * var(--space-4));
+  }
+  .sp-in-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .sp-in-filters > .sp-in-filter-chip {
+    flex: none;
+  }
+  .sp-in-filters > .sp-in-export {
+    display: none;
+  }
+}
