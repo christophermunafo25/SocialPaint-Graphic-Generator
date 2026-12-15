@@ -173,7 +173,7 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
               <a
                 href={routeToUrl(settingsRoute)}
                 onClick={linkClick(settingsRoute)}
-                className="ui-reset ui-fill ui-ring ui-btn sp-bs-import__connect"
+                className="ui-reset ui-fill ui-ring ui-btn"
                 data-kind="neutral"
                 data-size="md"
               >

@@ -36,7 +36,7 @@ interface SetupSection {
   ready: boolean;
   /** Why it isn't ready, shown for the FIRST unfinished section. */
   reason: string;
-  /** The strip's one primary action, named for this section. */
+  /** The banner's one action, named for this section. */
   action: string;
   /** The action's leading icon: a plus to add, an upload to upload. */
   icon?: IconComponent;
@@ -228,7 +228,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
                   key={category}
                   href={routeToUrl(route)}
                   onClick={linkClick(route)}
-                  aria-label={`Edit ${CATEGORY_TITLES[category]}`}
+                  aria-label={`Edit ${CATEGORY_TITLES[category]}, ${count ?? "Not set up"}`}
                   className="ui-ring sp-bs-cat"
                 >
                   {empty ? (

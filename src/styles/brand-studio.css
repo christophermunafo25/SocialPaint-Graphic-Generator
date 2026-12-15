@@ -142,8 +142,10 @@
   position: relative;
   display: block;
   aspect-ratio: 352 / 188;
-  overflow: hidden;
   border-radius: var(--radius-card);
+}
+.sp-bs-cat__cover:not([data-empty]) {
+  overflow: hidden;
 }
 .sp-bs-cat__cover img {
   display: block;
@@ -266,6 +268,7 @@ label.sp-bs-add:focus-within {
   min-height: 190px;
   padding: var(--space-8) var(--space-8) var(--space-12);
   border-color: var(--border-control);
+  border-radius: var(--radius-card);
   color: var(--text-primary);
 }
 .sp-bs-add__tile {
@@ -298,6 +301,12 @@ label.sp-bs-add:focus-within {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: var(--space-16);
+}
+/* An open logo editor or a blocked image runs taller than a card; the
+   other cards keep their own height instead of the row's. */
+.sp-bs-assets:has(> [data-editing], .sp-bs-asset__blocked) {
+  grid-auto-rows: auto;
+  align-items: start;
 }
 @media (max-width: 1279.98px) {
   .sp-bs-assets {
@@ -358,7 +367,6 @@ label.sp-bs-add:focus-within {
 }
 .sp-bs-asset__preview.ui-skeleton {
   width: auto;
-  height: 128px;
 }
 .sp-bs-asset__preview > img {
   display: block;
@@ -844,7 +852,6 @@ label.sp-bs-add:focus-within {
   justify-content: center;
   width: 48px;
   height: 48px;
-  overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--surface-soft);
   color: var(--text-primary);
@@ -989,9 +996,6 @@ label.sp-bs-add:focus-within {
   border-radius: var(--radius-md);
   background: var(--surface-soft);
   color: var(--icon-default);
-}
-.sp-bs-import__connect {
-  white-space: nowrap;
 }
 .sp-bs-import__status {
   background: var(--surface-raised);
