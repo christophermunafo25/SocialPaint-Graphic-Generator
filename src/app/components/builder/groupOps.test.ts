@@ -9,7 +9,9 @@ import {
   fieldIdsInGroups,
   groupIdsWithin,
   groupMoveTargets,
+  newStackShift,
   renameKeyInGroups,
+  STACK_ASK_PX,
   stripFieldsFromGroups,
   toFreeGroup,
   toStackGroup,
@@ -439,6 +441,90 @@ describe("mode conversion", () => {
     const stacked = toStackGroup(free, [s1, s2], [free], before, null, measure);
     const after = layoutOf([s1, s2], [stacked]);
     expect(conversionShift(stacked, [s1, s2], before, after, null, measure)).toBeGreaterThan(2);
+  });
+});
+
+describe("adding auto layout to a selection", () => {
+  // What ⇧A does with loose elements: derive the stack, then measure how far
+  // it would move what it holds before anything is written.
+  const box = (fieldKey: string, x: number, y = 100) =>
+    mkField({ fieldKey, type: "shape", x, y, width: 100, height: 60 });
+  const ask = (fields: TemplateField[]) => {
+    const layout = layoutOf(fields);
+    const stack = deriveGroup({
+      fields,
+      groups: [],
+      fieldIds: fields.map((f) => f.id),
+      groupIds: [],
+      layout,
+      kit: null,
+      measure,
+    })!;
+    const shift = newStackShift(stack, { fields, ...canvas }, layout, null, measure);
+    return { stack, shift };
+  };
+
+  it("moves nothing in a row or a column that is already even", () => {
+    const row = ask([box("a", 100), box("b", 220), box("c", 340)]);
+    expect(row.stack.direction).toBe("horizontal");
+    expect(row.shift).toBe(0);
+    const column = ask([box("d", 100, 100), box("e", 100, 180), box("f", 100, 260)]);
+    expect(column.stack.direction).toBe("vertical");
+    expect(column.shift).toBe(0);
+  });
+
+  it("stays under the asking point for the rounding of a real row", () => {
+    // Gaps of 12 and 13 become one gap of 13 (12.5 rounded), and the last
+    // box moves half a pixel: nothing anyone would see.
+    const { stack, shift } = ask([box("a", 100), box("b", 212), box("c", 325)]);
+    expect(stack.gap).toBe(13);
+    expect(shift).toBeGreaterThan(0);
+    expect(shift).toBeLessThanOrEqual(STACK_ASK_PX);
+  });
+
+  it("says how far an uneven row would move, past the asking point", () => {
+    // Gaps of 10 and 50 become one gap of 30, so the middle box moves 20.
+    const { stack, shift } = ask([box("a", 100), box("b", 210), box("c", 360)]);
+    expect(stack.gap).toBe(30);
+    expect(shift).toBe(20);
+    expect(shift).toBeGreaterThan(STACK_ASK_PX);
+  });
+
+  it("says so for elements that are not lined up at all", () => {
+    const { shift } = ask([box("a", 100, 100), box("b", 180, 150), box("c", 420, 400)]);
+    expect(shift).toBeGreaterThan(STACK_ASK_PX);
+  });
+
+  it("measures against the template with the stack added, beside the groups it has", () => {
+    // A stack already in the template stays where it is and is laid out in
+    // the simulation too: the new stack's members are the only things that
+    // can move.
+    const kept = [box("k1", 600, 600), box("k2", 720, 600)];
+    const loose = [box("a", 100), box("b", 210), box("c", 360)];
+    const all = [...kept, ...loose];
+    const existing = deriveGroup({
+      fields: all,
+      groups: [],
+      fieldIds: kept.map((f) => f.id),
+      groupIds: [],
+      layout: layoutOf(all),
+      kit: null,
+      measure,
+    })!;
+    const before = layoutOf(all, [existing]);
+    const stack = deriveGroup({
+      fields: all,
+      groups: [existing],
+      fieldIds: loose.map((f) => f.id),
+      groupIds: [],
+      layout: before,
+      kit: null,
+      measure,
+    })!;
+    const schema = { fields: all, layoutGroups: [existing], ...canvas };
+    expect(newStackShift(stack, schema, before, null, measure)).toBe(20);
+    // The template it was given is not changed.
+    expect(schema.layoutGroups).toEqual([existing]);
   });
 });
 

@@ -4,11 +4,18 @@
 // fields are renamed and deleted. Pure functions — the builder wires them to
 // state; vitest covers them directly.
 
-import type { BrandKit, GroupAxisPoint, LayoutGroup, TemplateField } from "@/lib/types";
+import type {
+  BrandKit,
+  GroupAxisPoint,
+  LayoutGroup,
+  TemplateField,
+  TemplateSchema,
+} from "@/lib/types";
 import { groupChildRef, isFreeGroup, parseGroupChildRef } from "@/lib/types";
 import type { LineMeasurer } from "@/lib/render/autoFit";
 import {
   authoredRect,
+  computeLayout,
   groupFieldKeys,
   isFixedTextBox,
   measuredTextHeight,
@@ -398,6 +405,32 @@ export function conversionShift(
     bump(b, after.fieldRects.get(f.id));
   }
   return max;
+}
+
+/** How far auto layout may move what a group holds before the builder asks
+ * first, in canvas pixels. An arrangement that already reads as a row or a
+ * column converts within the rounding of its gap and anchor, well under it. */
+export const STACK_ASK_PX = 2;
+
+/** How far making a selection a stack would move what it holds: the same
+ * exact simulation the Auto layout switch runs for a plain group, for a
+ * stack that is not in the template yet. Like that switch it lays the
+ * template out at rest, with no member values, which is what the extents a
+ * stack is derived from are measured on. */
+export function newStackShift(
+  stack: LayoutGroup,
+  schema: Pick<TemplateSchema, "fields" | "layoutGroups" | "canvasWidth" | "canvasHeight">,
+  before: LayoutResult,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+): number {
+  const after = computeLayout(
+    { ...schema, layoutGroups: [...(schema.layoutGroups ?? []), stack] },
+    {},
+    kit,
+    measure,
+  );
+  return conversionShift(stack, schema.fields, before, after, kit, measure);
 }
 
 /** Remove deleted fields from every group's children; a group left with

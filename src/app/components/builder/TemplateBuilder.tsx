@@ -141,9 +141,11 @@ import {
   fieldIdsInGroups,
   groupIdsWithin,
   groupMoveTargets,
+  newStackShift,
   renameKeyInGroups,
   selectedFieldIds,
   selectedGroupIds,
+  STACK_ASK_PX,
   stripFieldsFromGroups,
   toFreeGroup,
   toStackGroup,
@@ -1271,7 +1273,7 @@ export function TemplateBuilder({
       );
       // Exact simulation, not a heuristic: a roughly-stacked arrangement
       // converts within rounding; anything that would jump asks first.
-      if (conversionShift(next, draft.fields, builderLayout, after, kit, measurer) > 2) {
+      if (conversionShift(next, draft.fields, builderLayout, after, kit, measurer) > STACK_ASK_PX) {
         setPendingStack({ name: g.name, next });
       } else {
         applyStackConversion(next);
@@ -1280,10 +1282,22 @@ export function TemplateBuilder({
     [groups, draft, builderLayout, kit, measurer, setDraft, applyStackConversion],
   );
 
+  /** A stack made from a selection joins the template in one history entry,
+   * selected, flashed and named in a toast like any new group. */
+  const [pendingNewStack, setPendingNewStack] = useState<LayoutGroup | null>(null);
+  const addStack = useCallback(
+    (g: LayoutGroup) => {
+      setDraft((d) => ({ ...d, layoutGroups: [...(d.layoutGroups ?? []), g] }));
+      announceGroup(g);
+    },
+    [setDraft, announceGroup],
+  );
+
   /** ⇧A: auto layout in one step. One plain group alone turns its auto
-   * layout on (with the usual confirm when that would move anything);
-   * anything else becomes a stack derived from where it sits, so nothing
-   * moves, in one history entry. */
+   * layout on; anything else becomes a stack derived from where it sits. A
+   * row or a column that is already even converts with nothing moving. A
+   * selection auto layout would rearrange asks first, as the switch does,
+   * and a group that already has it says so. */
   const addAutoLayout = useCallback(() => {
     const onlyGroup =
       selectedIds.length === 1 && selGroupIds.length === 1
@@ -1291,6 +1305,7 @@ export function TemplateBuilder({
         : undefined;
     if (onlyGroup) {
       if (isFreeGroup(onlyGroup)) setGroupMode(onlyGroup.id, "stack");
+      else showNotice("This group already has auto layout.", 5000);
       return;
     }
     const g = deriveGroup({
@@ -1317,20 +1332,22 @@ export function TemplateBuilder({
       );
       return;
     }
-    setDraft((d) => ({ ...d, layoutGroups: [...(d.layoutGroups ?? []), g] }));
-    announceGroup(g);
+    if (newStackShift(g, draft, builderLayout, kit, measurer) > STACK_ASK_PX) {
+      setPendingNewStack(g);
+      return;
+    }
+    addStack(g);
   }, [
-    draft.fields,
+    draft,
     groups,
     selectedIds,
     selGroupIds,
     builderLayout,
     kit,
     measurer,
-    setDraft,
     setGroupMode,
     showNotice,
-    announceGroup,
+    addStack,
   ]);
 
   /** ⇧⌘G: children freeze at their computed rects — also lossless. */
@@ -3141,6 +3158,19 @@ export function TemplateBuilder({
           onConfirm={() => {
             if (pendingStack) applyStackConversion(pendingStack.next);
             setPendingStack(null);
+          }}
+        />
+
+        <ConfirmDialog
+          open={pendingNewStack !== null}
+          title="Add auto layout?"
+          description="The elements you selected aren't arranged as a stack yet, so auto layout will move them into one. Undo brings the current arrangement back."
+          confirmLabel="Add auto layout"
+          tone="primary"
+          onCancel={() => setPendingNewStack(null)}
+          onConfirm={() => {
+            if (pendingNewStack) addStack(pendingNewStack);
+            setPendingNewStack(null);
           }}
         />
 
