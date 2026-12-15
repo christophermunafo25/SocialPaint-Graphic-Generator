@@ -205,14 +205,15 @@
 }
 
 /* ── The row (2130:9629): the chart, 16, the ranked list at 368; one
-   column below 1024. ── */
+   column below 1200, where the chart's switch and range no longer fit
+   beside a 368 list. ── */
 .sp-in-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 368px; /* as drawn */
   gap: var(--space-16);
   align-items: stretch;
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1199.98px) {
   .sp-in-row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -388,7 +389,7 @@
     align-items: baseline;
     gap: var(--space-8);
     margin: 0;
-    padding: 0 5px; /* as drawn */
+    padding: 0 var(--space-4); /* 5 as drawn, on the scale */
   }
   .sp-in-trend__readout-range {
     margin-left: auto;

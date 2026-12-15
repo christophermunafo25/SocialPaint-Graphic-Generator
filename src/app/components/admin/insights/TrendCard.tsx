@@ -126,7 +126,7 @@ export function TrendCard({
   /** "Exports over the last 30 days: 1,128, up 18%": the chart's name. */
   summary: string;
 }) {
-  const gradientId = `sp-in-area-${useId().replace(/:/g, "")}`;
+  const gradientId = `sp-in-area-${useId().replace(/[^\w-]/g, "")}`;
   const plotRef = useRef<HTMLDivElement>(null);
   const busiest = useMemo(() => busiestOf(series), [series]);
   const [active, setActive] = useState<number | null>(null);
@@ -290,7 +290,7 @@ export function TrendCard({
       </div>
 
       <table className="sr-only">
-        <caption>{summary}</caption>
+        <caption>{`${METRIC_TAB[metric]} by ${range === "12m" ? "month" : "day"}`}</caption>
         <thead>
           <tr>
             <th scope="col">{range === "12m" ? "Month" : "Day"}</th>

@@ -57,9 +57,9 @@ const TITLE = "Insights & Analytics";
 
 type DashboardRoute = Extract<Route, { name: "dashboard" }>;
 
-/** Insights & Analytics (Figma 13:832; PHASE-8.md): the filters, the
- * digest, the four headline numbers, the trend beside Top templates, and
- * Public links. The range and the filters live in the URL; every number
+/** Insights & Analytics (library screen 2130:9365; PHASE-L10.md): the
+ * filters with Export CSV, the summary, the Stat row, the Chart card beside
+ * Top templates, and Public links. The range and the filters live in the URL; every number
  * compares with the previous window of the same length. Events are
  * recorded in SchemaRenderer and the public link functions; this page
  * only reads. */

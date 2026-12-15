@@ -181,10 +181,11 @@ describe("digest sentences (Insights summary)", () => {
     expect(figures).toEqual(["5 graphics", "400% more", "80%", "Tuesday mornings"]);
   });
 
-  it("fills in the opens and posts when the share is missing", () => {
+  it("closes with the opens and posts only when the share is missing and something was opened", () => {
     const square = { templateId: "square" };
-    const text = digestSentence(build(EVENTS, square), "30d", square);
-    expect(text).toMatch(/Templates were opened \d+ times?, and \d+ exports? went to LinkedIn\./);
-    expect(digestSentences(build(EVENTS, square), "30d", square).length).toBeLessThanOrEqual(3);
+    const sentences = digestSentences(build(EVENTS, square), "30d", square);
+    expect(sentences.length).toBeLessThanOrEqual(3);
+    const opened = sentences.some((parts) => parts[0].text.startsWith("Templates were opened"));
+    expect(opened).toBe(build(EVENTS, square).kpis.opens.current > 0);
   });
 });

@@ -49,14 +49,14 @@ export interface DigestPart {
 }
 
 /**
- * Up to three sentences, each only when its numbers exist, every figure a
- * number already on the page:
+ * Up to three sentences, each only when its numbers exist, every figure
+ * from the window's own numbers:
  *  - the exports and how they moved against the previous window;
  *  - the template behind 20% or more of them (templateShare, the head of
  *    Top templates);
- *  - the weekday and part of day with the most exports (the chart's peak).
- * When the share or the slot is missing, the opens and posts (two of the
- * Stat cards) take its place.
+ *  - the weekday and part of day with the most exports.
+ * When the share or the slot is missing and anything was opened, the opens
+ * and posts (two of the Stat cards) close the summary.
  * "Your team exported 1,128 graphics, 18% more than the previous 30 days.
  * Product launch drove 22% of them. Tuesday mornings were the busiest."
  * The subject follows the member filter ("Jordan Lee", "Public link
@@ -122,10 +122,10 @@ export function digestSentences(
       { text: " were the busiest." },
     ]);
   }
-  if (sentences.length < 3) {
-    const opens = insights.kpis.opens.current;
+  const opens = insights.kpis.opens.current;
+  if (sentences.length < 3 && opens > 0) {
     const posted = insights.kpis.posted.current;
-    sentences.splice(1, 0, [
+    sentences.push([
       { text: "Templates were opened " },
       { text: `${count(opens)} ${opens === 1 ? "time" : "times"}`, figure: true },
       { text: ", and " },

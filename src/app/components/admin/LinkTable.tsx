@@ -9,16 +9,26 @@ const DAY = 24 * 60 * 60 * 1000;
 /** A link this close to its expiry warns (Kind Expiring). */
 export const EXPIRING_WITHIN_DAYS = 7;
 
-/** A live link's Kind: Expiring within a week of its expiry, else Active. */
+/** Midnight of a moment's day, in the viewer's zone. */
+const dayStart = (t: number): number => {
+  const d = new Date(t);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+};
+
+/** A live link's Kind: Expiring within a week of its expiry, else Active.
+ * The days are calendar days: a link ending tomorrow morning reads "Ends in
+ * 1 day" today. */
 export function linkKind(
   expiresAt: string | null,
   now: number = Date.now(),
 ): { kind: "active" | "expiring"; label: string } {
   if (expiresAt) {
-    const left = Date.parse(expiresAt) - now;
-    if (left > 0 && left <= EXPIRING_WITHIN_DAYS * DAY) {
-      const days = Math.ceil(left / DAY);
-      return { kind: "expiring", label: days <= 1 ? "Ends today" : `Ends in ${days} days` };
+    const end = Date.parse(expiresAt);
+    if (end > now && end - now <= EXPIRING_WITHIN_DAYS * DAY) {
+      const days = Math.round((dayStart(end) - dayStart(now)) / DAY);
+      const label =
+        days <= 0 ? "Ends today" : days === 1 ? "Ends in 1 day" : `Ends in ${days} days`;
+      return { kind: "expiring", label };
     }
   }
   return { kind: "active", label: "Active" };

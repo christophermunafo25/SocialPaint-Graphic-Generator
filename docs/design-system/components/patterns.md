@@ -1495,7 +1495,7 @@ A daily line for the chosen metric.
 
 **Accessibility.** The chart has an aria-label summary and a visually hidden data table.
 
-**Tokens.** surface/card, Elevation/Card, radius/card.
+**Tokens.** surface/card, Elevation/Card, radius/card, accent/green, accent/blue, accent/purple, border/strong, border/subtle, Caption/S, Caption/M.
 
 **Built from.** [Segmented control](molecules.md#segmented-control), [Tooltip](atoms.md#tooltip)
 

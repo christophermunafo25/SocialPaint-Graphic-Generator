@@ -4971,7 +4971,7 @@
       "api": "Size Default | Phone.",
       "states": "Line 2px in the metric's series accent (accent/green for Exports) with round caps and joins, a monotone curve through each day's value so it never dips below zero, running the full width of the gridlines; zero days sit on the baseline. The area under it fills with the accent at 50% at the top of the plot fading to clear at the baseline. Highlighted day: a 1px border/strong Guide from the top gridline to the baseline and an 8 Marker with a 2px surface/card ring. Three gridlines on border/subtle; axes Caption/S in sentence case (text/secondary until Q9); x labels centered under their day and kept inside the gridlines. The Tooltip sits beside its Marker, 8 from the ring, level with the point and clamped inside the plot; past two thirds of the width it takes the left side.",
       "accessibility": "The chart has an aria-label summary and a visually hidden data table.",
-      "tokens": "surface/card, Elevation/Card, radius/card.",
+      "tokens": "surface/card, Elevation/Card, radius/card, accent/green, accent/blue, accent/purple, border/strong, border/subtle, Caption/S, Caption/M.",
       "code": {
         "component": "TrendCard",
         "file": "src/app/components/admin/insights/TrendCard.tsx",

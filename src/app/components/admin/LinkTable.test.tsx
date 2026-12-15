@@ -13,13 +13,21 @@ describe("linkKind", () => {
   });
 
   it("is Expiring within a week, counting whole days", () => {
-    expect(linkKind(new Date(NOW + 2.5 * DAY).toISOString(), NOW)).toEqual({
+    const inThree = new Date(NOW);
+    inThree.setDate(inThree.getDate() + 3);
+    inThree.setHours(9, 0, 0, 0);
+    expect(linkKind(inThree.toISOString(), NOW)).toEqual({
       kind: "expiring",
       label: "Ends in 3 days",
     });
     expect(linkKind(new Date(NOW + 3 * 60 * 60 * 1000).toISOString(), NOW).label).toBe(
       "Ends today",
     );
+    // Tomorrow morning, read today: one calendar day away.
+    const tomorrow = new Date(NOW);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(9, 0, 0, 0);
+    expect(linkKind(tomorrow.toISOString(), NOW).label).toBe("Ends in 1 day");
   });
 });
 

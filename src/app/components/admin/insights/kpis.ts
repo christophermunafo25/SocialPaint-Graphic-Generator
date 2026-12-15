@@ -3,8 +3,8 @@ import type { SegmentDot } from "../../primitives";
 import { METRIC_DOT } from "./TrendCard";
 
 /** The four headline numbers on Insights. Exports, Opens and Posted carry
- * their chart series' dot, taken from the chart's own map so a number, its
- * segment and its bars share one colour; Active members has no series, so
+ * their chart series' dot, taken from the chart's own map so a number and its
+ * chart line share one colour; Active members has no series, so
  * no dot (premium polish D14). */
 export const KPIS: { key: keyof Insights["kpis"]; label: string; series?: SegmentDot }[] = [
   { key: "exports", label: "Exports", series: METRIC_DOT.exports },
