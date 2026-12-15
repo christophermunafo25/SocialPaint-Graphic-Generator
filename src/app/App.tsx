@@ -36,6 +36,7 @@ import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
 import { SettingsAdmin } from "./components/admin/SettingsAdmin";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { PhoneTabScreen } from "./components/mobile/PhoneTabScreen";
 import { setMonitoringContext } from "@/lib/monitoring";
 
 /** The primitives sheet (/dev/ui). A production build replaces
@@ -326,6 +327,12 @@ function Screen() {
         {/* Not admin-only: members reach Account (and their workspaces).
             The page gates its own sections (settingsSections.ts). */}
         {route.name === "settings" && <SettingsAdmin section={route.section} />}
+        {/* The phone's Profile and Studio tabs (L13); at 1024 and wider
+            the Sidebar holds both, and these addresses open Settings ›
+            Account and Create templates. */}
+        {(route.name === "profile" || (!gated && route.name === "studio")) && (
+          <PhoneTabScreen tab={route.name} />
+        )}
       </ErrorBoundary>
     </AppShell>
   );

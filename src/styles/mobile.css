@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Phones and tablets (component library, Phase L13; foundations.md section
+   12, patterns.md section 5). Below 1024 the Phone header and the Tab bar
+   replace the Sidebar, controls take Touch density, Menus and Selects open
+   as a Sheet on a phone, and each member route has its phone layout.
+
+   The ranges are written the same way everywhere, as src/lib/viewport.ts
+   names them: phones `(max-width: 767.98px)`, tablets and phones
+   `(max-width: 1023.98px)`, the desktop `(min-width: 1024px)`. Tokens and
+   .t-* classes only; z-index is not a Figma token, so the layers are
+   numbers, as in primitives.css.
+   ========================================================================== */
+
+/* The floating dock: the Tab bar and the Action bar sit 12 in from the
+   screen's sides and over the bottom safe area, never closer than 12 to
+   the bottom edge where a browser reports no inset. The page pads its
+   bottom by the bar, that offset and 12 more, so nothing sits under it at
+   rest (Phone shell 2127:3301). The Tab bar's row is a 48 slot in 4 of
+   padding; the Action bar's a Button L (44) in 12. */
+:root {
+  --dock-bottom: calc(
+    max(env(safe-area-inset-bottom, 0px), var(--space-12)) + var(--dev-banner-h, 0px)
+  );
+  --tab-bar-h: calc(var(--space-48) + 2 * var(--space-4));
+  --action-bar-h: calc(var(--size-touch) + 2 * var(--space-12));
+}
+
+/* ── Phone header (2052:155) ──
+   56 tall on surface/shell under the top safe area, sticky at the top of
+   the scrolling document. Root pads 16 at the left, Pushed 8, both 8 at
+   the right; Back, the title and the actions 4 apart, the actions 12. */
+.sp-phone-header {
+  position: sticky;
+  top: 0;
+  z-index: 200; /* the bar layer, under menus, sheets and dialogs */
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--surface-shell);
+}
+.sp-phone-header__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 56px; /* as drawn (2052:155) */
+  padding: 0 var(--space-8) 0 var(--space-16);
+}
+.sp-phone-header[data-kind="pushed"] .sp-phone-header__row {
+  padding-left: var(--space-8);
+}
+.sp-phone-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+  /* One line: a long name truncates with its full text in title. The
+     clip box reaches past the descenders (foundations.md section 2). */
+  overflow: hidden;
+  padding-block: var(--space-4);
+  margin-block: calc(-1 * var(--space-4));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-phone-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+/* ── Tab bar (2051:1964) and Tab bar item (2051:1855) ──
+   Floating glass: the surface beneath at 65% with Elevation/Glass at
+   radius/full and 4 padding. Each item fills its share and holds a 48
+   slot; the current one sits in a state/selected pill, 4 in from the bar
+   so its curve is concentric with the bar's round end. The icon is 24 on
+   icon/active in every state. */
+.sp-tab-bar {
+  position: fixed;
+  right: var(--space-12);
+  bottom: var(--dock-bottom);
+  left: var(--space-12);
+  z-index: 200;
+}
+.sp-tab-bar__items {
+  display: flex;
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
+}
+.sp-tab-bar__slot {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.sp-tab-bar__item {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-48);
+  border-radius: var(--radius-full);
+  color: var(--icon-active);
+  -webkit-tap-highlight-color: transparent;
+}
+.sp-tab-bar__item[data-selected] {
+  background: var(--state-selected);
+}
+.sp-tab-bar__item:active {
+  background: var(--state-pressed);
+}
+
+/* ── Action bar (2052:194) ──
+   The same glass at radius/glass, 12 of padding round its Button L, a
+   Pair 8 apart. */
+.sp-action-bar {
+  position: fixed;
+  right: var(--space-12);
+  bottom: var(--dock-bottom);
+  left: var(--space-12);
+  z-index: 200;
+}
+.sp-action-bar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-glass);
+  background: color-mix(in srgb, var(--surface-shell) 65%, transparent);
+  box-shadow: var(--elevation-glass);
+  -webkit-backdrop-filter: var(--elevation-glass-backdrop);
+  backdrop-filter: var(--elevation-glass-backdrop);
+}
+.sp-action-bar__row > .ui-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Where glass can't draw, or the person asks for less transparency, the
+   bars are solid surface/raised (foundations.md section 5). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sp-tab-bar__items,
+  .sp-action-bar__row {
+    background: var(--surface-raised);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sp-tab-bar__items,
+  .sp-action-bar__row {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (min-width: 1024px) {
+  .sp-action-bar {
+    display: none;
+  }
+}
+@media (max-width: 1023.98px) {
+  /* The page pads its bottom by whichever bar is fixed (Phone shell). */
+  .sp-appshell:has(> .sp-tab-bar) > .sp-main {
+    padding-bottom: calc(var(--tab-bar-h) + var(--dock-bottom) + var(--space-12));
+  }
+  .sp-appshell:has(.sp-action-bar) > .sp-main {
+    padding-bottom: calc(var(--action-bar-h) + var(--dock-bottom) + var(--space-12));
+  }
+}
+
+/* ── Touch row (2051:1838) ──
+   52 tall, 12 padding and 12 gap at radius/xl; the label in Body/L on
+   text/primary, the value in Body/L on text/secondary, then an 18
+   chevron or check. Pressed fills state/pressed; no hover. */
+.sp-touch-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-touch-list > li {
+  display: flex;
+  min-width: 0;
+}
+.sp-touch-list--framed {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+}
+.sp-touch-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 52px; /* as drawn (2051:1838) */
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-xl);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sp-touch-row:active {
+  background: var(--state-pressed);
+}
+.sp-touch-row:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+.sp-touch-row__icon,
+.sp-touch-row__trail {
+  flex: none;
+  color: var(--icon-default);
+}
+.sp-touch-row__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sp-touch-row__value {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  color: var(--text-secondary);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ── Sheet (2053:197) ──
+   Solid surface/raised under Elevation/Overlay with the card's edge, a
+   border/raised border (D45), radius/card on its top corners. The grabber
+   area (8 above, 4 below a 36 by 4 bar on border/strong), the header (20
+   at the left, 8 at the right, the title in Title/Section and a Close
+   icon button), then the content, 16 in, over the bottom safe area.
+   surface/backdrop behind it blurs the page. */
+.sp-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400; /* the modal layer */
+  background: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--elevation-backdrop);
+  backdrop-filter: var(--elevation-backdrop);
+}
+.sp-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 401;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: calc(100dvh - var(--space-48));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline) 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-overlay);
+  color: var(--text-primary);
+  transition: transform var(--motion-duration-base) var(--motion-easing-standard);
+}
+.sp-sheet[data-dragging] {
+  transition: none;
+}
+.sp-sheet:focus-visible {
+  outline: none;
+}
+.sp-sheet__drag {
+  flex: none;
+  touch-action: none;
+}
+.sp-sheet__grabber {
+  width: 36px; /* as drawn (2053:197) */
+  height: var(--space-4);
+  margin: var(--space-8) auto var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.sp-sheet__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-8) var(--space-4) var(--space-20);
+}
+.sp-sheet__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.sp-sheet__content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-4) var(--space-16) var(--space-24);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sp-sheet[data-kind="field"] .sp-sheet__content {
+  gap: var(--space-16);
+  padding-top: var(--space-8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-sheet {
+    transition: none;
+  }
+}
+
+/* ── The Profile and Studio tabs (2056:527, 2149:1859) ──
+   8 under the header, 16 in, the groups 24 apart. The account and the
+   workspace are single-row cards with 12 of padding round a 36 mark; the
+   legal links sit 4 in at the left. */
+.sp-phone-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.sp-profile__card {
+  padding: 0;
+}
+.sp-profile__card .sp-touch-row {
+  padding: var(--space-12);
+  border-radius: var(--radius-card);
+}
+.sp-profile__who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.sp-profile__name,
+.sp-profile__detail {
+  overflow-wrap: anywhere;
+}
+.sp-profile__detail {
+  color: var(--text-secondary);
+}
+.sp-profile__mark {
+  border-radius: var(--radius-md);
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+.sp-profile__legal {
+  justify-content: flex-start;
+  padding-inline: var(--space-4);
+}
+
+/* ── The page below 1024 ──
+   The Phone header names the screen, so the page's own header keeps its
+   meta and actions and drops its title and trail; a header left with
+   nothing goes. Terms and Privacy move to Profile (PHASE-L13 step 1). */
+@media (max-width: 1023.98px) {
+  .sp-appshell[data-phone] .sp-frame__head .ui-page-header__crumb,
+  .sp-appshell[data-phone] .sp-frame__head .ui-page-header__lead {
+    display: none;
+  }
+  .sp-appshell[data-phone]
+    .sp-frame__head:not(
+      :has(.ui-page-header__actions, .ui-page-header__meta, .ui-page-header__status)
+    ) {
+    display: none;
+  }
+  /* The content starts 8 under the Phone header, as every Phone pattern
+     draws it, and ends at the dock's clearance (the shell pads it). */
+  .sp-appshell[data-phone] .sp-frame__head {
+    padding-top: var(--space-8);
+  }
+  .sp-appshell[data-phone] .sp-frame__body > .sp-page {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-24);
+  }
+  .sp-appshell[data-phone] .sp-frame__foot,
+  .sp-appshell[data-phone] .ui-footer-links:not(.sp-profile__legal) {
+    display: none;
+  }
+}
