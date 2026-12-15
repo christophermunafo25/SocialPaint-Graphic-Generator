@@ -207,6 +207,7 @@ export function PublicFillView({
               target="_blank"
               rel="noreferrer noopener"
               className="ui-ring sp-pub__lockup"
+              aria-label="SocialPaint"
             >
               <BrandLockup height={17} />
             </a>

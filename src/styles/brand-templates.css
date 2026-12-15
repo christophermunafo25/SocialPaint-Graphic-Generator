@@ -582,6 +582,11 @@
   --_fg: var(--text-item);
   box-shadow: none;
 }
+/* Its focus keeps the field's focus/ring hairline, which the rest state's
+   box-shadow: none would otherwise remove. */
+.sp-pub .sp-details__caption.ui-input[data-size="multiline"]:focus {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
+}
 /* A photo field: a dashed border/card outline on the filled well, the
    tile on surface/raised, and its action in Label/M as the frame sets it
    (13 medium on text/primary). */

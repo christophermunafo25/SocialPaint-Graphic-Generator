@@ -1030,10 +1030,14 @@ async function a11y(file) {
                 document.body.append(probe);
                 const focusColor = getComputedStyle(probe).color;
                 probe.remove();
+                // A card whose whole box takes the ring for its name's button
+                // sits four levels up, so the walk goes five.
                 let around = false;
-                for (let n = el.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
+                for (let n = el.parentElement, d = 0; n && d < 5; n = n.parentElement, d++) {
                   const as = getComputedStyle(n);
                   if (as.outlineStyle !== "none" && parseFloat(as.outlineWidth) > 0) around = true;
+                  if (focusColor && n.matches(":focus-within") && as.borderTopColor === focusColor)
+                    around = true;
                   if (focusColor && n.matches(":focus-within") && as.boxShadow.includes(focusColor))
                     around = true;
                 }
