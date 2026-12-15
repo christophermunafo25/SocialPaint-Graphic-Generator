@@ -57,8 +57,8 @@
   /* One line: a long name truncates with its full text in title. The
      clip box reaches past the descenders (foundations.md section 2). */
   overflow: hidden;
-  padding-block: var(--space-4);
-  margin-block: calc(-1 * var(--space-4));
+  padding-block: var(--space-8);
+  margin-block: calc(-1 * var(--space-8));
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -704,4 +704,18 @@
 /* A dimmed Select option keeps its dimmed label in a Sheet. */
 .sp-touch-row[data-dimmed] .sp-touch-row__label {
   color: var(--text-secondary);
+}
+/* Two across on a phone, a card is too narrow for the name beside the
+   variations and exports: the name and use case take the width, and the
+   dots and exports sit in one row under them. */
+@media (max-width: 767.98px) {
+  .sp-tb-grid:not([data-view="list"]) .sp-tbcard__meta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sp-tb-grid:not([data-view="list"]) .sp-tbcard__stats {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }

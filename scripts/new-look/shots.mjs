@@ -1183,8 +1183,22 @@ async function scanFit(context, url, opts) {
       return rects;
     };
     const cutOf = (el, cs) => {
-      const rects = rectsOf(el);
+      let rects = rectsOf(el);
       if (!rects.length) return null;
+      // An element that truncates itself with an ellipsis hides the text
+      // past its own edge; ancestors judge only what it shows.
+      if (cs.textOverflow === "ellipsis" && /hidden|clip/.test(cs.overflowX)) {
+        const own = el.getBoundingClientRect();
+        rects = rects
+          .map((r) => ({
+            left: Math.max(r.left, own.left),
+            right: Math.min(r.right, own.right),
+            top: r.top,
+            bottom: r.bottom,
+          }))
+          .filter((r) => r.right > r.left);
+        if (!rects.length) return null;
+      }
       let pos = cs.position;
       // Past a real scroller on an axis, its content is scrolled, not cut:
       // ancestors above it no longer judge that axis. (A scroller cut by an

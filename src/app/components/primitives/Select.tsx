@@ -187,7 +187,9 @@ export function Select<T extends string>({
     <>
       <span
         className={cx("ui-select__value", fieldTextClass(density))}
-        title={typeof selected?.label === "string" ? selected.label : undefined}
+        title={
+          typeof selected?.label === "string" ? selected.label : selected ? undefined : placeholder
+        }
       >
         {selected?.label ?? placeholder}
       </span>
