@@ -202,6 +202,7 @@ a.sp-auth-strong {
    panel's 560, its message on Body/L as Generate's text area sets it. ── */
 .sp-auth-composer {
   width: 560px; /* as drawn */
+  max-width: calc(100% - 2 * var(--space-24));
 }
 .sp-auth-composer__prompt {
   margin: 0;

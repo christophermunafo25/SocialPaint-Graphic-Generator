@@ -69,15 +69,6 @@
   flex: none;
   align-items: center;
 }
-/* A disabled control that says why in a Tooltip: the wrapper takes the
-   pointer and the focus the disabled button cannot. */
-.sp-st-disabled-hint {
-  display: inline-flex;
-  border-radius: var(--radius-control);
-}
-.sp-st-disabled-hint > .ui-btn {
-  pointer-events: none;
-}
 /* A notice or a row of fields under Setting rows sits 12 below them. */
 .ui-settings-card[data-layout="rows"] > .sp-st-notice,
 .ui-settings-card[data-layout="rows"] > .ui-skeleton-lines {
@@ -166,7 +157,7 @@
 }
 .sp-st-member__you {
   flex: none;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 /* The name and the email each hold one line and end in an ellipsis. */
 .sp-st-member__name > :first-child,
@@ -235,33 +226,31 @@
 /* Figma connect form (2174:7205): the label 8 over the field and Connect,
    which share one row centred on the field; the error under that row, so
    Connect never moves; How to get a token at the row's end, 16 below. */
+/* The Figma connect form (2174:7205): the label row (the label, and How
+   to get a token ending where the field ends), then the field with Connect
+   beside it, centred on it, and the error under the field. */
 .sp-st-token {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-.sp-st-token__field {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-8);
+}
+.sp-st-token__head {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
 }
 .sp-st-token__label {
   color: var(--text-field-label);
 }
-.sp-st-token__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.sp-st-token__row > .ui-input {
-  flex: 1;
-  min-width: 0;
-}
 .sp-st-token__error {
+  grid-column: 1;
+  margin: 0;
   color: var(--feedback-error-text);
 }
 .sp-st-token__help {
-  align-self: flex-end;
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   text-decoration: underline;
@@ -375,4 +364,10 @@
   .sp-st-setting {
     flex-wrap: wrap;
   }
+}
+
+/* Sharing's Link table scrolls sideways when the card is narrower than its
+   columns (768 to about 1280 beside the nav). */
+.sp-st-table-scroll {
+  overflow-x: auto;
 }

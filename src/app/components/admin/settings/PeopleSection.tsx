@@ -96,24 +96,40 @@ export function PeopleSection() {
   const invite = async () => {
     if (!company || !addresses) return;
     setBusy(true);
+    // Every address is tried; the ones that fail stay in the field so
+    // Invite can try them again.
     const sent: string[] = [];
-    try {
-      for (const address of addresses) {
+    const missed: string[] = [];
+    let firstError: unknown = null;
+    for (const address of addresses) {
+      try {
         await stores.people.invite(company.id, address, role);
         sent.push(address);
+      } catch (e) {
+        missed.push(address);
+        firstError ??= e;
       }
-      toast(
-        sent.length === 1 ? `Invite sent to ${sent[0]}.` : `Invites sent to ${sent.length} people.`,
-      );
-      setEmail("");
-    } catch (e) {
-      // Keep the addresses that did not go, so Invite can try them again.
-      setEmail(addresses.filter((a) => !sent.includes(a)).join(", "));
-      failed(e, "Invite failed.");
-    } finally {
-      setBusy(false);
-      if (sent.length) reload();
     }
+    setBusy(false);
+    setEmail(missed.join(", "));
+    if (sent.length) reload();
+    const sentLine =
+      sent.length === 0
+        ? ""
+        : sent.length === 1
+          ? `Invite sent to ${sent[0]}.`
+          : `Invites sent to ${sent.length} people.`;
+    if (!missed.length) {
+      toast(sentLine);
+      return;
+    }
+    const reason =
+      firstError instanceof Error && firstError.message ? firstError.message : "Invite failed.";
+    const missedLine =
+      missed.length === 1
+        ? `${missed[0]} wasn't sent: ${reason}`
+        : `${missed.length} weren't sent: ${reason}`;
+    toast(sentLine ? `${sentLine} ${missedLine}` : missedLine);
   };
 
   const confirmRemove = () => {

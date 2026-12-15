@@ -36,7 +36,7 @@ const TEAM: Member[] = [
 
 const people = vi.hoisted(() => ({
   list: vi.fn(async () => [] as Member[]),
-  invite: vi.fn(async () => undefined),
+  invite: vi.fn(async (_company: string, _address: string, _role: string): Promise<void> => {}),
   setRole: vi.fn(async () => undefined),
   remove: vi.fn(async () => undefined),
 }));
@@ -117,6 +117,25 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
     expect(people.invite).toHaveBeenCalledWith("c1", "a@acme.com", "member");
     expect(people.invite).toHaveBeenCalledWith("c1", "b@acme.com", "member");
     expect(await screen.findByText("Invites sent to 2 people.")).toBeTruthy();
+  });
+
+  it("tries every address and keeps the ones that failed", async () => {
+    people.invite.mockImplementation(async (_c: string, address: string) => {
+      if (address === "b@acme.com") throw new Error("Already a member.");
+    });
+    renderSection();
+    const field = (await screen.findByRole("textbox", {
+      name: "Emails to invite",
+    })) as HTMLInputElement;
+    await userEvent.type(field, "a@acme.com, b@acme.com, c@acme.com{Enter}");
+    expect(people.invite).toHaveBeenCalledWith("c1", "c@acme.com", "member");
+    expect(
+      await screen.findByText(
+        "Invites sent to 2 people. b@acme.com wasn't sent: Already a member.",
+      ),
+    ).toBeTruthy();
+    expect(field.value).toBe("b@acme.com");
+    people.invite.mockImplementation(async () => {});
   });
 
   it("helpers", () => {

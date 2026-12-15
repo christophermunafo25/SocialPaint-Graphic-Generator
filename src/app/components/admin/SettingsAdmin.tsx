@@ -45,8 +45,8 @@ const RENDER: Record<SettingsSection, () => React.ReactNode> = {
   advanced: () => <AdvancedSection />,
 };
 
-/** Settings & Admin: a two-column settings surface — persistent section rail
- * left, one section right, each section URL-addressable
+/** Settings: a two-column settings surface, the section nav on the left
+ * and one section on the right, each section URL-addressable
  * (/settings/integrations is a shareable link). Role gating happens HERE,
  * not at the route: a member lands on Account with the admin sections
  * hidden, never shown-and-disabled. */

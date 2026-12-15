@@ -87,8 +87,9 @@ export function SharingSection() {
     [company, available, version],
   );
   const links = state.status === "ready" ? state.data : [];
-  // All-time opens and exports per link; the table shows the link's own
-  // open count until they arrive, and no exports figure is made up.
+  // All-time exports per link. Opens are the link's own count, the one its
+  // cap is measured against; exports read Unknown until they load (or if
+  // they fail), so no figure is made up.
   const usage = useAsync(
     () =>
       company && available ? stores.usage.getPublicLinkUsage(company.id) : Promise.resolve([]),
@@ -155,8 +156,9 @@ export function SharingSection() {
       id: link.id,
       name: link.name || "Untitled link",
       templateName: link.templateName,
-      opens: counts?.opens ?? link.useCount,
-      exports: counts?.downloads ?? 0,
+      opens: link.useCount,
+      opensCap: link.useCap,
+      exports: counts ? counts.downloads : usage.status === "ready" ? 0 : null,
       lastUsedAt: link.lastUsedAt,
       expiresAt: link.expiresAt,
       kind: kind ? kind.kind : "inactive",
@@ -248,102 +250,106 @@ export function SharingSection() {
               : "No active links. Turn on Show revoked and expired to see the others."}
           </p>
         ) : (
-          <LinkTable
-            label="Public links"
-            rows={rows}
-            renderActions={(row) => {
-              const link = linkOf.get(row.id)!;
-              const live = linkState(link).live;
-              const copied = copiedId === link.id;
-              return (
-                <>
-                  {/* A link made before 0033 has no stored token, so
+          // Between 768 and about 1280 the columns can outgrow the card
+          // beside the nav; the table scrolls sideways rather than squeeze.
+          <div className="sp-st-table-scroll">
+            <LinkTable
+              label="Public links"
+              rows={rows}
+              renderActions={(row) => {
+                const link = linkOf.get(row.id)!;
+                const live = linkState(link).live;
+                const copied = copiedId === link.id;
+                return (
+                  <>
+                    {/* A link made before 0033 has no stored token, so
                       nothing to copy: its row offers the way out, New
                       address, where Copy would sit. */}
-                  {live && link.token && (
-                    <>
-                      <Button
-                        kind="neutral"
-                        size="sm"
-                        className="sp-links__wide"
-                        icon={copied ? CheckIcon : CopyIcon}
-                        aria-label={`Copy the link for ${row.name}`}
-                        onClick={() => void copyLink(link)}
-                      >
-                        {copied ? "Copied" : "Copy"}
-                      </Button>
-                      <IconButton
-                        className="sp-links__narrow"
-                        variant="filled"
-                        size="md"
-                        icon={copied ? CheckIcon : CopyIcon}
-                        label={
-                          copied
-                            ? `Copied the link for ${row.name}`
-                            : `Copy the link for ${row.name}`
-                        }
-                        onClick={() => void copyLink(link)}
-                      />
-                    </>
-                  )}
-                  {live && !link.token && (
-                    <>
-                      <Button
-                        kind="neutral"
-                        size="sm"
-                        className="sp-links__wide"
-                        icon={RefreshIcon}
-                        disabled={busy}
-                        aria-label={`New address for ${row.name}`}
-                        onClick={() => setRegenerating(link)}
-                      >
-                        New address
-                      </Button>
-                      <IconButton
-                        className="sp-links__narrow"
-                        variant="filled"
-                        size="md"
-                        icon={RefreshIcon}
-                        disabled={busy}
-                        label={`New address for ${row.name}`}
-                        onClick={() => setRegenerating(link)}
-                      />
-                    </>
-                  )}
-                  <RowMenu
-                    label={`More actions for ${row.name}`}
-                    disabled={busy}
-                    groups={[
-                      {
-                        items: [
-                          { label: "Manage", onSelect: () => openDialog(link.templateId) },
-                          {
-                            label: "New address",
-                            movesFocus: true,
-                            onSelect: () => setRegenerating(link),
-                          },
-                        ],
-                      },
-                      ...(link.revokedAt
-                        ? []
-                        : [
+                    {live && link.token && (
+                      <>
+                        <Button
+                          kind="neutral"
+                          size="sm"
+                          className="sp-links__wide"
+                          icon={copied ? CheckIcon : CopyIcon}
+                          aria-label={`Copy the link for ${row.name}`}
+                          onClick={() => void copyLink(link)}
+                        >
+                          {copied ? "Copied" : "Copy"}
+                        </Button>
+                        <IconButton
+                          className="sp-links__narrow"
+                          variant="filled"
+                          size="md"
+                          icon={copied ? CheckIcon : CopyIcon}
+                          label={
+                            copied
+                              ? `Copied the link for ${row.name}`
+                              : `Copy the link for ${row.name}`
+                          }
+                          onClick={() => void copyLink(link)}
+                        />
+                      </>
+                    )}
+                    {live && !link.token && (
+                      <>
+                        <Button
+                          kind="neutral"
+                          size="sm"
+                          className="sp-links__wide"
+                          icon={RefreshIcon}
+                          disabled={busy}
+                          aria-label={`New address for ${row.name}`}
+                          onClick={() => setRegenerating(link)}
+                        >
+                          New address
+                        </Button>
+                        <IconButton
+                          className="sp-links__narrow"
+                          variant="filled"
+                          size="md"
+                          icon={RefreshIcon}
+                          disabled={busy}
+                          label={`New address for ${row.name}`}
+                          onClick={() => setRegenerating(link)}
+                        />
+                      </>
+                    )}
+                    <RowMenu
+                      label={`More actions for ${row.name}`}
+                      disabled={busy}
+                      groups={[
+                        {
+                          items: [
+                            { label: "Manage", onSelect: () => openDialog(link.templateId) },
                             {
-                              items: [
-                                {
-                                  label: "Revoke",
-                                  destructive: true,
-                                  movesFocus: true,
-                                  onSelect: () => setRevoking(link),
-                                },
-                              ],
+                              label: "New address",
+                              movesFocus: true,
+                              onSelect: () => setRegenerating(link),
                             },
-                          ]),
-                    ]}
-                  />
-                </>
-              );
-            }}
-          />
+                          ],
+                        },
+                        ...(link.revokedAt
+                          ? []
+                          : [
+                              {
+                                items: [
+                                  {
+                                    label: "Revoke",
+                                    destructive: true,
+                                    movesFocus: true,
+                                    onSelect: () => setRevoking(link),
+                                  },
+                                ],
+                              },
+                            ]),
+                      ]}
+                    />
+                  </>
+                );
+              }}
+            />
+          </div>
         )}
       </SettingsCard>
 

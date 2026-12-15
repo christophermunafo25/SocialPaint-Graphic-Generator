@@ -135,15 +135,22 @@ function TransferRow({ onError }: { onError: OnError }) {
   // Tooltip saying why (Settings card 43:3178).
   const reason = isDevAuth
     ? "Transferring ownership needs the Supabase backend"
-    : membersState.status === "ready" && others.length === 0
-      ? "You are the only member. Invite someone in People first."
-      : null;
+    : membersState.status === "error"
+      ? "Your team couldn't be loaded. Reload the page to try again."
+      : membersState.status === "ready" && others.length === 0
+        ? "You are the only member. Invite someone in People first."
+        : null;
+  // With a reason the button stays focusable (aria-disabled) so its
+  // Tooltip can be reached and read.
+  const blocked = reason !== null;
   const button = (
     <Button
       kind="neutral"
       size="sm"
-      disabled={busy || reason !== null || membersState.status !== "ready"}
+      disabled={busy || (!blocked && membersState.status !== "ready")}
+      aria-disabled={blocked || undefined}
       onClick={() => {
+        if (blocked) return;
         setTargetId("");
         setChoosing(true);
       }}
@@ -184,17 +191,7 @@ function TransferRow({ onError }: { onError: OnError }) {
       </Modal>
       <SettingRow
         label="Transfer ownership"
-        control={() =>
-          reason ? (
-            <Tooltip label={reason}>
-              <span className="sp-st-disabled-hint" tabIndex={0}>
-                {button}
-              </span>
-            </Tooltip>
-          ) : (
-            button
-          )
-        }
+        control={() => (reason ? <Tooltip label={reason}>{button}</Tooltip> : button)}
       />
     </>
   );

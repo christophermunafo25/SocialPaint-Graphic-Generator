@@ -1,6 +1,10 @@
 import React from "react";
 import { Badge } from "../primitives";
 
+const count = (n: number) => n.toLocaleString("en-US");
+const opensText = (row: LinkTableRowData) =>
+  row.opensCap != null ? `${count(row.opens)} of ${count(row.opensCap)}` : count(row.opens);
+
 /** A day like "Nov 18, 2026". */
 export const linkDate = (iso: string): string =>
   new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
@@ -39,7 +43,10 @@ export interface LinkTableRowData {
   name: string;
   templateName: string;
   opens: number;
-  exports: number;
+  /** The link's open cap, shown as "112 of 200" (Settings Sharing). */
+  opensCap?: number | null;
+  /** Unknown (its count did not load) is null, shown as Unknown. */
+  exports: number | null;
   lastUsedAt: string | null;
   /** Unknown (the link list did not load) is undefined; no expiry is null. */
   expiresAt: string | null | undefined;
@@ -109,15 +116,21 @@ export function LinkTable({
                 </span>
                 <span className="t-caption-m sp-links__meta">{row.templateName}</span>
                 <span className="t-caption-m sp-links__meta sp-links__counts">
-                  {`${row.opens.toLocaleString("en-US")} ${row.opens === 1 ? "open" : "opens"} · ${row.exports.toLocaleString("en-US")} ${row.exports === 1 ? "export" : "exports"}`}
+                  {`${opensText(row)} ${row.opens === 1 && row.opensCap == null ? "open" : "opens"}`}
+                  {row.exports !== null &&
+                    ` · ${count(row.exports)} ${row.exports === 1 ? "export" : "exports"}`}
                 </span>
               </span>
             </td>
             <td className="t-body-s" data-col="num">
-              {row.opens.toLocaleString("en-US")}
+              {opensText(row)}
             </td>
             <td className="t-body-s" data-col="num">
-              {row.exports.toLocaleString("en-US")}
+              {row.exports === null ? (
+                <span className="sp-links__unknown">Unknown</span>
+              ) : (
+                count(row.exports)
+              )}
             </td>
             <td className="t-body-s" data-col="date">
               {row.lastUsedAt ? linkDate(row.lastUsedAt) : "Never"}

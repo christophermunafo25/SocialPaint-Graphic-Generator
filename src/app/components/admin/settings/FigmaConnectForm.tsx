@@ -38,40 +38,39 @@ export function FigmaConnectForm({ onConnected }: { onConnected(): void }) {
   const errorId = useId();
   return (
     <div className="sp-st-token">
-      <div className="sp-st-token__field">
+      <div className="sp-st-token__head">
         <label htmlFor={inputId} className="t-label-m sp-st-token__label">
           Personal access token
         </label>
-        <div className="sp-st-token__row">
-          <Input
-            id={inputId}
-            type="password"
-            value={pat}
-            onChange={(e) => setPat(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && void connect()}
-            placeholder="figd_…"
-            autoComplete="off"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errorId : undefined}
-          />
-          <Button kind="primary" disabled={busy || !pat.trim()} onClick={() => void connect()}>
-            {busy ? "Connecting…" : "Connect"}
-          </Button>
-        </div>
-        {error && (
-          <p id={errorId} role="alert" className="t-caption-m sp-st-token__error">
-            {error}
-          </p>
-        )}
+        <a
+          className="ui-reset ui-ring t-label-m sp-st-token__help"
+          href={TOKEN_HELP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          How to get a token
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </div>
-      <a
-        className="ui-reset ui-ring t-label-m sp-st-token__help"
-        href={TOKEN_HELP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        How to get a token
-      </a>
+      <Input
+        id={inputId}
+        type="password"
+        value={pat}
+        onChange={(e) => setPat(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && void connect()}
+        placeholder="figd_…"
+        autoComplete="off"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+      />
+      <Button kind="primary" disabled={busy || !pat.trim()} onClick={() => void connect()}>
+        {busy ? "Connecting…" : "Connect"}
+      </Button>
+      {error && (
+        <p id={errorId} role="alert" className="t-caption-m sp-st-token__error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

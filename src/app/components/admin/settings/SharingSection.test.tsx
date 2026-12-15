@@ -69,12 +69,14 @@ describe("SharingSection (PHASE-7 §9 D5, PHASE-8 §9 D1)", () => {
   it("lists active links, with the revoked ones behind the filter", async () => {
     renderSection();
     expect(await screen.findByText("Recruiting partners")).toBeTruthy();
-    // All-time opens and exports from the usage store, else the link's own
-    // open count and no exports.
+    // Opens are the link's own count, against its cap when it has one;
+    // exports are the usage store's all-time count.
     const first = screen.getByText("Recruiting partners").closest("tr")!;
-    expect(within(first).getByText("40")).toBeTruthy();
-    expect(within(first).getByText("9")).toBeTruthy();
-    expect(within(screen.getByText("Career fair").closest("tr")!).getByText("112")).toBeTruthy();
+    expect(within(first).getByText("37")).toBeTruthy();
+    expect(await within(first).findByText("9")).toBeTruthy();
+    const fair = screen.getByText("Career fair").closest("tr")!;
+    expect(within(fair).getByText("112 of 200")).toBeTruthy();
+    expect(within(fair).getByText("0")).toBeTruthy();
     expect(screen.queryByText("Old campaign")).toBeNull();
     // Copy on every active row with a stored token (since 0033); the one
     // made before it offers New address in Copy's place. Each comes twice:

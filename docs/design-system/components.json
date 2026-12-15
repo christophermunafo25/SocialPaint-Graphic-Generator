@@ -1400,7 +1400,7 @@
       "code": {
         "component": "OptionTile",
         "file": "src/app/components/primitives/OptionTile.tsx",
-        "notes": "OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog)."
+        "notes": "OptionRadioGroup, OptionCheckboxGroup (layout grid, full, hug or chips, where chips draws Chips and Platform chips); stacked for a tile on its own (Image source dialog) and for onboarding's groups, whose check sits in the corner."
       },
       "composedOf": []
     },

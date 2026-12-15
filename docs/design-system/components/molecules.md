@@ -1278,7 +1278,7 @@ A large choice with an icon.
 
 **Tokens.** action/neutral, border/strong, state/selected, text/primary, radius/lg.
 
-**Code notes.** OptionRadioGroup, OptionCheckboxGroup; stacked for a tile on its own (Image source dialog).
+**Code notes.** OptionRadioGroup, OptionCheckboxGroup (layout grid, full, hug or chips, where chips draws Chips and Platform chips); stacked for a tile on its own (Image source dialog) and for onboarding's groups, whose check sits in the corner.
 
 <a id="upload"></a>
 

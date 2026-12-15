@@ -2450,11 +2450,22 @@ button.ui-detail-tag__value {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16);
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
   min-height: var(--size-control-sm);
+}
+/* The title keeps its line; on a narrow card the action wraps under it. */
+.ui-settings-card__title {
+  flex: 0 1 auto;
 }
 .ui-settings-card__header > :not(h2) {
   flex: none;
+}
+/* Danger zone: a feedback/error-surface edge, a hairline all round, and
+   the title on feedback/error-text. */
+.ui-settings-card[data-tone="danger"] {
+  border-color: var(--feedback-error-surface);
+  border-width: var(--stroke-hairline);
 }
 .ui-settings-card[data-tone="danger"] .ui-settings-card__title {
   color: var(--feedback-error-text);
@@ -3421,9 +3432,11 @@ button.ui-detail-tag__value {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-12) var(--space-16);
 }
-/* In a group a stacked tile keeps its check, in its top right corner. */
+/* In a group a stacked tile keeps its check, in its top right corner,
+   with room kept for it so the text never runs under it. */
 .ui-option-group .ui-option-tile[data-stacked] {
   position: relative;
+  padding-right: calc(var(--space-12) + 16px + var(--space-8));
 }
 .ui-option-group .ui-option-tile[data-stacked] .ui-option-tile__check {
   display: block;

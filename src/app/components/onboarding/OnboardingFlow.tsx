@@ -570,6 +570,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-invalid={!!errors.role || undefined}
                 aria-describedby={errors.role ? `${ids.role}-e` : undefined}
                 layout="grid"
+                stacked
                 options={ROLE_OPTIONS}
                 value={answers.role}
                 onChange={(v) => set("role", v)}
@@ -595,6 +596,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-invalid={!!errors.setupFor || undefined}
                 aria-describedby={errors.setupFor ? `${ids.role}-s` : undefined}
                 layout="full"
+                stacked
                 options={SETUP_OPTIONS}
                 value={answers.setupFor}
                 onChange={(v) => set("setupFor", v)}
@@ -696,6 +698,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <OptionCheckboxGroup
               aria-labelledby={titleId}
               layout="grid"
+              stacked
               options={FIRST_UP_OPTIONS}
               values={answers.firstUp}
               onChange={(v: FirstUp[]) => set("firstUp", v)}
