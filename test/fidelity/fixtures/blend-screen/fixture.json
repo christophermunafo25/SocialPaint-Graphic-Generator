@@ -65,22 +65,11 @@
         "textGradient": {
           "angle": 90,
           "stops": [
-            {
-              "position": 0,
-              "color": "#3D7BFF"
-            },
-            {
-              "position": 1,
-              "color": "#FFD23F"
-            }
+            { "position": 0, "color": "#3D7BFF" },
+            { "position": 1, "color": "#FFD23F" }
           ]
         },
-        "cornerRadius": {
-          "tl": 24,
-          "tr": 24,
-          "br": 24,
-          "bl": 24
-        },
+        "cornerRadius": { "tl": 24, "tr": 24, "br": 24, "bl": 24 },
         "blendMode": "multiply"
       },
       {
@@ -151,46 +140,26 @@
         "height": 320,
         "staticValue": "/test/fidelity/fixtures/feature-highlight/photo.png",
         "objectFit": "cover",
-        "cornerRadius": {
-          "tl": 32,
-          "tr": 32,
-          "br": 32,
-          "bl": 32
-        },
+        "cornerRadius": { "tl": 32, "tr": 32, "br": 32, "bl": 32 },
         "blendMode": "multiply"
       }
     ],
     "variants": [
-      {
-        "id": "base",
-        "name": "Base",
-        "isDefault": true,
-        "overrides": {}
-      },
+      { "id": "base", "name": "Base", "isDefault": true, "overrides": {} },
       {
         "id": "screen",
         "name": "Screen",
         "overrides": {
-          "swatch": {
-            "blendMode": "screen"
-          },
-          "gradient": {
-            "blendMode": "screen"
-          },
-          "stacked": {
-            "blendMode": "screen"
-          },
-          "faded": {
-            "blendMode": "screen"
-          },
-          "word": {
-            "blendMode": "screen"
-          },
-          "photo": {
-            "blendMode": "screen"
-          }
+          "swatch": { "blendMode": "screen" },
+          "gradient": { "blendMode": "screen" },
+          "stacked": { "blendMode": "screen" },
+          "faded": { "blendMode": "screen" },
+          "word": { "blendMode": "screen" },
+          "photo": { "blendMode": "screen" }
         }
       }
     ]
-  }
+  },
+  "baseline": { "chromium": 0, "firefox": 1.24, "webkit": 0.14, "webkit18": 0.14 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.01, "webkit": 0.34, "webkit18": 0.34 }
 }

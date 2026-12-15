@@ -64,22 +64,11 @@
         "textGradient": {
           "angle": 90,
           "stops": [
-            {
-              "position": 0,
-              "color": "#3D7BFF"
-            },
-            {
-              "position": 1,
-              "color": "#FFD23F"
-            }
+            { "position": 0, "color": "#3D7BFF" },
+            { "position": 1, "color": "#FFD23F" }
           ]
         },
-        "cornerRadius": {
-          "tl": 24,
-          "tr": 24,
-          "br": 24,
-          "bl": 24
-        },
+        "cornerRadius": { "tl": 24, "tr": 24, "br": 24, "bl": 24 },
         "blendMode": "lighten"
       },
       {
@@ -150,14 +139,11 @@
         "height": 320,
         "staticValue": "/test/fidelity/fixtures/feature-highlight/photo.png",
         "objectFit": "cover",
-        "cornerRadius": {
-          "tl": 32,
-          "tr": 32,
-          "br": 32,
-          "bl": 32
-        },
+        "cornerRadius": { "tl": 32, "tr": 32, "br": 32, "bl": 32 },
         "blendMode": "lighten"
       }
     ]
-  }
+  },
+  "baseline": { "chromium": 0, "firefox": 1.41, "webkit": 0.12, "webkit18": 0.12 },
+  "blurBaseline": { "chromium": 0, "firefox": 0, "webkit": 0.34, "webkit18": 0.34 }
 }
