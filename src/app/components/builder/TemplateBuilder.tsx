@@ -29,6 +29,7 @@ import type {
   DesignImportResult,
   FieldEffect,
   FieldValues,
+  ImportedLayoutGroup,
   ImportIntentReport,
   ImportIssue,
   LayoutGroup,
@@ -114,7 +115,8 @@ import {
   worstCaseText,
 } from "./fieldOps";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
-import { assembleElementFields, mergeOverlayFields } from "@/lib/figma/overlayFields";
+import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
+import { keptStacksNote, offsetImportedGroups, rekeyGroups } from "@/lib/figma/importGroups";
 import { FIELD_KEY_RE, inFormOrder, landOnTop, stackImported } from "@/lib/figma/importLanding";
 import {
   asSentence,
@@ -1750,23 +1752,34 @@ export function TemplateBuilder({
       // the draft as it is now, and lands on whatever the draft holds by
       // then, so an edit made while it was in flight is kept.
       const current = draftRef.current;
-      const assembled = assembleElementFields(result, at, current.fields, {
-        width: current.canvasWidth,
-        height: current.canvasHeight,
-      });
+      const canvasBox = { width: current.canvasWidth, height: current.canvasHeight };
+      const assembled = assembleElementFields(result, at, current.fields, canvasBox);
+      // The layer's stacks move with it.
+      const origin = pasteOrigin(result, at, canvasBox);
+      const proposed = offsetImportedGroups(result.groups, origin.x, origin.y);
       // Labels and member flags arrive with the elements; the browser adds
       // the measured limits before they land, so the paste is one change.
-      const { fields, issues, missingFonts } = await prepareImported(
+      const { fields, issues, missingFonts, groups } = await prepareImported(
         assembled,
         result.intent,
         { canvasWidth: current.canvasWidth, canvasHeight: current.canvasHeight },
         result.frameName ?? "Pasted layer",
         current.fields,
+        proposed,
       );
-      setDraft((d) => ({ ...d, fields: [...d.fields, ...landOnTop(fields, d.fields)] }));
+      setDraft((d) => {
+        const landed = landOnTop(fields, d.fields);
+        const stacks = groups.length ? rekeyGroups(groups, fields, landed) : [];
+        return {
+          ...d,
+          fields: [...d.fields, ...landed],
+          ...(stacks.length ? { layoutGroups: [...(d.layoutGroups ?? []), ...stacks] } : {}),
+        };
+      });
       setSelectedIds(fields.map((f) => f.id));
       showNotice(
         importSummary(fields, "pasted") +
+          keptStacksNote(groups) +
           unfilledNote(result.intent, fields) +
           (missingFonts.length
             ? ` Fonts not available here: ${missingFonts.join(", ")}. Upload them in Brand Studio.`
@@ -2319,7 +2332,14 @@ export function TemplateBuilder({
     layer: string,
     /** Fields already on the canvas, for a pasted layer. */
     context: TemplateField[] = [],
-  ): Promise<{ fields: TemplateField[]; issues: ImportIssue[]; missingFonts: string[] }> => {
+    /** The stacks the import proposes. */
+    groups?: ImportedLayoutGroup[],
+  ): Promise<{
+    fields: TemplateField[];
+    issues: ImportIssue[];
+    missingFonts: string[];
+    groups: LayoutGroup[];
+  }> => {
     try {
       const missingFonts = await verifyMissingFamilies(
         fields,
@@ -2339,6 +2359,7 @@ export function TemplateBuilder({
         layer,
         missingFonts,
         context,
+        groups,
       });
       for (const declared of intent?.limits ?? []) {
         const landed = prepared.fields.find((f) => f.id === declared.fieldId);
@@ -2353,7 +2374,7 @@ export function TemplateBuilder({
       return { ...prepared, missingFonts };
     } catch (e) {
       console.error("Import preparation failed", e);
-      return { fields, issues: [], missingFonts: [] };
+      return { fields, issues: [], missingFonts: [], groups: [] };
     }
   };
 
@@ -2413,6 +2434,8 @@ export function TemplateBuilder({
      * re-render so both passes decompose one consistent snapshot. */
     tree?: unknown;
     fields: TemplateField[];
+    /** Stacks the import kept, their children as `fields`' keys. */
+    groups?: LayoutGroup[];
     /** Member field ids as the form should read. Paint order is untouched. */
     formOrder?: string[];
     /** The frame's own effects, which become the canvas's. */
@@ -2435,6 +2458,9 @@ export function TemplateBuilder({
     // The form's order is only the draft's array.
     const inForm = inFormOrder(imported, opts.formOrder);
     const patch = opts.patch?.(imported) ?? {};
+    // The stacks follow the keys the landing gave their fields, and land in
+    // the same change, so the import is one undo.
+    const groups = opts.groups?.length ? rekeyGroups(opts.groups, opts.fields, imported) : [];
     setDraft((d) => ({
       ...d,
       ...patch,
@@ -2446,6 +2472,7 @@ export function TemplateBuilder({
       // (recomposeBackground); a re-import clears the last frame's.
       canvasEffects: undefined,
       fields: [...d.fields, ...inForm],
+      ...(groups.length ? { layoutGroups: [...(d.layoutGroups ?? []), ...groups] } : {}),
     }));
     // A successful import IS a chosen source, even if the background render
     // came back empty — without this the wizard stays on the source screen
@@ -2459,7 +2486,8 @@ export function TemplateBuilder({
       opts.canvasWidth !== current.canvasWidth || opts.canvasHeight !== current.canvasHeight
         ? ` Canvas set to the frame's own size, ${opts.canvasWidth}×${opts.canvasHeight}.`
         : "";
-    showNotice(opts.summary(inForm) + sizeNote, 8000);
+    const stacksNote = keptStacksNote(groups);
+    showNotice(opts.summary(inForm) + stacksNote + sizeNote, 8000);
 
     // A designed template that silently falls back to system faces reads as
     // a broken import — name the missing families and the fix. Text in a
@@ -2477,6 +2505,7 @@ export function TemplateBuilder({
       if (missingFonts.length) {
         showNotice(
           opts.summary(inForm) +
+            stacksNote +
             sizeNote +
             ` Fonts not available here: ${missingFonts.join(", ")}. That text shows its Figma render until you upload them in Brand Studio.`,
           8000,
@@ -2512,6 +2541,8 @@ export function TemplateBuilder({
       result.intent,
       { canvasWidth: result.canvasWidth, canvasHeight: result.canvasHeight },
       result.frameName ?? "This frame",
+      [],
+      result.suggestedGroups,
     );
     landImport({
       backgroundUrl: result.backgroundUrl,
@@ -2520,6 +2551,7 @@ export function TemplateBuilder({
       sourceUrl: result.sourceUrl,
       tree: result.tree,
       fields: prepared.fields,
+      groups: prepared.groups,
       formOrder: result.intent?.formOrder,
       canvasEffects: result.canvasEffects,
       // Keep the import's keys (the caption's merge tags reference them);

@@ -1,4 +1,5 @@
-// A measured character limit follows a pill into a stack.
+// A measured character limit follows a pill, or a single line of Free text,
+// into a stack.
 //
 // An import gives a pill the most of its own copy that fits the room it has
 // (measureLimits in ../figma/importPrepare.ts). For a pill with another
@@ -25,7 +26,7 @@
 import type { BrandKit, FieldValues, LayoutGroup, TemplateField } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
-import { nameList, pillLimit } from "../figma/importPrepare";
+import { boxLimit, nameList, pillLimit } from "../figma/importLimits";
 import { BUDGET_MARGIN, fitsInContext, type MeasurableSchema } from "../generate/measureProposal";
 import { limitSample } from "./publishChecks";
 
@@ -61,8 +62,8 @@ interface Candidate {
  * `after` the same template with `stack` in place: added to it, or switched
  * on in a plain group it already had.
  *
- * Only the stack's own pills are read (a single line on a plate that
- * members fill in). A pill in a stack nested inside this one was already
+ * Only the stack's own pills and Free lines are read (a single line,
+ * plated or Free, that members fill in). A pill in a stack nested inside this one was already
  * measured in that stack, and text without a plate is bounded by its own
  * box at its floor, which a stack only adds room to. A pill bound to a
  * type style with a limit is left alone, since the fill page enforces the
@@ -85,22 +86,25 @@ export function limitsRaisedByStack(
 
   const candidates: Candidate[] = [];
   for (const field of members) {
-    if (field.type !== "text" || !field.plateColor || field.static) continue;
+    if (field.type !== "text" || field.static) continue;
     const limit = field.maxLength;
     if (limit === undefined) continue;
     const style = resolveFieldStyle(field, kit);
+    // A pill, or a single line of Free text: both hug their copy along a
+    // row, so the stack's room is theirs (CJ, 2026-12-16).
+    const freeLine = !field.plateColor && (style.textSizing ?? "free") === "free";
+    if (!field.plateColor && !freeLine) continue;
     if (opts.canMeasure && !opts.canMeasure(style)) continue;
     // A bound type style's limit wins over the field's own, and then a new
     // one here would change nothing a member meets.
     if (resolveFieldStyle({ ...field, maxLength: limit + 1 }, kit).maxLength !== limit + 1)
       continue;
     // Measured, not chosen: exactly what the room it had holds.
-    if (
-      pillLimit(before, field, style, kit, measure) !== limit &&
-      pillLimit(ungrouped, field, style, kit, measure) !== limit
-    ) {
-      continue;
-    }
+    const measuredIn = (scene: MeasurableSchema) =>
+      freeLine
+        ? boxLimit(field, style, kit, measure, scene)
+        : pillLimit(scene, field, style, kit, measure);
+    if (measuredIn(before) !== limit && measuredIn(ungrouped) !== limit) continue;
     candidates.push({ field, style, limit, ceiling: opts.ceilings?.get(field.id) ?? Infinity });
   }
   if (!candidates.length) return [];

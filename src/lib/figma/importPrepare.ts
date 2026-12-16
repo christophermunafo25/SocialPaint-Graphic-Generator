@@ -2,19 +2,26 @@
 // 1): the three things only real glyphs and the live kit can answer. Text
 // on a cap-trimmed layer is re-placed from the face's own metrics, every
 // member text field gets a measured character limit, and colours the kit
-// would repaint are named. Pure apart from the injected measurers, so the
+// would repaint are named. The stacks Figma's auto layout proposes are
+// settled, and kept only where they move nothing (./importGroups.ts). Pure
+// apart from the injected measurers, so the
 // builder, the fidelity replay and vitest run the same code.
 
-import type { BrandKit, ImportIntentReport, ImportIssue, TemplateField } from "../types";
-import { clampToPalette, resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
-import { characterBudget, type MeasurableSchema } from "../generate/measureProposal";
-import {
-  DEFAULT_FONT_SIZE,
-  DEFAULT_LINE_HEIGHT,
-  canvasFontShorthand,
-  minFontSizeFor,
-  type LineMeasurer,
-} from "../render/autoFit";
+import type {
+  BrandKit,
+  ImportedLayoutGroup,
+  ImportIntentReport,
+  ImportIssue,
+  LayoutGroup,
+  TemplateField,
+} from "../types";
+import { clampToPalette, resolveFieldStyle } from "../brand/resolveStyle";
+import { DEFAULT_FONT_SIZE, canvasFontShorthand, type LineMeasurer } from "../render/autoFit";
+import { boxLimit, nameList, pillLimit } from "./importLimits";
+import { resolveImportedGroups, settleImportedGroups } from "./importGroups";
+import { limitsRaisedByStack, withRaisedLimits } from "../templates/stackLimits";
+
+export { boxLimit, LIMIT_FLOOR_SCALE, nameList, pillLimit } from "./importLimits";
 
 /** A face's vertical metrics as fractions of its font size. */
 export interface FaceMetrics {
@@ -103,41 +110,6 @@ export function correctCapTrim(
   });
 }
 
-const FALLBACK_SAMPLE = "Sample copy a member replaces with their own";
-const SAMPLE_LENGTH = 600;
-
-/** A long run of the designer's own copy: real glyphs in real proportions,
- * with real places to break. */
-function longSample(field: TemplateField): string {
-  const source = (field.placeholder ?? "").replace(/\s+/g, " ").trim() || FALLBACK_SAMPLE;
-  let out = source;
-  while (out.length < SAMPLE_LENGTH) out += ` ${source}`;
-  return out;
-}
-
-/** A pill's measured character limit in a template: the most of its own
- * copy that measures as fitting where it stands, as it paints. Outside a
- * stack that is the room it has (plateRoom); in a stack it is what the
- * stack can hold before it leaves the canvas. The import gives a pill this
- * limit, and the editor measures it again when a pill joins a stack
- * (../templates/stackLimits.ts). */
-export function pillLimit(
-  scene: MeasurableSchema,
-  field: TemplateField,
-  style: ResolvedFieldStyle,
-  kit: BrandKit | null,
-  measure: LineMeasurer,
-): number {
-  return characterBudget(scene, {}, kit, measure, field, style, longSample(field));
-}
-
-/** The floor a character limit is measured at when a field has no floor of
- * its own. Such a field shrinks to the 18px default (CJ, 2026-10-04), which
- * fits a member's longer copy, but a limit measured there would let a
- * headline's copy run to a few hundred characters. Three quarters of the
- * set size keeps the copy near the size the design gave it. */
-export const LIMIT_FLOOR_SCALE = 0.75;
-
 /** Give every member text field its measured character limit.
  *
  * The limit is the most of the designer's own copy that fits the box at the
@@ -195,27 +167,7 @@ export function measureLimits(
       // A pill never shrinks: measured where it stands, as it paints.
       budget = pillLimit(scene, field, style, opts.kit, opts.measure);
     } else {
-      const probeStyle =
-        style.minFontScale === undefined && style.minFontSizePx === undefined
-          ? { ...style, minFontScale: LIMIT_FLOOR_SCALE }
-          : style;
-      let probe = field;
-      if (declared?.lines !== undefined && field.type === "multiline") {
-        const base = style.fontSizePx ?? DEFAULT_FONT_SIZE;
-        const shrinks = style.textSizing === "shrink" || style.textSizing === "fill";
-        const size = shrinks ? minFontSizeFor(probeStyle, base) : base;
-        const lineBox = size * (style.lineHeight ?? DEFAULT_LINE_HEIGHT);
-        probe = { ...field, height: Math.min(field.height, declared.lines * lineBox + 0.5) };
-      }
-      budget = characterBudget(
-        { fields: [probe], canvasWidth: opts.canvasWidth, canvasHeight: opts.canvasHeight },
-        {},
-        opts.kit,
-        opts.measure,
-        probe,
-        probeStyle,
-        longSample(field),
-      );
+      budget = boxLimit(field, style, opts.kit, opts.measure, opts, declared?.lines);
     }
     if (budget < 1) return field;
     if (declared?.max === undefined) return { ...field, maxLength: budget };
@@ -285,8 +237,10 @@ export function prepareImport(
     missingFonts?: string[];
     /** Fields already on the canvas, for a pasted layer. */
     context?: TemplateField[];
+    /** The stacks the import proposes (auto layout, Phase 2). */
+    groups?: ImportedLayoutGroup[];
   },
-): { fields: TemplateField[]; issues: ImportIssue[] } {
+): { fields: TemplateField[]; issues: ImportIssue[]; groups: LayoutGroup[] } {
   const placed = correctCapTrim(
     fields,
     opts.intent?.capTrim ?? [],
@@ -294,32 +248,79 @@ export function prepareImport(
     opts.faces,
     opts.missingFonts,
   );
-  const measured = measureLimits(placed, {
+  // The stacks settle on the boxes as they will paint, and their text goes
+  // Free before any limit is measured in it.
+  const canvas = { canvasWidth: opts.canvasWidth, canvasHeight: opts.canvasHeight };
+  const resolved = resolveImportedGroups(opts.groups, placed);
+  const settled = settleImportedGroups(placed, resolved.stacks, {
+    kit: opts.kit,
+    measure: opts.measure,
+    ...canvas,
+  });
+  const measured = measureLimits(settled.fields, {
     limits: opts.intent?.limits ?? [],
     kit: opts.kit,
     measure: opts.measure,
-    canvasWidth: opts.canvasWidth,
-    canvasHeight: opts.canvasHeight,
+    ...canvas,
     missingFonts: opts.missingFonts,
     context: opts.context,
   });
-  const palette = offPaletteIssue(measured.fields, opts.kit, opts.layer);
+  const stacked = raiseStackLimits(measured.fields, settled.groups, {
+    ...opts,
+    limits: opts.intent?.limits ?? [],
+  });
+  const palette = offPaletteIssue(stacked, opts.kit, opts.layer);
   return {
-    fields: measured.fields,
-    issues: [...measured.issues, ...(palette ? [palette] : [])],
+    fields: stacked,
+    issues: [...settled.issues, ...measured.issues, ...(palette ? [palette] : [])],
+    groups: settled.groups,
   };
 }
 
-const MAX_NAMED = 4;
-
-/** "Headline", "Headline and Photo", "Headline, Call to action and Photo",
- * and past four names, the rest as a count. */
-export function nameList(names: string[]): string {
-  const shown = names.slice(0, MAX_NAMED);
-  const rest = names.length - shown.length;
-  if (rest > 0) return `${shown.join(", ")} and ${rest} more`;
-  if (shown.length <= 1) return shown.join("");
-  return `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
+/** The limits the kept stacks lift, innermost first: the pills and Free
+ * lines of one stack measured together in it, each capped at its layer's
+ * own `max`, the way a stack made in the editor lifts them. */
+function raiseStackLimits(
+  fields: TemplateField[],
+  groups: LayoutGroup[],
+  opts: {
+    kit: BrandKit | null;
+    measure: LineMeasurer;
+    canvasWidth: number;
+    canvasHeight: number;
+    limits: ImportIntentReport["limits"];
+    missingFonts?: string[];
+    context?: TemplateField[];
+  },
+): TemplateField[] {
+  if (!groups.length) return fields;
+  const ceilings = new Map(
+    opts.limits.flatMap((l) => (l.max !== undefined ? [[l.fieldId, l.max] as const] : [])),
+  );
+  const missing = new Set(opts.missingFonts ?? []);
+  const canMeasure = (style: { fontFamily?: string }) =>
+    !style.fontFamily || !missing.has(style.fontFamily);
+  let current = fields;
+  const placed: LayoutGroup[] = [];
+  for (const stack of groups) {
+    const scene = (layoutGroups: LayoutGroup[]) => ({
+      fields: [...current, ...(opts.context ?? [])],
+      layoutGroups,
+      canvasWidth: opts.canvasWidth,
+      canvasHeight: opts.canvasHeight,
+    });
+    const raised = limitsRaisedByStack(
+      scene(placed),
+      scene([...placed, stack]),
+      stack,
+      opts.kit,
+      opts.measure,
+      { ceilings, canMeasure },
+    );
+    current = withRaisedLimits(current, raised);
+    placed.push(stack);
+  }
+  return current;
 }
 
 /** The notice after an import: how many elements landed and which of them

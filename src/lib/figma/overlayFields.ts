@@ -207,6 +207,21 @@ export interface ElementImportPayload {
  * afterExcluded k paints between the k-th and k+1-th claimed field), the
  * whole element centered on the paste point, clamped into the canvas,
  * keyed against the draft, and z-stacked above everything existing. */
+/** Where a pasted layer's top-left lands: centred on the drop point and
+ * kept on the canvas. Its fields and its stacks move by this much. */
+export function pasteOrigin(
+  payload: Pick<ElementImportPayload, "elementWidth" | "elementHeight">,
+  at: { x: number; y: number },
+  canvas: { width: number; height: number },
+): { x: number; y: number } {
+  const w = Math.max(1, payload.elementWidth);
+  const h = Math.max(1, payload.elementHeight);
+  return {
+    x: Math.round(Math.max(0, Math.min(canvas.width - w, at.x - w / 2))),
+    y: Math.round(Math.max(0, Math.min(canvas.height - h, at.y - h / 2))),
+  };
+}
+
 export function assembleElementFields(
   payload: ElementImportPayload,
   at: { x: number; y: number },
@@ -214,10 +229,7 @@ export function assembleElementFields(
   canvas: { width: number; height: number },
 ): TemplateField[] {
   const { fields: claimed, units } = payload;
-  const w = Math.max(1, payload.elementWidth);
-  const h = Math.max(1, payload.elementHeight);
-  const x0 = Math.round(Math.max(0, Math.min(canvas.width - w, at.x - w / 2)));
-  const y0 = Math.round(Math.max(0, Math.min(canvas.height - h, at.y - h / 2)));
+  const { x: x0, y: y0 } = pasteOrigin(payload, at, canvas);
 
   const taken = [...existingFields];
   let z = existingFields.reduce((m, f) => Math.max(m, f.zIndex ?? 0), 0);
