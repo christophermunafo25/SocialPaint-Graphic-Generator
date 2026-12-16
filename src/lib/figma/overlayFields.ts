@@ -202,11 +202,6 @@ export interface ElementImportPayload {
   units: FigmaLayerUnit[];
 }
 
-/** Build the fields a pasted Figma layer lands as: text/image fields and
- * leftover units interleaved back into EXACT paint order (a unit with
- * afterExcluded k paints between the k-th and k+1-th claimed field), the
- * whole element centered on the paste point, clamped into the canvas,
- * keyed against the draft, and z-stacked above everything existing. */
 /** Where a pasted layer's top-left lands: centred on the drop point and
  * kept on the canvas. Its fields and its stacks move by this much. */
 export function pasteOrigin(
@@ -222,6 +217,11 @@ export function pasteOrigin(
   };
 }
 
+/** Build the fields a pasted Figma layer lands as: text/image fields and
+ * leftover units interleaved back into EXACT paint order (a unit with
+ * afterExcluded k paints between the k-th and k+1-th claimed field), the
+ * whole element centered on the paste point, clamped into the canvas,
+ * keyed against the draft, and z-stacked above everything existing. */
 export function assembleElementFields(
   payload: ElementImportPayload,
   at: { x: number; y: number },

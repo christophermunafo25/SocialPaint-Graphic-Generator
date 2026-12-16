@@ -171,7 +171,7 @@ export function proposeStacks(
     const failures: string[] = [];
     if (paints(n))
       failures.push(
-        "this auto layout paints its own background, so its layers keep fixed positions.",
+        "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
       );
     if (n.layoutWrap === "WRAP")
       failures.push("this auto layout wraps, so its layers keep fixed positions.");

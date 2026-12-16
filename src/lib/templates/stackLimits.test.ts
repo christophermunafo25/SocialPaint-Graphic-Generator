@@ -408,7 +408,7 @@ describe("limitsRaisedByStack", () => {
       expect(raisedIds(s)).not.toContain("type");
     });
 
-    it("not text without a plate, which its own box bounds", () => {
+    it("not Shrink text without a plate, which its own box bounds", () => {
       const s = inRow({ ...fullTime, plateColor: undefined, align: "left" });
       expect(budget(s.after, s.field)).toBeGreaterThan(s.field.maxLength!);
       expect(raisedIds(s)).not.toContain("type");

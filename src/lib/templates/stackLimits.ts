@@ -9,6 +9,10 @@
 // it is the canvas. The fill page stops typing at the limit, so a limit
 // left at 9 would make the row look as if it could not grow at all.
 //
+// A single line of Free text without a plate hugs its copy along a row the
+// same way, so it is measured with the pills (CJ, 2026-12-16): its import
+// limit is what its own box held, and a stack adds room along the row.
+//
 // A limit that is exactly what the old room held is a measured one, and it
 // is measured again in the stack. The pills of one stack share its room, so
 // they are measured together: every one of them at its new limit at once
@@ -63,9 +67,10 @@ interface Candidate {
  * on in a plain group it already had.
  *
  * Only the stack's own pills and Free lines are read (a single line,
- * plated or Free, that members fill in). A pill in a stack nested inside this one was already
- * measured in that stack, and text without a plate is bounded by its own
- * box at its floor, which a stack only adds room to. A pill bound to a
+ * plated or Free, that members fill in). One in a stack nested inside this
+ * one was already measured in that stack, and Shrink or Fill text without
+ * a plate is bounded by its own box at its floor, which a stack only adds
+ * room to. A pill bound to a
  * type style with a limit is left alone, since the fill page enforces the
  * style's. A stack that shrinks its text to fit the canvas is left alone
  * too: every limit in it would be measured at the floor. */

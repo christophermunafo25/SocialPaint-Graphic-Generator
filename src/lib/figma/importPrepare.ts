@@ -4,8 +4,8 @@
 // member text field gets a measured character limit, and colours the kit
 // would repaint are named. The stacks Figma's auto layout proposes are
 // settled, and kept only where they move nothing (./importGroups.ts). Pure
-// apart from the injected measurers, so the
-// builder, the fidelity replay and vitest run the same code.
+// apart from the injected measurers, so the builder, the fidelity replay
+// and vitest run the same code.
 
 import type {
   BrandKit,
@@ -256,6 +256,7 @@ export function prepareImport(
     kit: opts.kit,
     measure: opts.measure,
     ...canvas,
+    missingFonts: opts.missingFonts,
   });
   const measured = measureLimits(settled.fields, {
     limits: opts.intent?.limits ?? [],

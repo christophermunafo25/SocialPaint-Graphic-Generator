@@ -15,7 +15,7 @@ import {
   settleImportedGroups,
   STACK_MOVED_ISSUE,
 } from "./importGroups";
-import { prepareImport } from "./importPrepare";
+import { measureLimits, prepareImport } from "./importPrepare";
 
 /** Each designed string at its Figma width (Inter Tight 32), anything else
  * at that face's average advance. */
@@ -151,6 +151,57 @@ describe("settleImportedGroups", () => {
     const out = settle(fields, [proposal({})]);
     expect(out.groups).toHaveLength(1);
     expect(out.groups[0]).toMatchObject({ gap: 30, x: 0, anchor: "start" });
+  });
+
+  /** Two single lines 12 apart, each its own box exactly. */
+  const line = (id: string, copy: string, x: number, over: Partial<TemplateField> = {}) =>
+    ({
+      id,
+      label: id,
+      fieldKey: id,
+      type: "text",
+      x,
+      y: 0,
+      width: FIGMA_WIDTHS[copy],
+      height: 40,
+      fontSizePx: 32,
+      lineHeight: 1.25,
+      textSizing: "shrink",
+      placeholder: copy,
+      sourceNodeId: `n-${id}`,
+      ...over,
+    }) as TemplateField;
+  const lines = (over: Partial<TemplateField> = {}) => [
+    line("a", "Full Time", 0, over),
+    line("b", "Chicago/Remote", 134, over),
+  ];
+  const freeRow = proposal({
+    gap: 12,
+    children: [{ nodeId: "n-a", textSizing: "free" }, { nodeId: "n-b" }],
+  });
+
+  it("makes auto width text Free in a stack it keeps (D3)", () => {
+    const out = settle(lines(), [freeRow]);
+    expect(out.groups).toHaveLength(1);
+    expect(out.fields.map((f) => f.textSizing)).toEqual(["free", "shrink"]);
+  });
+
+  it("leaves the text of a stack it drops as it was", () => {
+    const moved = [line("a", "Full Time", 0), line("b", "Chicago/Remote", 134, { y: 30 })];
+    const out = settle(moved, [{ ...freeRow, crossSize: 70 }]);
+    expect(out.groups).toEqual([]);
+    expect(out.fields).toEqual(moved);
+  });
+
+  it("keeps fixed positions where a stack's text is in a face that isn't here", () => {
+    const fields = lines({ fontFamily: "Unloaded Sans" });
+    const out = settleImportedGroups(fields, resolveImportedGroups([freeRow], fields).stacks, {
+      kit: null,
+      measure,
+      ...CANVAS,
+      missingFonts: ["Unloaded Sans"],
+    });
+    expect(out).toEqual({ fields, groups: [], issues: [] });
   });
 
   it("drops a stack that would move something, and says so", () => {
@@ -301,8 +352,16 @@ describe("CJ's row, from Figma to a stack that pushes", () => {
 
   it("lands exactly as before when the function sends no stacks", () => {
     const { fields } = imported();
-    const out = prepared(fields);
+    const members = asMembers(fields);
+    const out = prepared(members);
     expect(out.groups).toEqual([]);
-    expect(out.fields).toEqual(prepared(fields, []).fields);
+    expect(out.issues).toEqual([]);
+    // What the import measured before stacks existed: the limits alone.
+    expect(out.fields).toEqual(
+      measureLimits(members, { limits: [], kit: null, measure, ...CANVAS }).fields,
+    );
+    expect(settleImportedGroups(members, [], { kit: null, measure, ...CANVAS }).fields).toBe(
+      members,
+    );
   });
 });

@@ -25,6 +25,7 @@ import { groupChildRef, parseGroupChildRef } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import { computeLayout, type LayoutResult, type Rect } from "../render/layout";
 import { asksBeforeStacking, inferAlign, memberExtents } from "../templates/stackShift";
+import { resolveFieldStyle } from "../brand/resolveStyle";
 
 /** A proposal with its children as the landing's own refs. */
 export interface ResolvedStack {
@@ -123,6 +124,10 @@ export interface SettleOptions {
   measure: LineMeasurer;
   canvasWidth: number;
   canvasHeight: number;
+  /** Families that can't be drawn here. Their text stays baked in the
+   * background until the font arrives, so a stack holding it is measured
+   * in nothing real and stays as fixed positions. */
+  missingFonts?: string[];
 }
 
 /** The stacks worth keeping, settled. Returns the fields with D3's Free
@@ -246,8 +251,20 @@ export function settleImportedGroups(
     return out;
   };
 
+  const missing = new Set(opts.missingFonts ?? []);
+  const unmeasurable = (tree: ResolvedStack[]) =>
+    tree.some((s) =>
+      s.group.children.some((ref) => {
+        const f = byKey.get(ref);
+        const family = f && resolveFieldStyle(f, opts.kit).fontFamily;
+        return !!family && missing.has(family);
+      }),
+    );
+
   const settle = (root: ResolvedStack) => {
     const tree = treeOf(root);
+    // Said already: the import names the missing fonts.
+    if (unmeasurable(tree)) return;
     const free = new Set(tree.flatMap((s) => s.freeIds));
     const trial = current.map((f) => (free.has(f.id) ? { ...f, textSizing: "free" as const } : f));
     for (const groups of [tree.map((s) => s.group), derivedTree(tree)]) {

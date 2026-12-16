@@ -267,7 +267,7 @@ with `DesignImportResult.suggestedGroups?: ImportedLayoutGroup[]`, `ElementImpor
 - a frame with its own fill, a wrapping frame, and a frame with a `layoutGrow` 1 child each stay fixed positions with their reason;
 - an absolutely positioned child is left out of the flow;
 - a spacer frame that produced no field keeps its parent as fixed positions;
-- a nested stack without padding nests, and one with padding keeps both frames as fixed positions;
+- a nested stack without padding nests, and one with padding keeps its parent as fixed positions (as built, the padded frame still lands as a stack of its own: padding on a stack that holds its own anchor moves nothing);
 - a space-between frame stays fixed positions without an issue (import intent places it);
 - a fixed-size centered frame anchors center at the run's midpoint, and a hug frame constrained right anchors end;
 - a rotated child keeps the frame as fixed positions;

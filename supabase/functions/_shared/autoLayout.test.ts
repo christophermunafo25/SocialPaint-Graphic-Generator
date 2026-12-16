@@ -44,7 +44,7 @@ describe("auto layout imports as stacks (D4)", () => {
     [
       "a frame with a shadow",
       { effects: [{ type: "DROP_SHADOW" }] },
-      "this auto layout paints its own background, so its layers keep fixed positions.",
+      "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
     ],
     [
       "a wrapping frame",
