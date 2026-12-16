@@ -33,7 +33,7 @@ D20 (Figma as inspiration, the whole app), D21, D33 and D35 (tracking by size, -
 | L10 | Insights | Filters, Stat row, Chart card, Ranked lists, Link table (`PHASE-L10.md`; the summary removed, J65) | `/insights` matches | | Done (#292, #294) |
 | L11 | Settings, sign in and onboarding | Settings nav and cards, and the sign in and onboarding screens (`PHASE-L11.md`) | `/settings/*`, sign in and `/onboarding` match | | Done (#296) |
 | L13 | Phones and tablets | Touch density, the Tab bar, Phone header, Action bar, Sheet and Touch row, the member screens, More and quick edit below 1024. Runs after L11 and before the L12 sweep (`PHASE-L13.md`) | Every route at 390 and 768 has no horizontal scroll, nothing under a fixed bar, no clipped text and 44 targets; the member routes, More and quick edit match their Phone patterns | Fidelity checker passes; CJ reviews the 390 captures | Done (#300) |
-| L12 | Sweep | Dark mode, accessibility and clipping across every route; deprecated names removed; the readiness tests again; the release line (`PHASE-L12.md`) | No drift item open except planned ones; 20 of 20 tests | CJ reviews the sweep | In review |
+| L12 | Sweep | Dark mode, accessibility and clipping across every route; deprecated names removed; the readiness tests again; the release line (`PHASE-L12.md`) | No drift item open except planned ones; 20 of 20 tests | CJ reviews the sweep | Done (#301) |
 
 Each phase updates its Status here ("In review (#285)", then "Done (#NNN)") and the known drift table in `docs/design-system/design-code.md` section 4.
 
