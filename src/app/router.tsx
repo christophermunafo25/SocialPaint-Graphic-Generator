@@ -130,12 +130,9 @@ export type Route =
       platform?: PlatformId;
     }
   | { name: "settings"; section?: SettingsSection }
-  /** The phone's Profile and Studio tabs (PHASE-L13, Phone/Profile
-   * 2056:527 and Phone/Studio 2149:1859): the signed-in person, the
-   * workspace, Settings, Appearance and the legal links; and, for admins,
-   * Create templates, Brand Studio and Insights. At 1024 and wider the
-   * Sidebar holds both, so App opens Settings › Account and Create
-   * templates there instead. */
+  /** The old addresses of the phone's Profile and Studio tabs (L13; the
+   * Tab bar left on 2026-12-15). App moves them on to Settings › Account
+   * and Create templates, so a saved link still lands. */
   | { name: "profile" }
   | { name: "studio" }
   /** The primitives sheet and the Figma Interaction states table

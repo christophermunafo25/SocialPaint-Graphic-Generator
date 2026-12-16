@@ -71,18 +71,18 @@ These parts of the product have no library pattern yet. Until CJ adds one, a pha
 
 ## 5. Phones and tablets
 
-Below 1024 the Sidebar gives way to the Tab bar and Phone header (`foundations.md` section 12). Each member route has a phone pattern on the library's Mobile page.
+Below 1024 the Sidebar gives way to the Phone header, whose menu button opens the Sidebar's nav as a drawer (`foundations.md` section 12, D46). Each member route has a phone pattern on the library's Mobile page.
 
 | Route | Phone pattern | Shell |
 |---|---|---|
-| `/templates` | [Phone/Home](components/patterns.md#phone-home) | Tab bar, Home active |
+| `/templates` | [Phone/Home](components/patterns.md#phone-home) | Root, menu |
 | `/templates/:id` | [Phone/Fill](components/patterns.md#phone-fill) Member | Focused: Back, Action bar |
 | `/l/:token` | [Phone/Fill](components/patterns.md#phone-fill) Public link | Focused: the workspace, Action bar |
-| `/generate` | [Phone/Generate](components/patterns.md#phone-generate) | Tab bar, Generate active |
+| `/generate` | [Phone/Generate](components/patterns.md#phone-generate) | Root, menu |
 | `/generate/c/:id` | [Phone/Generate thread](components/patterns.md#phone-generate-thread) | Focused: Back, docked composer |
-| `/profile` | [Phone/Profile](components/patterns.md#phone-profile) | Tab bar, Profile active |
-| `/studio` (admins) | [Phone/Studio](components/patterns.md#phone-studio) | Tab bar, Studio active |
+| `/profile` | None: opens Settings › Account (D46) | |
+| `/studio` (admins) | None: opens Create templates (D46) | |
 | `/template-builder/:id` | [Phone/Quick edit](components/patterns.md#phone-quick-edit) | Focused: Back, Action bar |
 
-Screens pushed from a tab keep the Tab bar with their tab active (Generate history, a Settings section). On a phone with a coarse pointer every Menu and Select becomes a [Sheet](components/organisms.md#sheet). New template is hidden below 1024.
+Screens opened from a root show Back and keep the menu (Generate history, a Settings section). On a phone with a coarse pointer every Menu and Select becomes a [Sheet](components/organisms.md#sheet). New template is hidden below 1024.
 

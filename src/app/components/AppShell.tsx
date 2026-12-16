@@ -1,22 +1,21 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useNarrowViewport } from "@/lib/viewport";
-import { screenFor, useRouter } from "../router";
-import { Sidebar } from "./Sidebar";
+import { routeToUrl, screenFor, useRouter, type Route } from "../router";
+import { NavDrawer, Sidebar } from "./Sidebar";
 import { ChromeProvider } from "./layout/ChromeContext";
 import { PhoneHeader } from "./mobile/PhoneHeader";
-import { TabBar } from "./mobile/TabBar";
 import { PhoneChromeProvider, phoneChromeFor, usePhoneHeaderOverride } from "./mobile/phoneChrome";
 
 /** The app frame (App shell 24:1943, Layout=Sidebar; Phone shell 2127:3301).
  * At 1024 and wider: the Sidebar and Main on surface/shell, a border/subtle
  * hairline between them, the window the frame, the Sidebar flush against
  * it (--layout-shell-inset) and only Main's content scrolling
- * (layout/Page.tsx). Below 1024 the phone shell: the Phone header under
- * the top safe area, the document scrolling, and on tab roots and the
- * screens pushed from them the floating Tab bar over the bottom safe area.
- * Focused flows (fill, bulk fill, a Generate thread, quick edit) hide the
- * Tab bar and show Back; their commit sits in the Action bar. Tenant brand
+ * (layout/Page.tsx). Below 1024 the Phone header sits under the top safe
+ * area and the document scrolls; its menu button drops the Sidebar's nav
+ * down as a drawer over a scrim (CJ took the Tab bar out on 2026-12-15).
+ * Screens opened from another (a template, a chat, a Settings section)
+ * show Back; a focused flow's commit sits in the Action bar. Tenant brand
  * kits style the graphics, never this shell.
  *
  * Every child of `.sp-appshell` but `main` is the app's chrome: Generate's
@@ -40,10 +39,34 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const override = usePhoneHeaderOverride();
   const spec = narrow ? phoneChromeFor(route, screenFor(route, role)) : null;
   const back = override?.onBack ?? (spec?.back ? () => navigate(spec.back!) : undefined);
+  // A page that asks before it is left (Quick edit with unpublished
+  // changes) holds the header to its own Back while that guard is up.
+  const showMenu = !!spec && !override?.onBack;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const url = routeToUrl(route);
+
+  // The drawer shuts on any move: a new address, the window widening past
+  // the phone shell, or the guard above taking the menu away.
+  useEffect(() => setMenuOpen(false), [url, narrow, showMenu]);
+  // Escape shuts it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const go = (target: Route) => {
+    setMenuOpen(false);
+    navigate(target);
+  };
 
   return (
     <div className="sp-appshell" data-phone={narrow || undefined}>
       {!narrow && <Sidebar />}
+      {showMenu && menuOpen && (
+        <div className="sp-mobilebar__scrim" onClick={() => setMenuOpen(false)} aria-hidden />
+      )}
       {spec && (
         <PhoneHeader
           kind={spec.kind}
@@ -51,10 +74,18 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           onBack={back}
           actions={override?.actions}
           lead={override?.lead}
+          menu={
+            showMenu
+              ? {
+                  open: menuOpen,
+                  onToggle: () => setMenuOpen((open) => !open),
+                  drawer: <NavDrawer open={menuOpen} onGo={go} />,
+                }
+              : undefined
+          }
         />
       )}
       <main className="sp-main">{children}</main>
-      {spec?.tab && <TabBar role={role} active={spec.tab} onNavigate={navigate} />}
     </div>
   );
 }

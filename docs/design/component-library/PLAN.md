@@ -299,17 +299,17 @@ Every component, the phase that builds it, its node in the library file and its 
 | Component | Layer | Status | Figma | Code |
 |---|---|---|---|---|
 | [Touch row](../../design-system/components/molecules.md#touch-row) | Molecule | Spec | `2051:1838` | `TouchRow`, `TouchList` |
-| [Tab bar item](../../design-system/components/molecules.md#tab-bar-item) | Molecule | Spec | `2051:1855` | `TabBar` |
+| [Tab bar item](../../design-system/components/molecules.md#tab-bar-item) | Molecule | Roadmap | `2051:1855` | None since D46 |
 | [Phone header](../../design-system/components/molecules.md#phone-header) | Molecule | Spec | `2052:155` | `PhoneHeader` |
 | [Action bar](../../design-system/components/molecules.md#action-bar) | Molecule | Spec | `2052:194` | `ActionBar` |
-| [Tab bar](../../design-system/components/organisms.md#tab-bar) | Organism | Spec | `2051:1964` | `TabBar` |
+| [Tab bar](../../design-system/components/organisms.md#tab-bar) | Organism | Roadmap | `2051:1964` | None since D46 |
 | [Sheet](../../design-system/components/organisms.md#sheet) | Organism | Spec | `2053:197` | `Sheet`, `SheetMenu` |
 | [Phone/Home](../../design-system/components/patterns.md#phone-home) | Pattern | Spec | `2054:161` | `Portal` and `PlatformShelf` below 1024 |
 | [Phone/Fill](../../design-system/components/patterns.md#phone-fill) | Pattern | Spec | `2054:544` | `TemplateFill` and `PublicFillView` with the Action bar |
 | [Phone/Generate](../../design-system/components/patterns.md#phone-generate) | Pattern | Spec | `2055:382` | `GeneratePage` below 1024 |
 | [Phone/Generate thread](../../design-system/components/patterns.md#phone-generate-thread) | Pattern | Spec | `2055:550` | The chat thread below 1024 |
-| [Phone/Profile](../../design-system/components/patterns.md#phone-profile) | Pattern | Spec | `2056:527` | `ProfileScreen` (replaces More) |
-| [Phone/Studio](../../design-system/components/patterns.md#phone-studio) | Pattern | Spec | `2149:1859` | `StudioScreen` |
+| [Phone/Profile](../../design-system/components/patterns.md#phone-profile) | Pattern | Roadmap | `2056:527` | None since D46 (`/profile` opens Settings › Account) |
+| [Phone/Studio](../../design-system/components/patterns.md#phone-studio) | Pattern | Roadmap | `2149:1859` | None since D46 (`/studio` opens Create templates) |
 | [Phone/Quick edit](../../design-system/components/patterns.md#phone-quick-edit) | Pattern | Spec | `2056:910` | `QuickEdit` |
 | [Phone shell](../../design-system/components/patterns.md#phone-shell) | Pattern | Spec | `2127:3301` | `AppShell` below 1024 |
 

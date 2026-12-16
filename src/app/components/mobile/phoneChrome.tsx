@@ -9,19 +9,13 @@ import React, {
 import type { Route } from "../../router";
 import { SETTINGS_SECTION_LABEL } from "../admin/settings/settingsSections";
 
-/** The phone's tabs (Tab bar 2051:1964): members see Home, Generate and
- * Profile; admins also see Studio, before Profile. */
-export type PhoneTab = "home" | "generate" | "studio" | "profile";
-
-/** How the phone shell draws a route below 1024 (Phone shell 2127:3301). */
+/** How the Phone header draws a route below 1024 (Phone shell 2127:3301). */
 export interface PhoneChromeSpec {
-  /** Root on a tab root, Pushed on a screen opened from one. */
+  /** Root on a destination the menu drawer lists (Home, Generate, Create
+   * templates, Brand Studio, Insights, Settings), Pushed on a screen opened
+   * from one. */
   kind: "root" | "pushed";
   title: string;
-  /** The tab that stays lit, or null on a focused flow (fill, a public
-   * link, bulk fill, a Generate thread, quick edit), which hides the Tab
-   * bar and puts its commit in the Action bar. */
-  tab: PhoneTab | null;
   /** Where Back goes on a Pushed screen. */
   back?: Route;
 }
@@ -35,71 +29,48 @@ const BRAND_CATEGORY_LABEL: Record<string, string> = {
   import: "Import",
 };
 
-/** The phone shell for a route, as the member or admin sees it. `screen`
+/** The Phone header for a route, as the member or admin sees it. `screen`
  * is the screen the route shows (screenFor): a member on an admin route
  * sees Home. */
 export function phoneChromeFor(route: Route, screen: Route["name"]): PhoneChromeSpec | null {
-  if (screen === "portal") return { kind: "root", title: "Home", tab: "home" };
+  if (screen === "portal") return { kind: "root", title: "Home" };
   switch (route.name) {
     case "generate":
       return route.threadId
-        ? { kind: "pushed", title: "Chat", tab: null, back: { name: "generate" } }
-        : { kind: "root", title: "Generate", tab: "generate" };
+        ? { kind: "pushed", title: "Chat", back: { name: "generate" } }
+        : { kind: "root", title: "Generate" };
     case "generateHistory":
-      return { kind: "pushed", title: "History", tab: "generate", back: { name: "generate" } };
+      return { kind: "pushed", title: "History", back: { name: "generate" } };
     case "template":
-      return { kind: "pushed", title: "Template", tab: null, back: { name: "portal" } };
+      return { kind: "pushed", title: "Template", back: { name: "portal" } };
     case "bulk":
       return {
         kind: "pushed",
         title: "Bulk fill",
-        tab: null,
         back: { name: "template", templateId: route.templateId },
       };
     case "templateChat":
       return {
         kind: "pushed",
         title: "Chat",
-        tab: null,
         back: { name: "template", templateId: route.templateId },
       };
-    case "profile":
-      return { kind: "root", title: "Profile", tab: "profile" };
-    case "studio":
-      return { kind: "root", title: "Studio", tab: "studio" };
     case "adminTemplates":
-      return {
-        kind: "pushed",
-        title: "Create templates",
-        tab: "studio",
-        back: { name: "studio" },
-      };
+      return { kind: "root", title: "Create templates" };
     case "newTemplate":
-      return {
-        kind: "pushed",
-        title: "New template",
-        tab: "studio",
-        back: { name: "adminTemplates" },
-      };
+      return { kind: "pushed", title: "New template", back: { name: "adminTemplates" } };
     case "templateHub":
-      return {
-        kind: "pushed",
-        title: "Template",
-        tab: "studio",
-        back: { name: "adminTemplates" },
-      };
+      return { kind: "pushed", title: "Template", back: { name: "adminTemplates" } };
     case "templateLink":
       return {
         kind: "pushed",
         title: "Public link",
-        tab: null,
         back: { name: "templateHub", templateId: route.templateId },
       };
     case "builder":
       return {
         kind: "pushed",
         title: "Quick edit",
-        tab: null,
         back: route.templateId
           ? { name: "templateHub", templateId: route.templateId }
           : { name: "adminTemplates" },
@@ -109,21 +80,19 @@ export function phoneChromeFor(route: Route, screen: Route["name"]): PhoneChrome
         ? {
             kind: "pushed",
             title: BRAND_CATEGORY_LABEL[route.category] ?? "Brand Studio",
-            tab: "studio",
             back: { name: "brandStudio" },
           }
-        : { kind: "pushed", title: "Brand Studio", tab: "studio", back: { name: "studio" } };
+        : { kind: "root", title: "Brand Studio" };
     case "dashboard":
-      return { kind: "pushed", title: "Insights", tab: "studio", back: { name: "studio" } };
+      return { kind: "root", title: "Insights" };
     case "settings":
       return route.section
         ? {
             kind: "pushed",
             title: SETTINGS_SECTION_LABEL[route.section],
-            tab: "profile",
             back: { name: "settings" },
           }
-        : { kind: "pushed", title: "Settings", tab: "profile", back: { name: "profile" } };
+        : { kind: "root", title: "Settings" };
     default:
       return null;
   }
