@@ -53,8 +53,6 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Phone/Fill](#phone-fill) | Mobile | Spec | `TemplateUsePage` |
 | [Phone/Generate](#phone-generate) | Mobile | Spec | `GeneratePage` |
 | [Phone/Generate thread](#phone-generate-thread) | Mobile | Spec | `ChatThread` |
-| [Phone/Profile](#phone-profile) | Mobile | Spec | `ProfileScreen` |
-| [Phone/Studio](#phone-studio) | Mobile | Spec | `StudioScreen` |
 | [Phone/Quick edit](#phone-quick-edit) | Mobile | Spec | `QuickEdit` |
 | [Settings nav](#settings-nav) | Settings | Spec | `SettingsAdmin` |
 | [Settings card](#settings-card) | Settings | Spec | `SettingsCard` |
@@ -79,6 +77,8 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Brand elements panel](#brand-elements-panel) | Create templates | Roadmap | None yet |
 | [Test samples panel](#test-samples-panel) | Create templates | Roadmap | None yet |
 | [Test issue panel](#test-issue-panel) | Create templates | Roadmap | None yet |
+| [Phone/Profile](#phone-profile) | Mobile | Roadmap | None yet |
+| [Phone/Studio](#phone-studio) | Mobile | Roadmap | None yet |
 | [Coverage card](#coverage-card) | Brand Studio | Exploration | None yet |
 
 ## Brand Studio
@@ -1612,64 +1612,6 @@ A Generate chat on a phone.
 
 **Code notes.** phone layout in L13.
 
-<a id="phone-profile"></a>
-
-### Phone/Profile
-
-**Spec** · Figma `2056:527` · Code `ProfileScreen` in `src/app/components/mobile/ProfileScreen.tsx` · Route `/profile`
-
-The account, the workspace, Settings and Appearance on a phone.
-
-**Use**
-
-- Account card (36 avatar, Label/L name, Caption/M role) to Settings, Account; the workspace card opens the switcher Sheet.
-- A list card with Settings and Appearance (its value is the theme, the same store Settings, Account writes), then the legal links.
-
-**Avoid**
-
-- A second theme control: Appearance reads and writes the one Settings holds.
-- Studio areas: they live in the Studio tab.
-
-**Properties.** No properties.
-
-**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Tokens.** border/card, radius/xl, space/24.
-
-**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
-
-**Code notes.** new in L13; replaces More.
-
-<a id="phone-studio"></a>
-
-### Phone/Studio
-
-**Spec** · Figma `2149:1859` · Code `StudioScreen` in `src/app/components/mobile/StudioScreen.tsx` · Route `/studio`
-
-The admin areas on a phone.
-
-**Use**
-
-- One list card: Create templates, Brand Studio and Insights, each a Touch row with a chevron.
-
-**Avoid**
-
-- Members: they have no Studio tab.
-
-**Properties.** No properties.
-
-**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Tokens.** border/card, radius/xl, space/24.
-
-**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
-
-**Code notes.** new in L13.
-
 <a id="phone-quick-edit"></a>
 
 ### Phone/Quick edit
@@ -1698,6 +1640,64 @@ Quick edits to a template on a phone.
 **Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Color dot](atoms.md#color-dot), [Sheet](organisms.md#sheet), [Action bar](molecules.md#action-bar)
 
 **Code notes.** replaces the "needs a bigger screen" block below 1024 (App.tsx routes builder to it).
+
+<a id="phone-profile"></a>
+
+### Phone/Profile
+
+**Roadmap** · Figma `2056:527` · Code: none yet · Route `/profile`
+
+The account, the workspace, Settings and Appearance on a phone.
+
+**Use**
+
+- Account card (36 avatar, Label/L name, Caption/M role) to Settings, Account; the workspace card opens the switcher Sheet.
+- A list card with Settings and Appearance (its value is the theme, the same store Settings, Account writes), then the legal links.
+
+**Avoid**
+
+- A second theme control: Appearance reads and writes the one Settings holds.
+- Studio areas: they live in the Studio tab.
+
+**Properties.** No properties.
+
+**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** border/card, radius/xl, space/24.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer. /profile opens Settings, Account; the account and workspace sit in the drawer, Appearance in Settings, Account and the legal links in the Page footer.
+
+<a id="phone-studio"></a>
+
+### Phone/Studio
+
+**Roadmap** · Figma `2149:1859` · Code: none yet · Route `/studio`
+
+The admin areas on a phone.
+
+**Use**
+
+- One list card: Create templates, Brand Studio and Insights, each a Touch row with a chevron.
+
+**Avoid**
+
+- Members: they have no Studio tab.
+
+**Properties.** No properties.
+
+**States and look.** Group cards are border/card hairlines at radius/card with 4 padding around Touch rows at radius/xl, so the corners stay concentric.
+
+**Accessibility.** A labelled region (aria-labelledby its title).
+
+**Tokens.** border/card, radius/xl, space/24.
+
+**Built from.** [Phone header](molecules.md#phone-header), [Touch row](molecules.md#touch-row), [Avatar](atoms.md#avatar), [Tab bar](organisms.md#tab-bar)
+
+**Code notes.** Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer. /studio opens Create templates; the drawer lists the Studio areas.
 
 ## Settings
 

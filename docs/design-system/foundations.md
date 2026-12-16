@@ -201,7 +201,7 @@ The Sidebar, Tooltips, tiles and the New template composer cast no shadow.
 
 ## 6. Layout
 
-- **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Tab bar and Phone header replace it (section 12).
+- **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Phone header replaces it, its menu opening the Sidebar's nav as a drawer (section 12, D46).
 - **Main column.** 1120 wide at 1440 (1200 minus the `space/40` sides). Grids: four template cards (268) across at 1440, three under 1280; Brand Studio tiles three across (352); asset grids five across; Stat cards four across.
 - **Page header.** Breadcrumb (one level up only), the title in Title/Page, a meta line in Body/S on `text/secondary`, and up to two actions on the right with the Primary last.
 - **Template page (member).** Live preview on `surface/stage` filling the width, the Fill panel 380 on the right, `space/24` apart.
@@ -254,14 +254,14 @@ WCAG 2.2 AA on every screen in both themes. Every interactive element has a visi
 The member side (Home, fill, public links, Generate) and the editor's quick edits are designed for phones (D37). Their components and patterns are on the library's Mobile page.
 
 - **Breakpoints.** Under 768 the phone layouts, drawn at 390 and working down to 360. From 768 to 1023 the same shell and patterns with grids three across (J33). From 1024 the desktop.
-- **Shell.** The Phone header (56) sits under the top safe area. The Tab bar (Home, Generate, More) sits over the bottom safe area on tab roots and the screens pushed from them. Focused flows (fill, public links, bulk fill, a Generate thread, quick edit) hide the Tab bar, show Back, and put their commit action in the Action bar. The page pads its bottom by whichever bar is fixed, so nothing sits under it.
+- **Shell.** The Phone header (56) sits under the top safe area and ends in the menu button, which drops the Sidebar's nav (the workspace switcher, every destination, the account row) down as a drawer over `surface/scrim` (D46; there is no Tab bar). Screens opened from another show Back. Focused flows (fill, public links, quick edit) put their commit action in the Action bar, and the page pads its bottom by it, so nothing sits under it.
 - **Safe areas.** `viewport-fit=cover` and `env(safe-area-inset-*)`. The library draws the bottom inset as 34.
 - **Targets.** 44 by 44 at least (`size/touch`). Fields, Selects, Text areas, the Stepper and Button grow to it (Touch density, Button L). Icon buttons (32), Chips (28) and Color dots (24) keep their drawn size with a 44 hit area padded around them, so they sit at least 12, 16 and 20 apart and no two hit areas overlap (J29).
 - **Type.** Field values are Touch/Value at 16, because iOS zooms the page when a field under 16 takes focus. Row labels in Touch rows are Body/L (14). Everything else keeps its desktop style and tracking.
 - **Menus and Selects** open as a glass Sheet from the bottom over `surface/backdrop`, one Touch row per choice (J30, J48). Nothing depends on hover, and there are no Tooltips on touch, so every control has a visible label or an `aria-label`.
 - **Grids.** Templates and chats are two across: Template card Size=Phone (173) with Preview well Size=Phone, 12 apart and 20 between rows, inside 16 of page padding (J31).
 - **The keyboard.** The docked composer and the Action bar rise above the on-screen keyboard (`visualViewport`), and the field in focus scrolls into view.
-- **Stays on desktop.** Building templates and every layout tool in the editor (D37), Brand Studio editing, and the admin areas' own layouts. Insights, Settings, Creator and Brand Studio reached from Studio and Profile are one column of Touch components with no clipped text until they get a phone pattern; the Screens page draws all four that way, and the member routes at 834 for tablets.
+- **Stays on desktop.** Building templates and every layout tool in the editor (D37), Brand Studio editing, and the admin areas' own layouts. Insights, Settings, Creator and Brand Studio reached from the menu are one column of Touch components with no clipped text until they get a phone pattern; the Screens page draws all four that way, and the member routes at 834 for tablets.
 
 ## 13. Imagery
 

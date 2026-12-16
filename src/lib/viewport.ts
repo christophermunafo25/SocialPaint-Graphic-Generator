@@ -13,7 +13,7 @@ export const DESKTOP_MIN = 1024;
 export const MQ = {
   /** Under 768. */
   phone: `(max-width: ${TABLET_MIN - 0.02}px)`,
-  /** Under 1024: phones and tablets, where the Tab bar replaces the Sidebar. */
+  /** Under 1024: phones and tablets, where the Phone header replaces the Sidebar. */
   narrow: `(max-width: ${DESKTOP_MIN - 0.02}px)`,
   coarse: "(pointer: coarse)",
 } as const;
@@ -57,7 +57,7 @@ export function useViewportRange(): ViewportRange {
   return phone ? "phone" : narrow ? "tablet" : "desktop";
 }
 
-/** Below 1024: the phone and tablet shell (Phone header and Tab bar). */
+/** Below 1024: the phone and tablet shell (the Phone header and its menu drawer). */
 export function useNarrowViewport(): boolean {
   return useMediaQuery(MQ.narrow);
 }

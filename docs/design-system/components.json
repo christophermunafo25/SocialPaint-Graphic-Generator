@@ -2701,7 +2701,7 @@
       "name": "Tab bar item",
       "layer": "molecule",
       "group": "Mobile",
-      "status": "Spec",
+      "status": "Roadmap",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2051:1855"
@@ -2719,9 +2719,9 @@
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "state/selected, icon/active, radius/full.",
       "code": {
-        "component": "TabBar",
-        "file": "src/app/components/mobile/TabBar.tsx",
-        "notes": "one link per item, aria-current=page on the current one."
+        "component": "—",
+        "file": "",
+        "notes": "Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer."
       },
       "composedOf": []
     },
@@ -2736,12 +2736,12 @@
       },
       "purpose": "The top of a phone screen.",
       "use": [
-        "Root on a tab root (Home, Generate, Studio, Profile): Title/Page.",
-        "Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.",
-        "At most two icon actions, 12 apart so each keeps a 44 target."
+        "Root on a destination the menu drawer lists (Home, Generate, Create templates, Brand Studio, Insights, Settings): Title/Page.",
+        "Pushed on a screen opened from one (a template, a chat, a Settings section): Back, then Title/Group.",
+        "At most two icon actions, 12 apart so each keeps a 44 target, then the menu button (D46)."
       ],
       "avoid": [
-        "The logo or the theme toggle (Appearance lives in Profile).",
+        "The logo or the theme toggle (Appearance lives in Settings, Account).",
         "A primary text button: commit actions go in the Action bar."
       ],
       "api": "Kind Root | Pushed. Title (text). Show action 1, Show action 2 (boolean); each action is an Icon button with its Icon swapped.",
@@ -2751,7 +2751,7 @@
       "code": {
         "component": "PhoneHeader",
         "file": "src/app/components/mobile/PhoneHeader.tsx",
-        "notes": "replaces the mobile bar in AppShell.tsx below 1024."
+        "notes": "replaces the Sidebar in AppShell.tsx below 1024; its menu button (40, outlined, three bars that turn to an X) drops the Sidebar's nav down as a drawer over surface/scrim (NavDrawer in Sidebar.tsx, D46). A page that asks before it is left (Quick edit with unpublished changes) hides the menu while it does."
       },
       "composedOf": [
         "Icon button"
@@ -3195,7 +3195,7 @@
       "name": "Tab bar",
       "layer": "organism",
       "group": "Mobile",
-      "status": "Spec",
+      "status": "Roadmap",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2051:1964"
@@ -3214,9 +3214,9 @@
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
       "tokens": "surface/shell at 65% (J48), Elevation/Glass, radius/glass.",
       "code": {
-        "component": "TabBar",
-        "file": "src/app/components/mobile/TabBar.tsx",
-        "notes": "AppShell.tsx renders it instead of the Sidebar below 1024."
+        "component": "—",
+        "file": "",
+        "notes": "Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer."
       },
       "composedOf": [
         "Tab bar item"
@@ -5194,7 +5194,7 @@
       "name": "Phone/Profile",
       "layer": "pattern",
       "group": "Mobile",
-      "status": "Spec",
+      "status": "Roadmap",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2056:527"
@@ -5213,9 +5213,9 @@
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "border/card, radius/xl, space/24.",
       "code": {
-        "component": "ProfileScreen",
-        "file": "src/app/components/mobile/ProfileScreen.tsx",
-        "notes": "new in L13; replaces More."
+        "component": "—",
+        "file": "",
+        "notes": "Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer. /profile opens Settings, Account; the account and workspace sit in the drawer, Appearance in Settings, Account and the legal links in the Page footer."
       },
       "composedOf": [
         "Phone header",
@@ -5229,7 +5229,7 @@
       "name": "Phone/Studio",
       "layer": "pattern",
       "group": "Mobile",
-      "status": "Spec",
+      "status": "Roadmap",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "2149:1859"
@@ -5246,9 +5246,9 @@
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "border/card, radius/xl, space/24.",
       "code": {
-        "component": "StudioScreen",
-        "file": "src/app/components/mobile/StudioScreen.tsx",
-        "notes": "new in L13."
+        "component": "—",
+        "file": "",
+        "notes": "Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer. /studio opens Create templates; the drawer lists the Studio areas."
       },
       "composedOf": [
         "Phone header",

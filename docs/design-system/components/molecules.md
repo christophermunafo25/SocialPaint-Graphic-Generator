@@ -50,7 +50,6 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Menu row](#menu-row) | Menus | Spec | `MenuRow` |
 | [Menu label](#menu-label) | Menus | Spec | `MenuLabel` |
 | [Touch row](#touch-row) | Mobile | Spec | `TouchRow` |
-| [Tab bar item](#tab-bar-item) | Mobile | Spec | `TabBar` |
 | [Phone header](#phone-header) | Mobile | Spec | `PhoneHeader` |
 | [Action bar](#action-bar) | Mobile | Spec | `ActionBar` |
 | [Tabs](#tabs) | Navigation | Spec | `Tabs` |
@@ -87,6 +86,7 @@ Rows, fields and items built only from atoms. 82 components. Read `../components
 | [Sample row](#sample-row) | Editor | Roadmap | None yet |
 | [Fix option](#fix-option) | Editor | Roadmap | None yet |
 | [Banner](#banner) | Feedback | Roadmap | None yet |
+| [Tab bar item](#tab-bar-item) | Mobile | Roadmap | None yet |
 | [Sub nav item](#sub-nav-item) | Navigation | Roadmap | None yet |
 
 ## Brand Studio
@@ -1609,33 +1609,6 @@ One choice or destination in a phone list or sheet.
 
 **Code notes.** TouchList frames a group (4 padding, radius/card).
 
-<a id="tab-bar-item"></a>
-
-### Tab bar item
-
-**Spec** · Figma `2051:1855` · Code `TabBar` in `src/app/components/mobile/TabBar.tsx`
-
-One destination in the phone Tab bar.
-
-**Use**
-
-- Inside Tab bar only.
-
-**Avoid**
-
-- More than four items without a decision.
-- Color alone for the current tab.
-
-**Properties.** State Default | Selected. Label (text). Icon (swap).
-
-**States and look.** Icon only: the icon at 24 on icon/active in every state, in a 48 slot; the current item sits in a state/selected pill at radius/full. The label is the item's accessible name.
-
-**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
-
-**Tokens.** state/selected, icon/active, radius/full.
-
-**Code notes.** one link per item, aria-current=page on the current one.
-
 <a id="phone-header"></a>
 
 ### Phone header
@@ -1646,13 +1619,13 @@ The top of a phone screen.
 
 **Use**
 
-- Root on a tab root (Home, Generate, Studio, Profile): Title/Page.
-- Pushed on a screen opened from a tab (a template, a chat): Back, then Title/Group.
-- At most two icon actions, 12 apart so each keeps a 44 target.
+- Root on a destination the menu drawer lists (Home, Generate, Create templates, Brand Studio, Insights, Settings): Title/Page.
+- Pushed on a screen opened from one (a template, a chat, a Settings section): Back, then Title/Group.
+- At most two icon actions, 12 apart so each keeps a 44 target, then the menu button (D46).
 
 **Avoid**
 
-- The logo or the theme toggle (Appearance lives in Profile).
+- The logo or the theme toggle (Appearance lives in Settings, Account).
 - A primary text button: commit actions go in the Action bar.
 
 **Properties.** Kind Root | Pushed. Title (text). Show action 1, Show action 2 (boolean); each action is an Icon button with its Icon swapped.
@@ -1665,7 +1638,7 @@ The top of a phone screen.
 
 **Built from.** [Icon button](atoms.md#icon-button)
 
-**Code notes.** replaces the mobile bar in AppShell.tsx below 1024.
+**Code notes.** replaces the Sidebar in AppShell.tsx below 1024; its menu button (40, outlined, three bars that turn to an X) drops the Sidebar's nav down as a drawer over surface/scrim (NavDrawer in Sidebar.tsx, D46). A page that asks before it is left (Quick edit with unpublished changes) hides the menu while it does.
 
 <a id="action-bar"></a>
 
@@ -1697,6 +1670,33 @@ The commit action on a phone, within thumb reach.
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 
 **Code notes.** Download on the fill page and the public link, Publish in Quick edit.
+
+<a id="tab-bar-item"></a>
+
+### Tab bar item
+
+**Roadmap** · Figma `2051:1855` · Code: none yet
+
+One destination in the phone Tab bar.
+
+**Use**
+
+- Inside Tab bar only.
+
+**Avoid**
+
+- More than four items without a decision.
+- Color alone for the current tab.
+
+**Properties.** State Default | Selected. Label (text). Icon (swap).
+
+**States and look.** Icon only: the icon at 24 on icon/active in every state, in a 48 slot; the current item sits in a state/selected pill at radius/full. The label is the item's accessible name.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Tokens.** state/selected, icon/active, radius/full.
+
+**Code notes.** Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer.
 
 ## Navigation
 

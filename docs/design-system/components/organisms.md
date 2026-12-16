@@ -18,7 +18,6 @@ Shared structures built from molecules: the shell, menus, dialogs, cards and the
 | [Modal](#modal) | Feedback | Spec | `Modal` |
 | [Confirm dialog](#confirm-dialog) | Feedback | Spec | `ConfirmModal` |
 | [Menu](#menu) | Menus | Spec | `Menu` |
-| [Tab bar](#tab-bar) | Mobile | Spec | `TabBar` |
 | [Sheet](#sheet) | Mobile | Spec | `Sheet` |
 | [Auth art panel](#auth-art-panel) | Onboarding | Spec | `AuthPanel` |
 | [Pop-up](#pop-up) | Rails | Spec | `FillPicker` |
@@ -37,6 +36,7 @@ Shared structures built from molecules: the shell, menus, dialogs, cards and the
 | [Icon picker](#icon-picker) | Rails | Spec | `IconPicker` |
 | [Sidebar](#sidebar) | Shell | Spec | `Sidebar` |
 | [Page header](#page-header) | Shell | Spec | `PageHeader` |
+| [Tab bar](#tab-bar) | Mobile | Roadmap | None yet |
 
 ## Content
 
@@ -378,36 +378,6 @@ A floating list of actions or options.
 
 ## Mobile
 
-<a id="tab-bar"></a>
-
-### Tab bar
-
-**Spec** · Figma `2051:1964` · Code `TabBar` in `src/app/components/mobile/TabBar.tsx`
-
-Phone and tablet navigation below 1024.
-
-**Use**
-
-- Members: Home, Generate and Profile. Admins: Home, Generate, Studio and Profile.
-- Studio holds Create templates, Brand Studio and Insights; Profile holds the account, the workspace, Settings, Appearance and the legal links.
-
-**Avoid**
-
-- Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.
-- A fifth tab without a decision.
-
-**Properties.** Active Home | Generate | Studio | Profile.
-
-**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/full, 4 padding, 12 in from the screen edges, holding equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
-
-**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
-
-**Tokens.** surface/shell at 65% (J48), Elevation/Glass, radius/glass.
-
-**Built from.** [Tab bar item](molecules.md#tab-bar-item)
-
-**Code notes.** AppShell.tsx renders it instead of the Sidebar below 1024.
-
 <a id="sheet"></a>
 
 ### Sheet
@@ -437,6 +407,36 @@ A panel that rises from the bottom of a phone screen.
 **Built from.** [Touch row](molecules.md#touch-row), [Icon button](atoms.md#icon-button), [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
 **Code notes.** Menu, RowMenu and Select render as a Sheet when the pointer is coarse and the viewport is under 768.
+
+<a id="tab-bar"></a>
+
+### Tab bar
+
+**Roadmap** · Figma `2051:1964` · Code: none yet
+
+Phone and tablet navigation below 1024.
+
+**Use**
+
+- Members: Home, Generate and Profile. Admins: Home, Generate, Studio and Profile.
+- Studio holds Create templates, Brand Studio and Insights; Profile holds the account, the workspace, Settings, Appearance and the legal links.
+
+**Avoid**
+
+- Focused flows (fill, public link, bulk fill, quick edit, a Generate thread): they hide it and show Back.
+- A fifth tab without a decision.
+
+**Properties.** Active Home | Generate | Studio | Profile.
+
+**States and look.** Floating glass (D39): the Items row is surface/shell at 65% (the surface beneath, J47, J48) with Elevation/Glass at radius/full, 4 padding, 12 in from the screen edges, holding equal Tab bar items over the bottom safe area. Fixed; the page scrolls under it and pads its bottom by the bar.
+
+**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+
+**Tokens.** surface/shell at 65% (J48), Elevation/Glass, radius/glass.
+
+**Built from.** [Tab bar item](molecules.md#tab-bar-item)
+
+**Code notes.** Not in code since D46 (2026-12-15): CJ took the Tab bar out; below 1024 the Phone header's menu button opens the Sidebar's nav as a drawer.
 
 ## Onboarding
 

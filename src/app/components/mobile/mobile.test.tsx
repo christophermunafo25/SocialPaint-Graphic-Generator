@@ -5,7 +5,6 @@ import userEvent from "@testing-library/user-event";
 import { Menu, MenuItem, Select } from "../primitives";
 import { Sheet } from "./Sheet";
 import { TouchList, TouchRow } from "./TouchRow";
-import { tabsFor } from "./TabBar";
 import { phoneChromeFor } from "./phoneChrome";
 
 const realMatchMedia = window.matchMedia;
@@ -67,27 +66,25 @@ describe("Sheet", () => {
   });
 });
 
-describe("Tab bar", () => {
-  it("gives members the tabs without the admin ones", () => {
-    const admin = tabsFor("admin").map((t) => t.tab);
-    const member = tabsFor("member").map((t) => t.tab);
-    expect(member.length).toBeLessThan(admin.length);
-    expect(member).toContain("profile");
-    expect(admin).toContain("studio");
-    expect(member).not.toContain("studio");
-  });
-});
-
 describe("phoneChromeFor", () => {
   it("makes Home and Generate roots and a chat a pushed screen", () => {
     expect(phoneChromeFor({ name: "portal" }, "portal")).toMatchObject({ kind: "root" });
-    expect(phoneChromeFor({ name: "generate" }, "generate")).toMatchObject({
-      kind: "root",
-      tab: "generate",
-    });
+    expect(phoneChromeFor({ name: "generate" }, "generate")).toMatchObject({ kind: "root" });
     expect(phoneChromeFor({ name: "generate", threadId: "t1" } as never, "generate")).toMatchObject(
       { kind: "pushed", back: { name: "generate" } },
     );
+  });
+
+  it("makes every destination in the menu drawer a root, with no Back", () => {
+    for (const route of [
+      { name: "adminTemplates" },
+      { name: "brandStudio" },
+      { name: "dashboard" },
+    ] as const) {
+      const spec = phoneChromeFor(route as never, route.name);
+      expect(spec?.kind).toBe("root");
+      expect(spec?.back).toBeUndefined();
+    }
   });
 
   it("titles a template open below 1024 Quick edit, back to its hub", () => {
@@ -106,10 +103,9 @@ describe("phoneChromeFor", () => {
       title: "People",
       back: { name: "settings" },
     });
-    expect(phoneChromeFor({ name: "settings" }, "settings")).toMatchObject({
-      title: "Settings",
-      back: { name: "profile" },
-    });
+    const list = phoneChromeFor({ name: "settings" }, "settings");
+    expect(list).toMatchObject({ kind: "root", title: "Settings" });
+    expect(list?.back).toBeUndefined();
   });
 });
 

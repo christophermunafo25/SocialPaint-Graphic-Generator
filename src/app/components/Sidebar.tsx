@@ -76,7 +76,7 @@ export function navFor(role: "admin" | "member"): NavDef[] {
 
 const ROLE_LABEL = { admin: "Admin", member: "Member" } as const;
 
-export function useAccount() {
+function useAccount() {
   const { company, role, user } = useAuth();
   const source = user?.email ?? company?.name ?? "?";
   const initials = source
@@ -219,14 +219,106 @@ function SidebarAccount({
   );
 }
 
+/** The rows of the nav: the Content and Studio groups, each named by its
+ * label (left out of the collapsed rail, which shows icons, and when a
+ * member sees only Content; there the group takes the name itself). */
+function NavGroups({
+  collapsed,
+  idPrefix,
+  onGo,
+}: {
+  collapsed: boolean;
+  idPrefix: string;
+  onGo(target: Route): void;
+}) {
+  const { role } = useAuth();
+  const { route } = useRouter();
+  const items = navFor(role);
+  const row = ({ label, route: target, Icon, matches }: NavDef) => {
+    const item = (
+      <NavItem
+        key={label}
+        icon={Icon}
+        selected={matches.includes(route.name)}
+        showLabel={!collapsed}
+        onClick={() => onGo(target)}
+      >
+        {label}
+      </NavItem>
+    );
+    return collapsed ? (
+      <Tooltip key={label} label={label} placement="right">
+        {item}
+      </Tooltip>
+    ) : (
+      item
+    );
+  };
+  // Each group under its label; a member's lone Content group needs
+  // none. Collapsed, the labels leave and the group takes its name.
+  const groups = (["content", "studio"] as const)
+    .map((key) => ({ key, defs: items.filter((def) => def.group === key) }))
+    .filter((g) => g.defs.length > 0);
+  const labelled = groups.length > 1;
+  return (
+    <>
+      {groups.map(({ key, defs }) => {
+        const name = key === "content" ? "Content" : "Studio";
+        const labelId = `${idPrefix}-${key}`;
+        return (
+          <div
+            key={key}
+            className="sp-shell-nav__groupbox"
+            role="group"
+            {...(labelled && !collapsed ? { "aria-labelledby": labelId } : { "aria-label": name })}
+          >
+            {labelled && !collapsed && (
+              <div id={labelId} className="t-label-xs sp-shell-nav__group">
+                {name}
+              </div>
+            )}
+            {defs.map(row)}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** The menu drawer below 1024: the Sidebar's workspace switcher, nav and
+ * account row, dropping down from under the Phone header over a scrim
+ * when its menu button opens it (the mobile menu as it was before L13).
+ * Shut, the nav is clipped, not gone: without visibility its buttons would
+ * stay in the tab order and the accessibility tree. */
+export function NavDrawer({ open, onGo }: { open: boolean; onGo(target: Route): void }) {
+  return (
+    <div id="sp-nav-drawer" className="sp-mobilebar__drawer" data-open={open || undefined}>
+      <div className="sp-mobilebar__clip">
+        <nav aria-label="Primary" className="sp-mobilebar__nav">
+          <WorkspaceSwitcher
+            collapsed={false}
+            onOpenWorkspaceSettings={() => onGo({ name: "settings", section: "workspace" })}
+          />
+          <div className="sp-shell-nav">
+            <NavGroups collapsed={false} idPrefix="sp-nav-m" onGo={onGo} />
+          </div>
+          <div className="sp-mobilebar__account">
+            <SidebarAccount collapsed={false} onOpenSettings={() => onGo({ name: "settings" })} />
+          </div>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
 /** The Sidebar (10:189), at 1024 and wider: flush on surface/shell with a
  * border/subtle hairline on its right, open at layout/sidebar-width (240)
- * or collapsed to the 68 rail of icons. Below 1024 the phone shell's Tab
- * bar and Phone header take its place (AppShell, L13). SocialPaint product
+ * or collapsed to the 68 rail of icons. Below 1024 the Phone header's menu
+ * button opens the same nav as a drawer (NavDrawer, AppShell). SocialPaint product
  * UI: tenant brand kits never recolour it. */
 export function Sidebar() {
   const { role } = useAuth();
-  const { route, navigate } = useRouter();
+  const { navigate } = useRouter();
   // Collapse state lives in ChromeContext: the template editor borrows the
   // rail for as long as it is open, and hands it back untouched.
   const { sidebarCollapsed, setSidebarCollapsed } = useChrome();
@@ -237,66 +329,8 @@ export function Sidebar() {
 
   const go = (target: Route) => navigate(target);
   const home: Route = { name: role === "admin" ? "adminTemplates" : "portal" };
-  const items = navFor(role);
   const openSettings = () => go({ name: "settings" });
   const openWorkspaceSettings = () => go({ name: "settings", section: "workspace" });
-  /** The rows of the nav: the Content and Studio groups, each named by its
-   * label (left out of the collapsed rail, which shows icons, and when a
-   * member sees only Content; there the group takes the name itself). */
-  const navRows = (collapsed: boolean, idPrefix: string) => {
-    const row = ({ label, route: target, Icon, matches }: NavDef) => {
-      const item = (
-        <NavItem
-          key={label}
-          icon={Icon}
-          selected={matches.includes(route.name)}
-          showLabel={!collapsed}
-          onClick={() => go(target)}
-        >
-          {label}
-        </NavItem>
-      );
-      return collapsed ? (
-        <Tooltip key={label} label={label} placement="right">
-          {item}
-        </Tooltip>
-      ) : (
-        item
-      );
-    };
-    // Each group under its label; a member's lone Content group needs
-    // none. Collapsed, the labels leave and the group takes its name.
-    const groups = (["content", "studio"] as const)
-      .map((key) => ({ key, defs: items.filter((def) => def.group === key) }))
-      .filter((g) => g.defs.length > 0);
-    const labelled = groups.length > 1;
-    return (
-      <>
-        {groups.map(({ key, defs }) => {
-          const name = key === "content" ? "Content" : "Studio";
-          const labelId = `${idPrefix}-${key}`;
-          return (
-            <div
-              key={key}
-              className="sp-shell-nav__groupbox"
-              role="group"
-              {...(labelled && !collapsed
-                ? { "aria-labelledby": labelId }
-                : { "aria-label": name })}
-            >
-              {labelled && !collapsed && (
-                <div id={labelId} className="t-label-xs sp-shell-nav__group">
-                  {name}
-                </div>
-              )}
-              {defs.map(row)}
-            </div>
-          );
-        })}
-      </>
-    );
-  };
-
   // ── Desktop: the Sidebar ────────────────────────────────────────────────
   const collapsed = sidebarCollapsed;
   // Collapse and Expand are Ghost Small inside the header's outlined group
@@ -355,7 +389,7 @@ export function Sidebar() {
 
         {/* Nav: scrolls on short viewports so the account stays reachable. */}
         <nav className="sp-shell-nav" aria-label="Primary">
-          {navRows(collapsed, "sp-nav")}
+          <NavGroups collapsed={collapsed} idPrefix="sp-nav" onGo={go} />
         </nav>
 
         <div className="sp-shell-panel__foot">
