@@ -80,12 +80,16 @@ export interface FigmaNode {
     letterSpacing?: number;
     lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
+    /** "WIDTH_AND_HEIGHT" (auto width), "HEIGHT" (auto height), "NONE" or
+     * absent (fixed size), "TRUNCATE" (fixed, read as fixed). */
+    textAutoResize?: string;
   };
   fills?: FigmaPaint[];
   children?: FigmaNode[];
-  /** Auto layout, as the REST API sends it (import intent, Phase 1): read
-   * for the edge a hugging pill holds and the room a text box is given,
-   * never to build a stack. Absent on a node without auto layout. */
+  /** Auto layout, as the REST API sends it: read for the edge a hugging
+   * pill holds and the room a text box is given (import intent, Phase 1),
+   * and for the stacks an import proposes (autoLayout.ts). Absent on a node
+   * without auto layout. */
   layoutMode?: string;
   primaryAxisAlignItems?: string;
   counterAxisAlignItems?: string;
@@ -101,6 +105,12 @@ export interface FigmaNode {
   layoutSizingVertical?: string;
   /** "ABSOLUTE": placed by hand inside an auto layout parent. */
   layoutPositioning?: string;
+  /** "WRAP": an auto layout that wraps onto more rows. */
+  layoutWrap?: string;
+  /** 1: this child fills its auto layout parent's main axis. */
+  layoutGrow?: number;
+  /** How the node holds its place when its parent resizes. */
+  constraints?: { horizontal?: string; vertical?: string };
 }
 
 /** One Figma effect as the REST API sends it (only the keys the import

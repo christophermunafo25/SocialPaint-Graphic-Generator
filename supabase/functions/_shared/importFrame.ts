@@ -12,6 +12,7 @@ import {
   type SuggestedField,
 } from "./extract.ts";
 import { applyFrameIntent, type CapTrim, type FieldIntent } from "./frameIntent.ts";
+import { proposeStacks, type ImportedLayoutGroup } from "./autoLayout.ts";
 import { logError } from "./http.ts";
 import type { ParseReport } from "./recipe.ts";
 
@@ -39,6 +40,9 @@ export interface FrameImport {
   /** Text boxes grown back from a cap trim, for the browser to re-place
    * from real font metrics. */
   capTrim: CapTrim[];
+  /** The stacks the frame's auto layout proposes (auto layout, Phase 2),
+   * for the browser to settle and keep or drop. */
+  groups: ImportedLayoutGroup[];
 }
 
 /** Fields from the tree, coordinates relative to the node's own box.
@@ -87,6 +91,16 @@ export function importFrame(
       severity: "degraded",
     });
   }
+  // Auto layout read as stacks, from the fields as the keys left them.
+  let groups: ImportedLayoutGroup[] = [];
+  try {
+    const proposed = proposeStacks(root, fields, mode);
+    groups = proposed.groups;
+    warnings.push(...proposed.warnings);
+  } catch (e) {
+    // The fields stand without stacks, exactly as before.
+    logError("importFrame", e);
+  }
   if (mode === "template" && !fields.length) {
     warnings.push({
       layer: root.name,
@@ -115,6 +129,7 @@ export function importFrame(
     intents,
     parse,
     capTrim,
+    groups,
   };
 }
 

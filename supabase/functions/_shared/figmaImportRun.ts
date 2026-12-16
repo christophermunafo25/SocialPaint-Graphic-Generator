@@ -21,6 +21,7 @@ import type { FigmaNode, ImportWarning, ImportedEffect, SuggestedField } from ".
 import { fillRefsOf, importFrame, landImageAssets, maskIdsOf, renderIdsOf } from "./importFrame.ts";
 import { decomposeFrame, pruneTree, type LayerNode, type Unit } from "./figmaLayers.ts";
 import type { CapTrim, FieldIntent } from "./frameIntent.ts";
+import type { ImportedLayoutGroup } from "./autoLayout.ts";
 import { applyKitLogos } from "./importIntent.ts";
 import type { ParseReport } from "./recipe.ts";
 
@@ -37,6 +38,8 @@ export interface FigmaImportRun {
   intents: FieldIntent[];
   parse: ParseReport;
   capTrim: CapTrim[];
+  /** The stacks the frame's auto layout proposes (autoLayout.ts). */
+  groups: ImportedLayoutGroup[];
   /** Every issue so far. The caller adds its own, then responds. */
   details: ImportWarning[];
   sourceUrl: string;
@@ -153,6 +156,7 @@ export async function runFigmaImport(opts: {
     intents,
     parse,
     capTrim,
+    groups,
   } = importFrame(root, mode);
 
   // 3. Image elements carry their designed artwork, and custom-shape masks
@@ -197,6 +201,7 @@ export async function runFigmaImport(opts: {
     intents,
     parse,
     capTrim,
+    groups,
     details,
     sourceUrl: url,
   };
@@ -342,6 +347,8 @@ export function importResponse(
       elementHeight: run.height,
       fields: run.fields,
       units: run.units ?? [],
+      // Absent when there are none, so a response reads as it did before.
+      ...(run.groups.length ? { groups: run.groups } : {}),
       ...issues,
       sourceUrl: run.sourceUrl,
       ...extra,
@@ -353,6 +360,7 @@ export function importResponse(
     canvasHeight: run.height,
     suggestedFields: run.fields,
     canvasEffects: run.canvasEffects,
+    ...(run.groups.length ? { suggestedGroups: run.groups } : {}),
     ...issues,
     sourceUrl: run.sourceUrl,
     tree: run.tree,
