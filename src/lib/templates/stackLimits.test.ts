@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BrandKit, LayoutGroup, TemplateField } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import { resolveFieldStyle } from "../brand/resolveStyle";
-import { measureLimits, pillLimit } from "../figma/importPrepare";
+import { boxLimit, measureLimits, pillLimit } from "../figma/importPrepare";
 import { measureProposal } from "../generate/measureProposal";
 import { limitOverflows, limitSample } from "./publishChecks";
 import { limitsRaisedByStack, raisedLimitsNotice, withRaisedLimits } from "./stackLimits";
@@ -175,6 +175,43 @@ describe("limitsRaisedByStack", () => {
       measure,
     );
     expect(more[0].to).toBeGreaterThan(raised[0].to);
+  });
+
+  it("lifts a measured Free line along with the pill beside it", () => {
+    // A line without a plate, Free, as an imported auto width layer lands:
+    // its import limit is what its own box holds.
+    const line: TemplateField = {
+      id: "line",
+      label: "Line",
+      fieldKey: "line",
+      type: "text",
+      x: 343,
+      y: 107,
+      width: 224,
+      height: 40,
+      fontSizePx: 32,
+      lineHeight: 1.25,
+      textSizing: "free",
+      placeholder: "Chicago/Remote",
+    };
+    const measured = boxLimit(line, resolveFieldStyle(line, null), null, measure, CANVAS);
+    const fields = [...landed([fullTime]), { ...line, maxLength: measured }];
+    const withLine: LayoutGroup = { ...row, children: ["type", "line"] };
+    const before = { fields, ...CANVAS };
+    const after = { ...before, layoutGroups: [withLine] };
+    const raised = limitsRaisedByStack(before, after, withLine, null, measure);
+    expect(raised.map((r) => r.fieldId)).toEqual(["type", "line"]);
+    expect(raised[0].to).toBe(raised[1].to);
+    // A line with a limit somebody typed is theirs.
+    const chosen = [fields[0], { ...line, maxLength: measured + 1 }];
+    const kept = limitsRaisedByStack(
+      { fields: chosen, ...CANVAS },
+      { fields: chosen, ...CANVAS, layoutGroups: [withLine] },
+      withLine,
+      null,
+      measure,
+    );
+    expect(kept.map((r) => r.fieldId)).toEqual(["type"]);
   });
 
   it("never raises a pill past the max its layer was keyed with", () => {
@@ -371,7 +408,7 @@ describe("limitsRaisedByStack", () => {
       expect(raisedIds(s)).not.toContain("type");
     });
 
-    it("not text without a plate, which its own box bounds", () => {
+    it("not Shrink text without a plate, which its own box bounds", () => {
       const s = inRow({ ...fullTime, plateColor: undefined, align: "left" });
       expect(budget(s.after, s.field)).toBeGreaterThan(s.field.maxLength!);
       expect(raisedIds(s)).not.toContain("type");

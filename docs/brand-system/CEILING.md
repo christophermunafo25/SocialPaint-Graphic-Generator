@@ -27,6 +27,8 @@ What an import now carries:
 - **The kit's logo.** A logo keyed `variant=primary` with a `surface` takes the kit's primary logo for that surface, contained in the Figma logo's box. A logo drawn as vectors becomes a picture of the kit's.
 - **Form order apart from paint order.** The fields array is the order the form reads in; paint order stays the frame's, in `zIndex`.
 
+- **Auto layout as stacks** (auto layout, Phase 2, 2026-12-16). An unpainted auto layout row or column whose layers each land as one field imports as a stack that pushes its neighbours as copy grows, with auto width and auto height text in it Free, and its pills' limits measured together in it. The browser keeps a stack only when it moves nothing. None of the five saved trees holds such a frame (the composer's candidates hold backdrops whose labels lift on their own, or a fixed-width wrapper), so no fixture moves. Space between, filled frames, wrapping, fill children and rotation stay fixed positions.
+
 What it took to publish, counted as edits (Fixed the wrong way round on a field, a member field still carrying its layer's default name, or a caption to write) by `scripts/import-intent/eval.mjs` without the model pass:
 
 | Frames                                    | Before, at least | Keyed | Renamed to Figma's defaults |

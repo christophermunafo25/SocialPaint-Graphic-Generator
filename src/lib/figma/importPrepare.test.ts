@@ -431,7 +431,7 @@ describe("prepareImport", () => {
       ...CANVAS,
       layer: "x",
     });
-    expect(out).toEqual({ fields: [fixed], issues: [] });
+    expect(out).toEqual({ fields: [fixed], issues: [], groups: [] });
   });
 });
 

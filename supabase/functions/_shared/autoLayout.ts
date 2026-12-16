@@ -1,0 +1,285 @@
+// Figma auto layout as stacks (auto layout program, Phase 2).
+//
+// An auto layout frame already says which layers travel together, in which
+// direction, with what gap and which way they grow. This module reads that
+// from the tree the walk just imported and proposes a stack for every frame
+// D4 lets through (docs/design/auto-layout/PROMPT.md). It proposes; it
+// never measures. The server has no fonts, and a stack places its children
+// by their measured extents, so the browser settles each proposal and keeps
+// it only when nothing moves (src/lib/figma/importGroups.ts). A client
+// that ignores the proposals lands the fields exactly as before.
+//
+// Pure: the tree and the walk's fields in, proposals and issues out. The
+// fields are not changed here. D3 (auto width and auto height text in a
+// stack becomes Free) rides on the proposal and is applied by the browser
+// only to a stack it keeps.
+
+import { transformOf, type FigmaNode, type ImportWarning, type SuggestedField } from "./extract.ts";
+
+/** One child of a proposed stack: a field by the Figma node it came from,
+ * or a stack proposed before it. Mirrors ImportedGroupChild in
+ * src/lib/types.ts. */
+export type ImportedGroupChild =
+  | {
+      nodeId: string;
+      /** D3: auto width or auto height text in Figma, which lands Free once
+       * the stack is kept. */
+      textSizing?: "free";
+    }
+  | { groupId: string };
+
+/** A stack an import proposes, in LayoutGroup's terms with its children by
+ * Figma node. Mirrors ImportedLayoutGroup in src/lib/types.ts. */
+export interface ImportedLayoutGroup {
+  id: string;
+  name: string;
+  mode: "stack";
+  direction: "vertical" | "horizontal";
+  gap: number;
+  anchor: "start" | "center" | "end";
+  align: "start" | "center" | "end";
+  x: number;
+  y: number;
+  crossSize: number;
+  children: ImportedGroupChild[];
+  /** The Figma frame it came from. */
+  sourceNodeId: string;
+}
+
+const STACKABLE = new Set(["FRAME", "COMPONENT", "INSTANCE"]);
+const AUTO_WIDTH = new Set(["WIDTH_AND_HEIGHT", "HEIGHT"]);
+
+const px = (v: number) => Math.round(v * 100) / 100;
+
+const visible = (n: FigmaNode) => n.visible !== false;
+
+/** Children the auto layout places. */
+const flowKids = (n: FigmaNode): FigmaNode[] =>
+  (n.children ?? []).filter((c) => visible(c) && c.layoutPositioning !== "ABSOLUTE");
+
+const paints = (n: FigmaNode): boolean =>
+  (n.fills ?? []).some(
+    (f) =>
+      f.visible !== false && (f.opacity ?? 1) > 0 && (f.type !== "SOLID" || (f.color?.a ?? 1) > 0),
+  ) ||
+  ((n.strokes ?? []).some((s) => s.visible !== false) && (n.strokeWeight ?? 1) > 0) ||
+  (n.effects ?? []).some((e) => e.visible !== false);
+
+const padded = (n: FigmaNode): boolean =>
+  !!(n.paddingLeft || n.paddingRight || n.paddingTop || n.paddingBottom);
+
+/** Whether a node hugs its content along one axis. */
+function hugs(n: FigmaNode, axis: "horizontal" | "vertical"): boolean {
+  const sizing = axis === "horizontal" ? n.layoutSizingHorizontal : n.layoutSizingVertical;
+  if (sizing) return sizing === "HUG";
+  const main = n.layoutMode === (axis === "horizontal" ? "HORIZONTAL" : "VERTICAL");
+  return main ? n.primaryAxisSizingMode !== "FIXED" : n.counterAxisSizingMode !== "FIXED";
+}
+
+const rotated = (n: FigmaNode, f?: SuggestedField): boolean =>
+  f?.rotation !== undefined ||
+  transformOf(n).rotation !== undefined ||
+  // A mirror is a transform too.
+  (n.relativeTransform !== undefined && n.relativeTransform[0][0] < 0);
+
+const fromMin = (v: string | undefined): "start" | "center" | "end" =>
+  v === "CENTER" ? "center" : v === "MAX" ? "end" : "start";
+
+/** The edge a hugging stack holds while it grows: what its auto layout
+ * parent says, when one places it, otherwise its constraint. */
+function hugAnchor(
+  n: FigmaNode,
+  parent: FigmaNode | undefined,
+  direction: "horizontal" | "vertical",
+): "start" | "center" | "end" {
+  if (
+    parent &&
+    (parent.layoutMode === "HORIZONTAL" || parent.layoutMode === "VERTICAL") &&
+    n.layoutPositioning !== "ABSOLUTE"
+  ) {
+    const sameAxis = (parent.layoutMode === "HORIZONTAL") === (direction === "horizontal");
+    if (!sameAxis) return fromMin(parent.counterAxisAlignItems);
+    if (parent.primaryAxisAlignItems === "SPACE_BETWEEN") {
+      const kids = flowKids(parent);
+      const i = kids.indexOf(n);
+      return i <= 0 ? "start" : i === kids.length - 1 ? "end" : "center";
+    }
+    return fromMin(parent.primaryAxisAlignItems);
+  }
+  const c = direction === "horizontal" ? n.constraints?.horizontal : n.constraints?.vertical;
+  if (c === "CENTER") return "center";
+  if (c === "RIGHT" || c === "BOTTOM") return "end";
+  return "start";
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The stacks the frame's auto layout proposes, innermost first, and the
+ * issues for frames that were one rule away from being one. Template mode:
+ * the imported frame is the canvas and never a stack; elements mode: the
+ * pasted node can be one. */
+export function proposeStacks(
+  root: FigmaNode,
+  fields: SuggestedField[],
+  mode: "template" | "elements" = "template",
+): { groups: ImportedLayoutGroup[]; warnings: ImportWarning[] } {
+  const frame = root.absoluteBoundingBox;
+  if (!frame) return { groups: [], warnings: [] };
+  const groups: ImportedLayoutGroup[] = [];
+  const warnings: ImportWarning[] = [];
+
+  const fieldBySource = new Map<string, SuggestedField[]>();
+  for (const f of fields) {
+    const list = fieldBySource.get(f.sourceNodeId) ?? [];
+    list.push(f);
+    fieldBySource.set(f.sourceNodeId, list);
+  }
+  const subtreeCount = new Map<string, number>();
+  const count = (n: FigmaNode): number => {
+    let total = fieldBySource.get(n.id)?.length ?? 0;
+    for (const c of n.children ?? []) total += count(c);
+    subtreeCount.set(n.id, total);
+    return total;
+  };
+  count(root);
+
+  const stackOf = new Map<string, ImportedLayoutGroup>();
+  const relBox = (n: FigmaNode): Box | null => {
+    const b = n.absoluteBoundingBox;
+    return b ? { x: b.x - frame.x, y: b.y - frame.y, width: b.width, height: b.height } : null;
+  };
+
+  const consider = (n: FigmaNode, parent: FigmaNode | undefined) => {
+    if (!STACKABLE.has(n.type) || !visible(n)) return;
+    if (n.layoutMode !== "HORIZONTAL" && n.layoutMode !== "VERTICAL") return;
+    // Silent: not a row or column of layers a designer would call a stack.
+    if (mode === "template" && n === root) return;
+    if (fieldBySource.has(n.id)) return;
+    if (n.primaryAxisAlignItems === "SPACE_BETWEEN") return;
+    if (rotated(n)) return;
+    const kids = flowKids(n);
+    if (kids.length < 2) return;
+    const box = relBox(n);
+    if (!box) return;
+
+    const direction = n.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";
+    const failures: string[] = [];
+    if (paints(n))
+      failures.push(
+        "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
+      );
+    if (n.layoutWrap === "WRAP")
+      failures.push("this auto layout wraps, so its layers keep fixed positions.");
+
+    const placed: Array<{ child: ImportedGroupChild; box: Box }> = [];
+    for (const c of kids) {
+      const name = `"${c.name}"`;
+      if (c.layoutGrow === 1) {
+        failures.push(`${name} fills this auto layout, so its layers keep fixed positions.`);
+        continue;
+      }
+      const own = fieldBySource.get(c.id);
+      if (rotated(c, own?.[0])) {
+        failures.push(`${name} is rotated, so this auto layout keeps fixed positions.`);
+        continue;
+      }
+      const nested = stackOf.get(c.id);
+      if (nested) {
+        if (padded(c) || !hugs(c, direction)) {
+          failures.push(
+            `${name} has padding or a fixed size, so this auto layout keeps fixed positions.`,
+          );
+          continue;
+        }
+        const b = relBox(c);
+        if (b) placed.push({ child: { groupId: nested.id }, box: b });
+        continue;
+      }
+      const total = subtreeCount.get(c.id) ?? 0;
+      if (total > 1) {
+        failures.push(
+          `${name} imports as more than one element, so this auto layout keeps fixed positions.`,
+        );
+        continue;
+      }
+      if (total === 0 || own?.length !== 1) {
+        failures.push(
+          `${name} doesn't import as an element of its own, so this auto layout keeps fixed positions.`,
+        );
+        continue;
+      }
+      const f = own[0];
+      const free =
+        (f.type === "text" || f.type === "multiline") &&
+        !f.plateColor &&
+        c.type === "TEXT" &&
+        AUTO_WIDTH.has(c.style?.textAutoResize ?? "");
+      placed.push({
+        child: free ? { nodeId: c.id, textSizing: "free" } : { nodeId: c.id },
+        box: { x: f.x, y: f.y, width: f.width, height: f.height },
+      });
+    }
+
+    if (failures.length) {
+      // Only a near miss is worth a line: a frame several rules away from
+      // a stack is a container, as most auto layout in a real design is.
+      if (failures.length === 1) {
+        warnings.push({ layer: n.name, nodeId: n.id, issue: failures[0], severity: "info" });
+      }
+      return;
+    }
+
+    const vertical = direction === "vertical";
+    const lead = (b: Box) => (vertical ? b.y : b.x);
+    const trail = (b: Box) => (vertical ? b.y + b.height : b.x + b.width);
+    placed.sort((a, b) => lead(a.box) - lead(b.box));
+    const fixedMain = !hugs(n, direction);
+    const anchor = fixedMain ? fromMin(n.primaryAxisAlignItems) : hugAnchor(n, parent, direction);
+    const first = lead(placed[0].box);
+    const last = trail(placed[placed.length - 1].box);
+    const main = anchor === "start" ? first : anchor === "end" ? last : (first + last) / 2;
+    const crossStart = vertical ? box.x + (n.paddingLeft ?? 0) : box.y + (n.paddingTop ?? 0);
+    const crossSize = vertical
+      ? box.width - (n.paddingLeft ?? 0) - (n.paddingRight ?? 0)
+      : box.height - (n.paddingTop ?? 0) - (n.paddingBottom ?? 0);
+
+    if (n.counterAxisAlignItems === "BASELINE") {
+      warnings.push({
+        layer: n.name,
+        nodeId: n.id,
+        issue: "this auto layout aligns to the baseline, which imports as top.",
+        severity: "info",
+      });
+    }
+    const group: ImportedLayoutGroup = {
+      id: crypto.randomUUID(),
+      name: n.name,
+      mode: "stack",
+      direction,
+      gap: px(n.itemSpacing ?? 0),
+      anchor,
+      align: fromMin(n.counterAxisAlignItems),
+      x: px(vertical ? crossStart : main),
+      y: px(vertical ? main : crossStart),
+      crossSize: px(Math.max(0, crossSize)),
+      children: placed.map((p) => p.child),
+      sourceNodeId: n.id,
+    };
+    stackOf.set(n.id, group);
+    groups.push(group);
+  };
+
+  // Innermost first, so a frame can take a nested stack as one child.
+  const visit = (n: FigmaNode, parent: FigmaNode | undefined) => {
+    if (!visible(n)) return;
+    for (const c of n.children ?? []) visit(c, n);
+    consider(n, parent);
+  };
+  visit(root, undefined);
+  return { groups, warnings };
+}

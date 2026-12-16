@@ -1275,6 +1275,32 @@ export interface ImportIntentReport {
   modelMs: number;
 }
 
+/** One child of a stack an import proposes: a field by the Figma node it
+ * came from, or a stack proposed before it. */
+export type ImportedGroupChild =
+  | {
+      nodeId: string;
+      /** Auto width or auto height text in Figma (D3), which lands Free
+       * once the stack is kept. */
+      textSizing?: "free";
+    }
+  | { groupId: string };
+
+/** A stack a Figma import proposes from an auto layout frame (auto layout,
+ * Phase 2). Its children name Figma nodes or other proposed stacks and
+ * resolve to fieldKeys when the import lands (src/lib/figma/importGroups.ts),
+ * where the browser keeps it only when it moves nothing. Mirrors
+ * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts. */
+export interface ImportedLayoutGroup extends Omit<
+  LayoutGroup,
+  "children" | "mode" | "shrinkToFit"
+> {
+  mode: "stack";
+  children: ImportedGroupChild[];
+  /** The Figma frame it came from. */
+  sourceNodeId: string;
+}
+
 export interface DesignImportResult {
   backgroundUrl: string;
   canvasWidth: number;
@@ -1298,6 +1324,9 @@ export interface DesignImportResult {
   rationale?: Array<{ fieldKey: string; why: string }>;
   meta?: AutoBuildMeta;
   intent?: ImportIntentReport;
+  /** Stacks the frame's auto layout proposes. Absent from a function
+   * deployed before them, and then the import lands as it always did. */
+  suggestedGroups?: ImportedLayoutGroup[];
 }
 
 /** Element-level import: a single Figma layer (pasted as a link) becomes
@@ -1315,6 +1344,8 @@ export interface ElementImportResult {
   /** The pasted layer's name. */
   frameName?: string;
   intent?: ImportIntentReport;
+  /** Stacks the pasted layer's auto layout proposes, relative to its box. */
+  groups?: ImportedLayoutGroup[];
 }
 
 /** One paintable unit of a decomposed Figma frame (frame-relative, scale 1). */

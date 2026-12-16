@@ -129,6 +129,8 @@ Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It de
 - **A keyed logo** (`variant=primary` with a `surface`) lands as an `image` with the kit's primary logo for that surface as its `staticValue`, `objectFit: "contain"`.
 - **In the browser, as the import lands:** `maxLength` is measured from real glyphs at the field's shrink floor, or at three quarters of its set size when it has none (a pill never shrinks, so its limit is the most of its own copy that fits the room it has to grow into, `src/lib/render/plateRoom.ts`), and text on a cap-trimmed layer is re-placed from the loaded face's metrics (`src/lib/figma/importPrepare.ts`).
 
+Auto layout (Phase 2, `docs/design/auto-layout/PROMPT.md`) adds no property either. An auto layout row or column that paints nothing and holds two or more layers that each land as one field lands as a `LayoutGroup` in mode `"stack"` in `layoutGroups`, with Figma's direction, gap, cross alignment and growth edge, kept only where the browser finds it moves nothing. Auto width and auto height text in such a stack lands with `textSizing: "free"`. Every other frame lands as fixed positions, exactly as before. The import result carries the proposals as `suggestedGroups` (template) or `groups` (a pasted layer), children by Figma node id (`ImportedLayoutGroup` in `src/lib/types.ts`); they are never stored in that form.
+
 The fields array is the form's order, and `zIndex` keeps the frame's paint order.
 
 Gradients: `textGradient` (and `backgroundGradient` on the canvas) is

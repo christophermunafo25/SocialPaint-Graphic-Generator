@@ -686,6 +686,29 @@ measured, and a stack that shrinks its text to fit is left alone. A layer's
 `max` key the import had to lower reads like a measured limit once it has
 landed; the editor remembers those for the session and never raises such a
 pill past its key, and after a reload that is no longer known.
+A single line of Free text without a plate hugs its copy along a row the
+same way, so a stack measures it with the pills (CJ, 2026-12-16): its limit
+qualifies when it is exactly what its own box held at import.
+A Figma import keeps the stacks its auto layout already says
+(auto layout, Phase 2). `proposeStacks` in
+`supabase/functions/_shared/autoLayout.ts` runs inside `importFrame`, so
+`figma-import` and `template-autobuild` both send them: an unpainted auto
+layout frame that doesn't wrap, isn't space between (import intent keeps
+those as fixed positions with growth anchors), has no child that fills it,
+and whose two or more in-flow children each land as exactly one field from
+their whole subtree, or as a nested stack without padding that hugs along
+its direction, is proposed as a `stack` with Figma's direction, gap, cross
+alignment and anchor (alignment for a fixed-size frame, the parent's
+alignment or the constraint for a hugging one), children by Figma node id.
+The server has no fonts, so the browser settles each proposal
+(`src/lib/figma/importGroups.ts`, from `prepareImport`): Figma's geometry
+first, then the geometry the painted extents give, kept only when nothing
+moves past `STACK_ASK_PX` (`src/lib/templates/stackShift.ts`, the check
+Shift A asks with); otherwise the layers keep their fixed positions and an
+info line says so. Auto width and auto height text in a kept stack lands
+Free (D3), and the stack's pills and Free lines get limits measured
+together in it, capped at each layer's `max`. Fields and stacks land in one
+draft change; a function that sends no stacks lands exactly as before.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that
 measurement, the server rewrites only those, and the result is measured
