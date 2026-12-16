@@ -74,15 +74,16 @@
    down from under the row over a scrim. Open, the header takes
    surface/raised and a border/subtle hairline. */
 .sp-phone-header[data-menu-open] {
+  z-index: 202;
   background: var(--surface-raised);
   box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-subtle);
 }
-/* One layer under the header, so the scrim covers the page's sticky chrome
-   (the filter bar's 100) too. */
+/* One layer under the open header and over the bars (200), so the scrim
+   covers the page's sticky chrome and the Action bar too. */
 .sp-mobilebar__scrim {
   position: fixed;
   inset: 0;
-  z-index: 199;
+  z-index: 201;
   background: var(--surface-scrim);
 }
 /* The menu button, size/control-lg (40), outlined. */
