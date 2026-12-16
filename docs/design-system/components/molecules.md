@@ -1855,7 +1855,7 @@ Shows and switches the current workspace.
 
 **Tokens.** action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.
 
-**Code notes.** WorkspaceSwitcher; 40 tall in the phone drawer, as its nav rows are.
+**Code notes.** WorkspaceSwitcher. Below 1024 the Profile tab's workspace card opens the switch as a Sheet (L13).
 
 <a id="sub-nav-item"></a>
 

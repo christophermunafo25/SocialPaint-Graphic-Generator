@@ -896,7 +896,7 @@ export function GenerateChat({
 
   // ── Save to library (freestyle drafts, admins; §8.5, §15 item 10) ──────
   // The one-shot page's behaviour: the design publishes through the
-  // ordinary template store (Brand Templates for everyone, the Template
+  // ordinary template store (Home for everyone, the Template
   // Builder for the marketing team), provenance stamped; the store mints
   // the real identity and the ephemeral one is stripped. Once per draft.
   const [saves, setSaves] = useState<Record<string, SaveState>>({});

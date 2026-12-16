@@ -312,11 +312,6 @@ export interface BindingUsage {
   templateNames: string[];
 }
 
-export const usageLabel = (u: BindingUsage | undefined): string =>
-  !u || u.fields === 0
-    ? "Not used yet"
-    : `Used by ${u.fields} field${u.fields === 1 ? "" : "s"} in ${u.templateNames.length} template${u.templateNames.length === 1 ? "" : "s"}`;
-
 /** The blast radius: which fields across which templates bind to each type
  * style. Fields carry no palette binding of their own — a palette color
  * reaches templates only THROUGH a type style that names it, so color usage

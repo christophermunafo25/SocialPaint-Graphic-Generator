@@ -83,10 +83,10 @@ const noMatch = (query: string) => (query ? `No chats match “${query}”.` : "
  * opened ("Search chats", a case-insensitive title search), and the
  * platform chips, one per platform the member's chats use, in PLATFORMS
  * order, after "All chats" (PHASE-5 §9 D11).
- * The URL is the state, as on Brand Templates: a chip is a navigation, and
+ * The URL is the state, as on Home: a chip is a navigation, and
  * typing settles into the URL in place (replace) so the back button is not
  * buried under keystrokes. A platform the member's chats never use is no
- * filter, as on Brand Templates; the list waits for the chips to know.
+ * filter, as on Home; the list waits for the chips to know.
  *
  * The grid is square HistoryCards, newest first, twelve at a time: a
  * sentinel under the grid, watched inside the scroller with 400px to

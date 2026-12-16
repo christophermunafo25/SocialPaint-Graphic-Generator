@@ -1298,7 +1298,7 @@ The member fill panel on a template page.
 
 **Built from.** [Field](molecules.md#field), [Color dot](atoms.md#color-dot), [Divider](atoms.md#divider), [Upload field](molecules.md#upload-field), [Caption box](molecules.md#caption-box), [Select](atoms.md#select), [Button](atoms.md#button)
 
-**Code notes.** TemplateUsePage; DetailsPanel with titleHidden and footerInFlow. Below 1024 Download stays held to the screen's foot (mobile pass).
+**Code notes.** TemplateUsePage; DetailsPanel with titleHidden and footerInFlow, the saved line as its footer lead. Below 1024 the saved line and Download move to the Action bar (L13).
 
 <a id="fill-layout"></a>
 

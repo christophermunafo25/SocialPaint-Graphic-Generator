@@ -693,9 +693,9 @@
       "accessibility": "Presentational. The text inside is read in order; nothing is focusable.",
       "tokens": "accent/green, text/primary, feedback/warning, surface/soft.",
       "code": {
-        "component": "BarTrack",
-        "file": "src/app/components/admin/insights/BarTrack.tsx",
-        "notes": ""
+        "component": "—",
+        "file": "",
+        "notes": "No reader since L10: the Ranked list card shows its counts without share bars, and BarTrack went with them."
       },
       "composedOf": []
     },
@@ -1147,7 +1147,7 @@
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "WorkspaceSwitcher; 40 tall in the phone drawer, as its nav rows are."
+        "notes": "WorkspaceSwitcher. Below 1024 the Profile tab's workspace card opens the switch as a Sheet (L13)."
       },
       "composedOf": []
     },
@@ -2815,7 +2815,7 @@
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "AppShell.tsx composes it. Search (R5) is not built. Below 1024 the mobile bar and its drawer stand in until L13."
+        "notes": "AppShell.tsx composes it. Search (R5) is not built. Below 1024 the Tab bar and Phone header replace it (L13)."
       },
       "composedOf": [
         "Workspace switcher",
@@ -3380,7 +3380,7 @@
       "code": {
         "component": "TemplateFill",
         "file": "src/app/components/TemplateFill.tsx",
-        "notes": "TemplateUsePage; DetailsPanel with titleHidden and footerInFlow. Below 1024 Download stays held to the screen's foot (mobile pass)."
+        "notes": "TemplateUsePage; DetailsPanel with titleHidden and footerInFlow, the saved line as its footer lead. Below 1024 the saved line and Download move to the Action bar (L13)."
       },
       "composedOf": [
         "Field",

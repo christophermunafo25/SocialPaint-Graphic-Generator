@@ -717,10 +717,10 @@
             "h": 84,
             "keys": ["State"],
             "items": [
-              ["Selected", 24, 24, 240, 36, "Brand Templates"],
-              ["Default", 288, 24, 240, 36, "Brand Templates"],
-              ["Hover", 552, 24, 240, 36, "Brand Templates"],
-              ["Disabled", 816, 24, 240, 36, "Brand Templates"]
+              ["Selected", 24, 24, 240, 36, "Home"],
+              ["Default", 288, 24, 240, 36, "Home"],
+              ["Hover", 552, 24, 240, 36, "Home"],
+              ["Disabled", 816, 24, 240, 36, "Home"]
             ]
           }
         ]
@@ -817,7 +817,7 @@
             "h": 146,
             "keys": ["Kind"],
             "items": [
-              ["Title", 25, 25, 1020, 36, "Insights & Analytics ¦ Export CSV"],
+              ["Title", 25, 25, 1020, 36, "Insights ¦ Export CSV"],
               ["Breadcrumb", 25, 85, 1020, 36, "Brand Studio ¦ Colors ¦ All changes saved ¦ Undo"]
             ]
           }
@@ -890,7 +890,7 @@
                 24,
                 480,
                 179,
-                "Publish template ¦ Your team will see Now hiring in Brand Templates and can start making graphics from it. ¦ Cancel ¦ Publish"
+                "Publish template ¦ Now hiring is live on Home for your team. ¦ Cancel ¦ Publish"
               ],
               [
                 "Destructive",

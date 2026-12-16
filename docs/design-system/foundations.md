@@ -284,9 +284,9 @@ Brand colors mark data and nothing else in the chrome (section 1). The library's
 | Posted to LinkedIn | Purple | `accent/purple` |
 | Active members | None | No series; it has no chart |
 
-- **One color per metric**, the same on the Stat card's dot, its sparkline and the Chart card's bars. The hovered day is `accent/green`.
-- **Chart card.** Daily bars for the chosen metric. At rest the busiest day is highlighted with its Tooltip, which never sits over its own bar or above the plot; phones read the day out on one line instead. Axes and timestamps are Caption/S (`text/tertiary` in the library, `text/secondary` in code until Q9).
+- **One color per metric**, the same on the Stat card's dot and the Chart card's line. The hovered day is `accent/green`.
+- **Chart card.** A daily line for the chosen metric, as the library draws it (41:2758). At rest the busiest day is highlighted with its Tooltip, which never sits over its own point or above the plot; phones read the day out on one line instead. Axes and timestamps are Caption/S (`text/tertiary` in the library, `text/secondary` in code until Q9).
 - **Delta pill.** Change against the previous period with its arrow and sign, so color is never the only signal: Up on `wash/green` with `deep/green`, Down on `feedback/error-surface` with `feedback/error-text`, Flat on `surface/sunken`. Where less is better, pass the opposite tone.
-- **Bar.** A share in a ranked list or a coverage count, in `accent/green`, ink or `feedback/warning` on `surface/soft`. A running job uses the Progress bar.
+- **Bar.** (No screen draws one since L10: the Ranked list card shows its counts alone.) A share in a ranked list or a coverage count, in `accent/green`, ink or `feedback/warning` on `surface/soft`. A running job uses the Progress bar.
 - **Numbers** are numerals with their unit and period (42 opens, Last 30 days).
 - **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Home; with a filter on, the cards read zero.

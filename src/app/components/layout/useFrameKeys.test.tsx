@@ -11,7 +11,7 @@ function Shell({ active = true }: { active?: boolean }) {
   useFrameKeys(ref, active);
   return (
     <div className="sp-appshell">
-      <button type="button">Brand Templates</button>
+      <button type="button">Home</button>
       <nav data-testid="nav" style={{ overflowY: "auto" }}>
         <button type="button">Insights</button>
       </nav>
@@ -53,7 +53,7 @@ describe("useFrameKeys", () => {
 
   it("scrolls the content for Page Down and the arrows from the sidebar", () => {
     const { content, getByRole } = setup();
-    const nav = getByRole("button", { name: "Brand Templates" });
+    const nav = getByRole("button", { name: "Home" });
     fireEvent.keyDown(nav, { key: "PageDown" });
     expect(content.scrollTop).toBe(460);
     fireEvent.keyDown(nav, { key: "ArrowUp" });
@@ -62,7 +62,7 @@ describe("useFrameKeys", () => {
 
   it("takes Space only from the page itself, where it presses nothing", () => {
     const { content, getByRole } = setup();
-    fireEvent.keyDown(getByRole("button", { name: "Brand Templates" }), { key: " " });
+    fireEvent.keyDown(getByRole("button", { name: "Home" }), { key: " " });
     expect(content.scrollTop).toBe(0);
     fireEvent.keyDown(document.body, { key: " " });
     expect(content.scrollTop).toBe(460);

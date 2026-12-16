@@ -29,7 +29,7 @@ The smallest parts: controls and display elements bound straight to tokens. 29 c
 | [Tag](#tag) | Display | Spec | `Tag` |
 | [Color dot](#color-dot) | Display | Spec | `ColorDot` |
 | [Preview well](#preview-well) | Display | Spec | `TemplateThumbnail` |
-| [Bar](#bar) | Display | Spec | `BarTrack` |
+| [Bar](#bar) | Display | Spec | None yet |
 | [Delta pill](#delta-pill) | Display | Spec | `ChangeBadge` |
 | [Skeleton](#skeleton) | Feedback | Spec | `Skeleton` |
 | [Progress bar](#progress-bar) | Feedback | Spec | `ProgressBar` |
@@ -662,7 +662,7 @@ The stage a template render sits on.
 
 ### Bar
 
-**Spec** · Figma `16:212` · Code `BarTrack` in `src/app/components/admin/insights/BarTrack.tsx`
+**Spec** · Figma `16:212` · Code: none yet
 
 A horizontal measure of a share.
 
@@ -681,6 +681,8 @@ A horizontal measure of a share.
 **Accessibility.** Presentational. The text inside is read in order; nothing is focusable.
 
 **Tokens.** accent/green, text/primary, feedback/warning, surface/soft.
+
+**Code notes.** No reader since L10: the Ranked list card shows its counts without share bars, and BarTrack went with them.
 
 <a id="delta-pill"></a>
 

@@ -867,7 +867,7 @@ The app navigation.
 
 **Built from.** [Workspace switcher](molecules.md#workspace-switcher), [Search field](molecules.md#search-field), [Nav group label](molecules.md#nav-group-label), [Nav item](molecules.md#nav-item), [Account row](molecules.md#account-row), [Icon button](atoms.md#icon-button)
 
-**Code notes.** AppShell.tsx composes it. Search (R5) is not built. Below 1024 the mobile bar and its drawer stand in until L13.
+**Code notes.** AppShell.tsx composes it. Search (R5) is not built. Below 1024 the Tab bar and Phone header replace it (L13).
 
 <a id="page-header"></a>
 

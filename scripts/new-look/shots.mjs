@@ -81,11 +81,18 @@ async function selectLayer(page, name) {
   await page.getByRole("button", { name, exact: true }).first().click();
 }
 
-/** New template is open (the list, from /template-builder/new): choose a
- * way to start. */
+/** New template is open (/template-builder/new hands over to it): choose a
+ * way to start by its button, the last of that name (the composer's own
+ * Upload button comes first). */
 async function chooseStartPath(page, label) {
-  await page.getByRole("button", { name: new RegExp(`^${label}`) }).click();
+  const name = typeof label === "string" ? { name: label, exact: true } : { name: label };
+  await page.getByRole("button", name).last().click();
 }
+
+/** Below 1024 a template opens in Quick edit, not the builder, and Create
+ * templates offers no New template (L13), so the acts that drive either run
+ * at the desktop widths only. */
+const DESKTOP = [1440, 1024];
 
 const ROUTES = [
   ["brand-templates", "/templates"],
@@ -96,7 +103,15 @@ const ROUTES = [
   [
     "template-fill-links",
     `/templates/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: "Public link", exact: true }).click() },
+    {
+      act: async (page) => {
+        // Below 1024 Public link sits in the Phone header's More menu.
+        const direct = page.getByRole("button", { name: "Public link", exact: true });
+        if (await direct.isVisible()) return direct.click();
+        await page.getByRole("button", { name: "More actions" }).click();
+        await page.getByRole("menuitem", { name: "Public link" }).click();
+      },
+    },
   ],
   // The template chat is hidden (new brand Phase 4): its addresses open the
   // fill page, which "template-fill" already captures. Generate's editor
@@ -190,12 +205,16 @@ const ROUTES = [
   [
     "builder-editor-text",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => selectLayer(page, "Headline") },
+    {
+      widths: DESKTOP,
+      act: (page) => selectLayer(page, "Headline"),
+    },
   ],
   [
     "builder-editor-field",
     `/template-builder/${firstTemplate}`,
     {
+      widths: DESKTOP,
       act: async (page) => {
         await selectLayer(page, "Headline");
         await page.getByRole("radio", { name: "Form" }).last().click();
@@ -205,22 +224,32 @@ const ROUTES = [
   [
     "builder-editor-image",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => selectLayer(page, "Product image") },
+    {
+      widths: DESKTOP,
+      act: (page) => selectLayer(page, "Product image"),
+    },
   ],
   [
     "builder-editor-preview",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: "Preview", exact: true }).click() },
+    {
+      widths: DESKTOP,
+      act: (page) => page.getByRole("button", { name: "Preview", exact: true }).click(),
+    },
   ],
   [
     "builder-editor-publish",
     `/template-builder/${firstTemplate}`,
-    { act: (page) => page.getByRole("button", { name: /^Publish( changes)?$/ }).click() },
+    {
+      widths: DESKTOP,
+      act: (page) => page.getByRole("button", { name: /^Publish( changes)?$/ }).click(),
+    },
   ],
   [
     "builder-editor-published",
     `/template-builder/${firstTemplate}`,
     {
+      widths: DESKTOP,
       act: async (page) => {
         await page.getByRole("button", { name: /^Publish( changes)?$/ }).click();
         await page
@@ -239,31 +268,49 @@ const ROUTES = [
   [
     "builder-size-gallery",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Start blank") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, /^Custom size/),
+    },
   ],
   [
     "builder-import-figma",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Import from Figma") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Figma frame"),
+    },
   ],
   [
     "builder-import-canva",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Import from Canva") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Canva design"),
+    },
   ],
   [
     "builder-auto-build",
     "/template-builder/new",
-    { devImport: "connected", act: (page) => chooseStartPath(page, "Auto build") },
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      act: (page) => chooseStartPath(page, "Upload an image or PDF"),
+    },
   ],
   [
     "builder-auto-build-building",
     "/template-builder/new",
     {
+      widths: DESKTOP,
       devImport: "connected",
       stall: { "designImport.autoBuild": "hang" },
       act: async (page) => {
-        await chooseStartPath(page, "Auto build");
+        await chooseStartPath(page, "Upload an image or PDF");
+        await page.getByRole("radio", { name: "Figma link" }).click();
         await page
           .getByLabel("Design link")
           .fill("https://www.figma.com/design/acme/Brand?node-id=1-2");
@@ -290,15 +337,10 @@ const ROUTES = [
   // page, stage and button colors, the theme held to the page color's.
   ["public-link-custom", "/l/shots-link", { publicLink: "custom" }],
   ["public-link-unavailable", "/l/shots-missing", { publicLink: "missing" }],
-  // The narrow layout's navigation drawer.
-  [
-    "nav-drawer",
-    "/templates",
-    {
-      widths: [390],
-      act: (page) => page.getByRole("button", { name: "Open navigation" }).click(),
-    },
-  ],
+  // The phone tabs that replaced the navigation drawer (L13): Profile, and
+  // Studio for admins. Both redirect on desktop, so they run below 1024.
+  ["profile", "/profile", { widths: [390] }],
+  ["studio", "/studio", { widths: [390] }],
   ["onboarding", "/templates", { fresh: true }],
   // Onboarding's steps on stand-in services (PHASE-8B §9 D8).
   ["onboarding-01-about-you", "/dev/onboarding?step=about"],
@@ -980,11 +1022,24 @@ async function a11y(file) {
                   );
                 });
                 // So does an outline on a near ancestor, drawn by :has() or
-                // :focus-within around a bare input (the search field's box).
+                // :focus-within around a bare input, or a box-shadow in the
+                // focus/ring color on an ancestor holding the focus (the open
+                // search field's box).
+                const probe = document.createElement("span");
+                probe.style.color = "var(--focus-ring)";
+                document.body.append(probe);
+                const focusColor = getComputedStyle(probe).color;
+                probe.remove();
+                // A card whose whole box takes the ring for its name's button
+                // sits four levels up, so the walk goes five.
                 let around = false;
-                for (let n = el.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
+                for (let n = el.parentElement, d = 0; n && d < 5; n = n.parentElement, d++) {
                   const as = getComputedStyle(n);
                   if (as.outlineStyle !== "none" && parseFloat(as.outlineWidth) > 0) around = true;
+                  if (focusColor && n.matches(":focus-within") && as.borderTopColor === focusColor)
+                    around = true;
+                  if (focusColor && n.matches(":focus-within") && as.boxShadow.includes(focusColor))
+                    around = true;
                 }
                 return {
                   key: path.join(" > ") + "|" + name,

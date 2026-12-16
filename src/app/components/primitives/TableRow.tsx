@@ -82,20 +82,22 @@ const fromControl = (e: React.SyntheticEvent): boolean =>
  * takes state/hover under the pointer. It goes inside a Table. */
 export function TableRow(props: TableRowProps) {
   if (props.loading) {
+    // Each cell stays in the table's structure, empty to assistive tech:
+    // its Skeletons hide themselves.
     const { cells = 2, action = true, className } = props;
     return (
       <div role="row" className={cx("ui-table-row", className)} data-loading>
-        <span role="cell" className="ui-table-row__primary" aria-hidden>
+        <span role="cell" className="ui-table-row__primary">
           <Skeleton width={160} height={10} />
           <Skeleton width={96} height={8} />
         </span>
         {Array.from({ length: cells }, (_, i) => (
-          <span key={i} role="cell" className="ui-table-row__value" aria-hidden>
+          <span key={i} role="cell" className="ui-table-row__value">
             <Skeleton width={40} height={10} />
           </span>
         ))}
         {action && (
-          <span role="cell" className="ui-table-row__action" aria-hidden>
+          <span role="cell" className="ui-table-row__action">
             <Skeleton width={72} height={28} radius="sm" />
           </span>
         )}
