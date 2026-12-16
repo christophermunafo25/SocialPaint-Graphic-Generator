@@ -248,6 +248,8 @@ describe("rescaleTemplate — completeness", () => {
     aspectRatio: 1.5,
     options: ["a"],
     placeholder: "Type here",
+    entries: [{ key: "title", label: "Title" }], // what the member fills, not a length
+    joiner: ", ",
     required: true,
     optional: false,
   };

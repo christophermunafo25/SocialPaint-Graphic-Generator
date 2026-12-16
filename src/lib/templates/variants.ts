@@ -73,6 +73,10 @@ type StructuralKey =
   | "vector"
   // A crop is the image's composition, not its colour: shared by every look.
   | "imageRect"
+  // A joined line's entries are what the member fills: the same form in
+  // every look.
+  | "entries"
+  | "joiner"
   | "sourceNodeId"
   | "fontFamily"
   | "fontWeight"

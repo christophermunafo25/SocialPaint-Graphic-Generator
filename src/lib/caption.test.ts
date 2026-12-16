@@ -20,6 +20,54 @@ const schema = (captionTemplate: string, fields: TemplateField[]): TemplateSchem
 describe("mergeCaption", () => {
   const fields = [field("role"), field("city", { optional: true })];
 
+  describe("a joined line", () => {
+    const speaker = field("speaker", {
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization", optional: true },
+      ],
+    });
+    const joined = [speaker];
+
+    it("reads the whole line under its own tag", () => {
+      expect(
+        mergeCaption(schema("Meet our {speaker}.", joined), {
+          title: "CEO",
+          organization: "Acme",
+        }),
+      ).toBe("Meet our CEO, Acme.");
+      expect(mergeCaption(schema("Meet our {speaker}.", joined), { title: "CEO" })).toBe(
+        "Meet our CEO.",
+      );
+    });
+
+    it("gives each entry a tag of its own", () => {
+      expect(
+        mergeCaption(schema("{title} at {organization}", joined), {
+          title: " CEO ",
+          organization: "Acme",
+        }),
+      ).toBe("CEO at Acme");
+    });
+
+    it("blanks a required entry and leaves an empty optional one out", () => {
+      expect(mergeCaption(schema("{title} at {organization}", joined), {})).toBe("____ at");
+    });
+
+    it("sets an entry's words apart in the caption runs", () => {
+      expect(
+        captionRuns(schema("{title} of {organization}", joined), {
+          title: "CEO",
+          organization: "Acme",
+        }),
+      ).toEqual([
+        { text: "CEO", fromField: true },
+        { text: " of ", fromField: false },
+        { text: "Acme", fromField: true },
+      ]);
+    });
+  });
+
   it("fills tags from values", () => {
     expect(
       mergeCaption(schema("Hiring a {role} in {city}.", fields), { role: "Chef", city: "Austin" }),

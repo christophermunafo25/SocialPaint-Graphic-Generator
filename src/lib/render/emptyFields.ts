@@ -1,4 +1,5 @@
 import type { TemplateField } from "../types";
+import { isRequiredField } from "../templates/fieldRules";
 
 /** What an empty member field does.
  *  "placeholder": today. It paints its placeholder (or label) at 55%, and an
@@ -28,7 +29,8 @@ export function isLeftOff(
   mode: EmptyFieldsMode | undefined,
 ): boolean {
   if (!mode || mode === "placeholder") return false;
-  return Boolean(field.optional) && isEmptyMemberField(field, value);
+  // Not required: marked optional, or a joined line every entry of which is.
+  return !isRequiredField(field) && isEmptyMemberField(field, value);
 }
 
 /** Does this field keep its slot but paint nothing? Only an empty required

@@ -6,6 +6,7 @@
 import type {
   BrandKit,
   FieldType,
+  FieldValues,
   FieldVector,
   ImageRect,
   ShapeKind,
@@ -13,6 +14,7 @@ import type {
 } from "@/lib/types";
 import { newId } from "@/lib/stores/local/db";
 import { suggestFieldKey } from "@/lib/caption";
+import { joinedEntries, joinerOf } from "@/lib/templates/joinedLine";
 import { roleFace } from "@/lib/brand/fontRoles";
 import { iconTitle } from "@/lib/icons/lucide";
 import { MAX_SPAN } from "@/lib/render/imageRect";
@@ -624,11 +626,30 @@ export function clearStyleClipboard(): void {
  * preview fills the canvas with. Bounded by maxLength when set; otherwise a
  * long-but-plausible sample so the admin still sees the failure shape. */
 export function worstCaseText(field: TemplateField): string {
+  return worstCaseSample(field.maxLength ?? (field.type === "multiline" ? 240 : 80));
+}
+
+function worstCaseSample(target: number): string {
   const sample = "The quick brown fox jumps over the lazy dog and keeps right on running";
-  const target = field.maxLength ?? (field.type === "multiline" ? 240 : 80);
   let out = sample;
   while (out.length < target) out = `${out} ${sample}`;
   return out.slice(0, target).trimEnd();
+}
+
+/** The values that fill a field with its longest entry: the worst-case
+ * text under its key or, for a joined line, shared out across its entries,
+ * so the line they join to is about as long. */
+export function worstCaseFieldValues(field: TemplateField): FieldValues {
+  const entries = joinedEntries(field);
+  if (!entries) return { [field.fieldKey]: worstCaseText(field) };
+  const target = worstCaseText(field).length;
+  const room = Math.max(entries.length, target - joinerOf(field).length * (entries.length - 1));
+  const out: FieldValues = {};
+  entries.forEach((e, i) => {
+    const share = Math.floor(room / entries.length) + (i < room % entries.length ? 1 : 0);
+    out[e.key] = worstCaseSample(share);
+  });
+  return out;
 }
 
 /** Fixed image element from a pasted or dropped file: box at the image's

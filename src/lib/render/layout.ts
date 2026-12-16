@@ -34,6 +34,7 @@ import {
   type TextFit,
 } from "./autoFit";
 import { isLeftOff, type EmptyFieldsMode } from "./emptyFields";
+import { joinedPlaceholder, memberValue } from "../templates/joinedLine";
 
 // The measurement and wrapping implementations live in autoFit.ts (the one
 // module every surface shares); re-exported here so layout consumers keep a
@@ -73,7 +74,10 @@ export interface LayoutResult {
  * TextFieldBox, so measurement can never diverge from painting. */
 export function renderedText(field: TemplateField, value: string | undefined): string {
   const effective = field.static ? field.staticValue : value;
-  return effective || (field.static ? field.label : field.placeholder || field.label);
+  if (effective) return effective;
+  if (field.static) return field.label;
+  // A joined line with nothing filled paints its entries' placeholders.
+  return joinedPlaceholder(field) || field.placeholder || field.label;
 }
 
 const isTextual = (f: TemplateField): boolean =>
@@ -525,7 +529,7 @@ function sizedChildren(
       continue;
     }
     const style = styleOf(ctx, f);
-    const text = ctx.result.texts.get(f.id) ?? renderedText(f, ctx.values[f.fieldKey]);
+    const text = ctx.result.texts.get(f.id) ?? renderedText(f, memberValue(f, ctx.values));
     const size = ctx.result.fontSizes.get(f.id) ?? resolvedFontSize(f, style, text, ctx.measure);
     // A multiline field under Shrink is a FIXED box — its font adapts to its
     // authored extents, so it contributes constants to the stack. Everything
@@ -764,7 +768,7 @@ function applyShrink(ctx: Ctx, group: LayoutGroup, anchorPos: number, vertical: 
     let changed = false;
     for (const f of textFields) {
       const style = styleOf(ctx, f);
-      const value = ctx.values[f.fieldKey];
+      const value = memberValue(f, ctx.values);
       const text = ctx.result.texts.get(f.id) ?? renderedText(f, value);
       const current =
         ctx.result.fontSizes.get(f.id) ?? resolvedFontSize(f, style, text, ctx.measure);
@@ -823,7 +827,7 @@ export function computeLayout(
   };
   const hidden = new Set(opts.hiddenKeys);
   const fields = schema.fields.filter((f) => {
-    if (!isLeftOff(f, values[f.fieldKey], opts.emptyFields)) return true;
+    if (!isLeftOff(f, memberValue(f, values), opts.emptyFields)) return true;
     hidden.add(f.fieldKey);
     return false;
   });
@@ -854,7 +858,7 @@ export function computeLayout(
     const style = styleOf(ctx, f);
     // typesetFieldText owns the painted string and the size: renderedText
     // at the fitted size unless member text would end on an orphan.
-    const fit = typesetFieldText(f, style, values[f.fieldKey], measure);
+    const fit = typesetFieldText(f, style, memberValue(f, values), measure);
     const text = fit.text;
     result.texts.set(f.id, text);
     result.fontSizes.set(f.id, fit.fontSizePx);

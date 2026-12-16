@@ -112,7 +112,7 @@ import {
   setLayerOrder,
   svgIntrinsicSize,
   textFieldFromPaste,
-  worstCaseText,
+  worstCaseFieldValues,
 } from "./fieldOps";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
 import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
@@ -678,7 +678,7 @@ export function TemplateBuilder({
   const [worstCaseFieldId, setWorstCaseFieldId] = useState<string | null>(null);
   const worstCaseValues = useMemo<FieldValues>(() => {
     const f = draft.fields.find((x) => x.id === worstCaseFieldId);
-    return f && !f.static ? { [f.fieldKey]: worstCaseText(f) } : {};
+    return f && !f.static ? worstCaseFieldValues(f) : {};
   }, [worstCaseFieldId, draft.fields]);
   useEffect(() => setWorstCaseFieldId(null), [selectedIds]);
 
