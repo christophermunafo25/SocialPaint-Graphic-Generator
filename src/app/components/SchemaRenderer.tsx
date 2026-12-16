@@ -1,4 +1,5 @@
 import React, {
+  createContext,
   forwardRef,
   useCallback,
   useEffect,
@@ -7,6 +8,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useContext,
 } from "react";
 import type { BlendMode, BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import { BLEND_MODES } from "@/lib/types";
@@ -90,7 +92,15 @@ interface SchemaRendererProps {
    * one while keeping its slot. Layout and painting read the same mode, so
    * measurement always agrees with what is painted and exported. */
   emptyFields?: EmptyFieldsMode;
+  /** Previews only: paint every image from a copy no longer than this on its
+   * long side (render/useDataUrl, loadPreviewUrl). Gallery cards set it so a
+   * phone never decodes full-size photos and 2x Figma layers for a
+   * thumbnail. Never set on a renderer that exports. */
+  previewImageEdge?: number;
 }
+
+/** The renderer's preview cap, for the image fields below it. */
+const PreviewImageEdge = createContext<number | undefined>(undefined);
 
 /** Renders ANY TemplateSchema onto a live-scaled canvas sized from
  * schema.canvasWidth/Height, using the coordinate/scale/export technique
@@ -107,6 +117,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
       onWarnings,
       variantId,
       emptyFields = "placeholder",
+      previewImageEdge,
     },
     ref,
   ) {
@@ -120,7 +131,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
      * the default it fell back to, never the id that was asked for. */
     const renderedVariantId = getVariant(source, variantId)?.id;
     const hiddenKeys = useMemo(() => hiddenFieldKeys(source, variantId), [source, variantId]);
-    const background = useDataUrl(schema.backgroundUrl || undefined);
+    const background = useDataUrl(schema.backgroundUrl || undefined, previewImageEdge);
     const backgroundDataUrl = background.dataUrl;
 
     // Live scale-to-fit, generalized from the reference's parentWidth/1440.
@@ -255,7 +266,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
     const canvasInner = innerShadowFrames(canvasEffects);
     const canvasNoise = noiseLayerCss(noiseEffects(canvasEffects));
 
-    return (
+    const tree = (
       <div
         ref={containerRef}
         className="relative w-full overflow-hidden"
@@ -360,6 +371,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
         </div>
       </div>
     );
+    return <PreviewImageEdge.Provider value={previewImageEdge}>{tree}</PreviewImageEdge.Provider>;
   },
 );
 
@@ -1103,12 +1115,13 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
   // so a raw Storage URL here exports as a hole in an otherwise fine
   // graphic, with a success message. Admin artwork arrives as a URL; member
   // uploads are already data URLs and pass straight through.
-  const image = useDataUrl(value || undefined);
+  const previewEdge = useContext(PreviewImageEdge);
+  const image = useDataUrl(value || undefined, previewEdge);
   // The alpha mask rides the same data-URL pipeline as the image itself —
   // html-to-image can no more fetch a remote mask than a remote photo. While
   // the field paints an image, a loading/failed mask gates the export too:
   // exporting the photo unmasked would be the wrong shape, silently.
-  const mask = useDataUrl(field.maskUrl || undefined);
+  const mask = useDataUrl(field.maskUrl || undefined, previewEdge);
   const status = !value
     ? undefined
     : image.failed || (field.maskUrl ? mask.failed : false)
