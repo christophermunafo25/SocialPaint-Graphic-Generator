@@ -1,0 +1,133 @@
+# Auto layout panel: Figma's auto layout in the builder
+
+This builds on the two phases in `PROMPT.md`. Phase 1 made stacks lossless and measured them right, and Phase 2 brought Figma's auto layout in as stacks. The builder still showed a stack as a switch and three selects, and a click on the canvas went straight to a field. This piece gives the builder Figma's way of working with auto layout: its panel, its selection, and a block that holds its place as the copy grows.
+
+It follows `CLAUDE.md` and `docs/brand-system/RULES.md` the way `PROMPT.md` does. `LayoutGroup` is frozen (rule 2), so the keys below were proposed at a gate and approved by CJ before the build started.
+
+## What CJ asked for
+
+CJ, 2026-12-17, verbatim:
+
+> For autolayouts this is what I need to see and I also need to be able to select the entire group and then click into individual components the way you can in figma and also in the example I gave you I need to be able to have that entire Auto layout always in the middle of the screen.
+
+On centering:
+
+> Centered left to right for this but if there is a vertical stack I need to be able to center it vertically.
+
+The example is the "I'm speaking" frame (`318:6721`) in Figma file `g9zVEfmcW6jSa1hjRtbo1f`, and its Person auto layout (`318:6820`).
+
+## Decisions
+
+The gate (recon, 2026-12-17) asked eight questions. CJ answered them in the importer session, which relayed his words verbatim:
+
+- "Ok so in figma when I click a group or layout it selects the group first and then I can click inside the group to clicka. certain element. Our platform needs to work the same way"
+- "Yes, double-click to go inside like Figma"
+- "Approve the rest of the gate as proposed"
+
+| #   | Decision                                                                                                                         | Status                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| P1  | Seven optional `LayoutGroup` keys, for stacks only: `wrap`, `lineGap`, `mainSize`, `hugCross`, `padding`, `clip`, `fill`        | Approved by CJ, 2026-12-17   |
+| P2  | Cmd-click (Ctrl-click) selects at any depth. Shift-click keeps adding and removing                                               | Approved by CJ, 2026-12-17   |
+| P3  | Esc clears the selection, as in Figma                                                                                            | Approved by CJ, 2026-12-17   |
+| P4  | A double-click goes one level in. A second single click on a selected group keeps the group selected                            | Approved by CJ, 2026-12-17   |
+| P5  | The panel copy in the gate's section 5                                                                                           | Approved by CJ, 2026-12-17   |
+| P6  | Fill for nested stacks in this piece. Fill for a field (W or H Fill in the field's own panel) is a follow-up                     | Approved by CJ, 2026-12-17   |
+| P7  | The long-copy golden comes from a duplicate of "I'm speaking" beside itself in CJ's file, with a longer name                     | Approved by CJ, 2026-12-17   |
+| P8  | The alignment grid lives in code and `docs/design-system` only, not in the library Figma file                                    | Approved by CJ, 2026-12-17   |
+
+## The keys
+
+All optional, all on stacks (`mode` "stack" or absent). Plain groups ignore them, and turning a stack back into a plain group clears them. Absent means today: every stack saved before this paints exactly as it did. No migration: stacks are jsonb in `templates.layout_groups` (0020), and the stores, the public link payload and the local backend pass them through.
+
+- `mainSize`: a fixed length along the main axis (Fixed). Absent, the main axis hugs its content, as it always has.
+- `hugCross`: the cross axis hugs the widest child, or the lines when wrapping, plus padding (Hug). Absent, `crossSize` holds.
+- `padding`: `{ top, right, bottom, left }`, inside the frame.
+- `wrap`: children run onto a new line when the next one would pass `mainSize` less padding. Without `mainSize` nothing wraps.
+- `lineGap`: with `wrap`, the space between lines. Absent, `gap`.
+- `clip`: children paint only inside the frame (Clip content).
+- `fill`: children, named as in `children`, whose length across this stack follows its inner width or height (Fill). Fill is held by the parent because `TemplateField` is frozen. Authoring only: the builder writes the lengths onto the children (`syncFills`), and the renderer never reads the list.
+
+`ImportedLayoutGroup` leaves `fill` out, since a proposal names its children by Figma node and `fill` names them by field key.
+
+## How a stack lays out
+
+`computeLayout` (`src/lib/render/layout.ts`) is still the one layout pass, and `SchemaRenderer` the one paint path.
+
+- `x` and `y` keep their meaning: the frame's start across, and its anchor point along. With `mainSize` the anchor is a point on that frame, and the content sits at the anchor inside it.
+- Wrapped lines are as thick as their thickest child. A child aligns in its line, and the block of lines aligns in the frame.
+- A top-level frame that hugs across sits at the `align` point of its `crossSize` box, so turning Hug on or off moves no child.
+- A stack that clips hands each child a clip box (`clipRects`: every clipping frame around it, intersected). The renderer, the export and the builder's boxes draw the child with a `clip-path` from it (`src/lib/render/clip.ts`), shadows and strokes included, as Figma clips them.
+- The frame overflows when it leaves the canvas. With a fixed length or wrap, content past the canvas counts too, unless the stack clips it.
+
+One difference from Figma, on purpose: in Figma a frame that hugs its content keeps its top left corner as it grows, whatever its alignment says. Here the alignment also says which point holds still. That is what keeps a block in the middle when a member types a long name.
+
+## Centering
+
+The Person block is a vertical stack 936 wide at x 72, its children aligned to the center. Stored that way it already stays centered left to right as the copy grows. Picking the middle row of the grid sets the anchor to center, so the block grows up and down from its middle and stays centered vertically too. No new property was needed.
+
+## The panel
+
+A stack's inspector (`GroupInspector.tsx`), top to bottom:
+
+- **Position:** X and Y, the frame's top left. Inside a stack they are disabled, since the parent places the frame. A plain group keeps its note, "From what it holds."
+- **Auto layout**
+  - **Flow:** Freeform, Vertical, Horizontal, and the Wrap toggle. Freeform turns the stack into a plain group; Vertical or Horizontal on a plain group turns it into a stack, asking first if anything would move, as ⇧A does.
+  - **Resizing:** W and H, each a number with a menu: Fixed width (Fixed height), Hug contents, Fill container. The field reads Hug or Fill when set. Fill appears only across the stack that holds this one. The menu buttons are named Horizontal resizing and Vertical resizing.
+  - **Alignment:** a 3x3 grid, Top left to Bottom right with Center in the middle. A vertical stack's rows set its anchor and its columns its alignment; a horizontal one swaps them.
+  - **Gap:** Gap between items, and Gap between lines while wrapping.
+  - **Padding:** Horizontal padding and Vertical padding, or with Padding on each side, Left, Right, Top and Bottom padding.
+  - **Clip content**
+- **Overflow:** Shrink text to fit the canvas (hidden while wrapping) and This stack runs past the canvas.
+
+Every change holds the frame where the layout last drew it (`holdStill` in `src/lib/templates/stackSizing.ts`), so switching between Fixed and Hug, picking a cell, turning Wrap on or changing the flow never moves a child. Wrap needs a fixed length, so turning it on while the main axis hugs fixes it where it is, and Hug along the main axis turns Wrap off. Fill inside a stack that hugs that way makes that stack Fixed, as Figma does, and changing a stack's direction clears its Fill list.
+
+The alignment grid is a new molecule on existing tokens, in `docs/design-system/components.json` (P8). The new icons go through `icons.json`: Wrap, the vertical gap and the three padding toggles from the Solar set, and the horizontal gap and the four single sides drawn in `src/app/components/icons/local.tsx`, where Solar has no match. None of them is in the library Figma file yet.
+
+## Selecting on the canvas
+
+As in Figma (P2 to P4). The rules are in `src/app/components/builder/selectDepth.ts`, with tests.
+
+| You                                   | The builder                                                                                                          |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Click anything inside a group         | Selects the outermost group                                                                                          |
+| Click it again                        | Keeps the group selected; dragging moves it                                                                          |
+| Double-click                          | Selects one level in, toward what is under the pointer. On a field: edits fixed text in place, or names a member field |
+| Click a sibling, once inside a group  | Selects it at that depth. A click outside the group goes back to the top                                             |
+| Enter                                 | Selects the children of the selected groups; on one field, what its double-click does                                |
+| Shift+Enter                           | Selects the parent group                                                                                             |
+| Cmd-click, Ctrl-click or Alt-click    | Selects the element under the pointer at any depth; again digs to the one beneath                                     |
+| Shift-click                           | Adds or removes, at the depth a click would select                                                                   |
+| Esc                                   | Leaves a tool, else deselects                                                                                        |
+| Hover                                 | Outlines what a click would select                                                                                   |
+| Right-click                           | Inside the selection keeps it; elsewhere selects what a click would                                                  |
+| Drag something a stack places         | Re-slots it in the stack, across lines in one that wraps                                                             |
+
+Something a stack places never moves on its own: the arrow keys skip it, and it gets no toolbar, as stack fields never did. A group inside a plain group moves, transforms and nudges on its own. The Layers panel and the marquee are unchanged, and Tab stays with keyboard focus.
+
+## What keeps in step
+
+- **Fill.** Every change to a stack runs `syncFills`. Deletes, ungroups and renames keep each Fill list to the children it names.
+- **Ungroup.** A group inside another hands its children to that group, in its place, as Figma does.
+- **Rescale and reflow** scale padding, the line gap and a fixed length with the rest of the stack (`scaleStackFrame` in `src/lib/templates/rescale.ts`), then write the Fill lengths again so rounding never leaves a Fill child a pixel off.
+- **Measuring.** Copy a clipping stack cuts off is too long, as copy that runs off the canvas is (`measureProposal`). Generate's budgets, Publish's limit check and the limits a new stack raises (`stackLimits.ts`) all go through it.
+
+## Left out
+
+- Grid flow, and Figma's Auto gap (space between)
+- Fill along the parent's own direction (Figma's grow), and Fill for a field (P6, the follow-up)
+- Resize handles on the canvas for a stack frame: the panel sets its size
+- A fill or a stroke on the stack frame
+- Tab and Shift+Tab for siblings
+- The Figma importer (`src/lib/figma/`, `supabase/functions/_shared/`), which another session owns. See below.
+
+## Fixtures
+
+- `auto-layout-person` (figma kind): the "I'm speaking" frame, golden from Figma.
+- Its long-copy twin, where the name runs past one line, golden from a duplicate in CJ's file (P7).
+- Synthetic: padding with a fixed main length in all nine alignments, Hug across, wrap in both directions with a line gap, and clip with a rotated child.
+
+Baselines are recorded only on CJ's word.
+
+## For the importer
+
+Once this lands, the importer can carry `layoutWrap` to `wrap`, `counterAxisSpacing` to `lineGap`, a fixed primary size to `mainSize`, an auto counter size to `hugCross`, padding to `padding` (the `padded()` check in `_shared/autoLayout.ts` could then relax), `clipsContent` to `clip`, and FILL children to the parent's `fill`. `importGroups.ts` spreads each proposal, so keys the server starts sending pass through.

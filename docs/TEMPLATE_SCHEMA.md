@@ -15,6 +15,7 @@ exists anywhere. Source of truth: `src/lib/types.ts` (`TemplateSchema`,
 | `captionTemplate` | Merge string with `{field_key}` placeholders, e.g. `"{name} celebrated {years} years with us."`. Members see the merged result, can edit it, and copy it. Image fields have no caption value. A caption the model writes (auto build, and Generate's posts and new designs) carries no emoji, exclamation points or em dashes: each prompt asks for that, and `plainCaption` (`supabase/functions/_shared/captionCopy.ts`) holds it after the answer (CJ, 2026-11-16). |
 | `backgroundColor` / `backgroundGradient` | Canvas base fill for blank-built templates: background image, then gradient, then color, then white. The gradient is the shared `TextGradient` shape (see **Gradients**). |
 | `canvasEffects` | Optional `FieldEffect[]` on the whole canvas (migration 0048, `templates.canvas_effects`). `noise` paints over every field, as a Figma frame effect does; `innerShadow` insets the canvas edge; other types are ignored here. See **Effects**. |
+| `layoutGroups` | Optional `LayoutGroup[]` (`templates.layout_groups`, migration 0020): elements that move together. See **Layout groups** below. Absent, every field paints at its own box. |
 | `variants` | Optional `TemplateVariant[]` — the template's colourways, sharing these fields and this geometry. See **Variations** below. Absent or a single entry means single-variant: no picker, no filmstrip, the pre-feature path byte for byte. |
 | `status` | `draft` \| `published`. Only published templates appear in the member portal. |
 
@@ -306,6 +307,55 @@ Identity:
   (`retagCaption` in `src/lib/caption.ts`). Copy/paste/duplicate always mints
   a fresh unique key. Field rows are replaced wholesale on each builder save,
   and `fieldKey` is what keeps captions valid across edits.
+
+## Layout groups
+
+A `LayoutGroup` names its members in `children`: a field's `fieldKey`, or
+`group:<id>` for a nested group. Array order is the stack order, separate
+from the form order and from `zIndex`. A field sits in one group at most.
+
+- `mode: "free"` is a plain group. Its members keep their own boxes, and
+  its frame is computed from them.
+- `mode: "stack"`, or absent, is auto layout, placed by `computeLayout`
+  (`src/lib/render/layout.ts`), the one layout pass every surface paints
+  through. `direction` and `gap` set the main axis and the space along it.
+  `anchor` is the point on the main axis that holds still as content grows
+  (its start, center or end), and the stored `y` (vertical) or `x`
+  (horizontal) is that point. `align` places children across, and the
+  other coordinate and `crossSize` are the frame's start and length across.
+  `shrinkToFit` shrinks text children toward their minimum sizes until the
+  stack fits the canvas.
+
+The Auto layout panel (2026-12-17, `docs/design/auto-layout/PANEL.md`) adds
+seven optional keys for stacks. Absent, a stack paints exactly as before,
+and a plain group has none of them.
+
+- `mainSize`: a fixed length along the main axis (Fixed). The anchor is a
+  point on that frame, and the content sits at it inside the frame. Absent,
+  the main axis hugs its content.
+- `hugCross`: the cross axis hugs its widest child, or its lines, plus
+  padding (Hug). A top-level frame sits at the `align` point of its
+  `crossSize` box, so turning it on or off moves no child.
+- `padding`: `{ top, right, bottom, left }`, inside the frame.
+- `wrap` and `lineGap`: children run onto a new line when the next would
+  pass `mainSize` less padding, and lines sit `lineGap` apart (absent,
+  `gap`). A child aligns in its line, and the block of lines in the frame.
+  `shrinkToFit` is off while a stack wraps.
+- `clip`: children paint only inside the frame. Each gets a clip box, every
+  clipping frame around it intersected (`clipRects`), and `SchemaRenderer`
+  draws it through a `clip-path` from that box (`src/lib/render/clip.ts`),
+  shadows and strokes included.
+- `fill`: the children, named as in `children`, whose length across this
+  stack follows its inner width or height (Fill). Authoring only: the
+  builder writes those lengths onto the children whenever the stack changes
+  (`syncFills`, `src/lib/templates/stackSizing.ts`), and the renderer never
+  reads the list. Only nested stacks take Fill so far.
+
+A stack's frame (`groupRects`) is builder chrome and a measure, never
+painted. It overflows when it leaves the canvas; with a fixed length or
+wrap, content past the canvas counts too unless the stack clips it.
+`rescaleTemplate` and `reflowTemplate` scale the frame's lengths with the
+canvas (`scaleStackFrame`).
 
 ## Variations
 

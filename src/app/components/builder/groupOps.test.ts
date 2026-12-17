@@ -668,7 +668,7 @@ describe("adding auto layout to a selection", () => {
       expect(shapes.shift).toBeCloseTo(0, 6);
     });
 
-    it("is measured the same way by the Auto layout switch", () => {
+    it("is measured the same way by Flow in the Auto layout panel", () => {
       const fields = [line("a", 100), line("b", 520, { rotation: 90 }), line("c", 940)];
       const free = deriveFreeGroup({
         fields,
