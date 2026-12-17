@@ -10,7 +10,7 @@ import { SettingsToastProvider } from "./settingsToast";
 
 const account = vi.hoisted(() => ({
   isAvailable: () => true,
-  getDisplayName: vi.fn(async () => "CJ Munafo"),
+  getProfile: vi.fn(async () => ({ name: "CJ Munafo", jobRole: null, avatar: null })),
   setDisplayName: vi.fn(async () => undefined),
   getNotificationPrefs: vi.fn(async () => ({
     inviteAccepted: true,

@@ -4,6 +4,7 @@ import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { personInitials } from "@/lib/account/names";
 import { ErrorState } from "../../ErrorState";
 import {
   Avatar,
@@ -64,10 +65,7 @@ export function peopleMeta(members: Member[]): string {
 /** Two letters for a member: the first letters of their first two names,
  * or the first two letters of their email. */
 export function memberInitials(m: Member): string {
-  const words = (m.name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
-  const local = m.email.split("@")[0].replace(/[^a-z0-9]/gi, "");
-  return (words[0] ?? local).slice(0, 2).toUpperCase();
+  return personInitials(m.name, m.email);
 }
 
 /** Settings › People (Settings card 43:2888): the Invite bar, then a

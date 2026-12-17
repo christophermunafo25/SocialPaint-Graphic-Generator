@@ -15,6 +15,14 @@ describe("parseStorageRef", () => {
     });
   });
 
+  it("parses profile photo references (0056)", () => {
+    const user = "aa950000-0000-4000-8000-00000000000a";
+    expect(parseStorageRef(`avatars/${user}/1-x.jpg`)).toEqual({
+      bucket: BUCKETS.avatars,
+      path: `${user}/1-x.jpg`,
+    });
+  });
+
   it("parses the legacy public URL form (pre-cutover tabs, unmigrated values)", () => {
     expect(
       parseStorageRef(

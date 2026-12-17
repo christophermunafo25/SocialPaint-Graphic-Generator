@@ -81,9 +81,13 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       // until they save it (recovery.ts, PHASE-8B §9 D5).
       if (event === "PASSWORD_RECOVERY") beginRecovery();
       // Ignore same-user churn (TOKEN_REFRESHED / focus re-emits): keeping the
-      // previous object identity means no downstream effects re-run.
+      // previous object identity means no downstream effects re-run. A
+      // confirmed email change (USER_UPDATED) is not churn: it goes through,
+      // so Settings, Account shows the new address.
       setSession((prev) => {
-        if (prev && next && prev.user.id === next.user.id) return prev;
+        if (prev && next && prev.user.id === next.user.id && prev.user.email === next.user.email) {
+          return prev;
+        }
         return next;
       });
     });

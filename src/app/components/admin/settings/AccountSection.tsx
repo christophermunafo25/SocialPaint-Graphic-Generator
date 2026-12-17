@@ -99,7 +99,7 @@ function DisplayName({
   const [editing, setEditing] = useState(false);
   const pencil = useRef<HTMLButtonElement>(null);
   const state = useAsync<string | null>(
-    () => stores.account.getDisplayName(userId),
+    () => stores.account.getProfile(userId).then((p) => p.name),
     [userId, version],
   );
   const name = state.status === "ready" ? (state.data ?? "") : "";

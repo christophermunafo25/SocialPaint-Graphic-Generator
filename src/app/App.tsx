@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { DevAuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { SupabaseAuthProvider } from "@/lib/auth/SupabaseAuthProvider";
+import { ProfileProvider } from "@/lib/account/ProfileContext";
 import { stores } from "@/lib/stores";
 import { AuthPage } from "./components/auth/AuthPage";
 import { useRecovering } from "@/lib/auth/recovery";
@@ -390,13 +391,15 @@ export default function App() {
   return (
     <ColorSchemeProvider>
       <AuthProvider>
-        <BrandProvider>
-          <RouterProvider>
-            <MonitoringBridge />
-            <Screen />
-            <DevBanner />
-          </RouterProvider>
-        </BrandProvider>
+        <ProfileProvider>
+          <BrandProvider>
+            <RouterProvider>
+              <MonitoringBridge />
+              <Screen />
+              <DevBanner />
+            </RouterProvider>
+          </BrandProvider>
+        </ProfileProvider>
       </AuthProvider>
     </ColorSchemeProvider>
   );

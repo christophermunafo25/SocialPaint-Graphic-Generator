@@ -24,6 +24,10 @@ interface Db {
    * fixture's members, so Insights' member filter has names). This backend
    * has no accounts and cannot invite anyone. */
   members: unknown[];
+  /** The dev user's profile (name, role, photo as a data URL), keyed by
+   * user id like users rows, so Settings, Account and the sidebar have
+   * something to show and edit without Supabase. */
+  profiles: unknown[];
 }
 
 const KEY = "brand-portal-dev-db";
@@ -38,6 +42,7 @@ const empty = (): Db => ({
   companyCanvasPresets: [],
   generateThreads: [],
   members: [],
+  profiles: [],
 });
 
 export function readDb(): Db {

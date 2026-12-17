@@ -133,6 +133,9 @@ export interface Member {
   email: string;
   name?: string;
   role: import("../types").Role;
+  /** Their profile photo (users.avatar_path, 0056): a storage reference the
+   * Avatar signs, or a data URL on the dev backend. Absent is initials. */
+  avatar?: string;
 }
 
 /** Team management under real auth (invites go through the invite-member
@@ -380,16 +383,39 @@ export interface MemberHintStore {
   noteTemplateChatStarted(userId: string): Promise<number>;
 }
 
+/** What a person sets about themselves in Settings, Account. */
+export interface AccountProfile {
+  /** users.name; null or empty means the app names them from their email. */
+  name: string | null;
+  /** Onboarding's role (users.job_role, 0045): a JobRole id. */
+  jobRole: string | null;
+  /** The photo (users.avatar_path, 0056): a storage reference, or a data URL
+   * on the dev backend. Null is initials. */
+  avatar: string | null;
+}
+
 /** The signed-in user's own profile and preferences (Settings → Account).
- * Real accounts only: the localStorage dev backend has no users, says so via
- * isAvailable(), and the Account section explains instead of offering
- * controls that cannot work. */
+ * The profile (name, role, photo) works on both backends: the dev backend
+ * keeps one for its single dev user in browser storage. Sign-in details and
+ * notification preferences need real accounts, which isAvailable() reports;
+ * the dev backend says false and the Account section explains instead. */
 export interface AccountStore {
+  /** Real accounts: email, password and notification preferences. */
   isAvailable(): boolean;
-  getDisplayName(userId: string): Promise<string | null>;
+  getProfile(userId: string): Promise<AccountProfile>;
   setDisplayName(userId: string, name: string): Promise<void>;
-  /** Onboarding's "What is your role?" (users.job_role, migration 0045). */
+  /** Onboarding's "What is your role?" and Settings' Role. */
   setJobRole(userId: string, role: string): Promise<void>;
+  /** Stores a cropped photo and resolves to its new avatar value. The
+   * previous photo is deleted once the new one is saved. */
+  setAvatar(userId: string, image: Blob): Promise<string>;
+  removeAvatar(userId: string): Promise<void>;
+  /** Starts an email change. Nothing changes until the person follows the
+   * confirmation link Supabase sends. */
+  changeEmail(email: string): Promise<void>;
+  /** Checks the current password by signing in with it, then sets the new
+   * one. Rejects with the Supabase auth error, which accountErrors words. */
+  changePassword(email: string, current: string, next: string): Promise<void>;
   /** Absent row resolves to all-on defaults — flipping delivery on later
    * honors what people chose rather than starting everyone silent. */
   getNotificationPrefs(userId: string): Promise<NotificationPrefs>;
