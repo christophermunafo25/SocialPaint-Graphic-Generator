@@ -385,7 +385,7 @@ describe("PublicFillPage", () => {
     expect(within(post).getByText("I'm going, Ada Lovelace")).toBeTruthy();
   });
 
-  it("offers each look as a Style tile and switches to the one pressed", async () => {
+  it("offers each variation as a numbered tile and switches to the one pressed", async () => {
     const looks: TemplateSchema = {
       ...TEMPLATE,
       variants: [
@@ -395,9 +395,11 @@ describe("PublicFillPage", () => {
     };
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: looks }));
     render(<PublicFillPage token="tok" />);
-    const style = await screen.findByRole("radiogroup", { name: "Style" });
-    const light = within(style).getByRole("radio", { name: "Light" });
-    const dark = within(style).getByRole("radio", { name: "Dark" });
+    // Numbered, never named (D27): the variants' names stay out of the page.
+    const picker = await screen.findByRole("radiogroup", { name: "Variation" });
+    const light = within(picker).getByRole("radio", { name: "Variation 1" });
+    const dark = within(picker).getByRole("radio", { name: "Variation 2" });
+    expect(within(picker).queryByRole("radio", { name: "Light" })).toBeNull();
     expect(light.getAttribute("aria-checked")).toBe("true");
     await userEvent.click(dark);
     expect(dark.getAttribute("aria-checked")).toBe("true");

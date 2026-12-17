@@ -47,8 +47,8 @@ export interface PublicFillViewProps {
 }
 
 /** The public link's page (Public Link Reimagined, `11:80`): the fill panel
- * on the left, with whose page it is, the heading, Style when the template
- * has several looks, every member field, Caption, and Download at its foot.
+ * on the left, with whose page it is, the heading, Variation when the
+ * template has several, every member field, Caption, and Download at its foot.
  * The rest is the stage, where the graphic sits in a post as it will be
  * shared, under the visitor's name and caption, with the SocialPaint credit
  * and the legal links along its foot. Under 1024 it is one column: the
@@ -102,11 +102,15 @@ export function PublicFillView({
             onSubmit={(e) => e.preventDefault()}
           >
             {looks.length > 1 && (
-              <StylePicker
+              <VariationPicker
                 schema={paintSchema}
                 values={values}
                 brandKit={brandKit}
-                options={looks.map((v) => ({ id: v.id, label: v.name }))}
+                options={looks.map((v, i) => ({
+                  id: v.id,
+                  // Numbered, never named (D27), as on the fill page.
+                  label: `Variation ${i + 1}`,
+                }))}
                 selectedId={lookId}
                 onSelect={onSelectLook}
               />
@@ -233,8 +237,8 @@ function WorkspaceMark({ workspace }: { workspace: PublicWorkspace }) {
   );
 }
 
-/** Style: one tile per look, each drawing the visitor's graphic in it. */
-function StylePicker({
+/** Variation: one tile per variation, each drawing the visitor's graphic in it. */
+function VariationPicker({
   schema,
   values,
   brandKit,
@@ -261,7 +265,7 @@ function StylePicker({
     <div className="ui-field sp-pub__style">
       <div className="ui-field__row">
         <span id={labelId} className="t-label-s ui-field__label">
-          Style
+          Variation
         </span>
       </div>
       <div className="sp-pub__looks" role="radiogroup" aria-labelledby={labelId}>
