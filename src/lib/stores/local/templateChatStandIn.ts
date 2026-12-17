@@ -28,6 +28,7 @@ import type {
 import { detailKindOf } from "../../generate/details";
 import { isRequiredField } from "../../templates/fieldRules";
 import { classifySize } from "../../templates/platforms";
+import { withEntryFields } from "../../templates/entryFields";
 
 /** How long a build takes, so the chat's Building state shows. */
 export const STAND_IN_DELAY_MS = 1200;
@@ -67,7 +68,9 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
  * first option. */
 export function standInValues(template: TemplateSchema, input: GenerateInput): FieldValues {
   const values: FieldValues = {};
-  for (const f of template.fields) {
+  // A joined line is filled entry by entry, as the server's candidates are.
+  const fields = withEntryFields(template.fields);
+  for (const f of fields) {
     if (f.static || f.type === "image" || f.type === "shape" || f.type === "icon") continue;
     if (f.fieldKey in values) continue;
     if (f.type === "select") {
@@ -86,14 +89,14 @@ export function standInValues(template: TemplateSchema, input: GenerateInput): F
     if (keys.has(v.fieldKey) && v.value) values[v.fieldKey] = v.value;
   }
   const memberKeys = new Set(
-    template.fields.filter((f) => !f.static && f.type !== "image").map((f) => f.fieldKey),
+    fields.filter((f) => !f.static && f.type !== "image").map((f) => f.fieldKey),
   );
   for (const d of input.details ?? []) {
     if (memberKeys.has(d.fieldKey)) values[d.fieldKey] = d.value;
   }
   // Generate's facts: each into the first text field that reads as its
   // kind (a headline into a headline or title field), one field per fact.
-  const textFields = template.fields.filter(
+  const textFields = fields.filter(
     (f) => !f.static && (f.type === "text" || f.type === "multiline"),
   );
   const used = new Set<string>();

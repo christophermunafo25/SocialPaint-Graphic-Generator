@@ -1602,9 +1602,12 @@ export function FieldInspector(props: FieldInspectorProps) {
   const rename = (label: string) =>
     onChange({
       label,
+      // Its own entries' keys are taken too: a line and its entries never
+      // share a tag.
       fieldKey: suggestFieldKey(
         label,
         allFields.filter((f) => f.id !== field.id),
+        (field.entries ?? []).map((e) => e.key),
       ),
     });
 

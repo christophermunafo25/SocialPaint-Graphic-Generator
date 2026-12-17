@@ -102,6 +102,12 @@ export function retagCaption(caption: string, oldKey: string, newKey: string): s
   return caption.split(`{${oldKey}}`).join(`{${newKey}}`);
 }
 
+/** Whether a field or one of a joined line's entries already holds `key`:
+ * the check before keeping a key that came from elsewhere (an import). */
+export function keyTaken(fields: readonly TemplateField[], key: string): boolean {
+  return fields.some((f) => f.fieldKey === key || f.entries?.some((e) => e.key === key));
+}
+
 /** Suggest a unique snake_case field key from a label ("Team Name" → team_name).
  * A joined line's entry keys share the namespace (they are merge tags and
  * value keys too), so a key is taken when any field or entry holds it, or

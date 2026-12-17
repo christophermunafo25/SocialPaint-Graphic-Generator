@@ -1,5 +1,5 @@
 import type { TemplateField } from "../types";
-import { suggestFieldKey } from "../caption";
+import { keyTaken, suggestFieldKey } from "../caption";
 
 /** A field key the form and the caption can use as it stands. */
 export const FIELD_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
@@ -48,7 +48,7 @@ export function landOnTop(incoming: TemplateField[], existing: TemplateField[]):
   const lift = Math.max(0, top + 1 - lowest);
   const taken = [...existing];
   return incoming.map((f) => {
-    const clash = taken.some((t) => t.fieldKey === f.fieldKey);
+    const clash = keyTaken(taken, f.fieldKey);
     const next: TemplateField = {
       ...f,
       fieldKey: clash ? suggestFieldKey(f.label, taken) : f.fieldKey,

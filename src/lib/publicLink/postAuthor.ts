@@ -1,4 +1,5 @@
 import type { FieldValues, TemplateField } from "@/lib/types";
+import { joinedEntries, joinedPlaceholder, memberValue } from "@/lib/templates/joinedLine";
 
 /** Who the post preview on a public link's page says posted it: the
  * visitor's own name, title and photo, read from the fields that ask for
@@ -13,7 +14,12 @@ export interface PostAuthor {
   photo: string | null;
 }
 
-const words = (f: TemplateField) => `${f.label} ${f.fieldKey}`.toLowerCase();
+/** What a field is called, its entries' names included: a joined line
+ * "Credit" of Title and Organization is a title line. */
+const words = (f: TemplateField) =>
+  [f.label, f.fieldKey, ...(joinedEntries(f) ?? []).flatMap((e) => [e.label, e.key])]
+    .join(" ")
+    .toLowerCase();
 
 const NAME_RE = /\bname\b|\bfull[\s_-]?name\b|first[\s_-]?and[\s_-]?last/;
 const NOT_A_PERSON_RE = /company|event|business|organi[sz]ation|brand|product|team|venue|file/;
@@ -28,7 +34,8 @@ const NOT_A_FACE_RE =
 const isText = (f: TemplateField) => f.type === "text" || f.type === "multiline";
 
 /** The member fields that say who the visitor is, as the preview reads
- * them. */
+ * them. Pass the template's fields, not the form's: a joined line counts
+ * once, as the whole line it paints. */
 export function authorFields(fields: TemplateField[]): {
   name: TemplateField | null;
   title: TemplateField | null;
@@ -51,11 +58,13 @@ export function authorFields(fields: TemplateField[]): {
 
 export function postAuthor(fields: TemplateField[], values: FieldValues): PostAuthor {
   const found = authorFields(fields);
-  const value = (f: TemplateField | null) => (f ? values[f.fieldKey]?.trim() || null : null);
+  const value = (f: TemplateField | null) => (f ? memberValue(f, values)?.trim() || null : null);
   return {
     name: value(found.name),
     title: value(found.title),
-    titlePlaceholder: found.title ? found.title.placeholder || found.title.label : null,
+    titlePlaceholder: found.title
+      ? joinedPlaceholder(found.title) || found.title.placeholder || found.title.label
+      : null,
     photo: value(found.photo),
   };
 }

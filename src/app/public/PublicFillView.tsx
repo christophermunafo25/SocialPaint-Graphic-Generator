@@ -79,7 +79,8 @@ export function PublicFillView({
   /** Below 1024 Download is the Action bar's (Phone/Fill, 2054:459). */
   const narrow = useNarrowViewport();
   const looks = template.variants ?? [];
-  const author = useMemo(() => postAuthor(formFields, values), [formFields, values]);
+  // From the template's fields, where a joined line is one line.
+  const author = useMemo(() => postAuthor(template.fields, values), [template.fields, values]);
   const ratio = template.canvasWidth / template.canvasHeight;
 
   return (

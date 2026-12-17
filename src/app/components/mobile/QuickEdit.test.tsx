@@ -68,6 +68,34 @@ beforeEach(() => {
 });
 
 describe("QuickEdit", () => {
+  it("edits a joined line's entries one by one", async () => {
+    const role = field({
+      id: "f4",
+      label: "Role",
+      type: "text",
+      fieldKey: "role",
+      entries: [
+        { key: "title", label: "Title", placeholder: "Founder" },
+        { key: "organization", label: "Organization" },
+      ],
+    });
+    stores.templates.get.mockResolvedValue({ ...TEMPLATE, fields: [role] });
+    renderQuickEdit();
+    expect((await screen.findByRole("button", { name: /Title/ })).textContent).toContain("Founder");
+    await userEvent.click(screen.getByRole("button", { name: /Organization/ }));
+    const sheet = screen.getByRole("dialog", { name: "Organization" });
+    await userEvent.type(within(sheet).getByRole("textbox"), "Acme");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Done" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Publish" }));
+    const [, payload] = stores.templates.update.mock.calls[0];
+    expect(payload.fields[0].entries).toEqual([
+      { key: "title", label: "Title", placeholder: "Founder" },
+      { key: "organization", label: "Organization", placeholder: "Acme" },
+    ]);
+    expect(payload.fields[0].placeholder).toBeUndefined();
+  });
+
   it("lists the words a template holds, not its shapes", async () => {
     renderQuickEdit();
     expect(await screen.findByRole("button", { name: /Headline/ })).toBeTruthy();

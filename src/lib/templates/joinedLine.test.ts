@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { TemplateField } from "../types";
 import {
@@ -163,5 +165,14 @@ describe("entryRoom", () => {
 
   it("never goes below zero", () => {
     expect(entryRoom(role, { organization: "x".repeat(50) }, "title", 40)).toBe(0);
+  });
+});
+
+describe("the edge functions' copy", () => {
+  it("is byte-identical", () => {
+    const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)));
+    expect(
+      read("./joinedLine.ts").equals(read("../../../supabase/functions/_shared/joinedLine.ts")),
+    ).toBe(true);
   });
 });

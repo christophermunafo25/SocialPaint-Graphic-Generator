@@ -16,6 +16,7 @@
 
 import { plainCaption } from "./captionCopy.ts";
 import { isRequiredField } from "./fieldRules.ts";
+import { DEFAULT_JOINER, joinedEntries, type JoinedEntry } from "./joinedLine.ts";
 import { HttpError } from "./http.ts";
 import { requireString } from "./validate.ts";
 
@@ -37,6 +38,25 @@ export interface CandidateField {
   maxLength?: number;
   placeholder?: string;
   options?: string[];
+  /** An entry of a joined line: the line it paints on, its entries' labels
+   * joined as the line joins them ("Title, Organization"). Its maxLength
+   * holds the whole line, joiners included. */
+  line?: string;
+}
+
+/** A joined line (template_fields.entries, migration 0055). The model
+ * writes its entries, which stand in `fields` as text fields of their own,
+ * and the line holds them to its limit together. Never shown to the model:
+ * modelCandidates leaves it out. */
+export interface CandidateLine {
+  fieldKey: string;
+  joiner: string;
+  /** Its entries' keys, in order. */
+  keys: string[];
+  /** Its entries' labels, "Title and Organization", for an error the model
+   * reads. */
+  names: string;
+  maxLength?: number;
 }
 
 /** A published template as a generation candidate. Everything here is stored
@@ -55,6 +75,8 @@ export interface CandidateTemplate {
   orientation: Orientation;
   platforms: GeneratePlatform[];
   fields: CandidateField[];
+  /** The joined lines whose entries are in `fields`. */
+  lines?: CandidateLine[];
 }
 
 // ---------------------------------------------------------------------------
@@ -135,6 +157,31 @@ export interface FieldRowLike {
   max_length: number | null;
   placeholder: string | null;
   options: string[] | null;
+  /** Migration 0055: a joined line's entries (jsonb) and joiner. Absent
+   * from a select that does not ask for them, which reads as no entries. */
+  entries?: unknown;
+  joiner?: string | null;
+}
+
+/** A row's entries as joinedLine.ts reads them: each with a string key and
+ * label, keys unique. Anything else is dropped. */
+function storedEntries(raw: unknown): JoinedEntry[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const entries: JoinedEntry[] = [];
+  for (const e of raw) {
+    if (!e || typeof e !== "object") continue;
+    const { key, label, placeholder, optional } = e as Record<string, unknown>;
+    if (typeof key !== "string" || !key || typeof label !== "string" || seen.has(key)) continue;
+    seen.add(key);
+    entries.push({
+      key,
+      label,
+      ...(typeof placeholder === "string" && placeholder ? { placeholder } : {}),
+      ...(optional === true ? { optional: true } : {}),
+    });
+  }
+  return entries;
 }
 
 const CANDIDATE_FIELD_TYPES = new Set(["text", "multiline", "image", "select"]);
@@ -146,8 +193,41 @@ export function candidateFromRows(
   fieldRows: FieldRowLike[],
 ): CandidateTemplate {
   const fields: CandidateField[] = [];
+  const lines: CandidateLine[] = [];
   for (const row of fieldRows) {
     if (!CANDIDATE_FIELD_TYPES.has(row.type)) continue;
+    // A joined line is written entry by entry, as a member fills it.
+    const entries = joinedEntries({
+      type: row.type,
+      fieldKey: row.field_key,
+      label: row.label,
+      static: row.is_static === true,
+      entries: storedEntries(row.entries),
+    });
+    if (entries) {
+      const joiner = typeof row.joiner === "string" ? row.joiner : DEFAULT_JOINER;
+      const maxLength = typeof row.max_length === "number" ? row.max_length : undefined;
+      const labels = entries.map((e) => e.label);
+      for (const e of entries) {
+        fields.push({
+          fieldKey: e.key,
+          label: e.label,
+          type: "text",
+          optional: row.is_optional === true || e.optional ? true : undefined,
+          maxLength,
+          placeholder: e.placeholder,
+          line: labels.join(joiner),
+        });
+      }
+      lines.push({
+        fieldKey: row.field_key,
+        joiner,
+        keys: entries.map((e) => e.key),
+        names: `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`,
+        maxLength,
+      });
+      continue;
+    }
     fields.push({
       fieldKey: row.field_key,
       label: row.label,
@@ -170,6 +250,7 @@ export function candidateFromRows(
     orientation: orientationOf(template.canvas_width, template.canvas_height),
     platforms: classifyPlatforms(template.canvas_width, template.canvas_height),
     fields,
+    ...(lines.length ? { lines } : {}),
   };
 }
 
@@ -177,7 +258,7 @@ export function candidateFromRows(
  * list it reasons over is exactly the set it may write. Validation keeps the
  * full list so a write against a fixed field is reported by name. */
 export function modelCandidates(candidates: CandidateTemplate[]): CandidateTemplate[] {
-  return candidates.map((c) => ({
+  return candidates.map(({ lines: _lines, ...c }) => ({
     ...c,
     fields: c.fields.filter((f) => !f.static).map(({ static: _static, ...rest }) => rest),
   }));
@@ -356,6 +437,20 @@ export function validateGeneration(
     // template hint every candidate is that template, so this is all of them.
     for (const d of details) {
       if (fieldsByKey.has(d.fieldKey)) values[d.fieldKey] = d.value;
+    }
+
+    // A joined line's limit holds its entries together, joiners included.
+    // Only the model's own values can be rewritten, so a line the member
+    // filled alone is theirs to keep.
+    for (const line of template.lines ?? []) {
+      const filled = line.keys.filter((k) => values[k]);
+      if (!line.maxLength || filled.every((k) => detailKeys.has(k))) continue;
+      const length = filled.map((k) => values[k]).join(line.joiner).length;
+      if (length > line.maxLength) {
+        errors.push(
+          `${label}: the values for ${line.names} are ${length} characters together on one line, and the limit is ${line.maxLength}. Write shorter values.`,
+        );
+      }
     }
 
     // The photo target is advisory: a key that does not name a member image

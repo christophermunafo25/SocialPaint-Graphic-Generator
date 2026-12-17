@@ -31,6 +31,7 @@ import type { FieldValues, TemplateField } from "../types";
 import { ExportAssetError } from "../render/exportPng";
 import { isRequiredField } from "../templates/fieldRules";
 import { applyVariantToSchema } from "../templates/variants";
+import { withEntryFields } from "../templates/entryFields";
 import type { ChatDraft } from "./chat";
 
 /** The failure toast's title, as TemplateFill words it. The hook's `error`
@@ -66,7 +67,8 @@ export function missingFields(draft: ChatDraft, values: FieldValues): TemplateFi
   const seen = new Set<string>();
   // The draft's look: a field it hides is neither required nor listed.
   const schema = draft.schema ? applyVariantToSchema(draft.schema, draft.variantId) : null;
-  return (schema?.fields ?? []).filter((f) => {
+  // A joined line is checked entry by entry, each with its own key.
+  return withEntryFields(schema?.fields ?? []).filter((f) => {
     if (!isRequiredField(f) || values[f.fieldKey] || seen.has(f.fieldKey)) return false;
     seen.add(f.fieldKey);
     return true;

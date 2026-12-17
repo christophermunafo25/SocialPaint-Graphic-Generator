@@ -13,6 +13,7 @@
 
 import type { FieldValues, GenerateFactKind, GenerateFollowUp, GenerateInput } from "../types";
 import type { PlatformId } from "../templates/platforms";
+import { withEntryFields } from "../templates/entryFields";
 import {
   isAssistantTurn,
   isUserTurn,
@@ -515,7 +516,7 @@ function applyEdits(
 ): FieldValues {
   if (!draft.schema || edits.length === 0) return draft.values;
   const memberKeys = new Set(
-    draft.schema.fields
+    withEntryFields(draft.schema.fields)
       .filter((f) => !f.static && f.type !== "shape" && f.type !== "icon")
       .map((f) => f.fieldKey),
   );
@@ -715,7 +716,7 @@ export function followUpFrom(prior: readonly ChatTurn[]): GenerateFollowUp | und
  * order or field type to go by, so every non-data-URL value rides as is. */
 function textValues(draft: ChatDraft): Array<{ fieldKey: string; value: string }> {
   const keys = draft.schema
-    ? draft.schema.fields
+    ? withEntryFields(draft.schema.fields)
         .filter(
           (f) => !f.static && (f.type === "text" || f.type === "multiline" || f.type === "select"),
         )

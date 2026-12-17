@@ -9,6 +9,8 @@ import {
   PlusIcon,
 } from "@/app/components/icons";
 import type { CompanyTemplateLink, TemplateField, TemplateSchema, UsageSummary } from "@/lib/types";
+import { isRequiredField } from "@/lib/templates/fieldRules";
+import { joinedEntries } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -44,6 +46,11 @@ export const memberFields = (t: TemplateSchema): TemplateField[] =>
  * to 32 characters", "Choice of Full time, Part time or Contract". */
 export function fieldKindLine(f: TemplateField): string {
   const limit = f.maxLength ? ` · up to ${f.maxLength} characters` : "";
+  // A joined line: "Title and Organization on one line".
+  const entries = joinedEntries(f)?.map((e) => e.label.trim() || e.key);
+  if (entries) {
+    return `${entries.slice(0, -1).join(", ")} and ${entries[entries.length - 1]} on one line${limit}`;
+  }
   switch (f.type) {
     case "text":
       return `Text${limit}`;
@@ -65,7 +72,13 @@ export function fieldKindLine(f: TemplateField): string {
 /** The caption with each `{fieldKey}` drawn as a chip of the field's name
  * (patterns.md section 9). A key no field has stays as typed. */
 function CaptionWithTokens({ caption, fields }: { caption: string; fields: TemplateField[] }) {
-  const labels = new Map(fields.map((f) => [f.fieldKey, f.label.trim() || f.fieldKey]));
+  // A joined line's entries are tags of their own.
+  const labels = new Map(
+    fields.flatMap((f) => [
+      [f.fieldKey, f.label.trim() || f.fieldKey] as const,
+      ...(joinedEntries(f) ?? []).map((e) => [e.key, e.label.trim() || e.key] as const),
+    ]),
+  );
   const parts = caption.split(/(\{[^{}]+\})/g);
   return (
     <>
@@ -360,9 +373,9 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
                       </span>
                       <span
                         className="t-caption-m sp-hub-field__need"
-                        data-need={f.optional ? "optional" : "required"}
+                        data-need={isRequiredField(f) ? "required" : "optional"}
                       >
-                        {f.optional ? "Optional" : "Required"}
+                        {isRequiredField(f) ? "Required" : "Optional"}
                       </span>
                     </li>
                   );

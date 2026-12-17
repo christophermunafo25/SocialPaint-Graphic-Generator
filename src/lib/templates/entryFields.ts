@@ -11,7 +11,7 @@
 // (templates/joinedLine).
 
 import type { FieldEntry, TemplateField } from "../types";
-import { joinedEntries } from "./joinedLine";
+import { entryRoom, joinedEntries } from "./joinedLine";
 
 /** One entry of a joined line as a form field. It keeps the line's look,
  * so a surface that styles inputs after the field still can, and the
@@ -43,4 +43,18 @@ export function withEntryFields(fields: TemplateField[]): TemplateField[] {
 /** The joined line that holds the entry with this key, if any. */
 export function lineOfEntry(fields: TemplateField[], key: string): TemplateField | undefined {
   return fields.find((f) => joinedEntries(f)?.some((e) => e.key === key));
+}
+
+/** The most a form's input takes: `limitOf` the field, or for an entry
+ * what its joined line's limit leaves once the other entries are in. */
+export function formMaxLength(
+  fields: TemplateField[],
+  values: Readonly<Record<string, string | undefined>>,
+  field: TemplateField,
+  limitOf: (f: TemplateField) => number | undefined,
+): number | undefined {
+  const line = lineOfEntry(fields, field.fieldKey);
+  if (!line) return limitOf(field);
+  const max = limitOf(line);
+  return max === undefined ? undefined : entryRoom(line, values, field.fieldKey, max);
 }

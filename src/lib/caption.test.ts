@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionRuns, mergeCaption } from "./caption";
+import { captionRuns, keyTaken, mergeCaption } from "./caption";
 import type { TemplateField, TemplateSchema } from "./types";
 
 const field = (fieldKey: string, extra: Partial<TemplateField> = {}): TemplateField => ({
@@ -123,5 +123,27 @@ describe("captionRuns", () => {
     expect(captionRuns(schema("Now hiring {city} today", fields), {})).toEqual([
       { text: "Now hiring today", fromField: false },
     ]);
+  });
+});
+
+describe("keyTaken", () => {
+  it("counts a joined line's entry keys as taken", () => {
+    const role = {
+      id: "f-role",
+      label: "Role",
+      fieldKey: "role",
+      type: "text",
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    } satisfies TemplateField;
+    expect(keyTaken([role], "role")).toBe(true);
+    expect(keyTaken([role], "organization")).toBe(true);
+    expect(keyTaken([role], "name")).toBe(false);
   });
 });

@@ -22,6 +22,8 @@ import type { LayoutOptions } from "../render/layout";
 import { isRequiredField } from "../templates/fieldRules";
 import { classifySize, platformById, type PlatformId } from "../templates/platforms";
 import { applyVariantToSchema, hiddenFieldKeys } from "../templates/variants";
+import { withEntryFields } from "../templates/entryFields";
+import { valueSlots } from "../templates/joinedLine";
 import { measureProposal } from "./measureProposal";
 import {
   isUserTurn,
@@ -230,7 +232,7 @@ export function fillInEntries(draft: ChatDraft, values: FieldValues): FillInEntr
   const schema = lookSchema(draft);
   if (!schema) return [];
   const seen = new Set<string>();
-  const empty = schema.fields.filter((f) => {
+  const empty = withEntryFields(schema.fields).filter((f) => {
     if (
       f.static ||
       f.type === "shape" ||
@@ -269,7 +271,11 @@ export function tooLongFields(
   const schema = lookSchema(draft);
   if (!schema || !draft.schema) return [];
   const opts = draft.proposal.design ? {} : chatLayoutOptions(draft.schema, draft.variantId);
+  // A joined line is too long as a whole: each of its entries says so.
   return measureProposal(schema, values, kit, measure, opts)
     .fields.filter((f) => f.fit === "overflows")
-    .map((f) => f.fieldKey);
+    .flatMap((f) => {
+      const line = schema.fields.find((x) => x.fieldKey === f.fieldKey);
+      return line ? valueSlots(line).map((s) => s.key) : [f.fieldKey];
+    });
 }

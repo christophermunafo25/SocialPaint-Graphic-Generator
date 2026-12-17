@@ -6,6 +6,7 @@
 import type { GenerateFactKind, TemplateField, TemplateSchema } from "../types";
 import { isRequiredField } from "../templates/fieldRules";
 import { applyVariantToSchema } from "../templates/variants";
+import { withEntryFields } from "../templates/entryFields";
 
 /** What a detail holds, which picks its glyph and whether its tag leads
  * with a globe. */
@@ -56,7 +57,8 @@ export function detailKindOf(field: Pick<TemplateField, "label" | "fieldKey">): 
 export function detailFieldsFor(schema: TemplateSchema, variantId?: string | null): DetailField[] {
   const rendered = applyVariantToSchema(schema, variantId);
   const out: DetailField[] = [];
-  for (const f of rendered.fields) {
+  // A joined line is asked for entry by entry, as the fill page asks.
+  for (const f of withEntryFields(rendered.fields)) {
     if (f.static) continue;
     if (f.type !== "text" && f.type !== "multiline" && f.type !== "select") continue;
     out.push({

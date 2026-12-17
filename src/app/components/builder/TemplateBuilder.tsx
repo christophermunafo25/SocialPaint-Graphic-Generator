@@ -47,7 +47,7 @@ import { useBrand } from "@/lib/brand/BrandContext";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { ErrorState } from "../ErrorState";
 import { newId } from "@/lib/stores/local/db";
-import { mergeCaption, retagCaption, suggestFieldKey } from "@/lib/caption";
+import { keyTaken, mergeCaption, retagCaption, suggestFieldKey } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
 import { DetailsPanel } from "../details/DetailsPanel";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
@@ -188,6 +188,7 @@ import { aspectRatioOf, classifySize } from "@/lib/templates/platforms";
 import { CrumbRename } from "./CrumbRename";
 import { PublishDialog, PublishedDialog } from "./PublishDialog";
 import { limitOverflows } from "@/lib/templates/publishChecks";
+import { formMaxLength, withEntryFields } from "@/lib/templates/entryFields";
 import {
   limitsRaisedByStack,
   raisedLimitsNotice,
@@ -710,8 +711,12 @@ export function TemplateBuilder({
    * never keeps them. */
   const [previewValues, setPreviewValues] = useState<FieldValues>({});
   const [previewCaption, setPreviewCaption] = useState<string | null>(null);
+  // As the fill page asks for them: a joined line as its entries.
   const previewFields = useMemo(
-    () => draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
+    () =>
+      withEntryFields(
+        draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
+      ),
     [draft.fields],
   );
   /** The artboard's scale in Preview, for the zoom readout. */
@@ -2562,7 +2567,7 @@ export function TemplateBuilder({
       // Keep the import's keys (the caption's merge tags reference them);
       // only a clash with the draft, or a key the form can't use, re-keys.
       fieldKeyFor: (f, existing) =>
-        FIELD_KEY_RE.test(f.fieldKey) && !existing.some((e) => e.fieldKey === f.fieldKey)
+        FIELD_KEY_RE.test(f.fieldKey) && !keyTaken(existing, f.fieldKey)
           ? f.fieldKey
           : suggestFieldKey(f.label, existing),
       patch: (imported) =>
@@ -2610,9 +2615,7 @@ export function TemplateBuilder({
       // Keep Claude's keys (the caption's merge tags reference them); only a
       // clash with fields already in the draft forces a re-key.
       fieldKeyFor: (f, existing) =>
-        existing.some((e) => e.fieldKey === f.fieldKey)
-          ? suggestFieldKey(f.label, existing)
-          : f.fieldKey,
+        keyTaken(existing, f.fieldKey) ? suggestFieldKey(f.label, existing) : f.fieldKey,
       patch: (imported) =>
         templatePatch(result.template, prepared.fields, imported, {
           ...result.meta,
@@ -3772,7 +3775,14 @@ export function TemplateBuilder({
                   fields={previewFields}
                   values={previewValues}
                   onValueChange={(key, value) => setPreviewValues((v) => ({ ...v, [key]: value }))}
-                  maxLengthFor={(field) => resolveFieldStyle(field, kit).maxLength}
+                  maxLengthFor={(field) =>
+                    formMaxLength(
+                      draft.fields,
+                      previewValues,
+                      field,
+                      (f) => resolveFieldStyle(f, kit).maxLength,
+                    )
+                  }
                   caption={
                     draft.captionTemplate
                       ? {

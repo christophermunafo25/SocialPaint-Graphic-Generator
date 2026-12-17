@@ -833,7 +833,9 @@ async function handleRepair(
   }
   const { data: fieldRows, error: fieldsErr } = await db
     .from("template_fields")
-    .select("field_key, label, type, is_static, is_optional, max_length, placeholder, options")
+    .select(
+      "field_key, label, type, is_static, is_optional, max_length, placeholder, options, entries, joiner",
+    )
     .eq("template_id", repair.templateId)
     .order("sort_order", { ascending: true });
   if (fieldsErr) {
@@ -1047,7 +1049,7 @@ Deno.serve(async (req) => {
     const { data: fieldRows, error: fieldsErr } = await db
       .from("template_fields")
       .select(
-        "template_id, field_key, label, type, is_static, is_optional, max_length, placeholder, options",
+        "template_id, field_key, label, type, is_static, is_optional, max_length, placeholder, options, entries, joiner",
       )
       .in(
         "template_id",

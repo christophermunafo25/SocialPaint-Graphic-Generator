@@ -11,7 +11,9 @@ export function problemSentence(p: RowProblem): string {
     case "missing_required":
       return `${p.label} is empty and the template requires it.`;
     case "too_long":
-      return `${p.label} is ${p.actual} characters and the limit is ${p.max}.`;
+      return p.together
+        ? `${p.label} are ${p.actual} characters together and the limit is ${p.max}.`
+        : `${p.label} is ${p.actual} characters and the limit is ${p.max}.`;
     case "not_an_option":
       return `${p.label} must be one of ${p.options.join(", ")}.`;
     case "overflows":

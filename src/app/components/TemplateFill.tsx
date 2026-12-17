@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
-import { lineOfEntry, withEntryFields } from "@/lib/templates/entryFields";
-import { entryRoom } from "@/lib/templates/joinedLine";
+import { formMaxLength, withEntryFields } from "@/lib/templates/entryFields";
 import { requiredError } from "@/lib/templates/fieldCopy";
 import { captionRuns, mergeCaption } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
@@ -140,12 +139,13 @@ export function TemplateFill({
   );
   /** The limit the form enforces: a bound type style's, else the field's
    * own. An entry gets what its joined line has left. */
-  const maxLengthFor = (field: TemplateField): number | undefined => {
-    const line = lineOfEntry(rendered.fields ?? [], field.fieldKey);
-    if (!line) return resolveFieldStyle(field, brandKit).maxLength;
-    const max = resolveFieldStyle(line, brandKit).maxLength;
-    return max === undefined ? undefined : entryRoom(line, values, field.fieldKey, max);
-  };
+  const maxLengthFor = (field: TemplateField): number | undefined =>
+    formMaxLength(
+      rendered.fields ?? [],
+      values,
+      field,
+      (f) => resolveFieldStyle(f, brandKit).maxLength,
+    );
   const missingRequired = useMemo(
     () => formFields.filter((f) => isRequiredField(f) && !values[f.fieldKey]),
     [formFields, values],

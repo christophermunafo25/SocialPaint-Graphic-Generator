@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { BrandKit, TemplateField } from "@/lib/types";
 import type { ChatDraft, ChatPhoto } from "@/lib/generate/chat";
 import { captionFor, draftName, previewValues, tooLongFields } from "@/lib/generate/draftView";
+import { lineOfEntry } from "@/lib/templates/entryFields";
 import { indefiniteArticle } from "@/lib/generate/tryNext";
 import { blockedNote } from "@/lib/generate/editDetails";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
@@ -599,9 +600,15 @@ function StageGraphic({
     [onMarker, draft, values],
   );
   const overlay = useCallback(
-    ({ rects, scale }: { rects: ReadonlyMap<string, Rect>; scale: number }) =>
-      missing.map((f) => {
-        const rect = rects.get(f.id);
+    ({ rects, scale }: { rects: ReadonlyMap<string, Rect>; scale: number }) => {
+      // A joined line's missing entries share its box: one marker, which
+      // leads to the first of them.
+      const marked = new Set<string>();
+      return missing.map((f) => {
+        const id = (draft.schema && lineOfEntry(draft.schema.fields, f.fieldKey)?.id) ?? f.id;
+        if (marked.has(id)) return null;
+        marked.add(id);
+        const rect = rects.get(id);
         return rect ? (
           <MissingMarker
             key={f.id}
@@ -611,8 +618,9 @@ function StageGraphic({
             onClick={() => onMarker?.(f.fieldKey)}
           />
         ) : null;
-      }),
-    [missing, onMarker],
+      });
+    },
+    [missing, onMarker, draft.schema],
   );
   const schema = draft.schema;
   if (!schema) return null;
