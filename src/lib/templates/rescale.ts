@@ -6,6 +6,7 @@ import type {
   TemplateVariant,
 } from "../types";
 import { scaleEffects } from "../render/effects";
+import { syncFills } from "./stackSizing";
 
 /** One field the rescale could not scale per-axis. The field still landed —
  * proportionally, via min(sx, sy) on both axes — but under a non-uniform
@@ -25,6 +26,28 @@ export interface RescaleWarning {
 export const roundPx = (v: number): number => Math.round(v);
 export const roundTracking = (v: number): number => Math.round(v * 100) / 100;
 export const roundFont = (v: number): number => Math.max(1, Math.round(v));
+
+/** A stack's frame lengths from the auto layout panel, scaled with the
+ * canvas: the line gap runs across the stack, a fixed length along it, and
+ * padding takes the horizontal factor on its sides and the vertical one on
+ * its top and bottom. Only what the stack has is written. The Fill lengths
+ * inside are written again afterwards (syncFills), so rounding never leaves
+ * a Fill child a pixel off its parent. */
+export function scaleStackFrame(g: LayoutGroup, sx: number, sy: number): Partial<LayoutGroup> {
+  const [main, cross] = g.direction === "vertical" ? [sy, sx] : [sx, sy];
+  return {
+    ...(g.lineGap !== undefined && { lineGap: roundPx(g.lineGap * cross) }),
+    ...(g.mainSize !== undefined && { mainSize: roundPx(g.mainSize * main) }),
+    ...(g.padding && {
+      padding: {
+        top: roundPx(g.padding.top * sy),
+        right: roundPx(g.padding.right * sx),
+        bottom: roundPx(g.padding.bottom * sy),
+        left: roundPx(g.padding.left * sx),
+      },
+    }),
+  };
+}
 
 /** The typography-and-radius patch both transforms apply: everything that
  * scales by the uniform factor `u`, so the two can never drift apart on
@@ -126,13 +149,18 @@ export function rescaleTemplate(
 
   // gap runs along the stack's main axis and crossSize across it, so each
   // takes the factor of the axis it actually measures.
-  const layoutGroups = draft.layoutGroups?.map((g): LayoutGroup => ({
-    ...g,
-    x: roundPx(g.x * sx),
-    y: roundPx(g.y * sy),
-    gap: roundPx(g.gap * (g.direction === "vertical" ? sy : sx)),
-    crossSize: roundPx(g.crossSize * (g.direction === "vertical" ? sx : sy)),
-  }));
+  const layoutGroups =
+    draft.layoutGroups &&
+    syncFills(
+      draft.layoutGroups.map((g): LayoutGroup => ({
+        ...g,
+        x: roundPx(g.x * sx),
+        y: roundPx(g.y * sy),
+        gap: roundPx(g.gap * (g.direction === "vertical" ? sy : sx)),
+        crossSize: roundPx(g.crossSize * (g.direction === "vertical" ? sx : sy)),
+        ...scaleStackFrame(g, sx, sy),
+      })),
+    );
 
   // Effects are the one variation override with px lengths in it, so a
   // colourway's shadows scale with the base's.

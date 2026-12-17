@@ -104,6 +104,7 @@ import {
   iconFieldFromVector,
   fixedPatch,
   isSvgSource,
+  isControlTarget,
   isTypingTarget,
   logoFieldFromAsset,
   imageFieldFromUpload,
@@ -213,6 +214,14 @@ import {
   type Axis,
 } from "./alignOps";
 import { GroupInspector } from "./GroupInspector";
+import { childrenOf, parentsOf } from "./selectDepth";
+import {
+  flipPatch,
+  parentStackOf,
+  syncFills,
+  withPatch,
+  type Flow,
+} from "@/lib/templates/stackSizing";
 import { GRADIENT_END_FALLBACK } from "./contentDefaults";
 import { roleFace } from "@/lib/brand/fontRoles";
 
@@ -502,6 +511,8 @@ export function TemplateBuilder({
   /** Field whose label should open for naming (a just-added element);
    * cleared as soon as the selection moves elsewhere. */
   const [focusLabelFieldId, setFocusLabelFieldId] = useState<string | null>(null);
+  /** Enter on a selected fixed text asks the canvas to edit it in place. */
+  const [editRequest, setEditRequest] = useState<{ id: string; at: number } | null>(null);
   const [menu, setMenu] = useState<{
     x: number;
     y: number;
@@ -927,9 +938,27 @@ export function TemplateBuilder({
       setDraft(
         (d) => ({
           ...d,
-          layoutGroups: (d.layoutGroups ?? []).map((g) => (g.id === id ? { ...g, ...patch } : g)),
+          // Fill children follow a stack's new size and padding.
+          layoutGroups: syncFills(
+            (d.layoutGroups ?? []).map((g) => (g.id === id ? withPatch(g, patch) : g)),
+          ),
         }),
         stream || gesture ? `patchGroup:${id}:${Object.keys(patch).sort().join(",")}` : undefined,
+        gesture,
+      );
+    },
+    [setDraft],
+  );
+
+  /** A change that reaches several groups as one step (the Auto layout
+   * panel's sizing, where Fill writes the parent too). A scrub's changes
+   * join under `key`. */
+  const updateGroups = useCallback(
+    (update: (groups: LayoutGroup[]) => LayoutGroup[], key?: string) => {
+      const gesture = inspectorGestureActive();
+      setDraft(
+        (d) => ({ ...d, layoutGroups: syncFills(update(d.layoutGroups ?? [])) }),
+        gesture && key ? `groups:${key}` : undefined,
         gesture,
       );
     },
@@ -1103,10 +1132,10 @@ export function TemplateBuilder({
   // -------------------------------------------------------------------------
 
   /** What the current selection aligns AS. A loose field is one entry at its
-   * display rect; a top-level selected group is one entry at its frame, and
-   * moving it writes through to exactly what a drag would move. Stack
-   * children never appear — a stack owns their positions, so aligning one
-   * would write a coordinate the layout pass then ignores. */
+   * display rect; a selected group a stack doesn't place is one entry at its
+   * frame, and moving it writes through to exactly what a drag would move.
+   * Stack children never appear — a stack owns their positions, so aligning
+   * one would write a coordinate the layout pass then ignores. */
   const alignEntries = useMemo(() => {
     const entries: Array<{ box: AlignBox; fieldIds: string[]; groupIds: string[] }> = [];
     let droppedStackChildren = 0;
@@ -1131,11 +1160,25 @@ export function TemplateBuilder({
         groupIds: [],
       });
     }
-    for (const gid of selectedGroupIds(selectedIds)) {
+    const pickedGroups = new Set(selectedGroupIds(selectedIds));
+    /** A selected group above it carries it along. */
+    const carried = (gid: string): boolean => {
+      for (let p = parentGroupOf(gid, groups); p; p = parentGroupOf(p.id, groups)) {
+        if (pickedGroups.has(p.id)) return true;
+      }
+      return false;
+    };
+    for (const gid of pickedGroups) {
       const g = groups.find((x) => x.id === gid);
-      // Only top-level groups act under their own steam; a nested one is
-      // carried by its parent.
-      if (!g || parentGroupOf(g.id, groups)) continue;
+      if (!g || carried(g.id)) continue;
+      // A group a stack places goes where the stack puts it, as a stack
+      // child does. One inside a plain group moves on its own, as a nudge
+      // or a drag moves it.
+      const parent = parentGroupOf(g.id, groups);
+      if (parent && !isFreeGroup(parent)) {
+        droppedStackChildren += 1;
+        continue;
+      }
       const rect = builderLayout.groupRects.get(g.id);
       if (!rect) continue;
       const { frameIds, fieldKeys } = groupMoveTargets([g.id], groups);
@@ -1303,15 +1346,15 @@ export function TemplateBuilder({
     [draft, kit, setDraft, showNotice],
   );
   const setGroupMode = useCallback(
-    (id: string, nextMode: "free" | "stack") => {
+    (id: string, nextMode: "free" | "stack", direction?: LayoutGroup["direction"]) => {
       const g = groups.find((x) => x.id === id);
       if (!g || isFreeGroup(g) === (nextMode === "free")) return;
       if (nextMode === "free") {
         const res = toFreeGroup(g, draft.fields, groups, builderLayout);
-        setDraft((d) => ({ ...d, fields: res.fields, layoutGroups: res.groups }));
+        setDraft((d) => ({ ...d, fields: res.fields, layoutGroups: syncFills(res.groups) }));
         return;
       }
-      const next = toStackGroup(g, draft.fields, groups, builderLayout, kit, measurer);
+      const next = toStackGroup(g, draft.fields, groups, builderLayout, kit, measurer, direction);
       const after = computeLayout(
         { ...draft, layoutGroups: groups.map((x) => (x.id === id ? next : x)) },
         {},
@@ -1329,6 +1372,20 @@ export function TemplateBuilder({
       }
     },
     [groups, draft, builderLayout, kit, measurer, setDraft, applyStackConversion],
+  );
+
+  /** Flow in the Auto layout panel: Freeform makes a plain group, and
+   * Vertical or Horizontal makes a stack that way (asking first when that
+   * would move something) or turns a stack, its frame holding its corner. */
+  const setGroupFlow = useCallback(
+    (id: string, flow: Flow) => {
+      const g = groups.find((x) => x.id === id);
+      if (!g) return;
+      if (flow === "free") setGroupMode(id, "free");
+      else if (isFreeGroup(g)) setGroupMode(id, "stack", flow);
+      else patchGroup(id, flipPatch(g, flow, builderLayout.groupRects));
+    },
+    [groups, setGroupMode, patchGroup, builderLayout],
   );
 
   /** A stack made from a selection joins the template in one history entry,
@@ -1421,7 +1478,10 @@ export function TemplateBuilder({
     let fields = draft.fields;
     let nextGroups = groups;
     for (const g of targets) {
-      const res = ungroup(g, fields, nextGroups, builderLayout);
+      // An earlier ungroup may have handed this group more children.
+      const cur = nextGroups.find((x) => x.id === g.id);
+      if (!cur) continue;
+      const res = ungroup(cur, fields, nextGroups, builderLayout);
       fields = res.fields;
       nextGroups = res.groups;
     }
@@ -1874,7 +1934,12 @@ export function TemplateBuilder({
         );
         return !g || isFreeGroup(g); // a stack owns its children's positions
       });
-      const groupIds = selectedGroupIds(ids);
+      // A stack places the groups inside it: those have no position to nudge.
+      const allGroups = draftRef.current.layoutGroups ?? [];
+      const groupIds = selectedGroupIds(ids).filter((gid) => {
+        const parent = parentGroupOf(gid, allGroups);
+        return !parent || isFreeGroup(parent);
+      });
       if (!movableFieldIds.length && !groupIds.length) return;
       const fields = movableFieldIds.map((id) => {
         const f = draftRef.current.fields.find((x) => x.id === id)!;
@@ -2074,6 +2139,32 @@ export function TemplateBuilder({
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
         if (dx || dy) nudgeFields(selectedIds, dx, dy);
+      } else if (
+        e.key === "Enter" &&
+        !mod &&
+        !e.altKey &&
+        selectedIds.length &&
+        !isControlTarget(e)
+      ) {
+        // As in Figma: Enter goes one level in (a group's children, or on a
+        // field what its double-click does) and Shift+Enter one level out.
+        e.preventDefault();
+        if (e.repeat) return;
+        const { fields: all, layoutGroups } = draftRef.current;
+        const allGroups = layoutGroups ?? [];
+        const inside = e.shiftKey ? undefined : childrenOf(selectedIds, all, allGroups);
+        if (e.shiftKey) setSelectedIds(parentsOf(selectedIds, all, allGroups));
+        else if (inside) {
+          if (inside.length) setSelectedIds(inside);
+        } else if (selectedIds.length === 1) {
+          const f = all.find((x) => x.id === selectedIds[0]);
+          // Locked or hidden text keeps its content, as the canvas keeps
+          // the pointer off it.
+          const held = f !== undefined && (lockedIds.has(f.id) || paintHiddenIds.has(f.id));
+          if (f?.static && (f.type === "text" || f.type === "multiline")) {
+            if (!held) setEditRequest({ id: f.id, at: Date.now() });
+          } else if (f) setFocusLabelFieldId(f.id);
+        }
       } else if (e.key === "Escape") {
         // A live tool is the first thing Escape puts down; only once Move is
         // active again does Escape mean "deselect".
@@ -2120,6 +2211,8 @@ export function TemplateBuilder({
     selectAll,
     draft.fields.length,
     tool,
+    lockedIds,
+    paintHiddenIds,
   ]);
 
   // -------------------------------------------------------------------------
@@ -3637,6 +3730,7 @@ export function TemplateBuilder({
                           setMenu({ x: pos.x, y: pos.y, fieldId, canvasPoint })
                         }
                         onRequestLabelFocus={setFocusLabelFieldId}
+                        editRequest={editRequest}
                         selectionToolbar={
                           selectedIds.length > 0 ? (
                             <SelectionToolbar
@@ -3801,10 +3895,13 @@ export function TemplateBuilder({
                   <div className="sp-builder__rail-body">
                     {selectedGroup ? (
                       <GroupInspector
+                        key={selectedGroup.id}
                         group={selectedGroup}
-                        computedRect={builderLayout.groupRects.get(selectedGroup.id)}
+                        rects={builderLayout.groupRects}
+                        parent={parentStackOf(groups, selectedGroup.id)}
                         onChange={(patch, stream) => patchGroup(selectedGroup.id, patch, stream)}
-                        onModeChange={(m) => setGroupMode(selectedGroup.id, m)}
+                        onGroupsChange={updateGroups}
+                        onFlowChange={(flow) => setGroupFlow(selectedGroup.id, flow)}
                         onUngroup={ungroupSelection}
                         onDelete={() => deleteFields([groupChildRef(selectedGroup.id)])}
                       />

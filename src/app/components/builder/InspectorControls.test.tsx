@@ -31,7 +31,7 @@ describe("Inspector labels", () => {
     expect(screen.getByRole("switch", { name: "Auto layout" })).toBeTruthy();
   });
 
-  it("names a group's Position once, in its heading, with Size labelled under it", () => {
+  it("names a group's Position once, in its heading, with Resizing labelled under Auto layout", () => {
     const group: LayoutGroup = {
       id: "g1",
       name: "Stack",
@@ -48,8 +48,10 @@ describe("Inspector labels", () => {
     render(
       <GroupInspector
         group={group}
+        rects={new Map()}
         onChange={vi.fn()}
-        onModeChange={vi.fn()}
+        onGroupsChange={vi.fn()}
+        onFlowChange={vi.fn()}
         onUngroup={vi.fn()}
         onDelete={vi.fn()}
       />,
@@ -57,6 +59,7 @@ describe("Inspector labels", () => {
     const position = within(screen.getByRole("region", { name: "Position" }));
     expect(position.getAllByText("Position")).toHaveLength(1);
     expect(position.getByLabelText("X position")).toBeTruthy();
-    expect(position.getByText("Size").classList.contains("t-compact-field-label")).toBe(true);
+    const autoLayout = within(screen.getByRole("region", { name: "Auto layout" }));
+    expect(autoLayout.getByText("Resizing").classList.contains("t-compact-field-label")).toBe(true);
   });
 });

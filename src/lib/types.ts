@@ -512,7 +512,13 @@ export type GroupAxisPoint = "start" | "center" | "end";
  *  - y is the ANCHOR point: the top edge when anchor="start", the vertical
  *    center when "center", the bottom edge when "end". Content grows away
  *    from it, which is the whole point of the feature.
- *  - Main-axis size is computed from measured content — never stored.
+ *  - Main-axis size is computed from measured content unless `mainSize`
+ *    fixes it.
+ *  - Padding sits inside the frame these describe.
+ *
+ * Every key after `shrinkToFit` came with the Auto layout panel (2026-12-17,
+ * CJ's gate in docs/design/auto-layout/PANEL.md). Each is optional, applies
+ * to stacks only, and absent means the stack lays out exactly as before.
  */
 export interface LayoutGroup {
   /** Client-generated and persisted verbatim (the DB re-mints template_fields
@@ -540,8 +546,42 @@ export interface LayoutGroup {
   children: string[];
   /** Overflow policy: proportionally shrink text children (never below their
    * minimum font sizes) until the stack fits inside the canvas. Off by default —
-   * overflow stays visible, with a builder-only warning. */
+   * overflow stays visible, with a builder-only warning. Ignored while `wrap`
+   * is on. */
   shrinkToFit?: boolean;
+  /** Children run onto a new line when the next one would pass the frame's
+   * main length (`mainSize`, less padding). Without `mainSize` there is no
+   * length to pass, so the stack stays on one line. Absent: one line. */
+  wrap?: boolean;
+  /** With `wrap`: canvas px between lines. Absent: `gap`. */
+  lineGap?: number;
+  /** A fixed length along the main axis (Fixed in the panel). The anchor is
+   * then a point on this frame, and the content sits at that point inside
+   * it. Absent: the main axis hugs its content (Hug), as it always has. */
+  mainSize?: number;
+  /** The cross axis hugs the widest child, or the lines when wrapping, plus
+   * padding (Hug). A top-level frame sits at the `align` point of the
+   * `crossSize` box, so no child moves when this turns on or off, and
+   * `crossSize` comes back when it turns off. Absent: `crossSize` holds. */
+  hugCross?: boolean;
+  /** Canvas px between the frame's edges and its content. Absent: none. */
+  padding?: GroupPadding;
+  /** Children paint only inside the frame (Clip content). Absent: nothing
+   * clips. */
+  clip?: boolean;
+  /** Children, named as in `children`, whose length across this stack
+   * follows its inner width or height (Fill). Authoring only: the builder
+   * writes the length onto the child whenever this stack's size changes,
+   * and the renderer reads only the lengths it leaves. Absent: none. */
+  fill?: string[];
+}
+
+/** A stack's padding, in canvas px, per side of its frame. */
+export interface GroupPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
 }
 
 /** Child reference encoding for LayoutGroup.children. fieldKeys are
@@ -1314,10 +1354,15 @@ export type ImportedGroupChild =
  * Phase 2). Its children name Figma nodes or other proposed stacks and
  * resolve to fieldKeys when the import lands (src/lib/figma/importGroups.ts),
  * where the browser keeps it only when it moves nothing. Mirrors
- * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts. */
+ * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts, and is
+ * ahead of it on purpose: it already takes the stack keys the auto layout
+ * panel added (wrap, lineGap, mainSize, hugCross, padding, clip), which the
+ * server doesn't send yet, so the importer can start sending them without
+ * a change here. `fill` is left out because it names children by fieldKey,
+ * and a proposal names them by node. */
 export interface ImportedLayoutGroup extends Omit<
   LayoutGroup,
-  "children" | "mode" | "shrinkToFit"
+  "children" | "mode" | "shrinkToFit" | "fill"
 > {
   mode: "stack";
   children: ImportedGroupChild[];
