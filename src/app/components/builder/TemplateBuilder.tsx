@@ -47,7 +47,7 @@ import { useBrand } from "@/lib/brand/BrandContext";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { ErrorState } from "../ErrorState";
 import { newId } from "@/lib/stores/local/db";
-import { mergeCaption, retagCaption, suggestFieldKey } from "@/lib/caption";
+import { keyTaken, mergeCaption, retagCaption, suggestFieldKey } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
 import { DetailsPanel } from "../details/DetailsPanel";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
@@ -112,7 +112,8 @@ import {
   setLayerOrder,
   svgIntrinsicSize,
   textFieldFromPaste,
-  worstCaseText,
+  worstCaseFieldValues,
+  renamedEntryKeys,
 } from "./fieldOps";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
 import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
@@ -187,6 +188,7 @@ import { aspectRatioOf, classifySize } from "@/lib/templates/platforms";
 import { CrumbRename } from "./CrumbRename";
 import { PublishDialog, PublishedDialog } from "./PublishDialog";
 import { limitOverflows } from "@/lib/templates/publishChecks";
+import { lineLimitErrors, withEntryFields } from "@/lib/templates/entryFields";
 import {
   limitsRaisedByStack,
   raisedLimitsNotice,
@@ -678,7 +680,7 @@ export function TemplateBuilder({
   const [worstCaseFieldId, setWorstCaseFieldId] = useState<string | null>(null);
   const worstCaseValues = useMemo<FieldValues>(() => {
     const f = draft.fields.find((x) => x.id === worstCaseFieldId);
-    return f && !f.static ? { [f.fieldKey]: worstCaseText(f) } : {};
+    return f && !f.static ? worstCaseFieldValues(f) : {};
   }, [worstCaseFieldId, draft.fields]);
   useEffect(() => setWorstCaseFieldId(null), [selectedIds]);
 
@@ -709,8 +711,12 @@ export function TemplateBuilder({
    * never keeps them. */
   const [previewValues, setPreviewValues] = useState<FieldValues>({});
   const [previewCaption, setPreviewCaption] = useState<string | null>(null);
+  // As the fill page asks for them: a joined line as its entries.
   const previewFields = useMemo(
-    () => draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
+    () =>
+      withEntryFields(
+        draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
+      ),
     [draft.fields],
   );
   /** The artboard's scale in Preview, for the zoom readout. */
@@ -1440,9 +1446,13 @@ export function TemplateBuilder({
           const prev = d.fields.find((f) => f.id === id);
           const fields = d.fields.map((f) => (f.id === id ? { ...f, ...patch } : f));
           const renamed = prev && patch.fieldKey && patch.fieldKey !== prev.fieldKey;
-          const captionTemplate = renamed
+          let captionTemplate = renamed
             ? retagCaption(d.captionTemplate, prev.fieldKey, patch.fieldKey!)
             : d.captionTemplate;
+          // A joined line's entries are tags too: a renamed entry's follow.
+          for (const [from, to] of prev ? renamedEntryKeys(prev, patch) : []) {
+            captionTemplate = retagCaption(captionTemplate, from, to);
+          }
           // Group children reference fields by fieldKey — a rename follows
           // through them exactly as it does through the caption tags.
           const layoutGroups = renamed
@@ -2557,7 +2567,7 @@ export function TemplateBuilder({
       // Keep the import's keys (the caption's merge tags reference them);
       // only a clash with the draft, or a key the form can't use, re-keys.
       fieldKeyFor: (f, existing) =>
-        FIELD_KEY_RE.test(f.fieldKey) && !existing.some((e) => e.fieldKey === f.fieldKey)
+        FIELD_KEY_RE.test(f.fieldKey) && !keyTaken(existing, f.fieldKey)
           ? f.fieldKey
           : suggestFieldKey(f.label, existing),
       patch: (imported) =>
@@ -2605,9 +2615,7 @@ export function TemplateBuilder({
       // Keep Claude's keys (the caption's merge tags reference them); only a
       // clash with fields already in the draft forces a re-key.
       fieldKeyFor: (f, existing) =>
-        existing.some((e) => e.fieldKey === f.fieldKey)
-          ? suggestFieldKey(f.label, existing)
-          : f.fieldKey,
+        keyTaken(existing, f.fieldKey) ? suggestFieldKey(f.label, existing) : f.fieldKey,
       patch: (imported) =>
         templatePatch(result.template, prepared.fields, imported, {
           ...result.meta,
@@ -3768,6 +3776,13 @@ export function TemplateBuilder({
                   values={previewValues}
                   onValueChange={(key, value) => setPreviewValues((v) => ({ ...v, [key]: value }))}
                   maxLengthFor={(field) => resolveFieldStyle(field, kit).maxLength}
+                  // A joined line run past its limit says so, as on the
+                  // fill page.
+                  errors={lineLimitErrors(
+                    draft.fields,
+                    previewValues,
+                    (f) => resolveFieldStyle(f, kit).maxLength,
+                  )}
                   caption={
                     draft.captionTemplate
                       ? {

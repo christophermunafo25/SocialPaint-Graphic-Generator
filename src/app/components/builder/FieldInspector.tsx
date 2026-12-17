@@ -97,7 +97,16 @@ import {
   SwitchRow,
 } from "./InspectorControls";
 import { AlignControls } from "./AlignControls";
-import { fixedPatch, imagePosition, withImagePosition } from "./fieldOps";
+import {
+  fixedPatch,
+  imagePosition,
+  removeEntriesPatch,
+  requiredPatch,
+  withImagePosition,
+} from "./fieldOps";
+import { isRequiredField } from "@/lib/templates/fieldRules";
+import { EntriesSection } from "./EntriesSection";
+import { joinedEntries } from "@/lib/templates/joinedLine";
 import { ColorRow, EffectsEditor } from "./EffectsEditor";
 import { normalizeEffects } from "./effectOps";
 import { FillPicker, fillSwatchCss, getFill } from "./FillPicker";
@@ -664,7 +673,8 @@ export function FieldInspector(props: FieldInspectorProps) {
    * same value is the empty option's text. Placeholder is shared structure,
    * never a per-variation override, so it writes through onChange. */
   const isSelect = field.type === "select";
-  const placeholderRow = !isStatic && isText && (
+  // A joined line's placeholders are its entries' (Entries, below).
+  const placeholderRow = !isStatic && isText && !joinedEntries(field) && (
     <PropertyRow label={isSelect ? "Empty option" : "Placeholder"}>
       <Input
         aria-label={isSelect ? "Empty option" : "Placeholder"}
@@ -746,6 +756,9 @@ export function FieldInspector(props: FieldInspectorProps) {
       });
     } else if (isShape) {
       onChange({ type: t, shape: undefined, static: undefined, staticValue: undefined });
+    } else if (t !== "text" && t !== "multiline" && field.entries) {
+      // Only text is filled as entries: the line takes one value again.
+      onChange({ type: t, ...removeEntriesPatch(field) });
     } else {
       onChange({ type: t });
     }
@@ -1596,9 +1609,12 @@ export function FieldInspector(props: FieldInspectorProps) {
   const rename = (label: string) =>
     onChange({
       label,
+      // Its own entries' keys are taken too: a line and its entries never
+      // share a tag.
       fieldKey: suggestFieldKey(
         label,
         allFields.filter((f) => f.id !== field.id),
+        (field.entries ?? []).map((e) => e.key),
       ),
     });
 
@@ -1618,8 +1634,8 @@ export function FieldInspector(props: FieldInspectorProps) {
       {!isStatic && (
         <SwitchRow
           label="Required"
-          checked={!field.optional}
-          onChange={(next) => onChange({ optional: next ? undefined : true })}
+          checked={isRequiredField(field)}
+          onChange={(next) => onChange(requiredPatch(field, next))}
         />
       )}
       <FieldNameRow key={field.id} name={field.label} onRename={rename} />
@@ -1673,6 +1689,14 @@ export function FieldInspector(props: FieldInspectorProps) {
       )}
     </section>
   );
+  const formSide = (
+    <>
+      {fieldSide}
+      {!isStatic && isTextish && (
+        <EntriesSection field={field} allFields={allFields} onChange={onChange} />
+      )}
+    </>
+  );
 
   return (
     <div className="sp-insp">
@@ -1714,7 +1738,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         role={hasFieldSide ? "group" : undefined}
         aria-label={hasFieldSide ? (shownSide === "design" ? "Design" : "Form") : undefined}
       >
-        {shownSide === "design" ? design : fieldSide}
+        {shownSide === "design" ? design : formSide}
       </div>
 
       {iconPickerOpen && isIcon && (

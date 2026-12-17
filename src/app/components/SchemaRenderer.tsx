@@ -36,6 +36,7 @@ import {
 import { exportSchemaPng, renderSchemaBlob, type ExportOutcome } from "@/lib/render/exportPng";
 import { applyVariantToSchema, getVariant, hiddenFieldKeys } from "@/lib/templates/variants";
 import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emptyFields";
+import { memberValue } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
 import { gradientCss, radialGeometry } from "@/lib/render/gradient";
 import {
@@ -334,7 +335,8 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
               </div>
             )}
             {schema.fields.map((field) => {
-              const value = values[field.fieldKey];
+              // A joined line's value is its filled entries, joined.
+              const value = memberValue(field, values);
               // Left off (an empty optional field) or, in a chat, an empty
               // required one: nothing reaches the canvas or the export.
               if (

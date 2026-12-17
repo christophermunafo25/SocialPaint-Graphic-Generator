@@ -1543,6 +1543,15 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* One entry of a joined line (Entries): its name, placeholder and remove
+   on one line, its Required under them, 8 apart, as a field's label and
+   control are. */
+.sp-insp-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
 /* Fields side by side, 8 apart, on equal columns unless the caller says. */
 .sp-insp-grid {
   display: grid;

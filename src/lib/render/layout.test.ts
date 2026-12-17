@@ -623,3 +623,54 @@ describe("text plates and layout", () => {
     expect(at37.groupRects.get(tight.id)!.overflows).toBe(false);
   });
 });
+
+describe("a joined line", () => {
+  const role = () =>
+    mkField({
+      fieldKey: "role",
+      width: 936,
+      height: 40,
+      textSizing: "shrink",
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization", optional: true },
+      ],
+    });
+
+  it("paints its entries' placeholders, joined, with nothing filled", () => {
+    const f = role();
+    expect(renderedText(f, undefined)).toBe("Title, Organization");
+    expect(layout([f]).texts.get(f.id)).toBe("Title, Organization");
+  });
+
+  it("paints the entries that hold text, joined, and never its own key", () => {
+    const f = role();
+    const values = { title: "Chief Medical Officer", organization: "Mercy Health", role: "x" };
+    expect(layout([f], undefined, values).texts.get(f.id)).toBe(
+      "Chief Medical Officer, Mercy Health",
+    );
+    expect(layout([f], undefined, { title: "CEO" }).texts.get(f.id)).toBe("CEO");
+  });
+
+  it("fits the whole line as one text: a long line shrinks as one", () => {
+    const f = role();
+    // 40px glyphs are 20px wide here: 46 characters need 920px and fit at
+    // 40; 52 need 1040px, so the line shrinks to fit 936 (36px).
+    const fits = layout([f], undefined, { title: "x".repeat(20), organization: "y".repeat(24) });
+    expect(fits.fontSizes.get(f.id)).toBe(40);
+    const shrinks = layout([f], undefined, { title: "x".repeat(26), organization: "y".repeat(24) });
+    expect(shrinks.fontSizes.get(f.id)).toBe(36);
+  });
+
+  it("is left off when it is optional and empty", () => {
+    const f = { ...role(), optional: true };
+    const result = computeLayout({ fields: [f], ...canvas }, {}, null, measure, {
+      emptyFields: "hideOptional",
+    });
+    expect(result.fieldRects.has(f.id)).toBe(false);
+    const filled = computeLayout({ fields: [f], ...canvas }, { title: "CEO" }, null, measure, {
+      emptyFields: "hideOptional",
+    });
+    expect(filled.texts.get(f.id)).toBe("CEO");
+  });
+});

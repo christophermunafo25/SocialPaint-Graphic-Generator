@@ -292,3 +292,53 @@ describe("checkRows — stacks", () => {
     ]);
   });
 });
+
+describe("checkRows — a joined line", () => {
+  // Title and Organization fill one line, "Title, Organization".
+  const role = (over: Partial<TemplateField> = {}) =>
+    mkField({
+      fieldKey: "role",
+      label: "Role",
+      textSizing: "shrink",
+      width: 4000,
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization", optional: true },
+      ],
+      ...over,
+    });
+  const check = (field: TemplateField, row: string[]) =>
+    checkRows(schema([field]), null, [row], ["title", "organization"], measure)[0];
+
+  it("fills a value per entry and requires only the required entries", () => {
+    expect(check(role(), ["CEO", ""])).toMatchObject({
+      ok: true,
+      values: { title: "CEO", organization: "" },
+    });
+    expect(check(role(), ["", "Acme"]).problems).toEqual([
+      { kind: "missing_required", fieldKey: "title", label: "Title" },
+    ]);
+  });
+
+  it("holds the entries together to the line's limit, joiner included", () => {
+    const limited = role({ maxLength: 20 });
+    expect(check(limited, ["Founder", "Acme Studio"]).ok).toBe(true); // 20
+    expect(check(limited, ["Founder", "Acme Studios"]).problems).toEqual([
+      {
+        kind: "too_long",
+        fieldKey: "role",
+        label: "Title and Organization",
+        max: 20,
+        actual: 21,
+        together: true,
+      },
+    ]);
+  });
+
+  it("measures the joined line and names its entries when it overflows", () => {
+    const narrow = role({ width: 400 });
+    expect(
+      check(narrow, ["Chief executive officer", "Acme Corporation International"]).problems,
+    ).toMatchObject([{ kind: "overflows", fieldKey: "role", label: "Title and Organization" }]);
+  });
+});

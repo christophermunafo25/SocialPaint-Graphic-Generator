@@ -5,6 +5,7 @@ import { useDataUrl } from "@/lib/render/useDataUrl";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { fieldsFontUsage, loadGoogleFonts } from "@/lib/render/fonts";
 import { fitText } from "@/lib/render/autoFit";
+import { memberValue } from "@/lib/templates/joinedLine";
 import {
   groupFieldKeys,
   outermostGroupOf,
@@ -2598,7 +2599,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                             field={(appearanceOf ?? same)(
                               grouped ? { ...v, width: box.width, height: box.height } : v,
                             )}
-                            value={values?.[f.fieldKey]}
+                            value={memberValue(f, values)}
                             brandKit={kit}
                             // The layout pass runs on the DRAFT, which a live
                             // gesture deliberately does not touch — so while

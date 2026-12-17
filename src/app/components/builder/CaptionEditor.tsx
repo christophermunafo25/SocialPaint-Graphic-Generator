@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { TemplateField } from "@/lib/types";
+import { joinedEntries } from "@/lib/templates/joinedLine";
+import { lineName, withEntryFields } from "@/lib/templates/entryFields";
 import { CONFIRM_MS, Chip, Field, TextArea } from "../primitives";
 
 interface CaptionEditorProps {
@@ -31,7 +33,10 @@ export function CaptionEditor({ value, fields, onChange }: CaptionEditorProps) {
     });
   };
 
-  const taggable = fields.filter((f) => f.type !== "image" && !f.static);
+  // A joined line offers its whole line and then each entry on its own.
+  const taggable = fields
+    .filter((f) => f.type !== "image" && !f.static)
+    .flatMap((f) => (joinedEntries(f) ? [f, ...withEntryFields([f])] : [f]));
 
   // The caption's copy button (Publish template, 6072:3977): the check holds
   // for CONFIRM_MS, and a denied write claims nothing.
@@ -65,8 +70,12 @@ export function CaptionEditor({ value, fields, onChange }: CaptionEditorProps) {
       {taggable.length > 0 && (
         <div className="sp-caption-editor__tags" role="group" aria-label="Insert a field">
           {taggable.map((f) => (
-            <Chip key={f.id} aria-label={`Insert ${f.label}`} onClick={() => insertTag(f.fieldKey)}>
-              {f.label}
+            <Chip
+              key={f.id}
+              aria-label={`Insert ${lineName(f)}`}
+              onClick={() => insertTag(f.fieldKey)}
+            >
+              {lineName(f)}
             </Chip>
           ))}
         </div>

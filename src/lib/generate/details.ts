@@ -6,6 +6,8 @@
 import type { GenerateFactKind, TemplateField, TemplateSchema } from "../types";
 import { isRequiredField } from "../templates/fieldRules";
 import { applyVariantToSchema } from "../templates/variants";
+import { joinerOf } from "../templates/joinedLine";
+import { lineName, lineOfEntry, withEntryFields } from "../templates/entryFields";
 
 /** What a detail holds, which picks its glyph and whether its tag leads
  * with a globe. */
@@ -21,6 +23,29 @@ export interface DetailField {
   placeholder?: string;
   maxLength?: number;
   options?: string[];
+  /** An entry of a joined line with a limit: the limit its entries share. */
+  line?: SharedLimit;
+}
+
+/** A joined line's limit, which its entries share, joiners included. */
+export interface SharedLimit {
+  /** The line's entries, in order. */
+  entries: { key: string; label: string }[];
+  joiner: string;
+  maxLength: number;
+  /** The line as a person reads it: "Title and Organization". */
+  names: string;
+}
+
+/** The limit a joined line's entries share, or undefined when it has none. */
+function sharedLimit(line: TemplateField): SharedLimit | undefined {
+  if (typeof line.maxLength !== "number" || line.maxLength <= 0) return undefined;
+  return {
+    entries: (line.entries ?? []).map((e) => ({ key: e.key, label: e.label })),
+    joiner: joinerOf(line),
+    maxLength: line.maxLength,
+    names: lineName(line),
+  };
 }
 
 /** A detail the member has added, waiting in the Details row or sent. */
@@ -56,9 +81,12 @@ export function detailKindOf(field: Pick<TemplateField, "label" | "fieldKey">): 
 export function detailFieldsFor(schema: TemplateSchema, variantId?: string | null): DetailField[] {
   const rendered = applyVariantToSchema(schema, variantId);
   const out: DetailField[] = [];
-  for (const f of rendered.fields) {
+  // A joined line is asked for entry by entry, as the fill page asks.
+  for (const f of withEntryFields(rendered.fields)) {
     if (f.static) continue;
     if (f.type !== "text" && f.type !== "multiline" && f.type !== "select") continue;
+    const line = lineOfEntry(rendered.fields, f.fieldKey);
+    const shared = line && sharedLimit(line);
     out.push({
       fieldKey: f.fieldKey,
       label: f.label,
@@ -68,6 +96,7 @@ export function detailFieldsFor(schema: TemplateSchema, variantId?: string | nul
       ...(f.placeholder ? { placeholder: f.placeholder } : {}),
       ...(typeof f.maxLength === "number" ? { maxLength: f.maxLength } : {}),
       ...(f.type === "select" && f.options ? { options: f.options } : {}),
+      ...(shared ? { line: shared } : {}),
     });
   }
   return out;

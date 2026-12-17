@@ -5,7 +5,9 @@
 
 import type {
   BrandKit,
+  FieldEntry,
   FieldType,
+  FieldValues,
   FieldVector,
   ImageRect,
   ShapeKind,
@@ -13,6 +15,7 @@ import type {
 } from "@/lib/types";
 import { newId } from "@/lib/stores/local/db";
 import { suggestFieldKey } from "@/lib/caption";
+import { joinedEntries, joinerOf } from "@/lib/templates/joinedLine";
 import { roleFace } from "@/lib/brand/fontRoles";
 import { iconTitle } from "@/lib/icons/lucide";
 import { MAX_SPAN } from "@/lib/render/imageRect";
@@ -445,6 +448,21 @@ export function clipboardHasFields(): boolean {
   return clipboard.length > 0;
 }
 
+/** A copy's entries with keys of their own, so a copied joined line never
+ * shares a value or a merge tag with the line it came from. */
+function freshEntryKeys(
+  entries: FieldEntry[],
+  taken: TemplateField[],
+  fieldKey: string,
+): FieldEntry[] {
+  const own = [fieldKey];
+  return entries.map((e) => {
+    const key = suggestFieldKey(e.label, taken, own);
+    own.push(key);
+    return { ...e, key };
+  });
+}
+
 /** Materialize the clipboard as brand-new fields: fresh ids, unique labels
  * and merge tags (never a duplicate tag), painted on top. Without `at`, each
  * successive paste lands at a growing small offset; with `at` (context-menu
@@ -462,11 +480,13 @@ export function pasteFromClipboard(
   const accumulated = [...existing];
   return clipboard.map((src) => {
     const label = uniqueLabel(src.label, accumulated);
+    const fieldKey = suggestFieldKey(label, accumulated);
     const field: TemplateField = {
       ...structuredClone(src),
       id: newId(),
       label,
-      fieldKey: suggestFieldKey(label, accumulated),
+      fieldKey,
+      ...(src.entries ? { entries: freshEntryKeys(src.entries, accumulated, fieldKey) } : {}),
       x: at ? Math.round(at.x + (src.x - minX)) : src.x + offset,
       y: at ? Math.round(at.y + (src.y - minY)) : src.y + offset,
       zIndex: ++z,
@@ -487,11 +507,13 @@ export function duplicateFields(
   const accumulated = [...existing];
   return targets.map((src) => {
     const label = uniqueLabel(src.label, accumulated);
+    const fieldKey = suggestFieldKey(label, accumulated);
     const field: TemplateField = {
       ...structuredClone(src),
       id: newId(),
       label,
-      fieldKey: suggestFieldKey(label, accumulated),
+      fieldKey,
+      ...(src.entries ? { entries: freshEntryKeys(src.entries, accumulated, fieldKey) } : {}),
       x: src.x + 16,
       y: src.y + 16,
       zIndex: ++z,
@@ -624,11 +646,30 @@ export function clearStyleClipboard(): void {
  * preview fills the canvas with. Bounded by maxLength when set; otherwise a
  * long-but-plausible sample so the admin still sees the failure shape. */
 export function worstCaseText(field: TemplateField): string {
+  return worstCaseSample(field.maxLength ?? (field.type === "multiline" ? 240 : 80));
+}
+
+function worstCaseSample(target: number): string {
   const sample = "The quick brown fox jumps over the lazy dog and keeps right on running";
-  const target = field.maxLength ?? (field.type === "multiline" ? 240 : 80);
   let out = sample;
   while (out.length < target) out = `${out} ${sample}`;
   return out.slice(0, target).trimEnd();
+}
+
+/** The values that fill a field with its longest entry: the worst-case
+ * text under its key or, for a joined line, shared out across its entries,
+ * so the line they join to is about as long. */
+export function worstCaseFieldValues(field: TemplateField): FieldValues {
+  const entries = joinedEntries(field);
+  if (!entries) return { [field.fieldKey]: worstCaseText(field) };
+  const target = worstCaseText(field).length;
+  const room = Math.max(entries.length, target - joinerOf(field).length * (entries.length - 1));
+  const out: FieldValues = {};
+  entries.forEach((e, i) => {
+    const share = Math.floor(room / entries.length) + (i < room % entries.length ? 1 : 0);
+    out[e.key] = worstCaseSample(share);
+  });
+  return out;
 }
 
 /** Fixed image element from a pasted or dropped file: box at the image's
@@ -709,6 +750,8 @@ export function fixedPatch(field: TemplateField, fixed: boolean): Partial<Templa
       optional: undefined,
       placeholder: undefined,
       maxLength: undefined,
+      entries: undefined,
+      joiner: undefined,
     };
   }
   const isText = field.type === "text" || field.type === "multiline";
@@ -757,4 +800,138 @@ export function withImagePosition(
   if (edit.y !== undefined) r = { ...r, y: edit.y / 100 };
   const clamp = (v: number) => Math.max(-MAX_SPAN, Math.min(MAX_SPAN, v));
   return { ...r, x: clamp(r.x), y: clamp(r.y) };
+}
+
+// ---------------------------------------------------------------------------
+// Joined lines: a text field filled as entries (templates/joinedLine)
+// ---------------------------------------------------------------------------
+
+/** A key for an entry named `label`: unique among the template's field
+ * keys and entry keys, this field's own included, except the entry at
+ * `except` (the one being renamed). */
+function mintEntryKey(
+  label: string,
+  field: TemplateField,
+  fields: TemplateField[],
+  except?: number,
+): string {
+  const own = [
+    field.fieldKey,
+    ...(field.entries ?? []).filter((_, i) => i !== except).map((e) => e.key),
+  ];
+  return suggestFieldKey(
+    label,
+    fields.filter((f) => f.id !== field.id),
+    own,
+  );
+}
+
+/** Add entries: the field as it stands becomes the first entry (its name
+ * and placeholder), and a second waits to be named. */
+export function addEntriesPatch(
+  field: TemplateField,
+  fields: TemplateField[],
+): Partial<TemplateField> {
+  const first = { key: mintEntryKey(field.label, field, fields), label: field.label };
+  const withFirst: TemplateField = { ...field, entries: [first] };
+  const second = { key: mintEntryKey("Entry 2", withFirst, fields), label: "Entry 2" };
+  return {
+    entries: [
+      { ...first, ...(field.placeholder ? { placeholder: field.placeholder } : {}) },
+      second,
+    ],
+    placeholder: undefined,
+  };
+}
+
+/** One more entry at the end, ready to be named. */
+export function addEntryPatch(
+  field: TemplateField,
+  fields: TemplateField[],
+): Partial<TemplateField> {
+  const entries = field.entries ?? [];
+  const label = `Entry ${entries.length + 1}`;
+  return { entries: [...entries, { key: mintEntryKey(label, field, fields), label }] };
+}
+
+/** Rename an entry: its key follows the name, as a field's does. */
+export function renameEntryPatch(
+  field: TemplateField,
+  fields: TemplateField[],
+  index: number,
+  label: string,
+): Partial<TemplateField> {
+  const entries = (field.entries ?? []).map((e, i) =>
+    i === index ? { ...e, label, key: mintEntryKey(label, field, fields, index) } : e,
+  );
+  return { entries };
+}
+
+/** Make a field required or not (the Form tab's Required). A joined line
+ * every entry of which is optional can be left empty however the field is
+ * set, so making it required makes its entries required again. */
+export function requiredPatch(field: TemplateField, required: boolean): Partial<TemplateField> {
+  if (!required) return { optional: true };
+  const entries = field.entries;
+  if (!entries || entries.length < 2 || !entries.every((e) => e.optional)) {
+    return { optional: undefined };
+  }
+  return {
+    optional: undefined,
+    entries: entries.map((e) => {
+      const next = { ...e };
+      delete next.optional;
+      return next;
+    }),
+  };
+}
+
+/** Change an entry's placeholder or whether it is optional. */
+export function setEntryPatch(
+  field: TemplateField,
+  index: number,
+  patch: { placeholder?: string; optional?: boolean },
+): Partial<TemplateField> {
+  const entries = (field.entries ?? []).map((e, i) => {
+    if (i !== index) return e;
+    const next = { ...e, ...patch };
+    if (!next.placeholder) delete next.placeholder;
+    if (!next.optional) delete next.optional;
+    return next;
+  });
+  return { entries };
+}
+
+/** Remove an entry. With one left the field takes one value again, and the
+ * entries' joiner goes with them. */
+export function removeEntryPatch(field: TemplateField, index: number): Partial<TemplateField> {
+  const entries = (field.entries ?? []).filter((_, i) => i !== index);
+  return entries.length >= 2 ? { entries } : removeEntriesPatch({ ...field, entries });
+}
+
+/** Remove the entries: the field takes one value, with the first entry's
+ * placeholder as its own. */
+export function removeEntriesPatch(field: TemplateField): Partial<TemplateField> {
+  const first = field.entries?.[0];
+  return {
+    entries: undefined,
+    joiner: undefined,
+    placeholder: field.placeholder ?? first?.placeholder,
+  };
+}
+
+/** The caption tags an entries patch renames, old key to new, matched by
+ * position: a rename keeps the entry in its place. */
+export function renamedEntryKeys(
+  before: TemplateField,
+  patch: Partial<TemplateField>,
+): Array<[string, string]> {
+  if (!("entries" in patch) || !before.entries || !patch.entries) return [];
+  if (before.entries.length !== patch.entries.length) return [];
+  const out: Array<[string, string]> = [];
+  before.entries.forEach((e, i) => {
+    const next = patch.entries![i];
+    if (next && next.key !== e.key) out.push([e.key, next.key]);
+  });
+  return out;
 }

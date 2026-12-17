@@ -11,6 +11,16 @@ describe("problemSentence", () => {
     ).toBe("Name is 26 characters and the limit is 20.");
     expect(
       problemSentence({
+        kind: "too_long",
+        fieldKey: "role",
+        label: "Title and Organization",
+        max: 40,
+        actual: 46,
+        together: true,
+      }),
+    ).toBe("Title and Organization are 46 characters together and the limit is 40.");
+    expect(
+      problemSentence({
         kind: "not_an_option",
         fieldKey: "city",
         label: "City",

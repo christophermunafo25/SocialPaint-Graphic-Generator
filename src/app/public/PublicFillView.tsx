@@ -33,6 +33,9 @@ export interface PublicFillViewProps {
   lookId: string | null;
   onSelectLook(id: string): void;
   formFields: TemplateField[];
+  /** The member fields the look shows, a joined line once, as it paints:
+   * the post preview reads who posted it from these. */
+  lineFields: TemplateField[];
   onValueChange(fieldKey: string, value: string): void;
   maxLengthFor(field: TemplateField): number | undefined;
   errors: Record<string, string | undefined>;
@@ -64,6 +67,7 @@ export function PublicFillView({
   lookId,
   onSelectLook,
   formFields,
+  lineFields,
   onValueChange,
   maxLengthFor,
   errors,
@@ -79,7 +83,7 @@ export function PublicFillView({
   /** Below 1024 Download is the Action bar's (Phone/Fill, 2054:459). */
   const narrow = useNarrowViewport();
   const looks = template.variants ?? [];
-  const author = useMemo(() => postAuthor(formFields, values), [formFields, values]);
+  const author = useMemo(() => postAuthor(lineFields, values), [lineFields, values]);
   const ratio = template.canvasWidth / template.canvasHeight;
 
   return (

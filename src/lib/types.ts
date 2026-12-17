@@ -327,6 +327,20 @@ export interface FieldConstraints {
   vertical?: VerticalConstraint;
 }
 
+/** One entry of a joined line (TemplateField.entries): a value the member
+ * fills on its own. */
+export interface FieldEntry {
+  /** Where the value lives in FieldValues, and its merge tag: a slug like a
+   * fieldKey, unique among the template's fieldKeys and entry keys. */
+  key: string;
+  /** What the member form calls it. */
+  label: string;
+  placeholder?: string;
+  /** The member may leave it empty, and it drops out with its joiner. A
+   * field marked optional makes every entry optional. */
+  optional?: boolean;
+}
+
 /** Per-corner radius for image fields (px, canvas space). Uniform radius is
  * simply all four corners equal — the builder's link toggle edits them
  * together. */
@@ -462,6 +476,16 @@ export interface TemplateField {
   aspectRatio?: number;
   options?: string[];
   placeholder?: string;
+  /** Text fields only: a joined line. The member fills each entry on its
+   * own, and the field paints the entries that hold text, in order, joined
+   * by `joiner`, as one text: one box, one fit, one style. An entry's value
+   * lives in FieldValues under the entry's key, never under the field's own
+   * fieldKey, whose merge tag reads the joined line. An empty entry drops
+   * out with its joiner. Absent, or fewer than two entries: the field takes
+   * one value, as always (see templates/joinedLine). */
+  entries?: FieldEntry[];
+  /** What joins a joined line's entries. Absent: ", " (DEFAULT_JOINER). */
+  joiner?: string;
   /** Legacy column, never read. Requiredness is isRequiredField. */
   required?: boolean;
   /** The admin marked this member field optional: the member may leave it

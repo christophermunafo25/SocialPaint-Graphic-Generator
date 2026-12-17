@@ -27,6 +27,7 @@ import {
   type LayoutOptions,
 } from "../render/layout";
 import { plateRoom, type PlacedElement } from "../render/plateRoom";
+import { memberValue, withLineText } from "../templates/joinedLine";
 
 /** How one proposed value sits in its box:
  *  - "fits": nothing to do.
@@ -211,7 +212,7 @@ function fitsWith(
   if (overflowsAlone(schema, field, style, text, measure, rooms)) return false;
   const groups = containingGroups(schema, field.fieldKey);
   if (groups.length === 0) return true;
-  const layout = computeLayout(schema, { ...values, [field.fieldKey]: text }, kit, measure, opts);
+  const layout = computeLayout(schema, withLineText(field, values, text), kit, measure, opts);
   return groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true);
 }
 
@@ -320,7 +321,8 @@ export function measureProposal(
   for (const field of schema.fields) {
     if (field.static) continue;
     if (field.type !== "text" && field.type !== "multiline") continue;
-    const value = values[field.fieldKey];
+    // A joined line is measured as the line its entries join to.
+    const value = memberValue(field, values);
     if (typeof value !== "string" || !value) continue;
 
     const style = resolveFieldStyle(field, kit);

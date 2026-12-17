@@ -183,4 +183,19 @@ describe("fieldKindLine", () => {
       fieldKindLine(field({ type: "select", options: ["Full time", "Part time", "Contract"] })),
     ).toBe("Choice of Full time, Part time or Contract");
   });
+
+  it("names a joined line's entries", () => {
+    expect(
+      fieldKindLine(
+        field({
+          type: "text",
+          maxLength: 40,
+          entries: [
+            { key: "title", label: "Title" },
+            { key: "organization", label: "Organization" },
+          ],
+        }),
+      ),
+    ).toBe("Title and Organization on one line · up to 40 characters");
+  });
 });

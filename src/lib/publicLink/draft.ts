@@ -12,6 +12,7 @@
 // resume.
 
 import type { FieldValues, TemplateField } from "../types";
+import { withEntryFields } from "../templates/entryFields";
 
 const PREFIX = "sp-public-fill:";
 
@@ -38,9 +39,14 @@ function keyFor(token: string): string {
 }
 
 /** Which of a template's fields are worth persisting: everything a visitor
- * typed or chose. Image fields hold data URLs and are deliberately excluded. */
+ * typed or chose, a joined line's entries each under its own key. Image
+ * fields hold data URLs and are deliberately excluded. */
 export function draftableKeys(fields: TemplateField[]): Set<string> {
-  return new Set(fields.filter((f) => !f.static && f.type !== "image").map((f) => f.fieldKey));
+  return new Set(
+    withEntryFields(fields)
+      .filter((f) => !f.static && f.type !== "image")
+      .map((f) => f.fieldKey),
+  );
 }
 
 /** Does this template have anything a draft could hold? A template that is

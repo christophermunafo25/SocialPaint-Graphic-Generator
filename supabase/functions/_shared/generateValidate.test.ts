@@ -1604,3 +1604,179 @@ describe("factsSection", () => {
     );
   });
 });
+
+describe("a joined line (migration 0055)", () => {
+  const templateRow = {
+    id: "t8",
+    name: "Speaker card",
+    description: null,
+    category: "Events",
+    tags: [],
+    canvas_width: 1200,
+    canvas_height: 1200,
+  };
+  const role = {
+    field_key: "role",
+    label: "Role",
+    type: "text",
+    is_static: null,
+    is_optional: null,
+    max_length: 30,
+    placeholder: null,
+    options: null,
+    entries: [
+      { key: "title", label: "Title", placeholder: "Founder" },
+      { key: "organization", label: "Organization", optional: true },
+      { key: 7, label: "Not an entry" },
+    ],
+    joiner: " | ",
+  };
+  const c = candidateFromRows(templateRow, [role]);
+
+  it("is written entry by entry, each marked with the line it shares", () => {
+    expect(c.fields).toEqual([
+      {
+        fieldKey: "title",
+        label: "Title",
+        type: "text",
+        optional: undefined,
+        maxLength: 30,
+        placeholder: "Founder",
+        line: "Title | Organization",
+      },
+      {
+        fieldKey: "organization",
+        label: "Organization",
+        type: "text",
+        optional: true,
+        maxLength: 30,
+        placeholder: undefined,
+        line: "Title | Organization",
+      },
+    ]);
+    const view = modelCandidates([c]);
+    expect("lines" in view[0]).toBe(false);
+    expect(view[0].fields.map((f) => f.fieldKey)).toEqual(["title", "organization"]);
+  });
+
+  it("reads a row without entries, or with one, as a plain field", () => {
+    const plain = candidateFromRows(templateRow, [
+      { ...role, entries: undefined },
+      { ...role, field_key: "one", entries: [{ key: "a", label: "A" }] },
+    ]);
+    expect(plain.fields.map((f) => f.fieldKey)).toEqual(["role", "one"]);
+    expect(plain.lines).toBeUndefined();
+  });
+
+  it("holds the entries together to the line's limit, joiners included", () => {
+    const fits = validateGeneration(
+      output([
+        proposed({
+          templateId: "t8",
+          values: [
+            { fieldKey: "title", value: "Founder" },
+            { fieldKey: "organization", value: "Acme Studio Labs" },
+          ],
+        }),
+      ]),
+      [c],
+      1,
+    );
+    expect(fits.proposals[0].values).toEqual({
+      title: "Founder",
+      organization: "Acme Studio Labs",
+    });
+    expect(() =>
+      validateGeneration(
+        output([
+          proposed({
+            templateId: "t8",
+            values: [
+              { fieldKey: "title", value: "Founder and chief" },
+              { fieldKey: "organization", value: "Acme Studio Labs" },
+            ],
+          }),
+        ]),
+        [c],
+        1,
+      ),
+    ).toThrow("the values for Title and Organization are 36 characters together on one line");
+  });
+
+  it("refuses member details whose entries run past the line's limit together", () => {
+    expect(() =>
+      resolveDetails(
+        [
+          { fieldKey: "title", value: "Founder and chief" },
+          { fieldKey: "organization", value: "Acme Studio Labs" },
+        ],
+        c,
+      ),
+    ).toThrow("details for Title and Organization must be at most 30 characters together.");
+    const details = resolveDetails(
+      [
+        { fieldKey: "title", value: "Founder" },
+        { fieldKey: "organization", value: "Acme Studio Labs" },
+      ],
+      c,
+    );
+    const out = validateGeneration(
+      output([proposed({ templateId: "t8", values: [] })]),
+      [c],
+      1,
+      details,
+    );
+    expect(out.proposals[0].values).toEqual({
+      title: "Founder",
+      organization: "Acme Studio Labs",
+    });
+  });
+
+  it("keeps the member's entries and holds the model's to the room they leave", () => {
+    const details = resolveDetails([{ fieldKey: "title", value: "Founder and chief" }], c);
+    const run = (organization: string) =>
+      validateGeneration(
+        output([
+          proposed({
+            templateId: "t8",
+            values: [
+              { fieldKey: "title", value: "CEO" },
+              { fieldKey: "organization", value: organization },
+            ],
+          }),
+        ]),
+        [c],
+        1,
+        details,
+      );
+    expect(() => run("Acme Studio Labs")).toThrow(
+      "Title and Organization share 30 characters on one line, and the member's Title takes 20 of them, joiners included. Write Organization in at most 10 characters, or leave it out.",
+    );
+    expect(run("Acme").proposals[0].values).toEqual({
+      title: "Founder and chief",
+      organization: "Acme",
+    });
+  });
+
+  it("drops the model's entries when the member's leave them no room", () => {
+    const details = resolveDetails(
+      [{ fieldKey: "title", value: "Founder and chief executive" }],
+      c,
+    );
+    const out = validateGeneration(
+      output([
+        proposed({
+          templateId: "t8",
+          values: [{ fieldKey: "organization", value: "Acme" }],
+        }),
+      ]),
+      [c],
+      1,
+      details,
+    );
+    expect(out.proposals[0].values).toEqual({ title: "Founder and chief executive" });
+    expect(out.warnings).toContain(
+      "Proposal 1: dropped the values for Organization. The member's Title fills the 30 characters Title and Organization share.",
+    );
+  });
+});

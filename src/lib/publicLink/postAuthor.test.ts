@@ -81,3 +81,22 @@ describe("postAuthor", () => {
     expect(postAuthor([], {}).titlePlaceholder).toBeNull();
   });
 });
+
+describe("postAuthor on a joined line", () => {
+  const credit = field("credit", {
+    label: "Credit",
+    entries: [
+      { key: "job_title", label: "Title", placeholder: "Founder" },
+      { key: "organization", label: "Organization", placeholder: "Acme" },
+    ],
+  });
+
+  it("finds the line by its entries' names and reads it whole", () => {
+    expect(authorFields([credit]).title).toBe(credit);
+    expect(postAuthor([credit], { job_title: "CEO", organization: "Acme" })).toMatchObject({
+      title: "CEO, Acme",
+      titlePlaceholder: "Founder, Acme",
+    });
+    expect(postAuthor([credit], { organization: "Acme" }).title).toBe("Acme");
+  });
+});

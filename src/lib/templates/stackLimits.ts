@@ -33,6 +33,7 @@ import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyl
 import { boxLimit, nameList, pillLimit } from "../figma/importLimits";
 import { BUDGET_MARGIN, fitsInContext, type MeasurableSchema } from "../generate/measureProposal";
 import { limitSample } from "./publishChecks";
+import { withLineText } from "./joinedLine";
 
 /** A pill whose limit a new stack lifts. */
 export interface RaisedLimit {
@@ -122,16 +123,16 @@ export function limitsRaisedByStack(
     if (f.static || measured.has(f.id)) continue;
     if (f.type !== "text" && f.type !== "multiline") continue;
     const limit = resolveFieldStyle(f, kit).maxLength;
-    if (limit && limit > 0) held[f.fieldKey] = limitSample(f, limit);
+    if (limit && limit > 0) Object.assign(held, withLineText(f, {}, limitSample(f, limit)));
   }
 
   // Every pill at `length` characters of its own copy at once (a pill that
   // already holds more, or is capped lower, at that instead).
   const lengthAt = (c: Candidate, length: number) => Math.max(c.limit, Math.min(length, c.ceiling));
   const fitsAt = (length: number): boolean => {
-    const values: FieldValues = { ...held };
+    let values: FieldValues = { ...held };
     for (const c of candidates)
-      values[c.field.fieldKey] = limitSample(c.field, lengthAt(c, length));
+      values = withLineText(c.field, values, limitSample(c.field, lengthAt(c, length)));
     return candidates.every((c) =>
       fitsInContext(
         after,

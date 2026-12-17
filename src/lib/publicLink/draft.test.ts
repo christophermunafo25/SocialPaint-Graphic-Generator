@@ -63,6 +63,19 @@ describe("draftableKeys", () => {
   });
 });
 
+describe("draftableKeys on a joined line", () => {
+  it("keeps each entry under its own key, never the line's", () => {
+    const role = field({
+      fieldKey: "role",
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    });
+    expect([...draftableKeys([role])]).toEqual(["title", "organization"]);
+  });
+});
+
 describe("hasDraftableFields", () => {
   it("is false when a template is nothing but a photo", () => {
     // The page promises resume only when there is something to resume.

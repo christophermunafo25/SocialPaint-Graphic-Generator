@@ -22,6 +22,8 @@ import { ActionBar } from "./ActionBar";
 import { Sheet } from "./Sheet";
 import { TouchList, TouchRow } from "./TouchRow";
 import { usePhoneHeader } from "./phoneChrome";
+import { setEntryPatch } from "../builder/fieldOps";
+import { joinedEntries } from "@/lib/templates/joinedLine";
 
 /** The longest value a row shows; the Sheet holds the whole of it. */
 const ROW_VALUE_MAX = 22;
@@ -30,20 +32,50 @@ const shortValue = (text: string) =>
   text.length > ROW_VALUE_MAX ? `${text.slice(0, ROW_VALUE_MAX - 1).trimEnd()}…` : text;
 
 /** What quick edit can change on a field: the words of a text field (its
- * placeholder, or a fixed text's value) and a fixed image. Layout, sizes,
- * layers and styles stay on the desktop builder. */
+ * placeholder, or a fixed text's value; a joined line's are its entries'
+ * placeholders, a row each) and a fixed image. Layout, sizes, layers and
+ * styles stay on the desktop builder. */
 type Editable =
-  | { field: TemplateField; kind: "text"; key: "staticValue" | "placeholder"; value: string }
-  | { field: TemplateField; kind: "image"; value: string };
+  | {
+      id: string;
+      field: TemplateField;
+      kind: "text";
+      label: string;
+      value: string;
+      /** The change that writes `text` to the field. */
+      patch(text: string): Partial<TemplateField>;
+    }
+  | { id: string; field: TemplateField; kind: "image"; value: string };
 
 function editables(fields: TemplateField[]): Editable[] {
   const out: Editable[] = [];
   for (const field of fields) {
     if (field.type === "text" || field.type === "multiline") {
+      const entries = joinedEntries(field);
+      if (entries) {
+        entries.forEach((e, i) =>
+          out.push({
+            id: `${field.id}:${e.key}`,
+            field,
+            kind: "text",
+            label: e.label,
+            value: e.placeholder ?? "",
+            patch: (text) => setEntryPatch(field, i, { placeholder: text }),
+          }),
+        );
+        continue;
+      }
       const key = field.static ? "staticValue" : "placeholder";
-      out.push({ field, kind: "text", key, value: field[key] ?? "" });
+      out.push({
+        id: field.id,
+        field,
+        kind: "text",
+        label: field.label,
+        value: field[key] ?? "",
+        patch: (text) => ({ [key]: text }),
+      });
     } else if (field.type === "image" && field.static) {
-      out.push({ field, kind: "image", value: field.staticValue ?? "" });
+      out.push({ id: field.id, field, kind: "image", value: field.staticValue ?? "" });
     }
   }
   return out;
@@ -160,7 +192,7 @@ export function QuickEdit({
     );
   }
 
-  const editingRow = rows.find((r) => r.field.id === editing) ?? null;
+  const editingRow = rows.find((r) => r.id === editing) ?? null;
 
   /** A fixed element's value the chosen variation overrides is written to
    * that variation; everything else to the field itself. */
@@ -194,11 +226,11 @@ export function QuickEdit({
 
   const openText = (row: Editable) => {
     setText(row.value);
-    setEditing(row.field.id);
+    setEditing(row.id);
   };
   const doneText = () => {
     if (editingRow?.kind === "text" && text !== editingRow.value) {
-      writeField(editingRow.field.id, { [editingRow.key]: text });
+      writeField(editingRow.field.id, editingRow.patch(text));
     }
     setEditing(null);
   };
@@ -309,13 +341,13 @@ export function QuickEdit({
             <TouchList framed>
               {rows.map((row) => (
                 <TouchRow
-                  key={row.field.id}
+                  key={row.id}
                   ref={(el) => {
-                    if (el) rowRefs.current.set(row.field.id, el);
-                    else rowRefs.current.delete(row.field.id);
+                    if (el) rowRefs.current.set(row.id, el);
+                    else rowRefs.current.delete(row.id);
                   }}
                   icon={row.kind === "text" ? TextIcon : ImageIcon}
-                  label={row.field.label}
+                  label={row.kind === "text" ? row.label : row.field.label}
                   value={row.kind === "text" ? shortValue(row.value) : row.value ? "Image" : "Add"}
                   onClick={() =>
                     row.kind === "text" ? openText(row) : setChoosingImage(row.field.id)
@@ -342,12 +374,12 @@ export function QuickEdit({
       <Sheet
         open={editingRow?.kind === "text"}
         onOpenChange={(open) => !open && setEditing(null)}
-        title={editingRow?.field.label ?? ""}
+        title={editingRow?.kind === "text" ? editingRow.label : ""}
         kind="field"
         returnFocus={{ current: editing ? (rowRefs.current.get(editing) ?? null) : null }}
       >
         <TextArea
-          aria-label={editingRow?.field.label ?? "Text"}
+          aria-label={editingRow?.kind === "text" ? editingRow.label : "Text"}
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={4}

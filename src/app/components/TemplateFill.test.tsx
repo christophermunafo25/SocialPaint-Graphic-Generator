@@ -54,11 +54,11 @@ const TEMPLATE: TemplateSchema = {
   updatedAt: T0,
 };
 
-function FillPage() {
+function FillPage({ template = TEMPLATE }: { template?: TemplateSchema }) {
   const [values, setValues] = useState<FieldValues>({});
   return (
     <TemplateFill
-      template={TEMPLATE}
+      template={template}
       brandKit={null}
       values={values}
       onValuesChange={setValues}
@@ -69,6 +69,59 @@ function FillPage() {
 
 afterEach(() => {
   exportGate.wait = null;
+});
+
+// A joined line (migration 0055): Title and Organization, 20 characters
+// between them, joiners included.
+const SPEAKER: TemplateSchema = {
+  ...TEMPLATE,
+  fields: [
+    field("role", {
+      maxLength: 20,
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    }),
+  ],
+  captionTemplate: "{role}",
+};
+
+describe("TemplateFill, a joined line", () => {
+  it("lets each entry take the line's limit and says when they run past it together", async () => {
+    render(<FillPage template={SPEAKER} />);
+    const title = screen.getByLabelText("Title");
+    const organization = screen.getByLabelText("Organization");
+    expect(title.getAttribute("maxlength")).toBe("20");
+    expect(organization.getAttribute("maxlength")).toBe("20");
+    await userEvent.type(title, "Chief of staff");
+    await userEvent.type(organization, "Northwind");
+    // Said on the entry being typed, as it happens.
+    expect(organization.getAttribute("aria-invalid")).toBe("true");
+    expect(title.getAttribute("aria-invalid")).not.toBe("true");
+    expect(
+      screen.getByText("Title and Organization are 25 characters together and the limit is 20."),
+    ).toBeTruthy();
+    // Download waits, and takes the person to it.
+    await userEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(screen.queryByRole("button", { name: "Download again" })).toBeNull();
+    expect(document.activeElement).toBe(organization);
+    await userEvent.clear(organization);
+    await userEvent.type(organization, "Acme");
+    expect(organization.getAttribute("aria-invalid")).not.toBe("true");
+    await userEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(await screen.findByRole("button", { name: "Download again" })).toBeTruthy();
+  });
+
+  it("counts an entry of spaces as empty", async () => {
+    render(<FillPage template={SPEAKER} />);
+    const title = screen.getByLabelText("Title");
+    await userEvent.type(title, "   ");
+    await userEvent.type(screen.getByLabelText("Organization"), "Acme");
+    await userEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(title.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Download again" })).toBeNull();
+  });
 });
 
 describe("TemplateFill, the fill page", () => {

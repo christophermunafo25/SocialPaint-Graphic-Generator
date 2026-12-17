@@ -249,6 +249,44 @@ Guardrails:
   load; nothing sets it.
 - `placeholder` — ghost text in the form and on the canvas preview.
 
+Joined lines (migration 0055, CJ 2026-12-16):
+
+- `entries` — `{ key, label, placeholder?, optional? }[]`. Two or more on a
+  text or multiline field that is not fixed make it a joined line: the
+  member fills each entry in its own input, and the graphic paints the
+  entries that hold text, in order, as one text with one fit. An empty
+  entry drops out with its joiner, so "Founder" alone never trails a
+  comma. Fewer than two entries, or a fixed field, keeps the field a single
+  value. The logic lives in `src/lib/templates/joinedLine.ts`, mirrored
+  byte for byte in `supabase/functions/_shared/joinedLine.ts`.
+  - Values: each entry's value is stored under its `key`, never under the
+    line's `fieldKey`. Entry keys share the field-key namespace (they are
+    caption tags too), so `suggestFieldKey` and `keyTaken` count them, and
+    copies get fresh ones.
+  - Placeholder: the entries' placeholders (or labels) joined. The field's
+    own `placeholder` is unused while it has entries.
+  - Requiredness: required unless the field is `optional` or every entry
+    is; it then asks for each entry not marked optional. An entry of
+    spaces alone counts as empty (`filledIn`).
+  - `maxLength` holds the joined text, joiners included, and the entries
+    share it. No entry's input takes more than the line's limit, and every
+    form checks the entries together (`lineLimitErrors`): past the limit,
+    the last entry holding text says "Title and Organization are 52
+    characters together and the limit is 40." and Download waits. Bulk
+    fill words it the same way. The template chat's interview refuses an
+    answer that takes the line past it and says how much room is left.
+    Generate's server refuses member details past it, keeps the member's
+    entries as typed, and holds the model's to the room they leave,
+    dropping them when there is none.
+  - Caption: `{fieldKey}` merges to the joined line, and each entry's
+    `{key}` to that entry alone.
+  - Forms, bulk fill, the chats and Generate see the entries as single-line
+    text fields (`withEntryFields` in `src/lib/templates/entryFields.ts`;
+    `candidateFromRows` on the server), so everything that asks for a value
+    asks for each entry.
+- `joiner` — what joins the entries. Absent is `", "`. The builder offers
+  comma, middle dot, bar, slash and space.
+
 Identity:
 
 - `fieldKey` — stable human slug (`team_name`) used by caption merge tags.

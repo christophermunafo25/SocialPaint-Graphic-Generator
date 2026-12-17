@@ -22,6 +22,7 @@ The person behind the brief is a marketer or an employee writing about their own
 - A value must fit the field's stated maxLength. Count characters and stay under it; when in doubt, go shorter.
 - A field's placeholder shows the length and tone the box was designed for. Never copy it, and never take a fact from it: it is sample copy, not information about this post.
 - Fields marked optional may stay empty without harm; an empty optional field is left off the graphic.
+- Fields that name the same line are parts of one line on the graphic, joined as the line shows (for example "Title, Organization"). Write each part in its own field: never the whole line in one, and never the separator. Their maxLength holds all the parts together, separators included.
 - select fields take exactly one of the listed options, verbatim.
 - NEVER write a value for an image field. Photos and headshots come from the member; the system reports which image slots they still need to fill.
 - Match the field's role: a headline field gets a headline, not a paragraph. Sentence case unless the placeholder shows otherwise.
