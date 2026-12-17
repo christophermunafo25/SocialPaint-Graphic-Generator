@@ -1,5 +1,10 @@
 {
   "chromium": {
+    "GET https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&display=swap": {
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "file": "b78ecbdf2ce0dd32.css"
+    },
     "GET https://fonts.googleapis.com/css2?family=Bricolage+Grotesque+Heading:wght@600&display=swap": {
       "status": 400,
       "contentType": "text/html; charset=utf-8",
@@ -14,6 +19,11 @@
       "status": 200,
       "contentType": "text/css; charset=utf-8",
       "file": "573733274e0d4d90.css"
+    },
+    "GET https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&display=swap": {
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "file": "190e0c14e8bc050b.css"
     },
     "GET https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap": {
       "status": 200,
@@ -60,6 +70,26 @@
       "contentType": "text/css; charset=utf-8",
       "file": "c0edb91c877d7e99.css"
     },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebegJo02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "fe7198fd84c5c4ca.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebelJo02SuCgQ.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "01f7eaf19d4ced48.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebem5o02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "c0f8cf38eec379d4.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebempo02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "088dfcabca6df2f7.woff2"
+    },
     "GET https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgsAXHNlYzg.woff2": {
       "status": 200,
       "contentType": "font/woff2",
@@ -89,6 +119,16 @@
       "status": 200,
       "contentType": "font/woff2",
       "file": "ca434d24cfdf35f0.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/instrumentsans/v4/pximypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr-yp2JGEJOH9npST3-Tf8kywN2u7ZWwUbNA.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "6daf7668fef1c5aa.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/instrumentsans/v4/pximypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr-yp2JGEJOH9npST3-TfykywN2u7ZWwU.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "c9a822fb921b4c65.woff2"
     },
     "GET https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2": {
       "status": 200,
@@ -327,6 +367,11 @@
     }
   },
   "firefox": {
+    "GET https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&display=swap": {
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "file": "b78ecbdf2ce0dd32.css"
+    },
     "GET https://fonts.googleapis.com/css2?family=Bricolage+Grotesque+Heading:wght@600&display=swap": {
       "status": 400,
       "contentType": "text/html; charset=utf-8",
@@ -341,6 +386,11 @@
       "status": 200,
       "contentType": "text/css; charset=utf-8",
       "file": "573733274e0d4d90.css"
+    },
+    "GET https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&display=swap": {
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "file": "190e0c14e8bc050b.css"
     },
     "GET https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap": {
       "status": 200,
@@ -387,6 +437,26 @@
       "contentType": "text/css; charset=utf-8",
       "file": "c0edb91c877d7e99.css"
     },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebegJo02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "fe7198fd84c5c4ca.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebelJo02SuCgQ.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "01f7eaf19d4ced48.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebem5o02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "c0f8cf38eec379d4.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebempo02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "088dfcabca6df2f7.woff2"
+    },
     "GET https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgsAXHNlYzg.woff2": {
       "status": 200,
       "contentType": "font/woff2",
@@ -416,6 +486,16 @@
       "status": 200,
       "contentType": "font/woff2",
       "file": "ca434d24cfdf35f0.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/instrumentsans/v4/pximypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr-yp2JGEJOH9npST3-Tf8kywN2u7ZWwUbNA.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "6daf7668fef1c5aa.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/instrumentsans/v4/pximypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr-yp2JGEJOH9npST3-TfykywN2u7ZWwU.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "c9a822fb921b4c65.woff2"
     },
     "GET https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2": {
       "status": 200,
@@ -654,6 +734,11 @@
     }
   },
   "webkit": {
+    "GET https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&display=swap": {
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "file": "b78ecbdf2ce0dd32.css"
+    },
     "GET https://fonts.googleapis.com/css2?family=Bricolage+Grotesque+Heading:wght@600&display=swap": {
       "status": 400,
       "contentType": "text/html; charset=utf-8",
@@ -668,6 +753,11 @@
       "status": 200,
       "contentType": "text/css; charset=utf-8",
       "file": "573733274e0d4d90.css"
+    },
+    "GET https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&display=swap": {
+      "status": 200,
+      "contentType": "text/css; charset=utf-8",
+      "file": "190e0c14e8bc050b.css"
     },
     "GET https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap": {
       "status": 200,
@@ -714,6 +804,26 @@
       "contentType": "text/css; charset=utf-8",
       "file": "c0edb91c877d7e99.css"
     },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebegJo02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "fe7198fd84c5c4ca.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebelJo02SuCgQ.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "01f7eaf19d4ced48.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebem5o02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "c0f8cf38eec379d4.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/baijamjuree/v13/LDIqapSCOBt_aeQQ7ftydoa0gebempo02SuCgcva.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "088dfcabca6df2f7.woff2"
+    },
     "GET https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgsAXHNlYzg.woff2": {
       "status": 200,
       "contentType": "font/woff2",
@@ -743,6 +853,16 @@
       "status": 200,
       "contentType": "font/woff2",
       "file": "ca434d24cfdf35f0.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/instrumentsans/v4/pximypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr-yp2JGEJOH9npST3-Tf8kywN2u7ZWwUbNA.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "6daf7668fef1c5aa.woff2"
+    },
+    "GET https://fonts.gstatic.com/s/instrumentsans/v4/pximypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr-yp2JGEJOH9npST3-TfykywN2u7ZWwU.woff2": {
+      "status": 200,
+      "contentType": "font/woff2",
+      "file": "c9a822fb921b4c65.woff2"
     },
     "GET https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2": {
       "status": 200,
