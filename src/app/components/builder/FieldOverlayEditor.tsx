@@ -20,6 +20,7 @@ import {
   DEFAULT_FILL_HEX,
   FieldBoxContent,
 } from "../SchemaRenderer";
+import { clipPathFor } from "@/lib/render/clip";
 import {
   innerShadowFrames,
   noiseEffects,
@@ -2570,6 +2571,11 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                         // Clipped to its box, unless its shadow, glow, blur or
                         // stroke paints beyond it, as it does in the export.
                         overflow: paintsBeyondBox((appearanceOf ?? same)(v)) ? "visible" : "hidden",
+                        // And to the frame of a stack that clips its content,
+                        // as the export clips it.
+                        clipPath: layout.clipRects.has(f.id)
+                          ? clipPathFor(box, layout.clipRects.get(f.id)!, v.rotation ?? 0, scale)
+                          : undefined,
                         pointerEvents: "none",
                       }}
                     >
