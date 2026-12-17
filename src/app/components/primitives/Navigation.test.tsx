@@ -76,6 +76,18 @@ describe("Avatar", () => {
     render(<Avatar initials="AS" label="Acme Studios" />);
     expect(screen.getByRole("img", { name: "Acme Studios" })).toBeTruthy();
   });
+
+  it("lays a photo over the initials and drops it if it fails", () => {
+    const { container } = render(<Avatar initials="JL" photo="https://x.test/jl.jpg" size="xl" />);
+    const avatar = container.firstElementChild as HTMLElement;
+    const img = avatar.querySelector("img")!;
+    expect(img.getAttribute("src")).toBe("https://x.test/jl.jpg");
+    expect(avatar.dataset.size).toBe("xl");
+    expect(avatar.textContent).toBe("JL");
+    fireEvent.error(img);
+    expect(avatar.querySelector("img")).toBeNull();
+    expect(avatar.dataset.photo).toBeUndefined();
+  });
 });
 
 describe("Menu", () => {
