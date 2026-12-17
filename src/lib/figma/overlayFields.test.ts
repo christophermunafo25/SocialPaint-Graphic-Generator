@@ -263,6 +263,27 @@ describe("assembleElementFields", () => {
     expect(out[1].staticValue).toBe("Join me!");
   });
 
+  it("keys a pasted joined line's entries against the draft", () => {
+    const role = {
+      ...payload.fields[0],
+      label: "Role",
+      fieldKey: "role",
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    };
+    const existing = [{ ...mkImported(1)[0], fieldKey: "title" }];
+    const [out] = assembleElementFields(
+      { ...payload, fields: [role], units: [] },
+      { x: 500, y: 500 },
+      existing,
+      { width: 1000, height: 1000 },
+    );
+    expect(out.fieldKey).toBe("role");
+    expect(out.entries!.map((e) => e.key)).toEqual(["title_2", "organization"]);
+  });
+
   it("clamps the landing so the element stays on the canvas", () => {
     const out = assembleElementFields(payload, { x: 0, y: 0 }, [], {
       width: 1000,
