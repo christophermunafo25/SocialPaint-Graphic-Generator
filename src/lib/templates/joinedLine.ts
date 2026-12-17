@@ -126,6 +126,23 @@ export function hasRequiredValues(field: JoinableField, values: Values): boolean
     : Boolean(values?.[field.fieldKey]);
 }
 
+/** Values in which a field paints exactly `text`: under its key or, for a
+ * joined line, as its first entry with the others empty. For measuring a
+ * candidate line as a whole. */
+export function withLineText(
+  field: JoinableField,
+  values: Readonly<Record<string, string>>,
+  text: string,
+): Record<string, string> {
+  const entries = joinedEntries(field);
+  if (!entries) return { ...values, [field.fieldKey]: text };
+  const next: Record<string, string> = { ...values };
+  entries.forEach((e, i) => {
+    next[e.key] = i === 0 ? text : "";
+  });
+  return next;
+}
+
 /** The most characters an entry may hold so that the joined line stays
  * within `max`: what is left after the other entries that hold text and
  * the joiners this entry would add between them. */

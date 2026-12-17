@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { BrandKit, FieldValues, TemplateSchema } from "@/lib/types";
+import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
+import { lineOfEntry, withEntryFields } from "@/lib/templates/entryFields";
+import { entryRoom } from "@/lib/templates/joinedLine";
 import { requiredError } from "@/lib/templates/fieldCopy";
 import { captionRuns, mergeCaption } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
@@ -121,18 +123,29 @@ export function TemplateFill({
   );
 
   // Fixed elements render on the graphic like any field, but nobody fills
-  // them in. Image fields drop out too when the link has uploads off.
+  // them in. Image fields drop out too when the link has uploads off. A
+  // joined line is filled as its entries, one input each.
   const formFields = useMemo(
     () =>
-      (rendered.fields ?? []).filter(
-        (f) =>
-          !f.static &&
-          f.type !== "shape" &&
-          f.type !== "icon" &&
-          (allowUploads || f.type !== "image"),
+      withEntryFields(
+        (rendered.fields ?? []).filter(
+          (f) =>
+            !f.static &&
+            f.type !== "shape" &&
+            f.type !== "icon" &&
+            (allowUploads || f.type !== "image"),
+        ),
       ),
     [rendered, allowUploads],
   );
+  /** The limit the form enforces: a bound type style's, else the field's
+   * own. An entry gets what its joined line has left. */
+  const maxLengthFor = (field: TemplateField): number | undefined => {
+    const line = lineOfEntry(rendered.fields ?? [], field.fieldKey);
+    if (!line) return resolveFieldStyle(field, brandKit).maxLength;
+    const max = resolveFieldStyle(line, brandKit).maxLength;
+    return max === undefined ? undefined : entryRoom(line, values, field.fieldKey, max);
+  };
   const missingRequired = useMemo(
     () => formFields.filter((f) => isRequiredField(f) && !values[f.fieldKey]),
     [formFields, values],
@@ -297,7 +310,7 @@ export function TemplateFill({
           onSelectLook={setVariantId}
           formFields={formFields}
           onValueChange={setValue}
-          maxLengthFor={(field) => resolveFieldStyle(field, brandKit).maxLength}
+          maxLengthFor={maxLengthFor}
           errors={errors}
           caption={template.captionTemplate ? { value: shownCaption, onChange: setCaption } : null}
           formRef={formRef}
@@ -386,7 +399,7 @@ export function TemplateFill({
           fields={formFields}
           values={values}
           onValueChange={setValue}
-          maxLengthFor={(field) => resolveFieldStyle(field, brandKit).maxLength}
+          maxLengthFor={maxLengthFor}
           errors={errors}
           caption={
             template.captionTemplate

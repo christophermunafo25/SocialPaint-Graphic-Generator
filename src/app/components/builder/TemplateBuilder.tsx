@@ -113,6 +113,7 @@ import {
   svgIntrinsicSize,
   textFieldFromPaste,
   worstCaseFieldValues,
+  renamedEntryKeys,
 } from "./fieldOps";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
 import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
@@ -1440,9 +1441,13 @@ export function TemplateBuilder({
           const prev = d.fields.find((f) => f.id === id);
           const fields = d.fields.map((f) => (f.id === id ? { ...f, ...patch } : f));
           const renamed = prev && patch.fieldKey && patch.fieldKey !== prev.fieldKey;
-          const captionTemplate = renamed
+          let captionTemplate = renamed
             ? retagCaption(d.captionTemplate, prev.fieldKey, patch.fieldKey!)
             : d.captionTemplate;
+          // A joined line's entries are tags too: a renamed entry's follow.
+          for (const [from, to] of prev ? renamedEntryKeys(prev, patch) : []) {
+            captionTemplate = retagCaption(captionTemplate, from, to);
+          }
           // Group children reference fields by fieldKey — a rename follows
           // through them exactly as it does through the caption tags.
           const layoutGroups = renamed

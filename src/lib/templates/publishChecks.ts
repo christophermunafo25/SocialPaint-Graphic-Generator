@@ -2,6 +2,7 @@ import type { BrandKit, FieldValues, TemplateField } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import { resolveFieldStyle } from "../brand/resolveStyle";
 import { fitsInContext, type MeasurableSchema } from "../generate/measureProposal";
+import { joinedPlaceholder } from "./joinedLine";
 
 /** A member text field whose character limit runs past its box. */
 export interface LimitOverflow {
@@ -15,7 +16,9 @@ const FALLBACK_SAMPLE = "Sample copy a member replaces with their own";
 /** Copy as long as a field's limit, from the designer's own placeholder:
  * real glyphs in real proportions, with real places to break. */
 export function limitSample(field: TemplateField, length: number): string {
-  const source = (field.placeholder ?? "").replace(/\s+/g, " ").trim() || FALLBACK_SAMPLE;
+  // A joined line's own copy is its entries' placeholders, joined.
+  const own = joinedPlaceholder(field) ?? field.placeholder ?? "";
+  const source = own.replace(/\s+/g, " ").trim() || FALLBACK_SAMPLE;
   let out = source;
   while (out.length < length) out += ` ${source}`;
   return out.slice(0, length);
