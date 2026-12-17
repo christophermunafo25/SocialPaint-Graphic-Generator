@@ -104,6 +104,7 @@ import {
   iconFieldFromVector,
   fixedPatch,
   isSvgSource,
+  isControlTarget,
   isTypingTarget,
   logoFieldFromAsset,
   imageFieldFromUpload,
@@ -213,6 +214,7 @@ import {
   type Axis,
 } from "./alignOps";
 import { GroupInspector } from "./GroupInspector";
+import { childrenOf, parentsOf } from "./selectDepth";
 import {
   flipPatch,
   parentStackOf,
@@ -509,6 +511,8 @@ export function TemplateBuilder({
   /** Field whose label should open for naming (a just-added element);
    * cleared as soon as the selection moves elsewhere. */
   const [focusLabelFieldId, setFocusLabelFieldId] = useState<string | null>(null);
+  /** Enter on a selected fixed text asks the canvas to edit it in place. */
+  const [editRequest, setEditRequest] = useState<{ id: string; at: number } | null>(null);
   const [menu, setMenu] = useState<{
     x: number;
     y: number;
@@ -1913,7 +1917,12 @@ export function TemplateBuilder({
         );
         return !g || isFreeGroup(g); // a stack owns its children's positions
       });
-      const groupIds = selectedGroupIds(ids);
+      // A stack places the groups inside it: those have no position to nudge.
+      const allGroups = draftRef.current.layoutGroups ?? [];
+      const groupIds = selectedGroupIds(ids).filter((gid) => {
+        const parent = parentGroupOf(gid, allGroups);
+        return !parent || isFreeGroup(parent);
+      });
       if (!movableFieldIds.length && !groupIds.length) return;
       const fields = movableFieldIds.map((id) => {
         const f = draftRef.current.fields.find((x) => x.id === id)!;
@@ -2113,6 +2122,29 @@ export function TemplateBuilder({
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
         if (dx || dy) nudgeFields(selectedIds, dx, dy);
+      } else if (
+        e.key === "Enter" &&
+        !mod &&
+        !e.altKey &&
+        selectedIds.length &&
+        !isControlTarget(e)
+      ) {
+        // As in Figma: Enter goes one level in (a group's children, or on a
+        // field what its double-click does) and Shift+Enter one level out.
+        e.preventDefault();
+        if (e.repeat) return;
+        const { fields: all, layoutGroups } = draftRef.current;
+        const allGroups = layoutGroups ?? [];
+        const inside = e.shiftKey ? undefined : childrenOf(selectedIds, all, allGroups);
+        if (e.shiftKey) setSelectedIds(parentsOf(selectedIds, all, allGroups));
+        else if (inside) {
+          if (inside.length) setSelectedIds(inside);
+        } else if (selectedIds.length === 1) {
+          const f = all.find((x) => x.id === selectedIds[0]);
+          if (f?.static && (f.type === "text" || f.type === "multiline")) {
+            setEditRequest({ id: f.id, at: Date.now() });
+          } else if (f) setFocusLabelFieldId(f.id);
+        }
       } else if (e.key === "Escape") {
         // A live tool is the first thing Escape puts down; only once Move is
         // active again does Escape mean "deselect".
@@ -3676,6 +3708,7 @@ export function TemplateBuilder({
                           setMenu({ x: pos.x, y: pos.y, fieldId, canvasPoint })
                         }
                         onRequestLabelFocus={setFocusLabelFieldId}
+                        editRequest={editRequest}
                         selectionToolbar={
                           selectedIds.length > 0 ? (
                             <SelectionToolbar

@@ -9,7 +9,6 @@ import { memberValue } from "@/lib/templates/joinedLine";
 import {
   groupFieldKeys,
   outermostGroupOf,
-  parentGroupOf,
   type LayoutResult,
   type Rect,
 } from "@/lib/render/layout";
@@ -32,6 +31,7 @@ import type { FieldEffect } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "../ErrorBoundary";
 import { PALETTE_MIME, isTypingTarget, paintOrder, type BuilderTool } from "./fieldOps";
 import { selectedFieldIds, selectedGroupIds } from "./groupOps";
+import { chainOf, clickTarget, parentOf, reorderIndex, stepIn } from "./selectDepth";
 import { cancelActiveGesture, startDrag } from "./canvasGesture";
 
 interface FieldOverlayEditorProps {
@@ -99,6 +99,9 @@ interface FieldOverlayEditorProps {
   /** Double-click on a member-editable element: the text an admin can change
    * there is its NAME, which lives in the inspector — focus it. */
   onRequestLabelFocus(fieldId: string): void;
+  /** Enter on a selected fixed text: edit it in place, as a double-click
+   * does. A new object for each press. */
+  editRequest?: { id: string; at: number } | null;
   /** Filled with the view commands while mounted, so the top bar's zoom
    * readout can drive the same code the shortcuts do. */
   apiRef?: React.MutableRefObject<CanvasViewApi | null>;
@@ -630,6 +633,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     onDropFiles,
     onContextMenu,
     onRequestLabelFocus,
+    editRequest,
     apiRef,
     onScaleChange,
     viewKey,
@@ -669,12 +673,31 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
   /** Rubber-band selection — the Move tool's meaning of a drag on empty
    * canvas, which is where every design tool puts it. */
   const [marquee, setMarquee] = useState<DrawState | null>(null);
-  /** Outlines and chips follow the pointer — twelve fields ≠ twelve chips. */
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
+  /** Outlines and chips follow the pointer — twelve fields ≠ twelve chips.
+   * What is under it: a field, or a group's frame between its children.
+   * The outline goes on what a click there would select (selectDepth.ts),
+   * so it shows the group until you are working inside it. */
+  const [hoverHit, setHoverHit] = useState<string | null>(null);
+  const hoverTarget = hoverHit === null ? null : clickTarget(hoverHit, selectedIds, fields, groups);
+  const hoveredGroupId = hoverTarget === null ? null : parseGroupChildRef(hoverTarget);
+  const hoveredId = hoverTarget !== null && hoveredGroupId === null ? hoverTarget : null;
+  /** Group frames, outermost first: a frame inside another paints over it,
+   * so a press between a nested group's children lands on that group. */
+  const framesByDepth = useMemo(
+    () =>
+      [...groups].sort(
+        (a, b) =>
+          chainOf(groupChildRef(a.id), fields, groups).length -
+          chainOf(groupChildRef(b.id), fields, groups).length,
+      ),
+    [groups, fields],
+  );
   const [frame, setFrame] = useState<GestureFrame | null>(null);
   /** Fixed text element whose content is being edited in place. */
   const [editingId, setEditingId] = useState<string | null>(null);
+  useEffect(() => {
+    if (editRequest) setEditingId(editRequest.id);
+  }, [editRequest]);
   const backgroundDataUrl = useDataUrl(backgroundUrl || undefined).dataUrl;
 
   // Gesture callbacks fire outside the render cycle; refs keep them reading
@@ -732,6 +755,50 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
   const inStack = (f: TemplateField): boolean => {
     const g = directGroupOf(f.fieldKey);
     return Boolean(g && !isFreeGroup(g));
+  };
+
+  /** Whether a stack places this element (a field, or a group as
+   * `group:<id>`): it has no position of its own to drag, only a slot in
+   * the stack. */
+  const placedByStack = (id: string): boolean => {
+    const p = parentOf(id, fieldsRef.current, groupsRef.current);
+    const gid = p === null ? null : parseGroupChildRef(p);
+    const g = gid === null ? undefined : groupsRef.current.find((x) => x.id === gid);
+    return Boolean(g && !isFreeGroup(g));
+  };
+
+  /** A group's frame, the frames inside it and every field it holds: what
+   * travels with it when it moves. */
+  const subtreeOf = (groupId: string) => {
+    const frameIds = new Set<string>();
+    const memberIds = new Set<string>();
+    const visit = (id: string) => {
+      if (frameIds.has(id)) return;
+      frameIds.add(id);
+      for (const ref of groupsRef.current.find((x) => x.id === id)?.children ?? []) {
+        const nested = parseGroupChildRef(ref);
+        if (nested !== null) visit(nested);
+        else {
+          const member = fieldsRef.current.find((x) => x.fieldKey === ref);
+          if (member) memberIds.add(member.id);
+        }
+      }
+    };
+    visit(groupId);
+    return { frameIds, memberIds };
+  };
+
+  /** Whether a selected group acts under its own steam when `ids` move or
+   * transform: not placed by a stack, and not inside another selected group
+   * that carries it (acting on both would double the effect). */
+  const actsAlone = (groupId: string, ids: readonly string[]): boolean => {
+    const ref = groupChildRef(groupId);
+    return (
+      !placedByStack(ref) &&
+      !chainOf(ref, fieldsRef.current, groupsRef.current)
+        .slice(0, -1)
+        .some((around) => ids.includes(around))
+    );
   };
 
   /** Is `descendantId` anywhere inside the group `ancestorId`? */
@@ -1175,12 +1242,13 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
       .filter((f) => dragSet.has(f.id))
       .map((f) => ({ f, tlx: displayX(f), tly: displayY(f) }));
 
-    // Selected groups travel with the selection. Only TOP-LEVEL ones move
-    // under their own steam — a nested group is carried by its parent, and
-    // moving both would double the delta.
+    // Selected groups travel with the selection. A group a stack places has
+    // no position of its own (dragging it re-slots it instead), and one
+    // inside another moving group is carried by it: moving both would
+    // double the delta.
     const movingGroups = selectedGroupIds(ids)
       .map((id) => groupsRef.current.find((g) => g.id === id))
-      .filter((g): g is LayoutGroup => Boolean(g) && !parentGroupOf(g!.id, groupsRef.current))
+      .filter((g): g is LayoutGroup => Boolean(g) && !placedByStack(groupChildRef(g!.id)))
       .filter(
         (g) => !selectedGroupIds(ids).some((other) => other !== g.id && contains(other, g.id)),
       );
@@ -1309,69 +1377,181 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
 
   // --- Child reorder (drag within the stack) -------------------------------
 
-  /** Dragging a grouped child moves it ALONG the stack axis and re-slots it:
-   * on release the child lands at the index its center crossed into. The
-   * stack order lives on the group (a third ordering — never the form order,
-   * never zIndex). */
-  const beginChildReorder = (e: React.PointerEvent, f: TemplateField) => {
-    const group = directGroupOf(f.fieldKey);
-    // Plain-group children have no stack order to drag along — the pointer
-    // dispatch routes them to a free move instead.
+  /** Dragging a stack member (a field, or a nested group as `group:<id>`)
+   * re-slots it: on release it lands where its center has travelled to,
+   * along the stack, and in a wrapping stack on the nearest line first
+   * (reorderIndex). The stack order lives on the group (a third ordering:
+   * never the form order, never zIndex). */
+  const beginChildReorder = (e: React.PointerEvent, id: string) => {
+    const gid = parseGroupChildRef(id);
+    const f = gid === null ? fieldsRef.current.find((x) => x.id === id) : undefined;
+    const ref = gid !== null ? id : f?.fieldKey;
+    if (ref === undefined) return;
+    const group = groupsRef.current.find((g) => g.children.includes(ref));
+    // Plain-group children have no stack order to drag along: the press
+    // routes them to a free move instead.
     if (!group || isFreeGroup(group)) return;
     const vertical = group.direction === "vertical";
-    const myRect = displayRect(f);
-    const slots = group.children.map((ref) => {
-      const gid = parseGroupChildRef(ref);
-      let r: Rect | undefined;
-      if (gid) {
-        r = layoutRef.current.groupRects.get(gid);
-      } else {
-        const fld = fieldsRef.current.find((x) => x.fieldKey === ref);
-        r = fld ? layoutRef.current.fieldRects.get(fld.id) : undefined;
-      }
-      return { ref, center: r ? (vertical ? r.y + r.height / 2 : r.x + r.width / 2) : 0 };
-    });
-    if (!group.children.includes(f.fieldKey)) return;
-    let latest = 0;
+    const wrap = Boolean(group.wrap);
+    const rectOf = (r: string): Rect | undefined => {
+      const nested = parseGroupChildRef(r);
+      if (nested !== null) return layoutRef.current.groupRects.get(nested);
+      const member = fieldsRef.current.find((x) => x.fieldKey === r);
+      return member ? layoutRef.current.fieldRects.get(member.id) : undefined;
+    };
+    const myRect = rectOf(ref);
+    if (!myRect) return;
+    const others = group.children
+      .filter((r) => r !== ref)
+      .map((r) => ({ ref: r, rect: rectOf(r) ?? { x: 0, y: 0, width: 0, height: 0 } }));
+    // A nested group travels with everything inside it.
+    const moving = gid !== null ? subtreeOf(gid) : null;
+    let latest = { dx: 0, dy: 0 };
 
     startDrag(e.nativeEvent, containerRef.current!, {
       threshold: DRAG_THRESHOLD_PX,
       cursor: "grabbing",
       onMove: (dx, dy) => {
         const s = scaleRef.current;
-        latest = (vertical ? dy : dx) / s;
+        // Along the stack; across too where it wraps onto other lines.
+        latest = {
+          dx: vertical && !wrap ? 0 : dx / s,
+          dy: !vertical && !wrap ? 0 : dy / s,
+        };
         setFrame({
           kind: "reorder",
           overrides: new Map(),
           guides: [],
-          reorderDelta: {
-            fieldId: f.id,
-            dx: vertical ? 0 : latest,
-            dy: vertical ? latest : 0,
-          },
+          reorderDelta: f ? { fieldId: f.id, ...latest } : undefined,
+          groupDelta: moving
+            ? { groupIds: moving.frameIds, fieldIds: moving.memberIds, ...latest }
+            : undefined,
         });
       },
       onEnd: () => {
         setFrame(null);
-        if (!latest) return;
-        const myCenter =
-          (vertical ? myRect.y + myRect.height / 2 : myRect.x + myRect.width / 2) + latest;
-        const others = slots.filter((s2) => s2.ref !== f.fieldKey);
-        let insert = others.length;
-        for (let i = 0; i < others.length; i++) {
-          if (myCenter < others[i].center) {
-            insert = i;
-            break;
-          }
-        }
-        const next = others.map((s2) => s2.ref);
-        next.splice(insert, 0, f.fieldKey);
-        if (next.join(" ") !== group.children.join(" ")) {
+        if (!latest.dx && !latest.dy) return;
+        const center = {
+          x: myRect.x + myRect.width / 2 + latest.dx,
+          y: myRect.y + myRect.height / 2 + latest.dy,
+        };
+        const at = reorderIndex(
+          others.map((o) => o.rect),
+          center,
+          vertical,
+          wrap,
+        );
+        const next = others.map((o) => o.ref);
+        next.splice(at, 0, ref);
+        if (next.some((r, i) => r !== group.children[i])) {
           onReorderChildrenRef.current(group.id, next);
         }
       },
       onCancel: () => setFrame(null),
     });
+  };
+
+  // --- Press: what a click selects, as in Figma ---------------------------
+
+  /** The pointer went down on `hit`: a field's box, or a group's frame
+   * between its children. A plain press selects at the depth you are
+   * working at (selectDepth.ts). Pressing what is already the sole
+   * selection again, quickly, is a double-click: it goes one level in, or
+   * on a field edits fixed text in place or sends a member field's NAME to
+   * the inspector. Shift adds or removes. Cmd, Ctrl or Alt selects the
+   * element under the pointer at any depth, and pressing again digs to the
+   * one beneath it. The press also starts the drag, in the same gesture:
+   * it moves the selection, or re-slots a stack member along its stack. */
+  const press = (e: React.PointerEvent, hit: string) => {
+    const ids = selectedIdsRef.current;
+    const fs = fieldsRef.current;
+    const gs = groupsRef.current;
+    const deep = e.metaKey || e.ctrlKey || e.altKey;
+    const multi = e.shiftKey;
+    let target = deep ? hit : clickTarget(hit, ids, fs, gs);
+    if (deep && !multi && parseGroupChildRef(hit) === null) {
+      // Overlapping elements: each deep press selects the next one beneath
+      // the pointer, wrapping at the bottom.
+      const p = toCanvas(e);
+      const under = paintOrder(fs)
+        .reverse()
+        .filter((sf) => !inert(sf.id))
+        .filter((sf) => hitTestRect(displayRect(sf), sf.rotation, p));
+      if (under.length > 1) {
+        const cur = under.findIndex((sf) => ids.includes(sf.id));
+        target = under[(cur + 1) % under.length].id;
+      }
+    }
+
+    const now = Date.now();
+    const prev = lastPressRef.current;
+    const isDouble =
+      !deep &&
+      !multi &&
+      prev !== null &&
+      prev.id === target &&
+      now - prev.at < DOUBLE_CLICK_MS &&
+      ids.length === 1 &&
+      ids[0] === target;
+    lastPressRef.current = isDouble ? null : { id: target, at: now };
+    if (isDouble) {
+      // Act on the RELEASE, not the press: opening the editor mid-press
+      // lets the press's own default action pull focus straight back out of
+      // it, which closes it again on the very next frame. preventDefault
+      // stops the press taking focus at all. The press still starts a move
+      // (a quick second grab of the same element must drag it), and the
+      // double-click action fires only from the gesture's tap (release
+      // under the drag threshold).
+      e.preventDefault();
+      const inner = stepIn(target, hit, fs, gs);
+      const tf = fs.find((x) => x.id === target);
+      const action = () => {
+        if (inner !== undefined) onSelectRef.current([inner]);
+        else if (tf?.static && (tf.type === "text" || tf.type === "multiline")) {
+          // Fixed text: its content lives on the canvas, edit it there.
+          setEditingId(tf.id);
+        } else if (tf) {
+          // Member-editable elements have no builder-side content; the
+          // double-clickable text is their NAME, in the inspector.
+          onRequestLabelFocus(tf.id);
+        }
+      };
+      // A stack member has no free move to start (beginMove drops it from
+      // its drag set), so its action keeps the plain on-release path.
+      if (placedByStack(target)) window.addEventListener("pointerup", action, { once: true });
+      else beginMove(e, [target], target, false, action);
+      return;
+    }
+
+    if (multi) {
+      const next = ids.includes(target) ? ids.filter((x) => x !== target) : [...ids, target];
+      onSelect(next);
+      // Toggled OFF: a drag from a just-deselected element would move
+      // everything else out from under the pointer.
+      if (!next.includes(target)) return;
+      beginMove(e, next, target, false);
+      return;
+    }
+    const isSel = ids.includes(target);
+    if (!isSel) onSelect([target]);
+    // A stack places its members: dragging one on its own re-slots it.
+    if (placedByStack(target) && (!isSel || ids.length === 1)) {
+      beginChildReorder(e, target);
+      return;
+    }
+    // Selection and drag are ONE gesture: pressing an unselected element
+    // and pulling moves it immediately, first time.
+    beginMove(e, isSel ? ids : [target], target, isSel && ids.length > 1);
+  };
+
+  /** Right-click on `hit`: inside the selection it keeps the selection,
+   * elsewhere it selects what a click there would. */
+  const contextMenuOn = (e: React.MouseEvent, hit: string) => {
+    const ids = selectedIdsRef.current;
+    const held = chainOf(hit, fieldsRef.current, groupsRef.current).find((c) => ids.includes(c));
+    const id = held ?? clickTarget(hit, ids, fieldsRef.current, groupsRef.current);
+    if (held === undefined) onSelect([id]);
+    onContextMenu({ x: e.clientX, y: e.clientY }, id, toCanvas(e));
   };
 
   // --- Resize (single selection, 8 handles) --------------------------------
@@ -1706,9 +1886,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     }
     for (const gid of selectedGroupIds(ids)) {
       const g = allGroups.find((x) => x.id === gid);
-      // Only TOP-LEVEL groups act under their own steam — a nested group is
-      // carried by its parent, and transforming both would double the effect.
-      if (!g || parentGroupOf(g.id, allGroups)) continue;
+      if (!g || !actsAlone(g.id, ids)) continue;
       if (isFreeGroup(g)) {
         // A free group's frame is derived from its children, so transforming
         // the children IS transforming the group.
@@ -1945,7 +2123,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     }
     for (const gid of selectedGroupIds(selectedIds)) {
       const g = groups.find((x) => x.id === gid);
-      if (!g || parentGroupOf(g.id, groups)) continue;
+      if (!g || !actsAlone(g.id, selectedIds)) continue;
       if (isFreeGroup(g)) {
         for (const key of groupFieldKeys(g, groups)) {
           const f = fields.find((x) => x.fieldKey === key);
@@ -2106,7 +2284,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
           {/* Group frames: builder-only chrome (never in preview or export).
           They sit UNDER the child boxes in DOM order, so children win clicks
           and the frame catches the gaps. */}
-          {groups.map((g) => {
+          {framesByDepth.map((g) => {
             const r0 = layout.groupRects.get(g.id);
             if (!r0) return null;
             const gd = frame?.groupDelta;
@@ -2118,32 +2296,18 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             const gref = groupChildRef(g.id);
             const isSel = selectedIds.includes(gref);
             const overflow = overflowGroupIds.includes(g.id);
-            const isTop = !parentGroupOf(g.id, groups);
             return (
               <div
                 key={g.id}
                 onPointerDown={(e) => {
-                  if (e.button !== 0 || !isTop) return;
+                  if (e.button !== 0) return;
                   e.stopPropagation();
-                  // Groups join a multi-selection like any element, and drag
-                  // with it — shift/⌘ toggles membership.
-                  const multi = e.shiftKey || e.metaKey || e.ctrlKey;
-                  let ids: string[];
-                  if (multi) {
-                    ids = isSel ? selectedIds.filter((id) => id !== gref) : [...selectedIds, gref];
-                    onSelect(ids);
-                    if (!ids.includes(gref)) return; // toggled off — nothing to drag
-                  } else {
-                    ids = isSel ? selectedIds : [gref];
-                    if (!isSel) onSelect(ids);
-                  }
-                  beginMove(e, ids, gref, !multi && isSel && selectedIds.length > 1);
+                  press(e, gref);
                 }}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (!isSel) onSelect([gref]);
-                  onContextMenu({ x: e.clientX, y: e.clientY }, gref, toCanvas(e));
+                  contextMenuOn(e, gref);
                 }}
                 style={{
                   position: "absolute",
@@ -2163,10 +2327,10 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                           ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--editor-selection) 55%, transparent)"
                           : "var(--stroke-hairline) solid transparent",
                   background: "transparent",
-                  cursor: isTop ? "move" : "default",
+                  cursor: placedByStack(gref) ? "default" : "move",
                 }}
-                onMouseEnter={() => isTop && setHoveredGroupId(g.id)}
-                onMouseLeave={() => setHoveredGroupId((id) => (id === g.id ? null : id))}
+                onMouseEnter={() => setHoverHit(gref)}
+                onMouseLeave={() => setHoverHit((id) => (id === gref ? null : id))}
               >
                 {/* Group chip: the overflow warning always shows (it carries real
                 information); the name shows only mid-drag. Plain selection
@@ -2376,127 +2540,15 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                     // While editing text in this box, the pointer belongs to the
                     // editor — no drags, no reselection.
                     if (editingId === f.id) return;
-                    // Press again on what is already the sole selection, quickly,
-                    // and that is a double-click: edit fixed text in place, or
-                    // send a member-editable element's NAME to the inspector.
-                    // Requiring it to be the sole selection first is what keeps
-                    // the click-into-a-group escalation intact — there the first
-                    // click lands on the group, not on this element.
-                    const now = Date.now();
-                    const prev = lastPressRef.current;
-                    const plain = !e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey;
-                    const isDouble =
-                      plain &&
-                      prev !== null &&
-                      prev.id === f.id &&
-                      now - prev.at < DOUBLE_CLICK_MS &&
-                      selectedIds.length === 1 &&
-                      selectedIds[0] === f.id;
-                    lastPressRef.current = isDouble ? null : { id: f.id, at: now };
-                    if (isDouble) {
-                      // Act on the RELEASE, not the press: opening the editor
-                      // mid-press lets the press's own default action pull focus
-                      // straight back out of it, which closes it again on the
-                      // very next frame. preventDefault stops the press taking
-                      // focus at all. The press still starts a move — a quick
-                      // second grab of the same element must drag it — and the
-                      // double-click action fires only from the gesture's tap
-                      // (release under the drag threshold).
-                      e.preventDefault();
-                      const doubleClickAction = () => {
-                        if (f.static && (f.type === "text" || f.type === "multiline")) {
-                          // Fixed text: its content lives on the canvas — edit it there.
-                          setEditingId(f.id);
-                        } else {
-                          // Member-editable elements have no builder-side content;
-                          // the double-clickable text is their NAME, in the inspector.
-                          onRequestLabelFocus(f.id);
-                        }
-                      };
-                      if (inStack(f)) {
-                        // Stack children have no free move to start — beginMove
-                        // drops them from its drag set — so the action keeps the
-                        // plain on-release path.
-                        window.addEventListener("pointerup", doubleClickAction, { once: true });
-                      } else {
-                        beginMove(e, [f.id], f.id, false, doubleClickAction);
-                      }
-                      return;
-                    }
-                    // Alt-click digs through the stack: each click selects the
-                    // next element beneath the pointer, wrapping at the bottom —
-                    // and drags it in the same gesture.
-                    if (e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
-                      const p = toCanvas(e);
-                      const stack = paintOrder(fieldsRef.current)
-                        .reverse()
-                        .filter((sf) => !inert(sf.id))
-                        .filter((sf) => hitTestRect(displayRect(sf), sf.rotation, p));
-                      if (stack.length > 1) {
-                        const cur = stack.findIndex((sf) => selectedIds.includes(sf.id));
-                        const next = stack[(cur + 1) % stack.length];
-                        onSelect([next.id]);
-                        if (!inStack(next)) beginMove(e, [next.id], next.id, false);
-                        return;
-                      }
-                    }
-                    const multi = e.shiftKey || e.metaKey || e.ctrlKey;
-                    // Grouped child, plain click: FIRST click selects the whole
-                    // group (drag moves it); a click while the group is selected
-                    // goes down INTO the child — dragging a stack child re-slots
-                    // it, dragging a plain-group child just moves it (that is the
-                    // point of a plain group).
-                    if (grouped && !multi) {
-                      const outer = outermostGroupOf(f.fieldKey, groupsRef.current);
-                      const outerRef = outer ? groupChildRef(outer.id) : null;
-                      // Not already working inside this group (neither it nor
-                      // any of its elements selected)? The click belongs to the
-                      // group as a whole.
-                      const insideSelected =
-                        outerRef &&
-                        (selectedIds.includes(outerRef) ||
-                          selectedIds.some((id) => {
-                            const sf = fieldsRef.current.find((x) => x.id === id);
-                            return (
-                              sf &&
-                              outermostGroupOf(sf.fieldKey, groupsRef.current)?.id === outer?.id
-                            );
-                          }));
-                      if (outerRef && !insideSelected) {
-                        onSelect([outerRef]);
-                        beginMove(e, [outerRef], outerRef, false);
-                        return;
-                      }
-                      if (!isSelected) onSelect([f.id]);
-                      if (inStack(f)) beginChildReorder(e, f);
-                      else beginMove(e, [f.id], f.id, false);
-                      return;
-                    }
-                    let ids: string[];
-                    if (multi) {
-                      ids = isSelected
-                        ? selectedIds.filter((id) => id !== f.id)
-                        : [...selectedIds, f.id];
-                      onSelect(ids);
-                      // Toggled OFF — a drag from a just-deselected element would
-                      // move everything else out from under the pointer.
-                      if (!ids.includes(f.id)) return;
-                    } else {
-                      ids = isSelected ? selectedIds : [f.id];
-                      if (!isSelected) onSelect([f.id]);
-                    }
-                    // Selection and drag are ONE gesture — pressing an unselected
-                    // element and pulling moves it immediately, first time.
-                    beginMove(e, ids, f.id, !multi && isSelected && selectedIds.length > 1);
+                    press(e, f.id);
                   }}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (!isSelected) onSelect([f.id]);
-                    onContextMenu({ x: e.clientX, y: e.clientY }, f.id, toCanvas(e));
+                    contextMenuOn(e, f.id);
                   }}
-                  onMouseEnter={() => setHoveredId(f.id)}
-                  onMouseLeave={() => setHoveredId((id) => (id === f.id ? null : id))}
+                  onMouseEnter={() => setHoverHit(f.id)}
+                  onMouseLeave={() => setHoverHit((id) => (id === f.id ? null : id))}
                   style={{
                     position: "absolute",
                     left: box.x * scale,
