@@ -1148,6 +1148,72 @@ export const DistributeVerticalIcon = solarIcon("distribute-vertical", (strokeWi
   </>
 ));
 
+/** `wrap`: Solar `reply-2`. */
+export const WrapIcon = solarIcon("wrap", (strokeWidth) => (
+  <>
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={strokeWidth}
+      d="M9.5 7L4.5 12L9.5 17M4.5 12L14.5 12C16.1667 12 19.5 11 19.5 7"
+    />
+  </>
+));
+
+/** `gap-vertical`: Solar `paragraph-spacing`. */
+export const GapVerticalIcon = solarIcon("gap-vertical", (strokeWidth) => (
+  <>
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={strokeWidth}
+    >
+      <path d="M4 21H20" />
+      <path d="M4 3H20" />
+      <path d="M9 8.5L12 5.5L15 8.5M12 5.5V18.5M9 15.5L12 18.5L15 15.5" />
+    </g>
+  </>
+));
+
+/** `padding-horizontal`: Solar `align-horizontal-spacing`. */
+export const PaddingHorizontalIcon = solarIcon("padding-horizontal", (strokeWidth) => (
+  <>
+    <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={strokeWidth}>
+      <path d="M3 2L3 22" />
+      <path d="M21 2L21 22" />
+      <path d="M16 8V16C16 17.8856 16 18.8284 15.4142 19.4142C14.8284 20 13.8856 20 12 20C10.1144 20 9.17157 20 8.58579 19.4142C8 18.8284 8 17.8856 8 16L8 8C8 6.11438 8 5.17157 8.58579 4.58579C9.17157 4 10.1144 4 12 4C13.8856 4 14.8284 4 15.4142 4.58579C16 5.17157 16 6.11438 16 8Z" />
+    </g>
+  </>
+));
+
+/** `padding-vertical`: Solar `align-vertical-spacing`. */
+export const PaddingVerticalIcon = solarIcon("padding-vertical", (strokeWidth) => (
+  <>
+    <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={strokeWidth}>
+      <path d="M22 3L2 3" />
+      <path d="M22 21L2 21" />
+      <path d="M16 16H8C6.11438 16 5.17157 16 4.58579 15.4142C4 14.8284 4 13.8856 4 12C4 10.1144 4 9.17157 4.58579 8.58579C5.17157 8 6.11438 8 8 8L16 8C17.8856 8 18.8284 8 19.4142 8.58579C20 9.17157 20 10.1144 20 12C20 13.8856 20 14.8284 19.4142 15.4142C18.8284 16 17.8856 16 16 16Z" />
+    </g>
+  </>
+));
+
+/** `padding-sides`: Solar `full-screen-square`. */
+export const PaddingSidesIcon = solarIcon("padding-sides", (strokeWidth) => (
+  <>
+    <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={strokeWidth}>
+      <path d="M6 9.99739C6.01447 8.29083 6.10921 7.35004 6.72963 6.72963C7.35004 6.10921 8.29083 6.01447 9.99739 6" />
+      <path d="M6 14.0002C6.01447 15.7067 6.10921 16.6475 6.72963 17.2679C7.35004 17.8883 8.29083 17.9831 9.99739 17.9976" />
+      <path d="M17.998 9.99739C17.9836 8.29083 17.8888 7.35004 17.2684 6.72963C16.648 6.10921 15.7072 6.01447 14.0007 6" />
+      <path d="M17.998 14.0002C17.9836 15.7067 17.8888 16.6475 17.2684 17.2679C16.648 17.8883 15.7072 17.9831 14.0007 17.9976" />
+      <path d="M12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22Z" />
+    </g>
+  </>
+));
+
 /** `users`: Solar `users-group-rounded`. */
 export const UsersIcon = solarIcon("users", (strokeWidth) => (
   <>

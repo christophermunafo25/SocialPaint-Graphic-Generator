@@ -5910,6 +5910,35 @@
       "route": "/template-builder/:id"
     },
     {
+      "name": "Alignment grid",
+      "layer": "molecule",
+      "group": "Editor",
+      "status": "Spec",
+      "figma": {
+        "file": "8K6iN4Sdy9B7CeXeyPFm73",
+        "node": "",
+        "note": "Figma: not drawn, code and docs only (auto layout panel, CJ 2026-12-17)"
+      },
+      "purpose": "Sets where a stack's children sit, as one of nine cells, in the Auto layout section of its Inspector.",
+      "use": [
+        "A vertical stack: the rows set the point that holds still as its content grows (top, center or bottom) and the columns set where children sit across (left, center or right). A horizontal stack swaps them."
+      ],
+      "avoid": [
+        "Plain groups: their children keep their own places."
+      ],
+      "api": "Row Top | Center | Bottom. Column Left | Center | Right. Direction Vertical | Horizontal (picks the glyph). Disabled.",
+      "states": "Nine 24 cells on segment/track with a 2 inset at radius/lg, 76 square. Rest: a 4 dot on text/tertiary. Hover: segment/hover and the cell's glyph. Selected: the segment thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) at radius/md with the glyph on icon/active. The glyph shows how the children line up: left, center or right lines for a vertical stack, top, middle or bottom for a horizontal one.",
+      "accessibility": "role=radiogroup named Alignment; each cell is a radio named for its place (Top left to Bottom right) with aria-checked. One tab stop; arrow keys move and select, stopping at the edges.",
+      "tokens": "segment/track, segment/hover, segment/thumb, segment/thumb-border, Elevation/Thumb, icon/default, icon/active, text/tertiary, radius/lg, radius/md, radius/full.",
+      "code": {
+        "component": "AlignmentGrid",
+        "file": "src/app/components/builder/AlignmentGrid.tsx",
+        "notes": "row, col, direction, onSelect(row, col). alignmentCellOf and alignmentPatch in src/lib/templates/stackSizing.ts turn a cell into the stack's anchor and align and keep the frame where it was drawn."
+      },
+      "composedOf": [],
+      "route": "/template-builder/:id"
+    },
+    {
       "name": "Message",
       "layer": "molecule",
       "group": "Generate",

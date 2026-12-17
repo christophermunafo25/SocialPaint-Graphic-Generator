@@ -213,6 +213,13 @@ import {
   type Axis,
 } from "./alignOps";
 import { GroupInspector } from "./GroupInspector";
+import {
+  flipPatch,
+  parentStackOf,
+  syncFills,
+  withPatch,
+  type Flow,
+} from "@/lib/templates/stackSizing";
 import { GRADIENT_END_FALLBACK } from "./contentDefaults";
 import { roleFace } from "@/lib/brand/fontRoles";
 
@@ -927,9 +934,27 @@ export function TemplateBuilder({
       setDraft(
         (d) => ({
           ...d,
-          layoutGroups: (d.layoutGroups ?? []).map((g) => (g.id === id ? { ...g, ...patch } : g)),
+          // Fill children follow a stack's new size and padding.
+          layoutGroups: syncFills(
+            (d.layoutGroups ?? []).map((g) => (g.id === id ? withPatch(g, patch) : g)),
+          ),
         }),
         stream || gesture ? `patchGroup:${id}:${Object.keys(patch).sort().join(",")}` : undefined,
+        gesture,
+      );
+    },
+    [setDraft],
+  );
+
+  /** A change that reaches several groups as one step (the Auto layout
+   * panel's sizing, where Fill writes the parent too). A scrub's changes
+   * join under `key`. */
+  const updateGroups = useCallback(
+    (update: (groups: LayoutGroup[]) => LayoutGroup[], key?: string) => {
+      const gesture = inspectorGestureActive();
+      setDraft(
+        (d) => ({ ...d, layoutGroups: syncFills(update(d.layoutGroups ?? [])) }),
+        gesture && key ? `groups:${key}` : undefined,
         gesture,
       );
     },
@@ -1303,15 +1328,15 @@ export function TemplateBuilder({
     [draft, kit, setDraft, showNotice],
   );
   const setGroupMode = useCallback(
-    (id: string, nextMode: "free" | "stack") => {
+    (id: string, nextMode: "free" | "stack", direction?: LayoutGroup["direction"]) => {
       const g = groups.find((x) => x.id === id);
       if (!g || isFreeGroup(g) === (nextMode === "free")) return;
       if (nextMode === "free") {
         const res = toFreeGroup(g, draft.fields, groups, builderLayout);
-        setDraft((d) => ({ ...d, fields: res.fields, layoutGroups: res.groups }));
+        setDraft((d) => ({ ...d, fields: res.fields, layoutGroups: syncFills(res.groups) }));
         return;
       }
-      const next = toStackGroup(g, draft.fields, groups, builderLayout, kit, measurer);
+      const next = toStackGroup(g, draft.fields, groups, builderLayout, kit, measurer, direction);
       const after = computeLayout(
         { ...draft, layoutGroups: groups.map((x) => (x.id === id ? next : x)) },
         {},
@@ -1329,6 +1354,20 @@ export function TemplateBuilder({
       }
     },
     [groups, draft, builderLayout, kit, measurer, setDraft, applyStackConversion],
+  );
+
+  /** Flow in the Auto layout panel: Freeform makes a plain group, and
+   * Vertical or Horizontal makes a stack that way (asking first when that
+   * would move something) or turns a stack, its frame holding its corner. */
+  const setGroupFlow = useCallback(
+    (id: string, flow: Flow) => {
+      const g = groups.find((x) => x.id === id);
+      if (!g) return;
+      if (flow === "free") setGroupMode(id, "free");
+      else if (isFreeGroup(g)) setGroupMode(id, "stack", flow);
+      else patchGroup(id, flipPatch(g, flow, builderLayout.groupRects));
+    },
+    [groups, setGroupMode, patchGroup, builderLayout],
   );
 
   /** A stack made from a selection joins the template in one history entry,
@@ -3801,10 +3840,13 @@ export function TemplateBuilder({
                   <div className="sp-builder__rail-body">
                     {selectedGroup ? (
                       <GroupInspector
+                        key={selectedGroup.id}
                         group={selectedGroup}
-                        computedRect={builderLayout.groupRects.get(selectedGroup.id)}
+                        rects={builderLayout.groupRects}
+                        parent={parentStackOf(groups, selectedGroup.id)}
                         onChange={(patch, stream) => patchGroup(selectedGroup.id, patch, stream)}
-                        onModeChange={(m) => setGroupMode(selectedGroup.id, m)}
+                        onGroupsChange={updateGroups}
+                        onFlowChange={(flow) => setGroupFlow(selectedGroup.id, flow)}
                         onUngroup={ungroupSelection}
                         onDelete={() => deleteFields([groupChildRef(selectedGroup.id)])}
                       />

@@ -123,11 +123,13 @@ function inferDirection(extents: Rect[]): LayoutGroup["direction"] {
  * stack would place. */
 export function deriveStackProps(
   members: Array<{ ref: string; ext: MemberExtents }>,
+  /** Flow's choice, where the panel names one; otherwise inferred. */
+  forced?: LayoutGroup["direction"],
 ): Pick<
   LayoutGroup,
   "direction" | "gap" | "anchor" | "align" | "x" | "y" | "crossSize" | "children"
 > {
-  const direction = inferDirection(members.map((m) => m.ext.h));
+  const direction = forced ?? inferDirection(members.map((m) => m.ext.h));
   const vertical = direction === "vertical";
   const picked = members.map((m) => ({ ref: m.ref, extent: vertical ? m.ext.v : m.ext.h }));
   const mainPos = (e: Rect) => (vertical ? e.y : e.x);

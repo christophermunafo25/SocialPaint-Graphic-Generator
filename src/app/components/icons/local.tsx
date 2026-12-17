@@ -1,4 +1,4 @@
-// The five glyphs Solar does not have, drawn on its grid: a 24 viewBox, a
+// The ten glyphs Solar does not have, drawn on its grid: a 24 viewBox, a
 // 1.5 stroke, round caps and joins, no fill, currentColor, and the 2 unit
 // margin Solar keeps around its outlines. Each is a path, never rotated
 // primitives (docs/design-system/icons.md section 4).
@@ -58,4 +58,41 @@ export const UngroupIcon = solarIcon("ungroup", (strokeWidth) => (
     <path {...line} strokeWidth={strokeWidth} d={SQUARE_A} transform="translate(-1 -1)" />
     <path {...line} strokeWidth={strokeWidth} d={SQUARE_B} transform="translate(1 1)" />
   </>
+));
+
+/** `gap-horizontal`: Solar's `paragraph-spacing` on its side, written as its
+ * own paths: two upright bars 18 apart with a double arrow between them. */
+export const GapHorizontalIcon = solarIcon("gap-horizontal", (strokeWidth) => (
+  <path
+    {...line}
+    strokeWidth={strokeWidth}
+    d="M21 4V20M3 4V20M8.5 9L5.5 12L8.5 15M5.5 12H18.5M15.5 9L18.5 12L15.5 15"
+  />
+));
+
+/** The box of Solar's `align-vertical-spacing`, wide, between y 8 and 16. */
+const WIDE_BOX =
+  "M16 16H8C6.11 16 5.17 16 4.59 15.41C4 14.83 4 13.89 4 12C4 10.11 4 9.17 4.59 8.59C5.17 8 6.11 8 8 8H16C17.89 8 18.83 8 19.41 8.59C20 9.17 20 10.11 20 12C20 13.89 20 14.83 19.41 15.41C18.83 16 17.89 16 16 16Z";
+/** The box of Solar's `align-horizontal-spacing`, tall, between x 8 and 16. */
+const TALL_BOX =
+  "M16 8V16C16 17.89 16 18.83 15.41 19.41C14.83 20 13.89 20 12 20C10.11 20 9.17 20 8.59 19.41C8 18.83 8 17.89 8 16V8C8 6.11 8 5.17 8.59 4.59C9.17 4 10.11 4 12 4C13.89 4 14.83 4 15.41 4.59C16 5.17 16 6.11 16 8Z";
+
+/** `padding-top`: the wide box with the bar above it. */
+export const PaddingTopIcon = solarIcon("padding-top", (strokeWidth) => (
+  <path {...line} strokeWidth={strokeWidth} d={`M22 3H2${WIDE_BOX}`} />
+));
+
+/** `padding-bottom`: the wide box with the bar below it. */
+export const PaddingBottomIcon = solarIcon("padding-bottom", (strokeWidth) => (
+  <path {...line} strokeWidth={strokeWidth} d={`M22 21H2${WIDE_BOX}`} />
+));
+
+/** `padding-left`: the tall box with the bar to its left. */
+export const PaddingLeftIcon = solarIcon("padding-left", (strokeWidth) => (
+  <path {...line} strokeWidth={strokeWidth} d={`M3 2V22${TALL_BOX}`} />
+));
+
+/** `padding-right`: the tall box with the bar to its right. */
+export const PaddingRightIcon = solarIcon("padding-right", (strokeWidth) => (
+  <path {...line} strokeWidth={strokeWidth} d={`M21 2V22${TALL_BOX}`} />
 ));

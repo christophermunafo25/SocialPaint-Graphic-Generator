@@ -15,6 +15,7 @@ import {
 } from "@/lib/render/layout";
 import { newId } from "@/lib/stores/local/db";
 import { deriveStackProps, memberExtents, type MemberExtents } from "@/lib/templates/stackShift";
+import { holdStill, STACK_FRAME_CLEARED, withPatch } from "@/lib/templates/stackSizing";
 
 export {
   asksBeforeStacking,
@@ -144,16 +145,9 @@ function reanchorAt(g: LayoutGroup, layout: LayoutResult): LayoutGroup {
   const rect = layout.groupRects.get(g.id);
   if (!rect) return g;
   if (isFreeGroup(g)) return { ...g, x: rect.x, y: rect.y };
-  const vertical = g.direction === "vertical";
-  const mainStart = vertical ? rect.y : rect.x;
-  const mainSize = vertical ? rect.height : rect.width;
-  const anchorPos =
-    g.anchor === "start"
-      ? mainStart
-      : g.anchor === "center"
-        ? mainStart + mainSize / 2
-        : mainStart + mainSize;
-  return vertical ? { ...g, x: rect.x, y: anchorPos } : { ...g, x: anchorPos, y: rect.y };
+  // The cross box becomes the frame too, so a stack that hugs across stays
+  // put whatever its alignment (a fixed one's box already is its frame).
+  return { ...g, ...holdStill(g, rect) };
 }
 
 const childGroupIds = (group: LayoutGroup): string[] =>
@@ -191,7 +185,9 @@ export function toFreeGroup(
   return {
     fields: freezeChildFields(group, fields, layout),
     groups: groups.map((g) => {
-      if (g.id === group.id) return reanchorAt({ ...g, mode: "free" }, layout);
+      if (g.id === group.id) {
+        return reanchorAt(withPatch(g, { mode: "free", ...STACK_FRAME_CLEARED }), layout);
+      }
       return nested.includes(g.id) ? reanchorAt(g, layout) : g;
     }),
   };
@@ -209,6 +205,8 @@ export function toStackGroup(
   layout: LayoutResult,
   kit: BrandKit | null,
   measure: LineMeasurer,
+  /** Flow's choice, where the panel names one; otherwise inferred. */
+  direction?: LayoutGroup["direction"],
 ): LayoutGroup {
   const members: Array<{ ref: string; ext: MemberExtents }> = [];
   for (const ref of group.children) {
@@ -229,12 +227,20 @@ export function toStackGroup(
     if (!f) continue;
     members.push({ ref, ext: memberExtents(f, kit, measure) });
   }
-  if (members.length < 2) return { ...group, mode: "stack" };
-  const derived = deriveStackProps(members);
+  // A stack derived from where things sit has none of the frame's own
+  // settings yet: those would move what the derivation just placed.
+  if (members.length < 2) {
+    return withPatch(group, {
+      mode: "stack",
+      ...STACK_FRAME_CLEARED,
+      ...(direction && { direction }),
+    });
+  }
+  const derived = deriveStackProps(members, direction);
   // Dangling refs (skipped above) stay members — other cleanup owns them.
   const kept = new Set(derived.children);
   derived.children = [...derived.children, ...group.children.filter((r) => !kept.has(r))];
-  return { ...group, mode: "stack", ...derived };
+  return withPatch(group, { mode: "stack", ...STACK_FRAME_CLEARED, ...derived });
 }
 
 /** Remove deleted fields from every group's children; a group left with
