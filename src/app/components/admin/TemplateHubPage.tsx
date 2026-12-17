@@ -11,6 +11,7 @@ import {
 import type { CompanyTemplateLink, TemplateField, TemplateSchema, UsageSummary } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { joinedEntries } from "@/lib/templates/joinedLine";
+import { lineName } from "@/lib/templates/entryFields";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -47,10 +48,7 @@ export const memberFields = (t: TemplateSchema): TemplateField[] =>
 export function fieldKindLine(f: TemplateField): string {
   const limit = f.maxLength ? ` · up to ${f.maxLength} characters` : "";
   // A joined line: "Title and Organization on one line".
-  const entries = joinedEntries(f)?.map((e) => e.label.trim() || e.key);
-  if (entries) {
-    return `${entries.slice(0, -1).join(", ")} and ${entries[entries.length - 1]} on one line${limit}`;
-  }
+  if (joinedEntries(f)) return `${lineName(f)} on one line${limit}`;
   switch (f.type) {
     case "text":
       return `Text${limit}`;
@@ -75,7 +73,7 @@ function CaptionWithTokens({ caption, fields }: { caption: string; fields: Templ
   // A joined line's entries are tags of their own.
   const labels = new Map(
     fields.flatMap((f) => [
-      [f.fieldKey, f.label.trim() || f.fieldKey] as const,
+      [f.fieldKey, lineName(f).trim() || f.fieldKey] as const,
       ...(joinedEntries(f) ?? []).map((e) => [e.key, e.label.trim() || e.key] as const),
     ]),
   );

@@ -14,6 +14,7 @@
 import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "../types";
 import { isRequiredField } from "../templates/fieldRules";
 import { joinedEntries, memberValue } from "../templates/joinedLine";
+import { lineName } from "../templates/entryFields";
 import type { LineMeasurer } from "../render/autoFit";
 import { measureProposal } from "../generate/measureProposal";
 import { fillableFields, rowToValues, rowVariantName, type ColumnMap } from "./mapping";
@@ -55,15 +56,6 @@ function lineFields(schema: Pick<TemplateSchema, "fields">): TemplateField[] {
   return schema.fields.filter(
     (f) => filled.has(f.fieldKey) || joinedEntries(f)?.some((e) => filled.has(e.key)),
   );
-}
-
-/** What a person filling the spreadsheet calls a field: its label, or for
- * a joined line its entries' ("Title and Organization"), the columns they
- * fill. */
-function columnsOf(field: TemplateField): string {
-  const labels = joinedEntries(field)?.map((e) => e.label);
-  if (!labels) return field.label;
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
 }
 
 type CheckableSchema = Pick<
@@ -122,7 +114,7 @@ export function checkRows(
         problems.push({
           kind: "too_long",
           fieldKey: f.fieldKey,
-          label: columnsOf(f),
+          label: lineName(f),
           max: f.maxLength,
           actual,
           ...(joinedEntries(f) ? { together: true as const } : {}),
@@ -160,7 +152,7 @@ export function checkRows(
       problems.push({
         kind: "overflows",
         fieldKey: m.fieldKey,
-        label: line ? columnsOf(line) : m.label,
+        label: line ? lineName(line) : m.label,
         ...(m.characterBudget !== undefined ? { characterBudget: m.characterBudget } : {}),
       });
     }

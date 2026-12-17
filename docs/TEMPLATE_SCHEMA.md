@@ -249,6 +249,36 @@ Guardrails:
   load; nothing sets it.
 - `placeholder` — ghost text in the form and on the canvas preview.
 
+Joined lines (migration 0055, CJ 2026-12-16):
+
+- `entries` — `{ key, label, placeholder?, optional? }[]`. Two or more on a
+  text or multiline field that is not fixed make it a joined line: the
+  member fills each entry in its own input, and the graphic paints the
+  entries that hold text, in order, as one text with one fit. An empty
+  entry drops out with its joiner, so "Founder" alone never trails a
+  comma. Fewer than two entries, or a fixed field, keeps the field a single
+  value. The logic lives in `src/lib/templates/joinedLine.ts`, mirrored
+  byte for byte in `supabase/functions/_shared/joinedLine.ts`.
+  - Values: each entry's value is stored under its `key`, never under the
+    line's `fieldKey`. Entry keys share the field-key namespace (they are
+    caption tags too), so `suggestFieldKey` and `keyTaken` count them, and
+    copies get fresh ones.
+  - Placeholder: the entries' placeholders (or labels) joined. The field's
+    own `placeholder` is unused while it has entries.
+  - Requiredness: required unless the field is `optional` or every entry
+    is; it then asks for each entry not marked optional.
+  - `maxLength` holds the joined text, joiners included. On the fill page an
+    entry's input allows the room the filled entries leave (`entryRoom`);
+    bulk fill and Generate check the joined total.
+  - Caption: `{fieldKey}` merges to the joined line, and each entry's
+    `{key}` to that entry alone.
+  - Forms, bulk fill, the chats and Generate see the entries as single-line
+    text fields (`withEntryFields` in `src/lib/templates/entryFields.ts`;
+    `candidateFromRows` on the server), so everything that asks for a value
+    asks for each entry.
+- `joiner` — what joins the entries. Absent is `", "`. The builder offers
+  comma, middle dot, bar, slash and space.
+
 Identity:
 
 - `fieldKey` — stable human slug (`team_name`) used by caption merge tags.

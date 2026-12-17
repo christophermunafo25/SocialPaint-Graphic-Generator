@@ -1,0 +1,181 @@
+{
+  "name": "joined-line",
+  "kind": "synthetic",
+  "values": {
+    "title": "Chief Operating Officer",
+    "organization": "Northwind Capital Partners",
+    "host_title": "Founder",
+    "session": "Keynote",
+    "room": "Hall B",
+    "time": "10:30"
+  },
+  "schema": {
+    "id": "joined-line",
+    "companyId": "fixture",
+    "name": "Joined line",
+    "description": "",
+    "category": "fixture",
+    "tags": [],
+    "status": "published",
+    "canvasWidth": 1080,
+    "canvasHeight": 1080,
+    "backgroundColor": "#13233A",
+    "backgroundUrl": "",
+    "captionTemplate": "",
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "fields": [
+      {
+        "static": true,
+        "zIndex": 1,
+        "id": "jl-bar",
+        "fieldKey": "bar",
+        "label": "Accent",
+        "type": "shape",
+        "shape": "rect",
+        "x": 100,
+        "y": 140,
+        "width": 72,
+        "height": 8,
+        "colorHex": "#F2B84B"
+      },
+      {
+        "zIndex": 2,
+        "id": "jl-name",
+        "fieldKey": "name",
+        "label": "Name",
+        "type": "text",
+        "x": 100,
+        "y": 180,
+        "width": 880,
+        "height": 100,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 88,
+        "lineHeight": 1.1,
+        "colorHex": "#FFFFFF",
+        "verticalAlign": "top",
+        "static": true,
+        "staticValue": "Dana Whitfield"
+      },
+      {
+        "zIndex": 2,
+        "id": "jl-role",
+        "fieldKey": "role",
+        "label": "Role",
+        "type": "text",
+        "x": 100,
+        "y": 310,
+        "width": 892,
+        "height": 64,
+        "fontFamily": "Inter",
+        "fontWeight": 700,
+        "fontSizePx": 56,
+        "lineHeight": 1.1,
+        "colorHex": "#C9D6EA",
+        "verticalAlign": "top",
+        "textSizing": "shrink",
+        "entries": [
+          {
+            "key": "title",
+            "label": "Title"
+          },
+          {
+            "key": "organization",
+            "label": "Organization"
+          }
+        ]
+      },
+      {
+        "zIndex": 2,
+        "id": "jl-host",
+        "fieldKey": "host",
+        "label": "Host",
+        "type": "text",
+        "x": 100,
+        "y": 420,
+        "width": 880,
+        "height": 64,
+        "fontFamily": "Inter",
+        "fontWeight": 700,
+        "fontSizePx": 56,
+        "lineHeight": 1.1,
+        "colorHex": "#C9D6EA",
+        "verticalAlign": "top",
+        "textSizing": "fill",
+        "entries": [
+          {
+            "key": "host_title",
+            "label": "Title"
+          },
+          {
+            "key": "host_organization",
+            "label": "Organization",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "zIndex": 2,
+        "id": "jl-agenda",
+        "fieldKey": "agenda",
+        "label": "Agenda",
+        "type": "text",
+        "x": 100,
+        "y": 540,
+        "width": 880,
+        "height": 56,
+        "fontFamily": "Inter",
+        "fontWeight": 700,
+        "fontSizePx": 40,
+        "lineHeight": 1.1,
+        "colorHex": "#F2B84B",
+        "verticalAlign": "top",
+        "joiner": " · ",
+        "entries": [
+          {
+            "key": "session",
+            "label": "Session"
+          },
+          {
+            "key": "room",
+            "label": "Room"
+          },
+          {
+            "key": "time",
+            "label": "Time"
+          }
+        ]
+      },
+      {
+        "zIndex": 2,
+        "id": "jl-guest",
+        "fieldKey": "guest",
+        "label": "Guest",
+        "type": "text",
+        "x": 100,
+        "y": 640,
+        "width": 880,
+        "height": 56,
+        "fontFamily": "Inter",
+        "fontWeight": 700,
+        "fontSizePx": 40,
+        "lineHeight": 1.1,
+        "colorHex": "#8FA3BF",
+        "verticalAlign": "top",
+        "entries": [
+          {
+            "key": "guest_title",
+            "label": "Title",
+            "placeholder": "Your title"
+          },
+          {
+            "key": "guest_organization",
+            "label": "Organization",
+            "placeholder": "Your organization"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -58,3 +58,12 @@ export function formMaxLength(
   const max = limitOf(line);
   return max === undefined ? undefined : entryRoom(line, values, field.fieldKey, max);
 }
+
+/** What to call a field where a person reads it: its label, or for a joined
+ * line its entries' ("Title and Organization"), so the whole line never
+ * reads as its first entry, which starts out with the line's own name. */
+export function lineName(field: TemplateField): string {
+  const labels = joinedEntries(field)?.map((e) => e.label.trim() || e.key);
+  if (!labels) return field.label;
+  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { TemplateField } from "@/lib/types";
 import { joinedEntries } from "@/lib/templates/joinedLine";
-import { withEntryFields } from "@/lib/templates/entryFields";
+import { lineName, withEntryFields } from "@/lib/templates/entryFields";
 import { CONFIRM_MS, Chip, Field, TextArea } from "../primitives";
 
 interface CaptionEditorProps {
@@ -70,8 +70,12 @@ export function CaptionEditor({ value, fields, onChange }: CaptionEditorProps) {
       {taggable.length > 0 && (
         <div className="sp-caption-editor__tags" role="group" aria-label="Insert a field">
           {taggable.map((f) => (
-            <Chip key={f.id} aria-label={`Insert ${f.label}`} onClick={() => insertTag(f.fieldKey)}>
-              {f.label}
+            <Chip
+              key={f.id}
+              aria-label={`Insert ${lineName(f)}`}
+              onClick={() => insertTag(f.fieldKey)}
+            >
+              {lineName(f)}
             </Chip>
           ))}
         </div>
