@@ -104,7 +104,7 @@ describe("Create templates' library (Studio 01)", () => {
     expect(names.map((n) => n?.slice(0, 2))).toEqual(["d2", "d3", "d1"]);
   });
 
-  it("says how many fields members fill on a draft's card", async () => {
+  it("shows a draft's name with no count of member fields (CJ, 2026-12-17)", async () => {
     stores.templates.listAll.mockResolvedValue([
       tpl("d1", {
         status: "draft",
@@ -114,7 +114,9 @@ describe("Create templates' library (Studio 01)", () => {
       }),
     ]);
     renderList();
-    expect(await screen.findByText("1 field for members")).toBeTruthy();
+    const region = await screen.findByRole("region", { name: /In progress/ });
+    expect(within(region).getByText("d1")).toBeTruthy();
+    expect(within(region).queryByText(/field/)).toBeNull();
   });
 
   it("lists drafts alone through the status filter in the address", async () => {

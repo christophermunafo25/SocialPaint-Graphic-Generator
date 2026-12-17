@@ -68,14 +68,14 @@
   width: 88px; /* as drawn */
   height: 88px;
   padding: var(--space-8);
-  border-radius: var(--radius-sm);
-  background: var(--surface-stage);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
   container-type: size;
 }
 .sp-tb-draft__text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-8);
   min-width: 0;
 }
 .sp-tb-draft__name,
@@ -88,14 +88,6 @@
 }
 .sp-tb-draft__detail {
   color: var(--text-secondary);
-}
-/* The status line: an icon and what the app knows, 8 under the date. */
-.sp-tb-draft__status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  margin-top: var(--space-4);
-  color: var(--text-primary);
 }
 
 /* The filter bar: search, status, size and sort on the left, 8 apart;

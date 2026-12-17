@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ChecklistIcon,
   CreatorIcon,
   GridIcon,
   ListIcon,
@@ -28,7 +27,6 @@ import { ErrorState } from "../ErrorState";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewportAtLeast";
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
-import { memberFields } from "./TemplateHubPage";
 import { useTemplateActions } from "./useTemplateActions";
 import {
   Button,
@@ -406,15 +404,13 @@ export function AdminTemplates() {
   );
 }
 
-/** A draft in In progress (patterns.md section 6): a flat card, an 88
- * well holding the template, then its name in Label/M over when it was
- * last edited in Caption/M, and a status line of what the app knows today
- * (P5): how many fields members fill. Readiness waits for Test mode (R1).
- * The whole card opens the hub. */
+/** A draft in In progress (Draft card 2102:3109): a card with an 88 well
+ * holding the template, then 16 after it its name in Label/M over when it
+ * was last edited in Caption/M, 8 apart and centred on the well. No status
+ * line (CJ, 2026-12-17). The whole card opens the hub. */
 function DraftCard({ template, onOpen }: { template: TemplateSchema; onOpen(): void }) {
   const name = template.name.trim() || "Untitled template";
   const ago = editedAgo(template.updatedAt, new Date());
-  const fills = memberFields(template).length;
   return (
     <button type="button" className="ui-reset ui-ring sp-tb-draft" onClick={onOpen}>
       <span className="sp-tb-draft__well" aria-hidden>
@@ -432,10 +428,6 @@ function DraftCard({ template, onOpen }: { template: TemplateSchema; onOpen(): v
       <span className="sp-tb-draft__text">
         <span className="t-label-m sp-tb-draft__name">{name}</span>
         {ago && <span className="t-caption-m sp-tb-draft__detail">Edited {ago}</span>}
-        <span className="t-body-s sp-tb-draft__status">
-          <ChecklistIcon size={16} className="ui-icon" aria-hidden />
-          {fills === 0 ? "No member fields yet" : `${plural(fills, "field")} for members`}
-        </span>
       </span>
     </button>
   );

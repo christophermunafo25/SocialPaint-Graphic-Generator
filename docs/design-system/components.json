@@ -1609,7 +1609,7 @@
       },
       "purpose": "One line that says what is left or that something is ready.",
       "use": [
-        "Draft cards, Reference cards, Test issues."
+        "Reference cards, Test issues."
       ],
       "avoid": [
         "Full messages: use Alert."
@@ -3645,30 +3645,29 @@
       "name": "Draft card",
       "layer": "pattern",
       "group": "Create templates",
-      "status": "Roadmap",
+      "status": "Spec",
       "figma": {
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
-        "node": "21:88"
+        "node": "2102:3109"
       },
       "purpose": "A template still in progress.",
       "use": [
         "Up to three, most recent first, in an In progress section."
       ],
       "avoid": [
-        "Building before the drafts phase."
+        "A status line or a count of member fields under the date (CJ, 2026-12-17)."
       ],
-      "api": "Status Ready | Warning | Info. Name, Edited (text).",
-      "states": "88 thumbnail, name, when edited, Status line.",
-      "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/card, Elevation/Card, radius/card.",
+      "api": "Name, Edited (text).",
+      "states": "A card on surface/card at radius/card with 12 padding and its edge: an 88 Preview well on surface/soft at radius/lg holding the template whole, then 16 after it the name in Label/M over when it was last edited in Caption/M on text/secondary, 8 apart and centred on the well. Hover lifts it to Elevation/Card hover.",
+      "accessibility": "One button that opens the template's hub, named by its text.",
+      "tokens": "surface/card, surface/soft, Elevation/Card, border/raised, radius/card, radius/lg, space/8, space/12, space/16, Label/M, Caption/M.",
       "code": {
-        "component": "—",
-        "file": "",
-        "notes": "Roadmap."
+        "component": "DraftCard",
+        "file": "src/app/components/admin/AdminTemplates.tsx",
+        "notes": "Shown when the workspace has drafts."
       },
       "composedOf": [
-        "Preview well",
-        "Status line"
+        "Preview well"
       ],
       "route": "/template-builder"
     },
