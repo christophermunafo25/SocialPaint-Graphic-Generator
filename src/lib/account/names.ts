@@ -1,6 +1,7 @@
 /** How the app names and marks a person: their own name when they set one,
- * otherwise one made from their email. People rows, the sidebar and
- * Settings, Account all use these, so one person looks the same everywhere. */
+ * otherwise one made from their email. The sidebar and Settings, Account
+ * name you with displayNameFor; they and People rows take initials from
+ * personInitials, so one person's avatar reads the same everywhere. */
 
 /** "cj.munafo@x.com" becomes "Cj Munafo". */
 export function nameFromEmail(email: string): string {

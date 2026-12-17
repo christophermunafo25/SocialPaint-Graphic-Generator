@@ -53,11 +53,18 @@ export function AccountSection() {
   const accountAvailable = stores.account.isAvailable() && user !== null;
   const failed: Failed = (e, fallback) =>
     toast(e instanceof Error && e.message ? e.message : fallback);
+  // Profile saves go through Storage and PostgREST, whose messages are not
+  // written for people ("Bucket not found"): show the plain fallback and
+  // keep the detail in the console.
+  const profileFailed: Failed = (e, fallback) => {
+    console.error(fallback, e);
+    toast(fallback);
+  };
 
   return (
     <div className="sp-st-section">
       <SettingsCard title="Profile" layout="form">
-        <ProfileFields onFailed={failed} />
+        <ProfileFields onFailed={profileFailed} />
         <div className="sp-st-grid sp-st-grid--stats">
           <Stat label="Workspace" value={company?.name ?? "None"} />
           <Stat label="Workspace access" value={ACCESS_LABEL[role]} />
@@ -122,7 +129,7 @@ function ProfileFields({ onFailed }: { onFailed: Failed }) {
   if (status === "error") {
     return (
       <p className="t-body-m sp-st-empty">
-        We couldn't load your profile.{" "}
+        Couldn't load your profile.{" "}
         <button type="button" onClick={retry} className="ui-reset ui-ring sp-st-show-all">
           Try again
         </button>
@@ -142,7 +149,7 @@ function ProfileFields({ onFailed }: { onFailed: Failed }) {
 }
 
 /** The photo at 64 with Upload photo (Change photo once there is one) and
- * Remove. A picked file is checked, downscaled and cropped round in the
+ * Remove photo. A picked file is checked, downscaled and cropped round in the
  * Image cropper, then stored as a 512 square. */
 function PhotoRow({ onFailed }: { onFailed: Failed }) {
   const { profile, setAvatar, removeAvatar } = useProfile();
@@ -203,7 +210,7 @@ function PhotoRow({ onFailed }: { onFailed: Failed }) {
         </Button>
         {hasPhoto && (
           <Button kind="ghost" disabled={busy} onClick={() => void remove()}>
-            Remove
+            Remove photo
           </Button>
         )}
         <input
@@ -233,12 +240,15 @@ function PhotoRow({ onFailed }: { onFailed: Failed }) {
   );
 }
 
-/** Name: saves on blur or Enter. Empty is allowed: the app then names you
- * from your email, which the placeholder shows. */
+/** Name: saves on blur or Enter, and Escape puts back the saved one. Empty
+ * is allowed: the app then names you from your email, which the placeholder
+ * shows. A sign-up copies the email's local part into the name, so that
+ * shows as empty too, the same rule as displayNameFor. */
 function NameField({ onFailed }: { onFailed: Failed }) {
   const { user } = useAuth();
   const { profile, setName } = useProfile();
-  const saved = profile?.name ?? "";
+  const stored = profile?.name?.trim() ?? "";
+  const saved = user && stored === user.email.split("@")[0] ? "" : stored;
   const [value, setValue] = useState(saved);
   const [saving, setSaving] = useState(false);
   // Follow a name saved elsewhere, but only when it changes: syncing on
@@ -250,9 +260,13 @@ function NameField({ onFailed }: { onFailed: Failed }) {
     setValue(saved);
   }, [saved]);
 
+  // Escape blurs too; this tells that blur to put the saved name back.
+  const reverting = useRef(false);
+
   const save = async () => {
     const next = value.trim();
-    if (next === saved.trim()) {
+    if (reverting.current || next === saved) {
+      reverting.current = false;
       setValue(saved);
       return;
     }
@@ -273,7 +287,13 @@ function NameField({ onFailed }: { onFailed: Failed }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => void save()}
-        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+          if (e.key === "Escape") {
+            reverting.current = true;
+            e.currentTarget.blur();
+          }
+        }}
         placeholder={user ? nameFromEmail(user.email) : undefined}
         maxLength={80}
         disabled={saving}
@@ -317,8 +337,7 @@ function RoleField({ onFailed }: { onFailed: Failed }) {
   );
 }
 
-/** Email and password, each a Setting row with Change, which opens its
- * dialog. */
+/** Email and password, each a Setting row whose button opens its dialog. */
 function SignInRows({ email }: { email: string }) {
   const [open, setOpen] = useState<"email" | "password" | null>(null);
   return (
@@ -331,7 +350,7 @@ function SignInRows({ email }: { email: string }) {
               {email}
             </span>
             <Button kind="neutral" size="sm" onClick={() => setOpen("email")}>
-              Change
+              Change email
             </Button>
           </span>
         )}
@@ -340,7 +359,7 @@ function SignInRows({ email }: { email: string }) {
         label="Password"
         control={() => (
           <Button kind="neutral" size="sm" onClick={() => setOpen("password")}>
-            Change
+            Change password
           </Button>
         )}
       />

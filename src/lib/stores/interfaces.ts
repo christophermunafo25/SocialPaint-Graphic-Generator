@@ -403,6 +403,8 @@ export interface AccountStore {
   /** Real accounts: email, password and notification preferences. */
   isAvailable(): boolean;
   getProfile(userId: string): Promise<AccountProfile>;
+  /** An empty or blank name is stored as none, so the app names the
+   * person from their email. */
   setDisplayName(userId: string, name: string): Promise<void>;
   /** Onboarding's "What is your role?" and Settings' Role. */
   setJobRole(userId: string, role: string): Promise<void>;

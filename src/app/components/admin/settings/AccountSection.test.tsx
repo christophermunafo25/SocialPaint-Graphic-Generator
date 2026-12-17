@@ -91,6 +91,36 @@ describe("AccountSection, Profile", () => {
     expect(account.setDisplayName).toHaveBeenCalledWith("u1", "C. J.");
   });
 
+  it("puts the saved name back on Escape, without saving", async () => {
+    renderSection("admin");
+    const field = await screen.findByRole("textbox", { name: "Name" });
+    await userEvent.type(field, " Jr{Escape}");
+    expect((field as HTMLInputElement).value).toBe("CJ Munafo");
+    expect(account.setDisplayName).not.toHaveBeenCalled();
+  });
+
+  it("shows the sign-up name copied from the email as no name yet", async () => {
+    account.getProfile.mockResolvedValueOnce({ name: "cj", jobRole: null, avatar: null });
+    renderSection("admin");
+    const field = (await screen.findByRole("textbox", { name: "Name" })) as HTMLInputElement;
+    expect(field.value).toBe("");
+    expect(field.placeholder).toBe("Cj");
+  });
+
+  it("keeps storage and database messages off screen when a photo fails to save", async () => {
+    account.setAvatar.mockRejectedValueOnce(new Error("Bucket not found"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderSection("admin");
+    await userEvent.click(await screen.findByRole("button", { name: "Upload photo" }));
+    const input = document.body.querySelector<HTMLInputElement>(".sp-st-photo__file")!;
+    await userEvent.upload(input, new File(["png"], "me.png", { type: "image/png" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Save photo" }));
+    expect(await screen.findByText("Could not save your photo.")).toBeTruthy();
+    expect(screen.queryByText("Bucket not found")).toBeNull();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it("saves the role you pick", async () => {
     renderSection("member");
     const role = await screen.findByRole("combobox", { name: "Role" });
@@ -113,7 +143,7 @@ describe("AccountSection, Profile", () => {
     expect(userId).toBe("u1");
     expect(blob.type).toBe("image/jpeg");
     expect(await screen.findByRole("button", { name: "Change photo" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove photo" }));
     expect(account.removeAvatar).toHaveBeenCalledWith("u1");
     expect(await screen.findByRole("button", { name: "Upload photo" })).toBeTruthy();
   });
@@ -134,8 +164,7 @@ describe("AccountSection, Email and password", () => {
   it("sends a confirmation link to a new address", async () => {
     renderSection("admin");
     expect(screen.getByText("cj@acme.com")).toBeTruthy();
-    const [changeEmail] = screen.getAllByRole("button", { name: "Change" });
-    await userEvent.click(changeEmail);
+    await userEvent.click(screen.getByRole("button", { name: "Change email" }));
     const dialog = await screen.findByRole("dialog", { name: "Change email" });
     const field = within(dialog).getByRole("textbox", { name: "New email" });
     await userEvent.type(field, "CJ@acme.com{Enter}");
@@ -147,7 +176,7 @@ describe("AccountSection, Email and password", () => {
     expect(account.changeEmail).toHaveBeenCalledWith("cj@newco.com");
     expect(
       await within(dialog).findByText(
-        "Open the link we sent to cj@newco.com to finish. Until then, you sign in with cj@acme.com.",
+        "To finish, open the confirmation links sent to cj@acme.com and cj@newco.com. Until then, you sign in with cj@acme.com.",
       ),
     ).toBeTruthy();
   });
@@ -155,8 +184,7 @@ describe("AccountSection, Email and password", () => {
   it("checks the password fields, then says when the current one is wrong", async () => {
     account.changePassword.mockRejectedValueOnce({ code: "invalid_credentials" });
     renderSection("admin");
-    const [, changePassword] = screen.getAllByRole("button", { name: "Change" });
-    await userEvent.click(changePassword);
+    await userEvent.click(screen.getByRole("button", { name: "Change password" }));
     const dialog = await screen.findByRole("dialog", { name: "Change password" });
     const submit = within(dialog).getByRole("button", { name: "Change password" });
     await userEvent.click(submit);
@@ -184,7 +212,7 @@ describe("AccountSection, Email and password", () => {
     expect(
       screen.getByText(/Changing your email or password needs the Supabase backend/),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change email" })).toBeNull();
     expect(screen.getByText("Backend")).toBeTruthy();
   });
 });

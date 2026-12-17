@@ -86,7 +86,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       retry,
       setName: async (name) => {
         await stores.account.setDisplayName(userId, name);
-        merge({ name });
+        merge({ name: name.trim() || null });
       },
       setJobRole: async (role) => {
         await stores.account.setJobRole(userId, role);

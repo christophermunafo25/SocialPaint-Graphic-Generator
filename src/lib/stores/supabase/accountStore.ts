@@ -41,7 +41,10 @@ export class SupabaseAccountStore implements AccountStore {
   }
 
   async setDisplayName(userId: string, name: string): Promise<void> {
-    const { error } = await supabase().from("users").update({ name }).eq("id", userId);
+    const { error } = await supabase()
+      .from("users")
+      .update({ name: name.trim() || null })
+      .eq("id", userId);
     if (error) throw error;
   }
 
@@ -60,7 +63,7 @@ export class SupabaseAccountStore implements AccountStore {
     const ref = formatStorageRef(BUCKETS.avatars, path);
     const { error } = await supabase().from("users").update({ avatar_path: ref }).eq("id", userId);
     if (error) {
-      await bucket.remove([path]);
+      await removeObject(ref);
       throw error;
     }
     await removeObject(previous);
@@ -127,12 +130,15 @@ export class SupabaseAccountStore implements AccountStore {
 }
 
 /** Best effort: the row no longer points at the old photo, so a failed
- * delete leaves an unreferenced object, never a broken avatar. */
+ * delete leaves an unreferenced object, never a broken avatar. Storage
+ * reports a refusal in { error } and throws only on a network failure, so
+ * both are logged. */
 async function removeObject(avatar: string | null): Promise<void> {
   const ref = avatar ? parseStorageRef(avatar) : null;
   if (!ref || ref.bucket !== BUCKETS.avatars) return;
   try {
-    await supabase().storage.from(BUCKETS.avatars).remove([ref.path]);
+    const { error } = await supabase().storage.from(BUCKETS.avatars).remove([ref.path]);
+    if (error) console.warn("Could not delete the previous profile photo", error);
   } catch (e) {
     console.warn("Could not delete the previous profile photo", e);
   }

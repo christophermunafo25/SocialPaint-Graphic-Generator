@@ -11,9 +11,10 @@ import {
 import { Button, Field, Input, Modal, ModalActions, ModalBody } from "../../primitives";
 import { useSettingsToast } from "./settingsToast";
 
-/** Change email: the new address, then Send link. Supabase emails a
- * confirmation link and nothing changes until it is opened, so the dialog
- * ends by saying where the link went. */
+/** Change email: the new address, then Send link. Under Supabase's secure
+ * email change (its default) a confirmation link goes to the current address
+ * and one to the new one, and nothing changes until both are opened, so the
+ * dialog ends by naming both inboxes. */
 export function ChangeEmailModal({
   open,
   email,
@@ -65,7 +66,8 @@ export function ChangeEmailModal({
         <>
           <ModalBody size="sm">
             <p>
-              Open the link we sent to {sentTo} to finish. Until then, you sign in with {email}.
+              To finish, open the confirmation links sent to {email} and {sentTo}. Until then, you
+              sign in with {email}.
             </p>
           </ModalBody>
           <ModalActions>

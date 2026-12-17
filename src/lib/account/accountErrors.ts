@@ -66,7 +66,8 @@ export function passwordChangeErrorFor(error: unknown): PasswordErrors {
   const e = error as AuthError;
   if (e?.code === "invalid_credentials") return { current: "That isn't your current password." };
   if (e?.code === "same_password") return { next: "Choose a different password." };
-  if (e?.code === "weak_password") return { next: SHORT };
+  // GoTrue says weak for a short, simple or leaked password alike.
+  if (e?.code === "weak_password") return { next: "Choose a stronger password." };
   if (isRateLimited(e)) return { confirm: RATE_LIMITED };
   return { confirm: SOMETHING_WRONG };
 }

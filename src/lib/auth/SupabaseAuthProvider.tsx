@@ -6,6 +6,7 @@ import { supabase } from "../stores/supabase/client";
 import { COMPANY_COLUMNS, toCompany, type CompanyRow } from "../stores/supabase/rows";
 import { AuthContext, LS_COMPANY, type AuthState } from "./AuthContext";
 import { beginRecovery } from "./recovery";
+import { nextSession } from "./sessionChurn";
 
 interface MembershipRow {
   company_id: string;
@@ -80,16 +81,9 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       // The reset link signs the person in; the gate stays on New password
       // until they save it (recovery.ts, PHASE-8B §9 D5).
       if (event === "PASSWORD_RECOVERY") beginRecovery();
-      // Ignore same-user churn (TOKEN_REFRESHED / focus re-emits): keeping the
-      // previous object identity means no downstream effects re-run. A
-      // confirmed email change (USER_UPDATED) is not churn: it goes through,
-      // so Settings, Account shows the new address.
-      setSession((prev) => {
-        if (prev && next && prev.user.id === next.user.id && prev.user.email === next.user.email) {
-          return prev;
-        }
-        return next;
-      });
+      // Same-user churn keeps the previous object; an email change goes
+      // through (sessionChurn.ts).
+      setSession((prev) => nextSession(prev, next));
     });
     return () => {
       cancelled = true;

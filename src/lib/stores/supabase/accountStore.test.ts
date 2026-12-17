@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SupabaseAccountStore } from "./accountStore";
+import { supabase } from "./client";
 
 // The Supabase AccountStore against stand-ins for PostgREST, Storage and
 // Auth: the real supabase-js client with a fetch that records each request
@@ -72,6 +73,30 @@ beforeEach(() => {
   h.answer = () => ({ status: 200, body: [] });
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+/** Storage and PostgREST answers for setAvatar, with one step failing. */
+const avatarAnswers =
+  (fail: "upload" | "row" | null) =>
+  ({ method, url }: { method: string; url: URL }) => {
+    if (method === "GET" && url.pathname === "/rest/v1/users") {
+      return { status: 200, body: [{ name: null, job_role: null, avatar_path: OLD }] };
+    }
+    if (method === "POST" && url.pathname.startsWith("/storage/v1/object/avatars/")) {
+      return fail === "upload"
+        ? { status: 400, body: { statusCode: "403", error: "Unauthorized", message: "refused" } }
+        : { status: 200, body: { Key: "x" } };
+    }
+    if (method === "PATCH") {
+      return fail === "row"
+        ? { status: 400, body: { code: "23514", message: "check violation" } }
+        : { status: 200, body: [] };
+    }
+    return { status: 200, body: [] };
+  };
+
 describe("SupabaseAccountStore", () => {
   it("reads the name, role and photo from the person's own row", async () => {
     h.answer = () => ({
@@ -114,6 +139,33 @@ describe("SupabaseAccountStore", () => {
     );
   });
 
+  it("sends no row update when the upload fails", async () => {
+    h.answer = avatarAnswers("upload");
+    await expect(
+      new SupabaseAccountStore().setAvatar(USER, new Blob(["jpeg"], { type: "image/jpeg" })),
+    ).rejects.toBeTruthy();
+    expect(calls().filter((c) => !c.startsWith("GET"))).toEqual([
+      expect.stringMatching(new RegExp(`^POST /storage/v1/object/avatars/${USER}/`)),
+    ]);
+  });
+
+  it("deletes the new upload, and keeps the old photo, when the row update fails", async () => {
+    h.answer = avatarAnswers("row");
+    await expect(
+      new SupabaseAccountStore().setAvatar(USER, new Blob(["jpeg"], { type: "image/jpeg" })),
+    ).rejects.toMatchObject({ code: "23514" });
+    const uploaded = h.requests
+      .find((r) => r.method === "POST")!
+      .url.pathname.replace("/storage/v1/object/avatars/", "");
+    const deletes = h.requests.filter((r) => r.method === "DELETE");
+    expect(deletes.map((r) => r.body)).toEqual([{ prefixes: [uploaded] }]);
+  });
+
+  it("stores a cleared name as none", async () => {
+    await new SupabaseAccountStore().setDisplayName(USER, "   ");
+    expect(h.requests.find((r) => r.method === "PATCH")?.body).toEqual({ name: null });
+  });
+
   it("removes a photo by clearing the row, then deleting the object", async () => {
     h.answer = ({ method }) =>
       method === "GET"
@@ -146,5 +198,21 @@ describe("SupabaseAccountStore", () => {
       new SupabaseAccountStore().changePassword("a@example.com", "wrong", "new-secret"),
     ).rejects.toMatchObject({ code: "invalid_credentials" });
     expect(calls()).toEqual(["POST /auth/v1/token"]);
+  });
+
+  it("asks for an email change with a link back to Settings, Account", async () => {
+    vi.stubGlobal("window", { location: { origin: "https://app.example.com" } });
+    h.answer = ({ url }) =>
+      url.pathname === "/auth/v1/token"
+        ? { status: 200, body: session }
+        : { status: 200, body: session.user };
+    await supabase().auth.signInWithPassword({ email: "a@example.com", password: "secret" });
+    h.requests.length = 0;
+    await new SupabaseAccountStore().changeEmail("b@example.com");
+    expect(calls()).toEqual(["PUT /auth/v1/user"]);
+    expect(h.requests[0].body).toMatchObject({ email: "b@example.com" });
+    expect(h.requests[0].url.searchParams.get("redirect_to")).toBe(
+      "https://app.example.com/settings/account",
+    );
   });
 });

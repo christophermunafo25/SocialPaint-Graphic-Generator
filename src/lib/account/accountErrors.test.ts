@@ -59,7 +59,7 @@ describe("passwordChangeErrorFor", () => {
       next: "Choose a different password.",
     });
     expect(passwordChangeErrorFor({ code: "weak_password" })).toEqual({
-      next: "Use at least 8 characters.",
+      next: "Choose a stronger password.",
     });
     expect(passwordChangeErrorFor(null)).toEqual({ confirm: "Something went wrong. Try again." });
   });

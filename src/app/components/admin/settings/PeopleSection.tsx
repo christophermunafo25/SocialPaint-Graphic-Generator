@@ -44,7 +44,7 @@ const CAP = 8;
 
 /** You first, then admins, then members, each by name (or email). */
 export function sortMembers(members: Member[], viewerId: string | undefined): Member[] {
-  const key = (m: Member) => (m.name ?? m.email).toLowerCase();
+  const key = (m: Member) => (m.name?.trim() || m.email).toLowerCase();
   const rank = (m: Member) => (m.userId === viewerId ? 0 : m.role === "admin" ? 1 : 2);
   return [...members].sort((a, b) => rank(a) - rank(b) || key(a).localeCompare(key(b)));
 }
@@ -153,7 +153,7 @@ export function PeopleSection() {
     void stores.people
       .setRole(company.id, m.userId, next)
       .then(reload)
-      .catch((e) => failed(e, `Couldn't change ${m.name ?? m.email}'s role.`));
+      .catch((e) => failed(e, `Couldn't change ${m.name?.trim() || m.email}'s role.`));
   };
 
   return (
@@ -236,7 +236,7 @@ export function PeopleSection() {
           <ul className="sp-st-list">
             {shown.map((m) => {
               const you = m.userId === user?.id;
-              const name = m.name ?? m.email;
+              const name = m.name?.trim() || m.email;
               return (
                 <li key={m.userId} className="sp-st-member">
                   <PersonAvatar
@@ -251,7 +251,7 @@ export function PeopleSection() {
                       </span>
                       {you && <span className="t-caption-m sp-st-member__you">You</span>}
                     </span>
-                    {m.name && (
+                    {m.name?.trim() && (
                       <span className="t-caption-m sp-st-meta sp-st-member__email" title={m.email}>
                         {m.email}
                       </span>

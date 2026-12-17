@@ -593,7 +593,7 @@ export class LocalAccountStore implements AccountStore {
     });
   }
   async setDisplayName(userId: string, name: string): Promise<void> {
-    this.patch(userId, { name });
+    this.patch(userId, { name: name.trim() || null });
   }
   async setJobRole(userId: string, role: string): Promise<void> {
     this.patch(userId, { jobRole: role });
