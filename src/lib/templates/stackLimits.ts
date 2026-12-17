@@ -6,8 +6,11 @@
 // pill set beside it that is little more than its sample: "Full Time"
 // lands with a limit of 9. Auto layout changes the room. In a row the pill
 // pushes its neighbours along instead of running into them, so what bounds
-// it is the canvas. The fill page stops typing at the limit, so a limit
-// left at 9 would make the row look as if it could not grow at all.
+// it is the canvas. A row that wraps sends it to a line of its own instead,
+// and a row that clips its content stops it at the frame, which the measure
+// counts the same as running off the canvas (fitsInContext). The fill page
+// stops typing at the limit, so a limit left at 9 would make the row look as
+// if it could not grow at all.
 //
 // A single line of Free text without a plate hugs its copy along a row the
 // same way, so it is measured with the pills (CJ, 2026-12-16): its import

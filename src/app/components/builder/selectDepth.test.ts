@@ -115,6 +115,9 @@ describe("Enter and Shift+Enter", () => {
 
   it("leaves a selection without groups to the field's own Enter", () => {
     expect(childrenOf(["f-first"], fields, groups)).toBeUndefined();
+    // A ref to a group that no longer exists selects nothing.
+    const stale = [group("person", ["group:gone", "role"])];
+    expect(childrenOf(["group:person"], fields, stale)).toEqual(["f-role"]);
   });
 
   it("selects the group around each element, and keeps one at the top", () => {

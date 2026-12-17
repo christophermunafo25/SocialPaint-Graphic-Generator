@@ -25,6 +25,7 @@ import {
   platePad,
   typesetFieldText,
   type LayoutOptions,
+  type LayoutResult,
 } from "../render/layout";
 import { plateRoom, type PlacedElement } from "../render/plateRoom";
 import { memberValue, withLineText } from "../templates/joinedLine";
@@ -195,6 +196,41 @@ function containingGroups(schema: MeasurableSchema, fieldKey: string) {
   return groups.filter((g) => groupFieldKeys(g, groups).includes(fieldKey));
 }
 
+/** The keys of every field in a stack that clips (Clip content) once
+ * anything inside it is cut: its box runs past the frame, so part of the
+ * copy would not paint. Like a stack that runs off the canvas, any of its
+ * fields can make the room, so all of them answer for it. */
+function cutGroupKeys(
+  schema: MeasurableSchema,
+  layout: LayoutResult,
+  among: LayoutGroup[],
+): Set<string> {
+  const out = new Set<string>();
+  const clipping = among.filter((g) => g.clip && !isFreeGroup(g));
+  if (!clipping.length) return out;
+  const all = schema.layoutGroups ?? [];
+  const cut = new Set<string>();
+  for (const f of schema.fields) {
+    const clip = layout.clipRects.get(f.id);
+    const r = clip && layout.fieldRects.get(f.id);
+    if (
+      clip &&
+      r &&
+      (r.x < clip.x - SUBPIXEL_PX ||
+        r.y < clip.y - SUBPIXEL_PX ||
+        r.x + r.width > clip.x + clip.width + SUBPIXEL_PX ||
+        r.y + r.height > clip.y + clip.height + SUBPIXEL_PX)
+    ) {
+      cut.add(f.fieldKey);
+    }
+  }
+  for (const g of clipping) {
+    const keys = groupFieldKeys(g, all);
+    if (keys.some((k) => cut.has(k))) for (const k of keys) out.add(k);
+  }
+  return out;
+}
+
 /** fitsInContext with the template's rooms already in hand, so a pass that
  * asks many times (a budget's search, every field of a proposal) lays the
  * template out as designed once. */
@@ -213,7 +249,10 @@ function fitsWith(
   const groups = containingGroups(schema, field.fieldKey);
   if (groups.length === 0) return true;
   const layout = computeLayout(schema, withLineText(field, values, text), kit, measure, opts);
-  return groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true);
+  return (
+    groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true) &&
+    cutGroupKeys(schema, layout, groups).size === 0
+  );
 }
 
 /** Does this candidate text keep the field inside its box (for a plate
@@ -311,11 +350,13 @@ export function measureProposal(
   const layout = computeLayout(schema, values, kit, measure, opts);
   const rooms = roomsOf(schema, kit, measure);
   const groups = schema.layoutGroups ?? [];
-  const overflowingGroupKeys = new Set(
-    groups
+  // A stack that clips cuts what runs past its frame, which counts the same.
+  const overflowingGroupKeys = new Set([
+    ...groups
       .filter((g) => layout.groupRects.get(g.id)?.overflows === true)
       .flatMap((g) => groupFieldKeys(g, groups)),
-  );
+    ...cutGroupKeys(schema, layout, groups),
+  ]);
 
   const fields: FieldMeasurement[] = [];
   for (const field of schema.fields) {

@@ -1464,7 +1464,10 @@ export function TemplateBuilder({
     let fields = draft.fields;
     let nextGroups = groups;
     for (const g of targets) {
-      const res = ungroup(g, fields, nextGroups, builderLayout);
+      // An earlier ungroup may have handed this group more children.
+      const cur = nextGroups.find((x) => x.id === g.id);
+      if (!cur) continue;
+      const res = ungroup(cur, fields, nextGroups, builderLayout);
       fields = res.fields;
       nextGroups = res.groups;
     }

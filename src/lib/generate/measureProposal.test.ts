@@ -197,6 +197,31 @@ describe("grouped fields", () => {
   });
 });
 
+describe("stacks from the auto layout panel", () => {
+  // Nine words wrap to three 40px lines (120px) in a 400px column.
+  const story = () => mkField({ fieldKey: "story", type: "multiline", height: 400 });
+  const column = (over: Partial<LayoutGroup> = {}) =>
+    mkGroup({ children: ["story"], mainSize: 100, ...over });
+
+  it("calls copy a stack cuts off too long, with a budget that fits its frame", () => {
+    const value = words(9);
+    const out = measureProposal(
+      schema([story()], [column({ clip: true })]),
+      { story: value },
+      null,
+      measure,
+    );
+    expect(out.fields[0].fit).toBe("overflows");
+    expect(out.fields[0].characterBudget).toBeGreaterThan(0);
+    expect(out.fields[0].characterBudget).toBeLessThan(value.length);
+  });
+
+  it("lets the same copy run past a frame that does not clip, while it stays on the canvas", () => {
+    const out = measureProposal(schema([story()], [column()]), { story: words(9) }, null, measure);
+    expect(out.fields[0].fit).toBe("fits");
+  });
+});
+
 describe("coverage boundaries", () => {
   it("measures only filled, member-editable text fields", () => {
     const out = measureProposal(

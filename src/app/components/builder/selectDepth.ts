@@ -92,8 +92,13 @@ export function childrenOf(
     if (!g) continue;
     any = true;
     for (const ref of g.children) {
+      const nested = parseGroupChildRef(ref);
       const child =
-        parseGroupChildRef(ref) !== null ? ref : fields.find((f) => f.fieldKey === ref)?.id;
+        nested !== null
+          ? groups.some((x) => x.id === nested)
+            ? ref
+            : undefined
+          : fields.find((f) => f.fieldKey === ref)?.id;
       if (child && !out.includes(child)) out.push(child);
     }
   }
