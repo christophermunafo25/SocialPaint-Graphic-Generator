@@ -487,7 +487,7 @@ Filters a card grid.
 
 ### Draft card
 
-**Spec** · Figma `2102:3109` · Code `DraftCard` in `src/app/components/admin/AdminTemplates.tsx` · Route `/template-builder`
+**Spec** · Figma `2102:3084` · Code `DraftCard` in `src/app/components/admin/AdminTemplates.tsx` · Route `/template-builder`
 
 A template still in progress.
 
