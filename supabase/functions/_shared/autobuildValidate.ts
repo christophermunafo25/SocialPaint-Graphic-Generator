@@ -137,8 +137,8 @@ const FIELD_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
 const FIELD_TYPES = new Set(["text", "multiline", "image", "select"]);
 const MAX_ELEMENTS = 40;
 
-/** Slug a string into a valid, unique fieldKey. */
-function reslug(raw: string, taken: Set<string>): string {
+/** Slug a string into a valid, unique fieldKey, and take it. */
+export function reslug(raw: string, taken: Set<string>): string {
   const base =
     raw
       .toLowerCase()
@@ -201,6 +201,99 @@ export function sanitizeRationale(
         validKeys.has(r.fieldKey),
     )
     .map((r) => ({ fieldKey: r.fieldKey, why: r.why.slice(0, 200) }));
+}
+
+// ---------------------------------------------------------------------------
+// Joined lines: one text field a member fills in parts (templates/joinedLine).
+// A Figma import reads them from the layers (joinedLineImport.ts); the model
+// may only rename their entries, and what it says is checked here first.
+// ---------------------------------------------------------------------------
+
+/** The longest joiner a joined line takes. The builder's own are three
+ * characters at most (" · "). */
+export const MAX_JOINER = 5;
+/** The longest name an entry takes, as for a field's label. */
+export const MAX_ENTRY_LABEL = 60;
+
+/** One entry of a joined line (FieldEntry in src/lib/types.ts). */
+export interface LineEntry {
+  key: string;
+  label: string;
+  placeholder?: string;
+  optional?: boolean;
+}
+
+/** Why a joined line can't land as it stands, or nothing when it can. It
+ * needs two or more entries, each with a name of 1 to MAX_ENTRY_LABEL
+ * characters and a key a merge tag can use that no other entry, its own
+ * line or anything in `taken` holds, and a joiner of at most MAX_JOINER
+ * characters on one line. */
+export function joinedLineProblems(
+  line: { fieldKey: string; entries?: unknown; joiner?: unknown },
+  taken: ReadonlySet<string>,
+): string[] {
+  const problems: string[] = [];
+  const entries: unknown[] = Array.isArray(line.entries) ? line.entries : [];
+  if (entries.length < 2) problems.push("a joined line needs two or more entries.");
+  const keys = new Set<string>([line.fieldKey]);
+  for (const raw of entries) {
+    const entry = (raw && typeof raw === "object" ? raw : {}) as { key?: unknown; label?: unknown };
+    const label = typeof entry.label === "string" ? entry.label.trim() : "";
+    if (!label || label.length > MAX_ENTRY_LABEL) {
+      problems.push(`an entry needs a name of 1 to ${MAX_ENTRY_LABEL} characters.`);
+    }
+    const key = typeof entry.key === "string" ? entry.key : "";
+    if (!FIELD_KEY_RE.test(key)) problems.push(`entry key "${key}" can't be a merge tag.`);
+    else if (keys.has(key) || taken.has(key)) problems.push(`entry key "${key}" is taken.`);
+    keys.add(key);
+  }
+  const joiner = line.joiner;
+  if (
+    joiner !== undefined &&
+    (typeof joiner !== "string" ||
+      joiner.length < 1 ||
+      joiner.length > MAX_JOINER ||
+      /[\r\n]/.test(joiner))
+  ) {
+    problems.push(`the joiner has to be 1 to ${MAX_JOINER} characters on one line.`);
+  }
+  return problems;
+}
+
+/** The model's names for a joined line's entries, applied where they pass.
+ * The answer names every entry, in order, or none of it is read: the model
+ * never adds, drops or reorders entries, and never changes the joiner or the
+ * copy. A name is cut to MAX_ENTRY_LABEL characters, and an empty one keeps
+ * the entry's own. A key is taken when a merge tag can use it and nothing in
+ * `taken` holds it; otherwise the entry keeps its own while that is free,
+ * and a clash is slugged afresh from the name. Every key given is added to
+ * `taken`. */
+export function renameLineEntries(
+  raw: unknown,
+  entries: readonly LineEntry[],
+  taken: Set<string>,
+): LineEntry[] {
+  const named: unknown[] = Array.isArray(raw) && raw.length === entries.length ? raw : [];
+  return entries.map((entry, i) => {
+    const said = (named[i] && typeof named[i] === "object" ? named[i] : {}) as {
+      label?: unknown;
+      key?: unknown;
+    };
+    const proposed = typeof said.label === "string" ? said.label.trim() : "";
+    const label = proposed ? proposed.slice(0, MAX_ENTRY_LABEL).trim() : entry.label;
+    const asked = typeof said.key === "string" ? said.key : "";
+    let key: string;
+    if (FIELD_KEY_RE.test(asked) && !taken.has(asked)) {
+      key = asked;
+      taken.add(key);
+    } else if (FIELD_KEY_RE.test(entry.key) && !taken.has(entry.key)) {
+      key = entry.key;
+      taken.add(key);
+    } else {
+      key = reslug(label, taken);
+    }
+    return { ...entry, label, key };
+  });
 }
 
 /** Copy geometry + typography from the extraction — never from the model. */

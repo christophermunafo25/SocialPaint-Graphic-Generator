@@ -157,6 +157,7 @@ export async function runFigmaImport(opts: {
     parse,
     capTrim,
     groups,
+    lines,
   } = importFrame(root, mode);
 
   // 3. Image elements carry their designed artwork, and custom-shape masks
@@ -208,8 +209,11 @@ export async function runFigmaImport(opts: {
 
   if (mode === "elements") {
     // 4a. Everything the walk didn't claim becomes paintable units in exact
-    //     paint order: there is no background to bake them into.
-    const claimed = fields.map((f) => f.sourceNodeId);
+    //     paint order: there is no background to bake them into. A joined
+    //     line paints every layer of its row, and a pasted row is the root,
+    //     whose own claim the decomposition doesn't read, so its layers are
+    //     claimed one by one.
+    const claimed = [...fields.map((f) => f.sourceNodeId), ...lines.flatMap((l) => l.nodeIds)];
     const decomposed = decomposeFrame(root as LayerNode, claimed);
     details.push(...decomposed.warnings);
 

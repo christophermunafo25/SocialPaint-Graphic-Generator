@@ -14,6 +14,7 @@ import {
 import { applyFrameIntent, type CapTrim, type FieldIntent } from "./frameIntent.ts";
 import { proposeStacks, type ImportedLayoutGroup } from "./autoLayout.ts";
 import { logError } from "./http.ts";
+import { readJoinedLines, type ImportedLine } from "./joinedLineImport.ts";
 import type { ParseReport } from "./recipe.ts";
 
 /** The parse report of a frame whose keys couldn't be read. */
@@ -43,6 +44,9 @@ export interface FrameImport {
   /** The stacks the frame's auto layout proposes (auto layout, Phase 2),
    * for the browser to settle and keep or drop. */
   groups: ImportedLayoutGroup[];
+  /** Rows of text read as joined lines, one field each, with the layers
+   * each paints. */
+  lines: ImportedLine[];
 }
 
 /** Fields from the tree, coordinates relative to the node's own box.
@@ -70,16 +74,31 @@ export function importFrame(
       severity: "degraded",
     });
   }
+  // Rows of text that read as one line of copy, read before the keys so a
+  // key on the row applies to its line. A read that can't finish leaves the
+  // fields as the walk made them.
+  let lines: ImportedLine[] = [];
+  const walked = structuredClone(fields);
+  const walkedKeys = [...taken];
+  try {
+    lines = readJoinedLines(root, fields, taken, mode);
+  } catch (e) {
+    logError("importFrame", e);
+    fields.splice(0, fields.length, ...walked);
+    taken.clear();
+    for (const key of walkedKeys) taken.add(key);
+  }
   // The keys in the layer names, applied to the fields they describe. Keys
   // that can't be read leave the frame importing as if it had none: the
-  // fields go back to what the walk made.
+  // fields go back to what the walk and the line read made.
   let intents: FieldIntent[] = [];
   let parse: ParseReport = { ...UNREAD };
   let capTrim: CapTrim[] = [];
   const unkeyed = structuredClone(fields);
   const said = warnings.length;
+  const capNodes = new Map(lines.map((l) => [l.fieldId, l.capNodeId]));
   try {
-    ({ intents, parse, capTrim } = applyFrameIntent(root, fields, warnings));
+    ({ intents, parse, capTrim } = applyFrameIntent(root, fields, warnings, capNodes));
   } catch (e) {
     logError("importFrame", e);
     fields.splice(0, fields.length, ...unkeyed);
@@ -130,6 +149,7 @@ export function importFrame(
     parse,
     capTrim,
     groups,
+    lines,
   };
 }
 
