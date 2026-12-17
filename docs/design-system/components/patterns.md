@@ -13,6 +13,7 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Style list](#style-list) | Brand Studio | Spec | `FontsDetail` |
 | [Import source card](#import-source-card) | Brand Studio | Spec | `ImportDetail` |
 | [Filter bar](#filter-bar) | Create templates | Spec | `AdminTemplates` |
+| [Draft card](#draft-card) | Create templates | Spec | `DraftCard` |
 | [Sources row](#sources-row) | Create templates | Spec | `NewTemplatePage` |
 | [Size tile](#size-tile) | Create templates | Spec | `NewTemplatePage` |
 | [Hub card/Sizes and variations](#hub-card-sizes-and-variations) | Create templates | Spec | `TemplateHubPage` |
@@ -71,7 +72,6 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Proposed rules card](#proposed-rules-card) | Brand Studio | Roadmap | None yet |
 | [Learned card](#learned-card) | Brand Studio | Roadmap | None yet |
 | [Reference card](#reference-card) | Brand Studio | Roadmap | None yet |
-| [Draft card](#draft-card) | Create templates | Roadmap | None yet |
 | [Hub card/Checks](#hub-card-checks) | Create templates | Roadmap | None yet |
 | [Hub card/Activity](#hub-card-activity) | Create templates | Roadmap | None yet |
 | [Brand elements panel](#brand-elements-panel) | Create templates | Roadmap | None yet |
@@ -483,6 +483,34 @@ Filters a card grid.
 
 **Built from.** [Icon button](atoms.md#icon-button), [Search field](molecules.md#search-field), [Select](atoms.md#select), [Segmented control](molecules.md#segmented-control)
 
+<a id="draft-card"></a>
+
+### Draft card
+
+**Spec** · Figma `2102:3109` · Code `DraftCard` in `src/app/components/admin/AdminTemplates.tsx` · Route `/template-builder`
+
+A template still in progress.
+
+**Use**
+
+- Up to three, most recent first, in an In progress section.
+
+**Avoid**
+
+- A status line or a count of member fields under the date (CJ, 2026-12-17).
+
+**Properties.** Name, Edited (text).
+
+**States and look.** A card on surface/card at radius/card with 12 padding and its edge: an 88 Preview well on surface/soft at radius/lg holding the template whole, then 16 after it the name in Label/M over when it was last edited in Caption/M on text/secondary, 8 apart and centred on the well. Hover lifts it to Elevation/Card hover.
+
+**Accessibility.** One button that opens the template's hub, named by its text.
+
+**Tokens.** surface/card, surface/soft, Elevation/Card, border/raised, radius/card, radius/lg, space/8, space/12, space/16, Label/M, Caption/M.
+
+**Built from.** [Preview well](atoms.md#preview-well)
+
+**Code notes.** Shown when the workspace has drafts.
+
 <a id="sources-row"></a>
 
 ### Sources row
@@ -878,34 +906,6 @@ Every public link for one template, opened from the template's hub.
 **Built from.** [Button](atoms.md#button), [Icon button](atoms.md#icon-button), [Badge](atoms.md#badge), [Alert](molecules.md#alert), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
 
 **Code notes.** PublicLinksBody.
-
-<a id="draft-card"></a>
-
-### Draft card
-
-**Roadmap** · Figma `21:88` · Code: none yet · Route `/template-builder`
-
-A template still in progress.
-
-**Use**
-
-- Up to three, most recent first, in an In progress section.
-
-**Avoid**
-
-- Building before the drafts phase.
-
-**Properties.** Status Ready | Warning | Info. Name, Edited (text).
-
-**States and look.** 88 thumbnail, name, when edited, Status line.
-
-**Accessibility.** A labelled region (aria-labelledby its title).
-
-**Tokens.** surface/card, Elevation/Card, radius/card.
-
-**Built from.** [Preview well](atoms.md#preview-well), [Status line](molecules.md#status-line)
-
-**Code notes.** Roadmap.
 
 <a id="hub-card-checks"></a>
 

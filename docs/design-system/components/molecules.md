@@ -1040,7 +1040,7 @@ One line that says what is left or that something is ready.
 
 **Use**
 
-- Draft cards, Reference cards, Test issues.
+- Reference cards, Test issues.
 
 **Avoid**
 
