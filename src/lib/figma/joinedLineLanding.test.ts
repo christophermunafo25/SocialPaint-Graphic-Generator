@@ -64,13 +64,14 @@ describe("CJ's joined lines, landed", () => {
     expect(rect("318:6824")).toMatchObject({ x: 72, y: 1194.5, width: 936, height: 52 });
   });
 
-  it("gives a line opened to members one limit, measured on its joined copy", () => {
+  it("gives a line opened to members one limit for the whole line, joiner included", () => {
     const out = land({ "318:6824": "role · text · edit=member" });
     const role = out.fields.find((f) => f.sourceNodeId === "318:6824")!;
     expect(role.static).toBeUndefined();
     expect(role.entries!.map((e) => e.key)).toEqual(["title", "organization"]);
-    // 936 wide at 20px a glyph, shrinking as far as the floor allows.
-    expect(role.maxLength).toBeGreaterThan("Title, Organization".length);
-    expect(role.maxLength).toBeLessThanOrEqual(Math.floor(936 / (20 * 0.5)));
+    // Measured on "Title, Organization" across the line's 936 at three
+    // quarters of 40px: 63 glyphs fit (15 wide here, less Role's tracking),
+    // and a measured limit keeps nine tenths of them.
+    expect(role.maxLength).toBe(56);
   });
 });

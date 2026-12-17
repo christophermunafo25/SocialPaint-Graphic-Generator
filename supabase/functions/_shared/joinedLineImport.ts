@@ -16,7 +16,7 @@
 import { paints } from "./autoLayout.ts";
 import { MAX_ENTRY_LABEL, MAX_JOINER, reslug } from "./autobuildValidate.ts";
 import { slug, transformOf, type FigmaNode, type SuggestedField } from "./extract.ts";
-import { growthAnchorOf } from "./frameIntent.ts";
+import { growthAnchorOf, hugsWidth } from "./frameIntent.ts";
 import { DEFAULT_JOINER, type JoinedEntry } from "./joinedLine.ts";
 import { parseLayerName, roleLabel } from "./recipe.ts";
 
@@ -43,6 +43,17 @@ const SAME_LINE_PX = 0.5;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 const LINE_BREAK = /[\r\n\u{2028}\u{2029}]/u;
 
+/** The names Figma gives a frame it made ("Frame 427"), which say nothing
+ * about what the row holds. */
+const DEFAULT_ROW_NAME = /^(?:Frame|Group|Component)(?: \d+)?$/;
+
+/** Names as a sentence reads them: "Title and Organization", "Session, Room
+ * and Time" (joinNames in src/lib/templates/entryFields.ts). */
+const joinNames = (names: string[]): string =>
+  names.length < 2
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
 const px = (v: number) => Math.round(v * 100) / 100;
 const visible = (n: FigmaNode) => n.visible !== false;
 
@@ -65,12 +76,6 @@ const plainRow = (n: FigmaNode): boolean =>
   !paints(n) &&
   (n.opacity ?? 1) >= 1 &&
   !turned(n);
-
-/** Whether a row is as wide as its copy. */
-const hugsWidth = (n: FigmaNode): boolean =>
-  n.layoutSizingHorizontal
-    ? n.layoutSizingHorizontal === "HUG"
-    : n.primaryAxisSizingMode !== "FIXED";
 
 const PACKED: Record<string, "left" | "center" | "right"> = {
   MIN: "left",
@@ -261,8 +266,10 @@ export function readJoinedLines(
     }
 
     for (const l of layers) taken.delete(l.field.fieldKey);
-    const fieldKey = slug(row.name, taken);
     const labels = entryLabels(read.parts);
+    // A row still under the name Figma gave it is named for its entries.
+    const label = DEFAULT_ROW_NAME.test(row.name.trim()) ? joinNames(labels) : row.name;
+    const fieldKey = slug(label, taken);
     const entries: JoinedEntry[] = read.parts.map((p, i) => ({
       key: reslug(labels[i], taken),
       label: labels[i],
@@ -272,7 +279,7 @@ export function readJoinedLines(
     const line: SuggestedField = {
       ...read.parts[0].field,
       id: crypto.randomUUID(),
-      label: row.name,
+      label,
       fieldKey,
       sourceNodeId: row.id,
       // Across the row's content box at the first part's line, which the

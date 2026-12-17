@@ -4,7 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { FRAME_X, at, canvas, row, text } from "./autoLayoutFixtures.ts";
 import type { FigmaNode, SuggestedField } from "./extract.ts";
-import { importFrame } from "./importFrame.ts";
+import { decomposeFrame, type LayerNode } from "./figmaLayers.ts";
+import { claimedIdsOf, importFrame } from "./importFrame.ts";
 import { speakingPerson } from "./joinedLineFixtures.ts";
 
 const bySource = (fields: SuggestedField[], id: string) =>
@@ -36,6 +37,13 @@ const roleParts = (): FigmaNode[] => [
 /** A frame holding one row of `parts`, 276 wide at (100, 100). */
 const frameWith = (parts: FigmaNode[], props: Partial<FigmaNode> = {}) =>
   canvas([{ ...row("2:1", parts, [100, 100, 276, 40], props), name: "Role" }]);
+
+/** The same layers moved `dx` to the right. */
+const shifted = (parts: FigmaNode[], dx: number): FigmaNode[] =>
+  parts.map((p) => ({
+    ...p,
+    absoluteBoundingBox: { ...p.absoluteBoundingBox!, x: p.absoluteBoundingBox!.x + dx },
+  }));
 
 /** The text an import lands, field by field. */
 const copies = (frame: FigmaNode) =>
@@ -139,6 +147,17 @@ describe("CJ's speaking frame", () => {
     expect(fields[0]).toMatchObject({ staticValue: "Title, Organization", x: 0, width: 936 });
     expect(lines[0].nodeIds).toEqual(["318:6824", "351:7939", "318:6825", "329:7485", "318:6826"]);
   });
+
+  it("leaves nothing of a pasted line for the decomposition to draw again", () => {
+    const person = speakingPerson().children![0];
+    const pasted = person.children!.find((n) => n.id === "318:6824")!;
+    const { fields, lines } = importFrame(pasted, "elements");
+    const pieces = (claimed: string[]) =>
+      decomposeFrame(pasted as unknown as LayerNode, claimed).units;
+    expect(pieces(claimedIdsOf(fields, lines))).toEqual([]);
+    // The line's own layer alone would leave its parts to be drawn twice.
+    expect(pieces(fields.map((f) => f.sourceNodeId)).length).toBeGreaterThan(0);
+  });
 });
 
 describe("what reads as a line", () => {
@@ -174,6 +193,58 @@ describe("what reads as a line", () => {
       ).fields;
       expect([line.align, line.x, line.width]).toEqual([align, 100, 276]);
     }
+  });
+
+  it("aligns a row as wide as its copy to the edge its column grows it from", () => {
+    for (const [cross, align, rowX] of [
+      ["MIN", "left", 60],
+      ["CENTER", "center", 122],
+      ["MAX", "right", 184],
+    ] as const) {
+      const column: FigmaNode = {
+        id: "1:5",
+        name: "Column",
+        type: "FRAME",
+        fills: [],
+        layoutMode: "VERTICAL",
+        primaryAxisAlignItems: "MIN",
+        counterAxisAlignItems: cross,
+        layoutSizingHorizontal: "FIXED",
+        layoutSizingVertical: "HUG",
+        ...at(60, 100, 400, 40),
+        effects: [],
+        children: [
+          {
+            ...row("2:1", shifted(roleParts(), rowX - 100), [rowX, 100, 276, 40]),
+            name: "Role",
+          },
+        ],
+      };
+      const [line] = importFrame(canvas([column])).fields;
+      expect([line.align, line.x, line.width]).toEqual([align, rowX, 276]);
+    }
+  });
+
+  it("passes over a hidden layer", () => {
+    const parts = roleParts();
+    parts.splice(2, 0, {
+      id: "3:9",
+      name: "Dot",
+      type: "ELLIPSE",
+      visible: false,
+      ...at(178, 116, 6, 6),
+    });
+    expect(copies(frameWith(parts))).toEqual(["Title, Organization"]);
+  });
+
+  it("names a row Figma named for itself after its entries", () => {
+    const [line] = importFrame(
+      canvas([{ ...row("2:1", roleParts(), [100, 100, 276, 40]), name: "Frame 427" }]),
+    ).fields;
+    expect([line.label, line.fieldKey]).toEqual([
+      "Title and Organization",
+      "title_and_organization",
+    ]);
   });
 
   it("reads the row's width inside its padding", () => {
@@ -252,6 +323,48 @@ describe("what imports as layers, exactly as before", () => {
     expect(copies(frameWith(first))).toEqual([",", ...asLayers]);
     expect(copies(frameWith(last))).toEqual(["Title", ","]);
     expect(copies(frameWith(twice))).toEqual(["Title", ",", ",", "Organization"]);
+  });
+
+  it("a layer past the row's edge", () => {
+    const clipped = canvas([{ ...row("2:1", roleParts(), [100, 100, 250, 40]), name: "Role" }]);
+    expect(copies(clipped)).toEqual(asLayers);
+  });
+
+  it("a joiner longer than five characters", () => {
+    const parts = [
+      part("3:1", "Title", "Title", 100, 70),
+      part("3:2", "Stars", "*****", 180, 40),
+      part("3:3", "Organization", "Organization", 230, 190),
+    ];
+    const frame = canvas([{ ...row("2:1", parts, [100, 100, 320, 40]), name: "Role" }]);
+    expect(copies(frame)).toEqual(["Title", "*****", "Organization"]);
+  });
+
+  it("a row below full opacity", () => {
+    expect(copies(frameWith(roleParts(), { opacity: 0.5 }))).toEqual(asLayers);
+  });
+
+  it("a turned or mirrored part", () => {
+    for (const relativeTransform of [
+      [
+        [0, 1, 186],
+        [-1, 0, 140],
+      ],
+      [
+        [-1, 0, 376],
+        [0, 1, 100],
+      ],
+    ]) {
+      const parts = roleParts();
+      parts[2] = { ...parts[2], relativeTransform };
+      expect(importFrame(frameWith(parts)).fields.some((f) => f.entries)).toBe(false);
+    }
+  });
+
+  it("a part styled in more than one run", () => {
+    const parts = roleParts();
+    parts[2] = { ...parts[2], characterStyleOverrides: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+    expect(importFrame(frameWith(parts)).fields.some((f) => f.entries)).toBe(false);
   });
 
   it("copy with a space at either end", () => {

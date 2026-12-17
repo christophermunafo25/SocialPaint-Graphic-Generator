@@ -78,7 +78,9 @@ export function importFrame(
   // key on the row applies to its line. A read that can't finish leaves the
   // fields as the walk made them.
   let lines: ImportedLine[] = [];
-  const walked = structuredClone(fields);
+  // The read replaces fields in the array and never changes one, so the
+  // array alone is what a failed read has to put back.
+  const walked = [...fields];
   const walkedKeys = [...taken];
   try {
     lines = readJoinedLines(root, fields, taken, mode);
@@ -167,6 +169,15 @@ export const renderIdsOf = (
   fields
     .filter((f) => f.type === "image" && (!f.fillImageRef || !fills[f.fillImageRef]))
     .map((f) => f.sourceNodeId);
+
+/** Every layer a pasted layer's fields paint themselves, which its
+ * decomposition into pieces leaves out: each field's own layer, and every
+ * layer under a joined line's row. The decomposition never reads the pasted
+ * root's own claim, so a pasted row's layers are claimed one by one. */
+export const claimedIdsOf = (fields: SuggestedField[], lines: ImportedLine[]): string[] => [
+  ...fields.map((f) => f.sourceNodeId),
+  ...lines.flatMap((l) => l.nodeIds),
+];
 
 /** Mask nodes the import needs rendered alone. */
 export const maskIdsOf = (fields: SuggestedField[]): string[] =>

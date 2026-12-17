@@ -574,16 +574,17 @@ describe("renaming a joined line's entries", () => {
     expect(renamed.map((e) => e.key)).toEqual(["title_2", "organization_2"]);
   });
 
-  it("cuts a long name to 60 characters", () => {
-    const [first] = renameLineEntries(
+  it("keeps an entry's own name where the model's runs past 60 characters", () => {
+    const [first, second] = renameLineEntries(
       [
         { label: `${"x".repeat(59)} tail`, key: "a" },
-        { label: "b", key: "b" },
+        { label: "y".repeat(60), key: "b" },
       ],
       entries,
       new Set(),
     );
-    expect(first.label).toBe("x".repeat(59));
+    expect(first.label).toBe("Title");
+    expect(second.label).toBe("y".repeat(60));
   });
 
   it("reads none of an answer that adds, drops or isn't a list", () => {

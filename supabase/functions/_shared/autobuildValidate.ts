@@ -11,6 +11,7 @@
 
 import type { ExtractedElement, ExtractionResult, ImportedEffect } from "./extract.ts";
 import { plainCaption } from "./captionCopy.ts";
+import type { JoinedEntry } from "./joinedLine.ts";
 
 export type AutobuildSourceKind = "figma" | "canva" | "image";
 
@@ -215,14 +216,6 @@ export const MAX_JOINER = 5;
 /** The longest name an entry takes, as for a field's label. */
 export const MAX_ENTRY_LABEL = 60;
 
-/** One entry of a joined line (FieldEntry in src/lib/types.ts). */
-export interface LineEntry {
-  key: string;
-  label: string;
-  placeholder?: string;
-  optional?: boolean;
-}
-
 /** Why a joined line can't land as it stands, or nothing when it can. It
  * needs two or more entries, each with a name of 1 to MAX_ENTRY_LABEL
  * characters and a key a merge tag can use that no other entry, its own
@@ -263,16 +256,17 @@ export function joinedLineProblems(
 /** The model's names for a joined line's entries, applied where they pass.
  * The answer names every entry, in order, or none of it is read: the model
  * never adds, drops or reorders entries, and never changes the joiner or the
- * copy. A name is cut to MAX_ENTRY_LABEL characters, and an empty one keeps
- * the entry's own. A key is taken when a merge tag can use it and nothing in
- * `taken` holds it; otherwise the entry keeps its own while that is free,
- * and a clash is slugged afresh from the name. Every key given is added to
- * `taken`. */
+ * copy. Which name goes with which entry is the model's word, as a field's
+ * label is. A name that is empty or longer than MAX_ENTRY_LABEL characters
+ * keeps the entry's own. A key is taken when a merge tag can use it and
+ * nothing in `taken` holds it; otherwise the entry keeps its own while that
+ * is free, and a clash is slugged afresh from the name. Every key given is
+ * added to `taken`. */
 export function renameLineEntries(
   raw: unknown,
-  entries: readonly LineEntry[],
+  entries: readonly JoinedEntry[],
   taken: Set<string>,
-): LineEntry[] {
+): JoinedEntry[] {
   const named: unknown[] = Array.isArray(raw) && raw.length === entries.length ? raw : [];
   return entries.map((entry, i) => {
     const said = (named[i] && typeof named[i] === "object" ? named[i] : {}) as {
@@ -280,7 +274,7 @@ export function renameLineEntries(
       key?: unknown;
     };
     const proposed = typeof said.label === "string" ? said.label.trim() : "";
-    const label = proposed ? proposed.slice(0, MAX_ENTRY_LABEL).trim() : entry.label;
+    const label = proposed && proposed.length <= MAX_ENTRY_LABEL ? proposed : entry.label;
     const asked = typeof said.key === "string" ? said.key : "";
     let key: string;
     if (FIELD_KEY_RE.test(asked) && !taken.has(asked)) {

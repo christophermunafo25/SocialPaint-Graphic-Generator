@@ -222,7 +222,8 @@ function labelByRole(fields: SuggestedField[], declaredById: Map<string, Declare
 const flowKids = (node: FigmaNode): FigmaNode[] =>
   visibleKids(node).filter((c) => c.layoutPositioning !== "ABSOLUTE");
 
-const hugsWidth = (node: FigmaNode): boolean =>
+/** Whether a frame is as wide as its content: a hug-width row or column. */
+export const hugsWidth = (node: FigmaNode): boolean =>
   node.layoutSizingHorizontal
     ? node.layoutSizingHorizontal === "HUG"
     : node.layoutMode === "HORIZONTAL"
