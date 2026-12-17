@@ -5,16 +5,10 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { personInitials } from "@/lib/account/names";
+import { useProfile } from "@/lib/account/ProfileContext";
 import { ErrorState } from "../../ErrorState";
-import {
-  Avatar,
-  Button,
-  Input,
-  RowMenu,
-  Select,
-  SettingsCard,
-  SkeletonRows,
-} from "../../primitives";
+import { PersonAvatar } from "../../PersonAvatar";
+import { Button, Input, RowMenu, Select, SettingsCard, SkeletonRows } from "../../primitives";
 import { ConfirmModal } from "./SettingsConfirm";
 import {
   TransferOwnershipModal,
@@ -76,6 +70,7 @@ export function memberInitials(m: Member): string {
  * (PHASE-7 §9 D2, D8). */
 export function PeopleSection() {
   const { company, user, isDevAuth } = useAuth();
+  const { profile } = useProfile();
   const toast = useSettingsToast();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("member");
@@ -244,7 +239,11 @@ export function PeopleSection() {
               const name = m.name ?? m.email;
               return (
                 <li key={m.userId} className="sp-st-member">
-                  <Avatar initials={memberInitials(m)} size="lg" />
+                  <PersonAvatar
+                    avatar={you ? (profile?.avatar ?? null) : m.avatar}
+                    initials={memberInitials(m)}
+                    size="lg"
+                  />
                   <span className="sp-st-member__text">
                     <span className="sp-st-member__name">
                       <span className="t-label-m" title={name}>

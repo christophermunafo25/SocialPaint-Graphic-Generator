@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { ChevronDownIcon, SettingsIcon, SidebarIcon } from "@/app/components/icons";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useIdentity } from "@/lib/account/ProfileContext";
 import { useRouter, type Route } from "../router";
 import { useChrome } from "./layout/ChromeContext";
 import { settingsSectionsFor } from "./admin/settings/settingsSections";
 import { workspaceInitials } from "./admin/settings/WorkspacesCard";
 import { AREA_ICON } from "./areas";
 import { BrandLockup, BrandLockupMark } from "./BrandMark";
+import { PersonAvatar } from "./PersonAvatar";
 import { Avatar, IconButton, Menu, MenuDivider, MenuItem, NavItem, Tooltip } from "./primitives";
 
 interface NavDef {
@@ -76,22 +78,12 @@ export function navFor(role: "admin" | "member"): NavDef[] {
 
 const ROLE_LABEL = { admin: "Admin", member: "Member" } as const;
 
+/** The account row's person: their name and photo from the profile (named
+ * from their email until it loads), over their access to this workspace. */
 function useAccount() {
-  const { company, role, user } = useAuth();
-  const source = user?.email ?? company?.name ?? "?";
-  const initials = source
-    .split(/[@\s._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((s) => s[0]!.toUpperCase())
-    .join("");
-  const name = user
-    ? user.email
-        .split("@")[0]
-        .replace(/[._-]+/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase())
-    : (company?.name ?? "Workspace");
-  return { initials, name, detail: ROLE_LABEL[role] };
+  const { role } = useAuth();
+  const { name, initials, avatar } = useIdentity();
+  return { initials, name, avatar, detail: ROLE_LABEL[role] };
 }
 
 /** The workspace switcher (8:280), at the top under the logo (D36): the
@@ -176,7 +168,7 @@ function SidebarAccount({
   onOpenSettings(): void;
 }) {
   const { route } = useRouter();
-  const { initials, name, detail } = useAccount();
+  const { initials, name, avatar, detail } = useAccount();
   const inSettings = route.name === "settings";
   if (collapsed) {
     return (
@@ -197,7 +189,7 @@ function SidebarAccount({
   }
   return (
     <div className="sp-shell-account">
-      <Avatar initials={initials} />
+      <PersonAvatar avatar={avatar} initials={initials} />
       <div className="sp-shell-account__text">
         <span className="t-label-m sp-shell-account__name" title={name}>
           {name}

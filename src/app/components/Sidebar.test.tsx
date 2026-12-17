@@ -19,7 +19,7 @@ vi.mock("@/lib/auth/AuthContext", () => ({
   useAuth: () => ({
     role,
     isDevAuth: false,
-    user: { email: "jo.doe@example.com" },
+    user: { id: "u1", email: "jo.doe@example.com" },
     company: COMPANIES[0],
     companies: COMPANIES.slice(0, companyCount),
     setCompany,
@@ -34,6 +34,16 @@ vi.mock("./layout/ChromeContext", () => ({
   useChrome: () => ({ sidebarCollapsed: collapsed, setSidebarCollapsed }),
 }));
 
+const account = vi.hoisted(() => ({
+  getProfile: vi.fn(async () => ({
+    name: "Jordan Lee",
+    jobRole: null,
+    avatar: "data:image/png;base64,AA==" as string | null,
+  })),
+}));
+vi.mock("@/lib/stores", () => ({ stores: { account } }));
+
+import { ProfileProvider } from "@/lib/account/ProfileContext";
 import { Sidebar } from "./Sidebar";
 
 describe("Sidebar", () => {
@@ -61,6 +71,18 @@ describe("Sidebar", () => {
     // The theme lives in Settings alone (CJ, 2026-12-15).
     expect(screen.queryByRole("button", { name: /Switch to (dark|light) mode/ })).toBeNull();
     expect(screen.getByRole("button", { name: "SocialPaint home" })).toBeTruthy();
+  });
+
+  it("shows the name and photo from the profile once it loads", async () => {
+    const { container } = render(
+      <ProfileProvider>
+        <Sidebar />
+      </ProfileProvider>,
+    );
+    expect(await screen.findByText("Jordan Lee")).toBeTruthy();
+    expect(screen.queryByText("Jo Doe")).toBeNull();
+    const photo = container.querySelector(".sp-shell-account .ui-avatar img");
+    expect(photo?.getAttribute("src")).toBe("data:image/png;base64,AA==");
   });
 
   it("shows the account's name and role beside Settings when open", () => {
