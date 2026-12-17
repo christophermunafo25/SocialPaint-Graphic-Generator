@@ -1233,7 +1233,7 @@ A template in a card grid.
 
 **Avoid**
 
-- A gray well around the graphic: the graphic is the whole preview (J50).
+- A gray well around the graphic on members' cards: there the graphic is the whole preview (J50). Admins' cards in Create templates keep it in a surface/sunken well (CJ, 2026-12-17).
 
 **Properties.** Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).
 

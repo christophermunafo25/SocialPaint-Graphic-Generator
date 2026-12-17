@@ -2156,6 +2156,12 @@ button.ui-detail-tag__value {
   align-items: center;
   gap: var(--space-8);
 }
+/* A Medium Icon button beside a Medium Button (More beside New template)
+   takes the Button's height, so the row's controls end level. */
+.ui-page-header__actions .ui-iconbtn[data-size="md"] {
+  width: calc(var(--size-control-line) + 2 * var(--space-control-y));
+  height: calc(var(--size-control-line) + 2 * var(--space-control-y));
+}
 
 /* ── Footer links (4015:750): Caption/M on text/secondary, 16 apart and
    centered. ── */

@@ -164,8 +164,8 @@
 /* ── The card: the library's Template card for admins (21:45) ──
    A card on surface/card with Elevation/Card and its edge: border/raised,
    stroke/thin at the top and bottom and a hairline at the sides (CJ,
-   2026-12-14), at radius/card with 8 around. A square frame holds the
-   whole graphic at its own ratio and radius/xl, with no well (J50); 16
+   2026-12-14), at radius/card with 8 around. A square well holds the
+   whole graphic at its own ratio (CJ, 2026-12-17, replacing J50's no well); 16
    under it the meta row. The name is the card's button, stretched over the whole
    card; the menu sits above it. Hover lifts the card to Elevation/Card
    hover at once, with no animation (J54), and shows a Secondary More on the
@@ -213,8 +213,9 @@
   box-shadow: none;
 }
 /* A square frame, as drawn (252), with the graphic fitted whole at its own
-   ratio on the card's own surface, with no well (J50), so a grid of mixed
-   shapes keeps even rows, as the library's one grid does. */
+   ratio, so a grid of mixed shapes keeps even rows, as the library's one
+   grid does. The grid's cards sit in a surface/sunken well at radius/xl,
+   the graphic 16 in (CJ, 2026-12-17, replacing J50's no well). */
 .sp-tbcard__preview {
   order: -1;
   box-sizing: border-box;
@@ -231,8 +232,13 @@
   width: min(100cqw, 100cqh * var(--fit-ratio));
   overflow: hidden;
 }
-.sp-tbcard .sp-tbcard__art {
+.sp-tbcard .sp-tbcard__preview {
+  padding: var(--space-16);
   border-radius: var(--radius-xl);
+  background: var(--surface-sunken);
+}
+.sp-tbcard .sp-tbcard__art {
+  border-radius: var(--radius-md);
 }
 /* The fitted graphic's own box, so More can sit on its corner. */
 .sp-tbcard__fit {

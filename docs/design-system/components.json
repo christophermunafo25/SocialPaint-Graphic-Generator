@@ -3308,7 +3308,7 @@
         "Size=Phone in the two-column phone grid (Phone/Home, Phone/Generate)."
       ],
       "avoid": [
-        "A gray well around the graphic: the graphic is the whole preview (J50)."
+        "A gray well around the graphic on members' cards: there the graphic is the whole preview (J50). Admins' cards in Create templates keep it in a surface/sunken well (CJ, 2026-12-17)."
       ],
       "api": "Size Default | Phone (173 wide, Default and Loading only; exports and variation dots hidden). State Default | Hover | Loading. Name, Details, Exports (text).",
       "states": "A card: surface/card with Elevation/Card and its edge: border/raised, 0.5 at the top and bottom and 1 at the sides (CJ, 2026-12-14), at radius/card with 8 padding (J49, J50). The graphic is the whole preview, at the template's own aspect, at radius/xl with a border/raised hairline and no shadow; name Label/M and details Caption/M sit under it inside the card, 16 below and 8 in from the graphic's edges. On hover the card lifts to Elevation/Card hover at once, with no animation (J54), and shows a Secondary More button on the graphic's top-right corner, so the name and details never move. Loading shows a full-width well and two skeleton lines, the same height as the card.",
