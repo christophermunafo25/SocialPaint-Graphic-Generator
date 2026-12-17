@@ -1771,7 +1771,7 @@ Heads a group of Nav items.
 
 **Properties.** Label (text).
 
-**States and look.** Label/XS caps on text/secondary (J58), 6 above and below and 2 in.
+**States and look.** Label/XS caps on text/secondary (J58), 6 above and below and 8 in, on the Nav items' icon edge.
 
 **Accessibility.** Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.
 
