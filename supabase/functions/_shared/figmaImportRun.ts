@@ -18,7 +18,14 @@ import {
 } from "./figma.ts";
 import { HttpError, logError } from "./http.ts";
 import type { FigmaNode, ImportWarning, ImportedEffect, SuggestedField } from "./extract.ts";
-import { fillRefsOf, importFrame, landImageAssets, maskIdsOf, renderIdsOf } from "./importFrame.ts";
+import {
+  claimedIdsOf,
+  fillRefsOf,
+  importFrame,
+  landImageAssets,
+  maskIdsOf,
+  renderIdsOf,
+} from "./importFrame.ts";
 import { decomposeFrame, pruneTree, type LayerNode, type Unit } from "./figmaLayers.ts";
 import type { CapTrim, FieldIntent } from "./frameIntent.ts";
 import type { ImportedLayoutGroup } from "./autoLayout.ts";
@@ -157,6 +164,7 @@ export async function runFigmaImport(opts: {
     parse,
     capTrim,
     groups,
+    lines,
   } = importFrame(root, mode);
 
   // 3. Image elements carry their designed artwork, and custom-shape masks
@@ -209,8 +217,7 @@ export async function runFigmaImport(opts: {
   if (mode === "elements") {
     // 4a. Everything the walk didn't claim becomes paintable units in exact
     //     paint order: there is no background to bake them into.
-    const claimed = fields.map((f) => f.sourceNodeId);
-    const decomposed = decomposeFrame(root as LayerNode, claimed);
+    const decomposed = decomposeFrame(root as LayerNode, claimedIdsOf(fields, lines));
     details.push(...decomposed.warnings);
 
     // There is no background plate in elements mode: every unit becomes a

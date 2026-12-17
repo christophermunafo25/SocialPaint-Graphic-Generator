@@ -7,6 +7,7 @@
 // source produced it.
 
 import { vectorOf, type ImportedVector } from "./figmaVector.ts";
+import type { JoinedEntry } from "./joinedLine.ts";
 
 export interface FigmaPaint {
   type: string;
@@ -334,6 +335,11 @@ export interface SuggestedField {
   /** Image fields: where the image sits inside the box, as fractions of
    * the box, matching TemplateField.imageRect (brand-system Phase 4). */
   imageRect?: ImportedRect;
+  /** Text fields: a joined line read from a row of text layers
+   * (joinedLineImport.ts), matching TemplateField.entries and joiner. An
+   * absent joiner is ", ". */
+  entries?: JoinedEntry[];
+  joiner?: string;
 }
 
 /** An image's rect inside a box, as fractions of the box. */

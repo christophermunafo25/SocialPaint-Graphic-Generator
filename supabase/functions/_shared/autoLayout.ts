@@ -57,7 +57,9 @@ const visible = (n: FigmaNode) => n.visible !== false;
 const flowKids = (n: FigmaNode): FigmaNode[] =>
   (n.children ?? []).filter((c) => visible(c) && c.layoutPositioning !== "ABSOLUTE");
 
-const paints = (n: FigmaNode): boolean =>
+/** Whether a frame draws anything of its own: a visible fill, stroke or
+ * effect. */
+export const paints = (n: FigmaNode): boolean =>
   (n.fills ?? []).some(
     (f) =>
       f.visible !== false && (f.opacity ?? 1) > 0 && (f.type !== "SOLID" || (f.color?.a ?? 1) > 0),

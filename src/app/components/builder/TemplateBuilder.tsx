@@ -118,7 +118,13 @@ import {
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
 import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
 import { keptStacksNote, offsetImportedGroups, rekeyGroups } from "@/lib/figma/importGroups";
-import { FIELD_KEY_RE, inFormOrder, landOnTop, stackImported } from "@/lib/figma/importLanding";
+import {
+  FIELD_KEY_RE,
+  inFormOrder,
+  landOnTop,
+  landedCaption,
+  stackImported,
+} from "@/lib/figma/importLanding";
 import {
   asSentence,
   createFaceMeasurer,
@@ -2398,21 +2404,14 @@ export function TemplateBuilder({
 
   /** The template's details from an import, filled without overwriting
    * what the admin already wrote, with caption tags re-pointed at any field
-   * the landing had to re-key. */
+   * or joined line entry the landing had to re-key. */
   const templatePatch = (
     template: Partial<AutoBuildResult["template"]>,
     arrived: TemplateField[],
     imported: TemplateField[],
     meta: AutoBuildMeta | undefined,
   ): Partial<NewTemplateInput> => {
-    const landedKey = new Map(imported.map((f) => [f.id, f.fieldKey]));
-    let caption = template.captionTemplate ?? "";
-    for (const f of arrived) {
-      const finalKey = landedKey.get(f.id);
-      if (finalKey && finalKey !== f.fieldKey) {
-        caption = caption.split(`{${f.fieldKey}}`).join(`{${finalKey}}`);
-      }
-    }
+    const caption = landedCaption(template.captionTemplate ?? "", arrived, imported);
     // What the admin has written by the time the import lands, which can be
     // a minute after it started.
     const current = draftRef.current;

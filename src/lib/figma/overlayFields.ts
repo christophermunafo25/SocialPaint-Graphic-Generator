@@ -7,6 +7,7 @@
 import type { FigmaLayerUnit, TemplateField, TextGradient } from "../types";
 import { newId } from "../stores/local/db";
 import { suggestFieldKey } from "../caption";
+import { landedEntries } from "./importLanding";
 
 /** rgba(r, g, b, a) → { hex, alpha 0..1 }. Falls back to opaque black-ish
  * ink on anything unparsable, matching the renderer's default fill. */
@@ -235,11 +236,13 @@ export function assembleElementFields(
   let z = existingFields.reduce((m, f) => Math.max(m, f.zIndex ?? 0), 0);
   const out: TemplateField[] = [];
   const place = (f: TemplateField) => {
+    const fieldKey = suggestFieldKey(f.label, taken);
     const placed: TemplateField = {
       ...f,
       x: f.x + x0,
       y: f.y + y0,
-      fieldKey: suggestFieldKey(f.label, taken),
+      fieldKey,
+      ...(f.entries ? { entries: landedEntries({ ...f, fieldKey }, taken) } : {}),
       zIndex: ++z,
     };
     out.push(placed);

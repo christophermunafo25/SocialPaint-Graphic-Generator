@@ -131,6 +131,14 @@ Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It de
 
 Auto layout (Phase 2, `docs/design/auto-layout/PROMPT.md`) adds no property either. An auto layout row or column that paints nothing and holds two or more layers that each land as one field lands as a `LayoutGroup` in mode `"stack"` in `layoutGroups`, with Figma's direction, gap, cross alignment and growth edge, kept only where the browser finds it moves nothing. Auto width and auto height text in such a stack lands with `textSizing: "free"`. Every other frame lands as fixed positions, exactly as before. The import result carries the proposals as `suggestedGroups` (template) or `groups` (a pasted layer), children by Figma node id (`ImportedLayoutGroup` in `src/lib/types.ts`); they are never stored in that form.
 
+Joined lines from Figma (2026-12-17, `supabase/functions/_shared/joinedLineImport.ts`) set `entries` and `joiner` and nothing else. A row of text lands as one `text` field when:
+
+- **The row** is a horizontal auto layout that paints nothing, is upright, opaque and not space between, and places nothing by hand. Any such row inside it is read through, like a title and its comma.
+- **Every layer** is one-line auto width text styled in one run, with no space at either end, neither turned nor mirrored, inside the row's content box, in one look and on one line.
+- **The copy reads as a line:** two or more parts (text with a letter or digit), separators (text without one) never first, last or doubled, gaps of 1px or less reading as nothing and up to 60% of the font size as one space, and every join reading the same. That string is the `joiner`, up to five characters, left absent when it is ", ".
+
+The field takes the row's name as its label and key, and a row still named as Figma named it ("Frame 427") is named for its entries ("Title and Organization"). It spans the row's content box and sits on its first part's line, with that part's cap trim. It aligns as the row packs its copy or, for a row as wide as its copy, to the edge its parent grows it from. Each part becomes an entry named for its layer (a keyed name gives its role), keyed from that name, with its copy as the placeholder. The line lands fixed like every import, painting the copy as designed. Keys in the row's name apply to the line, and a part whose name sets any key keeps its row importing as layers. The frame itself never reads as a line, but a pasted row does, and claims every layer under it. The model pass may rename the entries, all of them in order or none, each name (1 to 60 characters) and key checked (`renameLineEntries` and `joinedLineProblems` in `supabase/functions/_shared/autobuildValidate.ts`). In the browser an entry key the draft already holds takes a fresh one from the entry's name, and the caption's tags follow (`landedEntries` and `landedCaption` in `src/lib/figma/importLanding.ts`).
+
 The fields array is the form's order, and `zIndex` keeps the frame's paint order.
 
 Gradients: `textGradient` (and `backgroundGradient` on the canvas) is
@@ -284,6 +292,8 @@ Joined lines (migration 0055, CJ 2026-12-16):
     text fields (`withEntryFields` in `src/lib/templates/entryFields.ts`;
     `candidateFromRows` on the server), so everything that asks for a value
     asks for each entry.
+  - Import: a Figma row of text that reads as one line lands as one, fixed
+    (see "Joined lines from Figma" above).
 - `joiner` — what joins the entries. Absent is `", "`. The builder offers
   comma, middle dot, bar, slash and space.
 

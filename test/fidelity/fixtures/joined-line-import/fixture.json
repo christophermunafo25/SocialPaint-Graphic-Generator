@@ -1,0 +1,9 @@
+{
+  "name": "joined-line-import",
+  "kind": "import",
+  "source": { "fileKey": "g9zVEfmcW6jSa1hjRtbo1f", "nodeId": "318:6721" },
+  "figmaNode": "/test/fidelity/fixtures/joined-line-import/figma-node.json",
+  "assets": {},
+  "baseline": { "chromium": 3.68, "firefox": 3.76, "webkit": 3.74, "webkit18": 3.68 },
+  "blurBaseline": { "chromium": 4.32, "firefox": 4.81, "webkit": 4.48, "webkit18": 4.15 }
+}

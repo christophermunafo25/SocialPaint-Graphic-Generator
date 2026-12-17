@@ -5,9 +5,16 @@
 // It decides only what the keys leave open: labels, Fixed on unkeyed
 // layers, a select, a type style, and the template's own details.
 
-import { sanitizeRationale, sanitizeTemplate, type ProposedTemplate } from "./autobuildValidate.ts";
+import {
+  joinedLineProblems,
+  renameLineEntries,
+  sanitizeRationale,
+  sanitizeTemplate,
+  type ProposedTemplate,
+} from "./autobuildValidate.ts";
 import { slug, type ImportWarning, type SuggestedField } from "./extract.ts";
 import { makeMemberField, type CapTrim, type FieldIntent } from "./frameIntent.ts";
+import { DEFAULT_JOINER } from "./joinedLine.ts";
 import type { ParseReport } from "./recipe.ts";
 import type { AnthropicUsage } from "./usage.ts";
 
@@ -33,6 +40,10 @@ export interface IntentElement {
   multiline?: boolean;
   /** Text drawn on its own plate (a pill or a tag). */
   plated?: boolean;
+  /** A joined line: one text a member fills in parts, each entry's name and
+   * the designer's copy for it, painted joined by `joiner`. */
+  entries?: Array<{ label: string; text?: string }>;
+  joiner?: string;
   x: number;
   y: number;
   width: number;
@@ -81,6 +92,15 @@ export function intentAsk(fields: SuggestedField[], intents: FieldIntent[]): Int
       ...(text ? { text: text.slice(0, 300) } : {}),
       ...(f.type === "multiline" ? { multiline: true } : {}),
       ...(f.plateColor ? { plated: true } : {}),
+      ...(isText(f) && f.entries && f.entries.length >= 2
+        ? {
+            entries: f.entries.map((e) => ({
+              label: e.label.slice(0, 60),
+              ...(e.placeholder ? { text: e.placeholder.slice(0, 80) } : {}),
+            })),
+            joiner: f.joiner ?? DEFAULT_JOINER,
+          }
+        : {}),
       x: round(f.x),
       y: round(f.y),
       width: round(f.width),
@@ -151,6 +171,17 @@ export function intentTool(mode: "template" | "elements") {
               },
               placeholder: { type: "string" },
               typeStyleKey: { type: "string" },
+              entries: {
+                type: "array",
+                description:
+                  "Only for an element with entries: a name and key for each of its entries, in their order.",
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["label", "key"],
+                  properties: { label: { type: "string" }, key: { type: "string" } },
+                },
+              },
             },
           },
         },
@@ -307,17 +338,21 @@ export function intentUserText(opts: {
   parts.push(
     `Canvas: ${opts.canvasWidth}x${opts.canvasHeight}px. Source: figma. Frame: ${JSON.stringify(opts.frameName.slice(0, 120))}.`,
   );
-  parts.push(
-    [
-      "This design was imported from Figma with exact geometry, and it stays exactly as drawn. You decide the member form only.",
-      "- Give every element one entry, referenced by sourceId.",
-      "- An element with `declared.edit` is already decided by the designer: repeat it (member means static false, fixed means static true). An element without it is yours to judge.",
-      "- `declared.role` names the element's job. Use it for the label.",
-      "- Keep each element's kind: a text element is text, multiline or select, and an image element is image. The system keeps single or multiple lines as designed.",
-      "- Do not give character limits, boxes or colours. The system measures the limits and the frame gives the rest.",
-      "- typeStyleKey: only when the element is drawn exactly in that style (same family, weight, size and colour). When it is merely similar, leave it out.",
-    ].join("\n"),
-  );
+  const rules = [
+    "This design was imported from Figma with exact geometry, and it stays exactly as drawn. You decide the member form only.",
+    "- Give every element one entry, referenced by sourceId.",
+    "- An element with `declared.edit` is already decided by the designer: repeat it (member means static false, fixed means static true). An element without it is yours to judge.",
+    "- `declared.role` names the element's job. Use it for the label.",
+    "- Keep each element's kind: a text element is text, multiline or select, and an image element is image. The system keeps single or multiple lines as designed.",
+    "- Do not give character limits, boxes or colours. The system measures the limits and the frame gives the rest.",
+    "- typeStyleKey: only when the element is drawn exactly in that style (same family, weight, size and colour). When it is merely similar, leave it out.",
+  ];
+  if (opts.elements.some((e) => e.entries)) {
+    rules.push(
+      "- An element with `entries` is one line a member fills in parts, painted joined by its `joiner`. It stays text. You may give its entries clearer names: `entries` with a label and key for each, in the same order. Never add, drop or reorder them.",
+    );
+  }
+  parts.push(rules.join("\n"));
   parts.push(`Elements:\n${JSON.stringify(opts.elements)}`);
   parts.push(
     `Brand kit. Type styles: ${JSON.stringify(
@@ -418,6 +453,7 @@ interface ProposedEntry {
   static?: unknown;
   placeholder?: unknown;
   typeStyleKey?: unknown;
+  entries?: unknown;
 }
 
 export interface IntentOutcome {
@@ -466,7 +502,9 @@ export function applyIntentProposal(
   }
   if (!entries.length) throw new IntentProposalError("No entry names an element.");
 
-  const taken = new Set(ctx.fields.filter((f) => !seen.has(f.id)).map((f) => f.fieldKey));
+  // A joined line's entry keys share the namespace.
+  const keysOf = (f: SuggestedField) => [f.fieldKey, ...(f.entries ?? []).map((e) => e.key)];
+  const taken = new Set(ctx.fields.filter((f) => !seen.has(f.id)).flatMap(keysOf));
   const proposedOrder: string[] = [];
 
   for (const { entry, field } of entries) {
@@ -483,8 +521,8 @@ export function applyIntentProposal(
     const member = !field.static;
 
     // A member's single line can be a closed list. Single or multiple lines
-    // stay as the walk read them from the node.
-    if (member && field.type === "text" && entry.type === "select") {
+    // stay as the walk read them from the node, and a joined line stays text.
+    if (member && field.type === "text" && !field.entries && entry.type === "select") {
       const options = (Array.isArray(entry.options) ? entry.options : [])
         .filter((o): o is string => typeof o === "string" && o.trim().length > 0)
         .map((o) => o.trim().slice(0, 80))
@@ -525,7 +563,23 @@ export function applyIntentProposal(
     } else {
       field.fieldKey = slug(field.label.slice(0, 32), taken);
     }
+    // A joined line's entries may take clearer names, each checked. The
+    // model never adds, drops or reorders them, and never changes the joiner
+    // or the copy.
+    if (field.entries) {
+      field.entries = renameLineEntries(entry.entries, field.entries, taken);
+    }
     proposedOrder.push(field.id);
+  }
+
+  // Every joined line, checked whole before it lands. The renames above
+  // can't break one, so a line that fails is a fault, and the answer goes.
+  for (const line of ctx.fields) {
+    if (!line.entries) continue;
+    const others = new Set(ctx.fields.filter((f) => f !== line).flatMap(keysOf));
+    const problem = joinedLineProblems(line, others)[0];
+    if (problem)
+      throw new IntentProposalError(`"${line.label}" stopped reading as one line: ${problem}`);
   }
 
   const isMember = (id: string) => {
@@ -537,7 +591,8 @@ export function applyIntentProposal(
     ...ctx.fields.filter((f) => !seen.has(f.id) && isMember(f.id)).map((f) => f.id),
   ];
 
-  const validKeys = new Set(ctx.fields.map((f) => f.fieldKey));
+  // Caption tags may name a joined line or any of its entries.
+  const validKeys = new Set(ctx.fields.flatMap(keysOf));
   const warnings: string[] = [];
   const template =
     ctx.mode === "template" ? sanitizeTemplate(raw.template, validKeys, warnings) : undefined;
