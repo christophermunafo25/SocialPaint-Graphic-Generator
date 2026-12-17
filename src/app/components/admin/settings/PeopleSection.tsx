@@ -4,16 +4,11 @@ import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { personInitials } from "@/lib/account/names";
+import { useProfile } from "@/lib/account/ProfileContext";
 import { ErrorState } from "../../ErrorState";
-import {
-  Avatar,
-  Button,
-  Input,
-  RowMenu,
-  Select,
-  SettingsCard,
-  SkeletonRows,
-} from "../../primitives";
+import { PersonAvatar } from "../../PersonAvatar";
+import { Button, Input, RowMenu, Select, SettingsCard, SkeletonRows } from "../../primitives";
 import { ConfirmModal } from "./SettingsConfirm";
 import {
   TransferOwnershipModal,
@@ -49,7 +44,7 @@ const CAP = 8;
 
 /** You first, then admins, then members, each by name (or email). */
 export function sortMembers(members: Member[], viewerId: string | undefined): Member[] {
-  const key = (m: Member) => (m.name ?? m.email).toLowerCase();
+  const key = (m: Member) => (m.name?.trim() || m.email).toLowerCase();
   const rank = (m: Member) => (m.userId === viewerId ? 0 : m.role === "admin" ? 1 : 2);
   return [...members].sort((a, b) => rank(a) - rank(b) || key(a).localeCompare(key(b)));
 }
@@ -64,10 +59,7 @@ export function peopleMeta(members: Member[]): string {
 /** Two letters for a member: the first letters of their first two names,
  * or the first two letters of their email. */
 export function memberInitials(m: Member): string {
-  const words = (m.name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
-  const local = m.email.split("@")[0].replace(/[^a-z0-9]/gi, "");
-  return (words[0] ?? local).slice(0, 2).toUpperCase();
+  return personInitials(m.name, m.email);
 }
 
 /** Settings › People (Settings card 43:2888): the Invite bar, then a
@@ -78,6 +70,7 @@ export function memberInitials(m: Member): string {
  * (PHASE-7 §9 D2, D8). */
 export function PeopleSection() {
   const { company, user, isDevAuth } = useAuth();
+  const { profile } = useProfile();
   const toast = useSettingsToast();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("member");
@@ -160,7 +153,7 @@ export function PeopleSection() {
     void stores.people
       .setRole(company.id, m.userId, next)
       .then(reload)
-      .catch((e) => failed(e, `Couldn't change ${m.name ?? m.email}'s role.`));
+      .catch((e) => failed(e, `Couldn't change ${m.name?.trim() || m.email}'s role.`));
   };
 
   return (
@@ -243,10 +236,14 @@ export function PeopleSection() {
           <ul className="sp-st-list">
             {shown.map((m) => {
               const you = m.userId === user?.id;
-              const name = m.name ?? m.email;
+              const name = m.name?.trim() || m.email;
               return (
                 <li key={m.userId} className="sp-st-member">
-                  <Avatar initials={memberInitials(m)} size="lg" />
+                  <PersonAvatar
+                    avatar={you ? (profile?.avatar ?? null) : m.avatar}
+                    initials={memberInitials(m)}
+                    size="lg"
+                  />
                   <span className="sp-st-member__text">
                     <span className="sp-st-member__name">
                       <span className="t-label-m" title={name}>
@@ -254,7 +251,7 @@ export function PeopleSection() {
                       </span>
                       {you && <span className="t-caption-m sp-st-member__you">You</span>}
                     </span>
-                    {m.name && (
+                    {m.name?.trim() && (
                       <span className="t-caption-m sp-st-meta sp-st-member__email" title={m.email}>
                         {m.email}
                       </span>

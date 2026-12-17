@@ -3,6 +3,7 @@ import type { BrandKit, Role, TemplateSchema } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
+import { useProfile } from "@/lib/account/ProfileContext";
 import {
   isBrandFromWebsiteAvailable,
   pullBrandFromWebsite,
@@ -50,6 +51,7 @@ const isStarter = (t: TemplateSchema) => t.autobuildMeta?.source === "starter";
 export function useOnboardingServices(): OnboardingServices {
   const { user, refresh, setCompany, setRole } = useAuth();
   const { refresh: refreshBrand } = useBrand();
+  const { retry: refreshProfile } = useProfile();
   const { navigate } = useRouter();
   return useMemo<OnboardingServices>(
     () => ({
@@ -82,10 +84,13 @@ export function useOnboardingServices(): OnboardingServices {
         await setCompany(companyId);
         setRole("admin");
         await refreshBrand();
+        // savePerson wrote the name and role straight to the store; the
+        // shared profile loaded before onboarding began.
+        refreshProfile();
         navigate(to);
       },
       leave: () => navigate({ name: "portal" }),
     }),
-    [user?.id, refresh, setCompany, setRole, refreshBrand, navigate],
+    [user?.id, refresh, setCompany, setRole, refreshBrand, refreshProfile, navigate],
   );
 }

@@ -82,6 +82,12 @@ interface ImageCropperProps {
   /** Crop aspect ratio (width/height). Template image fields pass their
    * aspectRatio guardrail; defaults to square. */
   aspect?: number;
+  /** The dialog's title; "Crop image" by default. */
+  title?: string;
+  /** The action's label; "Apply crop" by default. */
+  confirmLabel?: string;
+  /** A round window, for a profile photo. */
+  round?: boolean;
 }
 
 /** Image cropper (2174:2361): a glass dialog (J48). The crop window has a
@@ -92,6 +98,9 @@ export function ImageCropper({
   onCancel,
   onCropComplete,
   aspect = 1,
+  title = "Crop image",
+  confirmLabel = "Apply crop",
+  round = false,
 }: ImageCropperProps) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -124,7 +133,7 @@ export function ImageCropper({
     <Modal
       open
       onOpenChange={(next) => !next && onCancel()}
-      title="Crop image"
+      title={title}
       titleStyle="card"
       wide
       className="ui-cropper"
@@ -136,6 +145,7 @@ export function ImageCropper({
             crop={crop}
             zoom={zoom}
             aspect={aspect}
+            cropShape={round ? "round" : "rect"}
             onCropChange={onCropChange}
             onCropComplete={onCropCompleteCallback}
             onZoomChange={onZoomChange}
@@ -163,7 +173,7 @@ export function ImageCropper({
           Cancel
         </Button>
         <Button kind="primary" onClick={() => void showCroppedImage()}>
-          Apply crop
+          {confirmLabel}
         </Button>
       </ModalActions>
     </Modal>
