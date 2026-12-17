@@ -524,8 +524,9 @@
 .sp-shell-sidebar[data-collapsed] .sp-shell-nav__groupbox {
   align-items: center;
 }
+/* In by the Nav item's own 8, so the label lines up with the icons. */
 .sp-shell-nav__group {
-  padding: var(--space-6) var(--space-2);
+  padding: var(--space-6) var(--space-8);
   color: var(--text-secondary);
 }
 
