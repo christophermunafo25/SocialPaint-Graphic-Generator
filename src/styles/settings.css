@@ -69,6 +69,11 @@
   flex: none;
   align-items: center;
 }
+/* The Email row's control may shrink, so its address wraps in the card. */
+.sp-st-setting__control:has(> .sp-st-signin) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
 /* A notice or a row of fields under Setting rows sits 12 below them. */
 .ui-settings-card[data-layout="rows"] > .sp-st-notice,
 .ui-settings-card[data-layout="rows"] > .ui-skeleton-lines {
@@ -330,22 +335,41 @@
 .sp-st-grid--stats {
   row-gap: var(--space-20);
 }
-/* The display name, then its pencil 6 after it. */
-.sp-st-name {
-  display: inline-flex;
+/* The photo at 64, then its buttons 16 after it, 8 apart. */
+.sp-st-photo {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-16);
 }
-.sp-st-name__edit {
+.sp-st-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-photo__file {
+  display: none;
+}
+/* Email: the address, then Change 12 after it. A long address wraps
+   rather than pushing Change out of the card. */
+.sp-st-signin {
   display: inline-flex;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  min-width: 0;
 }
-@media (hover: hover) {
-  .sp-st-name__edit:hover {
-    color: var(--text-primary);
-  }
+.sp-st-signin__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+/* A dialog's form takes no box: its fields and actions are the Modal's
+   parts, 24 apart. */
+.sp-st-dialog-form {
+  display: contents;
 }
 /* Theme: the track as wide as its three segments. */
 .sp-st-appearance {
