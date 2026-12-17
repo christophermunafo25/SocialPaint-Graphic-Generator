@@ -57,11 +57,13 @@ The changed share counts pixels where any channel differs by more than 6. The bl
 
 The compare is the shots.mjs one: RGB only, a channel off by more than 6. It ignores alpha, so a transparent pixel and an opaque black one compare equal. `gtm-composer`'s transparent corners are therefore not measured; a render that painted them black would score the same.
 
-## `joined-line-import` is one column of a frame
+## `joined-line-import` and `auto-layout-person` are one column of a frame
 
 The fixture replays the Person column of the "I'm speaking" frame (`g9zVEfmcW6jSa1hjRtbo1f`, `318:6721`), the frame the joined lines import was built from. The rest of the frame holds a logo and a speaker photo that stay out of this public repo, and a ground with noise whose speckle would swamp the text in the changed share. So the saved tree keeps the column alone, on a 1080 by 200 frame filled with the colour the ground has behind it (`#031025`). Its golden is Figma's own render of the column (`goldens.mjs asset joined-line-import 318:6820 <file>`) laid over that colour at the column's render offset, 72 across and 50 down. The frame's top is set so that offset falls on whole pixels.
 
 Its words sit up to 2px from where Figma puts them. Each row reads as one line, which paints its parts as one run of text with a space between them, and Figma spaces the row's layers by an auto layout gap instead (15px between the names, 8px after the comma). The same tree imported as separate layers puts every word within a pixel of Figma's.
+
+`auto-layout-person` draws the same column as the Auto layout panel builds it (`docs/design/auto-layout/PANEL.md`) and compares with this golden (`goldenFrom`). `auto-layout-person-long` is the same template with a name that runs past one line. Its golden is made the same way from a copy of the frame with that name (`381:7930`, beside the section in the same file): Figma's render of its column (`381:7965`) laid over `#031025` at 72 across and 50 down, on a frame 260 tall.
 
 ## Firefox's one changed setting
 

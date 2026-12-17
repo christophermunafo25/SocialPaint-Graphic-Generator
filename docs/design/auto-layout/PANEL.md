@@ -122,9 +122,11 @@ Something a stack places never moves on its own: the arrow keys skip it, and it 
 
 ## Fixtures
 
-- `auto-layout-person` (figma kind): the "I'm speaking" frame, golden from Figma.
-- Its long-copy twin, where the name runs past one line, golden from a duplicate in CJ's file (P7).
-- Synthetic: padding with a fixed main length in all nine alignments, Hug across, wrap in both directions with a line gap, and clip with a rotated child.
+- `auto-layout-person` (figma kind): the Person column of the "I'm speaking" frame, built as the panel builds it: a vertical stack 936 wide holding two wrapping rows that Fill it. It compares with `joined-line-import`'s golden, Figma's render of the column on the ground's colour, since the logo and the photo stay out of the public repo.
+- `auto-layout-person-long`: the same template with the name "Evangeline Wolstenholme-Barrington", which runs past one line. Its golden comes from a copy of the frame with that name beside the section in CJ's file (`381:7930`, P7). As in Figma, the column holds its top and grows down, and each line stays centered.
+- Synthetic, golden blessed from Chromium: `auto-layout-padding` (padding with a fixed main length in all nine alignments), `auto-layout-hug` (Hug across, nested and wrapping), `auto-layout-wrap` (wrap in both directions with a line gap, from the start, the center and the end) and `auto-layout-clip` (clip content with rotated children and shadows, one clipping stack inside another).
+
+Figma trims CJ's text layers to cap height, and a field has no such trim, so a pill is its full line box. The Person fixtures keep every baseline where Figma's is by taking the difference out of the gaps: Figma's 25 between the rows is 6.6, the name's line gap of 16 is -1 and the role's of 10 is -13. The importer also re-places cap-trimmed text from the face's own metrics. Someone typing Figma's numbers into the panel by hand gets more room between the lines than Figma shows.
 
 Baselines are recorded only on CJ's word.
 
