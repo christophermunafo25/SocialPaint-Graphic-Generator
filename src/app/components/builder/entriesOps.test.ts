@@ -7,6 +7,7 @@ import {
   removeEntryPatch,
   renameEntryPatch,
   renamedEntryKeys,
+  requiredPatch,
   setEntryPatch,
   worstCaseFieldValues,
 } from "./fieldOps";
@@ -138,5 +139,37 @@ describe("joined line operations", () => {
     const line = memberValue(role, values)!;
     expect(line.length).toBeLessThanOrEqual(60);
     expect(line.length).toBeGreaterThan(54);
+  });
+});
+
+describe("requiredPatch", () => {
+  const line = text({
+    entries: [
+      { key: "title", label: "Title", optional: true },
+      { key: "organization", label: "Organization", optional: true },
+    ],
+  });
+
+  it("makes a line every entry of which is optional required, entries and all", () => {
+    expect(requiredPatch({ ...line, optional: true }, true)).toEqual({
+      optional: undefined,
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    });
+  });
+
+  it("leaves the entries as they are otherwise", () => {
+    const some = text({
+      optional: true,
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization", optional: true },
+      ],
+    });
+    expect(requiredPatch(some, true)).toEqual({ optional: undefined });
+    expect(requiredPatch(line, false)).toEqual({ optional: true });
+    expect(requiredPatch(text(), true)).toEqual({ optional: undefined });
   });
 });

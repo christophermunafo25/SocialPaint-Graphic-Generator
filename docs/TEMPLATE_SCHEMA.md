@@ -266,10 +266,18 @@ Joined lines (migration 0055, CJ 2026-12-16):
   - Placeholder: the entries' placeholders (or labels) joined. The field's
     own `placeholder` is unused while it has entries.
   - Requiredness: required unless the field is `optional` or every entry
-    is; it then asks for each entry not marked optional.
-  - `maxLength` holds the joined text, joiners included. On the fill page an
-    entry's input allows the room the filled entries leave (`entryRoom`);
-    bulk fill and Generate check the joined total.
+    is; it then asks for each entry not marked optional. An entry of
+    spaces alone counts as empty (`filledIn`).
+  - `maxLength` holds the joined text, joiners included, and the entries
+    share it. No entry's input takes more than the line's limit, and every
+    form checks the entries together (`lineLimitErrors`): past the limit,
+    the last entry holding text says "Title and Organization are 52
+    characters together and the limit is 40." and Download waits. Bulk
+    fill words it the same way. The template chat's interview refuses an
+    answer that takes the line past it and says how much room is left.
+    Generate's server refuses member details past it, keeps the member's
+    entries as typed, and holds the model's to the room they leave,
+    dropping them when there is none.
   - Caption: `{fieldKey}` merges to the joined line, and each entry's
     `{key}` to that entry alone.
   - Forms, bulk fill, the chats and Generate see the entries as single-line

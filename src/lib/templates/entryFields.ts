@@ -11,12 +11,12 @@
 // (templates/joinedLine).
 
 import type { FieldEntry, TemplateField } from "../types";
-import { entryRoom, joinedEntries } from "./joinedLine";
+import { entryText, joinedEntries, memberValue } from "./joinedLine";
 
 /** One entry of a joined line as a form field. It keeps the line's look,
  * so a surface that styles inputs after the field still can, and the
- * line's limit as a loose fallback: a form that knows the line passes the
- * entry's share of it (entryRoom). */
+ * line's limit, which its entries share: no entry alone runs past it, and
+ * a form checks them together (lineLimitErrors). */
 export function entryAsField(line: TemplateField, entry: FieldEntry): TemplateField {
   return {
     ...line,
@@ -45,18 +45,45 @@ export function lineOfEntry(fields: TemplateField[], key: string): TemplateField
   return fields.find((f) => joinedEntries(f)?.some((e) => e.key === key));
 }
 
-/** The most a form's input takes: `limitOf` the field, or for an entry
- * what its joined line's limit leaves once the other entries are in. */
-export function formMaxLength(
+/** Has the member filled a form's field? An entry counts once it holds
+ * text: spaces alone paint nothing on its line, which would then show its
+ * placeholders. Any other field reads as it always has. */
+export function filledIn(
   fields: TemplateField[],
   values: Readonly<Record<string, string | undefined>>,
   field: TemplateField,
+): boolean {
+  return lineOfEntry(fields, field.fieldKey)
+    ? entryText(values, field.fieldKey) !== ""
+    : Boolean(values[field.fieldKey]);
+}
+
+/** The error for a joined line whose entries run past its limit. */
+export function togetherTooLong(names: string, actual: number, max: number): string {
+  return `${names} are ${actual} characters together and the limit is ${max}.`;
+}
+
+/** Every joined line whose entries come to more than its limit, joiners
+ * included, as errors keyed by the entry that shows one: the last that
+ * holds text, so a member typing on into the line meets it where they
+ * type. Only joined lines: a field's own input already stops at its
+ * limit. `limitOf` gives a line's limit, a bound type style's included. */
+export function lineLimitErrors(
+  fields: TemplateField[],
+  values: Readonly<Record<string, string | undefined>>,
   limitOf: (f: TemplateField) => number | undefined,
-): number | undefined {
-  const line = lineOfEntry(fields, field.fieldKey);
-  if (!line) return limitOf(field);
-  const max = limitOf(line);
-  return max === undefined ? undefined : entryRoom(line, values, field.fieldKey, max);
+): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const line of fields) {
+    const entries = joinedEntries(line);
+    const max = entries ? limitOf(line) : undefined;
+    if (!entries || !max || max <= 0) continue;
+    const actual = (memberValue(line, values) ?? "").length;
+    if (actual <= max) continue;
+    const last = [...entries].reverse().find((e) => entryText(values, e.key) !== "");
+    if (last) errors[last.key] = togetherTooLong(lineName(line), actual, max);
+  }
+  return errors;
 }
 
 /** What to call a field where a person reads it: its label, or for a joined
@@ -64,6 +91,12 @@ export function formMaxLength(
  * reads as its first entry, which starts out with the line's own name. */
 export function lineName(field: TemplateField): string {
   const labels = joinedEntries(field)?.map((e) => e.label.trim() || e.key);
-  if (!labels) return field.label;
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+  return labels ? joinNames(labels) : field.label;
+}
+
+/** Names as a sentence reads them: "Title", "Title and Organization",
+ * "Session, Room and Time". */
+export function joinNames(names: string[]): string {
+  if (names.length < 2) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }

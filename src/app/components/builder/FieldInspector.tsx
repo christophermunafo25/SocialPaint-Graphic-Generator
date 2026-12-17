@@ -97,7 +97,14 @@ import {
   SwitchRow,
 } from "./InspectorControls";
 import { AlignControls } from "./AlignControls";
-import { fixedPatch, imagePosition, removeEntriesPatch, withImagePosition } from "./fieldOps";
+import {
+  fixedPatch,
+  imagePosition,
+  removeEntriesPatch,
+  requiredPatch,
+  withImagePosition,
+} from "./fieldOps";
+import { isRequiredField } from "@/lib/templates/fieldRules";
 import { EntriesSection } from "./EntriesSection";
 import { joinedEntries } from "@/lib/templates/joinedLine";
 import { ColorRow, EffectsEditor } from "./EffectsEditor";
@@ -1627,8 +1634,8 @@ export function FieldInspector(props: FieldInspectorProps) {
       {!isStatic && (
         <SwitchRow
           label="Required"
-          checked={!field.optional}
-          onChange={(next) => onChange({ optional: next ? undefined : true })}
+          checked={isRequiredField(field)}
+          onChange={(next) => onChange(requiredPatch(field, next))}
         />
       )}
       <FieldNameRow key={field.id} name={field.label} onRename={rename} />

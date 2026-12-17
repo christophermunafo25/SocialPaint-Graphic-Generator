@@ -109,23 +109,6 @@ export function valueSlots(field: JoinableField): ValueSlot[] {
   }));
 }
 
-/** The entries of a joined line the member still has to fill: not
- * optional, and holding no text. Empty for any other field. */
-export function missingEntries(field: JoinableField, values: Values): JoinedEntry[] {
-  const entries = joinedEntries(field);
-  if (!entries || field.optional) return [];
-  return entries.filter((e) => !e.optional && entryText(values, e.key) === "");
-}
-
-/** Has the member filled what a field asks for? A joined line asks for
- * every entry that is not optional; any other field for its value, read as
- * it always was. */
-export function hasRequiredValues(field: JoinableField, values: Values): boolean {
-  return joinedEntries(field)
-    ? missingEntries(field, values).length === 0
-    : Boolean(values?.[field.fieldKey]);
-}
-
 /** Values in which a field paints exactly `text`: under its key or, for a
  * joined line, as its first entry with the others empty. For measuring a
  * candidate line as a whole. */
@@ -141,18 +124,4 @@ export function withLineText(
     next[e.key] = i === 0 ? text : "";
   });
   return next;
-}
-
-/** The most characters an entry may hold so that the joined line stays
- * within `max`: what is left after the other entries that hold text and
- * the joiners this entry would add between them. */
-export function entryRoom(field: JoinableField, values: Values, key: string, max: number): number {
-  const entries = joinedEntries(field);
-  if (!entries) return max;
-  const others = entries
-    .filter((e) => e.key !== key)
-    .map((e) => entryText(values, e.key))
-    .filter((t) => t !== "");
-  const used = others.reduce((sum, t) => sum + t.length, 0);
-  return Math.max(0, max - used - others.length * joinerOf(field).length);
 }

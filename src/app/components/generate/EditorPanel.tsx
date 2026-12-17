@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import type { BrandKit, TemplateField } from "@/lib/types";
 import type { ChatDraft, ChatPhoto } from "@/lib/generate/chat";
 import { captionFor, draftName, previewValues, tooLongFields } from "@/lib/generate/draftView";
-import { lineOfEntry } from "@/lib/templates/entryFields";
+import { lineName, lineOfEntry } from "@/lib/templates/entryFields";
 import { indefiniteArticle } from "@/lib/generate/tryNext";
 import { blockedNote } from "@/lib/generate/editDetails";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
@@ -12,6 +12,7 @@ import {
   EXPORT_ERROR_TITLE,
   exportErrorMessage,
   instrumentsUsage,
+  lineErrors,
   missingFields,
 } from "@/lib/generate/draftDownload";
 import {
@@ -264,10 +265,18 @@ export function EditorPanel({
     () => new Set(selected ? missingFields(selected, values).map((f) => f.fieldKey) : []),
     [selected, values],
   );
+  // A joined line whose entries run past the limit they share, said on
+  // the entry the fill page says it on.
+  const overLimit = useMemo(
+    () => (selected ? lineErrors(selected, values, kit) : {}),
+    [selected, values, kit],
+  );
   const blocked = useMemo(() => {
     if (!selected) return null;
     const missing = missingFields(selected, values);
-    if (missing.length === 0 && tooLong.size === 0) return null;
+    if (missing.length === 0 && tooLong.size === 0 && Object.keys(overLimit).length === 0) {
+      return null;
+    }
     const hits = new Set(missing.map((f) => findGroupForField(entries, selected.id, f.fieldKey)));
     const listed = entries.filter((e) => hits.has(e));
     const unlisted = missing
@@ -275,16 +284,21 @@ export function EditorPanel({
       .map((f) => f.label);
     const long = entries.filter((e) => {
       const key = fieldKeyOn(e, selected.id);
-      return key !== undefined && tooLong.has(key);
+      return key !== undefined && (tooLong.has(key) || key in overLimit);
     });
+    // A joined line is shortened as a whole: named by its entries, once.
+    const shorten = new Set(
+      long.map((e) => {
+        const key = fieldKeyOn(e, selected.id);
+        const line = key ? lineOfEntry(selected.schema?.fields ?? [], key) : undefined;
+        return line ? lineName(line) : e.label;
+      }),
+    );
     return {
       first: listed[0] ?? long[0],
-      note: blockedNote(
-        [...listed.map((e) => e.label), ...unlisted],
-        long.map((e) => e.label),
-      ),
+      note: blockedNote([...listed.map((e) => e.label), ...unlisted], [...shorten]),
     };
-  }, [selected, values, entries, tooLong]);
+  }, [selected, values, entries, tooLong, overLimit]);
 
   // ── Focus ───────────────────────────────────────────────────────────────
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -448,7 +462,7 @@ export function EditorPanel({
     if (missingKeys.has(key)) {
       return requiredError({ label: entry.label, type: entry.kind === "image" ? "image" : "text" });
     }
-    return tooLong.has(key) ? TOO_LONG_ERROR : undefined;
+    return overLimit[key] ?? (tooLong.has(key) ? TOO_LONG_ERROR : undefined);
   };
   const openedCaption = useMemo(() => {
     const opened = selected && openDrafts?.find((d) => d.id === selected.id);

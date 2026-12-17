@@ -4,13 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { TemplateField } from "../types";
 import {
   DEFAULT_JOINER,
-  entryRoom,
   everyEntryOptional,
-  hasRequiredValues,
   joinedEntries,
   joinedPlaceholder,
   memberValue,
-  missingEntries,
   valueSlots,
 } from "./joinedLine";
 import { isRequiredField } from "./fieldRules";
@@ -123,17 +120,6 @@ describe("requiredness", () => {
     entries: [role.entries![0], { ...role.entries![1], optional: true }],
   };
 
-  it("asks for every entry that is not optional", () => {
-    expect(missingEntries(role, { title: "CEO" }).map((e) => e.key)).toEqual(["organization"]);
-    expect(missingEntries(orgOptional, { title: "" }).map((e) => e.key)).toEqual(["title"]);
-    expect(hasRequiredValues(orgOptional, { title: "CEO" })).toBe(true);
-    expect(hasRequiredValues(role, { title: "CEO" })).toBe(false);
-  });
-
-  it("asks for nothing when the field is optional", () => {
-    expect(missingEntries({ ...role, optional: true }, {})).toEqual([]);
-  });
-
   it("makes a line optional when every entry is", () => {
     const allOptional: TemplateField = {
       ...role,
@@ -143,28 +129,6 @@ describe("requiredness", () => {
     expect(isRequiredField(allOptional)).toBe(false);
     expect(isRequiredField(orgOptional)).toBe(true);
     expect(isRequiredField(role)).toBe(true);
-  });
-
-  it("reads any other field's value as before", () => {
-    const name = { ...role, fieldKey: "name", entries: undefined };
-    expect(hasRequiredValues(name, { name: " " })).toBe(true);
-    expect(hasRequiredValues(name, {})).toBe(false);
-  });
-});
-
-describe("entryRoom", () => {
-  it("leaves the whole limit to the only entry with text", () => {
-    expect(entryRoom(role, {}, "title", 40)).toBe(40);
-    expect(entryRoom(role, { title: "CEO" }, "title", 40)).toBe(40);
-  });
-
-  it("takes the other entries and the joiners between them off the limit", () => {
-    // "Acme" (4) plus one ", " (2) leaves 34 of 40 for the title.
-    expect(entryRoom(role, { title: "CEO", organization: "Acme" }, "title", 40)).toBe(34);
-  });
-
-  it("never goes below zero", () => {
-    expect(entryRoom(role, { organization: "x".repeat(50) }, "title", 40)).toBe(0);
   });
 });
 

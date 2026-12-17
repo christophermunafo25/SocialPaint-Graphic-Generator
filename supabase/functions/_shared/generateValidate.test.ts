@@ -1703,10 +1703,19 @@ describe("a joined line (migration 0055)", () => {
     ).toThrow("the values for Title and Organization are 36 characters together on one line");
   });
 
-  it("leaves a line the member filled alone to the member", () => {
+  it("refuses member details whose entries run past the line's limit together", () => {
+    expect(() =>
+      resolveDetails(
+        [
+          { fieldKey: "title", value: "Founder and chief" },
+          { fieldKey: "organization", value: "Acme Studio Labs" },
+        ],
+        c,
+      ),
+    ).toThrow("details for Title and Organization must be at most 30 characters together.");
     const details = resolveDetails(
       [
-        { fieldKey: "title", value: "Founder and chief" },
+        { fieldKey: "title", value: "Founder" },
         { fieldKey: "organization", value: "Acme Studio Labs" },
       ],
       c,
@@ -1718,8 +1727,56 @@ describe("a joined line (migration 0055)", () => {
       details,
     );
     expect(out.proposals[0].values).toEqual({
-      title: "Founder and chief",
+      title: "Founder",
       organization: "Acme Studio Labs",
     });
+  });
+
+  it("keeps the member's entries and holds the model's to the room they leave", () => {
+    const details = resolveDetails([{ fieldKey: "title", value: "Founder and chief" }], c);
+    const run = (organization: string) =>
+      validateGeneration(
+        output([
+          proposed({
+            templateId: "t8",
+            values: [
+              { fieldKey: "title", value: "CEO" },
+              { fieldKey: "organization", value: organization },
+            ],
+          }),
+        ]),
+        [c],
+        1,
+        details,
+      );
+    expect(() => run("Acme Studio Labs")).toThrow(
+      "Title and Organization share 30 characters on one line, and the member's Title takes 20 of them, joiners included. Write Organization in at most 10 characters, or leave it out.",
+    );
+    expect(run("Acme").proposals[0].values).toEqual({
+      title: "Founder and chief",
+      organization: "Acme",
+    });
+  });
+
+  it("drops the model's entries when the member's leave them no room", () => {
+    const details = resolveDetails(
+      [{ fieldKey: "title", value: "Founder and chief executive" }],
+      c,
+    );
+    const out = validateGeneration(
+      output([
+        proposed({
+          templateId: "t8",
+          values: [{ fieldKey: "organization", value: "Acme" }],
+        }),
+      ]),
+      [c],
+      1,
+      details,
+    );
+    expect(out.proposals[0].values).toEqual({ title: "Founder and chief executive" });
+    expect(out.warnings).toContain(
+      "Proposal 1: dropped the values for Organization. The member's Title fills the 30 characters Title and Organization share.",
+    );
   });
 });

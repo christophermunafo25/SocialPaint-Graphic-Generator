@@ -186,6 +186,13 @@ function storedEntries(raw: unknown): JoinedEntry[] | undefined {
 
 const CANDIDATE_FIELD_TYPES = new Set(["text", "multiline", "image", "select"]);
 
+/** Names as a sentence reads them: "Title", "Title and Organization",
+ * "Session, Room and Time". */
+function joinNames(names: string[]): string {
+  if (names.length < 2) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 /** Build one candidate from its rows. Shape and legacy location fields are
  * excluded outright — shapes are decoration and neither is ever writable. */
 export function candidateFromRows(
@@ -223,7 +230,7 @@ export function candidateFromRows(
         fieldKey: row.field_key,
         joiner,
         keys: entries.map((e) => e.key),
-        names: `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`,
+        names: joinNames(labels),
         maxLength,
       });
       continue;
@@ -440,17 +447,39 @@ export function validateGeneration(
     }
 
     // A joined line's limit holds its entries together, joiners included.
-    // Only the model's own values can be rewritten, so a line the member
-    // filled alone is theirs to keep.
+    // Only the model's own values can be rewritten: the member's are kept
+    // as typed (resolveDetails held them to the limit), and the model's
+    // share the room they leave. With none left, the model's are dropped,
+    // and an entry left empty is the member's to fill, as any other is.
     for (const line of template.lines ?? []) {
+      const max = line.maxLength;
       const filled = line.keys.filter((k) => values[k]);
-      if (!line.maxLength || filled.every((k) => detailKeys.has(k))) continue;
+      const ours = filled.filter((k) => !detailKeys.has(k));
+      if (!max || ours.length === 0) continue;
       const length = filled.map((k) => values[k]).join(line.joiner).length;
-      if (length > line.maxLength) {
+      if (length <= max) continue;
+      const theirs = filled.filter((k) => detailKeys.has(k));
+      const nameOf = (keys: string[]) => joinNames(keys.map((k) => fieldsByKey.get(k)?.label ?? k));
+      if (theirs.length === 0) {
         errors.push(
-          `${label}: the values for ${line.names} are ${length} characters together on one line, and the limit is ${line.maxLength}. Write shorter values.`,
+          `${label}: the values for ${line.names} are ${length} characters together on one line, and the limit is ${max}. Write shorter values.`,
         );
+        continue;
       }
+      const used =
+        theirs.reduce((n, k) => n + values[k].length, 0) + line.joiner.length * (filled.length - 1);
+      const room = max - used;
+      if (room < ours.length) {
+        for (const k of ours) delete values[k];
+        warnings.push(
+          `${label}: dropped the values for ${nameOf(ours)}. The member's ${nameOf(theirs)} ${theirs.length === 1 ? "fills" : "fill"} the ${max} characters ${line.names} share.`,
+        );
+        continue;
+      }
+      const one = ours.length === 1;
+      errors.push(
+        `${label}: ${line.names} share ${max} characters on one line, and the member's ${nameOf(theirs)} ${theirs.length === 1 ? "takes" : "take"} ${used} of them, joiners included. Write ${nameOf(ours)} in at most ${room} characters, or leave ${one ? "it" : "them"} out.`,
+      );
     }
 
     // The photo target is advisory: a key that does not name a member image
@@ -1014,7 +1043,7 @@ export function resolveDetails(
 ): ResolvedDetail[] {
   const fieldsByKey = new Map(template.fields.map((f) => [f.fieldKey, f]));
   const seen = new Set<string>();
-  return details.map((d, i) => {
+  const resolved = details.map((d, i) => {
     const at = `details[${i}]`;
     const field = fieldsByKey.get(d.fieldKey);
     if (!field || field.static || field.type === "image") {
@@ -1035,6 +1064,21 @@ export function resolveDetails(
     }
     return { fieldKey: field.fieldKey, label: field.label, value };
   });
+  // A joined line's entries share its limit, joiners included, as every
+  // form that asks for them holds them to it.
+  const byKey = new Map(resolved.map((d) => [d.fieldKey, d.value]));
+  for (const line of template.lines ?? []) {
+    if (!line.maxLength) continue;
+    const parts = line.keys.flatMap((k) => byKey.get(k) ?? []);
+    const length = parts.join(line.joiner).length;
+    if (length > line.maxLength) {
+      throw new HttpError(
+        400,
+        `details for ${line.names} must be at most ${line.maxLength} characters together.`,
+      );
+    }
+  }
+  return resolved;
 }
 
 /** Parse the optional documents request field: undefined when absent or

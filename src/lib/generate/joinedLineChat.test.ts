@@ -6,10 +6,10 @@ import type { GenerateInput, TemplateField, TemplateSchema } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import type { ChatDraft } from "./chat";
 import { buildLinkedFields, inputField, linkedFillIn } from "./linkedFields";
-import { missingFields } from "./draftDownload";
+import { lineErrors, missingFields, turnDownloadPlan } from "./draftDownload";
 import { fillInEntries, tooLongFields } from "./draftView";
 import { detailFieldsFor } from "./details";
-import { interviewSteps } from "./interview";
+import { checkAnswer, interviewSteps } from "./interview";
 import { measureProposal } from "./measureProposal";
 import { repairProposal } from "./repairProposal";
 import { standInValues } from "../stores/local/templateChatStandIn";
@@ -80,6 +80,13 @@ const draft = (values: Record<string, string>, id = "a"): ChatDraft => ({
 
 const LONG = { title: "Chief executive officer", organization: "Acme Corporation International" };
 
+/** The line with a limit of 20 characters, joiners included. */
+const limited = { ...role, maxLength: 20 };
+const limitedDraft = (values: Record<string, string>): ChatDraft => ({
+  ...draft(values),
+  schema: schema([limited]),
+});
+
 describe("the chat's editor", () => {
   it("lists a joined line as its entries, linked across sizes by key", () => {
     const groups = buildLinkedFields([draft({}), draft({}, "b")], { kit: null, photoTargets: {} });
@@ -118,6 +125,26 @@ describe("what a draft still needs", () => {
     ]);
   });
 
+  it("counts an entry of spaces as missing", () => {
+    expect(
+      missingFields(draft({}), { headline: "Hi", title: "   " }).map((f) => f.fieldKey),
+    ).toEqual(["title"]);
+  });
+
+  it("holds back a line whose entries run past its limit together", () => {
+    const over = { title: "Chief of staff", organization: "Northwind" };
+    expect(lineErrors(limitedDraft(over), over, null)).toEqual({
+      organization: "Title and Organization are 25 characters together and the limit is 20.",
+    });
+    expect(turnDownloadPlan([limitedDraft(over)], (d) => d.values)).toEqual({
+      kind: "fill",
+      draftId: "a",
+    });
+    const fits = { title: "Chief of staff", organization: "Acme" };
+    expect(lineErrors(limitedDraft(fits), fits, null)).toEqual({});
+    expect(turnDownloadPlan([limitedDraft(fits)], (d) => d.values).kind).toBe("export");
+  });
+
   it("names every entry of a line that is too long", () => {
     expect(tooLongFields(draft(LONG), LONG, null, measure)).toEqual(["title", "organization"]);
     expect(tooLongFields(draft({ title: "CEO" }), { title: "CEO" }, null, measure)).toEqual([]);
@@ -134,6 +161,40 @@ describe("the interview and Details", () => {
       "title",
       "organization",
     ]);
+    // No limit, nothing shared.
+    expect(interviewSteps(schema([role])).every((s) => s.line === undefined)).toBe(true);
+  });
+
+  it("holds an entry's answer to the room its line has left", () => {
+    const [title, organization] = interviewSteps(schema([limited]));
+    expect(organization.line).toEqual({
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+      joiner: ", ",
+      maxLength: 20,
+      names: "Title and Organization",
+    });
+    expect(checkAnswer(title, "x".repeat(21))).toEqual({
+      ok: false,
+      error: "Title and Organization share 20 characters, so keep this to 20. That's 21.",
+    });
+    expect(checkAnswer(organization, "Northwind", { title: "Chief of staff" })).toEqual({
+      ok: false,
+      error: "Title and Organization share 20 characters, so keep this to 4. That's 9.",
+    });
+    expect(checkAnswer(organization, "Acme", { title: "Chief of staff" })).toEqual({
+      ok: true,
+      value: "Acme",
+    });
+    // A skipped entry takes no room.
+    expect(checkAnswer(title, "Chief of staff", { organization: null }).ok).toBe(true);
+    expect(checkAnswer(organization, "Acme", { title: "Chief of staff, ops" })).toEqual({
+      ok: false,
+      error:
+        "Title and Organization share 20 characters, and Title uses them all. Go back to shorten it.",
+    });
   });
 });
 

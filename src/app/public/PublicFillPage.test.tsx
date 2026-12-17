@@ -385,6 +385,35 @@ describe("PublicFillPage", () => {
     expect(within(post).getByText("I'm going, Ada Lovelace")).toBeTruthy();
   });
 
+  it("reads who posted from the fields the look shows, a joined line as one", async () => {
+    const person: TemplateSchema = {
+      ...TEMPLATE,
+      fields: [
+        field("name", { label: "Name" }),
+        // Hidden in the look the page opens on, so never asked for.
+        field("job", { label: "Job title", placeholder: "Your job title" }),
+        field("credit", {
+          label: "Credit",
+          entries: [
+            { key: "title", label: "Title", placeholder: "Your title" },
+            { key: "organization", label: "Organization", placeholder: "Your organization" },
+          ],
+        }),
+      ],
+      variants: [
+        { id: "plain", name: "Plain", isDefault: true, overrides: { job: { hidden: true } } },
+      ],
+    };
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: person }));
+    render(<PublicFillPage token="tok" />);
+    const post = (await screen.findByText("Your name")).closest("article") as HTMLElement;
+    expect(screen.queryByLabelText("Job title")).toBeNull();
+    expect(within(post).getByText("Your title, Your organization")).toBeTruthy();
+    await userEvent.type(screen.getByLabelText("Title"), "Engineer");
+    await userEvent.type(screen.getByLabelText("Organization"), "Acme");
+    expect(within(post).getByText("Engineer, Acme")).toBeTruthy();
+  });
+
   it("offers each look as a Style tile and switches to the one pressed", async () => {
     const looks: TemplateSchema = {
       ...TEMPLATE,

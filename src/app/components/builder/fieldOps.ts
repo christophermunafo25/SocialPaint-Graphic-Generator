@@ -867,6 +867,25 @@ export function renameEntryPatch(
   return { entries };
 }
 
+/** Make a field required or not (the Form tab's Required). A joined line
+ * every entry of which is optional can be left empty however the field is
+ * set, so making it required makes its entries required again. */
+export function requiredPatch(field: TemplateField, required: boolean): Partial<TemplateField> {
+  if (!required) return { optional: true };
+  const entries = field.entries;
+  if (!entries || entries.length < 2 || !entries.every((e) => e.optional)) {
+    return { optional: undefined };
+  }
+  return {
+    optional: undefined,
+    entries: entries.map((e) => {
+      const next = { ...e };
+      delete next.optional;
+      return next;
+    }),
+  };
+}
+
 /** Change an entry's placeholder or whether it is optional. */
 export function setEntryPatch(
   field: TemplateField,

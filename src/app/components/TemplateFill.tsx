@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
-import { formMaxLength, withEntryFields } from "@/lib/templates/entryFields";
+import { filledIn, lineLimitErrors, withEntryFields } from "@/lib/templates/entryFields";
 import { requiredError } from "@/lib/templates/fieldCopy";
 import { captionRuns, mergeCaption } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
@@ -122,33 +122,33 @@ export function TemplateFill({
   );
 
   // Fixed elements render on the graphic like any field, but nobody fills
-  // them in. Image fields drop out too when the link has uploads off. A
-  // joined line is filled as its entries, one input each.
-  const formFields = useMemo(
+  // them in. Image fields drop out too when the link has uploads off.
+  const memberFields = useMemo(
     () =>
-      withEntryFields(
-        (rendered.fields ?? []).filter(
-          (f) =>
-            !f.static &&
-            f.type !== "shape" &&
-            f.type !== "icon" &&
-            (allowUploads || f.type !== "image"),
-        ),
+      (rendered.fields ?? []).filter(
+        (f) =>
+          !f.static &&
+          f.type !== "shape" &&
+          f.type !== "icon" &&
+          (allowUploads || f.type !== "image"),
       ),
     [rendered, allowUploads],
   );
+  /** The inputs: a joined line is filled as its entries, one input each. */
+  const formFields = useMemo(() => withEntryFields(memberFields), [memberFields]);
   /** The limit the form enforces: a bound type style's, else the field's
-   * own. An entry gets what its joined line has left. */
+   * own. An entry has its joined line's, which the entries share. */
   const maxLengthFor = (field: TemplateField): number | undefined =>
-    formMaxLength(
-      rendered.fields ?? [],
-      values,
-      field,
-      (f) => resolveFieldStyle(f, brandKit).maxLength,
-    );
+    resolveFieldStyle(field, brandKit).maxLength;
   const missingRequired = useMemo(
-    () => formFields.filter((f) => isRequiredField(f) && !values[f.fieldKey]),
-    [formFields, values],
+    () => formFields.filter((f) => isRequiredField(f) && !filledIn(memberFields, values, f)),
+    [formFields, memberFields, values],
+  );
+  /** A joined line whose entries run past its limit together. Said as
+   * the member types, and Download waits until they fit. */
+  const overLimit = useMemo(
+    () => lineLimitErrors(memberFields, values, (f) => resolveFieldStyle(f, brandKit).maxLength),
+    [memberFields, values, brandKit],
   );
 
   /** The caption follows the fields until the person types in it. */
@@ -165,9 +165,13 @@ export function TemplateFill({
     if (attempt > 0 && formRef.current) focusFirstInvalid(formRef.current);
   }, [attempt]);
   const errors = useMemo<Record<string, string | undefined>>(
-    () =>
-      checked ? Object.fromEntries(missingRequired.map((f) => [f.fieldKey, requiredError(f)])) : {},
-    [checked, missingRequired],
+    () => ({
+      ...(checked
+        ? Object.fromEntries(missingRequired.map((f) => [f.fieldKey, requiredError(f)]))
+        : {}),
+      ...overLimit,
+    }),
+    [checked, missingRequired, overLimit],
   );
 
   const [exporting, setExporting] = useState(false);
@@ -202,10 +206,10 @@ export function TemplateFill({
   const setValue = (fieldKey: string, value: string) =>
     onValuesChange({ ...values, [fieldKey]: value });
 
-  /** A required field still empty: show the errors and take the person to
-   * the first one. Returns whether it did. */
+  /** A required field still empty, or a joined line too long: show the
+   * errors and take the person to the first one. Returns whether it did. */
   const sendToMissing = (): boolean => {
-    if (missingRequired.length === 0) return false;
+    if (missingRequired.length === 0 && Object.keys(overLimit).length === 0) return false;
     setChecked(true);
     setAttempt((n) => n + 1);
     return true;
@@ -309,6 +313,7 @@ export function TemplateFill({
           lookId={multiLook ? (look?.id ?? null) : null}
           onSelectLook={setVariantId}
           formFields={formFields}
+          lineFields={memberFields}
           onValueChange={setValue}
           maxLengthFor={maxLengthFor}
           errors={errors}

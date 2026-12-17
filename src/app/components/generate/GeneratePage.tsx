@@ -30,7 +30,12 @@ import {
   latestDoneTurn,
   sameEdits,
 } from "@/lib/generate/chatReducer";
-import { EXPORT_ERROR_TITLE, missingFields, turnDownloadPlan } from "@/lib/generate/draftDownload";
+import {
+  EXPORT_ERROR_TITLE,
+  lineErrors,
+  missingFields,
+  turnDownloadPlan,
+} from "@/lib/generate/draftDownload";
 import { captionFor, previewValues, tooLongFields, turnPhoto } from "@/lib/generate/draftView";
 import { defaultVariant } from "@/lib/templates/variants";
 import { detailKindOf, type DetailTagValue } from "@/lib/generate/details";
@@ -500,7 +505,7 @@ export function GenerateChat({
         );
         return;
       }
-      const checked = checkAnswer(step, text);
+      const checked = checkAnswer(step, text, answers);
       if (checked.ok) answer(checked.value);
       else setAnswerError(checked.error);
       return;
@@ -959,8 +964,12 @@ export function GenerateChat({
       const values = previewValues(draft, turnPhoto(current, turn));
       const missing = missingFields(draft, values);
       // A template chat also holds back a value too long for its line at
-      // its floor (§9.4, §12.5); the editor says what to shorten.
-      const tooLong = templateRef ? tooLongFields(draft, values, kit, measure) : [];
+      // its floor (§9.4, §12.5), and a joined line past the limit its
+      // entries share; the editor says what to shorten.
+      const tooLong = [
+        ...Object.keys(lineErrors(draft, values, kit)),
+        ...(templateRef ? tooLongFields(draft, values, kit, measure) : []),
+      ];
       if (missing.length === 0 && tooLong.length === 0) {
         void download(draft, values);
         return;
@@ -987,14 +996,14 @@ export function GenerateChat({
       const turn = current.turns.find((t) => t.id === turnId);
       if (!turn || !isAssistantTurn(turn)) return;
       const photo = turnPhoto(current, turn);
-      const plan = turnDownloadPlan(turn.drafts, (d) => previewValues(d, photo));
+      const plan = turnDownloadPlan(turn.drafts, (d) => previewValues(d, photo), kit);
       if (plan.kind === "fill") {
         downloadDraft(turnId, plan.draftId);
         return;
       }
       for (const d of plan.drafts) void download(d, previewValues(d, photo));
     },
-    [download, downloadDraft],
+    [download, downloadDraft, kit],
   );
 
   // While the editor is open its panel shows a card download's failure on

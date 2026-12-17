@@ -3,6 +3,7 @@
 // wherever it is surfaced. Every sentence says what is wrong and what to
 // do about it, in second person, with no exclamation.
 
+import { togetherTooLong } from "../templates/entryFields";
 import type { RowProblem } from "./validate";
 
 /** One problem as one or two plain sentences. */
@@ -12,7 +13,7 @@ export function problemSentence(p: RowProblem): string {
       return `${p.label} is empty and the template requires it.`;
     case "too_long":
       return p.together
-        ? `${p.label} are ${p.actual} characters together and the limit is ${p.max}.`
+        ? togetherTooLong(p.label, p.actual, p.max)
         : `${p.label} is ${p.actual} characters and the limit is ${p.max}.`;
     case "not_an_option":
       return `${p.label} must be one of ${p.options.join(", ")}.`;

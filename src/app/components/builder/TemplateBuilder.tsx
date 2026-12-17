@@ -188,7 +188,7 @@ import { aspectRatioOf, classifySize } from "@/lib/templates/platforms";
 import { CrumbRename } from "./CrumbRename";
 import { PublishDialog, PublishedDialog } from "./PublishDialog";
 import { limitOverflows } from "@/lib/templates/publishChecks";
-import { formMaxLength, withEntryFields } from "@/lib/templates/entryFields";
+import { lineLimitErrors, withEntryFields } from "@/lib/templates/entryFields";
 import {
   limitsRaisedByStack,
   raisedLimitsNotice,
@@ -3775,14 +3775,14 @@ export function TemplateBuilder({
                   fields={previewFields}
                   values={previewValues}
                   onValueChange={(key, value) => setPreviewValues((v) => ({ ...v, [key]: value }))}
-                  maxLengthFor={(field) =>
-                    formMaxLength(
-                      draft.fields,
-                      previewValues,
-                      field,
-                      (f) => resolveFieldStyle(f, kit).maxLength,
-                    )
-                  }
+                  maxLengthFor={(field) => resolveFieldStyle(field, kit).maxLength}
+                  // A joined line run past its limit says so, as on the
+                  // fill page.
+                  errors={lineLimitErrors(
+                    draft.fields,
+                    previewValues,
+                    (f) => resolveFieldStyle(f, kit).maxLength,
+                  )}
                   caption={
                     draft.captionTemplate
                       ? {
