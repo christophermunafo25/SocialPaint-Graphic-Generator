@@ -295,7 +295,7 @@ with `DesignImportResult.suggestedGroups?: ImportedLayoutGroup[]`, `ElementImpor
 
 ## Not in this work
 
-- Stack padding, wrap, fill container and space between as live properties. `LayoutGroup` is frozen, and each would be its own decision.
+- Stack padding, wrap, fill container and space between as live properties. `LayoutGroup` is frozen, and each would be its own decision. Padding, wrap and fill container came later, with the Auto layout panel, once CJ approved the keys on 2026-12-17 (`PANEL.md`); space between is still out.
 - A background that grows with its stack (a filled auto layout frame). Paint order is the hard part, and it needs its own design.
 - Figma groups that aren't auto layout importing as plain groups.
 - Keeping a growing stack clear of elements outside it. A stack's budget is the canvas edge.

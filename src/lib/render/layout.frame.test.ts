@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import type { GroupPadding, LayoutGroup, TemplateField } from "../types";
 import type { LineMeasurer } from "./autoFit";
-import { computeLayout, type Rect } from "./layout";
+import { computeLayout, stackLineIndexes, type Rect } from "./layout";
 
 /** Every character is half the font size wide (as in layout.test.ts). */
 const measure: LineMeasurer = (text, font) => {
@@ -146,6 +146,18 @@ describe("a fixed main length", () => {
     // Clipped, nothing paints past the frame, which is on the canvas.
     const clipped = layout([a, b], [{ ...low, clip: true }], ab);
     expect(clipped.groupRects.get("m")?.overflows).toBe(false);
+  });
+
+  it("counts only what paints when the frame itself runs past the canvas", () => {
+    // The frame runs 1300 to 1700 on a 1440 canvas; the 104 of content sits
+    // at the anchor inside it.
+    const deep = { ...base, y: 1300, padding: undefined, mainSize: 400 };
+    expect(layout([a, b], [deep], ab).groupRects.get("m")?.overflows).toBe(false);
+    const atEnd = { ...deep, anchor: "end" as const, y: 1700 };
+    expect(frame(layout([a, b], [atEnd], ab), "m").y).toBe(1300);
+    expect(layout([a, b], [atEnd], ab).groupRects.get("m")?.overflows).toBe(true);
+    // Across, the frame still counts, as it always has.
+    expect(layout([a, b], [{ ...deep, x: 1200 }], ab).groupRects.get("m")?.overflows).toBe(true);
   });
 });
 
@@ -340,5 +352,20 @@ describe("shrinkToFit and padding", () => {
     expect(layout([a, b], [low], ab).fontSizes.get(a.id)).toBe(40);
     const padded = layout([a, b], [{ ...low, padding: pad(60, 0, 60, 0) }], ab);
     expect(padded.fontSizes.get(a.id)).toBeLessThan(40);
+  });
+});
+
+describe("the lines a stack breaks into", () => {
+  it("keeps a stack that does not wrap on one line, whatever its numbers", () => {
+    expect(stackLineIndexes(mkGroup({ gap: NaN }), [10, NaN, 20])).toEqual([0, 0, 0]);
+    expect(stackLineIndexes(mkGroup({ mainSize: 50 }), [40, 40, 40])).toEqual([0, 0, 0]);
+  });
+
+  it("breaks a wrapping stack where its fixed length runs out", () => {
+    const g = mkGroup({ wrap: true, mainSize: 100, gap: 10 });
+    expect(stackLineIndexes(g, [40, 40, 40, 50, 10])).toEqual([0, 0, 1, 1, 2]);
+    // Padding comes off the length, and a child too long for it runs alone.
+    const padded = { ...g, padding: pad(10, 0, 10, 0) };
+    expect(stackLineIndexes(padded, [40, 40, 200, 30])).toEqual([0, 1, 2, 3]);
   });
 });

@@ -1132,10 +1132,10 @@ export function TemplateBuilder({
   // -------------------------------------------------------------------------
 
   /** What the current selection aligns AS. A loose field is one entry at its
-   * display rect; a top-level selected group is one entry at its frame, and
-   * moving it writes through to exactly what a drag would move. Stack
-   * children never appear — a stack owns their positions, so aligning one
-   * would write a coordinate the layout pass then ignores. */
+   * display rect; a selected group a stack doesn't place is one entry at its
+   * frame, and moving it writes through to exactly what a drag would move.
+   * Stack children never appear — a stack owns their positions, so aligning
+   * one would write a coordinate the layout pass then ignores. */
   const alignEntries = useMemo(() => {
     const entries: Array<{ box: AlignBox; fieldIds: string[]; groupIds: string[] }> = [];
     let droppedStackChildren = 0;
@@ -1160,11 +1160,25 @@ export function TemplateBuilder({
         groupIds: [],
       });
     }
-    for (const gid of selectedGroupIds(selectedIds)) {
+    const pickedGroups = new Set(selectedGroupIds(selectedIds));
+    /** A selected group above it carries it along. */
+    const carried = (gid: string): boolean => {
+      for (let p = parentGroupOf(gid, groups); p; p = parentGroupOf(p.id, groups)) {
+        if (pickedGroups.has(p.id)) return true;
+      }
+      return false;
+    };
+    for (const gid of pickedGroups) {
       const g = groups.find((x) => x.id === gid);
-      // Only top-level groups act under their own steam; a nested one is
-      // carried by its parent.
-      if (!g || parentGroupOf(g.id, groups)) continue;
+      if (!g || carried(g.id)) continue;
+      // A group a stack places goes where the stack puts it, as a stack
+      // child does. One inside a plain group moves on its own, as a nudge
+      // or a drag moves it.
+      const parent = parentGroupOf(g.id, groups);
+      if (parent && !isFreeGroup(parent)) {
+        droppedStackChildren += 1;
+        continue;
+      }
       const rect = builderLayout.groupRects.get(g.id);
       if (!rect) continue;
       const { frameIds, fieldKeys } = groupMoveTargets([g.id], groups);
@@ -2144,8 +2158,11 @@ export function TemplateBuilder({
           if (inside.length) setSelectedIds(inside);
         } else if (selectedIds.length === 1) {
           const f = all.find((x) => x.id === selectedIds[0]);
+          // Locked or hidden text keeps its content, as the canvas keeps
+          // the pointer off it.
+          const held = f !== undefined && (lockedIds.has(f.id) || paintHiddenIds.has(f.id));
           if (f?.static && (f.type === "text" || f.type === "multiline")) {
-            setEditRequest({ id: f.id, at: Date.now() });
+            if (!held) setEditRequest({ id: f.id, at: Date.now() });
           } else if (f) setFocusLabelFieldId(f.id);
         }
       } else if (e.key === "Escape") {
@@ -2194,6 +2211,8 @@ export function TemplateBuilder({
     selectAll,
     draft.fields.length,
     tool,
+    lockedIds,
+    paintHiddenIds,
   ]);
 
   // -------------------------------------------------------------------------

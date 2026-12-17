@@ -153,11 +153,12 @@ function reanchorAt(g: LayoutGroup, layout: LayoutResult): LayoutGroup {
 const childGroupIds = (group: LayoutGroup): string[] =>
   group.children.map(parseGroupChildRef).filter((id): id is string => id !== null);
 
-/** Dissolve a group losslessly: direct child fields freeze at their computed
- * rects, and nested child groups are promoted re-anchored so they hold their
- * computed position. A group inside another hands its children to that
- * group, in its place, as Figma does: a stack around it then places them in
- * its own direction, and Fill no longer names it. */
+/** Dissolve a group. A top-level group dissolves losslessly: direct child
+ * fields freeze at their computed rects, and nested child groups are
+ * promoted re-anchored so they hold their computed position. A group inside
+ * another hands its children to that group, in its place, as Figma does: a
+ * stack around it then lays them out in its own direction, so they can
+ * move, and Fill no longer names it. */
 export function ungroup(
   group: LayoutGroup,
   fields: TemplateField[],

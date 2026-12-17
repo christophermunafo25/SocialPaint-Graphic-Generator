@@ -1673,7 +1673,9 @@
   width: var(--space-4);
   height: var(--space-4);
   border-radius: var(--radius-full);
-  background: var(--text-tertiary);
+  /* The cell's icon/default. text/tertiary, the library's quieter gray,
+     stays out of code until Q9 is answered. */
+  background: currentColor;
 }
 .sp-align-grid__cell:hover:not(:disabled) {
   background: var(--segment-hover);

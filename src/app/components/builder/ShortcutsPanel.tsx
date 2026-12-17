@@ -54,8 +54,10 @@ function sections(isMac: boolean): Section[] {
         { keys: `${mod} A`, what: "Select everything" },
         { keys: "⇧ drag", what: "Add to the selection" },
         { keys: "⇧ click", what: "Add or remove one element" },
-        { keys: `${mod} click`, what: "Select at any depth" },
-        { keys: `${alt} click`, what: "Reach the element underneath, then the one under that" },
+        {
+          keys: `${mod} or ${alt} click`,
+          what: "Select at any depth, then the element underneath",
+        },
         {
           keys: "Double-click",
           what: "Select inside a group, edit fixed text in place, or name a member field",

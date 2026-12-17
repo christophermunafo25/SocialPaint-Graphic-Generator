@@ -49,9 +49,11 @@ export interface Rect {
 }
 
 export interface GroupRect extends Rect {
-  /** Any edge outside the canvas: the frame's, and, for a stack with a fixed
-   * main length or wrap that doesn't clip, its children's too, since those
-   * can leave the frame. The builder warns. */
+  /** Something it holds can paint outside the canvas: an edge of the frame,
+   * except that along a fixed main length only the content counts, since
+   * the frame paints nothing; and, for a stack with a fixed main length or
+   * wrap that doesn't clip, its children's edges too, since those can leave
+   * the frame. The builder warns, and measuring calls its copy too long. */
   overflows: boolean;
 }
 
@@ -523,24 +525,38 @@ interface StackLine {
  * the length it hugged must not wrap its own content. */
 const WRAP_SLACK = 0.5;
 
-/** A stack's children in lines: one line, unless it wraps and has a fixed
- * main length for the lines to fill. A child longer than the length still
- * gets a line of its own. */
-function stackLines(group: LayoutGroup, children: StackChild[], pad: AxisPad): StackLine[] {
+/** The line each child of a stack runs on (0, 1, ...), from the children's
+ * lengths along it: one line, unless it wraps and has a fixed main length
+ * for the lines to fill. A child longer than the length still gets a line
+ * of its own. The builder reads the same breaks to re-slot a dragged child. */
+export function stackLineIndexes(group: LayoutGroup, mains: readonly number[]): number[] {
   const fixed = fixedMainOf(group);
-  const limit = group.wrap && fixed !== undefined ? fixed - pad.mainStart - pad.mainEnd : Infinity;
-  const runs: StackChild[][] = [];
+  if (!group.wrap || fixed === undefined) return mains.map(() => 0);
+  const pad = axisPadOf(group);
+  const limit = fixed - pad.mainStart - pad.mainEnd;
+  const out: number[] = [];
+  let line = -1;
   let run = 0;
-  for (const c of children) {
-    const last = runs[runs.length - 1];
-    if (last && run + group.gap + c.main <= limit + WRAP_SLACK) {
-      last.push(c);
-      run += group.gap + c.main;
+  for (const main of mains) {
+    if (line >= 0 && run + group.gap + main <= limit + WRAP_SLACK) {
+      run += group.gap + main;
     } else {
-      runs.push([c]);
-      run = c.main;
+      line += 1;
+      run = main;
     }
+    out.push(line);
   }
+  return out;
+}
+
+/** A stack's children in lines (stackLineIndexes). */
+function stackLines(group: LayoutGroup, children: StackChild[]): StackLine[] {
+  const at = stackLineIndexes(
+    group,
+    children.map((c) => c.main),
+  );
+  const runs: StackChild[][] = [];
+  children.forEach((c, i) => (runs[at[i]] ??= []).push(c));
   return runs.map((line) => ({
     children: line,
     main: line.reduce((sum, c) => sum + c.main, 0) + group.gap * Math.max(0, line.length - 1),
@@ -564,7 +580,7 @@ export interface StackFrame {
 
 function frameOf(group: LayoutGroup, children: StackChild[]): StackFrame {
   const pad = axisPadOf(group);
-  const lines = stackLines(group, children, pad);
+  const lines = stackLines(group, children);
   const contentMain = lines.length ? Math.max(...lines.map((l) => l.main)) : 0;
   const contentCross =
     lines.reduce((sum, l) => sum + l.cross, 0) + lineGapOf(group) * Math.max(0, lines.length - 1);
@@ -797,13 +813,25 @@ function placeGroup(
 function recordGroupRect(ctx: Ctx, group: LayoutGroup, rect: Rect, content: Rect | null): void {
   const outside = (r: Rect) =>
     r.x < 0 || r.y < 0 || r.x + r.width > ctx.canvasWidth || r.y + r.height > ctx.canvasHeight;
+  const fixedMain = fixedMainOf(group) !== undefined;
+  // A fixed main length is a frame, and a frame paints nothing, so along
+  // the stack only what paints counts: the content, cut by the frame when
+  // it clips. Across, the frame counts as it always has, since it is the
+  // column the children align in.
+  const painted = content && group.clip ? intersectRects(content, rect) : content;
+  const box =
+    !fixedMain || !painted
+      ? rect
+      : group.direction === "vertical"
+        ? { ...rect, y: painted.y, height: painted.height }
+        : { ...rect, x: painted.x, width: painted.width };
   // A hugging frame holds its content. A fixed main length, or lines
   // wrapping past a fixed cross length, can let the children out, and
   // unless the frame clips them they paint there.
-  const contentCounts = !group.clip && (fixedMainOf(group) !== undefined || Boolean(group.wrap));
+  const contentCounts = !group.clip && (fixedMain || Boolean(group.wrap));
   ctx.result.groupRects.set(group.id, {
     ...rect,
-    overflows: outside(rect) || (contentCounts && content !== null && outside(content)),
+    overflows: outside(box) || (contentCounts && content !== null && outside(content)),
   });
 }
 

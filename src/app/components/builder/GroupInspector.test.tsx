@@ -133,6 +133,25 @@ describe("GroupInspector's Auto layout", () => {
     expect(props.onChange).toHaveBeenCalledWith({ wrap: true, mainSize: 640 });
   });
 
+  it("keeps a stack inside a stack a stack", () => {
+    setup(stack(), { parent: stack({ id: "outer", children: [groupChildRef("g")] }) });
+    expect(screen.getByRole("button", { name: "Freeform" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Horizontal" })).toHaveProperty("disabled", false);
+  });
+
+  it("takes a negative gap, as Figma does", () => {
+    const props = setup(stack({ wrap: true, mainSize: 600 }));
+    commit("Gap between items", "-8");
+    commit("Gap between lines", "-13");
+    expect(props.onChange).toHaveBeenCalledWith({ gap: -8 });
+    expect(props.onChange).toHaveBeenCalledWith({ lineGap: -13 });
+  });
+
+  it("shrinks text to fit a fixed frame", () => {
+    setup(stack({ mainSize: 300 }));
+    expect(screen.getByRole("switch", { name: "Shrink text to fit the frame" })).toBeTruthy();
+  });
+
   it("drops Shrink text to fit while the stack wraps, and shows the gap between lines", () => {
     setup(stack({ wrap: true, mainSize: 600, lineGap: 10 }));
     expect(screen.queryByRole("switch", { name: "Shrink text to fit the canvas" })).toBeNull();

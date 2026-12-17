@@ -864,11 +864,11 @@ Sets where a stack's children sit, as one of nine cells, in the Auto layout sect
 
 **Properties.** Row Top | Center | Bottom. Column Left | Center | Right. Direction Vertical | Horizontal (picks the glyph). Disabled.
 
-**States and look.** Nine 24 cells on segment/track with a 2 inset at radius/lg, 76 square. Rest: a 4 dot on text/tertiary. Hover: segment/hover and the cell's glyph. Selected: the segment thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) at radius/md with the glyph on icon/active. The glyph shows how the children line up: left, center or right lines for a vertical stack, top, middle or bottom for a horizontal one.
+**States and look.** Nine 24 cells on segment/track with a 2 inset at radius/lg, 76 square. Rest: a 4 dot on icon/default (text/tertiary waits on Q9). Hover: segment/hover and the cell's glyph. Selected: the segment thumb (segment/thumb, segment/thumb-border, Elevation/Thumb) at radius/md with the glyph on icon/active. The glyph shows how the children line up: left, center or right lines for a vertical stack, top, middle or bottom for a horizontal one.
 
 **Accessibility.** role=radiogroup named Alignment; each cell is a radio named for its place (Top left to Bottom right) with aria-checked. One tab stop; arrow keys move and select, stopping at the edges.
 
-**Tokens.** segment/track, segment/hover, segment/thumb, segment/thumb-border, Elevation/Thumb, icon/default, icon/active, text/tertiary, radius/lg, radius/md, radius/full.
+**Tokens.** segment/track, segment/hover, segment/thumb, segment/thumb-border, Elevation/Thumb, icon/default, icon/active, radius/lg, radius/md, radius/full.
 
 **Code notes.** row, col, direction, onSelect(row, col). alignmentCellOf and alignmentPatch in src/lib/templates/stackSizing.ts turn a cell into the stack's anchor and align and keep the frame where it was drawn.
 

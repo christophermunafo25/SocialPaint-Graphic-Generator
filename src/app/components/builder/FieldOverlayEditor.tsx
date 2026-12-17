@@ -9,6 +9,7 @@ import { memberValue } from "@/lib/templates/joinedLine";
 import {
   groupFieldKeys,
   outermostGroupOf,
+  stackLineIndexes,
   type LayoutResult,
   type Rect,
 } from "@/lib/render/layout";
@@ -173,6 +174,9 @@ interface Guide {
   /** Canvas-space position of the line. */
   pos: number;
 }
+
+/** A Mac keyboard: Cmd where others press Ctrl. */
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** Smallest committable box edge, canvas px. Applied live during the drag
  * (computed from the start rect, so the cursor picks the edge back up on the
@@ -1404,6 +1408,14 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     const others = group.children
       .filter((r) => r !== ref)
       .map((r) => ({ ref: r, rect: rectOf(r) ?? { x: 0, y: 0, width: 0, height: 0 } }));
+    // The lines as the layout broke them, the dragged member included.
+    const lineOf = stackLineIndexes(
+      group,
+      group.children.map((r) => {
+        const rect = rectOf(r);
+        return rect ? (vertical ? rect.height : rect.width) : 0;
+      }),
+    );
     // A nested group travels with everything inside it.
     const moving = gid !== null ? subtreeOf(gid) : null;
     let latest = { dx: 0, dy: 0 };
@@ -1439,7 +1451,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
           others.map((o) => o.rect),
           center,
           vertical,
-          wrap,
+          wrap ? lineOf.filter((_, i) => group.children[i] !== ref) : undefined,
         );
         const next = others.map((o) => o.ref);
         next.splice(at, 0, ref);
@@ -1458,15 +1470,16 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
    * working at (selectDepth.ts). Pressing what is already the sole
    * selection again, quickly, is a double-click: it goes one level in, or
    * on a field edits fixed text in place or sends a member field's NAME to
-   * the inspector. Shift adds or removes. Cmd, Ctrl or Alt selects the
-   * element under the pointer at any depth, and pressing again digs to the
-   * one beneath it. The press also starts the drag, in the same gesture:
+   * the inspector. Shift adds or removes. Cmd (Ctrl off a Mac) or Alt
+   * selects the element under the pointer at any depth, and pressing again
+   * digs to the one beneath it. The press also starts the drag, in the same gesture:
    * it moves the selection, or re-slots a stack member along its stack. */
   const press = (e: React.PointerEvent, hit: string) => {
     const ids = selectedIdsRef.current;
     const fs = fieldsRef.current;
     const gs = groupsRef.current;
-    const deep = e.metaKey || e.ctrlKey || e.altKey;
+    // Ctrl-click on a Mac is the context menu's, so there only Cmd digs.
+    const deep = (IS_MAC ? e.metaKey : e.ctrlKey) || e.altKey;
     const multi = e.shiftKey;
     let target = deep ? hit : clickTarget(hit, ids, fs, gs);
     if (deep && !multi && parseGroupChildRef(hit) === null) {
@@ -1476,7 +1489,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
       const under = paintOrder(fs)
         .reverse()
         .filter((sf) => !inert(sf.id))
-        .filter((sf) => hitTestRect(displayRect(sf), sf.rotation, p));
+        .filter((sf) => hitTestRect(displayRect(sf), sf.rotation, p) && paintsAt(sf.id, p));
       if (under.length > 1) {
         const cur = under.findIndex((sf) => ids.includes(sf.id));
         target = under[(cur + 1) % under.length].id;
@@ -1552,6 +1565,29 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     const id = held ?? clickTarget(hit, ids, fieldsRef.current, groupsRef.current);
     if (held === undefined) onSelect([id]);
     onContextMenu({ x: e.clientX, y: e.clientY }, id, toCanvas(e));
+  };
+
+  /** Does this hit paint at the canvas point? Outside the frame of a stack
+   * that clips it, nothing of a field shows, so the pointer goes to what is
+   * beneath it, as in Figma. */
+  const paintsAt = (hit: string, p: { x: number; y: number }) => {
+    const clip = layout.clipRects.get(hit);
+    return (
+      !clip ||
+      (p.x >= clip.x && p.x <= clip.x + clip.width && p.y >= clip.y && p.y <= clip.y + clip.height)
+    );
+  };
+
+  /** Where a clipped field paints nothing: the box or frame beneath the
+   * pointer that does paint there, or null for the canvas. */
+  const hitBeneath = (e: { clientX: number; clientY: number }, from: Element): string | null => {
+    const p = toCanvasFree(e);
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+      if (from.contains(el) || !(el instanceof HTMLElement)) continue;
+      const hit = el.dataset.hit;
+      if (hit !== undefined && paintsAt(hit, p)) return hit;
+    }
+    return null;
   };
 
   // --- Resize (single selection, 8 handles) --------------------------------
@@ -2299,6 +2335,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             return (
               <div
                 key={g.id}
+                data-hit={gref}
                 onPointerDown={(e) => {
                   if (e.button !== 0) return;
                   e.stopPropagation();
@@ -2380,6 +2417,13 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
               width: base.width,
               height: base.height,
             };
+            // The frame of a stack that clips this field moves with it in a
+            // group drag. A child being re-slotted shows whole until it lands.
+            const clip0 = rd?.fieldId === f.id ? undefined : layout.clipRects.get(f.id);
+            const clipBox =
+              clip0 && gd?.fieldIds.has(f.id)
+                ? { ...clip0, x: clip0.x + gd.dx, y: clip0.y + gd.dy }
+                : clip0;
             const isSelected = selectedIds.includes(f.id);
             const isEditing = editingId === f.id;
             const showHandles = isSelected && single?.id === f.id && !isEditing && !locked;
@@ -2534,8 +2578,18 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             return (
               <React.Fragment key={f.id}>
                 <div
+                  data-hit={f.id}
                   onPointerDown={(e) => {
                     if (e.button !== 0) return;
+                    // Where a stack clips this field away, the press is for
+                    // what is beneath it, or for the empty canvas.
+                    if (editingId !== f.id && !paintsAt(f.id, toCanvasFree(e))) {
+                      const below = hitBeneath(e, e.currentTarget);
+                      e.stopPropagation();
+                      if (below === null) beginEmptyCanvas(e);
+                      else press(e, below);
+                      return;
+                    }
                     e.stopPropagation();
                     // While editing text in this box, the pointer belongs to the
                     // editor — no drags, no reselection.
@@ -2543,11 +2597,28 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                     press(e, f.id);
                   }}
                   onContextMenu={(e) => {
+                    if (!paintsAt(f.id, toCanvasFree(e))) {
+                      const below = hitBeneath(e, e.currentTarget);
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (below === null) {
+                        onContextMenu({ x: e.clientX, y: e.clientY }, null, toCanvas(e));
+                      } else contextMenuOn(e, below);
+                      return;
+                    }
                     e.preventDefault();
                     e.stopPropagation();
                     contextMenuOn(e, f.id);
                   }}
                   onMouseEnter={() => setHoverHit(f.id)}
+                  onMouseMove={
+                    layout.clipRects.has(f.id)
+                      ? (e) => {
+                          const p = toCanvasFree(e);
+                          setHoverHit(paintsAt(f.id, p) ? f.id : hitBeneath(e, e.currentTarget));
+                        }
+                      : undefined
+                  }
                   onMouseLeave={() => setHoverHit((id) => (id === f.id ? null : id))}
                   style={{
                     position: "absolute",
@@ -2625,8 +2696,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                         overflow: paintsBeyondBox((appearanceOf ?? same)(v)) ? "visible" : "hidden",
                         // And to the frame of a stack that clips its content,
                         // as the export clips it.
-                        clipPath: layout.clipRects.has(f.id)
-                          ? clipPathFor(box, layout.clipRects.get(f.id)!, v.rotation ?? 0, scale)
+                        clipPath: clipBox
+                          ? clipPathFor(box, clipBox, v.rotation ?? 0, scale)
                           : undefined,
                         pointerEvents: "none",
                       }}

@@ -57,7 +57,7 @@ All optional, all on stacks (`mode` "stack" or absent). Plain groups ignore them
 - Wrapped lines are as thick as their thickest child. A child aligns in its line, and the block of lines aligns in the frame.
 - A top-level frame that hugs across sits at the `align` point of its `crossSize` box, so turning Hug on or off moves no child.
 - A stack that clips hands each child a clip box (`clipRects`: every clipping frame around it, intersected). The renderer, the export and the builder's boxes draw the child with a `clip-path` from it (`src/lib/render/clip.ts`), shadows and strokes included, as Figma clips them.
-- The frame overflows when it leaves the canvas. With a fixed length or wrap, content past the canvas counts too, unless the stack clips it.
+- The frame overflows when it leaves the canvas, except that along a fixed length only the content counts, since the frame paints nothing. With a fixed length or wrap, content past the canvas counts too, unless the stack clips it.
 
 One difference from Figma, on purpose: in Figma a frame that hugs its content keeps its top left corner as it grows, whatever its alignment says. Here the alignment also says which point holds still. That is what keeps a block in the middle when a member types a long name.
 
@@ -71,15 +71,15 @@ A stack's inspector (`GroupInspector.tsx`), top to bottom:
 
 - **Position:** X and Y, the frame's top left. Inside a stack they are disabled, since the parent places the frame. A plain group keeps its note, "From what it holds."
 - **Auto layout**
-  - **Flow:** Freeform, Vertical, Horizontal, and the Wrap toggle. Freeform turns the stack into a plain group; Vertical or Horizontal on a plain group turns it into a stack, asking first if anything would move, as ⇧A does.
+  - **Flow:** Freeform, Vertical, Horizontal, and the Wrap toggle. Freeform turns the stack into a plain group, except for a stack inside a stack, which its parent places; Vertical or Horizontal on a plain group turns it into a stack, asking first if anything would move, as ⇧A does.
   - **Resizing:** W and H, each a number with a menu: Fixed width (Fixed height), Hug contents, Fill container. The field reads Hug or Fill when set. Fill appears only across the stack that holds this one. The menu buttons are named Horizontal resizing and Vertical resizing.
   - **Alignment:** a 3x3 grid, Top left to Bottom right with Center in the middle. A vertical stack's rows set its anchor and its columns its alignment; a horizontal one swaps them.
-  - **Gap:** Gap between items, and Gap between lines while wrapping.
+  - **Gap:** Gap between items, and Gap between lines while wrapping. Either can be negative, as in Figma.
   - **Padding:** Horizontal padding and Vertical padding, or with Padding on each side, Left, Right, Top and Bottom padding.
   - **Clip content**
-- **Overflow:** Shrink text to fit the canvas (hidden while wrapping) and This stack runs past the canvas.
+- **Overflow:** Shrink text to fit the canvas, or Shrink text to fit the frame with a fixed length (hidden while wrapping), and This stack runs past the canvas.
 
-Every change holds the frame where the layout last drew it (`holdStill` in `src/lib/templates/stackSizing.ts`), so switching between Fixed and Hug, picking a cell, turning Wrap on or changing the flow never moves a child. Wrap needs a fixed length, so turning it on while the main axis hugs fixes it where it is, and Hug along the main axis turns Wrap off. Fill inside a stack that hugs that way makes that stack Fixed, as Figma does, and changing a stack's direction clears its Fill list.
+Every change holds the frame where the layout last drew it (`holdStill` in `src/lib/templates/stackSizing.ts`): switching between Fixed and Hug, turning Wrap on or changing the flow leaves a top-level frame where it was. What moves is what has to. Picking a cell moves the content inside a fixed frame, since that is what the cell is for. A nested stack that changes size moves its siblings, as in Figma. Text that Shrink text to fit was shrinking grows back when Wrap turns on, since a wrapping stack doesn't shrink. Wrap needs a fixed length, so turning it on while the main axis hugs fixes it where it is, and Hug along the main axis turns Wrap off. Fill inside a stack that hugs that way makes that stack Fixed, as Figma does, and changing a stack's direction clears its Fill list.
 
 The alignment grid is a new molecule on existing tokens, in `docs/design-system/components.json` (P8). The new icons go through `icons.json`: Wrap, the vertical gap and the three padding toggles from the Solar set, and the horizontal gap and the four single sides drawn in `src/app/components/icons/local.tsx`, where Solar has no match. None of them is in the library Figma file yet.
 
@@ -95,21 +95,22 @@ As in Figma (P2 to P4). The rules are in `src/app/components/builder/selectDepth
 | Click a sibling, once inside a group  | Selects it at that depth. A click outside the group goes back to the top                                             |
 | Enter                                 | Selects the children of the selected groups; on one field, what its double-click does                                |
 | Shift+Enter                           | Selects the parent group                                                                                             |
-| Cmd-click, Ctrl-click or Alt-click    | Selects the element under the pointer at any depth; again digs to the one beneath                                     |
+| Cmd-click (Ctrl-click off a Mac) or Alt-click | Selects the element under the pointer at any depth; again digs to the one beneath. On a Mac, Ctrl-click is the context menu |
 | Shift-click                           | Adds or removes, at the depth a click would select                                                                   |
 | Esc                                   | Leaves a tool, else deselects                                                                                        |
 | Hover                                 | Outlines what a click would select                                                                                   |
 | Right-click                           | Inside the selection keeps it; elsewhere selects what a click would                                                  |
+| A part a stack clips away             | Takes no click or hover: the pointer goes to what is beneath it, as in Figma                                         |
 | Drag something a stack places         | Re-slots it in the stack, across lines in one that wraps                                                             |
 
-Something a stack places never moves on its own: the arrow keys skip it, and it gets no toolbar, as stack fields never did. A group inside a plain group moves, transforms and nudges on its own. The Layers panel and the marquee are unchanged, and Tab stays with keyboard focus.
+Something a stack places never moves on its own: the arrow keys and align skip it, and it gets no toolbar, as stack fields never did. A group inside a plain group moves, transforms, nudges and aligns on its own. Enter leaves locked or hidden fixed text alone, as the canvas does. The Layers panel and the marquee are unchanged, and Tab stays with keyboard focus.
 
 ## What keeps in step
 
 - **Fill.** Every change to a stack runs `syncFills`. Deletes, ungroups and renames keep each Fill list to the children it names.
-- **Ungroup.** A group inside another hands its children to that group, in its place, as Figma does.
+- **Ungroup.** A group inside another hands its children to that group, in its place, as Figma does. Inside a stack they then take the places the stack gives them.
 - **Rescale and reflow** scale padding, the line gap and a fixed length with the rest of the stack (`scaleStackFrame` in `src/lib/templates/rescale.ts`), then write the Fill lengths again so rounding never leaves a Fill child a pixel off.
-- **Measuring.** Copy a clipping stack cuts off is too long, as copy that runs off the canvas is (`measureProposal`). Generate's budgets, Publish's limit check and the limits a new stack raises (`stackLimits.ts`) all go through it.
+- **Measuring.** Copy is too long when what a stack paints runs off the canvas, or when a clipping stack cuts off text, fixed or not, further than the template as designed does (`measureProposal`). Photos, shapes and icons it cuts are what Clip content is for, and text the design itself runs past the frame is the design's. Generate's budgets, Publish's limit check and the limits a new stack raises (`stackLimits.ts`) all go through it.
 
 ## Left out
 

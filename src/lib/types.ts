@@ -1354,9 +1354,12 @@ export type ImportedGroupChild =
  * Phase 2). Its children name Figma nodes or other proposed stacks and
  * resolve to fieldKeys when the import lands (src/lib/figma/importGroups.ts),
  * where the browser keeps it only when it moves nothing. Mirrors
- * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts. `fill`
- * is left out because it names children by fieldKey, and a proposal names
- * them by node. */
+ * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts, and is
+ * ahead of it on purpose: it already takes the stack keys the auto layout
+ * panel added (wrap, lineGap, mainSize, hugCross, padding, clip), which the
+ * server doesn't send yet, so the importer can start sending them without
+ * a change here. `fill` is left out because it names children by fieldKey,
+ * and a proposal names them by node. */
 export interface ImportedLayoutGroup extends Omit<
   LayoutGroup,
   "children" | "mode" | "shrinkToFit" | "fill"

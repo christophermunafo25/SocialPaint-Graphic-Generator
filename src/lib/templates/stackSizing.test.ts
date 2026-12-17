@@ -214,6 +214,43 @@ describe("the alignment grid", () => {
     expect(grown.y + grown.height / 2).toBeCloseTo(midY, 6);
     expect(grown.x + grown.width / 2).toBeCloseTo(540, 6);
   });
+
+  it("keeps the Person block centred up and down as the name runs onto a second line", () => {
+    // A name that wraps at 400 (twenty letters a line) over a one-line role.
+    const name = mkField({ fieldKey: "name", type: "multiline", width: 400 });
+    const role = mkField({ fieldKey: "role", width: 400 });
+    const person = mkGroup({
+      x: 72,
+      y: 400,
+      crossSize: 936,
+      align: "center",
+      children: ["name", "role"],
+    });
+    const frameAt = (g: LayoutGroup, nameText: string) =>
+      computeLayout(
+        { fields: [name, role], layoutGroups: [g], canvasWidth: 1080, canvasHeight: 1350 },
+        { name: nameText, role: "Role" },
+        null,
+        measure,
+      ).groupRects.get("g") as Rect;
+    const shortName = "Ada";
+    const longName = "abcde abcde abcde abcde";
+    const drawn = new Map([["g", frameAt(person, shortName)]]);
+
+    const centred = withPatch(person, alignmentPatch(person, "center", "center", drawn));
+    const one = frameAt(centred, shortName);
+    const two = frameAt(centred, longName);
+    expect(two.height).toBe(one.height + 40);
+    expect(two.y + two.height / 2).toBeCloseTo(one.y + one.height / 2, 6);
+    expect(two.x + two.width / 2).toBeCloseTo(540, 6);
+
+    // Held at the top instead, the same name grows the block down.
+    const top = withPatch(person, alignmentPatch(person, "start", "center", drawn));
+    expect(frameAt(top, longName).y).toBe(frameAt(top, shortName).y);
+    expect(frameAt(top, longName).y + frameAt(top, longName).height / 2).toBeGreaterThan(
+      one.y + one.height / 2,
+    );
+  });
 });
 
 describe("Fill", () => {

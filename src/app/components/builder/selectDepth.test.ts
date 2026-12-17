@@ -139,27 +139,40 @@ describe("reorderIndex", () => {
 
   it("goes before the first member whose centre it has not passed", () => {
     const column = [box(0, 0), box(0, 30), box(0, 60)];
-    expect(reorderIndex(column, { x: 20, y: -5 }, true, false)).toBe(0);
-    expect(reorderIndex(column, { x: 20, y: 45 }, true, false)).toBe(2);
-    expect(reorderIndex(column, { x: 20, y: 200 }, true, false)).toBe(3);
+    expect(reorderIndex(column, { x: 20, y: -5 }, true)).toBe(0);
+    expect(reorderIndex(column, { x: 20, y: 45 }, true)).toBe(2);
+    expect(reorderIndex(column, { x: 20, y: 200 }, true)).toBe(3);
     const row = [box(0, 0), box(50, 0)];
-    expect(reorderIndex(row, { x: 30, y: 10 }, false, false)).toBe(1);
+    expect(reorderIndex(row, { x: 30, y: 10 }, false)).toBe(1);
   });
 
   it("picks the nearest line first in a wrapping stack", () => {
     // Two lines of a horizontal wrap: [0, 1, 2] on top, [3, 4] below.
     const lines = [box(0, 0), box(50, 0), box(100, 0), box(0, 30), box(50, 30)];
-    expect(reorderIndex(lines, { x: 60, y: 10 }, false, true)).toBe(1);
-    expect(reorderIndex(lines, { x: 80, y: 10 }, false, true)).toBe(2);
-    expect(reorderIndex(lines, { x: 10, y: 40 }, false, true)).toBe(3);
-    expect(reorderIndex(lines, { x: 90, y: 40 }, false, true)).toBe(5);
-    expect(reorderIndex(lines, { x: 90, y: 90 }, false, true)).toBe(5);
-    expect(reorderIndex(lines, { x: 200, y: -20 }, false, true)).toBe(3);
+    const on = [0, 0, 0, 1, 1];
+    expect(reorderIndex(lines, { x: 60, y: 10 }, false, on)).toBe(1);
+    expect(reorderIndex(lines, { x: 80, y: 10 }, false, on)).toBe(2);
+    expect(reorderIndex(lines, { x: 10, y: 40 }, false, on)).toBe(3);
+    expect(reorderIndex(lines, { x: 90, y: 40 }, false, on)).toBe(5);
+    expect(reorderIndex(lines, { x: 90, y: 90 }, false, on)).toBe(5);
+    expect(reorderIndex(lines, { x: 200, y: -20 }, false, on)).toBe(3);
+  });
+
+  it("reads the lines as the layout broke them, wherever a line starts", () => {
+    // Held at the end: the second line's one member starts where the first
+    // line's last one does, and with the lines read from position it would
+    // join the first line.
+    const ends = [box(240, 0), box(280, 0), box(280, 30)];
+    expect(reorderIndex(ends, { x: 100, y: 40 }, false, [0, 0, 1])).toBe(2);
+    // Centred, a short second line starts past the first line's last member.
+    const centred = [box(60, 0), box(110, 0), box(150, 30)];
+    expect(reorderIndex(centred, { x: 300, y: 40 }, false, [0, 0, 1])).toBe(3);
+    expect(reorderIndex(centred, { x: 300, y: 5 }, false, [0, 0, 1])).toBe(2);
   });
 
   it("does the same down the columns of a vertical wrap", () => {
     const cols = [box(0, 0), box(0, 30), box(50, 0)];
-    expect(reorderIndex(cols, { x: 60, y: 40 }, true, true)).toBe(3);
-    expect(reorderIndex(cols, { x: 10, y: 20 }, true, true)).toBe(1);
+    expect(reorderIndex(cols, { x: 60, y: 40 }, true, [0, 0, 1])).toBe(3);
+    expect(reorderIndex(cols, { x: 10, y: 20 }, true, [0, 0, 1])).toBe(1);
   });
 });

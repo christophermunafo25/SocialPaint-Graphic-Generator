@@ -647,9 +647,11 @@ fits it. A run with facts never asks a question first. The template chat's
 function can only count characters. `measureProposal` lays every value out
 against real glyphs through the same autofit and layout code that paints.
 Inside a stack, growth along the stack's direction belongs to the stack, so
-a value is too long there only when the stack leaves the canvas, or when a
-stack that clips its content cuts it off; growth across the stack still has
-to fit the field's own box. A plated field is
+a value is too long there only when what the stack paints leaves the
+canvas, or when a stack that clips its content cuts off text, fixed or not,
+further than the template as designed does (photos, shapes and icons it
+cuts are what clipping is for); growth across the stack still has to fit
+the field's own box. A plated field is
 measured the way it paints, at its set size with its paddings, and never
 counts as shrinking. In a stack it is held to its box across the stack.
 Outside a stack its box is not what stops it, because a plate hugs its text

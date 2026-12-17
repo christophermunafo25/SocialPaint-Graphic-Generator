@@ -20,7 +20,7 @@ import {
 } from "@/app/components/icons";
 import type { GroupPadding, LayoutGroup } from "@/lib/types";
 import { isFreeGroup } from "@/lib/types";
-import { lineGapOf, type GroupRect } from "@/lib/render/layout";
+import { fixedMainOf, lineGapOf, type GroupRect } from "@/lib/render/layout";
 import {
   alignmentCellOf,
   alignmentPatch,
@@ -154,7 +154,14 @@ export function GroupInspector({
               ariaLabel="Flow"
               value={flowOf(group)}
               options={[
-                { key: "free", Icon: GroupIcon, title: "Freeform" },
+                // A stack inside a stack stays a stack: its parent places it,
+                // and a plain group has no place in a stack.
+                {
+                  key: "free",
+                  Icon: GroupIcon,
+                  title: "Freeform",
+                  disabled: !free && parent !== undefined && !isFreeGroup(parent),
+                },
                 { key: "vertical", Icon: RowsIcon, title: "Vertical" },
                 { key: "horizontal", Icon: ColumnsIcon, title: "Horizontal" },
               ]}
@@ -210,7 +217,6 @@ export function GroupInspector({
                     <NumericField
                       icon={glyph(vertical ? GapVerticalIcon : GapHorizontalIcon)}
                       ariaLabel="Gap between items"
-                      min={0}
                       value={group.gap}
                       onCommit={(v) => onChange({ gap: v ?? group.gap })}
                     />
@@ -218,7 +224,6 @@ export function GroupInspector({
                       <NumericField
                         icon={glyph(vertical ? GapHorizontalIcon : GapVerticalIcon)}
                         ariaLabel="Gap between lines"
-                        min={0}
                         value={lineGapOf(group)}
                         onCommit={(v) => onChange({ lineGap: v })}
                       />
@@ -306,7 +311,11 @@ export function GroupInspector({
           <InspectorSection id="group-overflow" title="Overflow">
             {!free && !group.wrap && (
               <SwitchRow
-                label="Shrink text to fit the canvas"
+                label={
+                  fixedMainOf(group) === undefined
+                    ? "Shrink text to fit the canvas"
+                    : "Shrink text to fit the frame"
+                }
                 checked={Boolean(group.shrinkToFit)}
                 onChange={(next) => onChange({ shrinkToFit: next || undefined })}
               />

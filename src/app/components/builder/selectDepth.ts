@@ -40,8 +40,9 @@ export function chainOf(id: string, fields: Fields, groups: Groups): string[] {
  * pointer) selects, given the selection it lands on. The deepest group
  * around the last selected element that also holds `hit` is where you are
  * working: the click selects the element one level inside it. Outside every
- * such group, it selects the outermost group. A click on a group's own
- * frame, between its children, selects that group. */
+ * such group, it selects the outermost group, so a click on a nested
+ * group's frame, between its children, selects the group around it until
+ * you work inside that one. */
 export function clickTarget(
   hit: string,
   selection: readonly string[],
@@ -129,42 +130,40 @@ export function withinSelection(
 
 /** Where a dragged stack member lands among the others (in stack order,
  * without it), from where its centre is now. Along the stack it goes
- * before the first member whose centre it has not passed. A wrapping stack
- * first picks the line nearest the centre across, then does the same along
- * that line. */
+ * before the first member whose centre it has not passed. In a stack that
+ * wraps, `lines` gives the line each of the others runs on, as the layout
+ * broke them (stackLineIndexes): it first picks the line nearest the
+ * centre across, then does the same along that line. */
 export function reorderIndex(
   others: readonly Rect[],
   center: { x: number; y: number },
   vertical: boolean,
-  wrap: boolean,
+  lines?: readonly number[],
 ): number {
-  const main = (r: Rect) => (vertical ? r.y : r.x);
   const mainMid = (r: Rect) => (vertical ? r.y + r.height / 2 : r.x + r.width / 2);
   const at = vertical ? center.y : center.x;
   const before = (from: number, to: number): number => {
     for (let i = from; i < to; i++) if (at < mainMid(others[i])) return i;
     return to;
   };
-  if (!wrap || others.length === 0) return before(0, others.length);
+  if (!lines || others.length === 0) return before(0, others.length);
 
-  // Lines, in order: a member that starts behind the one before it has
-  // wrapped onto the next line.
   const cross = (r: Rect) => (vertical ? r.x : r.y);
   const crossLen = (r: Rect) => (vertical ? r.width : r.height);
-  const lines: Array<{ from: number; to: number; start: number; end: number }> = [];
+  const runs: Array<{ from: number; to: number; start: number; end: number }> = [];
   others.forEach((r, i) => {
-    const line = lines[lines.length - 1];
-    if (!line || main(r) < main(others[i - 1])) {
-      lines.push({ from: i, to: i + 1, start: cross(r), end: cross(r) + crossLen(r) });
+    const run = runs[runs.length - 1];
+    if (!run || lines[i] !== lines[i - 1]) {
+      runs.push({ from: i, to: i + 1, start: cross(r), end: cross(r) + crossLen(r) });
     } else {
-      line.to = i + 1;
-      line.start = Math.min(line.start, cross(r));
-      line.end = Math.max(line.end, cross(r) + crossLen(r));
+      run.to = i + 1;
+      run.start = Math.min(run.start, cross(r));
+      run.end = Math.max(run.end, cross(r) + crossLen(r));
     }
   });
   const across = vertical ? center.x : center.y;
   const distance = (l: { start: number; end: number }) =>
     across < l.start ? l.start - across : across > l.end ? across - l.end : 0;
-  const line = lines.reduce((best, l) => (distance(l) < distance(best) ? l : best));
+  const line = runs.reduce((best, l) => (distance(l) < distance(best) ? l : best));
   return before(line.from, line.to);
 }

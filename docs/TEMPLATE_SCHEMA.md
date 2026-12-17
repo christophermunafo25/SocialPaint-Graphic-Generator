@@ -324,7 +324,8 @@ from the form order and from `zIndex`. A field sits in one group at most.
   (horizontal) is that point. `align` places children across, and the
   other coordinate and `crossSize` are the frame's start and length across.
   `shrinkToFit` shrinks text children toward their minimum sizes until the
-  stack fits the canvas.
+  stack fits the canvas, or with `mainSize` its frame less padding, where
+  that is shorter.
 
 The Auto layout panel (2026-12-17, `docs/design/auto-layout/PANEL.md`) adds
 seven optional keys for stacks. Absent, a stack paints exactly as before,
@@ -352,8 +353,10 @@ and a plain group has none of them.
   reads the list. Only nested stacks take Fill so far.
 
 A stack's frame (`groupRects`) is builder chrome and a measure, never
-painted. It overflows when it leaves the canvas; with a fixed length or
-wrap, content past the canvas counts too unless the stack clips it.
+painted. It overflows when it leaves the canvas, except that along a fixed
+length only the content counts, since the frame itself paints nothing. With
+a fixed length or wrap, content past the canvas counts too unless the stack
+clips it.
 `rescaleTemplate` and `reflowTemplate` scale the frame's lengths with the
 canvas (`scaleStackFrame`).
 

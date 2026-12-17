@@ -220,6 +220,42 @@ describe("stacks from the auto layout panel", () => {
     const out = measureProposal(schema([story()], [column()]), { story: words(9) }, null, measure);
     expect(out.fields[0].fit).toBe("fits");
   });
+
+  it("lets a clipping row crop a photo beside copy that fits", () => {
+    const photo = mkField({ fieldKey: "photo", type: "image", width: 400, height: 500 });
+    const row = mkGroup({
+      direction: "horizontal",
+      align: "center",
+      y: 400,
+      crossSize: 200,
+      children: ["photo", "headline"],
+      clip: true,
+    });
+    const fields = [photo, mkField({ fieldKey: "headline" })];
+    const out = measureProposal(schema(fields, [row]), { headline: "Hi" }, null, measure);
+    expect(out.ok).toBe(true);
+    expect(out.fields[0]).toMatchObject({ fieldKey: "headline", fit: "fits" });
+  });
+
+  it("counts fixed text the copy pushes further out, not what the design cuts", () => {
+    // Fixed text 400 wide after the headline, in a 300 frame: as designed,
+    // after the 100 wide placeholder "Field", the frame cuts 224 of it.
+    const deco = mkField({ fieldKey: "deco", static: true, staticValue: "x".repeat(20) });
+    const row = mkGroup({
+      direction: "horizontal",
+      children: ["headline", "deco"],
+      mainSize: 300,
+      clip: true,
+    });
+    const fields = [mkField({ fieldKey: "headline" }), deco];
+    const at = (headline: string) =>
+      measureProposal(schema(fields, [row]), { headline }, null, measure).fields[0];
+    expect(at("Hi").fit).toBe("fits");
+    const pushed = at("Hello there");
+    expect(pushed.fit).toBe("overflows");
+    expect(pushed.characterBudget).toBeGreaterThan(0);
+    expect(pushed.characterBudget).toBeLessThan("Hello there".length);
+  });
 });
 
 describe("coverage boundaries", () => {

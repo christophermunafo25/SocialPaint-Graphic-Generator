@@ -2,7 +2,10 @@
 // PANEL.md): how its width and height read as Fixed, Hug or Fill, and what
 // each choice, the alignment grid, Wrap and a change of flow write. Every
 // change holds the frame where the layout last drew it, so switching between
-// Fixed and Hug, picking a cell or turning Wrap on never moves a child.
+// Fixed and Hug or turning Wrap on leaves a top-level frame where it was.
+// Picking a cell moves content inside a fixed frame (that is its job), a
+// nested stack that changes size moves its siblings, as in Figma, and text
+// Shrink text to fit was shrinking grows back once the stack wraps.
 //
 // Fill is held by the parent stack (`LayoutGroup.fill`), since TemplateField
 // is frozen, and the renderer never reads it: `syncFills` writes each Fill
