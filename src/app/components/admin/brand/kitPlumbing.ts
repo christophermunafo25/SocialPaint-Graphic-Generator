@@ -96,7 +96,7 @@ export const TOAST_MS = 5000;
  * with the way back one click away. */
 export function useBrandDraft() {
   const { company } = useAuth();
-  const { kit, assets, refresh } = useBrand();
+  const { kit, kitFor, assets, refresh } = useBrand();
 
   const [draft, setDraft] = useState<KitShape>(() => kitShape(kit));
   const [history, setHistory] = useState<KitShape[]>([]);
@@ -107,44 +107,102 @@ export function useBrandDraft() {
   const [error, setError] = useState<string | null>(null);
   const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
 
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  /** The workspace whose kit the draft holds, null until a load says. A
+   * switch moves `company` at once, and the draft follows only when the new
+   * load lands. */
+  const draftInRef = useRef(
+    kit ? kit.companyId : company && kitFor === company.id ? company.id : null,
+  );
+
+  const saveTimer = useRef<number | undefined>(undefined);
+  const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);
+
+  const pendingRef = useRef(false);
+  /** The workspace whose last write failed, while that write stands. */
+  const failedInRef = useRef<string | null>(null);
+
   // Adopt a kit only when a DIFFERENT one arrives (first load, company
   // switch). Our own saves refresh the context, and re-adopting there would
   // fight whatever the user typed while the write was in flight.
   const adoptedKitIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!kit || adoptedKitIdRef.current === kit.id) return;
-    adoptedKitIdRef.current = kit.id;
-    setDraft(kitShape(kit));
+    let adopted: KitShape;
+    let workspace: string;
+    if (kit) {
+      if (adoptedKitIdRef.current === kit.id) return;
+      // The draft already holds this workspace: the kit it started from, or
+      // the defaults whose first save made this kit. Taking it again would
+      // drop Undo and anything typed since.
+      const holds = adoptedKitIdRef.current === null && draftInRef.current === kit.companyId;
+      adoptedKitIdRef.current = kit.id;
+      if (holds) return;
+      adopted = kitShape(kit);
+      workspace = kit.companyId;
+    } else {
+      // A workspace with no kit, once its own load says so, starts from the
+      // defaults, as opening Brand Studio there does.
+      if (!company || kitFor !== company.id || draftInRef.current === company.id) return;
+      adoptedKitIdRef.current = null;
+      adopted = kitShape(null);
+      workspace = company.id;
+    }
+    if (workspace !== draftInRef.current) {
+      // Everything said about the old workspace's edits stays with it: its
+      // waiting write, its save status, and the Undo its toast offers, which
+      // would put its kit back in this one.
+      window.clearTimeout(saveTimer.current);
+      pendingRef.current = false;
+      setPending(false);
+      failedInRef.current = null;
+      setSaveFailed(false);
+      setSavedAt(null);
+      setError(null);
+    }
+    setDraft(adopted);
+    // At once, not at the next render, so no write can pair the new
+    // workspace with the old draft.
+    draftRef.current = adopted;
+    draftInRef.current = workspace;
     setHistory([]);
-  }, [kit]);
-
-  const draftRef = useRef(draft);
-  draftRef.current = draft;
-  const saveTimer = useRef<number | undefined>(undefined);
-  const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);
-
-  const pendingRef = useRef(false);
+    lastCommit.current = null;
+    setUndoOffer(null);
+  }, [kit, kitFor, company]);
 
   const flush = useCallback(async () => {
     window.clearTimeout(saveTimer.current);
     if (!company) return;
     pendingRef.current = false;
     setPending(false);
+    // Never into a workspace whose kit the draft doesn't hold: right after a
+    // switch, or from a timer set before the draft took the new kit. The
+    // change that write carried went with the old draft.
+    const target = company.id;
+    if (draftInRef.current !== target) return;
+    // A write that resolves after the draft took another workspace's kit
+    // says nothing there.
+    const stillHere = () => draftInRef.current === target;
     setSaving(true);
     setError(null);
     let stored = false;
     try {
-      await stores.brandKits.upsert(company.id, draftRef.current);
+      await stores.brandKits.upsert(target, draftRef.current);
       stored = true;
-      setSavedAt(Date.now());
+      if (stillHere()) setSavedAt(Date.now());
       await refresh(); // re-theme the app + reload fonts immediately
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save. Your last change isn't stored.");
+      if (stillHere()) {
+        setError(e instanceof Error ? e.message : "Couldn't save. Your last change isn't stored.");
+      }
     } finally {
       // Only a write that didn't land leaves a change unsaved, not a refresh
       // failing after one. Every write carries the whole draft, so the next
       // write to land takes the failed change with it.
-      setSaveFailed(!stored);
+      if (stillHere()) {
+        failedInRef.current = stored ? null : target;
+        setSaveFailed(!stored);
+      }
       setSaving(false);
     }
   }, [company, refresh]);
@@ -266,10 +324,15 @@ export function useBrandDraft() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo]);
 
+  // A write that failed goes out once more on the way out too, since the
+  // page that says "Not saved" is going away, while the draft still holds
+  // the kit of the workspace it failed in.
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current);
-      if (pendingRef.current) void flushRef.current();
+      const failedIn = failedInRef.current;
+      const retry = failedIn !== null && failedIn === draftInRef.current;
+      if (pendingRef.current || retry) void flushRef.current();
     },
     [],
   );
