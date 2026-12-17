@@ -76,14 +76,8 @@
         "verticalAlign": "top",
         "textSizing": "shrink",
         "entries": [
-          {
-            "key": "title",
-            "label": "Title"
-          },
-          {
-            "key": "organization",
-            "label": "Organization"
-          }
+          { "key": "title", "label": "Title" },
+          { "key": "organization", "label": "Organization" }
         ]
       },
       {
@@ -104,15 +98,8 @@
         "verticalAlign": "top",
         "textSizing": "fill",
         "entries": [
-          {
-            "key": "host_title",
-            "label": "Title"
-          },
-          {
-            "key": "host_organization",
-            "label": "Organization",
-            "optional": true
-          }
+          { "key": "host_title", "label": "Title" },
+          { "key": "host_organization", "label": "Organization", "optional": true }
         ]
       },
       {
@@ -133,18 +120,9 @@
         "verticalAlign": "top",
         "joiner": " · ",
         "entries": [
-          {
-            "key": "session",
-            "label": "Session"
-          },
-          {
-            "key": "room",
-            "label": "Room"
-          },
-          {
-            "key": "time",
-            "label": "Time"
-          }
+          { "key": "session", "label": "Session" },
+          { "key": "room", "label": "Room" },
+          { "key": "time", "label": "Time" }
         ]
       },
       {
@@ -164,11 +142,7 @@
         "colorHex": "#8FA3BF",
         "verticalAlign": "top",
         "entries": [
-          {
-            "key": "guest_title",
-            "label": "Title",
-            "placeholder": "Your title"
-          },
+          { "key": "guest_title", "label": "Title", "placeholder": "Your title" },
           {
             "key": "guest_organization",
             "label": "Organization",
@@ -177,5 +151,7 @@
         ]
       }
     ]
-  }
+  },
+  "baseline": { "chromium": 0, "firefox": 0.86, "webkit": 1.29, "webkit18": 1.05 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.88, "webkit": 1.73, "webkit18": 0.97 }
 }
