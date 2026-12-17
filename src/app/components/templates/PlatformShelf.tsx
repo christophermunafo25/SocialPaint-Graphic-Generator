@@ -3,7 +3,6 @@ import type { CatalogTemplate } from "@/lib/templates/catalog";
 import type { TemplateGroup } from "@/lib/templates/groups";
 import { Button, SectionHeading } from "../primitives";
 import { TemplateCard } from "./TemplateCard";
-import { useEdgeFade } from "./useEdgeFade";
 import { useViewportRange } from "@/lib/viewport";
 
 /** Below 1024 a shelf is a grid of two rows with no sideways scroll
@@ -13,12 +12,13 @@ const NARROW_ROW = { phone: 2, tablet: 3 } as const;
 
 /**
  * One shelf of the library (6010:2084): its title and View all, over a
- * horizontally scrolling rail of 302 cards that fades out at the right
- * edge, the next card cut off.
+ * horizontally scrolling rail of 302 cards running through the page's
+ * gutters, the next card cut off at the window's edge (no fade, CJ,
+ * 2026-12-17).
  *
  * The rail itself is tabbable and carries the shelf's name, so a keyboard
  * user can reach it and scroll with the arrow keys; pointers swipe or
- * trackpad-scroll. The fade is the only overflow cue.
+ * trackpad-scroll. The cut-off card is the only overflow cue.
  */
 export function PlatformShelf({
   group,
@@ -30,7 +30,6 @@ export function PlatformShelf({
   onViewAll(): void;
 }) {
   const { templates } = group;
-  const { ref, atStart, atEnd } = useEdgeFade<HTMLDivElement>([templates.length]);
   const range = useViewportRange();
 
   return (
@@ -60,13 +59,8 @@ export function PlatformShelf({
           ))}
         </div>
       ) : (
-        <div
-          className="sp-lib-rail"
-          data-at-start={atStart || undefined}
-          data-at-end={atEnd || undefined}
-        >
+        <div className="sp-lib-rail">
           <div
-            ref={ref}
             className="ui-ring sp-lib-rail__track sp-lib-shelf__track"
             tabIndex={0}
             role="group"
