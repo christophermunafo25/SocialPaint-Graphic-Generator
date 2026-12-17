@@ -37,7 +37,9 @@ create schema storage;
 create table storage.buckets (
   id text primary key,
   name text not null,
-  public boolean not null default false
+  public boolean not null default false,
+  file_size_limit bigint,
+  allowed_mime_types text[]
 );
 create table storage.objects (
   id uuid primary key default gen_random_uuid(),
@@ -49,6 +51,10 @@ create function storage.foldername(name text) returns text[]
   language sql immutable as $$
     select string_to_array(name, '/')
   $$;
+-- Supabase ships storage.objects with row level security on, and the client
+-- roles reach it through these grants; the policies decide the rest.
+alter table storage.objects enable row level security;
+grant select, insert, update, delete on storage.objects to anon, authenticated;
 
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
 -- Mirrors the default privileges a real Supabase project applies to tables

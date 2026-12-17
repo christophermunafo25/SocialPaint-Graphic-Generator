@@ -5,14 +5,14 @@ import { supabase } from "./client";
 interface MemberRow {
   user_id: string;
   role: Role;
-  users: { email: string; name: string | null } | null;
+  users: { email: string; name: string | null; avatar_path: string | null } | null;
 }
 
 export class SupabasePeopleStore implements PeopleStore {
   async list(companyId: string): Promise<Member[]> {
     const { data, error } = await supabase()
       .from("memberships")
-      .select("user_id, role, users(email, name)")
+      .select("user_id, role, users(email, name, avatar_path)")
       .eq("company_id", companyId)
       .order("created_at");
     if (error) throw error;
@@ -21,6 +21,7 @@ export class SupabasePeopleStore implements PeopleStore {
       email: r.users?.email ?? "(unknown)",
       name: r.users?.name ?? undefined,
       role: r.role,
+      avatar: r.users?.avatar_path ?? undefined,
     }));
   }
 
