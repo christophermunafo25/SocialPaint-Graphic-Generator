@@ -1860,9 +1860,30 @@ describe("a joined line (migration 0055)", () => {
     ).toThrow("Write Organization in at most 10 characters, or leave it out.");
   });
 
-  it("reads approved values by field and facts, trimmed, and skips empty ones", () => {
+  it("never refuses a follow-up's value the model moves to a field of another name", () => {
+    // A platform follow-up can move to another template, whose field for
+    // the same words has another key: the earlier badge's role lands in this
+    // template's title, 35 characters on a line that stores 30.
+    const role = "Founder and chief executive officer";
+    const approved = approvedValues({
+      previousBrief: "Introduce our founder",
+      drafts: [
+        { templateId: "t9", templateName: "Badge", values: [{ fieldKey: "role", value: role }] },
+      ],
+    });
+    const out = validateGeneration(
+      output([proposed({ templateId: "t8", values: [{ fieldKey: "title", value: role }] })]),
+      [c],
+      1,
+      [],
+      approved,
+    );
+    expect(out.proposals[0].values).toEqual({ title: role });
+  });
+
+  it("reads approved values and facts, trimmed, and skips empty ones", () => {
     const none = approvedValues(undefined);
-    expect([none.byField.size, none.facts.size]).toEqual([0, 0]);
+    expect([none.followUp.size, none.facts.size]).toEqual([0, 0]);
     const approved = approvedValues({
       previousBrief: "Brief",
       drafts: [
@@ -1877,8 +1898,7 @@ describe("a joined line (migration 0055)", () => {
         },
       ],
     });
-    expect([...(approved.byField.get("name") ?? [])]).toEqual(["Ana", "Bo"]);
-    expect(approved.byField.has("role")).toBe(false);
+    expect([...approved.followUp]).toEqual(["Ana", "Bo"]);
     expect([
       ...approvedValues(undefined, [{ kind: "headline", value: " Spring open house " }]).facts,
     ]).toEqual(["Spring open house"]);

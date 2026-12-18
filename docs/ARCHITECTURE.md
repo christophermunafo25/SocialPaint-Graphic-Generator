@@ -782,10 +782,11 @@ deployment that disagree about them still work together.
   that list is dropped silently. A freestyle follow-up sends no `followUp`;
   the client folds the brief so far into `brief` instead. Its values are
   ones the member has already approved (`approvedValues`): a model value
-  that repeats one for the same field is held only to the 2,000-character
-  cap, never to the field's stored `maxLength` or a joined line's, and
-  counts as the member's in a joined line, so a follow-up never shortens a
-  name the member typed.
+  that repeats one, in whichever field (a follow-up can move to a template
+  whose field for the same words has another key), is held only to the
+  2,000-character cap, never to the field's stored `maxLength` or a joined
+  line's, and counts as the member's in a joined line, so a follow-up never
+  shortens a name the member typed.
 - **`details`** (request). The member's own words for the pinned template:
   the interview's answers. `resolveDetails` checks each key is a member,
   non-image field, unique, non-empty, within the 2,000-character cap and,

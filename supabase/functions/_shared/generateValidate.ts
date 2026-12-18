@@ -342,13 +342,15 @@ export class GenerateValidationError extends Error {
  * Matches the autobuild clamp. */
 const HARD_VALUE_CAP = 2000;
 
-/** The member's own words the model may repeat, trimmed. `byField` holds
- * the values a follow-up's drafts carry, by fieldKey: what the member has
- * on screen, their own edits included, and has already approved. `facts`
- * holds Generate's facts, which the model places in whichever field fits
- * them. Both are empty when the request has neither. */
+/** The member's own words the model may repeat, trimmed, in any field.
+ * `followUp` holds the values a follow-up's drafts carry: what the member
+ * has on screen, their own edits included, and has already approved. A
+ * follow-up can move them to another template, whose field for the same
+ * words has another key. `facts` holds Generate's facts, which the model
+ * places in whichever field fits them. Both are empty when the request has
+ * neither. */
 export interface ApprovedValues {
-  byField: ReadonlyMap<string, ReadonlySet<string>>;
+  followUp: ReadonlySet<string>;
   facts: ReadonlySet<string>;
 }
 
@@ -356,24 +358,15 @@ export function approvedValues(
   followUp: GenerateFollowUpInput | undefined,
   facts: readonly FactInput[] = [],
 ): ApprovedValues {
-  const byField = new Map<string, Set<string>>();
-  for (const draft of followUp?.drafts ?? []) {
-    for (const { fieldKey, value } of draft.values) {
-      const trimmed = value.trim();
-      if (!trimmed) continue;
-      const set = byField.get(fieldKey) ?? new Set<string>();
-      set.add(trimmed);
-      byField.set(fieldKey, set);
-    }
-  }
-  const words = facts.map((f) => f.value.trim()).filter(Boolean);
-  return { byField, facts: new Set(words) };
+  const shown = (followUp?.drafts ?? []).flatMap((d) => d.values.map((v) => v.value.trim()));
+  const words = facts.map((f) => f.value.trim());
+  return { followUp: new Set(shown.filter(Boolean)), facts: new Set(words.filter(Boolean)) };
 }
 
-/** Whether a value the model wrote for a field repeats the member's own
- * words (`approved`): a follow-up's value for that field, or a fact. */
-function isApproved(approved: ApprovedValues, fieldKey: string, value: string): boolean {
-  return approved.byField.get(fieldKey)?.has(value) === true || approved.facts.has(value);
+/** Whether a value the model wrote repeats the member's own words
+ * (`approved`): a follow-up's value or a fact, in whichever field. */
+function isApproved(approved: ApprovedValues, value: string): boolean {
+  return approved.followUp.has(value) || approved.facts.has(value);
 }
 
 /** Validate the model's propose_posts output. `details` are the fields the
@@ -383,8 +376,8 @@ function isApproved(approved: ApprovedValues, fieldKey: string, value: string): 
  *
  * `approved` are the member's own words (approvedValues): the values a
  * follow-up's drafts carry and Generate's facts. A model value that repeats
- * one (a follow-up's for the same field, or any fact) is the member's: the
- * stored count never refuses it, so neither a follow-up nor a fact the
+ * one, in whichever field, is the member's: the stored count never refuses
+ * it, so neither a follow-up that moves to another template nor a fact the
  * model places ever shortens a name they typed. Whether it fits is
  * measured where the graphic is drawn.
  *
@@ -472,7 +465,7 @@ export function validateGeneration(
         );
         continue;
       }
-      const echoed = isApproved(approved, entry.fieldKey, value);
+      const echoed = isApproved(approved, value);
       const cap = echoed ? HARD_VALUE_CAP : (field.maxLength ?? HARD_VALUE_CAP);
       if (value.length > cap) {
         // Never truncate silently — a value cut mid-word is how a generated
