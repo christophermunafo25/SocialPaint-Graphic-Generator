@@ -62,6 +62,7 @@ import {
   followUpSection,
   modelCandidates,
   parseFollowUp,
+  approvedValues,
   validateGeneration,
   validateRepair,
   type CandidateTemplate,
@@ -1099,6 +1100,9 @@ Deno.serve(async (req) => {
 
     // With a hint, candidates is exactly that template.
     const details = templateIdHint ? resolveDetails(detailInputs, candidates[0]) : [];
+    // What a follow-up's drafts already hold: the model may repeat any of it
+    // whatever the stored counts say.
+    const approved = approvedValues(followUp);
 
     // 3. One tool call (forced, or one of two when a question is allowed);
     //    one retry carrying the validation errors, offering the same tools.
@@ -1130,7 +1134,13 @@ Deno.serve(async (req) => {
         ? { composeInstead: true as const }
         : a.toolName === ASK_MEMBER_TOOL.name
           ? { question: validateQuestion(a.input) }
-          : validateGeneration(a.input as GenerateModelOutput, candidates, count, details);
+          : validateGeneration(
+              a.input as GenerateModelOutput,
+              candidates,
+              count,
+              details,
+              approved,
+            );
     let attempt = await callClaude(apiKey, FILL_CALL, userText, tools, {
       record: meter,
       kind: "generate",

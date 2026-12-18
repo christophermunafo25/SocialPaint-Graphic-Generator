@@ -342,10 +342,34 @@ export class GenerateValidationError extends Error {
  * Matches the autobuild clamp. */
 const HARD_VALUE_CAP = 2000;
 
+/** The values a follow-up's drafts carry, by fieldKey and trimmed: what the
+ * member has on screen, their own edits included, and has already
+ * approved. Empty without a follow-up. */
+export type ApprovedValues = ReadonlyMap<string, ReadonlySet<string>>;
+
+export function approvedValues(followUp: GenerateFollowUpInput | undefined): ApprovedValues {
+  const out = new Map<string, Set<string>>();
+  for (const draft of followUp?.drafts ?? []) {
+    for (const { fieldKey, value } of draft.values) {
+      const trimmed = value.trim();
+      if (!trimmed) continue;
+      const set = out.get(fieldKey) ?? new Set<string>();
+      set.add(trimmed);
+      out.set(fieldKey, set);
+    }
+  }
+  return out;
+}
+
 /** Validate the model's propose_posts output. `details` are the fields the
  * member filled in themselves (already checked by resolveDetails): a model
  * value for one of them is dropped with a warning, and every detail is then
  * merged into each proposal verbatim.
+ *
+ * `approved` are the values a follow-up's drafts carry (approvedValues). A
+ * model value that repeats one for the same field is the member's: the
+ * stored count never refuses it, so a follow-up never shortens a name they
+ * typed. Whether it fits is measured where the graphic is drawn.
  *
  * An empty field is legal and costs no retry. The model fills only what it
  * has facts for, and the client flags what is missing for the member to add
@@ -355,6 +379,7 @@ export function validateGeneration(
   candidates: CandidateTemplate[],
   count: number,
   details: ResolvedDetail[] = [],
+  approved: ApprovedValues = new Map(),
 ): GenerateValidationOutput {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -381,6 +406,8 @@ export function validateGeneration(
     }
     const fieldsByKey = new Map(template.fields.map((f) => [f.fieldKey, f]));
     const values: Record<string, string> = {};
+    /** Keys whose value repeats one the member approved (`approved`). */
+    const kept = new Set<string>();
 
     for (const entry of Array.isArray(p.values) ? p.values : []) {
       if (!entry || typeof entry.fieldKey !== "string" || typeof entry.value !== "string") {
@@ -428,7 +455,8 @@ export function validateGeneration(
         );
         continue;
       }
-      const cap = field.maxLength ?? HARD_VALUE_CAP;
+      const echoed = approved.get(entry.fieldKey)?.has(value) === true;
+      const cap = echoed ? HARD_VALUE_CAP : (field.maxLength ?? HARD_VALUE_CAP);
       if (value.length > cap) {
         // Never truncate silently — a value cut mid-word is how a generated
         // graphic ends up reading "Senior Nurse Practitione".
@@ -437,6 +465,7 @@ export function validateGeneration(
         );
         continue;
       }
+      if (echoed) kept.add(entry.fieldKey);
       values[entry.fieldKey] = value;
     }
 
@@ -446,19 +475,21 @@ export function validateGeneration(
       if (fieldsByKey.has(d.fieldKey)) values[d.fieldKey] = d.value;
     }
 
-    // A joined line's limit holds its entries together, joiners included.
-    // Only the model's own values can be rewritten: the member's are kept
-    // as typed (resolveDetails held them to the limit), and the model's
-    // share the room they leave. With none left, the model's are dropped,
-    // and an entry left empty is the member's to fill, as any other is.
+    // A joined line's limit holds the model's entries, joiners included.
+    // Only the model's own values can be rewritten: the member's, typed now
+    // or approved in a follow-up's draft, are kept as they are, whatever
+    // their length, and the model's share the room they leave. With none
+    // left, the model's are dropped, and an entry left empty is the
+    // member's to fill, as any other is.
+    const members = (k: string) => detailKeys.has(k) || kept.has(k);
     for (const line of template.lines ?? []) {
       const max = line.maxLength;
       const filled = line.keys.filter((k) => values[k]);
-      const ours = filled.filter((k) => !detailKeys.has(k));
+      const ours = filled.filter((k) => !members(k));
       if (!max || ours.length === 0) continue;
       const length = filled.map((k) => values[k]).join(line.joiner).length;
       if (length <= max) continue;
-      const theirs = filled.filter((k) => detailKeys.has(k));
+      const theirs = filled.filter(members);
       const nameOf = (keys: string[]) => joinNames(keys.map((k) => fieldsByKey.get(k)?.label ?? k));
       if (theirs.length === 0) {
         errors.push(
@@ -1035,8 +1066,11 @@ export function parseDetails(raw: unknown): DetailInput[] | undefined {
 
 /** Check parsed details against the one template they belong to. Each key
  * must be a member, non-image field of it, and unique; each value is
- * trimmed, non-empty, within the field's maxLength (or the hard cap), and one
- * of the options for a select. Throws HttpError(400) naming the entry. */
+ * trimmed, non-empty, within the hard cap, and one of the options for a
+ * select. A field's stored maxLength and a joined line's are not held
+ * against them: they are the member's own words, and whether they fit is
+ * measured where the graphic is drawn, against real glyphs. Throws
+ * HttpError(400) naming the entry. */
 export function resolveDetails(
   details: DetailInput[],
   template: CandidateTemplate,
@@ -1055,29 +1089,14 @@ export function resolveDetails(
     seen.add(d.fieldKey);
     const value = d.value.trim();
     if (!value) throw new HttpError(400, `${at}.value must not be empty.`);
-    const cap = field.maxLength ?? HARD_VALUE_CAP;
-    if (value.length > cap) {
-      throw new HttpError(400, `${at}.value must be at most ${cap} characters.`);
+    if (value.length > HARD_VALUE_CAP) {
+      throw new HttpError(400, `${at}.value must be at most ${HARD_VALUE_CAP} characters.`);
     }
     if (field.type === "select" && !(field.options ?? []).includes(value)) {
       throw new HttpError(400, `${at}.value is not one of the field's options.`);
     }
     return { fieldKey: field.fieldKey, label: field.label, value };
   });
-  // A joined line's entries share its limit, joiners included, as every
-  // form that asks for them holds them to it.
-  const byKey = new Map(resolved.map((d) => [d.fieldKey, d.value]));
-  for (const line of template.lines ?? []) {
-    if (!line.maxLength) continue;
-    const parts = line.keys.flatMap((k) => byKey.get(k) ?? []);
-    const length = parts.join(line.joiner).length;
-    if (length > line.maxLength) {
-      throw new HttpError(
-        400,
-        `details for ${line.names} must be at most ${line.maxLength} characters together.`,
-      );
-    }
-  }
   return resolved;
 }
 

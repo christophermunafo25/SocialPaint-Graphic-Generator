@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  approvedValues,
   GenerateValidationError,
   buildRepairRequests,
   candidateFromRows,
@@ -1351,7 +1352,7 @@ describe("details", () => {
     ]);
   });
 
-  it("refuses unknown, fixed, image, repeated, empty, long and off-option details", () => {
+  it("refuses unknown, fixed, image, repeated, empty, overlong and off-option details", () => {
     expect400(() => resolveDetails([{ fieldKey: "ghost", value: "x" }], JOB), "details[0]");
     expect400(() => resolveDetails([{ fieldKey: "footer", value: "x" }], JOB), "details[0]");
     expect400(() => resolveDetails([{ fieldKey: "photo", value: "x" }], JOB), "details[0]");
@@ -1368,13 +1369,23 @@ describe("details", () => {
     );
     expect400(() => resolveDetails([{ fieldKey: "role", value: "   " }], JOB), "must not be empty");
     expect400(
-      () => resolveDetails([{ fieldKey: "role", value: "x".repeat(41) }], JOB),
-      "at most 40",
+      () => resolveDetails([{ fieldKey: "role", value: "x".repeat(2001) }], JOB),
+      "at most 2000",
     );
     expect400(
       () => resolveDetails([{ fieldKey: "type", value: "Contract" }], JOB),
       "not one of the field's options",
     );
+  });
+
+  it("takes a member's detail longer than the field's stored count", () => {
+    // Role stores 40. The member's own words are measured where the graphic
+    // is drawn, never counted here.
+    const long = "Senior Director of Partnerships and Community Programs";
+    expect(long.length).toBeGreaterThan(40);
+    expect(resolveDetails([{ fieldKey: "role", value: long }], JOB)).toEqual([
+      { fieldKey: "role", label: "Role", value: long },
+    ]);
   });
 
   it("never echoes the member's value in a 400", () => {
@@ -1703,16 +1714,24 @@ describe("a joined line (migration 0055)", () => {
     ).toThrow("the values for Title and Organization are 36 characters together on one line");
   });
 
-  it("refuses member details whose entries run past the line's limit together", () => {
-    expect(() =>
-      resolveDetails(
-        [
-          { fieldKey: "title", value: "Founder and chief" },
-          { fieldKey: "organization", value: "Acme Studio Labs" },
-        ],
-        c,
-      ),
-    ).toThrow("details for Title and Organization must be at most 30 characters together.");
+  it("takes member details whose entries run past the line's stored limit together", () => {
+    const long = resolveDetails(
+      [
+        { fieldKey: "title", value: "Founder and chief" },
+        { fieldKey: "organization", value: "Acme Studio Labs" },
+      ],
+      c,
+    );
+    const merged = validateGeneration(
+      output([proposed({ templateId: "t8", values: [] })]),
+      [c],
+      1,
+      long,
+    );
+    expect(merged.proposals[0].values).toEqual({
+      title: "Founder and chief",
+      organization: "Acme Studio Labs",
+    });
     const details = resolveDetails(
       [
         { fieldKey: "title", value: "Founder" },
@@ -1730,6 +1749,107 @@ describe("a joined line (migration 0055)", () => {
       title: "Founder",
       organization: "Acme Studio Labs",
     });
+  });
+
+  it("never refuses a value the member approved in a follow-up, whatever the stored count", () => {
+    // The follow-up's draft holds the member's own title and organization,
+    // 36 characters together on a line that stores 30. The model repeats
+    // them and adds nothing new.
+    const approved = approvedValues({
+      previousBrief: "Introduce our founder",
+      drafts: [
+        {
+          templateId: "t8",
+          templateName: "Speaker",
+          values: [
+            { fieldKey: "title", value: "Founder and chief " },
+            { fieldKey: "organization", value: "Acme Studio Labs" },
+          ],
+        },
+      ],
+    });
+    const echo = validateGeneration(
+      output([
+        proposed({
+          templateId: "t8",
+          values: [
+            { fieldKey: "title", value: "Founder and chief" },
+            { fieldKey: "organization", value: "Acme Studio Labs" },
+          ],
+        }),
+      ]),
+      [c],
+      1,
+      [],
+      approved,
+    );
+    expect(echo.proposals[0].values).toEqual({
+      title: "Founder and chief",
+      organization: "Acme Studio Labs",
+    });
+    // A value the model writes itself is still held to the stored count.
+    expect(() =>
+      validateGeneration(
+        output([
+          proposed({
+            templateId: "t8",
+            values: [{ fieldKey: "title", value: "Founder and chief executive officer" }],
+          }),
+        ]),
+        [c],
+        1,
+        [],
+        approved,
+      ),
+    ).toThrow("the limit is 30");
+    // Beside the member's approved title, a new organization shares only
+    // the room the title leaves.
+    expect(() =>
+      validateGeneration(
+        output([
+          proposed({
+            templateId: "t8",
+            values: [
+              { fieldKey: "title", value: "Founder and chief" },
+              { fieldKey: "organization", value: "Acme Studio Labs" },
+            ],
+          }),
+        ]),
+        [c],
+        1,
+        [],
+        approvedValues({
+          previousBrief: "Introduce our founder",
+          drafts: [
+            {
+              templateId: "t8",
+              templateName: "Speaker",
+              values: [{ fieldKey: "title", value: "Founder and chief" }],
+            },
+          ],
+        }),
+      ),
+    ).toThrow("Write Organization in at most 10 characters, or leave it out.");
+  });
+
+  it("reads approved values by field, trimmed, and skips empty ones", () => {
+    expect(approvedValues(undefined).size).toBe(0);
+    const approved = approvedValues({
+      previousBrief: "Brief",
+      drafts: [
+        { templateId: "a", templateName: "A", values: [{ fieldKey: "name", value: " Ana " }] },
+        {
+          templateId: "b",
+          templateName: "B",
+          values: [
+            { fieldKey: "name", value: "Bo" },
+            { fieldKey: "role", value: "   " },
+          ],
+        },
+      ],
+    });
+    expect([...(approved.get("name") ?? [])]).toEqual(["Ana", "Bo"]);
+    expect(approved.has("role")).toBe(false);
   });
 
   it("keeps the member's entries and holds the model's to the room they leave", () => {

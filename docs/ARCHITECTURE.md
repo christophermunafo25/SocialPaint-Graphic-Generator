@@ -776,7 +776,18 @@ deployment that disagree about them still work together.
   against the published list before any hint narrows it (so "Make a
   Facebook version" keeps the drafts), and a draft whose template is not on
   that list is dropped silently. A freestyle follow-up sends no `followUp`;
-  the client folds the brief so far into `brief` instead.
+  the client folds the brief so far into `brief` instead. Its values are
+  ones the member has already approved (`approvedValues`): a model value
+  that repeats one for the same field is held only to the 2,000-character
+  cap, never to the field's stored `maxLength` or a joined line's, and
+  counts as the member's in a joined line, so a follow-up never shortens a
+  name the member typed.
+- **`details`** (request). The member's own words for the pinned template:
+  the interview's answers. `resolveDetails` checks each key is a member,
+  non-image field, unique, non-empty, within the 2,000-character cap and,
+  for a select, one of its options. It never holds them to a stored
+  `maxLength` or a joined line's: whether the member's text fits is
+  measured where the graphic is drawn, against real glyphs.
 - **`reply` and `title`** (response). Optional properties of both propose
   tools. `validateReplyAndTitle` strips invisible characters, collapses
   whitespace, rewrites every em dash, and holds the reply to 280 characters
