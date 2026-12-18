@@ -634,8 +634,12 @@ menu: Headline, Date & time, Location and Link, one of each, typed as
 text. They are not tied to a template, so they travel as `facts` (a kind
 and a value, `parseFacts`), quoted into the prompt for library and
 freestyle runs alike, and the model uses each as written wherever a field
-fits it. A run with facts never asks a question first. The template chat's
-`details` are different: field-keyed, applied verbatim to its one template.
+fits it. A model value that repeats a fact is the member's
+(`approvedValues`): held only to the 2,000-character cap, never to a
+stored `maxLength` or a joined line's, and counted as the member's in a
+joined line. A run with facts never asks a question first. The template
+chat's `details` are different: field-keyed, applied verbatim to its one
+template.
 
 **Measure and repair in the browser.** Deno has no font stack, so the
 function can only count characters. `measureProposal` lays every value out
@@ -776,7 +780,19 @@ deployment that disagree about them still work together.
   against the published list before any hint narrows it (so "Make a
   Facebook version" keeps the drafts), and a draft whose template is not on
   that list is dropped silently. A freestyle follow-up sends no `followUp`;
-  the client folds the brief so far into `brief` instead.
+  the client folds the brief so far into `brief` instead. Its values are
+  ones the member has already approved (`approvedValues`): a model value
+  that repeats one, in whichever field (a follow-up can move to a template
+  whose field for the same words has another key), is held only to the
+  2,000-character cap, never to the field's stored `maxLength` or a joined
+  line's, and counts as the member's in a joined line, so a follow-up never
+  shortens a name the member typed.
+- **`details`** (request). The member's own words for the pinned template:
+  the interview's answers. `resolveDetails` checks each key is a member,
+  non-image field, unique, non-empty, within the 2,000-character cap and,
+  for a select, one of its options. It never holds them to a stored
+  `maxLength` or a joined line's: whether the member's text fits is
+  measured where the graphic is drawn, against real glyphs.
 - **`reply` and `title`** (response). Optional properties of both propose
   tools. `validateReplyAndTitle` strips invisible characters, collapses
   whitespace, rewrites every em dash, and holds the reply to 280 characters
