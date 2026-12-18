@@ -342,23 +342,38 @@ export class GenerateValidationError extends Error {
  * Matches the autobuild clamp. */
 const HARD_VALUE_CAP = 2000;
 
-/** The values a follow-up's drafts carry, by fieldKey and trimmed: what the
- * member has on screen, their own edits included, and has already
- * approved. Empty without a follow-up. */
-export type ApprovedValues = ReadonlyMap<string, ReadonlySet<string>>;
+/** The member's own words the model may repeat, trimmed. `byField` holds
+ * the values a follow-up's drafts carry, by fieldKey: what the member has
+ * on screen, their own edits included, and has already approved. `facts`
+ * holds Generate's facts, which the model places in whichever field fits
+ * them. Both are empty when the request has neither. */
+export interface ApprovedValues {
+  byField: ReadonlyMap<string, ReadonlySet<string>>;
+  facts: ReadonlySet<string>;
+}
 
-export function approvedValues(followUp: GenerateFollowUpInput | undefined): ApprovedValues {
-  const out = new Map<string, Set<string>>();
+export function approvedValues(
+  followUp: GenerateFollowUpInput | undefined,
+  facts: readonly FactInput[] = [],
+): ApprovedValues {
+  const byField = new Map<string, Set<string>>();
   for (const draft of followUp?.drafts ?? []) {
     for (const { fieldKey, value } of draft.values) {
       const trimmed = value.trim();
       if (!trimmed) continue;
-      const set = out.get(fieldKey) ?? new Set<string>();
+      const set = byField.get(fieldKey) ?? new Set<string>();
       set.add(trimmed);
-      out.set(fieldKey, set);
+      byField.set(fieldKey, set);
     }
   }
-  return out;
+  const words = facts.map((f) => f.value.trim()).filter(Boolean);
+  return { byField, facts: new Set(words) };
+}
+
+/** Whether a value the model wrote for a field repeats the member's own
+ * words (`approved`): a follow-up's value for that field, or a fact. */
+function isApproved(approved: ApprovedValues, fieldKey: string, value: string): boolean {
+  return approved.byField.get(fieldKey)?.has(value) === true || approved.facts.has(value);
 }
 
 /** Validate the model's propose_posts output. `details` are the fields the
@@ -366,10 +381,12 @@ export function approvedValues(followUp: GenerateFollowUpInput | undefined): App
  * value for one of them is dropped with a warning, and every detail is then
  * merged into each proposal verbatim.
  *
- * `approved` are the values a follow-up's drafts carry (approvedValues). A
- * model value that repeats one for the same field is the member's: the
- * stored count never refuses it, so a follow-up never shortens a name they
- * typed. Whether it fits is measured where the graphic is drawn.
+ * `approved` are the member's own words (approvedValues): the values a
+ * follow-up's drafts carry and Generate's facts. A model value that repeats
+ * one (a follow-up's for the same field, or any fact) is the member's: the
+ * stored count never refuses it, so neither a follow-up nor a fact the
+ * model places ever shortens a name they typed. Whether it fits is
+ * measured where the graphic is drawn.
  *
  * An empty field is legal and costs no retry. The model fills only what it
  * has facts for, and the client flags what is missing for the member to add
@@ -379,7 +396,7 @@ export function validateGeneration(
   candidates: CandidateTemplate[],
   count: number,
   details: ResolvedDetail[] = [],
-  approved: ApprovedValues = new Map(),
+  approved: ApprovedValues = approvedValues(undefined),
 ): GenerateValidationOutput {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -406,7 +423,7 @@ export function validateGeneration(
     }
     const fieldsByKey = new Map(template.fields.map((f) => [f.fieldKey, f]));
     const values: Record<string, string> = {};
-    /** Keys whose value repeats one the member approved (`approved`). */
+    /** Keys whose value repeats the member's own words (`approved`). */
     const kept = new Set<string>();
 
     for (const entry of Array.isArray(p.values) ? p.values : []) {
@@ -455,7 +472,7 @@ export function validateGeneration(
         );
         continue;
       }
-      const echoed = approved.get(entry.fieldKey)?.has(value) === true;
+      const echoed = isApproved(approved, entry.fieldKey, value);
       const cap = echoed ? HARD_VALUE_CAP : (field.maxLength ?? HARD_VALUE_CAP);
       if (value.length > cap) {
         // Never truncate silently — a value cut mid-word is how a generated
@@ -476,9 +493,9 @@ export function validateGeneration(
     }
 
     // A joined line's limit holds the model's entries, joiners included.
-    // Only the model's own values can be rewritten: the member's, typed now
-    // or approved in a follow-up's draft, are kept as they are, whatever
-    // their length, and the model's share the room they leave. With none
+    // Only the model's own values can be rewritten: the member's, typed now,
+    // given as a fact or approved in a follow-up's draft, are kept as they
+    // are, whatever their length, and the model's share the room they leave. With none
     // left, the model's are dropped, and an entry left empty is the
     // member's to fill, as any other is.
     const members = (k: string) => detailKeys.has(k) || kept.has(k);

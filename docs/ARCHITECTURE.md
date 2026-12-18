@@ -634,8 +634,12 @@ menu: Headline, Date & time, Location and Link, one of each, typed as
 text. They are not tied to a template, so they travel as `facts` (a kind
 and a value, `parseFacts`), quoted into the prompt for library and
 freestyle runs alike, and the model uses each as written wherever a field
-fits it. A run with facts never asks a question first. The template chat's
-`details` are different: field-keyed, applied verbatim to its one template.
+fits it. A model value that repeats a fact is the member's
+(`approvedValues`): held only to the 2,000-character cap, never to a
+stored `maxLength` or a joined line's, and counted as the member's in a
+joined line. A run with facts never asks a question first. The template
+chat's `details` are different: field-keyed, applied verbatim to its one
+template.
 
 **Measure and repair in the browser.** Deno has no font stack, so the
 function can only count characters. `measureProposal` lays every value out

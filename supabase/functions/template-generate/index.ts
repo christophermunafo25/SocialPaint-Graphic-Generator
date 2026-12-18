@@ -1100,9 +1100,9 @@ Deno.serve(async (req) => {
 
     // With a hint, candidates is exactly that template.
     const details = templateIdHint ? resolveDetails(detailInputs, candidates[0]) : [];
-    // What a follow-up's drafts already hold: the model may repeat any of it
-    // whatever the stored counts say.
-    const approved = approvedValues(followUp);
+    // What a follow-up's drafts already hold, and the member's facts: the
+    // model may repeat any of it whatever the stored counts say.
+    const approved = approvedValues(followUp, facts);
 
     // 3. One tool call (forced, or one of two when a question is allowed);
     //    one retry carrying the validation errors, offering the same tools.

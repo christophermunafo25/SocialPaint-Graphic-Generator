@@ -1832,8 +1832,37 @@ describe("a joined line (migration 0055)", () => {
     ).toThrow("Write Organization in at most 10 characters, or leave it out.");
   });
 
-  it("reads approved values by field, trimmed, and skips empty ones", () => {
-    expect(approvedValues(undefined).size).toBe(0);
+  it("never refuses a fact the model places, whatever the stored count", () => {
+    // The member gave the title as a fact, 35 characters on a line that
+    // stores 30.
+    const fact = "Founder and chief executive officer";
+    const approved = approvedValues(undefined, [{ kind: "headline", value: fact }]);
+    const run = (values: Array<{ fieldKey: string; value: string }>, a = approved) =>
+      validateGeneration(output([proposed({ templateId: "t8", values })]), [c], 1, [], a);
+    expect(run([{ fieldKey: "title", value: fact }]).proposals[0].values).toEqual({
+      title: fact,
+    });
+    // The same words with no such fact are the model's, held to the count.
+    expect(() => run([{ fieldKey: "title", value: fact }], approvedValues(undefined))).toThrow(
+      "the limit is 30",
+    );
+    // A fact counts as the member's on the line: the model's organization
+    // shares only the room it leaves.
+    const short = approvedValues(undefined, [{ kind: "headline", value: "Founder and chief" }]);
+    expect(() =>
+      run(
+        [
+          { fieldKey: "title", value: "Founder and chief" },
+          { fieldKey: "organization", value: "Acme Studio Labs" },
+        ],
+        short,
+      ),
+    ).toThrow("Write Organization in at most 10 characters, or leave it out.");
+  });
+
+  it("reads approved values by field and facts, trimmed, and skips empty ones", () => {
+    const none = approvedValues(undefined);
+    expect([none.byField.size, none.facts.size]).toEqual([0, 0]);
     const approved = approvedValues({
       previousBrief: "Brief",
       drafts: [
@@ -1848,8 +1877,11 @@ describe("a joined line (migration 0055)", () => {
         },
       ],
     });
-    expect([...(approved.get("name") ?? [])]).toEqual(["Ana", "Bo"]);
-    expect(approved.has("role")).toBe(false);
+    expect([...(approved.byField.get("name") ?? [])]).toEqual(["Ana", "Bo"]);
+    expect(approved.byField.has("role")).toBe(false);
+    expect([
+      ...approvedValues(undefined, [{ kind: "headline", value: " Spring open house " }]).facts,
+    ]).toEqual(["Spring open house"]);
   });
 
   it("keeps the member's entries and holds the model's to the room they leave", () => {
