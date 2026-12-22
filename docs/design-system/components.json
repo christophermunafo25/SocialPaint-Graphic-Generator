@@ -5499,7 +5499,7 @@
         "Importing into a template that has unpublished changes without saying so."
       ],
       "api": "Source Figma | Canva x State Ready | Importing | Error | Not connected.",
-      "states": "Importing a Figma link swaps the form for a loader: the frame's name, a Progress bar filled accent/warm to feedback/warning and its percentage, then the four steps marked done, current or waiting, with counts and times. Importing a Canva link shows Progress steps. Error says the frame or design didn't import, with Try again.",
+      "states": "Importing a Figma link swaps the form for a loader: the frame's name, a Progress bar filled deep/green to accent/green and its percentage, then the four steps marked done, current or waiting, with counts and times. Importing a Canva link shows Progress steps. Error says the frame or design didn't import, with Try again.",
       "accessibility": "role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.",
       "tokens": "surface/raised, Elevation/Overlay, border/raised, surface/backdrop, Elevation/Backdrop, radius/card.",
       "code": {

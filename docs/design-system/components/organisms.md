@@ -169,7 +169,7 @@ Bring a Figma frame or a Canva design in as a template.
 
 **Properties.** Source Figma | Canva x State Ready | Importing | Error | Not connected.
 
-**States and look.** Importing a Figma link swaps the form for a loader: the frame's name, a Progress bar filled accent/warm to feedback/warning and its percentage, then the four steps marked done, current or waiting, with counts and times. Importing a Canva link shows Progress steps. Error says the frame or design didn't import, with Try again.
+**States and look.** Importing a Figma link swaps the form for a loader: the frame's name, a Progress bar filled deep/green to accent/green and its percentage, then the four steps marked done, current or waiting, with counts and times. Importing a Canva link shows Progress steps. Error says the frame or design didn't import, with Try again.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 

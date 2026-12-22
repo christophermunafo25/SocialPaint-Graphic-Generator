@@ -497,12 +497,12 @@
   flex: 0 1 128px;
   min-width: 64px;
 }
-/* The fill warms from red to amber as it goes, and light runs along it so a
+/* The fill runs from Deep Moss to Slime, the brand's greens, and light runs along it so a
    long step still reads as work. */
 .sp-import__bar .ui-progress-bar__fill {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(to right, var(--accent-warm), var(--feedback-warning));
+  background: linear-gradient(to right, var(--deep-green), var(--accent-green));
   transition: width var(--motion-duration-slow) var(--motion-easing-standard);
 }
 .sp-import__bar:not([data-finished]) .ui-progress-bar__fill::after {
@@ -576,7 +576,7 @@
 .sp-import__ring {
   position: absolute;
   inset: 0;
-  stroke: var(--accent-warm);
+  stroke: var(--accent-green);
   stroke-dasharray: 1 3;
   stroke-linecap: round;
   stroke-width: 1.5;
