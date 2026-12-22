@@ -212,6 +212,8 @@ describe("rescaleTemplate — completeness", () => {
     staticValue: "",
     cornerRadius: { tl: 8, tr: 8, br: 8, bl: 8 },
     opacity: 80,
+    blendMode: "multiply", // a look, not a length
+    constraints: { horizontal: "leftRight", vertical: "top" }, // read by reflow only
     shape: "rect",
     strokeColor: "#445566",
     strokeWidthPx: 4,
@@ -246,6 +248,8 @@ describe("rescaleTemplate — completeness", () => {
     aspectRatio: 1.5,
     options: ["a"],
     placeholder: "Type here",
+    entries: [{ key: "title", label: "Title" }], // what the member fills, not a length
+    joiner: ", ",
     required: true,
     optional: false,
   };

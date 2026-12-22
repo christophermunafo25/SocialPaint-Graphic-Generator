@@ -10,7 +10,7 @@ import { LogosDetail } from "./LogosDetail";
 import { TypeStylesDetail } from "./TypeStylesDetail";
 import type { BrandDraft, useBrandBindings } from "./kitPlumbing";
 import type { LogoSurface } from "./kitOps";
-import { Skeleton } from "../../primitives";
+import { Alert, Skeleton } from "../../primitives";
 
 interface BrandDetailProps {
   category: BrandCategory;
@@ -27,11 +27,7 @@ export function BrandDetail({ category, surface, brand, bindings }: BrandDetailP
   const { loading } = useBrand();
   return (
     <>
-      {brand.error && (
-        <p className="tu-body-m sp-bs-error" role="alert">
-          {brand.error}
-        </p>
-      )}
+      {brand.error && <Alert tone="error" title={brand.error} className="sp-bs-error" />}
       {loading ? (
         <DetailSkeleton category={category} />
       ) : (
@@ -52,45 +48,17 @@ export function BrandDetail({ category, surface, brand, bindings }: BrandDetailP
  * when the kit and assets land. One aria-busy label per page. */
 function DetailSkeleton({ category }: { category: BrandCategory }) {
   const label = `Loading ${CATEGORY_TITLES[category]}`;
-  if (category === "colors") {
+  if (category === "colors" || category === "logos" || category === "images") {
     return (
-      <div className="sp-bs-colors" aria-busy="true" aria-label={label}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="sp-bs-color" aria-hidden>
-            <Skeleton className="sp-bs-color__swatch" />
-            <span className="sp-bs-color__meta">
-              <Skeleton width={56} height={10} />
-              <Skeleton width={44} height={8} />
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (category === "logos") {
-    return (
-      <div className="sp-bs-logos" aria-busy="true" aria-label={label}>
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="sp-bs-logo" aria-hidden>
-            <Skeleton className="sp-bs-logo__plate" />
-            <span className="sp-bs-logo__meta">
-              <Skeleton width={96} height={10} />
-              <Skeleton width={64} height={8} />
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (category === "images") {
-    return (
-      <div className="sp-bs-images" aria-busy="true" aria-label={label}>
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="sp-bs-image" aria-hidden>
-            <Skeleton className="sp-bs-image__plate" />
-            <span className="sp-bs-image__meta">
-              <Skeleton width={96} height={10} />
-              <Skeleton width={64} height={8} />
+      <div className="sp-bs-assets" role="status" aria-busy="true" aria-label={label}>
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="sp-bs-asset" aria-hidden>
+            <Skeleton className="sp-bs-asset__preview" />
+            <span className="sp-bs-asset__meta">
+              <span className="sp-bs-asset__text">
+                <Skeleton width={96} height={10} />
+                <Skeleton width={64} height={8} />
+              </span>
             </span>
           </div>
         ))}
@@ -99,7 +67,7 @@ function DetailSkeleton({ category }: { category: BrandCategory }) {
   }
   if (category === "import") {
     return (
-      <div className="sp-bs-import" aria-busy="true" aria-label={label}>
+      <div className="sp-bs-import" role="status" aria-busy="true" aria-label={label}>
         {Array.from({ length: 2 }, (_, i) => (
           <div key={i} className="sp-bs-import__leg" aria-hidden>
             <Skeleton width={120} height={10} />
@@ -111,11 +79,11 @@ function DetailSkeleton({ category }: { category: BrandCategory }) {
   }
   // Fonts and type styles: the list card with row-shaped bones.
   return (
-    <div className="sp-bs-list" aria-busy="true" aria-label={label}>
+    <div className="sp-bs-list" role="status" aria-busy="true" aria-label={label}>
       <div className="sp-bs-list__rows">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className="sp-bs-font" aria-hidden>
-            <Skeleton width={40} height={32} />
+            <Skeleton width={48} height={48} radius="sm" />
             <span className="sp-bs-font__id">
               <Skeleton width={120} height={10} />
               <Skeleton width={64} height={8} />

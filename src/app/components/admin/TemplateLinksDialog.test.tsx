@@ -1,16 +1,17 @@
-// The Public links dialog's body (new look, 168:758): the form, the rows,
-// and the confirmations that guard Revoke and New address.
+// The Public links dialog's body (new look, 168:758): the rows, the way to
+// a link's own page (Studio 06), and the confirmations that guard Revoke
+// and New address.
 
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { TemplateLink } from "@/lib/types";
-import { PublicLinksBody } from "./TemplateLinksDialog";
+
+const { PublicLinksBody } = await import("./TemplateLinksDialog");
 
 const LINK: TemplateLink = {
   id: "link-1",
-  templateId: "tpl",
   name: "Recruiting partners",
   allowUploads: true,
   pinnedVariantId: null,
@@ -20,12 +21,14 @@ const LINK: TemplateLink = {
   revokedAt: null,
   createdAt: "2026-09-14T12:00:00.000Z",
   lastUsedAt: null,
-} as TemplateLink;
+  heading: null,
+  message: null,
+  pageStyle: null,
+};
 
 function setup(over: Partial<React.ComponentProps<typeof PublicLinksBody>> = {}) {
   const props: React.ComponentProps<typeof PublicLinksBody> = {
     state: "ready",
-    defaults: { allowUploads: true, expiryDays: null, useCap: null },
     links: [LINK],
     loadError: false,
     onRetryLoad: vi.fn(),
@@ -33,11 +36,10 @@ function setup(over: Partial<React.ComponentProps<typeof PublicLinksBody>> = {})
     error: null,
     freshUrl: null,
     missingAssets: null,
-    onCreate: vi.fn(),
     onRevoke: vi.fn(),
     onRegenerate: vi.fn(),
-    onPin: vi.fn(),
-    onToggleUploads: vi.fn(),
+    onNew: vi.fn(),
+    onEdit: vi.fn(),
     ...over,
   };
   render(<PublicLinksBody {...props} />);
@@ -45,13 +47,21 @@ function setup(over: Partial<React.ComponentProps<typeof PublicLinksBody>> = {})
 }
 
 describe("PublicLinksBody", () => {
-  it("creates a link from the form", async () => {
+  it("opens the page for a new link", async () => {
     const props = setup();
-    await userEvent.type(screen.getByLabelText("Name"), "Speakers");
-    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
-    expect(props.onCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Speakers", allowUploads: true, useCap: null }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "New link" }));
+    expect(props.onNew).toHaveBeenCalled();
+  });
+
+  it("opens a link's own page from Edit", async () => {
+    const props = setup();
+    await userEvent.click(screen.getByRole("button", { name: "Edit Recruiting partners" }));
+    expect(props.onEdit).toHaveBeenCalledWith(LINK);
+  });
+
+  it("offers no Edit on a revoked link", () => {
+    setup({ links: [{ ...LINK, revokedAt: "2026-09-20T12:00:00.000Z" }] });
+    expect(screen.queryByRole("button", { name: "Edit Recruiting partners" })).toBeNull();
   });
 
   it("shows a link's state and stats", () => {
@@ -79,6 +89,6 @@ describe("PublicLinksBody", () => {
 
   it("explains a backend with no links", () => {
     setup({ state: "unavailable" });
-    expect(screen.queryByRole("button", { name: "Create link" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "New link" })).toBeNull();
   });
 });

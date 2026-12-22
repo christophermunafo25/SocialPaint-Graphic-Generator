@@ -102,6 +102,7 @@ export function useBrandDraft() {
   const [history, setHistory] = useState<KitShape[]>([]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
@@ -131,13 +132,19 @@ export function useBrandDraft() {
     setPending(false);
     setSaving(true);
     setError(null);
+    let stored = false;
     try {
       await stores.brandKits.upsert(company.id, draftRef.current);
-      await refresh(); // re-theme the app + reload fonts immediately
+      stored = true;
       setSavedAt(Date.now());
+      await refresh(); // re-theme the app + reload fonts immediately
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't save. Your last change isn't stored.");
     } finally {
+      // Only a write that didn't land leaves a change unsaved, not a refresh
+      // failing after one. Every write carries the whole draft, so the next
+      // write to land takes the failed change with it.
+      setSaveFailed(!stored);
       setSaving(false);
     }
   }, [company, refresh]);
@@ -284,6 +291,10 @@ export function useBrandDraft() {
     dismissUndo: () => showUndo(null),
     savedAt,
     saving,
+    /** The last write of the kit failed, so the draft holds a change the
+     * kit doesn't. `error` can't say this: uploads, renames and the
+     * clipboard report there too. */
+    saveFailed,
     /** An edit is made but not yet written — the unload guard reads this. */
     pending,
     error,
@@ -300,11 +311,6 @@ export interface BindingUsage {
   fields: number;
   templateNames: string[];
 }
-
-export const usageLabel = (u: BindingUsage | undefined): string =>
-  !u || u.fields === 0
-    ? "Not used yet"
-    : `Used by ${u.fields} field${u.fields === 1 ? "" : "s"} in ${u.templateNames.length} template${u.templateNames.length === 1 ? "" : "s"}`;
 
 /** The blast radius: which fields across which templates bind to each type
  * style. Fields carry no palette binding of their own — a palette color

@@ -24,6 +24,7 @@ import type {
   UsageSummaryRow,
 } from "../../types";
 import type {
+  AccountProfile,
   AccountStore,
   BrandAssetStore,
   BrandKitStore,
@@ -565,22 +566,50 @@ export class LocalGenerateThreadStore implements GenerateThreadStore {
   }
 }
 
-/** Dev mode has no real users, so there is no profile to edit and no row to
- * hold notification preferences — the Account section checks isAvailable()
- * and says so instead of offering controls that cannot persist. */
+interface ProfileRec extends AccountProfile {
+  userId: string;
+}
+
+/** Dev mode has one dev user and no real accounts. Its profile (name, role,
+ * photo) lives in the dev database so Settings, Account and the sidebar can
+ * be seen and edited; email, password and notification preferences need
+ * real accounts, so isAvailable() says false and the section explains. */
 export class LocalAccountStore implements AccountStore {
   private static readonly REASON =
     "Account settings need the Supabase backend with auth enabled — this dev backend has no real accounts.";
   isAvailable(): boolean {
     return false;
   }
-  async getDisplayName(): Promise<null> {
-    return null;
+  async getProfile(userId: string): Promise<AccountProfile> {
+    const rec = (readDb().profiles as ProfileRec[]).find((p) => p.userId === userId);
+    return { name: rec?.name ?? null, jobRole: rec?.jobRole ?? null, avatar: rec?.avatar ?? null };
   }
-  async setDisplayName(): Promise<never> {
+  private patch(userId: string, patch: Partial<AccountProfile>): void {
+    mutate((db) => {
+      const list = db.profiles as ProfileRec[];
+      const rec = list.find((p) => p.userId === userId);
+      if (rec) Object.assign(rec, patch);
+      else list.push({ userId, name: null, jobRole: null, avatar: null, ...patch });
+    });
+  }
+  async setDisplayName(userId: string, name: string): Promise<void> {
+    this.patch(userId, { name: name.trim() || null });
+  }
+  async setJobRole(userId: string, role: string): Promise<void> {
+    this.patch(userId, { jobRole: role });
+  }
+  async setAvatar(userId: string, image: Blob): Promise<string> {
+    const avatar = await fileToDataUrl(image);
+    this.patch(userId, { avatar });
+    return avatar;
+  }
+  async removeAvatar(userId: string): Promise<void> {
+    this.patch(userId, { avatar: null });
+  }
+  async changeEmail(): Promise<never> {
     throw new Error(LocalAccountStore.REASON);
   }
-  async setJobRole(): Promise<never> {
+  async changePassword(): Promise<never> {
     throw new Error(LocalAccountStore.REASON);
   }
   async getNotificationPrefs() {
@@ -612,7 +641,7 @@ export class LocalPeopleStore {
 }
 
 /** Dev mode has no Edge Functions, so Figma import is unavailable — the
- * Template Builder detects this and shows only the manual PNG path. */
+ * Creator detects this and shows only the manual PNG path. */
 /** Public links need a server: a token has to be minted and hashed where the
  * browser cannot reach, and the read path has to bypass RLS under the
  * service role. Neither exists on the localStorage backend, so this says so

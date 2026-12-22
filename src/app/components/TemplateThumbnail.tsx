@@ -7,6 +7,10 @@ import { SchemaRenderer } from "./SchemaRenderer";
 import type { EmptyFieldsMode } from "@/lib/render/emptyFields";
 import photoPlaceholder from "@/assets/socialpaint/photo-placeholder.jpg";
 
+/** A card paints a graphic a few hundred points wide, so no image on it
+ * needs more than this many pixels on its long side, even at 3x. */
+const CARD_IMAGE_EDGE = 1024;
+
 /** Card-sized live preview of a template (no usage instrumentation). One
  * template that can't render shows a quiet placeholder card; it must never
  * take the whole gallery grid down with it.
@@ -55,9 +59,9 @@ export function TemplateThumbnail({
         fallback={() => (
           <div
             className="w-full h-full flex items-center justify-center"
-            style={{ background: "var(--bg-hover)" }}
+            style={{ background: "var(--surface-sunken)" }}
           >
-            <span style={{ fontSize: "var(--type-caption-size)", color: "var(--text-muted)" }}>
+            <span className="t-caption-m" style={{ color: "var(--text-secondary)" }}>
               Preview unavailable
             </span>
           </div>
@@ -70,6 +74,7 @@ export function TemplateThumbnail({
           instrument={false}
           variantId={variantId}
           emptyFields={emptyFields}
+          previewImageEdge={CARD_IMAGE_EDGE}
         />
       </ErrorBoundary>
     </div>

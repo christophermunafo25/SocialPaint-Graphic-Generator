@@ -621,6 +621,25 @@ describe("the Team fills in switch keeps the copy on the canvas", () => {
     expect(renderedText(flip(line, true), undefined)).toBe("Now hiring");
     expect(renderedText(flip(flip(line, true), false), undefined)).toBe("Now hiring");
   });
+
+  it("keeps a joined line's copy, joined as the canvas painted it", () => {
+    const line: TemplateField = {
+      ...member,
+      type: "text",
+      placeholder: undefined,
+      joiner: " | ",
+      entries: [
+        { key: "title", label: "Title", placeholder: "Founder" },
+        { key: "organization", label: "Organization" },
+      ],
+    };
+    const painted = renderedText(line, undefined);
+    expect(painted).toBe("Founder | Organization");
+    const fixed = flip(line, true);
+    expect(fixed.entries).toBeUndefined();
+    expect(renderedText(fixed, undefined)).toBe(painted);
+    expect(renderedText(flip(fixed, false), undefined)).toBe(painted);
+  });
 });
 
 describe("image position", () => {

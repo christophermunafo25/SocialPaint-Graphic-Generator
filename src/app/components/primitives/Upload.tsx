@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Image } from "lucide-react";
+import { ImageIcon, UploadIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { useDelayedFlag } from "./motion";
 
@@ -19,6 +19,12 @@ export interface UploadProps extends Omit<
   /** The picked file is uploading: aria-busy, and past 400 ms the tile
    * pulses as a skeleton until the photo is ready. */
   busy?: boolean;
+  /** "field" is the Upload field (36:715) members fill: dashed on
+   *  field/fill, the upload icon on a card tile and a second line under
+   *  the text (`note`). The default is the plain Upload row (2211:278). */
+  appearance?: "row" | "field";
+  /** The field's second line: the formats empty, what was done filled. */
+  note?: string;
   "data-demo-state"?: DemoStateAttr;
 }
 
@@ -37,6 +43,8 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
     replaceLabel = "Replace",
     onDropFile,
     busy = false,
+    appearance = "row",
+    note,
     className,
     type = "button",
     "data-demo-state": demoState,
@@ -68,6 +76,7 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
       type={type}
       className={cx("ui-reset ui-fill ui-ring ui-upload", className)}
       data-value={filled ? "filled" : "empty"}
+      data-appearance={appearance === "field" ? "field" : undefined}
       data-demo-state={dragging ? "hover" : demoState}
       aria-busy={busy || undefined}
       onDragOver={(e) => {
@@ -100,13 +109,30 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
             onLoad={(e) => settle(e.currentTarget)}
             onError={() => setPending(null)}
           />
-          <span className="t-body-m ui-upload__name">{fileName}</span>
+          {appearance === "field" ? (
+            <span className="ui-upload__text">
+              <span className="t-label-s ui-upload__name">{fileName}</span>
+              {note && <span className="t-caption-m ui-upload__note">{note}</span>}
+            </span>
+          ) : (
+            <span className="t-body-m ui-upload__name">{fileName}</span>
+          )}
           <span className="t-label-s ui-upload__replace">{replaceLabel}</span>
+        </>
+      ) : appearance === "field" ? (
+        <>
+          <span className="ui-upload__tile" aria-hidden>
+            <UploadIcon size={18} className="ui-icon" />
+          </span>
+          <span className="ui-upload__text">
+            <span className="t-label-s ui-upload__placeholder">{placeholder}</span>
+            {note && <span className="t-caption-m ui-upload__note">{note}</span>}
+          </span>
         </>
       ) : (
         <>
           <span className="ui-upload__tile" aria-hidden>
-            <Image size={16} className="ui-icon" />
+            <ImageIcon size={16} className="ui-icon" />
           </span>
           <span className="t-body-m ui-upload__placeholder">{placeholder}</span>
         </>

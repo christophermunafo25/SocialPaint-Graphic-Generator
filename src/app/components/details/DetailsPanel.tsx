@@ -1,11 +1,13 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { CloseIcon } from "@/app/components/icons";
 import type { FieldValues, TemplateField } from "@/lib/types";
+import type { CaptionRun } from "@/lib/caption";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { addPhotoPlaceholder } from "@/lib/templates/fieldCopy";
 import { useImagePick } from "../imagePick";
 import { ImageSourceDialog } from "../ImageSourceChooser";
 import {
+  ColorDot,
   Field,
   IconButton,
   Input,
@@ -15,9 +17,12 @@ import {
   Upload,
   CONFIRM_MS,
 } from "../primitives";
+import { useRovingSelect } from "../primitives/roving";
 
 export interface DetailsLook {
-  options: Array<{ id: string; label: string }>;
+  /** With a `color` on every option, the variation is picked by its Color
+   *  dot (Fill panel 37:1904); otherwise by a Segmented control. */
+  options: Array<{ id: string; label: string; color?: string }>;
   selectedId: string | null;
   onSelect(id: string): void;
 }
@@ -27,11 +32,25 @@ export interface DetailsCaption {
   onChange(next: string): void;
   /** Edited, in the template chat. */
   edited?: boolean;
+  /** A generated caption's own copy button in the field too (judgement
+   * call 10), the template chat's. The fill page and the public link keep
+   * the label row's Copy alone (premium polish D19, CJ, 2026-11-25). */
+  copyInField?: boolean;
+  /** The caption as runs while it still follows the fields: at rest the
+   *  words that came from a field read on text/primary and the template's
+   *  own on text/secondary (Caption box, J63). */
+  runs?: CaptionRun[] | null;
 }
 
 export interface DetailsPanelProps {
   /** "Details" on the fill page, "Edit details" in the template chat. */
   title: string;
+  /** The title names the region for assistive tech only (the Fill panel
+   *  draws no title, 37:1904). */
+  titleHidden?: boolean;
+  /** The footer is the form's last item, 24 under the caption, rather
+   *  than held at the panel's foot (Fill panel, J64). */
+  footerInFlow?: boolean;
   /** The header's close button (the template chat's Edit details). */
   onClose?(): void;
   closeLabel?: string;
@@ -59,7 +78,7 @@ export interface DetailsPanelProps {
   isEdited?(fieldKey: string): boolean;
   caption?: DetailsCaption | null;
   /** The footer's buttons. */
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
   /** Above the footer's row, full width (Generate's Save to library). */
   footerLead?: React.ReactNode;
   /** The form the fields sit in, for focusFirstInvalid; it is also the
@@ -79,11 +98,14 @@ export interface DetailsPanelProps {
  * "Details" (new brand, 2322:918); the template chat "Edit details", with a
  * close button. The fields come from the template in both: Variation,
  * every member field (a photo as the Upload control), then Caption, whose
- * label row carries Copy. The fields scroll inside the panel; the title and
- * the footer stay put.
+ * label row carries Copy, its one copy control unless the caption is a
+ * generated one (`copyInField`). The fields scroll inside the panel; the
+ * title and the footer stay put.
  */
 export function DetailsPanel({
   title,
+  titleHidden,
+  footerInFlow,
   onClose,
   closeLabel = "Close",
   sizeSwitch,
@@ -107,6 +129,12 @@ export function DetailsPanel({
 }: DetailsPanelProps) {
   const titleId = useId();
   const lookLabelId = useId();
+  const lookOptions = look?.options ?? [];
+  const dots = useRovingSelect(
+    lookOptions,
+    lookOptions.findIndex((o) => o.id === look?.selectedId),
+    (o) => look?.onSelect(o.id),
+  );
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
@@ -119,6 +147,18 @@ export function DetailsPanel({
     copiedTimer.current = window.setTimeout(() => setCopied(false), CONFIRM_MS);
   };
 
+  // Below 1024 the fill page moves its buttons to the Action bar and
+  // passes no footer, so nothing is drawn here.
+  const foot =
+    footer == null && !footerLead ? null : footerLead ? (
+      <div className="sp-details__footer">
+        {footerLead}
+        <div className="sp-details__foot">{footer}</div>
+      </div>
+    ) : (
+      <div className="sp-details__foot">{footer}</div>
+    );
+
   return (
     <section
       ref={panelRef}
@@ -126,7 +166,7 @@ export function DetailsPanel({
       {...panelProps}
       className={["sp-details", className].filter(Boolean).join(" ")}
     >
-      <div className="sp-details__head">
+      <div className={titleHidden ? "sp-live" : "sp-details__head"}>
         <h2 id={titleId} className="t-title-card">
           {title}
         </h2>
@@ -135,7 +175,7 @@ export function DetailsPanel({
             ref={closeRef}
             variant="ghost"
             size="sm"
-            icon={X}
+            icon={CloseIcon}
             label={closeLabel}
             onClick={onClose}
           />
@@ -159,22 +199,55 @@ export function DetailsPanel({
         noValidate
         onSubmit={(e) => e.preventDefault()}
       >
-        {look && look.options.length > 1 && (
-          <div className="ui-field">
-            <div className="ui-field__row">
-              <span id={lookLabelId} className="t-label-xs ui-field__label">
-                Variation
-              </span>
+        {look &&
+          look.options.length > 1 &&
+          (look.options.every((o) => o.color) ? (
+            <>
+              <div className="ui-field">
+                <div className="ui-field__row">
+                  <span id={lookLabelId} className="t-label-s ui-field__label">
+                    Variation
+                  </span>
+                </div>
+                <div role="radiogroup" aria-labelledby={lookLabelId} className="sp-details__dots">
+                  {look.options.map((o, i) => {
+                    const on = o.id === look.selectedId;
+                    return (
+                      <button
+                        key={o.id}
+                        {...dots.itemProps(i)}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-label={o.label}
+                        title={o.label}
+                        className="ui-reset ui-ring sp-details__dot"
+                        onClick={() => look.onSelect(o.id)}
+                      >
+                        <ColorDot color={o.color as string} size={24} selected={on} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <hr className="sp-details__divider" />
+            </>
+          ) : (
+            <div className="ui-field">
+              <div className="ui-field__row">
+                <span id={lookLabelId} className="t-label-s ui-field__label">
+                  Variation
+                </span>
+              </div>
+              <SegmentedControl
+                aria-labelledby={lookLabelId}
+                options={look.options}
+                selectedId={look.selectedId}
+                onSelect={look.onSelect}
+                className="sp-details__look"
+              />
             </div>
-            <SegmentedControl
-              aria-labelledby={lookLabelId}
-              options={look.options}
-              selectedId={look.selectedId}
-              onSelect={look.onSelect}
-              className="sp-details__look"
-            />
-          </div>
-        )}
+          ))}
 
         {fieldRows}
         {fields.map((field) => (
@@ -195,24 +268,71 @@ export function DetailsPanel({
             edited={caption.edited}
             action={{ label: copied ? "Copied" : "Copy", onClick: () => void copyCaption() }}
           >
-            <TextArea
-              value={caption.value}
-              onChange={(e) => caption.onChange(e.target.value)}
-              className="sp-details__caption"
-            />
+            <CaptionArea caption={caption} copied={copied} onCopy={() => void copyCaption()} />
           </Field>
         )}
+        {footerInFlow && foot}
       </form>
 
-      {footerLead ? (
-        <div className="sp-details__footer">
-          {footerLead}
-          <div className="sp-details__foot">{footer}</div>
-        </div>
-      ) : (
-        <div className="sp-details__foot">{footer}</div>
-      )}
+      {!footerInFlow && foot}
     </section>
+  );
+}
+
+/** The caption's Text area. While the caption follows the fields it reads
+ * as finished content at rest: the field words on text/primary over the
+ * template's words on text/secondary, drawn by a copy of its text under
+ * the area's own, which stays the one control (Caption box, J63). Pointing
+ * at it gives the field look, and focus shows every word as typed. */
+function CaptionArea({
+  caption,
+  copied,
+  onCopy,
+  ...control
+}: {
+  caption: DetailsCaption;
+  copied: boolean;
+  onCopy(): void;
+  /** The id and aria props Field gives its control. */
+  id?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
+}) {
+  const runsRef = React.useRef<HTMLSpanElement>(null);
+  // One wrapper whether or not the runs show, so typing the first
+  // character (which stops the caption following the fields) never swaps
+  // the root and remounts the area under the cursor.
+  return (
+    <span className="sp-caption-box" data-runs={caption.runs ? "" : undefined}>
+      <TextArea
+        {...control}
+        value={caption.value}
+        onChange={(e) => caption.onChange(e.target.value)}
+        // The runs scroll with the area where it cannot grow to fit.
+        onScroll={(e) => {
+          if (runsRef.current) runsRef.current.scrollTop = e.currentTarget.scrollTop;
+        }}
+        className="sp-details__caption"
+        copy={
+          caption.copyInField && caption.value.trim()
+            ? { label: "Copy caption", onCopy, copied }
+            : undefined
+        }
+      />
+      {caption.runs && (
+        <span ref={runsRef} className="sp-caption-box__runs" aria-hidden>
+          {caption.runs.map((r, i) =>
+            r.fromField ? (
+              <span key={i} className="sp-caption-box__field">
+                {r.text}
+              </span>
+            ) : (
+              <React.Fragment key={i}>{r.text}</React.Fragment>
+            ),
+          )}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -291,8 +411,9 @@ export function DetailField({
 /** A photo field (PHASE-4.md §9 D5): the Upload row, one button that opens
  * today's picker (brand images or a device file; the device alone where no
  * brand is loaded, as on the public link page). A file dropped on the row
- * takes the same road, and every pick opens the cropper. Re-cropping is
- * Replace. */
+ * takes the same road, and every pick opens the cropper. Once there is a
+ * photo, Adjust crop on the label row opens the cropper again, on the
+ * uncropped original when it was picked on this page. */
 function PhotoField({
   field,
   value,
@@ -355,10 +476,17 @@ function PhotoField({
           if (file) pick.pickFile(file);
         }}
       />
-      <Field label={field.label} error={error ?? pick.error} edited={edited} optional={optional}>
-        <Upload
+      <Field
+        label={field.label}
+        error={error ?? pick.error}
+        edited={edited}
+        optional={optional}
+        action={value ? { label: "Adjust crop", onClick: pick.recrop } : undefined}
+      >
+        <UploadField
           id={controlId}
           placeholder={placeholder}
+          note={value ? "Cropped to fit" : "JPG, PNG or WebP"}
           thumbnail={value || null}
           fileName={shownName}
           // The row's text is its state; the name says the field and what a
@@ -368,8 +496,43 @@ function PhotoField({
           }
           onClick={open}
           onDropFile={pick.pickFile}
+          removeLabel={value ? `Remove ${field.label}` : undefined}
+          onRemove={() => {
+            setName("");
+            onChange("");
+          }}
         />
       </Field>
     </>
+  );
+}
+
+/** Upload field (36:715): the Upload control in its field appearance, with
+ * the remove button on its end once filled. It takes the id and aria props
+ * Field gives its control and hands them to the Upload. */
+function UploadField({
+  removeLabel,
+  onRemove,
+  ...upload
+}: React.ComponentProps<typeof Upload> & { removeLabel?: string; onRemove(): void }) {
+  const wrap = useRef<HTMLSpanElement>(null);
+  return (
+    <span ref={wrap} className="ui-upload-field">
+      <Upload {...upload} appearance="field" />
+      {removeLabel && (
+        <IconButton
+          variant="ghost"
+          size="sm"
+          icon={CloseIcon}
+          label={removeLabel}
+          className="ui-upload-field__remove"
+          onClick={() => {
+            onRemove();
+            // The button leaves with the photo; focus goes back to the field.
+            wrap.current?.querySelector<HTMLElement>(".ui-upload")?.focus();
+          }}
+        />
+      )}
+    </span>
   );
 }

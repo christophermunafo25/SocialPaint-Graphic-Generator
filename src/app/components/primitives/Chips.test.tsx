@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Globe, Plus } from "lucide-react";
+import { GlobeIcon, PlusIcon } from "@/app/components/icons";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Badge, Chip, DetailTag, PlatformChip, Tag } from "./Chips";
+import { Badge, Chip, ColorDot, DetailTag, PlatformChip, Tag } from "./Chips";
 
 describe("chips", () => {
   it("Chip is a button", async () => {
@@ -33,7 +33,7 @@ describe("chips", () => {
   });
 
   it("Chip draws a leading icon hidden from assistive tech", () => {
-    const { container } = render(<Chip icon={Globe}>Website</Chip>);
+    const { container } = render(<Chip icon={GlobeIcon}>Website</Chip>);
     const svg = container.querySelector("svg");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(svg?.getAttribute("width")).toBe("16");
@@ -50,19 +50,27 @@ describe("chips", () => {
     expect(chip.dataset.selected).toBe("true");
   });
 
-  it("PlatformChip draws its chevron unless told not to", () => {
+  it("PlatformChip draws only its mark, selected or not: no chevron, since it opens no menu", () => {
     render(
       <>
-        <PlatformChip platform="linkedin">LinkedIn</PlatformChip>
-        <PlatformChip platform="facebook" chevron={false}>
-          Facebook
+        <PlatformChip platform="linkedin" selected>
+          LinkedIn
         </PlatformChip>
+        <PlatformChip platform="instagram">Instagram</PlatformChip>
       </>,
     );
-    const chevron = (name: string) =>
-      screen.getByRole("button", { name }).querySelector(".ui-platform-chip__chevron");
-    expect(chevron("LinkedIn")).not.toBeNull();
-    expect(chevron("Facebook")).toBeNull();
+    for (const name of ["LinkedIn", "Instagram"]) {
+      expect(screen.getByRole("button", { name }).querySelectorAll("svg")).toHaveLength(1);
+    }
+  });
+
+  it("PlatformChip draws its mark at 16 with no tile", () => {
+    render(<PlatformChip platform="linkedin">LinkedIn</PlatformChip>);
+    const chip = screen.getByRole("button", { name: "LinkedIn" });
+    expect(chip.querySelector(".ui-platform-chip__tile")).toBeNull();
+    const mark = chip.querySelector("svg.ui-icon");
+    expect(mark?.getAttribute("width")).toBe("16");
+    expect(mark?.getAttribute("height")).toBe("16");
   });
 });
 
@@ -74,7 +82,7 @@ describe("tags", () => {
         <Tag>Primary</Tag>
         <Tag kind="overlay">On media</Tag>
         <Tag kind="outline">Draft</Tag>
-        <Tag kind="outline" icon={Plus} onClick={onClick}>
+        <Tag kind="outline" icon={PlusIcon} onClick={onClick}>
           Location
         </Tag>
       </>,
@@ -104,7 +112,7 @@ describe("tags", () => {
     const onRemove = vi.fn();
     render(
       <>
-        <DetailTag icon={Globe} onRemove={onRemove} removeLabel="Remove socialpaint.ai/careers">
+        <DetailTag icon={GlobeIcon} onRemove={onRemove} removeLabel="Remove socialpaint.ai/careers">
           socialpaint.ai/careers
         </DetailTag>
         <DetailTag state="sent">Remote</DetailTag>
@@ -132,7 +140,7 @@ describe("tags", () => {
     const { container } = render(
       <>
         <Badge tone="positive">Connected</Badge>
-        <Badge tone="error" icon={Globe}>
+        <Badge tone="error" icon={GlobeIcon}>
           Failed
         </Badge>
       </>,
@@ -142,5 +150,44 @@ describe("tags", () => {
     expect(container.querySelector('[data-tone="error"] svg')?.getAttribute("aria-hidden")).toBe(
       "true",
     );
+  });
+});
+
+describe("Chip count", () => {
+  it("follows the label and stays in the button's name", () => {
+    render(<Chip count={12}>Logos</Chip>);
+    const chip = screen.getByRole("button", { name: "Logos 12" });
+    expect(chip.querySelector(".ui-chip__count")?.textContent).toBe("12");
+  });
+});
+
+describe("Badge tones", () => {
+  it("takes the Outline style", () => {
+    const { container } = render(
+      <>
+        <Badge tone="outline">Draft</Badge>
+      </>,
+    );
+    const tones = [...container.querySelectorAll(".ui-badge")].map(
+      (b) => (b as HTMLElement).dataset.tone,
+    );
+    expect(tones).toEqual(["outline"]);
+  });
+});
+
+describe("ColorDot", () => {
+  it("is hidden from assistive tech unless it is named", () => {
+    const { container } = render(
+      <>
+        <ColorDot color="rgb(0, 128, 0)" />
+        <ColorDot color="rgb(0, 0, 255)" size={24} selected label="Blue" />
+      </>,
+    );
+    const [plain, named] = [...container.querySelectorAll(".ui-color-dot")] as HTMLElement[];
+    expect(plain.getAttribute("aria-hidden")).toBe("true");
+    expect(plain.dataset.size).toBe("12");
+    expect(screen.getByRole("img", { name: "Blue" })).toBe(named);
+    expect(named.dataset.size).toBe("24");
+    expect(named.dataset.selected).toBe("true");
   });
 });

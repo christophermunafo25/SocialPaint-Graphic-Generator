@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
+import { LoaderIcon } from "@/app/components/icons";
 import type { GateErrors, GateView } from "@/lib/auth/gateErrors";
 import { PRIVACY, TERMS } from "@/lib/legal";
 import { PreAppShell } from "../PreAppShell";
@@ -80,7 +80,7 @@ export function AuthScreen({
   const link = (label: string, to: AuthView) => (
     <button
       type="button"
-      className="ui-reset ui-ring tu-label-m sp-auth-link"
+      className="ui-reset ui-ring t-label-m sp-auth-link"
       onClick={() => onGo(to)}
     >
       {label}
@@ -90,7 +90,7 @@ export function AuthScreen({
   const emailField = (
     <Field label="Email" error={errors.email}>
       <Input
-        size="lg"
+        density="default"
         type="email"
         value={email}
         autoComplete="email"
@@ -103,7 +103,7 @@ export function AuthScreen({
   const passwordField = (
     <Field label={view === "setPassword" ? "New password" : "Password"} error={errors.password}>
       <Input
-        size="lg"
+        density="default"
         type="password"
         value={password}
         autoComplete={view === "signin" ? "current-password" : "new-password"}
@@ -117,13 +117,13 @@ export function AuthScreen({
 
   return (
     <PreAppShell panel={<ComposerIllustration />}>
-      <h1 className="tu-title-page sp-auth-title">{TITLE[view]}</h1>
+      <h1 className="t-title-page sp-auth-title">{TITLE[view]}</h1>
 
       {sent ? (
         <>
-          <p className="tu-body-m sp-auth-message">
+          <p className="t-body-m sp-auth-message">
             {view === "checkEmail" ? "We sent a confirmation link to " : "We sent a reset link to "}
-            <span className="tu-label-m sp-auth-strong">{email}</span>
+            <span className="t-label-m sp-auth-strong">{email}</span>
             {view === "checkEmail"
               ? ". Open it, then come back and sign in."
               : ". Open it to choose a new password."}
@@ -171,13 +171,13 @@ export function AuthScreen({
               {SUBMIT[view]}
             </Button>
             {view === "signup" && (
-              <p className="tu-caption-m sp-auth-consent">
+              <p className="t-caption-m sp-auth-consent">
                 By creating an account, you agree to the{" "}
-                <a className="tu-label-xs sp-auth-strong" href={TERMS.href}>
+                <a className="sp-auth-strong" href={TERMS.href}>
                   {TERMS.label}
                 </a>{" "}
                 and{" "}
-                <a className="tu-label-xs sp-auth-strong" href={PRIVACY.href}>
+                <a className="sp-auth-strong" href={PRIVACY.href}>
                   {PRIVACY.label}
                 </a>
                 .
@@ -185,13 +185,13 @@ export function AuthScreen({
             )}
             {view === "signin" && (
               <p className="sp-auth-switch">
-                <span className="tu-body-m sp-auth-muted">Don’t have an account?</span>
+                <span className="t-body-m sp-auth-muted">Don’t have an account?</span>
                 {link("Sign up", "signup")}
               </p>
             )}
             {view === "signup" && (
               <p className="sp-auth-switch">
-                <span className="tu-body-m sp-auth-muted">Already have an account?</span>
+                <span className="t-body-m sp-auth-muted">Already have an account?</span>
                 {link("Sign in", "signin")}
               </p>
             )}
@@ -206,6 +206,6 @@ export function AuthScreen({
 }
 
 /** The busy spinner in the button's icon slot (D10). */
-function SpinningLoader(props: React.ComponentProps<typeof Loader2>) {
-  return <Loader2 {...props} className={`${props.className ?? ""} sp-auth-spin`} />;
+function SpinningLoader(props: React.ComponentProps<typeof LoaderIcon>) {
+  return <LoaderIcon {...props} className={`${props.className ?? ""} sp-auth-spin`} />;
 }

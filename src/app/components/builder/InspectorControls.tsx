@@ -1,23 +1,23 @@
 import React, { useId, useRef, useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/app/components/icons";
 import { IconButton, SegmentedControl, Switch } from "../primitives";
 import { parseHexInput } from "./inspectorValues";
 
 // ---------------------------------------------------------------------------
 // The inspector's structure, from the editor's frames (322:380): sections in
-// Mono/Eyebrow, each field a Label/XS over a 36 control, fields side by side
+// Label/XS, each field a Label/XS over a 36 control, fields side by side
 // 8 apart, and the scrubbable numeric field on the Input's look. Shared by
 // every inspector (field, group, selection, canvas) and the effects list.
 // ---------------------------------------------------------------------------
 
-/** The fill picker's labels (FillPicker), which keeps the earlier look until
- * its own pass. The inspector's labels are Label/XS and Mono/Eyebrow. */
+/** The fill picker's own labels (FillPicker), its radial Center and Size
+ * included, on text/secondary. Every label in the inspector is the library's
+ * rail row label (Compact/Row label) under Compact/Section headings, a
+ * switch's name and the canvas gradient's Center and Size included. Label/XS
+ * is uppercase since 2026-12-14 and stays for badges and group labels. */
 export const inspectorLabelStyle: React.CSSProperties = {
-  fontFamily: "var(--font-mono)",
-  fontSize: "var(--type-caption-size)",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-  fontWeight: 400,
+  font: "var(--type-compact-row-label)",
+  letterSpacing: "var(--type-compact-row-label-tracking)",
   // Secondary, not muted: the panel's labels must clear 4.5:1 in both themes
   // (muted lands ~3.5:1 on the dark surface).
   color: "var(--text-secondary)",
@@ -38,14 +38,7 @@ export const endInspectorGesture = (): void => {
 };
 export const inspectorGestureActive = (): boolean => gestureDepth > 0;
 
-/** The fill picker's compact inputs (FillPicker), until its own pass. */
-export const compactControlStyle: React.CSSProperties = {
-  height: "var(--row-h-compact)",
-  padding: "0 var(--space-2xs)",
-  fontSize: "var(--type-label-size)",
-};
-
-/** One section (322:380): its name in Mono/Eyebrow, then its rows, 12
+/** One section (322:380): its name in Label/XS, then its rows, 12
  * apart. `headerExtra` sits at the end of the name's line (the add and
  * remove of an optional property). */
 export function InspectorSection({
@@ -64,7 +57,7 @@ export function InspectorSection({
   return (
     <section className="sp-insp-section" data-section={id} aria-labelledby={headingId}>
       <div className="sp-insp-section__head">
-        <h3 id={headingId} className="t-mono-eyebrow">
+        <h3 id={headingId} className="t-compact-section">
           {title}
         </h3>
         {headerExtra}
@@ -76,7 +69,9 @@ export function InspectorSection({
 
 /** One field (322:380's "Field · Type style"): a Label/XS over its control,
  * 6 apart. `full` drops the label for a row that names itself (a fill row,
- * a list of effects). */
+ * a list of effects), and a row whose label would repeat its section's
+ * heading takes none (the canvas's Size, a shape's Shape, a group's
+ * Position; premium polish D19, CJ, 2026-11-25). */
 export function PropertyRow({
   label,
   full,
@@ -89,7 +84,7 @@ export function PropertyRow({
   return (
     <div className="sp-insp-row">
       {label !== undefined && !full && (
-        <span className="t-label-xs sp-insp-row__label">{label}</span>
+        <span className="t-compact-field-label sp-insp-row__label">{label}</span>
       )}
       <div className="sp-insp-row__control">{children}</div>
     </div>
@@ -114,8 +109,10 @@ export function PropertyGrid({
 }
 
 /** A setting that is on or off, as the Field tab's Team fills in
- * (2289:4772): its name in Label/S, then the switch at the row's end. The
- * whole row is the switch's label. */
+ * (2289:4772): its name in Label/XS on text/secondary, as every field label
+ * in the inspector (premium polish D19, CJ, 2026-11-25; the frame draws
+ * Label/S), then the switch at the row's end. The whole row is the switch's
+ * label. */
 export function SwitchRow({
   label,
   checked,
@@ -133,7 +130,7 @@ export function SwitchRow({
       checked={checked}
       disabled={disabled}
       onChange={onChange}
-      label={<span className="t-label-s">{label}</span>}
+      label={<span className="t-compact-row-label">{label}</span>}
     />
   );
 }
@@ -152,7 +149,13 @@ export function SegmentedIconGroup<T extends string>({
   onSelect,
 }: {
   /** Icon options name themselves with `title`; worded ones show `label`. */
-  options: Array<{ key: T; Icon?: LucideIcon; label?: string; title?: string; active?: boolean }>;
+  options: Array<{
+    key: T;
+    Icon?: IconComponent;
+    label?: string;
+    title?: string;
+    active?: boolean;
+  }>;
   value?: T | null;
   ariaLabel: string;
   disabled?: boolean;
@@ -380,7 +383,7 @@ export function NumericField({
       className={
         bare ? "sp-numfield sp-numfield--bare" : "ui-fill ui-input ui-input--box sp-numfield"
       }
-      data-size={bare ? undefined : "md"}
+      data-density={bare ? undefined : "compact"}
     >
       {leading !== undefined && (
         <span
@@ -445,7 +448,7 @@ interface HexRowProps {
 }
 
 /** A colour on one line, as the frame's fill row (322:380): 40 tall on
- * surface/field, the swatch that opens the picker, the hex in Mono/S, and
+ * surface/field, the swatch that opens the picker, the hex in Caption/M, and
  * what follows it at the end. */
 export const HexRow = React.forwardRef<HTMLButtonElement, HexRowProps>(function HexRow(
   { swatch, swatchLabel, expanded, onSwatch, hex, text, hexLabel, disabled, onHex, children },

@@ -13,14 +13,12 @@ import { useFrameKeys } from "./useFrameKeys";
  *   or footer (its frames draw none). */
 export type PageKind = "scroll" | "self" | "bare";
 
-/** Main, holding one page (Brand Templates 6010:2066 and every product
- * frame of the ElevenLabs file; RULES.md section 10). At 1024 and wider the
- * header row (64 tall, a border/subtle hairline under it, the 36 Page
- * Header centred in it) sits at the top, the content under it and the
- * footer links at the foot, each the full width of Main with a 32 gutter
- * inside, and the three scroll together inside the frame. Below 1024 the
- * document scrolls, the page keeps its earlier gutters (--page-pad) and
- * the links follow the content.
+/** Main, holding one page (docs/design-system/patterns.md sections 1 and
+ * 2). At 1024 and wider the page header sits in the content's inset, 32
+ * from the top and 40 in from the sides, with the content 32 under it and
+ * the footer links at the foot, and the three scroll together inside the
+ * frame. Below 1024 the document scrolls, the page keeps its earlier
+ * gutters (--page-pad) and the links follow the content.
  *
  * The content is `.sp-page` with the page's own layout class and state, so
  * every page rule written against `.sp-page.sp-x` still matches. The
@@ -35,7 +33,8 @@ export function Page({
   layout,
   children,
 }: {
-  /** The page's header: the PageHeader primitive, in the header row. */
+  /** The page's header: the PageHeader primitive, at the top of the
+   * content's inset. */
   header?: React.ReactNode;
   kind?: PageKind;
   /** Terms of Service and Privacy Policy at Main's foot (4015:750). Off
@@ -44,7 +43,7 @@ export function Page({
   footer?: boolean;
   /** Mobile gutter model (2026-09): below 768 the page drops its horizontal
    *  padding so rails bleed to the screen edge, and the 16px gutter moves
-   *  onto the children (see .sp-page--bleed). Brand Templates only. */
+   *  onto the children (see .sp-page--bleed). Home only. */
   bleed?: boolean;
   /** The page's own column class and state, set on the content. */
   layout?: { className: string; state?: string };

@@ -1,5 +1,5 @@
 import React from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshIcon } from "@/app/components/icons";
 import type { PublicLinkFailure } from "@/lib/publicLink/client";
 import { Button } from "../components/primitives";
 
@@ -27,16 +27,15 @@ export function PublicLinkUnavailable({
   return (
     <div
       className="flex flex-col items-center justify-center text-center"
-      style={{ minHeight: "60vh", gap: "var(--space-xs)" }}
+      style={{ minHeight: "60vh", gap: "var(--space-12)" }}
     >
       <div style={{ maxWidth: 440 }}>
-        <h1 className="sp-page-title">{copy.title}</h1>
+        <h1 className="t-title-page" style={{ color: "var(--text-primary)" }}>
+          {copy.title}
+        </h1>
         <p
-          style={{
-            fontSize: "var(--type-label-size)",
-            color: "var(--text-secondary)",
-            marginTop: "var(--space-2xs)",
-          }}
+          className="t-body-m"
+          style={{ color: "var(--text-secondary)", marginTop: "var(--space-8)" }}
         >
           {copy.detail}
         </p>
@@ -44,9 +43,9 @@ export function PublicLinkUnavailable({
       {copy.retryable && onRetry && (
         <Button
           kind="primary"
-          icon={RefreshCw}
+          icon={RefreshIcon}
           onClick={onRetry}
-          style={{ marginTop: "var(--space-2xs)" }}
+          style={{ marginTop: "var(--space-8)" }}
         >
           Try again
         </Button>

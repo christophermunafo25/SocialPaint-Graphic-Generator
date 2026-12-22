@@ -151,6 +151,7 @@ function copyLook(src: ComposedField, s: number): Partial<ComposedField> {
       : undefined,
   );
   keep("opacity", src.opacity);
+  keep("blendMode", src.blendMode);
   keep("shape", src.shape);
   keep("strokeColor", src.strokeColor);
   keep("strokeWidthPx", scaled(src.strokeWidthPx));
@@ -214,6 +215,7 @@ const TEXT_LOOK: Array<keyof ComposedField> = [
   "textGradient",
   "cornerRadius",
   "opacity",
+  "blendMode",
   "effects",
   "plateColor",
   "platePaddingX",
@@ -225,6 +227,7 @@ const SHAPE_LOOK: Array<keyof ComposedField> = [
   "textGradient",
   "cornerRadius",
   "opacity",
+  "blendMode",
   "strokeColor",
   "strokeWidthPx",
   "strokeAlign",
@@ -235,18 +238,20 @@ const SHAPE_LOOK: Array<keyof ComposedField> = [
 const FRAME_LOOK: Array<keyof ComposedField> = [
   "cornerRadius",
   "opacity",
+  "blendMode",
   "effects",
   "objectFit",
   "maskUrl",
   "imageRect",
 ];
 const ARTWORK_LOOK: Array<keyof ComposedField> = [...FRAME_LOOK, "flipX", "flipY"];
-const LOGO_LOOK: Array<keyof ComposedField> = ["opacity", "effects"];
+const LOGO_LOOK: Array<keyof ComposedField> = ["opacity", "blendMode", "effects"];
 const ICON_LOOK: Array<keyof ComposedField> = [
   "vector",
   "colorHex",
   "textGradient",
   "opacity",
+  "blendMode",
   "effects",
   "flipX",
   "flipY",

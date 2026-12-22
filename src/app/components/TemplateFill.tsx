@@ -1,19 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { BrandKit, FieldValues, TemplateSchema } from "@/lib/types";
+import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
+import { filledIn, lineLimitErrors, withEntryFields } from "@/lib/templates/entryFields";
 import { requiredError } from "@/lib/templates/fieldCopy";
-import { mergeCaption } from "@/lib/caption";
+import { captionRuns, mergeCaption } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
-import { applyVariantToSchema, getVariant, hasVariants } from "@/lib/templates/variants";
+import {
+  applyVariantToSchema,
+  getVariant,
+  hasVariants,
+  variationColor,
+} from "@/lib/templates/variants";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ErrorState } from "./ErrorState";
 import { SchemaRenderer, type SchemaRendererHandle } from "./SchemaRenderer";
 import { ExportAssetError, type ExportOutcome } from "@/lib/render/exportPng";
 import { celebrate } from "@/lib/celebrate";
 import { openLinkedInComposer } from "@/lib/share/linkedin";
-import { Download } from "lucide-react";
+import { DownloadIcon } from "@/app/components/icons";
 import { DetailsPanel } from "./details/DetailsPanel";
+import { ActionBar } from "./mobile/ActionBar";
+import { useNarrowViewport } from "@/lib/viewport";
 import { Button, FooterLinks, Toast, focusFirstInvalid } from "./primitives";
+import { PublicFillView, type PublicHead } from "../public/PublicFillView";
 
 interface TemplateFillProps {
   template: TemplateSchema;
@@ -38,11 +47,13 @@ interface TemplateFillProps {
    * them off; the member path never does. */
   allowUploads?: boolean;
   /** Rendered in the panel above its buttons. The public page puts its
-   * resume note here. */
+   * status line here, "Saved on this device". */
   footer?: React.ReactNode;
   /** Where the form sits: the fill page in the app frame, which holds it to
    * the window, or the public link page, which scrolls. */
   variant?: "member" | "public";
+  /** The public page's head: whose page it is and its heading. */
+  head?: PublicHead;
 }
 
 type ToastKind = "downloaded" | "shared" | "error" | "linkedin" | "popup-blocked";
@@ -61,12 +72,13 @@ const TOAST_COPY: Record<ToastKind, string> = {
 /** THE fill surface (new brand, 2322:918; decision 9): the graphic on its
  * stage on the left, with Terms and Privacy under it, and the Details panel
  * on the right: Variation when the template has several, every member
- * field at once, then Caption, with Download PNG at the panel's foot. Once
+ * field at once, then Caption, with Download last in the form's flow (J64). Once
  * a file exists, Download again and Post to LinkedIn take its place.
  *
- * Used unchanged by the signed-in member page and by the public link page,
- * so a fix in one is a fix in both, and the PNG a stranger exports from a
- * link is byte-identical to the one a member exports from the library.
+ * The public link page draws the same state in its own layout
+ * (PublicFillView: the fill panel beside the graphic in a post), so a fix
+ * in one is a fix in both, and the PNG a stranger exports from a link is
+ * byte-identical to the one a member exports from the library.
  * Fillers change field CONTENT only; every guardrail the admin locked
  * travels with the schema and applies here regardless of who is filling. */
 export function TemplateFill({
@@ -80,11 +92,14 @@ export function TemplateFill({
   allowUploads = true,
   footer,
   variant: place = "member",
+  head,
 }: TemplateFillProps) {
   /** Variations (looks in the schema). The chosen one changes nothing about
    * the VALUES: they are keyed by fieldKey, which every variation shares,
    * so switching keeps every entry. */
   const multiLook = hasVariants(template);
+  /** Below 1024 Download is the Action bar's (Phone/Fill, 2054:544). */
+  const narrow = useNarrowViewport();
   const [variantId, setVariantId] = useState<string | null>(null);
   const look = getVariant(template, variantId);
   /** The schema as the chosen variation renders it: the form reads from
@@ -108,7 +123,7 @@ export function TemplateFill({
 
   // Fixed elements render on the graphic like any field, but nobody fills
   // them in. Image fields drop out too when the link has uploads off.
-  const formFields = useMemo(
+  const memberFields = useMemo(
     () =>
       (rendered.fields ?? []).filter(
         (f) =>
@@ -119,9 +134,21 @@ export function TemplateFill({
       ),
     [rendered, allowUploads],
   );
+  /** The inputs: a joined line is filled as its entries, one input each. */
+  const formFields = useMemo(() => withEntryFields(memberFields), [memberFields]);
+  /** The limit the form enforces: a bound type style's, else the field's
+   * own. An entry has its joined line's, which the entries share. */
+  const maxLengthFor = (field: TemplateField): number | undefined =>
+    resolveFieldStyle(field, brandKit).maxLength;
   const missingRequired = useMemo(
-    () => formFields.filter((f) => isRequiredField(f) && !values[f.fieldKey]),
-    [formFields, values],
+    () => formFields.filter((f) => isRequiredField(f) && !filledIn(memberFields, values, f)),
+    [formFields, memberFields, values],
+  );
+  /** A joined line whose entries run past its limit together. Said as
+   * the member types, and Download waits until they fit. */
+  const overLimit = useMemo(
+    () => lineLimitErrors(memberFields, values, (f) => resolveFieldStyle(f, brandKit).maxLength),
+    [memberFields, values, brandKit],
   );
 
   /** The caption follows the fields until the person types in it. */
@@ -138,24 +165,29 @@ export function TemplateFill({
     if (attempt > 0 && formRef.current) focusFirstInvalid(formRef.current);
   }, [attempt]);
   const errors = useMemo<Record<string, string | undefined>>(
-    () =>
-      checked ? Object.fromEntries(missingRequired.map((f) => [f.fieldKey, requiredError(f)])) : {},
-    [checked, missingRequired],
+    () => ({
+      ...(checked
+        ? Object.fromEntries(missingRequired.map((f) => [f.fieldKey, requiredError(f)]))
+        : {}),
+      ...overLimit,
+    }),
+    [checked, missingRequired, overLimit],
   );
 
   const [exporting, setExporting] = useState(false);
   /** A file exists: Download again, and Post to LinkedIn leads. */
   const [downloaded, setDownloaded] = useState(false);
-  const [toast, setToast] = useState<{ kind: ToastKind; detail?: string } | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
+  // n tells a repeat of the same message from the last one, so the Toast
+  // restarts its time (PROMPT.md section 7.2).
+  const [toast, setToast] = useState<{ kind: ToastKind; detail?: string; n: number } | null>(null);
+  const lastToast = useRef<{ kind: ToastKind; detail?: string } | null>(null);
   const rendererRef = useRef<SchemaRendererHandle>(null);
   const downloadRef = useRef<HTMLButtonElement>(null);
   /** Text at its minimum size that still doesn't fit: said under the
    * graphic; shortening the entry is the fix. */
   const [layoutWarnings, setLayoutWarnings] = useState<string[]>([]);
 
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-  // Download PNG gives way to Download again once a file exists: keep the
+  // The download button is replaced once a file exists: keep the
   // person's place by handing focus on to it.
   useEffect(() => {
     if (!downloaded) return;
@@ -164,21 +196,20 @@ export function TemplateFill({
   }, [downloaded]);
 
   const showToast = (kind: ToastKind, detail?: string) => {
-    window.clearTimeout(toastTimer.current);
-    setToast({ kind, detail });
-    toastTimer.current = window.setTimeout(
-      () => setToast(null),
-      kind === "error" || kind === "popup-blocked" ? 6000 : 4000,
-    );
+    setToast((prev) => ({ kind, detail, n: (prev?.n ?? 0) + 1 }));
   };
+  // The kind of the toast showing or leaving, so its region and its time
+  // hold while it eases out.
+  if (toast) lastToast.current = toast;
+  const toastKind = (toast ?? lastToast.current)?.kind;
 
   const setValue = (fieldKey: string, value: string) =>
     onValuesChange({ ...values, [fieldKey]: value });
 
-  /** A required field still empty: show the errors and take the person to
-   * the first one. Returns whether it did. */
+  /** A required field still empty, or a joined line too long: show the
+   * errors and take the person to the first one. Returns whether it did. */
   const sendToMissing = (): boolean => {
-    if (missingRequired.length === 0) return false;
+    if (missingRequired.length === 0 && Object.keys(overLimit).length === 0) return false;
     setChecked(true);
     setAttempt((n) => n + 1);
     return true;
@@ -219,11 +250,11 @@ export function TemplateFill({
     showToast(opened ? "linkedin" : "popup-blocked");
   };
 
-  // Download PNG looks disabled until every required field has a value, as
-  // drawn, but stays a stop in the tab order: pressed early, it says what
-  // is missing and takes the person there. While a file is being made the
-  // button keeps its place in the tab order too, and a press does nothing.
-  const incomplete = missingRequired.length > 0;
+  // Download always draws as the page's enabled primary (CJ,
+  // 2026-11-25): pressed before every required field has a value, it shows
+  // each missing field's error and takes the person to the first. Only
+  // while a file is being made is it aria-disabled; it keeps its place in
+  // the tab order then, and a press does nothing.
   const actions = downloaded ? (
     <>
       <Button
@@ -245,23 +276,62 @@ export function TemplateFill({
       ref={downloadRef}
       kind="primary"
       size="lg"
-      icon={Download}
+      icon={DownloadIcon}
       className="sp-details__grow"
       onClick={() => void handleDownload()}
-      aria-disabled={incomplete || exporting || undefined}
+      aria-disabled={exporting || undefined}
       aria-busy={exporting || undefined}
     >
-      {exporting ? "Generating…" : "Download PNG"}
+      {exporting ? "Generating…" : "Download"}
     </Button>
   );
 
+  const toastRegion = (
+    <div className="sp-fill-toast" aria-live={toastKind === "error" ? "assertive" : "polite"}>
+      <Toast
+        open={toast !== null}
+        message={toast ? (toast.detail ?? TOAST_COPY[toast.kind]) : undefined}
+        messageKey={toast?.n}
+        duration={toastKind === "error" || toastKind === "popup-blocked" ? 6000 : 4000}
+        onTimeout={() => setToast(null)}
+      />
+    </div>
+  );
+
+  if (place === "public") {
+    return (
+      <>
+        {toastRegion}
+        <PublicFillView
+          head={head ?? { workspace: null, heading: template.name }}
+          template={template}
+          paintSchema={paintSchema}
+          values={values}
+          brandKit={brandKit}
+          instrument={instrument}
+          variantId={variantId}
+          lookId={multiLook ? (look?.id ?? null) : null}
+          onSelectLook={setVariantId}
+          formFields={formFields}
+          lineFields={memberFields}
+          onValueChange={setValue}
+          maxLengthFor={maxLengthFor}
+          errors={errors}
+          caption={template.captionTemplate ? { value: shownCaption, onChange: setCaption } : null}
+          formRef={formRef}
+          rendererRef={rendererRef}
+          onWarnings={setLayoutWarnings}
+          layoutWarning={layoutWarnings[0] ?? null}
+          footerLead={footer}
+          actions={actions}
+        />
+      </>
+    );
+  }
+
   return (
     <>
-      {toast && (
-        <div className="sp-fill-toast" aria-live={toast.kind === "error" ? "assertive" : "polite"}>
-          <Toast message={toast.detail ?? TOAST_COPY[toast.kind]} />
-        </div>
-      )}
+      {toastRegion}
 
       <div className="sp-fill" data-place={place}>
         {/* The stage (2322:931), with Terms and Privacy under it, here and
@@ -314,11 +384,18 @@ export function TemplateFill({
 
         <DetailsPanel
           title="Details"
+          titleHidden
+          footerInFlow
           className="sp-fill__details"
           look={
             multiLook
               ? {
-                  options: (template.variants ?? []).map((v) => ({ id: v.id, label: v.name })),
+                  // Numbered, never named (D27), each shown by its dot.
+                  options: (template.variants ?? []).map((v, i) => ({
+                    id: v.id,
+                    label: `Variation ${i + 1}`,
+                    color: variationColor(template, v),
+                  })),
                   selectedId: look?.id ?? null,
                   onSelect: setVariantId,
                 }
@@ -327,14 +404,28 @@ export function TemplateFill({
           fields={formFields}
           values={values}
           onValueChange={setValue}
-          maxLengthFor={(field) => resolveFieldStyle(field, brandKit).maxLength}
+          maxLengthFor={maxLengthFor}
           errors={errors}
-          caption={template.captionTemplate ? { value: shownCaption, onChange: setCaption } : null}
+          caption={
+            template.captionTemplate
+              ? {
+                  value: shownCaption,
+                  onChange: setCaption,
+                  runs: caption === null ? captionRuns(template, values) : null,
+                }
+              : null
+          }
           formRef={formRef}
-          footerLead={footer}
-          footer={actions}
+          footerLead={narrow ? undefined : footer}
+          footer={narrow ? undefined : actions}
         />
       </div>
+      {narrow && (
+        <ActionBar label="Download">
+          {footer}
+          {actions}
+        </ActionBar>
+      )}
     </>
   );
 }

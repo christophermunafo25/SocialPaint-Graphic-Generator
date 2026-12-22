@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Check, Copy, Download, Pencil } from "lucide-react";
+import { CheckIcon, CopyIcon, DownloadIcon, PenIcon } from "@/app/components/icons";
 import { Button } from "./Button";
 import { cx, type DemoStateAttr } from "./cx";
 import { IconButton } from "./IconButton";
@@ -55,7 +55,7 @@ export function PreviewOverlay({
         {children}
         <span className="ui-preview__overlay" aria-hidden>
           <span className="ui-preview__edit">
-            <Pencil size={small ? 16 : 20} className="ui-icon" />
+            <PenIcon size={small ? 16 : 20} className="ui-icon" />
           </span>
         </span>
       </span>
@@ -74,7 +74,7 @@ export function PreviewOverlay({
             onClick={onEdit}
             className="ui-reset ui-preview__edit"
           >
-            <Pencil size={20} className="ui-icon" aria-hidden />
+            <PenIcon size={20} className="ui-icon" aria-hidden />
           </button>
         )}
       </div>
@@ -106,6 +106,15 @@ export interface ResultCardProps {
   downloadLabel?: string;
   /** A download is being made: Download is busy and takes no click. */
   downloadBusy?: boolean;
+  /** The card's art is new in this view, from a run it saw: once the art
+   * has decoded it develops in from a blur (PROMPT.md section 7.6). Read
+   * when the card mounts, so a revisit, a reload and a size switch show
+   * the art at once. */
+  arrive?: boolean;
+  /** Changes each time one of the card's downloads finishes without a
+   * failure. Once nothing is busy, the Download that was pressed shows the
+   * drawn check for CONFIRM_MS (PROMPT.md section 7.3). */
+  downloadedKey?: number;
   /** The shown draft's caption, as written. */
   caption?: string;
   /** The card's own Download, for every draft ("Download both"). Primary
@@ -121,7 +130,7 @@ export interface ResultCardProps {
 /**
  * Result card (Figma 2216:287): one turn's posts in the chat, 12 in and 16
  * between its rows. The top row holds the size switch on the left, then
- * the size, Edit and Download (Ghost Small); the stage (340, surface/field)
+ * the size, Edit and Download (Ghost Small); the stage (340, surface/stage)
  * shows the draft the switch picks; then its caption in Body/M, and the
  * footer: Copy caption (Neutral) and the card's Download (Primary).
  *
@@ -144,6 +153,8 @@ export function ResultCard({
   onDownload,
   downloadLabel = "Download",
   downloadBusy = false,
+  downloadedKey,
+  arrive = false,
   caption = "",
   downloadAll,
   description,
@@ -157,6 +168,43 @@ export function ResultCard({
   // against other text for a frame.
   if (copied !== null && copied !== caption) setCopied(null);
   const shown = copied !== null;
+
+  // The arrival: the art waits, unseen, until its images and fonts are
+  // ready, then develops in. Only the first art the card shows arrives.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [arrival, setArrival] = useState<"pending" | "playing" | null>(arrive ? "pending" : null);
+  useEffect(() => {
+    if (arrival !== "pending") return;
+    let alive = true;
+    const stage = stageRef.current;
+    const images = stage ? [...stage.querySelectorAll("img")] : [];
+    void Promise.all([
+      document.fonts?.ready,
+      ...images.map((img) =>
+        typeof img.decode === "function" ? img.decode().catch(() => undefined) : undefined,
+      ),
+    ]).then(() => {
+      if (alive) setArrival("playing");
+    });
+    return () => {
+      alive = false;
+    };
+  }, [arrival]);
+
+  // The download check: which Download was pressed, and whether its check
+  // shows. It waits until nothing on the card is busy, so Download both
+  // confirms once, after its last file.
+  const pressed = useRef<"one" | "all">("all");
+  const [confirmed, setConfirmed] = useState<"one" | "all" | null>(null);
+  const seenKey = useRef(downloadedKey);
+  const anyBusy = downloadBusy || Boolean(downloadAll?.busy);
+  useEffect(() => {
+    if (downloadedKey === seenKey.current || anyBusy) return;
+    seenKey.current = downloadedKey;
+    setConfirmed(pressed.current);
+    const t = window.setTimeout(() => setConfirmed(null), CONFIRM_MS);
+    return () => window.clearTimeout(t);
+  }, [downloadedKey, anyBusy]);
   const hasCaption = caption.trim().length > 0;
   const showSizes = Boolean(sizes && sizes.length >= 2 && onSelect);
 
@@ -192,7 +240,7 @@ export function ResultCard({
               ref={editRef}
               variant="ghost"
               size="sm"
-              icon={Pencil}
+              icon={PenIcon}
               label={editLabel}
               aria-current={selected || undefined}
               aria-describedby={description ? descriptionId : undefined}
@@ -203,18 +251,22 @@ export function ResultCard({
             <IconButton
               variant="ghost"
               size="sm"
-              icon={Download}
+              icon={confirmed === "one" ? CheckIcon : DownloadIcon}
               label={downloadLabel}
-              aria-busy={downloadBusy || undefined}
-              aria-disabled={downloadBusy || undefined}
+              busy={downloadBusy}
               onClick={() => {
-                if (!downloadBusy) onDownload();
+                if (downloadBusy) return;
+                pressed.current = "one";
+                setConfirmed(null);
+                onDownload();
               }}
             />
           )}
         </div>
       </div>
-      <div className="ui-result-card__stage">{art}</div>
+      <div ref={stageRef} className="ui-result-card__stage" data-arrive={arrival ?? undefined}>
+        {art}
+      </div>
       {/* `hidden`, not sr-only: Edit's aria-describedby still reads it, and
           browse mode does not hear it twice. */}
       {description && onEdit && (
@@ -226,19 +278,20 @@ export function ResultCard({
       {(hasCaption || downloadAll) && (
         <div className="ui-result-card__foot">
           {hasCaption && (
-            <Button kind="neutral" icon={shown ? Check : Copy} onClick={() => void copy()}>
+            <Button kind="neutral" icon={shown ? CheckIcon : CopyIcon} onClick={() => void copy()}>
               Copy caption
             </Button>
           )}
           {downloadAll && (
             <Button
               kind={downloadAll.lead === false ? "neutral" : "primary"}
-              icon={Download}
-              className="ui-result-card__download"
-              aria-busy={downloadAll.busy || undefined}
-              aria-disabled={downloadAll.busy || undefined}
+              icon={confirmed === "all" ? CheckIcon : DownloadIcon}
+              busy={downloadAll.busy}
               onClick={() => {
-                if (!downloadAll.busy) downloadAll.onClick();
+                if (downloadAll.busy) return;
+                pressed.current = "all";
+                setConfirmed(null);
+                downloadAll.onClick();
               }}
             >
               {downloadAll.label}
@@ -247,7 +300,7 @@ export function ResultCard({
         </div>
       )}
       <span className="sr-only" role="status">
-        {shown ? "Caption copied" : ""}
+        {shown ? "Caption copied" : confirmed ? "Downloaded" : ""}
       </span>
     </div>
   );
@@ -281,51 +334,60 @@ export function ResultCardSkeleton({ withSizes = true }: { withSizes?: boolean }
   return (
     <div className="ui-result-card" data-state="loading" aria-hidden>
       <div className="ui-result-card__top">
-        {withSizes ? <Skeleton shape="block" width={164} height={36} /> : <span />}
+        {withSizes ? (
+          <Skeleton shape="block" width={164} height="var(--size-control-md)" />
+        ) : (
+          <span />
+        )}
         <Skeleton width={120} />
       </div>
-      <Skeleton shape="block" height={340} />
+      <Skeleton shape="block" height={400} radius="lg" />
       <span className="ui-result-card__lines">
         <Skeleton height={10} width="100%" />
         <Skeleton height={10} width={420} />
       </span>
-      <div className="ui-result-card__foot" data-spread>
-        <Skeleton shape="block" width={138} height={36} radius="sm" />
-        <Skeleton shape="block" width={148} height={36} radius="sm" />
+      <div className="ui-result-card__foot">
+        <Skeleton shape="block" width={138} height="var(--size-control-md)" radius="control" />
+        <Skeleton shape="block" width={148} height="var(--size-control-md)" radius="control" />
       </div>
     </div>
   );
 }
 
-export interface LookTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "name"> {
-  /** The look's name ("Moss"). */
+export interface VariationTileProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "name"
+> {
+  /** The variation's name ("Moss"). */
   name: React.ReactNode;
-  /** The template drawn in this look. */
+  /** The template drawn in this variation. */
   thumbnail: React.ReactNode;
   selected?: boolean;
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Look tile (Figma 104:996): one look in the template chat's picker.
- * Hover rings the thumbnail in border/strong, selected in text/strong, and
- * keyboard focus draws focus/ring on the same pixels. The caller gives it
+/** Variation tile (21:327): one variation in the template chat's picker.
+ * Hover rings it 2 inside in border/strong, selected in text/primary, and
+ * keyboard focus draws focus/ring outside it. The caller gives it
  * its role (radio in the picker) and aria-checked. */
-export const LookTile = React.forwardRef<HTMLButtonElement, LookTileProps>(function LookTile(
-  { name, thumbnail, selected = false, className, type = "button", ...rest },
-  ref,
-) {
-  return (
-    <button
-      ref={ref}
-      type={type}
-      className={cx("ui-reset ui-look-tile", className)}
-      data-selected={selected || undefined}
-      {...rest}
-    >
-      <span className="ui-look-tile__ring">
-        <span className="ui-look-tile__thumb">{thumbnail}</span>
-      </span>
-      <span className="tu-label-s">{name}</span>
-    </button>
-  );
-});
+export const VariationTile = React.forwardRef<HTMLButtonElement, VariationTileProps>(
+  function VariationTile(
+    { name, thumbnail, selected = false, className, type = "button", ...rest },
+    ref,
+  ) {
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cx("ui-reset ui-variation-tile", className)}
+        data-selected={selected || undefined}
+        {...rest}
+      >
+        <span className="ui-variation-tile__ring">
+          <span className="ui-variation-tile__thumb">{thumbnail}</span>
+        </span>
+        <span className="t-label-s">{name}</span>
+      </button>
+    );
+  },
+);

@@ -1,4 +1,5 @@
 import React, {
+  createContext,
   forwardRef,
   useCallback,
   useEffect,
@@ -7,8 +8,10 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useContext,
 } from "react";
-import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import type { BlendMode, BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import { BLEND_MODES } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "./ErrorBoundary";
 import { useDataUrl } from "@/lib/render/useDataUrl";
 import { createCanvasMeasurer, fitText } from "@/lib/render/autoFit";
@@ -33,6 +36,7 @@ import {
 import { exportSchemaPng, renderSchemaBlob, type ExportOutcome } from "@/lib/render/exportPng";
 import { applyVariantToSchema, getVariant, hiddenFieldKeys } from "@/lib/templates/variants";
 import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emptyFields";
+import { memberValue } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
 import { gradientCss, radialGeometry } from "@/lib/render/gradient";
 import {
@@ -65,7 +69,7 @@ interface SchemaRendererProps {
   brandKit: BrandKit | null;
   /** Record open/download usage events (default true; builder previews pass false). */
   instrument?: boolean;
-  /** Optional overlay painted in canvas space (Template Builder field boxes).
+  /** Optional overlay painted in canvas space (Creator field boxes).
    * A function gets the layout's field rects (by field id, canvas px) and
    * the live scale, for chrome that sits on laid-out fields and keeps its
    * on-screen size (the chat's Missing markers). Never exported. */
@@ -89,7 +93,15 @@ interface SchemaRendererProps {
    * one while keeping its slot. Layout and painting read the same mode, so
    * measurement always agrees with what is painted and exported. */
   emptyFields?: EmptyFieldsMode;
+  /** Previews only: paint every image from a copy no longer than this on its
+   * long side (render/useDataUrl, loadPreviewUrl). Gallery cards set it so a
+   * phone never decodes full-size photos and 2x Figma layers for a
+   * thumbnail. Never set on a renderer that exports. */
+  previewImageEdge?: number;
 }
+
+/** The renderer's preview cap, for the image fields below it. */
+const PreviewImageEdge = createContext<number | undefined>(undefined);
 
 /** Renders ANY TemplateSchema onto a live-scaled canvas sized from
  * schema.canvasWidth/Height, using the coordinate/scale/export technique
@@ -106,6 +118,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
       onWarnings,
       variantId,
       emptyFields = "placeholder",
+      previewImageEdge,
     },
     ref,
   ) {
@@ -119,7 +132,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
      * the default it fell back to, never the id that was asked for. */
     const renderedVariantId = getVariant(source, variantId)?.id;
     const hiddenKeys = useMemo(() => hiddenFieldKeys(source, variantId), [source, variantId]);
-    const background = useDataUrl(schema.backgroundUrl || undefined);
+    const background = useDataUrl(schema.backgroundUrl || undefined, previewImageEdge);
     const backgroundDataUrl = background.dataUrl;
 
     // Live scale-to-fit, generalized from the reference's parentWidth/1440.
@@ -254,12 +267,15 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
     const canvasInner = innerShadowFrames(canvasEffects);
     const canvasNoise = noiseLayerCss(noiseEffects(canvasEffects));
 
-    return (
+    const tree = (
       <div
         ref={containerRef}
         className="relative w-full overflow-hidden"
         style={{
           aspectRatio: `${schema.canvasWidth} / ${schema.canvasHeight}`,
+          // A field with no letter-spacing of its own tracks at 0, never at
+          // the interface tracking of the element the graphic sits in.
+          letterSpacing: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -319,7 +335,8 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
               </div>
             )}
             {schema.fields.map((field) => {
-              const value = values[field.fieldKey];
+              // A joined line's value is its filled entries, joined.
+              const value = memberValue(field, values);
               // Left off (an empty optional field) or, in a chat, an empty
               // required one: nothing reaches the canvas or the export.
               if (
@@ -337,6 +354,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
                   templateId={schema.id}
                   rect={layout.fieldRects.get(field.id)}
                   fontSize={layout.fontSizes.get(field.id)}
+                  text={layout.texts.get(field.id)}
                 />
               );
             })}
@@ -355,6 +373,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
         </div>
       </div>
     );
+    return <PreviewImageEdge.Provider value={previewImageEdge}>{tree}</PreviewImageEdge.Provider>;
   },
 );
 
@@ -399,7 +418,21 @@ function boxStyle(field: TemplateField, rect?: Rect): React.CSSProperties {
     // Canvas layer order. Fields array order is the member FORM order; paint
     // order is zIndex (ties fall back to DOM order = form order).
     zIndex: field.zIndex ?? 0,
+    // Blend mode (J44) sits here, not on the content: a z-indexed box is its
+    // own stacking context, so a mode set inside it would blend with
+    // nothing. Here it mixes with everything below it on the canvas, which
+    // isolates itself so nothing outside the graphic joins in.
+    mixBlendMode: blendModeCss(field.blendMode),
   };
+}
+
+/** The CSS mix-blend-mode for a field's blend mode, or undefined at Normal.
+ * Stored values are read, not trusted: anything outside the five is
+ * Normal. Shared with the builder's interaction boxes. */
+export function blendModeCss(mode: unknown): React.CSSProperties["mixBlendMode"] {
+  return typeof mode === "string" && (BLEND_MODES as readonly string[]).includes(mode)
+    ? (mode as BlendMode)
+    : undefined;
 }
 
 /** Appearance base for a field's content: fills the positioning parent (the
@@ -473,6 +506,9 @@ interface FieldBoxProps {
   /** Text size from the layout pass (reflects shrinkToFit). Absent → the
    * field computes its own, renderer-identical. */
   fontSize?: number;
+  /** The string the layout pass measured (member text may keep its last two
+   * words together). Absent → renderedText, as the host has no pass. */
+  text?: string;
 }
 
 /** Positioning wrapper (boxStyle) around the field's visual content. The
@@ -487,6 +523,7 @@ export function FieldBox({
   brandKit,
   rect,
   fontSize,
+  text,
   templateId,
 }: FieldBoxProps & { templateId?: string }) {
   return (
@@ -497,7 +534,13 @@ export function FieldBox({
         resetKeys={[field, value]}
         fallback={() => <FieldCrashFallback width={field.width} height={field.height} />}
       >
-        <FieldBoxContent field={field} value={value} brandKit={brandKit} fontSize={fontSize} />
+        <FieldBoxContent
+          field={field}
+          value={value}
+          brandKit={brandKit}
+          fontSize={fontSize}
+          text={text}
+        />
       </ErrorBoundary>
     </div>
   );
@@ -507,7 +550,13 @@ export function FieldBox({
  * parent sized to field.width × field.height. The builder hosts this inside
  * its screen-space interaction boxes so content moves with the box during
  * drags — no second source of truth, no catch-up jump on release. */
-export function FieldBoxContent({ field: authored, value, brandKit, fontSize }: FieldBoxProps) {
+export function FieldBoxContent({
+  field: authored,
+  value,
+  brandKit,
+  fontSize,
+  text,
+}: FieldBoxProps) {
   // Every colour the field paints held to the palette when the brand forbids
   // off-palette colour; the field itself otherwise.
   const field = useMemo(() => enforceFieldPalette(authored, brandKit), [authored, brandKit]);
@@ -525,7 +574,15 @@ export function FieldBoxContent({ field: authored, value, brandKit, fontSize }: 
     // keeps an imported full-bleed photo visible after Fixed is turned off.
     return <ImageFieldBox field={field} value={effective || field.staticValue} />;
   }
-  return <TextFieldBox field={field} value={effective} brandKit={brandKit} fontSize={fontSize} />;
+  return (
+    <TextFieldBox
+      field={field}
+      value={effective}
+      brandKit={brandKit}
+      fontSize={fontSize}
+      text={text}
+    />
+  );
 }
 
 /** Above any field's zIndex: canvas noise covers the whole graphic. */
@@ -539,14 +596,31 @@ const overlayBase: React.CSSProperties = {
 };
 
 /** Inner shadows and noise drawn over a box-shaped element's content,
- * clipped to its corner radius. Null when there is neither. */
+ * clipped to its corner radius. Null when there is neither.
+ *
+ * An inner shadow's frame with no blur has no filter of its own, so it is
+ * a plain positioned layer, and Safari before 26 drew it whole, outside the
+ * box, when the element above it carried a drop shadow or a blur, as a rect
+ * shape does (WebKit bug 219520, the fault WRAPPED_IMAGE_BOX answers for a
+ * photo). An overlay that holds such a frame is its own stacking context,
+ * so the frame paints inside this layer, which clips. A blurred frame is
+ * clipped when its own filter is applied and needs nothing. */
 function BoxOverlay({ effects, radius }: { effects: FieldEffect[]; radius?: CornerRadius }) {
   const frames = innerShadowFrames(effects, radius);
   const noise = noiseLayerCss(noiseEffects(effects));
   if (!frames.length && !noise) return null;
   const r = radius ? `${radius.tl}px ${radius.tr}px ${radius.br}px ${radius.bl}px` : undefined;
+  const holdsPlainFrame = frames.some((frame) => frame.filter === undefined);
   return (
-    <div style={{ ...overlayBase, overflow: "hidden", borderRadius: r, ...(noise ?? {}) }}>
+    <div
+      style={{
+        ...overlayBase,
+        overflow: "hidden",
+        ...(holdsPlainFrame ? { isolation: "isolate" } : {}),
+        borderRadius: r,
+        ...(noise ?? {}),
+      }}
+    >
       {frames.map((frame, i) => (
         <div key={i} style={frame} />
       ))}
@@ -890,13 +964,21 @@ function RadialGradientDef({
   );
 }
 
-function TextFieldBox({ field, value, brandKit, fontSize: layoutFontSize }: FieldBoxProps) {
+function TextFieldBox({
+  field,
+  value,
+  brandKit,
+  fontSize: layoutFontSize,
+  text: layoutText,
+}: FieldBoxProps) {
   // Brand rules engine: properties defined by the bound type style win.
   const style = resolveFieldStyle(field, brandKit);
   // Fixed elements ARE the graphic: their content (falling back to the label)
   // always paints at full strength — the dimmed treatment is only for
   // placeholders a member has yet to fill.
-  const text = renderedText(field, value);
+  // The layout pass's string when it ran, so painting and measuring share
+  // one string (member text may keep its last two words together).
+  const text = layoutText ?? renderedText(field, value);
   const atFullStrength = Boolean(value) || Boolean(field.static);
   // The layout pass owns the size when it ran (identical math, plus
   // shrinkToFit for grouped stacks); the inline computation remains for
@@ -1015,11 +1097,12 @@ function TextFieldBox({ field, value, brandKit, fontSize: layoutFontSize }: Fiel
 }
 
 /** An image field's clipping box when an effects wrapper holds it. It is its
- * own stacking context so that the positioned layers inside it (a cropped
- * image, an inner shadow's frame that has no blur) paint inside the box's
- * layer. Safari before 26 stops clipping the layers it paints straight from
- * an element whose filter moves pixels (the wrapper's drop shadow or blur),
- * and drew them whole, over the frame and its corners (WebKit bug 219520). */
+ * own stacking context so that a cropped image, which is positioned and so
+ * a layer of its own, paints inside the box's layer. Safari before 26 stops
+ * clipping the layers it paints straight from an element whose filter moves
+ * pixels (the wrapper's drop shadow or blur), and drew the crop whole, over
+ * the frame and its corners (WebKit bug 219520). An inner shadow's frame
+ * with no blur is such a layer too; BoxOverlay keeps that one in. */
 const WRAPPED_IMAGE_BOX: React.CSSProperties = {
   width: "100%",
   height: "100%",
@@ -1034,12 +1117,13 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
   // so a raw Storage URL here exports as a hole in an otherwise fine
   // graphic, with a success message. Admin artwork arrives as a URL; member
   // uploads are already data URLs and pass straight through.
-  const image = useDataUrl(value || undefined);
+  const previewEdge = useContext(PreviewImageEdge);
+  const image = useDataUrl(value || undefined, previewEdge);
   // The alpha mask rides the same data-URL pipeline as the image itself —
   // html-to-image can no more fetch a remote mask than a remote photo. While
   // the field paints an image, a loading/failed mask gates the export too:
   // exporting the photo unmasked would be the wrong shape, silently.
-  const mask = useDataUrl(field.maskUrl || undefined);
+  const mask = useDataUrl(field.maskUrl || undefined, previewEdge);
   const status = !value
     ? undefined
     : image.failed || (field.maskUrl ? mask.failed : false)

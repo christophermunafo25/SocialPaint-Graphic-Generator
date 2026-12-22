@@ -135,6 +135,13 @@ export interface TemplateFieldRow {
   vector?: import("../../types").FieldVector | null;
   /** Migration 0050 (image placement). Optional for the same reason. */
   image_rect?: import("../../types").ImageRect | null;
+  /** Migration 0054 (J44). Optional: a row read before the columns exist
+   * has neither key. */
+  blend_mode?: import("../../types").BlendMode | null;
+  constraints?: import("../../types").FieldConstraints | null;
+  /** Migration 0055 (joined lines). Optional for the same reason. */
+  entries?: import("../../types").FieldEntry[] | null;
+  joiner?: string | null;
   plate_color: string | null;
   plate_padding_x: number | null;
   plate_padding_y: number | null;
@@ -204,6 +211,10 @@ export const toTemplateField = (r: TemplateFieldRow): TemplateField => ({
   effects: opt(r.effects),
   vector: opt(r.vector),
   imageRect: opt(r.image_rect),
+  blendMode: opt(r.blend_mode),
+  constraints: opt(r.constraints),
+  entries: opt(r.entries),
+  joiner: opt(r.joiner),
   plateColor: opt(r.plate_color),
   platePaddingX: opt(r.plate_padding_x) === undefined ? undefined : Number(r.plate_padding_x),
   platePaddingY: opt(r.plate_padding_y) === undefined ? undefined : Number(r.plate_padding_y),
@@ -265,6 +276,10 @@ export const fieldToRow = (
   ...(f.effects !== undefined && { effects: f.effects }),
   ...(f.vector !== undefined && { vector: f.vector }),
   ...(f.imageRect !== undefined && { image_rect: f.imageRect }),
+  ...(f.blendMode !== undefined && { blend_mode: f.blendMode }),
+  ...(f.constraints !== undefined && { constraints: f.constraints }),
+  ...(f.entries !== undefined && { entries: f.entries }),
+  ...(f.joiner !== undefined && { joiner: f.joiner }),
   plate_color: f.plateColor ?? null,
   plate_padding_x: f.platePaddingX ?? null,
   plate_padding_y: f.platePaddingY ?? null,

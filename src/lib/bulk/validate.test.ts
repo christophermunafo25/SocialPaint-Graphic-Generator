@@ -228,3 +228,117 @@ describe("checkRows — the look column", () => {
     expect(out[0].values).toEqual({ name: "Ada" });
   });
 });
+
+describe("checkRows — stacks", () => {
+  it("accepts a longer first pill that pushes its neighbour along a row", () => {
+    // CJ's row: two plated pills in a horizontal stack, 12px apart. "Part
+    // time contractor" outgrows its 208px pill, and the stack pushes the
+    // second one along instead.
+    const pill = (over: Partial<TemplateField>) =>
+      mkField({
+        y: 107,
+        height: 54,
+        fontSizePx: 32,
+        lineHeight: 1.25,
+        textSizing: "shrink",
+        align: "center",
+        plateColor: "#F2F3F0",
+        platePaddingY: 16,
+        ...over,
+      });
+    const type = pill({ fieldKey: "type", label: "Type", x: 123, width: 208, platePaddingX: 32 });
+    const where = pill({
+      fieldKey: "where",
+      label: "Where",
+      x: 343,
+      width: 290,
+      platePaddingX: 33,
+    });
+    const stacked = {
+      fields: [type, where],
+      layoutGroups: [
+        {
+          id: "row",
+          name: "Row",
+          mode: "stack" as const,
+          direction: "horizontal" as const,
+          gap: 12,
+          anchor: "start" as const,
+          align: "start" as const,
+          x: 123,
+          y: 98,
+          crossSize: 72,
+          children: ["type", "where"],
+        },
+      ],
+      canvasWidth: 953,
+      canvasHeight: 267,
+    };
+    const loose = { ...stacked, layoutGroups: undefined };
+    const rowOf = (s: typeof stacked | typeof loose, first: string) =>
+      checkRows(s, null, [[first, "Chicago/Remote"]], ["type", "where"], measure)[0];
+    const problemsOf = (s: typeof stacked | typeof loose, first: string) =>
+      rowOf(s, first).problems.map((p) => p.kind);
+    expect(problemsOf(stacked, "Part time contractor")).toEqual([]);
+    // 28 characters need a 512px plate, and the row still ends at 937 of 953.
+    expect(problemsOf(stacked, "Part time contractor, nights")).toEqual([]);
+    // Outside a stack the pill is held to the room it has. Centred, with
+    // the second pill beside it, that is its own 208px: "Full Time" paints
+    // exactly that, and "Part time contractor" would paint 384 wide over
+    // the second pill. The row is refused with the budget of that room.
+    expect(problemsOf(loose, "Full Time")).toEqual([]);
+    expect(rowOf(loose, "Part time contractor").problems).toEqual([
+      { kind: "overflows", fieldKey: "type", label: "Type", characterBudget: 9 },
+    ]);
+  });
+});
+
+describe("checkRows — a joined line", () => {
+  // Title and Organization fill one line, "Title, Organization".
+  const role = (over: Partial<TemplateField> = {}) =>
+    mkField({
+      fieldKey: "role",
+      label: "Role",
+      textSizing: "shrink",
+      width: 4000,
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization", optional: true },
+      ],
+      ...over,
+    });
+  const check = (field: TemplateField, row: string[]) =>
+    checkRows(schema([field]), null, [row], ["title", "organization"], measure)[0];
+
+  it("fills a value per entry and requires only the required entries", () => {
+    expect(check(role(), ["CEO", ""])).toMatchObject({
+      ok: true,
+      values: { title: "CEO", organization: "" },
+    });
+    expect(check(role(), ["", "Acme"]).problems).toEqual([
+      { kind: "missing_required", fieldKey: "title", label: "Title" },
+    ]);
+  });
+
+  it("holds the entries together to the line's limit, joiner included", () => {
+    const limited = role({ maxLength: 20 });
+    expect(check(limited, ["Founder", "Acme Studio"]).ok).toBe(true); // 20
+    expect(check(limited, ["Founder", "Acme Studios"]).problems).toEqual([
+      {
+        kind: "too_long",
+        fieldKey: "role",
+        label: "Title and Organization",
+        max: 20,
+        actual: 21,
+        together: true,
+      },
+    ]);
+  });
+
+  it("measures the joined line and names its entries when it overflows", () => {
+    const narrow = role({ width: 400 });
+    expect(
+      check(narrow, ["Chief executive officer", "Acme Corporation International"]).problems,
+    ).toMatchObject([{ kind: "overflows", fieldKey: "role", label: "Title and Organization" }]);
+  });
+});

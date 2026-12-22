@@ -31,7 +31,7 @@ function NavContent({
   );
 }
 
-/** Nav item (Figma 2213:109): a 36 row with an icon and a label on
+/** Nav item (Figma 2213:109): a 32 row with an icon and a label on
  * text/secondary. Hover lifts both to text/primary over state/hover;
  * Selected holds text/primary over state/selected. */
 export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(function NavItem(
@@ -97,11 +97,16 @@ export const SettingsRailItem = React.forwardRef<HTMLElement, SettingsRailItemPr
 );
 
 export interface AvatarProps {
-  /** One or two letters. */
+  /** One or two letters. They show until a photo loads, and instead of
+   * one that fails. */
   initials: string;
-  /** Small 28, Medium 36, Large 44. Every avatar the screens place is
-   * Medium. */
-  size?: "sm" | "md" | "lg";
+  /** A fetchable photo URL (sign storage references first, as
+   * PersonAvatar does). It fills the circle over the initials. */
+  photo?: string | null;
+  /** Small 24, Medium 30, Large 36, Extra large 64. Every avatar the
+   * screens place is Medium, but member rows (Large) and the photo in
+   * Settings, Account (Extra large). */
+  size?: "sm" | "md" | "lg" | "xl";
   /** Square is the workspace tile. */
   shape?: "circle" | "square";
   /** The name it stands for, when nothing beside it says so. Without it the
@@ -110,19 +115,46 @@ export interface AvatarProps {
   className?: string;
 }
 
-const AVATAR_TEXT = { sm: "t-label-xs", md: "t-label-s", lg: "t-label-m" } as const;
+const AVATAR_TEXT = {
+  sm: "t-label-xs",
+  md: "t-label-xs",
+  lg: "t-label-m",
+  xl: "t-title-section",
+} as const;
 
-/** Avatar (Figma 2212:214): initials on surface/sunken with a hairline
- * edge, in Label/XS, Label/S or Label/M by size. */
-export function Avatar({ initials, size = "md", shape = "circle", label, className }: AvatarProps) {
+/** Avatar (Figma 7:287): initials on surface/sunken with a hairline edge,
+ * in Label/XS at 24 and 30, Label/M at 36 and Title/Section at 64. A photo
+ * fills the circle inside the edge; until it loads, or if it fails, the
+ * initials show. */
+export function Avatar({
+  initials,
+  photo,
+  size = "md",
+  shape = "circle",
+  label,
+  className,
+}: AvatarProps) {
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const showPhoto = !!photo && failed !== photo;
   return (
     <span
       className={cx("ui-avatar", className)}
       data-size={size}
       data-shape={shape}
+      data-photo={showPhoto ? "" : undefined}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       <span className={AVATAR_TEXT[size]}>{initials}</span>
+      {showPhoto && (
+        <img
+          className="ui-avatar__photo"
+          src={photo}
+          alt=""
+          draggable={false}
+          decoding="async"
+          onError={() => setFailed(photo)}
+        />
+      )}
     </span>
   );
 }

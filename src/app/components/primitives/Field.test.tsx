@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Link } from "lucide-react";
+import { LinkIcon } from "@/app/components/icons";
 import { Field, Input, TextArea, focusFirstInvalid } from "./Field";
 import { Search } from "./Search";
 import { SearchField } from "./SearchField";
@@ -72,24 +72,33 @@ describe("focusFirstInvalid", () => {
 });
 
 describe("Input", () => {
-  it("is Medium unless told otherwise", () => {
+  it("is Default unless told otherwise", () => {
     render(
       <>
         <Input aria-label="Name" />
-        <Input aria-label="City" size="sm" />
-        <Input aria-label="Email" size="lg" />
+        <Input aria-label="City" density="compact" />
+        <Input aria-label="Email" density="touch" />
       </>,
     );
-    expect(screen.getByLabelText("Name").dataset.size).toBe("md");
-    expect(screen.getByLabelText("City").dataset.size).toBe("sm");
-    expect(screen.getByLabelText("Email").dataset.size).toBe("lg");
+    expect(screen.getByLabelText("Name").dataset.density).toBe("default");
+    expect(screen.getByLabelText("City").dataset.density).toBe("compact");
+    expect(screen.getByLabelText("Email").dataset.density).toBe("touch");
+  });
+
+  it("with a prefix and a suffix, sits in a box and keeps them out of its name", () => {
+    render(<Input aria-label="X" prefix="X" suffix="px" density="compact" />);
+    const input = screen.getByRole("textbox", { name: "X" });
+    const box = input.closest(".ui-input--box") as HTMLElement;
+    expect(box.dataset.density).toBe("compact");
+    expect(box.textContent).toBe("Xpx");
+    expect(box.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
   });
 
   it("with an icon, sits in a box and still takes its ref and attributes", () => {
     const ref = React.createRef<HTMLInputElement>();
     const { container } = render(
       <Field label="Link" error="Use a full address.">
-        <Input ref={ref} icon={Link} className="mine" placeholder="acme.com" />
+        <Input ref={ref} icon={LinkIcon} className="mine" placeholder="acme.com" />
       </Field>,
     );
     const input = screen.getByLabelText("Link");
@@ -219,5 +228,29 @@ describe("Upload", () => {
     Object.defineProperty(drop, "dataTransfer", { value: { files: [file], types: ["Files"] } });
     screen.getByRole("button").dispatchEvent(drop);
     expect(onDropFile).toHaveBeenCalledWith(file);
+  });
+});
+
+describe("TextArea copy", () => {
+  it("draws a Small Ghost copy button inside the box, and Field still labels the text", async () => {
+    const onCopy = vi.fn();
+    const { container, rerender } = render(
+      <Field label="Caption">
+        <TextArea defaultValue="Hello" copy={{ label: "Copy caption", onCopy }} />
+      </Field>,
+    );
+    const area = screen.getByLabelText("Caption");
+    expect(area.tagName.toLowerCase()).toBe("textarea");
+    const button = screen.getByRole("button", { name: "Copy caption" });
+    expect(button.getAttribute("data-variant")).toBe("ghost");
+    expect(button.getAttribute("data-size")).toBe("sm");
+    await userEvent.click(button);
+    expect(onCopy).toHaveBeenCalledTimes(1);
+    rerender(
+      <Field label="Caption">
+        <TextArea defaultValue="Hello" copy={{ label: "Copy caption", onCopy, copied: true }} />
+      </Field>,
+    );
+    expect(container.querySelector(".ui-icon-slot__check")).not.toBeNull();
   });
 });

@@ -1,6 +1,8 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { TemplateField } from "@/lib/types";
-import { Chip, Field, TextArea } from "../primitives";
+import { joinedEntries } from "@/lib/templates/joinedLine";
+import { lineName, withEntryFields } from "@/lib/templates/entryFields";
+import { CONFIRM_MS, Chip, Field, TextArea } from "../primitives";
 
 interface CaptionEditorProps {
   value: string;
@@ -31,7 +33,26 @@ export function CaptionEditor({ value, fields, onChange }: CaptionEditorProps) {
     });
   };
 
-  const taggable = fields.filter((f) => f.type !== "image" && !f.static);
+  // A joined line offers its whole line and then each entry on its own.
+  const taggable = fields
+    .filter((f) => f.type !== "image" && !f.static)
+    .flatMap((f) => (joinedEntries(f) ? [f, ...withEntryFields([f])] : [f]));
+
+  // The caption's copy button (Publish template, 6072:3977): the check holds
+  // for CONFIRM_MS, and a denied write claims nothing.
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      return;
+    }
+    setCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), CONFIRM_MS);
+  };
 
   return (
     <div className="sp-caption-editor">
@@ -41,13 +62,20 @@ export function CaptionEditor({ value, fields, onChange }: CaptionEditorProps) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Join us in congratulating {name}"
+          copy={
+            value.trim() ? { label: "Copy caption", onCopy: () => void copy(), copied } : undefined
+          }
         />
       </Field>
       {taggable.length > 0 && (
         <div className="sp-caption-editor__tags" role="group" aria-label="Insert a field">
           {taggable.map((f) => (
-            <Chip key={f.id} aria-label={`Insert ${f.label}`} onClick={() => insertTag(f.fieldKey)}>
-              {f.label}
+            <Chip
+              key={f.id}
+              aria-label={`Insert ${lineName(f)}`}
+              onClick={() => insertTag(f.fieldKey)}
+            >
+              {lineName(f)}
             </Chip>
           ))}
         </div>

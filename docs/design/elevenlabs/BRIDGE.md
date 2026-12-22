@@ -1,6 +1,8 @@
 # ElevenLabs: the bridge
 
-Every name that was added, changed, moved or removed between the new-brand export and the ElevenLabs export, and every component change, so a phase can tell a deliberate change from a regression. The new-brand bridge (`docs/design/new-brand/BRIDGE.md`) still holds the names from before that program, and both bridges empty out in Phase E9.
+Phase E9 deleted `src/styles/legacy-bridge.css` (2026-11-23). Every older name it pointed at a token is now read as that token, and the `.tu-*` classes are gone. The tables below are the record of what moved.
+
+Every name that was added, changed, moved or removed between the new-brand export and the ElevenLabs export, and every component change, so a phase can tell a deliberate change from a regression. The new-brand bridge (`docs/design/new-brand/BRIDGE.md`) records the names from before that program, and Phase E9 deleted the stylesheet both of them fed.
 
 ## 1. The source
 
@@ -157,6 +159,8 @@ Fixed in the file while this kit was written, so a phase reading it sees the fix
 | Added an Outline style to Icon Button | `2206:686`, Style=Outline, ten variants | Add `"outline"` to `IconButtonProps["variant"]` and a `[data-variant="outline"]` block in `.ui-iconbtn` (Phase E1, built) |
 | Added a Size property to Search Field | `50:62`, Size=Large 46 and Medium 36 | Add `size?: "lg" \| "md"` to `SearchFieldProps` (Phase E1, built) |
 | Fields rest with a hairline and hover with a darker one | Input, Select, Text Area, Upload | `.ui-input`, `.ui-select`, `.ui-upload` borders (Phase E1, built) |
+| Field labels sit 2 in from the control's edges | Label row `6101:642`, `6095:1260` | `.ui-field__row` padding (Phase E8, built; reaches every Field) |
+| Option Tile is 44 tall, 12 by 16 in, on `radius/md`, its description 8 under its label | `257:4145`, `6101:967` | `.ui-option-tile` (Phase E8, built) |
 | Button and Icon Button icons follow their label color | `2206:542`, `2206:686` | Check each kind and the disabled state (Phase E1, built) |
 | Nav Item icons and labels sit on `--text-secondary` at rest | `2213:109` | Already built so in `.ui-nav-item`. Phase E1 checked it against the board (no change) |
 | Chip and Badge on `--radius-chip`, Tag on `--radius-tag` | `2212:187`, `2212:130`, `2212:143` | `.ui-chip`, `.ui-badge`, `.ui-tag` (Phase E1, built) |
@@ -164,25 +168,25 @@ Fixed in the file while this kit was written, so a phase reading it sees the fix
 | Search rests with a hairline | `2207:455` | `.ui-input--box` inside `Search` (Phase E1, built) |
 | Page Header leads with the area icon and names the page in Label/M | `4015:764` | `PageHeader` gains an `icon` prop, and the title kind sets Label/M on `--text-secondary` (Phase E2, built) |
 | Generate Start gains a header row | `6023:3097` | `generate/GeneratePage.tsx` passes a `PageHeader` (Phase E2, built) |
-| The builder editor's bar becomes the 64 header row | `6072:3662` | `builder/TemplateBuilder.tsx` (Phase E5) |
+| The builder editor's bar becomes the 64 header row | `6072:3662` | `builder/TemplateBuilder.tsx` (Phase E5, built) |
 | Field holds a Medium control | `4015:628` | Already the default: `Field` passes its control through and `Input`, `Select` and `Search` default to Medium. Phase E1 set the label 12 over the control (built) |
-| The filled Text Area carries a copy button | `2207:298` | Where generated captions show (Phase E4) |
-| Composer · Inline is the Composer | `6024:218` | `chat/ChatComposer.tsx` (Phase E4) |
-| The v2 Composer is retired | `2216:222`, deleted | Its layout goes in Phase E4 |
-| `LookTile` becomes `VariationTile` | `2216:315` | `primitives/Previews.tsx`, `.ui-look-tile` to `.ui-variation-tile` (Phase E4) |
+| The filled Text Area carries a copy button | `2207:298` | `TextArea` gains `copy`, set by the Details panel's caption on the fill page, in Generate's editor and in the Template Builder's preview (Phase E4, built), and Publish template's caption (Phase E5, built) |
+| Composer · Inline is the Composer | `6024:218` | `chat/ChatComposer.tsx` (Phase E4, built) |
+| The v2 Composer is retired | `2216:222`, deleted | Its layout went in Phase E4 (built) |
+| `LookTile` becomes `VariationTile` | `2216:315` | `primitives/Previews.tsx`, `.ui-look-tile` to `.ui-variation-tile` (Phase E4, built) |
 | The Sidebar runs flush with the Logo and Outline buttons | `2218:679` | `Sidebar.tsx`, `src/styles/shell.css` (Phase E2, built) |
-| Template, Builder Template, Recent and History Cards on `--surface-card` | `4018:129`, `4018:156`, `4018:183`, `4018:1728` | `.sp-tcard`, `.sp-gen-card`, `.sp-tbcard` (Phase E1, so no card vanishes on the white page) |
-| Platform Chip is 46 on `--radius-chip` with a `--radius-tile` logo tile | `53:96` | `.ui-platform-chip` (Phase E3) |
-| Logo Card grounds on the plates | `4018:1794` | `admin/brand/LogosDetail.tsx` already reads `--plate-*` (Phase E6) |
+| Template, Builder Template, Recent and History Cards on `--surface-card` | `4018:129`, `4018:156`, `4018:183`, `4018:1728` | `.sp-tcard`, `.sp-gen-card`, `.sp-tbcard` (Phase E1, so no card vanishes on the white page). Since 2026-11-24, on CJ's word, they and Brand Studio's cards are white in Light with a thin `--border-card` edge and `--elevation-card`, and the ones you click as a whole grow to 1.01 on hover (since 2026-11-25; the edge no longer changes) and press to 0.98. The four components in the file do not draw them yet |
+| Platform Chip is 46 on `--radius-chip` with a `--radius-tile` logo tile (since 2026-11-25 it is 36 on `--radius-sm` with no tile, and keeps its fill and hairline edge, CJ) | `53:96` | `.ui-platform-chip` (Phase E3, built) |
+| Logo Card grounds on the plates | `4018:1794` | `admin/brand/LogosDetail.tsx` reads `--plate-*`, and the card moves to `--surface-card` (Phase E6, built) |
 | Segmented Control gains the liquid selection | `2211:213`, Foundations › Interactions `6262:353` | `.ui-segmented` and `SegmentedControl` in `primitives/Toggles.tsx`, after `reference/liquid-selection.html` (Phase E1, built) |
 | The lockup is CJ's update, on `--logo-ink` | `6243:8529` | `BrandMark.tsx` (Phase E2, built) |
-| The Toast eases in and out and owns a timer that pauses | `2213:213`, Foundations › Interactions `6262:353` | `Toast` gains `open`, `duration` and `onTimeout`, and `.ui-toast` its transitions. `admin/brand/kitPlumbing.ts` and `admin/settings/settingsToast.tsx` pass 5000 and 4000 in place of their own `setTimeout` (Phase E1, built). The other four callers move their timers onto it in their own phases, `TemplateFill.tsx` (Phase E3), `generate/EditorPanel.tsx` and `generate/GeneratePage.tsx` (Phase E4) and `admin/AdminTemplates.tsx` (Phase E5) |
+| The Toast eases in and out and owns a timer that pauses | `2213:213`, Foundations › Interactions `6262:353` | `Toast` gains `open`, `duration` and `onTimeout`, and `.ui-toast` its transitions. `admin/brand/kitPlumbing.ts` and `admin/settings/settingsToast.tsx` pass 5000 and 4000 in place of their own `setTimeout` (Phase E1, built). The other four callers move their timers onto it in their own phases, `TemplateFill.tsx` (Phase E3, built), `generate/EditorPanel.tsx` and `generate/GeneratePage.tsx` (Phase E4, built) and `admin/AdminTemplates.tsx` (Phase E5, built), and the builder editor's notices in `builder/TemplateBuilder.tsx` (Phase E5, built) |
 | Button and Icon Button swap icons with a drawn check, and show a spinner past 400 ms when busy | `2206:542`, `2206:686` | An icon slot in `Button` and `IconButton`, a `busy` prop, and `CONFIRM_MS` in place of the two `COPIED_MS` (Phase E1, built) |
 | The Checkbox's mark draws in | `2211:148` | `CheckMark` in `primitives/Toggles.tsx` renders both paths, `.ui-check__mark` (Phase E1, built) |
 | Buttons, icon buttons, Send and chips shrink while pressed | `2206:542`, `2206:686`, `2206:754`, `2212:187`, `53:96` | `.ui-btn`, `.ui-iconbtn`, `.ui-send`, `.ui-chip`, `.ui-platform-chip` (Phase E1, built) |
-| A picked or dropped photo develops in, and a slow upload pulses | `2211:278` | `Upload` gains `busy`, `.ui-upload__thumb` (Phase E1, built). `builder/TemplateBuilder.tsx` and `builder/FieldInspector.tsx`, the only callers that track an upload, pass it (Phase E5) |
-| Result art develops in, and Download confirms with a check | `2216:287` | `ResultCard` gains `arrive`, set by `chat/GenerateTurn.tsx` and `chat/TemplateChatViews.tsx` (Phase E4) |
-| Metric values roll when the member changes the range | `2215:223` | `Metric` gains `roll`, a digit roll on `useRoll`'s timing. Insights draws its numbers with `admin/insights/InsightKpi.tsx` today, so `admin/Dashboard.tsx` moves them onto `Metric`, or `InsightKpi` takes the roll (Phase E7) |
+| A picked or dropped photo develops in, and a slow upload pulses | `2211:278` | `Upload` gains `busy`, `.ui-upload__thumb` (Phase E1, built). `builder/TemplateBuilder.tsx` and `builder/FieldInspector.tsx`, the only callers that track an upload, pass it (Phase E5, built) |
+| Result art develops in, and Download confirms with a check | `2216:287` | `ResultCard` gains `arrive`, set by `chat/GenerateTurn.tsx` and `chat/TemplateChatViews.tsx` (Phase E4, built) |
+| Metric values roll when the member changes the range | `2215:223` | `Metric` gains `roll`, drawn by `primitives/RollDigits.tsx` on the timing `primitives/motion.ts` now shares with `useRoll`. `admin/Dashboard.tsx` draws its four numbers on `Metric`, and `InsightKpi` is gone (its change chip is `ChangeBadge`, on `Badge`) (Phase E7, built) |
 
 ## 8. Restored in Figma
 

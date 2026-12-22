@@ -18,9 +18,17 @@ import {
 } from "./figma.ts";
 import { HttpError, logError } from "./http.ts";
 import type { FigmaNode, ImportWarning, ImportedEffect, SuggestedField } from "./extract.ts";
-import { fillRefsOf, importFrame, landImageAssets, maskIdsOf, renderIdsOf } from "./importFrame.ts";
+import {
+  claimedIdsOf,
+  fillRefsOf,
+  importFrame,
+  landImageAssets,
+  maskIdsOf,
+  renderIdsOf,
+} from "./importFrame.ts";
 import { decomposeFrame, pruneTree, type LayerNode, type Unit } from "./figmaLayers.ts";
 import type { CapTrim, FieldIntent } from "./frameIntent.ts";
+import type { ImportedLayoutGroup } from "./autoLayout.ts";
 import { applyKitLogos } from "./importIntent.ts";
 import type { ParseReport } from "./recipe.ts";
 
@@ -37,6 +45,8 @@ export interface FigmaImportRun {
   intents: FieldIntent[];
   parse: ParseReport;
   capTrim: CapTrim[];
+  /** The stacks the frame's auto layout proposes (autoLayout.ts). */
+  groups: ImportedLayoutGroup[];
   /** Every issue so far. The caller adds its own, then responds. */
   details: ImportWarning[];
   sourceUrl: string;
@@ -153,6 +163,8 @@ export async function runFigmaImport(opts: {
     intents,
     parse,
     capTrim,
+    groups,
+    lines,
   } = importFrame(root, mode);
 
   // 3. Image elements carry their designed artwork, and custom-shape masks
@@ -197,6 +209,7 @@ export async function runFigmaImport(opts: {
     intents,
     parse,
     capTrim,
+    groups,
     details,
     sourceUrl: url,
   };
@@ -204,8 +217,7 @@ export async function runFigmaImport(opts: {
   if (mode === "elements") {
     // 4a. Everything the walk didn't claim becomes paintable units in exact
     //     paint order: there is no background to bake them into.
-    const claimed = fields.map((f) => f.sourceNodeId);
-    const decomposed = decomposeFrame(root as LayerNode, claimed);
+    const decomposed = decomposeFrame(root as LayerNode, claimedIdsOf(fields, lines));
     details.push(...decomposed.warnings);
 
     // There is no background plate in elements mode: every unit becomes a
@@ -342,6 +354,8 @@ export function importResponse(
       elementHeight: run.height,
       fields: run.fields,
       units: run.units ?? [],
+      // Absent when there are none, so a response reads as it did before.
+      ...(run.groups.length ? { groups: run.groups } : {}),
       ...issues,
       sourceUrl: run.sourceUrl,
       ...extra,
@@ -353,6 +367,7 @@ export function importResponse(
     canvasHeight: run.height,
     suggestedFields: run.fields,
     canvasEffects: run.canvasEffects,
+    ...(run.groups.length ? { suggestedGroups: run.groups } : {}),
     ...issues,
     sourceUrl: run.sourceUrl,
     tree: run.tree,

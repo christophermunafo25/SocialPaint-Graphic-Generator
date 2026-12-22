@@ -8,8 +8,8 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useAsync } from "@/lib/useAsync";
 import { useRouter } from "../../router";
 import { Page } from "../layout/Page";
+import { Button, EmptyState } from "../primitives";
 import { AREA_ICON } from "../areas";
-import { Button, PageHeader } from "../primitives";
 import { ChatLoading, ChatUnavailable } from "./ChatLoadStates";
 import { requestComposerFocus, requestHistoryFocus } from "./composerFocus";
 import { GenerateChat } from "./GeneratePage";
@@ -35,7 +35,7 @@ const usable = (t: TemplateSchema | null, companyId: string): t is TemplateSchem
  *
  *  - A new chat on a template that is not published, or not this
  *    company's, says "This template isn't available any more." with a way
- *    back to Brand Templates.
+ *    back to Home.
  *  - A saved chat whose template was deleted, or is no longer published,
  *    opens at /generate/c/<id> as an ordinary Generate chat. One saved
  *    under another template goes to that template's address.
@@ -92,7 +92,7 @@ export function TemplateChatPage({
     return { kind: "ready", template, initial };
   }, [companyId, configured, openedId, templateId]);
 
-  // Unavailable: the fill page, as the Brand Templates cards fall back.
+  // Unavailable: the fill page, as the Home cards fall back.
   useEffect(() => {
     if (!configured) navigate({ name: "template", templateId }, { replace: true });
   }, [configured, navigate, templateId]);
@@ -137,22 +137,18 @@ export function TemplateChatPage({
   }
   if (resolved.kind === "unavailable") {
     return (
-      <Page
-        layout={{ className: "sp-chat-page", state: "start" }}
-        // The trail alone, as Generate's unavailable chat has (ChatLoadStates).
-        header={
-          <PageHeader
-            icon={AREA_ICON.brandTemplates}
-            crumbs={[{ label: "Brand Templates", onClick: brandTemplates }]}
-          />
-        }
-      >
+      <Page layout={{ className: "sp-chat-page", state: "start" }}>
         <div className="sp-chat-start">
-          <div className="sp-emptystate sp-tchat-gone" role="status">
-            <p className="sp-emptystate__title">This template isn't available any more.</p>
-            <Button kind="neutral" size="sm" onClick={brandTemplates}>
-              Back to Brand Templates
-            </Button>
+          <div role="status">
+            <EmptyState
+              icon={AREA_ICON.brandTemplates}
+              title="This template isn't available any more."
+              action={
+                <Button kind="neutral" onClick={brandTemplates}>
+                  Back to Home
+                </Button>
+              }
+            />
           </div>
         </div>
       </Page>

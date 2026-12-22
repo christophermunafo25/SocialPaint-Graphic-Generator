@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from "react";
 import {
-  Globe,
-  LayoutGrid,
-  Link2,
-  Link2Off,
-  Mail,
-  Megaphone,
-  Printer,
-  Search,
-  Settings2,
-  Users,
-} from "lucide-react";
+  GlobeIcon,
+  GridIcon,
+  LetterIcon,
+  LinkIcon,
+  MegaphoneIcon,
+  PrintIcon,
+  SearchIcon,
+  TuningIcon,
+  UnlinkIcon,
+  UsersIcon,
+} from "@/app/components/icons";
 import {
   aspectRatioOf,
   classifySize,
@@ -55,13 +55,13 @@ type RailId = SizeCategoryId | "custom";
 /** Each entry's 18 icon (329:2970). Print has no frame of its own; it takes
  *  the printer. */
 const RAIL_ICON: Record<RailId, IconComponent> = {
-  social: Users,
-  email: Mail,
-  display: Megaphone,
-  web: Globe,
-  print: Printer,
-  general: LayoutGrid,
-  custom: Settings2,
+  social: UsersIcon,
+  email: LetterIcon,
+  display: MegaphoneIcon,
+  web: GlobeIcon,
+  print: PrintIcon,
+  general: GridIcon,
+  custom: TuningIcon,
 };
 
 /** The categories, as Nav items (329:2970): one radio group, one tab stop,
@@ -106,7 +106,8 @@ function CategoryRail({
 }
 
 /** One size (329:3372): its cover on a 4:3 plate at radius/lg, then the
- *  name in Label/S over the dimensions and ratio in Caption/M, 8 apart. The
+ *  name in Label/S (wrapping, two lines at most) over the dimensions and ratio in
+ *  Caption/M, 8 apart. The
  *  whole cover is the button. The template's own size, when there is one
  *  (Make another size), carries an overlay tag and can't be chosen. */
 function SizeCover({
@@ -230,7 +231,7 @@ function CustomSizePane({
         {side("Width", customW, setCustomW, (n) => n / linkRatio, setCustomH)}
         <IconButton
           variant="ghost"
-          icon={linked ? Link2 : Link2Off}
+          icon={linked ? LinkIcon : UnlinkIcon}
           label={linked ? "Unlock the aspect ratio" : "Lock the aspect ratio"}
           aria-pressed={linked}
           selected={linked}
@@ -322,7 +323,7 @@ export function SizeGallery({
   if (state.status === "error") {
     return (
       <EmptyState
-        icon={LayoutGrid}
+        icon={GridIcon}
         title="We couldn't load the sizes."
         action={
           <Button kind="primary" onClick={state.retry}>
@@ -339,7 +340,7 @@ export function SizeGallery({
       {state.status === "loading" ? (
         <div className="sp-size__categories" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} width="100%" height={36} radius="sm" />
+            <Skeleton key={i} width="100%" height="var(--size-control-md)" radius="control" />
           ))}
         </div>
       ) : (
@@ -348,7 +349,12 @@ export function SizeGallery({
 
       <div className="sp-size__main">
         {state.status === "loading" ? (
-          <div className="sp-size__scroll" aria-busy="true" aria-label="Loading sizes">
+          <div
+            className="sp-size__scroll"
+            role="status"
+            aria-busy="true"
+            aria-label="Loading sizes"
+          >
             <div className="sp-size__grid">
               {Array.from({ length: 8 }, (_, i) => (
                 <SizeCoverSkeleton key={i} />
@@ -367,15 +373,14 @@ export function SizeGallery({
                 facets={chipEntries}
                 selected={platform}
                 onSelect={setPlatform}
-                chevron={false}
                 className="sp-size__chips"
               />
               <LibrarySearch
-                size="md"
                 value={query}
                 onChange={setQuery}
                 label="Search sizes"
                 placeholder="Search sizes, platforms, or dimensions"
+                shortcut={false}
               />
             </div>
             <p className="sp-live" role="status" aria-live="polite">
@@ -384,7 +389,7 @@ export function SizeGallery({
             <div className="sp-size__scroll">
               {visible.length === 0 ? (
                 <EmptyState
-                  icon={Search}
+                  icon={SearchIcon}
                   title={query.trim() ? "No sizes match that search." : "No sizes here yet."}
                   action={
                     query.trim() ? (

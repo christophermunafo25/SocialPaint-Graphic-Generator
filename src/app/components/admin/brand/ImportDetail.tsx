@@ -4,7 +4,8 @@ import { stores } from "@/lib/stores";
 import { parseDesignTokens } from "@/lib/brand/designSystemImport";
 import { useFileDrop } from "@/lib/useFileDrop";
 import { useAsync } from "@/lib/useAsync";
-import { Button, Input, ProgressBar } from "../../primitives";
+import { DatabaseIcon, FigmaIcon, UploadIcon } from "@/app/components/icons";
+import { Alert, Button, Input, ProgressBar } from "../../primitives";
 import { routeToUrl } from "../../../router";
 import { mergeImportedColors } from "./kitOps";
 import type { BrandDraft, KitShape } from "./kitPlumbing";
@@ -126,9 +127,14 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
       <div className="sp-bs-import">
         {figmaConfigured && (
           <section className="sp-bs-import__leg" aria-labelledby="sp-bs-import-figma">
-            <p id="sp-bs-import-figma" className="tu-label-s">
-              From a Figma file
-            </p>
+            <div className="sp-bs-import__head">
+              <span className="sp-bs-import__icon" aria-hidden>
+                <FigmaIcon size={18} className="ui-icon" />
+              </span>
+              <p id="sp-bs-import-figma" className="t-label-l">
+                From a Figma file
+              </p>
+            </div>
             {figmaConnected ? (
               <>
                 <div className="sp-bs-import__row">
@@ -158,36 +164,44 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
                   </Button>
                 </div>
                 {figmaError && (
-                  <p className="tu-caption-m sp-bs-error-line" role="alert">
+                  <p className="t-caption-m sp-bs-error-line" role="alert">
                     {figmaError}
                   </p>
                 )}
               </>
             ) : (
-              <p className="tu-body-m sp-bs-import__note">
-                <a
-                  href={routeToUrl(settingsRoute)}
-                  onClick={linkClick(settingsRoute)}
-                  className="ui-ring sp-bs-link"
-                >
-                  Connect Figma in Settings
-                </a>{" "}
-                to import its color and text styles.
-              </p>
+              <a
+                href={routeToUrl(settingsRoute)}
+                onClick={linkClick(settingsRoute)}
+                className="ui-reset ui-fill ui-ring ui-btn"
+                data-kind="neutral"
+                data-size="md"
+              >
+                <FigmaIcon size={16} className="ui-icon" aria-hidden />
+                <span className="t-label-m">Connect Figma</span>
+              </a>
             )}
           </section>
         )}
 
         <section className="sp-bs-import__leg" aria-labelledby="sp-bs-import-tokens">
-          <p id="sp-bs-import-tokens" className="tu-label-s">
-            From a tokens file
-          </p>
+          <div className="sp-bs-import__head">
+            <span className="sp-bs-import__icon" aria-hidden>
+              <DatabaseIcon size={18} className="ui-icon" />
+            </span>
+            <p id="sp-bs-import-tokens" className="t-label-l">
+              From a tokens file
+            </p>
+          </div>
           <label
             {...tokensDrop.bind}
             data-active={tokensDrop.active}
-            className="ui-tint sp-bs-import__choose"
+            className="ui-reset ui-fill ui-btn sp-bs-import__choose"
+            data-kind="neutral"
+            data-size="md"
           >
-            <span className="tu-label-m">Choose tokens.json</span>
+            <UploadIcon size={16} className="ui-icon" aria-hidden />
+            <span className="t-label-m">Choose tokens.json</span>
             <input
               type="file"
               accept=".json,application/json"
@@ -202,15 +216,11 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
         </section>
       </div>
 
-      {error && (
-        <p className="tu-caption-m sp-bs-error-line" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Alert tone="error" title={error} />}
 
       {importing && phase.visible && (
         <section className="sp-bs-import__status" role="status" aria-live="polite">
-          <p className="tu-body-m">{phase.step}…</p>
+          <p className="t-body-s">{phase.step}…</p>
           {/* The request can't be aborted, so there is no Cancel; the bar is
               indeterminate, as the step count is unknown. */}
           <ProgressBar label={phase.step} />
@@ -219,12 +229,12 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
 
       {phase.state === "done" && (
         <section className="sp-bs-import__status sp-bs-import__status--done" role="status">
-          <p className="tu-label-s">
+          <p className="t-label-s">
             Added {phase.addedColors} color{phase.addedColors === 1 ? "" : "s"} and{" "}
             {phase.addedStyles} type style{phase.addedStyles === 1 ? "" : "s"}
           </p>
           {phase.matched > 0 && (
-            <p className="tu-body-m sp-bs-import__matched">
+            <p className="t-body-s sp-bs-import__matched">
               {phase.matched} matched what you already had, so those stayed as they were.
             </p>
           )}
@@ -240,7 +250,7 @@ export function ImportDetail({ brand }: { brand: BrandDraft }) {
             </a>
             <button
               type="button"
-              className="ui-reset ui-ring tu-label-m sp-bs-link sp-bs-link--quiet"
+              className="ui-reset ui-ring t-label-m sp-bs-link"
               onClick={() => {
                 undo(phase.snapshot);
                 setPhase({ state: "idle" });

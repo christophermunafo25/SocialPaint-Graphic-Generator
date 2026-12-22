@@ -1,9 +1,11 @@
 import React, { useLayoutEffect, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { CloseIcon } from "@/app/components/icons";
 import { cx, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
+import { RollDigits } from "./RollDigits";
 import { Skeleton } from "./Skeleton";
+import type { SegmentDot } from "./Toggles";
 
 export interface CardProps {
   title: React.ReactNode;
@@ -18,9 +20,9 @@ export interface CardProps {
   className?: string;
 }
 
-/** Card (Figma 2215:141): a raised surface at radius/xl with 24 around its
- * content and 16 between its parts. The header is the title in Title/Card
- * with an optional action on the right. */
+/** Card (10:346): solid surface/card with Elevation/Card and no hairline
+ * (J49), 20 around its content and 24 between its parts. The header is the
+ * title in Title/Card with an optional action on the right. */
 export function Card({
   title,
   description,
@@ -54,24 +56,42 @@ export function Card({
   );
 }
 
-/** Settings card (Figma 58:460): a settings section, its title and an
- * optional header action (a Button) over its rows. A Product component:
- * it keeps its earlier look until Settings is rebuilt. */
+/** Settings card (43:3178): one topic on a Settings page, 20 around its
+ * content. The header holds the title in Label/L and at most one action
+ * (a Button S) or a quiet meta line, at least 28 tall; parts sit 16
+ * apart. Kind Danger zone sets its title on feedback/error-text. A card of
+ * Setting rows passes rows, which sets its parts 4 apart as drawn
+ * (Preferences, Brand rules, Danger zone); a form passes form for 24
+ * (Details). The card is a region named by its title. */
 export function SettingsCard({
   title,
   action,
+  tone,
+  layout,
   children,
   className,
 }: {
   title: React.ReactNode;
   action?: React.ReactNode;
+  /** Danger zone: the title on feedback/error-text. */
+  tone?: "danger";
+  /** rows: parts 4 apart (Setting rows); form: 24 apart (fields). */
+  layout?: "rows" | "form";
   children?: React.ReactNode;
   className?: string;
 }) {
+  const titleId = React.useId();
   return (
-    <section className={cx("ui-settings-card", className)}>
+    <section
+      className={cx("ui-settings-card", className)}
+      data-tone={tone}
+      data-layout={layout}
+      aria-labelledby={titleId}
+    >
       <header className="ui-settings-card__header">
-        <h2 className="tu-title-card">{title}</h2>
+        <h2 id={titleId} className="t-label-l ui-settings-card__title">
+          {title}
+        </h2>
         {action}
       </header>
       {children}
@@ -79,11 +99,10 @@ export function SettingsCard({
   );
 }
 
-/** Stat (Figma 59:449): a label and its value, inside a settings card. At
- * Large it is a figure: the label over a big number, with an optional line
- * under it on text/secondary ("286 via public links", 13:15351). It
- * belongs to Settings and keeps its earlier look until that page is
- * rebuilt. */
+/** Stat (Settings frames 6095:1451, 6095:1464): a label and its value,
+ * inside a settings card. At Large it is a figure: the label over a big
+ * number, with an optional line under it on text/secondary ("286 via
+ * public links"). */
 export function Stat({
   label,
   value,
@@ -99,41 +118,64 @@ export function Stat({
   if (size === "lg") {
     return (
       <div className="ui-stat" data-size="lg">
-        <span className="tu-label-m">{label}</span>
-        <span className="tu-title-metric">{value}</span>
-        {sub && <span className="tu-body-s ui-stat__sub">{sub}</span>}
+        <span className="t-body-s ui-stat__label">{label}</span>
+        <span className="t-title-metric">{value}</span>
+        {sub && <span className="t-body-s ui-stat__sub">{sub}</span>}
       </div>
     );
   }
   return (
     <div className="ui-stat">
-      <span className="tu-label-xs ui-stat__label">{label}</span>
-      <span className="tu-body-m">{value}</span>
+      <span className="t-label-xs ui-stat__label">{label}</span>
+      <span className="t-body-m">{value}</span>
     </div>
   );
 }
 
 export interface MetricProps {
   label: React.ReactNode;
+  /** The chart series the number stands for: an 8 dot in its colour
+   * before the label, the colour its series draws in the chart and on its
+   * segment. Left out, no dot. */
+  series?: SegmentDot;
   value: React.ReactNode;
   /** The change against the period before: a Badge with its arrow. */
   delta?: React.ReactNode;
   /** What the change is measured against, in Caption/M. */
   caption?: React.ReactNode;
+  /** The caption's text style: Caption/M as the component draws it, or
+   * Body/S as the Insights frame does (6095:1060). */
+  captionStyle?: "caption" | "body";
   /** Loading keeps the card's size and shows the shape of each part. A
    * string label names the busy region. */
   loading?: boolean;
+  /** Draws the value as rolling digits (PROMPT.md section 7.7): true on
+   * the render where numbers land after a change the member made, false
+   * otherwise (a first load or a background refresh swaps at once). Left
+   * out, the value draws as it is. Rolling needs a string or number. */
+  roll?: boolean;
   className?: string;
 }
 
-/** Metric (Figma 2215:223): one number on a raised card at radius/xl. The
- * label in Label/M, the value in Title/Metric, then the change: a badge and
- * a caption. */
-export function Metric({ label, value, delta, caption, loading = false, className }: MetricProps) {
+/** Metric (Figma 2215:223): one number on a raised card at radius/lg. The
+ * label in Label/M, after its series dot when it has one, the value in
+ * Title/Metric, then the change: a badge and a caption. */
+export function Metric({
+  label,
+  series,
+  value,
+  delta,
+  caption,
+  loading = false,
+  roll,
+  captionStyle = "caption",
+  className,
+}: MetricProps) {
   if (loading) {
     return (
       <div
         className={cx("ui-metric", className)}
+        role="group"
         aria-busy="true"
         aria-label={typeof label === "string" ? label : undefined}
       >
@@ -145,12 +187,34 @@ export function Metric({ label, value, delta, caption, loading = false, classNam
   }
   return (
     <div className={cx("ui-metric", className)}>
-      <span className="t-label-m">{label}</span>
-      <span className="t-title-metric">{value}</span>
+      {series ? (
+        <span className="ui-metric__label">
+          <span className="ui-metric__dot" data-series={series} aria-hidden />
+          <span className="t-label-m">{label}</span>
+        </span>
+      ) : (
+        <span className="t-label-m">{label}</span>
+      )}
+      <span className="t-title-metric">
+        {roll !== undefined && (typeof value === "string" || typeof value === "number") ? (
+          <RollDigits text={String(value)} roll={roll} />
+        ) : (
+          value
+        )}
+      </span>
       {(delta || caption) && (
         <span className="ui-metric__change">
           {delta}
-          {caption && <span className="t-caption-m ui-metric__caption">{caption}</span>}
+          {caption && (
+            <span
+              className={cx(
+                captionStyle === "body" ? "t-body-s" : "t-caption-m",
+                "ui-metric__caption",
+              )}
+            >
+              {caption}
+            </span>
+          )}
         </span>
       )}
     </div>
@@ -161,11 +225,10 @@ interface ModalBodyProps {
   title: React.ReactNode;
   /** An icon before the title (the public links dialog). */
   icon?: IconComponent;
-  /** The title's style: Title/Group, or Title/Card as a dialog with an icon
-   * draws it. The Template Builder's dialogs draw Title/Card with or
-   * without an icon (329:2660, 329:2970). Absent, Card with an icon and
-   * Group without. */
-  titleStyle?: "group" | "card";
+  /** The title's style: Title/Section, as the Dialog header draws it, or
+   * the smaller Title/Group or Title/Card where a dialog's own frame draws
+   * one (the editor's dialogs, the Image cropper). */
+  titleStyle?: "section" | "group" | "card";
   children?: React.ReactNode;
   closeLabel?: string;
   /** A dialog that holds a form or a picker instead of a question takes
@@ -188,13 +251,17 @@ export interface ModalProps extends ModalBodyProps {
   returnFocus?: React.RefObject<HTMLElement | null>;
 }
 
-const titleClass = (icon: IconComponent | undefined, style: "group" | "card" | undefined) =>
-  (style ?? (icon ? "card" : "group")) === "card" ? "t-title-card" : "t-title-group";
+const TITLE_CLASS = {
+  section: "t-title-section",
+  group: "t-title-group",
+  card: "t-title-card",
+} as const;
+const titleClass = (style: ModalBodyProps["titleStyle"]) => TITLE_CLASS[style ?? "section"];
 
-/** The inside of a dialog: the title in Title/Group, the close button in
- * the top right corner, then what the dialog holds. The close button
- * follows the title in the document, so it is the first stop for the
- * keyboard, and it is placed in the corner by the panel. A dialog with an
+/** The inside of a dialog: the header row with the title (Title/Section by
+ * default, or the titleStyle given) and the close button at its end, then
+ * what the dialog holds. The close button follows the title in the
+ * document, so it is the first stop for the keyboard. A dialog with an
  * icon draws its own header (the public links dialog, 2323:888): the 18
  * icon and the title in Title/Card, 8 apart. */
 function ModalInside({
@@ -219,8 +286,8 @@ function ModalInside({
   );
 }
 
-/** Dialog (Figma 2215:203) on Radix dialog: a raised panel at radius/xl
- * under Elevation/3 Floating, over surface/scrim. Focus is held inside, and
+/** Modal (10:290) on Radix dialog: floating glass at radius/card over
+ * surface/backdrop, which blurs the page (J48). Focus is held inside, and
  * Escape, the close button and a click on the scrim close it and hand
  * focus back. Its body and actions are ModalBody and ModalActions. */
 export function Modal({
@@ -242,6 +309,8 @@ export function Modal({
   useLayoutEffect(() => {
     if (open) returnTo.current = document.activeElement as HTMLElement | null;
   }, [open]);
+  // A dialog opens above the editor, outside its corner context, and rounds
+  // like every other dialog (J51), so it carries no data-context.
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -262,16 +331,16 @@ export function Modal({
             title={title}
             icon={icon}
             heading={(t) => (
-              <Dialog.Title className={cx(titleClass(icon, titleStyle), "ui-modal__title")}>
+              <Dialog.Title className={cx(titleClass(titleStyle), "ui-modal__title")}>
                 {t}
               </Dialog.Title>
             )}
             close={
               <Dialog.Close asChild>
                 <IconButton
-                  variant="ghost"
-                  size="sm"
-                  icon={X}
+                  variant="filled"
+                  size="md"
+                  icon={CloseIcon}
                   label={closeLabel}
                   className="ui-modal__close"
                 />
@@ -302,14 +371,12 @@ export function ModalPanel({
       <ModalInside
         title={title}
         icon={icon}
-        heading={(t) => (
-          <span className={cx(titleClass(icon, titleStyle), "ui-modal__title")}>{t}</span>
-        )}
+        heading={(t) => <span className={cx(titleClass(titleStyle), "ui-modal__title")}>{t}</span>}
         close={
           <IconButton
-            variant="ghost"
-            size="sm"
-            icon={X}
+            variant="filled"
+            size="md"
+            icon={CloseIcon}
             label={closeLabel}
             className="ui-modal__close"
           />
@@ -321,19 +388,23 @@ export function ModalPanel({
   );
 }
 
-/** A dialog's body: what the action does, in Body/M on text/secondary. A
+/** A dialog's body: what the action does, in Body/M on text/primary. A
  * string is one paragraph; anything else is laid out 12 apart. */
 export function ModalBody({
   children,
+  size = "md",
   className,
 }: {
   children: React.ReactNode;
+  /** Body/M, or Body/S for a Confirm dialog's detail (2174:2268). */
+  size?: "sm" | "md";
   className?: string;
 }) {
+  const text = size === "sm" ? "t-body-s" : "t-body-m";
   return typeof children === "string" ? (
-    <p className={cx("t-body-m ui-modal__body", className)}>{children}</p>
+    <p className={cx(text, "ui-modal__body", className)}>{children}</p>
   ) : (
-    <div className={cx("t-body-m ui-modal__body", className)}>{children}</div>
+    <div className={cx(text, "ui-modal__body", className)}>{children}</div>
   );
 }
 
@@ -378,7 +449,7 @@ export function Progress({
         "aria-valuenow": steps.now,
         "aria-labelledby": steps.labelledBy,
       }
-    : { "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": percent };
+    : { "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": percent, "aria-label": label };
   return (
     <div className="ui-progress" role="progressbar" aria-valuetext={label} {...aria}>
       <span className="ui-progress__bars" aria-hidden>

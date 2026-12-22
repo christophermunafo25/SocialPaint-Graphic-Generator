@@ -1,4 +1,11 @@
-import { ArrowLeft, LayoutGrid, Link, Pencil } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  GridIcon,
+  HistoryIcon,
+  LinkIcon,
+  PenIcon,
+  PlusIcon,
+} from "@/app/components/icons";
 import React, {
   useCallback,
   useEffect,
@@ -23,7 +30,12 @@ import {
   latestDoneTurn,
   sameEdits,
 } from "@/lib/generate/chatReducer";
-import { EXPORT_ERROR_TITLE, missingFields, turnDownloadPlan } from "@/lib/generate/draftDownload";
+import {
+  EXPORT_ERROR_TITLE,
+  lineErrors,
+  missingFields,
+  turnDownloadPlan,
+} from "@/lib/generate/draftDownload";
 import { captionFor, previewValues, tooLongFields, turnPhoto } from "@/lib/generate/draftView";
 import { defaultVariant } from "@/lib/templates/variants";
 import { detailKindOf, type DetailTagValue } from "@/lib/generate/details";
@@ -48,9 +60,10 @@ import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useRouter } from "../../router";
-import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
-import { Button, FooterLinks, PageHeader, Toast } from "../primitives";
+import { Button, FooterLinks, IconButton, PageHeader, Toast } from "../primitives";
+import { usePhoneHeader } from "../mobile/phoneChrome";
+import { useNarrowViewport } from "@/lib/viewport";
 import { ChatComposer } from "../chat/ChatComposer";
 import {
   TemplateInterviewLive,
@@ -63,22 +76,14 @@ import { GenerateHeader } from "../chat/GenerateHeader";
 import { GenerateTurn } from "../chat/GenerateTurn";
 import { TemplateLinksDialog } from "../admin/TemplateLinksDialog";
 import { ChatLoading, ChatUnavailable, THREAD_PLACEHOLDER } from "./ChatLoadStates";
-import {
-  EXPORT_TOAST_MS,
-  EditorPanel,
-  ExportErrorToast,
-  type EditorSaveToLibrary,
-} from "./EditorPanel";
+import { EXPORT_TOAST_MS, EditorPanel, type EditorSaveToLibrary } from "./EditorPanel";
 import { RecentChats } from "./RecentChats";
-import { useScrollFades } from "../layout/useScrollFades";
-import { ScrollFade } from "./ScrollFade";
 import { UserMessage } from "../chat/Messages";
 import { requestComposerFocus, requestHistoryFocus, takeComposerFocus } from "./composerFocus";
 import { useChatController } from "./useChatController";
 import { useDraftDownload } from "./useDraftDownload";
 import { useThreadPersistence } from "./useThreadPersistence";
 import { useThreadScroll } from "./useThreadScroll";
-import { AREA_ICON } from "../areas";
 
 /** The Start state's composer placeholder (PROMPT §7.9). */
 const START_PLACEHOLDER = "Describe the post. Add any dates, names, or links it needs.";
@@ -158,8 +163,9 @@ type SaveState =
  *    is a log of user messages and assistant turns, 24 apart in a 720
  *    column anchored to the bottom (short threads sit on the dock, as chats
  *    do); it follows new content while the member is at the latest turn,
- *    never scrolling that turn's head (status and progress) under the top
- *    scroll fade, which appears once the thread has scrolled.
+ *    never scrolling that turn's head (status and progress) off the top.
+ *    The page scrolls as one with no fades: the header scrolls away and the
+ *    composer docks at the window's foot (CJ, 2026-12-14).
  *  - Edit (13:3150): a card's Edit, a Fill in tag or Try next's fill chip
  *    opens the editor panel on that turn. The chat column fills and the 380
  *    panel sits 24 to its right, running to Main's foot, with the legal
@@ -295,7 +301,6 @@ export function GenerateChat({
   const inThread = thread.turns.length > 0;
   // A template chat opens straight into its questions, laid out as a thread.
   const threadLayout = inThread || Boolean(template);
-  useFullViewport(threadLayout);
 
   // ── The Start column's first paint ─────────────────────────────────────
   // The column is centred in the page, so a row that lands under the
@@ -365,7 +370,6 @@ export function GenerateChat({
 
   // ── The thread ─────────────────────────────────────────────────────────
   const { scrollRef, columnRef, follow, preserve } = useThreadScroll(threadLayout);
-  const fades = useScrollFades(scrollRef);
   // The thread as of the last render, for callbacks that stay stable (the
   // turns are memoized on them) but act on the current drafts.
   const threadRef = useRef(thread);
@@ -501,7 +505,7 @@ export function GenerateChat({
         );
         return;
       }
-      const checked = checkAnswer(step, text);
+      const checked = checkAnswer(step, text, answers);
       if (checked.ok) answer(checked.value);
       else setAnswerError(checked.error);
       return;
@@ -582,7 +586,7 @@ export function GenerateChat({
     navigate(template ? { name: "templateChat", templateId: template.id } : { name: "generate" });
   }, [clearChat, navigate, template]);
 
-  /** Brand Templates, from the breadcrumb and "Change template": the chat
+  /** Home, from the breadcrumb and "Change template": the chat
    * stays saved in History (§12.4). */
   const openBrandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
 
@@ -897,7 +901,7 @@ export function GenerateChat({
 
   // ── Save to library (freestyle drafts, admins; §8.5, §15 item 10) ──────
   // The one-shot page's behaviour: the design publishes through the
-  // ordinary template store (Brand Templates for everyone, the Template
+  // ordinary template store (Home for everyone, the Template
   // Builder for the marketing team), provenance stamped; the store mints
   // the real identity and the ephemeral one is stripped. Once per draft.
   const [saves, setSaves] = useState<Record<string, SaveState>>({});
@@ -939,6 +943,7 @@ export function GenerateChat({
   const {
     download,
     busyId,
+    doneCount,
     error: downloadError,
     clearError: clearDownloadError,
     stage: downloadStage,
@@ -959,8 +964,12 @@ export function GenerateChat({
       const values = previewValues(draft, turnPhoto(current, turn));
       const missing = missingFields(draft, values);
       // A template chat also holds back a value too long for its line at
-      // its floor (§9.4, §12.5); the editor says what to shorten.
-      const tooLong = templateRef ? tooLongFields(draft, values, kit, measure) : [];
+      // its floor (§9.4, §12.5), and a joined line past the limit its
+      // entries share; the editor says what to shorten.
+      const tooLong = [
+        ...Object.keys(lineErrors(draft, values, kit)),
+        ...(templateRef ? tooLongFields(draft, values, kit, measure) : []),
+      ];
       if (missing.length === 0 && tooLong.length === 0) {
         void download(draft, values);
         return;
@@ -987,20 +996,24 @@ export function GenerateChat({
       const turn = current.turns.find((t) => t.id === turnId);
       if (!turn || !isAssistantTurn(turn)) return;
       const photo = turnPhoto(current, turn);
-      const plan = turnDownloadPlan(turn.drafts, (d) => previewValues(d, photo));
+      const plan = turnDownloadPlan(turn.drafts, (d) => previewValues(d, photo), kit);
       if (plan.kind === "fill") {
         downloadDraft(turnId, plan.draftId);
         return;
       }
       for (const d of plan.drafts) void download(d, previewValues(d, photo));
     },
-    [download, downloadDraft],
+    [download, downloadDraft, kit],
   );
+
+  // While the editor is open its panel shows a card download's failure on
+  // its own Toast, so the page's line goes on the same time and does not
+  // come back when the editor closes.
   useEffect(() => {
-    if (!downloadError) return;
+    if (!editorOpen || !downloadError) return;
     const timer = window.setTimeout(clearDownloadError, EXPORT_TOAST_MS);
     return () => window.clearTimeout(timer);
-  }, [downloadError, clearDownloadError]);
+  }, [editorOpen, downloadError, clearDownloadError]);
 
   /** A Try next chip or Try again that starts a run goes with it (the row
    * hides while a run is in flight, a retried turn is replaced, an older
@@ -1078,19 +1091,41 @@ export function GenerateChat({
   const exportExtras = (
     <>
       {downloadStage}
-      {!editorOpen &&
-        downloadError &&
-        (template ? (
-          <div className="sp-fill-toast" aria-live="assertive">
-            <Toast message={`${EXPORT_ERROR_TITLE}. ${downloadError}`} />
-          </div>
-        ) : (
-          <ExportErrorToast detail={downloadError} />
-        ))}
+      {/* A card download's failure, on the Toast's own time (PROMPT.md
+          section 7.2); the panel shows its own while it is open. */}
+      <div className="sp-fill-toast" aria-live="assertive">
+        <Toast
+          open={!editorOpen && downloadError !== null}
+          message={downloadError ? `${EXPORT_ERROR_TITLE}. ${downloadError}` : undefined}
+          duration={EXPORT_TOAST_MS}
+          onTimeout={clearDownloadError}
+        />
+      </div>
       {sharing && template && (
         <TemplateLinksDialog template={template} onClose={() => setSharing(false)} />
       )}
     </>
+  );
+
+  // Below 1024 the Phone header carries Generate's actions (Phone/Generate
+  // 2055:382, Phone/Generate thread 2055:550): History on Start, New chat
+  // in a chat, and a template chat's name.
+  const narrow = useNarrowViewport();
+  usePhoneHeader(
+    !threadLayout
+      ? {
+          actions: (
+            <IconButton variant="ghost" icon={HistoryIcon} label="History" onClick={openHistory} />
+          ),
+        }
+      : template
+        ? { title: template.name }
+        : {
+            title: thread.title ?? undefined,
+            actions: (
+              <IconButton variant="ghost" icon={PlusIcon} label="New chat" onClick={startNewChat} />
+            ),
+          },
   );
 
   // ── Start state (frames 01 to 03) ──────────────────────────────────────
@@ -1099,10 +1134,9 @@ export function GenerateChat({
       <>
         {exportExtras}
         <Page
+          // No page header on Start (Studio S2): the greeting is the page's
+          // title and its one heading, and the sidebar names the area.
           layout={{ className: "sp-chat-page", state: "start" }}
-          // Start's header row (6023:3097): the Generate title. The greeting
-          // under it stays the page's one heading.
-          header={<PageHeader icon={AREA_ICON.generate} title="Generate" titleIsHeading={false} />}
         >
           <div className="sp-gen-start">
             <div className="sp-gen-start__column" data-pending={startReady ? undefined : true}>
@@ -1173,27 +1207,26 @@ export function GenerateChat({
     // its actions on the new look's Buttons.
     <PageHeader
       ref={headerRef}
-      icon={AREA_ICON.brandTemplates}
       currentId={titleId}
       crumbs={
         editView
           ? [
-              { label: "Brand Templates", onClick: openBrandTemplates },
+              { label: "Home", onClick: openBrandTemplates },
               { label: template.name, onClick: closeEditor },
               { label: "Edit details" },
             ]
-          : [{ label: "Brand Templates", onClick: openBrandTemplates }, { label: template.name }]
+          : [{ label: "Home", onClick: openBrandTemplates }, { label: template.name }]
       }
       actions={
         editView ? (
-          <Button kind="neutral" icon={ArrowLeft} onClick={closeEditor}>
+          <Button kind="neutral" icon={ArrowLeftIcon} onClick={closeEditor}>
             Back to chat
           </Button>
         ) : (
           <>
             <Button
               kind="neutral"
-              icon={Pencil}
+              icon={PenIcon}
               onClick={() => navigate({ name: "template", templateId: template.id })}
             >
               Fill in by hand
@@ -1201,14 +1234,14 @@ export function GenerateChat({
             {role === "admin" && (
               <Button
                 kind="neutral"
-                icon={LayoutGrid}
+                icon={GridIcon}
                 onClick={() => navigate({ name: "bulk", templateId: template.id })}
               >
                 Bulk fill
               </Button>
             )}
             {role === "admin" && (
-              <Button kind="primary" icon={Link} onClick={() => setSharing(true)}>
+              <Button kind="primary" icon={LinkIcon} onClick={() => setSharing(true)}>
                 Public link
               </Button>
             )}
@@ -1230,9 +1263,9 @@ export function GenerateChat({
     <>
       {exportExtras}
       <Page
-        kind="self"
         layout={{ className: "sp-chat-page", state: "thread" }}
-        header={threadHeader}
+        // Below 1024 the Phone header holds the title and its action.
+        header={narrow ? undefined : threadHeader}
         // Beside the inline editor the links sit under the chat column and
         // the panel runs to Main's foot, 16 short of the window (13:3150).
         footer={editorPresentation !== "inline"}
@@ -1252,9 +1285,6 @@ export function GenerateChat({
               <div
                 ref={scrollRef}
                 className="sp-chat-thread"
-                // A classic scrollbar's gutter, given back from the side
-                // padding so the column keeps its box (the CSS says how).
-                style={{ "--thread-scrollbar": `${fades.gutter}px` } as React.CSSProperties}
                 role="log"
                 aria-live="polite"
                 aria-relevant="additions"
@@ -1320,6 +1350,10 @@ export function GenerateChat({
                         busyDraftId={
                           busyId && turn.drafts.some((d) => d.id === busyId) ? busyId : null
                         }
+                        downloadedCount={turn.drafts.reduce(
+                          (n, d) => n + (doneCount[d.id] ?? 0),
+                          0,
+                        )}
                         handlers={templateHandlers}
                       />
                     ) : (
@@ -1337,6 +1371,10 @@ export function GenerateChat({
                         busyDraftId={
                           busyId && turn.drafts.some((d) => d.id === busyId) ? busyId : null
                         }
+                        downloadedCount={turn.drafts.reduce(
+                          (n, d) => n + (doneCount[d.id] ?? 0),
+                          0,
+                        )}
                         pickedDraftId={draftPicks[turn.id]}
                         onPickDraft={pickDraft}
                         registerPreview={registerPreview}
@@ -1352,12 +1390,6 @@ export function GenerateChat({
                   )}
                 </div>
               </div>
-              <ScrollFade position="top" visible={fades.top} gutter={fades.gutter} />
-              {!template && (
-                // Generate's thread also fades at the foot while more lies
-                // below (13:2807).
-                <ScrollFade position="bottom" visible={fades.bottom} gutter={fades.gutter} />
-              )}
             </div>
             <div className="sp-chat-dock">
               <div className="sp-chat-dock__composer">

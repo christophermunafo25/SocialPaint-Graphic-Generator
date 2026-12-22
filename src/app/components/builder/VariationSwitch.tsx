@@ -1,119 +1,101 @@
-import React, { useState } from "react";
-import { Pencil, Plus, Star, Trash2 } from "lucide-react";
+import React from "react";
+import { PlusIcon, StarIcon, TrashIcon } from "@/app/components/icons";
 import type { TemplateVariant } from "@/lib/types";
-import {
-  Button,
-  Field,
-  IconButton,
-  Input,
-  Modal,
-  ModalActions,
-  RowMenu,
-  SegmentedControl,
-} from "../primitives";
+import { Button, ColorDot, IconButton, RowMenu } from "../primitives";
+import { useRovingSelect } from "../primitives/roving";
 
-/** The variations, floating over the top of the stage (322:403): a raised
- * capsule with a segment for each look, then Add a variation. The selected
- * look's menu holds Rename, Make default and Delete (the frame draws no
- * menu; the filmstrip it replaces held all three). A template with one look
- * shows Add a variation alone (325:484). */
+/** Variation switcher (23:482), top center of the stage: a Variation item
+ * for each variation, numbered and never named (D27), each with its Color
+ * dot, then Add. The selected variation's menu holds Make default and
+ * Delete. A template with one variation shows Add a variation alone. */
 export function VariationSwitch({
   variants,
   selectedId,
+  colorOf,
   onSelect,
   onAdd,
-  onRename,
   onRemove,
   onSetDefault,
 }: {
   variants: TemplateVariant[];
   selectedId: string | undefined;
+  /** The variation's canvas colour, for its dot. */
+  colorOf(variant: TemplateVariant): string;
   onSelect(id: string): void;
   onAdd(): void;
-  onRename(id: string, name: string): void;
   onRemove(id: string): void;
   onSetDefault(id: string): void;
 }) {
-  const [renaming, setRenaming] = useState<TemplateVariant | null>(null);
-  const [name, setName] = useState("");
+  const selectedIndex = Math.max(
+    0,
+    variants.findIndex((v) => v.id === selectedId),
+  );
+  const { itemProps } = useRovingSelect(variants, selectedIndex, (v) => onSelect(v.id));
 
   if (variants.length < 2) {
     return (
-      <div className="sp-stage-looks">
-        <Button kind="neutral" size="sm" icon={Plus} onClick={onAdd}>
+      <div className="sp-stage-bar sp-stage-looks">
+        <Button kind="ghost" size="sm" icon={PlusIcon} onClick={onAdd}>
           Add a variation
         </Button>
       </div>
     );
   }
 
-  const selected = variants.find((v) => v.id === selectedId) ?? variants[0];
+  const selected = variants[selectedIndex];
+  const number = selectedIndex + 1;
 
   return (
-    <div className="sp-stage-looks">
-      <SegmentedControl
-        aria-label="Variation"
-        options={variants.map((v) => ({ id: v.id, label: v.name }))}
-        selectedId={selected.id}
-        onSelect={onSelect}
+    <div className="sp-stage-bar sp-stage-looks">
+      <div role="radiogroup" aria-label="Variation" className="sp-stage-bar__items">
+        {variants.map((v, i) => (
+          <button
+            key={v.id}
+            type="button"
+            role="radio"
+            aria-checked={i === selectedIndex}
+            className="ui-reset ui-ring sp-stage-item"
+            data-selected={i === selectedIndex || undefined}
+            onClick={() => onSelect(v.id)}
+            {...itemProps(i)}
+          >
+            <ColorDot color={colorOf(v)} size={12} />
+            <span className="t-body-m sp-stage-item__name">Variation {i + 1}</span>
+          </button>
+        ))}
+      </div>
+      <IconButton
+        variant="ghost"
+        size="compact"
+        icon={PlusIcon}
+        label="Add a variation"
+        onClick={onAdd}
       />
-      <IconButton variant="ghost" size="sm" icon={Plus} label="Add a variation" onClick={onAdd} />
       <RowMenu
-        label={`More actions for ${selected.name}`}
+        label={`More actions for Variation ${number}`}
         groups={[
           {
             items: [
               {
-                label: "Rename",
-                icon: Pencil,
-                movesFocus: true,
-                onSelect: () => {
-                  setName(selected.name);
-                  setRenaming(selected);
-                },
-              },
-              {
                 label: "Make default",
-                icon: Star,
+                icon: StarIcon,
                 disabled: Boolean(selected.isDefault),
                 onSelect: () => onSetDefault(selected.id),
               },
             ],
           },
-          { items: [{ label: "Delete", icon: Trash2, onSelect: () => onRemove(selected.id) }] },
+          {
+            items: [
+              {
+                label: "Delete",
+                icon: TrashIcon,
+                destructive: true,
+                onSelect: () => onRemove(selected.id),
+              },
+            ],
+          },
         ]}
       />
-      {renaming && (
-        <Modal
-          open
-          onOpenChange={(next) => !next && setRenaming(null)}
-          title="Rename variation"
-          titleStyle="card"
-          className="sp-tb-dialog"
-        >
-          <form
-            className="sp-tb-dialog__form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const next = name.trim();
-              if (next) onRename(renaming.id, next);
-              setRenaming(null);
-            }}
-          >
-            <Field label="Name">
-              <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-            </Field>
-            <ModalActions>
-              <Button kind="neutral" onClick={() => setRenaming(null)}>
-                Cancel
-              </Button>
-              <Button kind="primary" type="submit" disabled={!name.trim()}>
-                Rename
-              </Button>
-            </ModalActions>
-          </form>
-        </Modal>
-      )}
     </div>
   );
 }

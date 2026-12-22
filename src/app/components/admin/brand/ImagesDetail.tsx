@@ -9,9 +9,10 @@ import { routeToUrl } from "../../../router";
 import { MAX_UPLOAD_EDGE_PX } from "../../imageUpload";
 import { consumeAddFlow } from "./addFlow";
 import type { BrandDraft } from "./kitPlumbing";
+import { ImagesIcon } from "@/app/components/icons";
 import {
   Button,
-  Input,
+  EmptyState,
   ProgressBar,
   RowContextMenu,
   RowMenu,
@@ -19,7 +20,9 @@ import {
   Skeleton,
 } from "../../primitives";
 import { AddSlot } from "./primitives/AddSlot";
+import { AssetCard } from "./primitives/AssetCard";
 import { useLinkClick } from "./useLinkClick";
+import { InlineEdit } from "./primitives/InlineEdit";
 
 const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/svg+xml";
 
@@ -121,10 +124,15 @@ export function ImagesDetail({ brand }: { brand: BrandDraft }) {
     return (
       <>
         <div {...drop.bind} data-active={drop.active} className="sp-bs-images-empty">
-          <p className="tu-label-s">No images yet</p>
-          <Button kind="primary" size="lg" onClick={() => addInputRef.current?.click()}>
-            Upload images
-          </Button>
+          <EmptyState
+            icon={ImagesIcon}
+            title="No images yet"
+            action={
+              <Button kind="primary" onClick={() => addInputRef.current?.click()}>
+                Upload images
+              </Button>
+            }
+          />
         </div>
         {hiddenPicker}
       </>
@@ -133,29 +141,29 @@ export function ImagesDetail({ brand }: { brand: BrandDraft }) {
 
   return (
     <>
-      <div className="sp-bs-images">
+      <div className="sp-bs-assets" role="region" aria-label="Images">
         {images.map((a) => (
           <ImageCard key={a.id} asset={a} brand={brand} />
         ))}
         {pending.map((p) => (
-          <div key={p.key} className="sp-bs-image" data-uploading>
-            <Skeleton className="sp-bs-image__plate" />
-            <span className="sp-bs-image__meta">
-              <span className="sp-bs-image__row">
-                <span className="tu-label-s sp-bs-image__name">{p.name}</span>
-              </span>
-              <ProgressBar label={`Uploading ${p.name}`} />
-            </span>
-          </div>
+          <AssetCard
+            key={p.key}
+            kind="image"
+            data-uploading
+            preview={null}
+            renderPreview={(cls) => <Skeleton className={cls} />}
+            name={<span className="t-label-m sp-bs-asset__name">{p.name}</span>}
+            detail={<ProgressBar label={`Uploading ${p.name}`} />}
+          />
         ))}
         <AddSlot
+          variant="tile"
           label="Add images"
           accept={IMAGE_ACCEPT}
           multiple
           onFiles={(files) => {
             for (const f of files) void uploadRef.current(f);
           }}
-          style={{ minHeight: 207, alignSelf: "stretch" }}
         />
       </div>
       {hiddenPicker}
@@ -170,10 +178,6 @@ export function ImagesDetail({ brand }: { brand: BrandDraft }) {
 function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
   const { company, refresh, setError } = brand;
   const downloadRef = useRef<HTMLAnchorElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  /** Back to the card's menu trigger once the rename closes from the keyboard. */
-  const refocus = () =>
-    window.setTimeout(() => cardRef.current?.querySelector<HTMLElement>(".ui-rowmenu")?.focus());
   const linkClick = useLinkClick();
   const signed = useSignedUrl(asset.url);
   const [renaming, setRenaming] = useState(false);
@@ -188,12 +192,14 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
   const meta = width && height ? `${ext} · ${width} × ${height}` : ext;
 
   const rename = async (next: string) => {
-    if (!next || next === asset.name) return;
+    if (!next || next === asset.name) return false;
     try {
       await stores.brandAssets.update(asset.id, { name: next });
       await refresh();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : `Couldn't rename ${asset.name}.`);
+      return false;
     }
   };
 
@@ -240,9 +246,10 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
 
   return (
     <RowContextMenu groups={groups} label={label} disabled={renaming}>
-      <div ref={cardRef} className="sp-bs-image">
-        <span className="sp-bs-image__plate">
-          {signed.url && (
+      <AssetCard
+        kind="image"
+        preview={
+          signed.url && (
             <img
               src={signed.url}
               alt={asset.name}
@@ -255,51 +262,34 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
                 }
               }}
             />
-          )}
-        </span>
-        <span className="sp-bs-image__meta">
-          <span className="sp-bs-image__row">
-            {renaming ? (
-              <Input
-                size="sm"
-                aria-label={`Rename ${asset.name}`}
-                defaultValue={asset.name}
-                autoFocus
-                onFocus={(e) => e.target.select()}
-                onBlur={(e) => {
-                  void rename(e.target.value.trim());
-                  setRenaming(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.currentTarget.blur();
-                    refocus();
-                  } else if (e.key === "Escape") {
-                    e.stopPropagation();
-                    setRenaming(false);
-                    refocus();
-                  }
-                }}
-              />
-            ) : (
-              <span className="tu-label-s sp-bs-image__name">{asset.name}</span>
-            )}
-            <RowMenu groups={groups} label={label} />
+          )
+        }
+        name={
+          <InlineEdit
+            value={asset.name}
+            label={asset.name}
+            className="t-label-m sp-bs-asset__name"
+            stacked
+            editing={renaming}
+            onEditingChange={setRenaming}
+            onSave={rename}
+          />
+        }
+        detail={<span className="t-caption-m tabular-nums sp-bs-asset__detail">{meta}</span>}
+        trailing={<RowMenu groups={groups} label={label} />}
+      >
+        {blocked && (
+          <span role="alert" className="sp-bs-asset__blocked">
+            <span className="t-caption-m sp-bs-error-line">{blocked}</span>
+            <a
+              href={routeToUrl({ name: "adminTemplates" })}
+              onClick={linkClick({ name: "adminTemplates" })}
+              className="ui-ring t-label-s sp-bs-quiet-action"
+            >
+              Show templates
+            </a>
           </span>
-          <span className="tu-label-xs sp-bs-image__size">{meta}</span>
-          {blocked && (
-            <span role="alert" className="sp-bs-image__blocked">
-              <span className="tu-caption-m sp-bs-error-line">{blocked}</span>
-              <a
-                href={routeToUrl({ name: "adminTemplates" })}
-                onClick={linkClick({ name: "adminTemplates" })}
-                className="ui-ring tu-label-xs sp-bs-quiet-action"
-              >
-                Show templates
-              </a>
-            </span>
-          )}
-        </span>
+        )}
         {/* The real download anchor the menu item clicks. */}
         <a
           ref={downloadRef}
@@ -311,7 +301,7 @@ function ImageCard({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
         >
           Download {asset.name}
         </a>
-      </div>
+      </AssetCard>
     </RowContextMenu>
   );
 }

@@ -48,6 +48,10 @@ const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   "advanced",
 ];
 
+/** The library's sorts beyond the default (Recently edited). */
+export const LIBRARY_SORTS = ["name", "exports"] as const;
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
+
 export type Route =
   | { name: "onboarding" }
   | { name: "portal"; platform?: PlatformId; q?: string }
@@ -85,7 +89,24 @@ export type Route =
    * URL like the Brand templates route's: selecting a chip or typing a
    * query IS a navigation, and an unknown platform reads as no filter. */
   | { name: "generateHistory"; platform?: PlatformId; q?: string }
-  | { name: "adminTemplates" }
+  /** Creator's library (Studio 01). Its filter bar rides in the URL like
+   * the Brand templates route's (patterns.md section 4): `size` a canvas size as "1080x1350", `sort` and
+   * `view` leave the defaults (recent, grid) off the address. */
+  | {
+      name: "adminTemplates";
+      size?: string;
+      status?: "published" | "draft";
+      sort?: LibrarySort;
+      view?: "list";
+    }
+  /** New template, a page (Studio 02, PLAN.md P2). */
+  | { name: "newTemplate" }
+  /** A template's hub (Studio 03, PLAN.md P1): what it is, its sizes and
+   * variations, what members fill and how it is shared. */
+  | { name: "templateHub"; templateId: string }
+  /** A public link's focused page (Studio 06, PLAN.md P3): a new link when
+   * `linkId` is null, otherwise that link's settings. */
+  | { name: "templateLink"; templateId: string; linkId: string | null }
   /** `reflow` ("1080x1920") is the create-a-version handoff: the builder
    * loads the (freshly duplicated) template and reflows it to this size as
    * an unsaved change for review, then strips the param so a refresh after
@@ -109,6 +130,11 @@ export type Route =
       platform?: PlatformId;
     }
   | { name: "settings"; section?: SettingsSection }
+  /** The old addresses of the phone's Profile and Studio tabs (L13; the
+   * Tab bar left on 2026-12-15). App moves them on to Settings › Account
+   * and Create templates, so a saved link still lands. */
+  | { name: "profile" }
+  | { name: "studio" }
   /** The primitives sheet and the Figma Interaction states table
    * (docs/design/new-look/PHASE-2.md). Development builds only: urlToRoute
    * never returns it when import.meta.env.DEV is false. */
@@ -173,8 +199,23 @@ export function routeToUrl(route: Route): string {
       const qs = params.toString();
       return qs ? `/generate/history?${qs}` : "/generate/history";
     }
-    case "adminTemplates":
-      return "/template-builder";
+    case "adminTemplates": {
+      const params = new URLSearchParams();
+      if (route.size) params.set("size", route.size);
+      if (route.status) params.set("status", route.status);
+      if (route.sort) params.set("sort", route.sort);
+      if (route.view) params.set("view", route.view);
+      const qs = params.toString();
+      return qs ? `/template-builder?${qs}` : "/template-builder";
+    }
+    case "newTemplate":
+      return "/template-builder/start";
+    case "templateHub":
+      return `/template-builder/${encodeURIComponent(route.templateId)}/overview`;
+    case "templateLink":
+      return `/template-builder/${encodeURIComponent(route.templateId)}/links/${
+        route.linkId ? encodeURIComponent(route.linkId) : "new"
+      }`;
     case "builder": {
       const base = route.templateId
         ? `/template-builder/${encodeURIComponent(route.templateId)}`
@@ -200,6 +241,10 @@ export function routeToUrl(route: Route): string {
     }
     case "settings":
       return route.section ? `/settings/${route.section}` : "/settings";
+    case "profile":
+      return "/profile";
+    case "studio":
+      return "/studio";
     case "devUi":
       return "/dev/ui";
     case "devAuth": {
@@ -257,7 +302,7 @@ const parsePlatform = (raw: string | null): PlatformId | undefined =>
  * dead end. */
 export function urlToRoute(pathname: string, search: string): Route {
   const params = new URLSearchParams(search);
-  const [head, tail, third] = pathname.split("/").filter(Boolean);
+  const [head, tail, third, fourth] = pathname.split("/").filter(Boolean);
 
   switch (head) {
     case "onboarding":
@@ -288,13 +333,36 @@ export function urlToRoute(pathname: string, search: string): Route {
       // A chat's own address. A bare /generate/c (no id) is a new chat.
       if (tail === "c" && third) return { name: "generate", threadId: decodeURIComponent(third) };
       return { name: "generate" };
-    case "template-builder":
-      if (!tail) return { name: "adminTemplates" };
+    case "template-builder": {
+      if (!tail) {
+        const rawSort = params.get("sort");
+        const rawSize = params.get("size");
+        const rawStatus = params.get("status");
+        return {
+          name: "adminTemplates",
+          size: rawSize && /^\d+x\d+$/.test(rawSize) ? rawSize : undefined,
+          status: rawStatus === "published" || rawStatus === "draft" ? rawStatus : undefined,
+          sort: (LIBRARY_SORTS as readonly string[]).includes(rawSort ?? "")
+            ? (rawSort as LibrarySort)
+            : undefined,
+          view: params.get("view") === "list" ? "list" : undefined,
+        };
+      }
+      if (tail === "start") return { name: "newTemplate" };
+      if (third === "links" && fourth)
+        return {
+          name: "templateLink",
+          templateId: decodeURIComponent(tail),
+          linkId: fourth === "new" ? null : decodeURIComponent(fourth),
+        };
+      if (third === "overview")
+        return { name: "templateHub", templateId: decodeURIComponent(tail) };
       return {
         name: "builder",
         templateId: tail === "new" ? null : decodeURIComponent(tail),
         reflow: params.get("reflow") ?? undefined,
       };
+    }
     case "brand-studio":
       if (tail && (BRAND_CATEGORIES as readonly string[]).includes(tail)) {
         const category = tail as BrandCategory;
@@ -340,6 +408,10 @@ export function urlToRoute(pathname: string, search: string): Route {
         return { name: "settings", section: tail as SettingsSection };
       }
       return { name: "settings" };
+    case "profile":
+      return { name: "profile" };
+    case "studio":
+      return { name: "studio" };
     case "dev":
       // Read at call time so a test can stub it; a production build
       // replaces it with false and drops this branch.
@@ -389,9 +461,13 @@ export function withHistoryState(route: Route, state: unknown): Route {
 const ADMIN_ONLY: ReadonlySet<Route["name"]> = new Set([
   "bulk",
   "adminTemplates",
+  "newTemplate",
+  "templateHub",
+  "templateLink",
   "builder",
   "brandStudio",
   "dashboard",
+  "studio",
 ]);
 
 /** The screen a route shows for a role: the route's own, or the gallery for

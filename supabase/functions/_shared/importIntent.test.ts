@@ -16,9 +16,11 @@ import {
   runIntentPass,
   styleMismatch,
   tokensOf,
+  type IntentField,
   type KitTypeStyle,
 } from "./importIntent.ts";
 import { portraitWithPlate, UNKEYED_NAMES } from "./intentFixtures.ts";
+import { speakingPerson } from "./joinedLineFixtures.ts";
 import type { ImportWarning, SuggestedField } from "./extract.ts";
 
 const BRAND = {
@@ -803,5 +805,162 @@ describe("the model pass", () => {
     expect(call).not.toHaveBeenCalled();
     expect(out).toEqual({ cost: NO_MODEL_COST });
     expect(s.fields).toHaveLength(5);
+  });
+});
+
+describe("joined lines", () => {
+  /** CJ's Person: the Name and Role lines, and the pass's view of them. */
+  const lines = () => {
+    const frame = importFrame(speakingPerson());
+    const ask = intentAsk(frame.fields, frame.intents);
+    const line = (id: string) => frame.fields.find((f) => f.sourceNodeId === id)!;
+    const name = line("318:6821");
+    const role = line("318:6824");
+    const elementOf = (field: SuggestedField) =>
+      [...ask.fieldIdByElement].find(([, id]) => id === field.id)![0];
+    const apply = (fields: unknown[], captionTemplate = "") =>
+      applyIntentProposal(
+        { fields, template: { ...TEMPLATE, captionTemplate }, rationale: [] },
+        { mode: "template", fields: frame.fields, intents: frame.intents, ask, brand: BRAND },
+      );
+    return { ...frame, ask, name, role, elementOf, apply };
+  };
+
+  it("shows the model each line with its entries, their copy and the joiner", () => {
+    const { ask } = lines();
+    expect(ask.elements.map((e) => [e.text, e.entries, e.joiner])).toEqual([
+      [
+        "First Name Last Name",
+        [
+          { label: "First name", text: "First Name" },
+          { label: "Last name", text: "Last Name" },
+        ],
+        " ",
+      ],
+      [
+        "Title, Organization",
+        [
+          { label: "Title", text: "Title" },
+          { label: "Organization", text: "Organization" },
+        ],
+        ", ",
+      ],
+    ]);
+  });
+
+  it("asks about entries only when a frame has a line", () => {
+    const say = (elements: ReturnType<typeof intentAsk>["elements"]) =>
+      intentUserText({
+        mode: "template",
+        frameName: "Speaking",
+        canvasWidth: 1080,
+        canvasHeight: 1350,
+        elements,
+        brand: BRAND,
+      });
+    expect(say(lines().ask.elements)).toContain("Never add, drop or reorder them.");
+    expect(say(setup().ask.elements)).not.toContain("entries");
+    const item = intentTool("template").input_schema.properties.fields.items;
+    expect(item.properties.entries.items.required).toEqual(["label", "key"]);
+    expect(item.required).not.toContain("entries");
+  });
+
+  it("takes clearer entry names and keys where they pass, and opens the lines to members", () => {
+    const s = lines();
+    const out = s.apply(
+      [
+        {
+          sourceId: s.elementOf(s.role),
+          label: "Role",
+          fieldKey: "role",
+          type: "text",
+          static: false,
+          entries: [
+            { label: "Job title", key: "job_title" },
+            { label: "Company", key: "company" },
+          ],
+        },
+        {
+          sourceId: s.elementOf(s.name),
+          label: "Name",
+          fieldKey: "name",
+          type: "text",
+          static: false,
+          entries: [
+            { label: " ", key: "First Name" },
+            { label: "Surname", key: "job_title" },
+          ],
+        },
+      ],
+      "{name} speaks as {job_title} at {company}. {organization}",
+    );
+    expect(s.role).toMatchObject({
+      static: undefined,
+      textSizing: "shrink",
+      placeholder: "Title, Organization",
+      entries: [
+        { key: "job_title", label: "Job title", placeholder: "Title" },
+        { key: "company", label: "Company", placeholder: "Organization" },
+      ],
+    });
+    // A blank name and a key no tag can use keep the layer's; a key the
+    // first line took leaves the entry its own.
+    expect(s.name.entries).toEqual([
+      { key: "first_name", label: "First name", placeholder: "First Name" },
+      { key: "last_name", label: "Surname", placeholder: "Last Name" },
+    ]);
+    expect(s.name.joiner).toBe(" ");
+    expect(out.formOrder).toEqual([s.role.id, s.name.id]);
+    // Tags may name a line or an entry; the renamed one is gone.
+    expect(out.template!.captionTemplate).toBe("{name} speaks as {job_title} at {company}.");
+  });
+
+  it("reads none of a rename that adds or drops an entry, and never makes a line a select", () => {
+    const s = lines();
+    s.apply([
+      {
+        sourceId: s.elementOf(s.role),
+        label: "Role",
+        fieldKey: "role",
+        type: "select",
+        options: ["Speaker", "Host"],
+        static: false,
+        entries: [{ label: "Everything", key: "everything" }],
+      },
+    ]);
+    expect(s.role.type).toBe("text");
+    expect((s.role as IntentField).options).toBeUndefined();
+    expect(s.role.entries!.map((e) => e.key)).toEqual(["title", "organization"]);
+  });
+
+  it("holds the entry keys of a line no entry names", () => {
+    const s = lines();
+    s.apply([
+      {
+        sourceId: s.elementOf(s.name),
+        label: "Name",
+        fieldKey: "title",
+        type: "text",
+        static: true,
+      },
+    ]);
+    expect(s.name.fieldKey).toBe("name");
+    expect(s.role.entries!.map((e) => e.key)).toEqual(["title", "organization"]);
+  });
+
+  it("refuses the answer when a line no longer holds together", () => {
+    const s = lines();
+    s.role.entries = s.role.entries!.slice(0, 1);
+    expect(() =>
+      s.apply([
+        {
+          sourceId: s.elementOf(s.name),
+          label: "Name",
+          fieldKey: "name",
+          type: "text",
+          static: true,
+        },
+      ]),
+    ).toThrow(IntentProposalError);
   });
 });

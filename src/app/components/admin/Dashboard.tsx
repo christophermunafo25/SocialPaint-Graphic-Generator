@@ -1,6 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ChartColumn } from "lucide-react";
-import type { InsightEvent, PublicLinkUsageRow, TemplateSchema } from "@/lib/types";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { DownloadIcon } from "@/app/components/icons";
+import type {
+  CompanyTemplateLink,
+  InsightEvent,
+  PublicLinkUsageRow,
+  TemplateSchema,
+} from "@/lib/types";
 import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -17,20 +22,23 @@ import {
   type InsightsMetric,
   type InsightsRange,
 } from "@/lib/insights/buildInsights";
-import { digestHeading, digestSentence, windowDates } from "@/lib/insights/digest";
+import { windowDates } from "@/lib/insights/digest";
 import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { routeToUrl, useRouter, type Route } from "../../router";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
-import { Button, PageHeader, Skeleton } from "../primitives";
+import { Button, IconButton, PageHeader, Skeleton } from "../primitives";
+import { usePhoneHeader } from "../mobile/phoneChrome";
 import { useLinkClick } from "./brand/useLinkClick";
-import { changeCopy, InsightKpi } from "./insights/InsightKpi";
+import { isLinkLive } from "./LinkTable";
+import { ChangeBadge, changeCopy } from "./insights/ChangeBadge";
+import { StatCard } from "./insights/StatCard";
+import { KPIS } from "./insights/kpis";
 import { TrendCard } from "./insights/TrendCard";
-import { TopTemplatesCard } from "./insights/TopTemplatesCard";
+import { RankedListCard } from "./insights/RankedListCard";
 import { PublicLinksCard } from "./insights/PublicLinksCard";
 import { FilterMenu, type FilterOption } from "./insights/FilterMenu";
 import { downloadInsightsCsv } from "./insights/exportCsv";
-import { AREA_ICON } from "../areas";
 
 const RANGE_OPTION: Record<InsightsRange, string> = {
   "7d": "Last 7 days",
@@ -45,11 +53,15 @@ const METRIC_NAME: Record<InsightsMetric, string> = {
   posted: "Posts to LinkedIn",
 };
 
+/** Kept as it is (Q3). */
+const TITLE = "Insights & Analytics";
+
 type DashboardRoute = Extract<Route, { name: "dashboard" }>;
 
-/** Insights & Analytics (Figma 13:832; PHASE-8.md): the filters, the
- * digest, the four headline numbers, the trend beside Top templates, and
- * Public links. The range and the filters live in the URL; every number
+/** Insights & Analytics (library screen 2130:9365; PHASE-L10.md): the
+ * filters with Export CSV, the Stat row, the Chart card beside Top
+ * templates, and Public links. The 30-day summary is gone (CJ,
+ * 2026-12-15). The range and the filters live in the URL; every number
  * compares with the previous window of the same length. Events are
  * recorded in SchemaRenderer and the public link functions; this page
  * only reads. */
@@ -86,6 +98,13 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
     [company],
   );
 
+  // Each live link's expiry, for the Public links card's Expires column and
+  // its Expiring badge. A failed read leaves the expiries unknown.
+  const linkListState = useAsync<CompanyTemplateLink[]>(
+    () => (company ? stores.publicLinks.listAll(company.id) : Promise.resolve([])),
+    [company],
+  );
+
   // A range change keeps the current numbers visible (dimmed) until the new
   // window lands: the page never blanks after its first load. The events
   // are kept with the range that fetched them, so a stale render stays
@@ -93,12 +112,24 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   const [loaded, setLoaded] = useState<{ events: InsightEvent[]; range: InsightsRange } | null>(
     null,
   );
+  // Stored only when the read itself changes: on the render where the range
+  // changes, eventsState still holds the old window's events, and pairing
+  // them with the new range would draw (and roll to) numbers that are
+  // neither. The ref gives the range the settled read was made for.
+  const rangeRef = useRef(activeRange);
+  rangeRef.current = activeRange;
   useEffect(() => {
     if (eventsState.status === "ready" && eventsState.data) {
-      setLoaded({ events: eventsState.data, range: activeRange });
+      setLoaded({ events: eventsState.data, range: rangeRef.current });
     }
-  }, [eventsState, activeRange]);
+  }, [eventsState]);
   const refreshing = eventsState.status === "loading" && loaded !== null;
+
+  // The headline numbers roll only when new numbers land after the member
+  // changed the range or a filter (PROMPT.md section 7.7). A change arms
+  // it; the render that lands the new numbers plays it and disarms it, so
+  // a first load or a background refresh swaps at once.
+  const [roll, setRoll] = useState(false);
 
   const templates = useMemo(
     () => (templatesState.status === "ready" ? templatesState.data : []),
@@ -135,7 +166,18 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
     [loaded, templates, company, filters.templateId, filters.member, filters.platform],
   );
 
-  const go = (patch: Partial<Omit<DashboardRoute, "name">>) =>
+  useEffect(() => {
+    if (roll && !refreshing) setRoll(false);
+    // Disarm once the numbers this change asked for have landed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [insights]);
+
+  const go = (patch: Partial<Omit<DashboardRoute, "name">>) => {
+    // Arm only for a choice that changes something: re-picking the current
+    // option lands no new numbers, and an armed roll would wait for the
+    // next change the member did not make.
+    const keys = ["range", "template", "member", "platform"] as const;
+    if (keys.some((k) => k in patch && patch[k] !== route[k])) setRoll(true);
     // A filter is a view of the page, not a place: changes replace the
     // history entry, so Back leaves Insights. Defaults stay off the URL.
     navigate(
@@ -150,6 +192,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
       },
       { replace: true },
     );
+  };
 
   const templateOptions: FilterOption[] = [
     { value: null, label: "All templates" },
@@ -174,8 +217,43 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   const labelOf = (options: FilterOption[], value: string | null | undefined) =>
     options.find((o) => o.value === value)?.label;
 
+  const runExport = () => {
+    if (!insights || !loaded || !company) return;
+    const active = [
+      labelOf(templateOptions, filters.templateId),
+      filters.member ? labelOf(memberOptions, filters.member) : undefined,
+      filters.platform ? labelOf(platformOptions, filters.platform) : undefined,
+    ].filter((x): x is string => !!x && !x.startsWith("All "));
+    downloadInsightsCsv(insights.templateRows, loaded.range, company.timezone, active);
+  };
+  const exportCsv = (
+    <Button
+      kind="neutral"
+      icon={DownloadIcon}
+      className="sp-in-export"
+      disabled={!insights}
+      onClick={runExport}
+    >
+      Export CSV
+    </Button>
+  );
+  // On a phone Export CSV is the Phone header's action (L13).
+  usePhoneHeader({
+    actions: (
+      <IconButton
+        variant="ghost"
+        icon={DownloadIcon}
+        label="Export CSV"
+        disabled={!insights}
+        onClick={runExport}
+      />
+    ),
+  });
+
+  // Insights filters (41:2657): four Selects 160 wide, 8 apart, then Export
+  // CSV at the end of the row.
   const filterRow = (
-    <div className="sp-in-filters">
+    <div className="sp-in-filters" role="group" aria-label="Filters">
       <FilterMenu
         name="Date range"
         value={activeRange}
@@ -200,33 +278,13 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
         options={platformOptions}
         onChange={(v) => go({ platform: (v as PlatformId | null) ?? undefined })}
       />
+      {exportCsv}
     </div>
-  );
-
-  const exportCsv = (
-    <Button
-      kind="neutral"
-      disabled={!insights}
-      onClick={() => {
-        if (!insights || !loaded || !company) return;
-        const active = [
-          labelOf(templateOptions, filters.templateId),
-          filters.member ? labelOf(memberOptions, filters.member) : undefined,
-          filters.platform ? labelOf(platformOptions, filters.platform) : undefined,
-        ].filter((x): x is string => !!x && !x.startsWith("All "));
-        downloadInsightsCsv(insights.templateRows, loaded.range, company.timezone, active);
-      }}
-    >
-      Export CSV
-    </Button>
   );
 
   if (eventsState.status === "error") {
     return (
-      <Page
-        layout={{ className: "sp-in-page" }}
-        header={<PageHeader icon={AREA_ICON.insights} title="Insights & Analytics" />}
-      >
+      <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
         <ErrorState
           title="We couldn't load your usage data."
           detail="Check your connection and try again."
@@ -242,12 +300,9 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   // (D12), unless a filter is narrowing it (then the cards read zero).
   if (loaded.events.length === 0 && !refreshing && !hasFilters(filters)) {
     return (
-      <Page
-        layout={{ className: "sp-in-page" }}
-        header={<PageHeader icon={AREA_ICON.insights} title="Insights & Analytics" />}
-      >
+      <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
         <section className="sp-in-card sp-in-empty" aria-labelledby="sp-in-empty-title">
-          <h2 id="sp-in-empty-title" className="tu-title-card">
+          <h2 id="sp-in-empty-title" className="t-title-card">
             No usage yet
           </h2>
           <a
@@ -257,7 +312,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
             href={routeToUrl({ name: "portal" })}
             onClick={linkTo({ name: "portal" })}
           >
-            <span className="t-label-m">Open Brand Templates</span>
+            <span className="t-label-m">Open Home</span>
           </a>
         </section>
       </Page>
@@ -267,97 +322,72 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   const rangeLabel = RANGE_LABEL[loaded.range];
   const filtered = hasFilters(filters);
   const scopedTemplateIds = new Set(insights?.templateRows.map((r) => r.templateId));
+  const linkList = linkListState.status === "ready" ? linkListState.data : null;
+  const linkById = new Map(linkList?.map((l) => [l.id, l]));
+  const now = Date.now();
+  // Live links only: not revoked, and (when the link list says so) not past
+  // their expiry or open limit.
   const activeLinks =
     linkUsageState.status === "ready"
-      ? linkUsageState.data.filter(
-          (l) => !l.revokedAt && (!filtered || scopedTemplateIds.has(l.templateId)),
-        )
+      ? linkUsageState.data.filter((l) => {
+          if (l.revokedAt) return false;
+          if (filtered && !scopedTemplateIds.has(l.templateId)) return false;
+          const link = linkById.get(l.linkId);
+          return !link || isLinkLive(link, now);
+        })
       : [];
+  const expiries = linkList ? new Map(linkList.map((l) => [l.id, l.expiresAt])) : null;
 
   return (
-    <Page
-      layout={{ className: "sp-in-page" }}
-      header={
-        <PageHeader icon={AREA_ICON.insights} title="Insights & Analytics" actions={exportCsv} />
-      }
-    >
-      {filterRow}
+    <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
       {insights && (
         <div className="sp-in-content" aria-busy={refreshing || undefined}>
-          <section className="sp-in-card sp-in-digest" aria-labelledby="sp-in-digest-title">
-            <div className="sp-in-digest__head">
-              <span className="sp-in-digest__tile" aria-hidden>
-                <ChartColumn size={24} className="ui-icon" />
-              </span>
-              <span className="sp-in-digest__titles">
-                <h2 id="sp-in-digest-title" className="tu-title-card">
-                  {digestHeading(loaded.range)}
-                </h2>
-                <span className="tu-body-s sp-in-muted">
-                  {windowDates(insights.window, loaded.range)}
-                </span>
-              </span>
+          {filterRow}
+
+          <div className="sp-in-results">
+            <div className="sp-in-stats">
+              {KPIS.map(({ key, label, series }) => (
+                <StatCard
+                  key={key}
+                  label={label}
+                  series={series}
+                  value={insights.kpis[key].current.toLocaleString("en-US")}
+                  roll={roll && !refreshing}
+                  delta={<ChangeBadge change={insights.kpis[key].change} />}
+                  comparison={`vs previous ${rangeLabel}`}
+                />
+              ))}
             </div>
-            <p className="sp-in-digest__sentence">
-              {digestSentence(
-                insights,
-                loaded.range,
-                filters,
-                filters.member ? labelOf(memberOptions, filters.member) : undefined,
-              )}
-            </p>
-          </section>
 
-          <div className="sp-in-kpis">
-            <InsightKpi
-              label="Exports"
-              value={insights.kpis.exports.current}
-              change={insights.kpis.exports.change}
-              family="green"
-              rangeLabel={rangeLabel}
-            />
-            <InsightKpi
-              label="Opens"
-              value={insights.kpis.opens.current}
-              change={insights.kpis.opens.change}
-              family="blue"
-              rangeLabel={rangeLabel}
-            />
-            <InsightKpi
-              label="Posted to LinkedIn"
-              value={insights.kpis.posted.current}
-              change={insights.kpis.posted.change}
-              family="purple"
-              rangeLabel={rangeLabel}
-            />
-            <InsightKpi
-              label="Active members"
-              value={insights.kpis.activeMembers.current}
-              change={insights.kpis.activeMembers.change}
-              family="pink"
-              rangeLabel={rangeLabel}
-            />
-          </div>
-
-          <div className="sp-in-row">
-            <TrendCard
-              metric={activeMetric}
-              onMetricChange={(m) => go({ metric: m === "exports" ? undefined : m })}
-              series={insights.series[activeMetric]}
-              range={loaded.range}
-              rangeNote={`${loaded.range === "12m" ? "Monthly" : "Daily"}, ${windowDates(insights.window, loaded.range)}`}
-              summary={`${METRIC_NAME[activeMetric]} over the last ${rangeLabel}: ${insights.kpis[activeMetric].current.toLocaleString("en-US")}, ${changeCopy(insights.kpis[activeMetric].change).toLowerCase()}`}
-            />
-            <TopTemplatesCard
-              templates={insights.topTemplates}
-              error={
-                templatesState.status === "error" ? { retry: templatesState.retry } : undefined
-              }
-            />
+            <div className="sp-in-row">
+              <TrendCard
+                metric={activeMetric}
+                onMetricChange={(m) => go({ metric: m === "exports" ? undefined : m })}
+                series={insights.series[activeMetric]}
+                range={loaded.range}
+                rangeNote={windowDates(insights.window, loaded.range)}
+                summary={`${METRIC_NAME[activeMetric]} over the last ${rangeLabel}: ${insights.kpis[activeMetric].current.toLocaleString("en-US")}, ${changeCopy(insights.kpis[activeMetric].change).toLowerCase()}`}
+              />
+              <RankedListCard
+                id="sp-in-top"
+                title="Top templates"
+                items={insights.topTemplates.map((t) => ({
+                  id: t.templateId,
+                  name: t.name,
+                  count: t.exports,
+                  to: { name: "builder", templateId: t.templateId },
+                }))}
+                viewAll={{ name: "adminTemplates" }}
+                empty="No exports in this range."
+                error={
+                  templatesState.status === "error" ? { retry: templatesState.retry } : undefined
+                }
+              />
+            </div>
           </div>
 
           {activeLinks.length > 0 && (
-            <PublicLinksCard links={activeLinks} counts={insights.linkCounts} />
+            <PublicLinksCard links={activeLinks} counts={insights.linkCounts} expiries={expiries} />
           )}
         </div>
       )}
@@ -365,31 +395,31 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   );
 }
 
-/** The first load: each part's shape, so nothing jumps when data lands. */
+/** The first load (2178:12377): each part's shape, so nothing jumps when
+ * data lands. */
 function InsightsSkeleton() {
-  const bone = (w: number | string, h: number) => <Skeleton width={w} height={h} />;
   return (
-    <Page
-      layout={{ className: "sp-in-page" }}
-      header={<PageHeader icon={AREA_ICON.insights} title="Insights & Analytics" />}
-    >
-      <div className="sp-in-content" aria-busy="true" aria-label="Loading Insights">
-        <div className="sp-in-card sp-in-digest">
-          {bone(220, 20)}
-          {bone("70%", 26)}
-        </div>
-        <div className="sp-in-kpis">
+    <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
+      <div className="sp-in-content" role="status" aria-busy="true" aria-label="Loading Insights">
+        <div className="sp-in-filters">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="sp-in-card sp-in-kpi">
-              {bone(96, 14)}
-              {bone(88, 40)}
-              {bone(140, 18)}
-            </div>
+            <Skeleton key={i} className="sp-in-filter" height="var(--size-control)" />
           ))}
         </div>
-        <div className="sp-in-row">
-          <div className="sp-in-card sp-in-trend">{bone("100%", 230)}</div>
-          <div className="sp-in-card sp-in-top">{bone("100%", 230)}</div>
+        <div className="sp-in-results">
+          <div className="sp-in-stats">
+            {KPIS.map(({ key, label, series }) => (
+              <StatCard key={key} label={label} series={series} value="" loading />
+            ))}
+          </div>
+          <div className="sp-in-row">
+            <div className="sp-in-card sp-in-trend">
+              <Skeleton width="100%" height={273} />
+            </div>
+            <div className="sp-in-card sp-in-list">
+              <Skeleton width="100%" height={155} />
+            </div>
+          </div>
         </div>
       </div>
     </Page>

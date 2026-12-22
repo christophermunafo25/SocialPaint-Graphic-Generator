@@ -1,25 +1,27 @@
-// Group operations for the Template Builder: create a group from a selection
+// Group operations for the Creator: create a group from a selection
 // (visually lossless), ungroup back to absolute positions (also lossless),
 // and the bookkeeping that keeps LayoutGroup.children references valid as
 // fields are renamed and deleted. Pure functions — the builder wires them to
 // state; vitest covers them directly.
 
-import type { BrandKit, GroupAxisPoint, LayoutGroup, TemplateField } from "@/lib/types";
+import type { BrandKit, LayoutGroup, TemplateField } from "@/lib/types";
 import { groupChildRef, isFreeGroup, parseGroupChildRef } from "@/lib/types";
 import type { LineMeasurer } from "@/lib/render/autoFit";
 import {
-  authoredRect,
   groupFieldKeys,
-  measuredTextHeight,
-  measuredTextWidth,
   outermostGroupOf,
-  renderedText,
-  resolvedFontSize,
+  parentGroupOf,
   type LayoutResult,
-  type Rect,
 } from "@/lib/render/layout";
-import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
 import { newId } from "@/lib/stores/local/db";
+import { deriveStackProps, memberExtents, type MemberExtents } from "@/lib/templates/stackShift";
+
+export {
+  asksBeforeStacking,
+  conversionShift,
+  newStackShift,
+  STACK_ASK_PX,
+} from "@/lib/templates/stackShift";
 
 /** Selection entries are field ids OR "group:<id>" refs (the builder keeps
  * both in one selectedIds array). */
@@ -28,129 +30,6 @@ export const selectedGroupIds = (selection: string[]): string[] =>
   selection.map(parseGroupChildRef).filter((id): id is string => id !== null);
 export const selectedFieldIds = (selection: string[]): string[] =>
   selection.filter((id) => parseGroupChildRef(id) === null);
-
-/** The VISUAL extents of a field as painted today, one per stack axis —
- * because the two stack directions place different rects. A vertical stack
- * writes {cross: the authored box's x/width, main: the hugged content
- * block's y/height}; a horizontal one places the painted glyph run itself
- * (align applied, measured width, line-box height). Grouping and conversion
- * anchor to what the admin SEES, which is what makes those moments
- * lossless. Multiline has no content-driven width, so its horizontal extent
- * is the authored box; images and shapes are their box on both axes. */
-interface MemberExtents {
-  /** Extent a VERTICAL stack reproduces. */
-  v: Rect;
-  /** Extent a HORIZONTAL stack reproduces. */
-  h: Rect;
-}
-
-function memberExtents(
-  f: TemplateField,
-  kit: BrandKit | null,
-  measure: LineMeasurer,
-): MemberExtents {
-  const box = authoredRect(f);
-  if (f.type !== "text" && f.type !== "multiline" && f.type !== "select") return { v: box, h: box };
-  const style = resolveFieldStyle(f, kit);
-  // A multiline Shrink field IS its fixed box on both axes — the stack
-  // reproduces the box, not a hugged block, so grouping stays lossless.
-  if (f.type === "multiline" && style.textSizing === "shrink") return { v: box, h: box };
-  const text = renderedText(f, undefined);
-  const size = resolvedFontSize(f, style, text, measure);
-  const contentH = measuredTextHeight(f, style, text, size, f.width, measure);
-  const offsetY =
-    f.verticalAlign === "top"
-      ? 0
-      : f.verticalAlign === "bottom"
-        ? box.height - contentH
-        : (box.height - contentH) / 2;
-  const v: Rect = { x: box.x, y: box.y + offsetY, width: box.width, height: contentH };
-  if (f.type === "multiline") return { v, h: box };
-  const textW = measuredTextWidth(style, text, size, measure);
-  const offsetX =
-    f.align === "center" ? (box.width - textW) / 2 : f.align === "right" ? box.width - textW : 0;
-  return { v, h: { x: box.x + offsetX, y: box.y + offsetY, width: textW, height: contentH } };
-}
-
-/** Cross-axis alignment inference: whichever of the children's start edges,
- * centers, or end edges varies least is what the admin lined up. For a
- * vertical stack the cross axis is x (left/center/right); for a horizontal
- * one it is y (top/middle/bottom). */
-function inferAlign(extents: Rect[], vertical: boolean): GroupAxisPoint {
-  const start = (e: Rect) => (vertical ? e.x : e.y);
-  const size = (e: Rect) => (vertical ? e.width : e.height);
-  const spread = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
-  const starts = spread(extents.map(start));
-  const centers = spread(extents.map((e) => start(e) + size(e) / 2));
-  const ends = spread(extents.map((e) => start(e) + size(e)));
-  const min = Math.min(starts, centers, ends);
-  return min === starts ? "start" : min === centers ? "center" : "end";
-}
-
-/** Direction inference: elements that separate cleanly side by side read as
- * a row, top-to-bottom as a column. Count the adjacent pairs (sorted along
- * each axis) whose spans do not overlap; more clean breaks along x than y →
- * horizontal. Ties — including fully overlapping scatter — default to
- * vertical. */
-function inferDirection(extents: Rect[]): LayoutGroup["direction"] {
-  const breaks = (spans: Array<[number, number]>) => {
-    const sorted = [...spans].sort((a, b) => a[0] - b[0]);
-    let n = 0;
-    let end = sorted[0]?.[1] ?? 0;
-    for (let i = 1; i < sorted.length; i++) {
-      if (sorted[i][0] >= end - 0.01) n++;
-      end = Math.max(end, sorted[i][1]);
-    }
-    return n;
-  };
-  const x = breaks(extents.map((e): [number, number] => [e.x, e.x + e.width]));
-  const y = breaks(extents.map((e): [number, number] => [e.y, e.y + e.height]));
-  return x > y ? "horizontal" : "vertical";
-}
-
-/** Stack geometry derived from where members currently sit, so that turning
- * these members into a stack moves nothing (where they already roughly form
- * one): direction inferred from the painted arrangement, order by main-axis
- * position, gap = mean of current gaps, anchor at the first member's start,
- * alignment inferred. Extents are direction-specific — chosen after the
- * direction is known, so the derivation reproduces exactly what the chosen
- * stack would place. */
-function deriveStackProps(
-  members: Array<{ ref: string; ext: MemberExtents }>,
-): Pick<
-  LayoutGroup,
-  "direction" | "gap" | "anchor" | "align" | "x" | "y" | "crossSize" | "children"
-> {
-  const direction = inferDirection(members.map((m) => m.ext.h));
-  const vertical = direction === "vertical";
-  const picked = members.map((m) => ({ ref: m.ref, extent: vertical ? m.ext.v : m.ext.h }));
-  const mainPos = (e: Rect) => (vertical ? e.y : e.x);
-  const mainSize = (e: Rect) => (vertical ? e.height : e.width);
-  const crossPos = (e: Rect) => (vertical ? e.x : e.y);
-  const crossSpan = (e: Rect) => (vertical ? e.width : e.height);
-  const sorted = [...picked].sort((a, b) => mainPos(a.extent) - mainPos(b.extent));
-  const extents = sorted.map((m) => m.extent);
-  const gaps: number[] = [];
-  for (let i = 1; i < extents.length; i++) {
-    gaps.push(
-      Math.max(0, mainPos(extents[i]) - (mainPos(extents[i - 1]) + mainSize(extents[i - 1]))),
-    );
-  }
-  const gap = Math.round(gaps.reduce((a, b) => a + b, 0) / Math.max(1, gaps.length));
-  const crossStart = Math.min(...extents.map(crossPos));
-  const crossEnd = Math.max(...extents.map((e) => crossPos(e) + crossSpan(e)));
-  const main0 = mainPos(extents[0]);
-  return {
-    direction,
-    gap,
-    anchor: "start",
-    align: inferAlign(extents, vertical),
-    x: vertical ? crossStart : main0,
-    y: vertical ? main0 : crossStart,
-    crossSize: Math.round(crossEnd - crossStart),
-    children: sorted.map((m) => m.ref),
-  };
-}
 
 export interface DeriveInput {
   fields: TemplateField[];
@@ -165,14 +44,17 @@ export interface DeriveInput {
 
 /** Eligible members of the current selection with their visual extents, or
  * null when the selection can't group (fewer than two eligible members, or a
- * field already grouped — ungroup first). Selected groups nest as children;
- * their computed rects are their extents. */
+ * field or a group that already sits inside a group: ungroup first).
+ * Selected groups nest as children; their computed rects are their extents. */
 function selectionMembers(input: DeriveInput): Array<{ ref: string; ext: MemberExtents }> | null {
   const { fields, groups, fieldIds, groupIds, layout, kit, measure } = input;
   const selectedFields = fields.filter((f) => fieldIds.includes(f.id));
   // A field already inside a group can't join another — ungroup first.
   if (selectedFields.some((f) => outermostGroupOf(f.fieldKey, groups))) return null;
   const selectedGroups = groups.filter((g) => groupIds.includes(g.id));
+  // Nor can a group that already has a parent: a second parent would claim
+  // children the first one places, and the layout would skip them there.
+  if (selectedGroups.some((g) => parentGroupOf(g.id, groups))) return null;
 
   const members: Array<{ ref: string; ext: MemberExtents }> = [
     ...selectedFields.map((f) => ({
@@ -353,41 +235,6 @@ export function toStackGroup(
   const kept = new Set(derived.children);
   derived.children = [...derived.children, ...group.children.filter((r) => !kept.has(r))];
   return { ...group, mode: "stack", ...derived };
-}
-
-/** The exact displacement turning on auto layout would cause: max shift of
- * any direct child's visual block from where it paints today to where the
- * CONVERTED stack (whose direction picks the comparable extent) would place
- * it. Text compares painted content blocks — a stack hugs text, so box
- * rects are incomparable; nested groups compare frames, and their
- * descendants travel with them. */
-export function conversionShift(
-  converted: LayoutGroup,
-  fields: TemplateField[],
-  before: LayoutResult,
-  after: LayoutResult,
-  kit: BrandKit | null,
-  measure: LineMeasurer,
-): number {
-  const vertical = converted.direction === "vertical";
-  let max = 0;
-  const bump = (a: Rect | undefined, b: Rect | undefined) => {
-    if (a && b) max = Math.max(max, Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  };
-  for (const ref of converted.children) {
-    const nestedId = parseGroupChildRef(ref);
-    if (nestedId !== null) {
-      bump(before.groupRects.get(nestedId), after.groupRects.get(nestedId));
-      continue;
-    }
-    const f = fields.find((x) => x.fieldKey === ref);
-    if (!f) continue;
-    const isText = f.type === "text" || f.type === "multiline" || f.type === "select";
-    const ext = memberExtents(f, kit, measure);
-    const b = isText ? (vertical ? ext.v : ext.h) : before.fieldRects.get(f.id);
-    bump(b, after.fieldRects.get(f.id));
-  }
-  return max;
 }
 
 /** Remove deleted fields from every group's children; a group left with

@@ -605,6 +605,38 @@ describe("titleSet", () => {
   });
 });
 
+describe("valuesEdited on a joined line", () => {
+  it("takes edits to its entries, never to the line's own key, and carries them on", () => {
+    const d = draft("d1");
+    const role = field({
+      id: "f-role",
+      fieldKey: "role",
+      label: "Role",
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    });
+    const joined = { ...d, schema: { ...d.schema!, fields: [...d.schema!.fields, role] } };
+    const edited = chatReducer(doneThread([joined]), {
+      type: "valuesEdited",
+      turnId: "run-1",
+      edits: [
+        { draftId: "d1", fieldKey: "title", value: "CEO" },
+        { draftId: "d1", fieldKey: "role", value: "CEO, Acme" },
+      ],
+      at: T2,
+    });
+    const values = assistant(edited).drafts[0].values;
+    expect(values.title).toBe("CEO");
+    expect(values.role).toBeUndefined();
+    expect(followUpFrom(edited.turns)?.drafts[0].values).toContainEqual({
+      fieldKey: "title",
+      value: "CEO",
+    });
+  });
+});
+
 describe("valuesEdited", () => {
   it("writes each edit to its draft and stamps the thread", () => {
     const t = doneThread();

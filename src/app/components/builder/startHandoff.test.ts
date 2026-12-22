@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  clearFormMode,
   clearStart,
   handOffStart,
+  openInForm,
+  peekFormMode,
   peekStart,
-  requestNewTemplate,
-  takeNewTemplateRequest,
 } from "./startHandoff";
 
 afterEach(() => {
   clearStart();
-  takeNewTemplateRequest();
 });
 
 describe("the start handoff", () => {
@@ -28,11 +28,16 @@ describe("the start handoff", () => {
     handOffStart({ kind: "blank", size: { width: 1080, height: 1920 } });
     expect(peekStart()).toEqual({ kind: "blank", size: { width: 1080, height: 1920 } });
   });
+});
 
-  it("gives the list a request for New template once", () => {
-    expect(takeNewTemplateRequest()).toBe(false);
-    requestNewTemplate();
-    expect(takeNewTemplateRequest()).toBe(true);
-    expect(takeNewTemplateRequest()).toBe(false);
+describe("Edit form's handoff", () => {
+  it("opens the named template on Form once, and no other template", () => {
+    expect(peekFormMode("t1")).toBe(false);
+    openInForm("t1");
+    expect(peekFormMode("t2")).toBe(false);
+    expect(peekFormMode(null)).toBe(false);
+    expect(peekFormMode("t1")).toBe(true);
+    clearFormMode();
+    expect(peekFormMode("t1")).toBe(false);
   });
 });

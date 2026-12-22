@@ -41,7 +41,7 @@ export function CrumbRename({
       {editing ? (
         <Input
           ref={input}
-          size="sm"
+          density="compact"
           aria-label="Template name"
           value={text}
           onChange={(e) => setText(e.target.value)}

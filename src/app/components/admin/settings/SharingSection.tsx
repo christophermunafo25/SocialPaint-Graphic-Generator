@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon, RefreshIcon } from "@/app/components/icons";
 import type { CompanyTemplateLink, TemplateSchema } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -7,15 +7,16 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { publicLinkUrl } from "@/lib/publicLink/route";
 import { ErrorState } from "../../ErrorState";
 import {
-  Badge,
   Button,
   Field,
+  IconButton,
   Input,
   RowMenu,
   SettingsCard,
   SkeletonRows,
   Switch,
 } from "../../primitives";
+import { LinkTable, linkKind, type LinkTableRowData } from "../LinkTable";
 import { TemplateLinksDialog } from "../TemplateLinksDialog";
 import { ConfirmModal, TypedConfirmModal } from "./SettingsConfirm";
 import { DevBackendNotice, SwitchRow } from "./settingsShared";
@@ -37,16 +38,16 @@ function linkState(link: CompanyTemplateLink): { label: string; live: boolean } 
   return { label: "Active", live: true };
 }
 
-/** Settings › Sharing (13:15384): everything publicly reachable, in one
- * table, the incident button, and the defaults new links start with.
+/** Settings › Sharing (Settings card 43:2972, 1000 wide): everything
+ * publicly reachable, in the shared Link table (36:567) with all-time
+ * opens and exports, then the incident button and the defaults new links
+ * start with. Each row carries Copy and More; Revoke lives in More as a
+ * Danger item after a Divider and keeps its confirm (J53).
  * Editing a link stays in its template's Public links dialog ("Manage" in
  * the row menu). Each active row has Copy, since migration 0033 stores the
- * token; a link made before 0033 has none, so its Copy is disabled and New
- * address (in the menu) gives it a copyable one (PHASE-8 §9 D1, correcting
- * PHASE-7 §9 D4). */
-/** Why Copy is off on a link made before tokens were stored. */
-const NOT_COPYABLE =
-  "Made before links could be copied. Use New address in the menu to get one you can copy.";
+ * token; a link made before 0033 has none, so New address takes Copy's
+ * place in its row and gives it a copyable one (PHASE-8 §9 D1, correcting
+ * PHASE-7 §9 D4). It is also in the menu. */
 
 export function SharingSection() {
   const { company } = useAuth();
@@ -86,6 +87,17 @@ export function SharingSection() {
     [company, available, version],
   );
   const links = state.status === "ready" ? state.data : [];
+  // All-time exports per link. Opens are the link's own count, the one its
+  // cap is measured against; exports read Unknown until they load (or if
+  // they fail), so no figure is made up.
+  const usage = useAsync(
+    () =>
+      company && available ? stores.usage.getPublicLinkUsage(company.id) : Promise.resolve([]),
+    [company, available, version],
+  );
+  const usageOf = new Map(
+    (usage.status === "ready" ? usage.data : []).map((u) => [u.linkId, u] as const),
+  );
   const active = links.filter((l) => linkState(l).live);
   const shown = showInactive ? links : active;
 
@@ -111,7 +123,7 @@ export function SharingSection() {
 
   const filter = (
     <label className="sp-st-filter">
-      <span className="tu-label-xs">Show revoked and expired</span>
+      <span className="t-caption-m">Show revoked and expired</span>
       <Switch
         checked={showInactive}
         onChange={setShowInactive}
@@ -122,7 +134,7 @@ export function SharingSection() {
 
   if (!available) {
     return (
-      <div className="sp-st-section">
+      <div className="sp-st-section sp-st-section--wide">
         <SettingsCard title="Public links">
           <DevBackendNotice>
             Public links need the Supabase backend. This dev backend has no way to issue or check
@@ -136,8 +148,27 @@ export function SharingSection() {
 
   const plural = (n: number) => `${n} active link${n === 1 ? "" : "s"}`;
 
+  const rows: LinkTableRowData[] = shown.map((link) => {
+    const st = linkState(link);
+    const kind = st.live ? linkKind(link.expiresAt) : null;
+    const counts = usageOf.get(link.id);
+    return {
+      id: link.id,
+      name: link.name || "Untitled link",
+      templateName: link.templateName,
+      opens: link.useCount,
+      opensCap: link.useCap,
+      exports: counts ? counts.downloads : usage.status === "ready" ? 0 : null,
+      lastUsedAt: link.lastUsedAt,
+      expiresAt: link.expiresAt,
+      kind: kind ? kind.kind : "inactive",
+      statusLabel: kind ? kind.label : st.label,
+    };
+  });
+  const linkOf = new Map(shown.map((l) => [l.id, l] as const));
+
   return (
-    <div className="sp-st-section">
+    <div className="sp-st-section sp-st-section--wide">
       <ConfirmModal
         open={revoking !== null}
         title={`Revoke “${revoking?.name || "this link"}”?`}
@@ -202,109 +233,122 @@ export function SharingSection() {
 
       {freshUrl && <FreshAddress url={freshUrl} onDone={() => setFreshUrl(null)} />}
 
-      <SettingsCard className="sp-st-gap-16" title="Public links" action={filter}>
+      <SettingsCard title="Public links" action={filter}>
         {state.status === "loading" ? (
-          <SkeletonRows rows={3} inset="var(--space-xs) 0" label="Loading links" />
+          <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading links" />
         ) : state.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load your links."
             detail="Check your connection and try again."
             onRetry={state.retry}
           />
         ) : shown.length === 0 ? (
-          <p className="tu-body-m sp-st-empty">
+          <p className="t-body-m sp-st-empty">
             {links.length === 0
               ? "Nothing is publicly reachable. Links are created from a template's Public links dialog."
               : "No active links. Turn on Show revoked and expired to see the others."}
           </p>
         ) : (
-          <div className="sp-st-table-wrap">
-            <table className="sp-st-table">
-              <thead>
-                <tr className="tu-label-xs">
-                  <th scope="col">Link</th>
-                  <th scope="col">Opens</th>
-                  <th scope="col">Last used</th>
-                  <th scope="col">Expires</th>
-                  <th scope="col">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((link) => {
-                  const st = linkState(link);
-                  const name = link.name || "Untitled link";
-                  return (
-                    <tr key={link.id}>
-                      <td>
-                        <span className="sp-st-link">
-                          <span className="sp-st-link__name">
-                            <span className="tu-label-m">{name}</span>
-                            <Badge tone={st.live ? "active" : "neutral"}>{st.label}</Badge>
-                          </span>
-                          <span className="tu-label-xs sp-st-meta">{link.templateName}</span>
-                        </span>
-                      </td>
-                      <td className="tu-body-m">
-                        {link.useCap ? `${link.useCount} of ${link.useCap}` : link.useCount}
-                      </td>
-                      <td className="tu-body-m">
-                        {link.lastUsedAt ? shortDate(link.lastUsedAt) : "Never"}
-                      </td>
-                      <td className="tu-body-m">
-                        {link.expiresAt ? shortDate(link.expiresAt) : "Never"}
-                      </td>
-                      <td>
-                        <span className="sp-st-actions sp-st-actions--end">
-                          {st.live && (
-                            <Button
-                              kind="neutral"
-                              size="sm"
-                              icon={copiedId === link.id ? Check : Copy}
-                              disabled={!link.token}
-                              title={link.token ? undefined : NOT_COPYABLE}
-                              aria-label={`Copy the link for ${name}`}
-                              aria-description={link.token ? undefined : NOT_COPYABLE}
-                              onClick={() => void copyLink(link)}
-                            >
-                              {copiedId === link.id ? "Copied" : "Copy"}
-                            </Button>
-                          )}
-                          {!link.revokedAt && (
-                            <Button
-                              kind="neutral"
-                              size="sm"
-                              disabled={busy}
-                              aria-label={`Revoke ${name}`}
-                              onClick={() => setRevoking(link)}
-                            >
-                              Revoke
-                            </Button>
-                          )}
-                          <RowMenu
-                            label={`More actions for ${name}`}
-                            disabled={busy}
-                            groups={[
+          // Between 768 and about 1280 the columns can outgrow the card
+          // beside the nav; the table scrolls sideways rather than squeeze.
+          <div className="sp-st-table-scroll">
+            <LinkTable
+              label="Public links"
+              rows={rows}
+              renderActions={(row) => {
+                const link = linkOf.get(row.id)!;
+                const live = linkState(link).live;
+                const copied = copiedId === link.id;
+                return (
+                  <>
+                    {/* A link made before 0033 has no stored token, so
+                      nothing to copy: its row offers the way out, New
+                      address, where Copy would sit. */}
+                    {live && link.token && (
+                      <>
+                        <Button
+                          kind="neutral"
+                          size="sm"
+                          className="sp-links__wide"
+                          icon={copied ? CheckIcon : CopyIcon}
+                          aria-label={`Copy the link for ${row.name}`}
+                          onClick={() => void copyLink(link)}
+                        >
+                          {copied ? "Copied" : "Copy"}
+                        </Button>
+                        <IconButton
+                          className="sp-links__narrow"
+                          variant="filled"
+                          size="md"
+                          icon={copied ? CheckIcon : CopyIcon}
+                          label={
+                            copied
+                              ? `Copied the link for ${row.name}`
+                              : `Copy the link for ${row.name}`
+                          }
+                          onClick={() => void copyLink(link)}
+                        />
+                      </>
+                    )}
+                    {live && !link.token && (
+                      <>
+                        <Button
+                          kind="neutral"
+                          size="sm"
+                          className="sp-links__wide"
+                          icon={RefreshIcon}
+                          disabled={busy}
+                          aria-label={`New address for ${row.name}`}
+                          onClick={() => setRegenerating(link)}
+                        >
+                          New address
+                        </Button>
+                        <IconButton
+                          className="sp-links__narrow"
+                          variant="filled"
+                          size="md"
+                          icon={RefreshIcon}
+                          disabled={busy}
+                          label={`New address for ${row.name}`}
+                          onClick={() => setRegenerating(link)}
+                        />
+                      </>
+                    )}
+                    <RowMenu
+                      label={`More actions for ${row.name}`}
+                      disabled={busy}
+                      groups={[
+                        {
+                          items: [
+                            { label: "Manage", onSelect: () => openDialog(link.templateId) },
+                            {
+                              label: "New address",
+                              movesFocus: true,
+                              onSelect: () => setRegenerating(link),
+                            },
+                          ],
+                        },
+                        ...(link.revokedAt
+                          ? []
+                          : [
                               {
                                 items: [
-                                  { label: "Manage", onSelect: () => openDialog(link.templateId) },
                                   {
-                                    label: "New address",
+                                    label: "Revoke",
+                                    destructive: true,
                                     movesFocus: true,
-                                    onSelect: () => setRegenerating(link),
+                                    onSelect: () => setRevoking(link),
                                   },
                                 ],
                               },
-                            ]}
-                          />
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            ]),
+                      ]}
+                    />
+                  </>
+                );
+              }}
+            />
           </div>
         )}
       </SettingsCard>
@@ -313,7 +357,7 @@ export function SharingSection() {
         <SettingsCard
           title="Emergency"
           action={
-            <Button kind="neutral" disabled={busy} onClick={() => setRevokingAll(true)}>
+            <Button kind="neutral" size="sm" disabled={busy} onClick={() => setRevokingAll(true)}>
               Revoke all {plural(active.length)}
             </Button>
           }
@@ -339,7 +383,7 @@ function FreshAddress({ url, onDone }: { url: string; onDone(): void }) {
     <SettingsCard
       title="Your link is ready"
       action={
-        <Button kind="neutral" onClick={onDone}>
+        <Button kind="neutral" size="sm" onClick={onDone}>
           Done
         </Button>
       }
@@ -351,7 +395,7 @@ function FreshAddress({ url, onDone }: { url: string; onDone(): void }) {
           aria-label="Public link address"
           onFocus={(e) => e.currentTarget.select()}
         />
-        <Button kind="primary" icon={copied ? Check : Copy} onClick={() => void copy()}>
+        <Button kind="primary" icon={copied ? CheckIcon : CopyIcon} onClick={() => void copy()}>
           {copied ? "Copied" : "Copy link"}
         </Button>
       </div>

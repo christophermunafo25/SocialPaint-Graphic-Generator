@@ -13,7 +13,9 @@ import type {
  * canvas, for the card's placeholder box until then. */
 export interface ChatCardPreview {
   preview: { schema: TemplateSchema; values: FieldValues; variantId?: string } | null;
-  /** Undefined when the chat made no draft (the stage stays bare). */
+  /** Undefined when nothing will paint: the chat made no draft, or its
+   * draft's template is gone. History's well then shows Generate's area
+   * icon (premium polish D19). */
   aspect?: number;
 }
 
@@ -31,11 +33,11 @@ function aspectOf(canvas: { width: number; height: number }): number | undefined
  * its values (never a photo: nothing stored holds one) and its canvas.
  *
  *  - A library draft paints with its template, fetched once per template
- *    however many chats use it, and only when a card first needs it. A
- *    template that is gone, no longer published, or fails to load paints
- *    nothing: the card keeps its placeholder box at the stored canvas's
- *    shape, as a reopened chat keeps the draft's card (a failure is retried
- *    the next time the list grows).
+ *    however many chats use it, and only when a card first needs it. While
+ *    it loads, the card keeps its placeholder box at the stored canvas's
+ *    shape. A template that is gone, no longer published, or fails to load
+ *    paints nothing, so the card shows what a chat with no draft shows (a
+ *    failure is retried the next time the list grows).
  *  - A freestyle draft rebuilds from its stored design (designToSchema),
  *    once per summary object, so a thumbnail does not re-render every time
  *    the list grows. It paints at once.
@@ -104,6 +106,9 @@ export function useThreadPreviews(
         return { preview: schema ? { schema, values: p.values } : null, aspect };
       }
       const schema = p.templateId ? templates.get(p.templateId) : null;
+      // Gone, unpublished or failed (null): nothing will paint. Absent while
+      // it loads: the box holds the draft's shape.
+      if (schema === null) return NONE;
       return {
         preview: schema ? { schema, values: p.values, variantId: p.variantId } : null,
         aspect,

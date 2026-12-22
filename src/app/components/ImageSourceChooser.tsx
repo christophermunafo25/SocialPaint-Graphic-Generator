@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
-import { ArrowLeft, Check, Images, Upload } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, ImagesIcon, UploadIcon } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { SignedImg } from "./SignedImg";
-import { Button, Modal, OptionTile } from "./primitives";
+import { Button, Modal, ModalActions, OptionTile, SegmentedControl } from "./primitives";
 
 /** The brand assets a picture can come from: logos and any uploaded images. */
 export const pickableAssets = (assets: BrandAsset[]): BrandAsset[] =>
@@ -47,28 +47,12 @@ export function ImageSourceChooser({
 
   return (
     <div className="space-y-2" style={{ minWidth: 0 }}>
-      <div role="tablist" aria-label="Where the image comes from" className="sp-tabstrip">
-        {tabs.map((t) => {
-          const on = source === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setSource(t.key)}
-              className="sp-tabstrip__tab"
-              style={{
-                padding: compact ? "3px 8px" : "5px 12px",
-                fontSize: "var(--type-caption-size)",
-                fontWeight: on ? 500 : 400,
-              }}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        aria-label="Where the image comes from"
+        options={tabs.map((t) => ({ id: t.key, label: t.label }))}
+        selectedId={source}
+        onSelect={(id) => setSource(id as "brand" | "device")}
+      />
       {source === "device" ? (
         device
       ) : (
@@ -102,7 +86,7 @@ function BrandAssetGrid({
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? 64 : 88}px, 1fr))`,
-        gap: "var(--space-3xs)",
+        gap: "var(--space-4)",
       }}
     >
       {assets.map((asset) => {
@@ -116,13 +100,12 @@ function BrandAssetGrid({
             aria-selected={selected}
             title={name}
             onClick={() => onPick(asset)}
-            className="flex flex-col items-center gap-1 relative"
+            className="t-caption-m flex flex-col items-center gap-1 relative"
             style={{
               padding: compact ? 4 : 6,
-              border: selected ? "1px solid var(--state-primary)" : "1px solid var(--border)",
-              borderRadius: "var(--radius-control)",
-              background: "var(--bg-surface)",
-              fontSize: 10.5,
+              border: `var(--stroke-hairline) solid ${selected ? "var(--border-focus)" : "var(--border-subtle)"}`,
+              borderRadius: "var(--radius-sm)",
+              background: "var(--surface-raised)",
               color: "var(--text-secondary)",
               minWidth: 0,
             }}
@@ -140,7 +123,7 @@ function BrandAssetGrid({
             </span>
             <span className="truncate w-full text-center">{name}</span>
             {selected && (
-              <Check
+              <CheckIcon
                 aria-hidden
                 style={{
                   position: "absolute",
@@ -148,10 +131,49 @@ function BrandAssetGrid({
                   right: 3,
                   width: 12,
                   height: 12,
-                  color: "var(--state-primary)",
+                  color: "var(--text-primary)",
                 }}
               />
             )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The brand's logos and images in the Image source dialog (2174:2339):
+ * square tiles at radius/md, four across and 8 apart. A logo sits on
+ * surface/sunken; a photo fills its tile. The picked one shows the focus
+ * ring. */
+function DialogAssetGrid({
+  assets,
+  selectedUrl,
+  onPick,
+}: {
+  assets: BrandAsset[];
+  selectedUrl?: string;
+  onPick(asset: BrandAsset): void;
+}) {
+  return (
+    <div role="listbox" aria-label="Brand images" className="ui-image-source__grid">
+      {assets.map((asset) => {
+        const name = asset.name.replace(/\.[^.]+$/, "");
+        const selected = Boolean(selectedUrl) && asset.url === selectedUrl;
+        return (
+          <button
+            key={asset.id}
+            type="button"
+            role="option"
+            aria-selected={selected}
+            aria-label={name}
+            title={name}
+            onClick={() => onPick(asset)}
+            className="ui-reset ui-ring ui-image-source__asset"
+            data-kind={asset.kind}
+            data-selected={selected || undefined}
+          >
+            <SignedImg src={asset.url} alt="" draggable={false} />
           </button>
         );
       })}
@@ -232,14 +254,8 @@ export function ImageSourceDialog({
         target?.focus({ preventScroll: true });
       }}
     >
-      <p className="tu-body-m sp-st-confirm__body">
-        {showingBrand
-          ? "Pick one of your brand's logos or images."
-          : "Where should the new image come from?"}
-      </p>
-
       {showingBrand ? (
-        <BrandAssetGrid
+        <DialogAssetGrid
           assets={assets}
           selectedUrl={selectedUrl}
           onPick={(asset) => {
@@ -248,21 +264,23 @@ export function ImageSourceDialog({
           }}
         />
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2xs)" }}>
+        <div className="ui-image-source__options">
           {assets.length > 0 && (
             <OptionTile
               label="Your brand"
               description={`${assets.length} ${assets.length === 1 ? "image" : "images"}`}
-              icon={Images}
+              icon={ImagesIcon}
               selected={false}
+              stacked
               onClick={() => setShowingBrand(true)}
             />
           )}
           <OptionTile
             label="This device"
             description="Choose a file"
-            icon={Upload}
+            icon={UploadIcon}
             selected={false}
+            stacked
             onClick={() => fileRef.current?.click()}
           />
           <input
@@ -281,19 +299,13 @@ export function ImageSourceDialog({
         </div>
       )}
 
-      <div
-        className="sp-st-confirm__actions"
-        style={showingBrand ? { justifyContent: "space-between" } : undefined}
-      >
-        {showingBrand && (
-          <Button kind="neutral" icon={ArrowLeft} onClick={() => setShowingBrand(false)}>
+      {showingBrand && (
+        <ModalActions className="ui-image-source__actions">
+          <Button kind="neutral" icon={ArrowLeftIcon} onClick={() => setShowingBrand(false)}>
             Back
           </Button>
-        )}
-        <Button kind="neutral" onClick={close}>
-          Cancel
-        </Button>
-      </div>
+        </ModalActions>
+      )}
     </Modal>
   );
 }

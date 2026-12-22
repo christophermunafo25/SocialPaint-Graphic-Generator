@@ -218,6 +218,22 @@ export async function fontUsageLoaded(usage: FontUsage): Promise<void> {
   );
 }
 
+/** Whether a family has a face loaded in this document right now, for a
+ * caller that cannot wait for one. `document.fonts.check` alone also says
+ * yes for a family nothing declares (there is nothing left to load), so
+ * this asks for a declared face that has finished loading. A system font
+ * therefore answers no. */
+export function familyLoadedNow(family: string | undefined): boolean {
+  if (!family || typeof document === "undefined" || !document.fonts) return false;
+  const bare = (name: string) => name.replace(/^["']|["']$/g, "").toLowerCase();
+  const want = bare(family);
+  let loaded = false;
+  document.fonts.forEach((face) => {
+    if (face.status === "loaded" && bare(face.family) === want) loaded = true;
+  });
+  return loaded;
+}
+
 /** The @font-face blocks one uploaded asset registers.
  *
  * A static cut is one face carrying its true weight, style, and width. A

@@ -1,30 +1,35 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ChevronDown,
-  Circle,
-  Image as ImageIcon,
-  Minus,
-  MousePointer2,
-  Redo2,
-  Square,
-  Type,
-  Undo2,
-  BringToFront,
-  Copy,
-  CopyPlus,
-  Frame as FrameGlyph,
-  Monitor,
-  Group as GroupGlyph,
-  SendToBack,
-  SquareDashed,
-  Trash2,
-} from "lucide-react";
+  ArrowLeftIcon,
+  BringToFrontIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CircleIcon,
+  CopyIcon,
+  CursorIcon,
+  DuplicateIcon,
+  EyeIcon,
+  FrameIcon,
+  GroupIcon,
+  ImageIcon,
+  MinusIcon,
+  MonitorIcon,
+  PenIcon,
+  RectIcon,
+  RedoIcon,
+  SelectionIcon,
+  SendToBackIcon,
+  TextIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/app/components/icons";
 import type {
   AutoBuildMeta,
   AutoBuildResult,
   DesignImportResult,
   FieldEffect,
   FieldValues,
+  ImportedLayoutGroup,
   ImportIntentReport,
   ImportIssue,
   LayoutGroup,
@@ -42,12 +47,12 @@ import { useBrand } from "@/lib/brand/BrandContext";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { ErrorState } from "../ErrorState";
 import { newId } from "@/lib/stores/local/db";
-import { mergeCaption, retagCaption, suggestFieldKey } from "@/lib/caption";
+import { keyTaken, mergeCaption, retagCaption, suggestFieldKey } from "@/lib/caption";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
 import { DetailsPanel } from "../details/DetailsPanel";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
 import { useUnsavedChangesWarning } from "@/lib/useUnsavedChangesWarning";
-import { routeToUrl, useRouter } from "../../router";
+import { useRouter } from "../../router";
 import { useChrome, useFullViewport } from "../layout/ChromeContext";
 import { SchemaRenderer, schemaBackgroundCss } from "../SchemaRenderer";
 import { GradientEditor } from "./GradientEditor";
@@ -69,12 +74,13 @@ import {
   removeVariant,
   resolveVariantBackground,
   retagVariants,
+  variationColor,
 } from "@/lib/templates/variants";
 import { variantContrastWarnings } from "@/lib/templates/variantContrast";
 import { FigmaImportDialog } from "./FigmaImportDialog";
 import { AutoBuildDialog } from "./AutoBuildDialog";
 import { ElementPalette } from "./ElementPalette";
-import { FieldListPanel } from "./FieldListPanel";
+import { FieldListPanel, inForm } from "./FieldListPanel";
 import { LayersPanel } from "./LayersPanel";
 import { FieldContextMenu, type MenuAction } from "./FieldContextMenu";
 import { inspectorGestureActive } from "./InspectorControls";
@@ -106,11 +112,19 @@ import {
   setLayerOrder,
   svgIntrinsicSize,
   textFieldFromPaste,
-  worstCaseText,
+  worstCaseFieldValues,
+  renamedEntryKeys,
 } from "./fieldOps";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
-import { assembleElementFields, mergeOverlayFields } from "@/lib/figma/overlayFields";
-import { FIELD_KEY_RE, inFormOrder, landOnTop, stackImported } from "@/lib/figma/importLanding";
+import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
+import { keptStacksNote, offsetImportedGroups, rekeyGroups } from "@/lib/figma/importGroups";
+import {
+  FIELD_KEY_RE,
+  inFormOrder,
+  landOnTop,
+  landedCaption,
+  stackImported,
+} from "@/lib/figma/importLanding";
 import {
   asSentence,
   createFaceMeasurer,
@@ -120,6 +134,7 @@ import {
 } from "@/lib/figma/importPrepare";
 import { isFigmaNodeUrl } from "@/lib/figma/figmaUrl";
 import {
+  familyLoadedNow,
   fieldsFontUsage,
   fontUsageLoaded,
   loadGoogleFonts,
@@ -130,11 +145,14 @@ import { celebrate } from "@/lib/celebrate";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
 import { computeLayout, outermostGroupOf, parentGroupOf } from "@/lib/render/layout";
 import {
+  asksBeforeStacking,
   conversionShift,
   deriveFreeGroup,
+  deriveGroup,
   fieldIdsInGroups,
   groupIdsWithin,
   groupMoveTargets,
+  newStackShift,
   renameKeyInGroups,
   selectedFieldIds,
   selectedGroupIds,
@@ -149,7 +167,13 @@ import type { CanvasSize } from "@/lib/templates/platforms";
 import { rescaleTemplate, sameAspect, type RescaleWarning } from "@/lib/templates/rescale";
 import { reflowTemplate, versionName } from "@/lib/templates/reflow";
 import { CanvasSizePicker } from "./CanvasSizePicker";
-import { clearStart, peekStart, requestNewTemplate, type BuilderStart } from "./startHandoff";
+import {
+  clearFormMode,
+  clearStart,
+  peekFormMode,
+  peekStart,
+  type BuilderStart,
+} from "./startHandoff";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "./useViewportAtLeast";
 import {
   Alert,
@@ -161,14 +185,21 @@ import {
   Skeleton,
   Toast,
   Upload,
+  UiContextProvider,
 } from "../primitives";
 import { InspectorHeader } from "./InspectorHeader";
 import { HexRow, InspectorSection, PropertyRow } from "./InspectorControls";
 import { FillPicker, fillSwatchCss } from "./FillPicker";
-import { classifySize } from "@/lib/templates/platforms";
+import { aspectRatioOf, classifySize } from "@/lib/templates/platforms";
 import { CrumbRename } from "./CrumbRename";
 import { PublishDialog, PublishedDialog } from "./PublishDialog";
 import { limitOverflows } from "@/lib/templates/publishChecks";
+import { lineLimitErrors, withEntryFields } from "@/lib/templates/entryFields";
+import {
+  limitsRaisedByStack,
+  raisedLimitsNotice,
+  withRaisedLimits,
+} from "@/lib/templates/stackLimits";
 import { BackgroundReflowDialog } from "./BackgroundReflowDialog";
 import { ShortcutsPanel } from "./ShortcutsPanel";
 import { AlignControls } from "./AlignControls";
@@ -182,6 +213,7 @@ import {
   type Axis,
 } from "./alignOps";
 import { GroupInspector } from "./GroupInspector";
+import { GRADIENT_END_FALLBACK } from "./contentDefaults";
 import { roleFace } from "@/lib/brand/fontRoles";
 
 /** The tool strip, in the order every design tool puts it. Each one is
@@ -189,13 +221,13 @@ import { roleFace } from "@/lib/brand/fontRoles";
 const TOOL_ORDER: Array<{
   key: BuilderTool;
   label: string;
-  Icon: typeof MousePointer2;
+  Icon: typeof CursorIcon;
 }> = [
-  { key: "move", label: "Move and select", Icon: MousePointer2 },
-  { key: "text", label: "Text", Icon: Type },
-  { key: "rect", label: "Rectangle", Icon: Square },
-  { key: "ellipse", label: "Ellipse", Icon: Circle },
-  { key: "line", label: "Line", Icon: Minus },
+  { key: "move", label: "Move and select", Icon: CursorIcon },
+  { key: "text", label: "Text", Icon: TextIcon },
+  { key: "rect", label: "Rectangle", Icon: RectIcon },
+  { key: "ellipse", label: "Ellipse", Icon: CircleIcon },
+  { key: "line", label: "Line", Icon: MinusIcon },
   { key: "image", label: "Image", Icon: ImageIcon },
 ];
 
@@ -203,6 +235,10 @@ const TOOL_ORDER: Array<{
  * the variations above (16 + 44 + 16), the tools on the left (16 + 40 + 16)
  * and the selects below (16 + 28 + 16). */
 const STAGE_FIT_INSETS = { top: 76, right: 72, bottom: 60, left: 72 };
+
+/** A limit is only measured in a face that is here to measure. */
+const faceLoadedNow = (style: { fontFamily?: string }): boolean =>
+  familyLoadedNow(style.fontFamily);
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -256,7 +292,7 @@ const backgroundFileName = (url: string | undefined): string | undefined => {
 const platformPrimitive = (token: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 
-/** Admin Template Builder. Pick the source (blank canvas, Figma import, or
+/** The Creator editor. Pick the source (blank canvas, Figma import, or
  * auto-build), then the editor (element palette + canvas + field list +
  * inspector) is the home state, with three side panels opening over the
  * inspector: Caption (optional), Tags & details (optional), and Name, which
@@ -352,7 +388,7 @@ export function TemplateBuilder({
     histNavRef.current = true;
     redo();
   }, [redo]);
-  /** How a new template starts, chosen on the list and handed over
+  /** How a new template starts, chosen on the New template page and handed over
    * (startHandoff): read once as the builder opens, taken in the effect
    * after applyAutoBuild below. */
   const [handedStart] = useState<BuilderStart | null>(() => (templateId ? null : peekStart()));
@@ -379,7 +415,26 @@ export function TemplateBuilder({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   /** Which list the left rail is showing. Two orderings, two tabs — the whole
    * point is that an admin can tell which one they are editing. */
-  const [railTab, setRailTab] = useState<"layers" | "form">("layers");
+  const [railTab, setRailTab] = useState<"layers" | "form">(() =>
+    peekFormMode(templateId) ? "form" : "layers",
+  );
+  // The template page's Edit form is taken once.
+  useEffect(() => clearFormMode(), []);
+  /** The layers panel's Add: the element palette, open under its header. */
+  const [addOpen, setAddOpen] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  /** Every add closes the palette. Text-like elements hand focus to their
+   * name in the inspector; anything else (a shape, an icon) would leave it
+   * on a tile that is gone, so it goes back to Add. */
+  /** A blank template opens with Add open, as the palette always showed. */
+  const addOpenedForEmpty = useRef(false);
+  const closeAddAfterAdding = useCallback(() => {
+    setAddOpen(false);
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) addButtonRef.current?.focus();
+    });
+  }, []);
   /** Lock and hide are EDITING AIDS, held for this session only. They never
    * reach the schema, the export, or the member form — so a template that
    * leaves this browser carries no trace of them. Persisting them would mean
@@ -409,6 +464,8 @@ export function TemplateBuilder({
 
   // The builder owns the viewport: no document scroll, and the app rail out
   // of the way. Both are borrowed, and both are handed back on unmount.
+  // Once the top bar is up the Sidebar steps out entirely (shell.css); the
+  // collapsed rail is what the opening and error states keep.
   useFullViewport(viewportOk);
   const { overrideSidebarCollapsed } = useChrome();
   useEffect(() => {
@@ -419,7 +476,7 @@ export function TemplateBuilder({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   /** The editor's own imports: more fields from a Figma frame, and an auto
-   * build over the open template. A new template starts from the list. */
+   * build over the open template. A new template starts from New template. */
   const [figmaOpen, setFigmaOpen] = useState(false);
   const [autoBuildOpen, setAutoBuildOpen] = useState(false);
   /** Snapshot of the last loaded/saved draft — anything else is unsaved. */
@@ -428,13 +485,18 @@ export function TemplateBuilder({
   /** One-line import summary ("12 elements imported — all editable") so the
    * admin knows what they're looking at when the canvas opens full. */
   /** Transient confirmation toast (imports, grouping) — proof it worked. */
-  const [notice, setNotice] = useState<string | null>(null);
+  // The Toast owns its time (PROMPT.md section 7.2): each notice keeps its
+  // own length, none while an import runs, and n restarts it for a repeat.
+  const [notice, setNoticeState] = useState<{ message: string; ms?: number; n: number } | null>(
+    null,
+  );
+  const showNotice = useCallback((message: string, ms?: number) => {
+    setNoticeState((prev) => ({ message, ms, n: (prev?.n ?? 0) + 1 }));
+  }, []);
   /** A just-created group, highlighted briefly so the admin sees it. */
   const [flashGroupId, setFlashGroupId] = useState<string | null>(null);
   const flashTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(flashTimer.current), []);
-  const noticeTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
   const [publishState, setPublishState] = useState<"idle" | "publishing" | "success">("idle");
   const [error, setError] = useState<string | null>(null);
   /** Field whose label should open for naming (a just-added element);
@@ -497,12 +559,11 @@ export function TemplateBuilder({
     if (next.width === draft.canvasWidth && next.height === draft.canvasHeight) return;
     const { draft: rescaled, warnings } = rescaleTemplate(draft, next);
     setDraft(() => rescaled);
-    setNotice(
+    showNotice(
       `Canvas resized to ${next.width}×${next.height}.` +
         (warnings.length ? ` ${warnings.map((w) => w.message).join(" ")}` : ""),
+      warnings.length ? 15000 : 8000,
     );
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), warnings.length ? 15000 : 8000);
   };
 
   /** Resize entry point. A published template served through live share
@@ -569,17 +630,21 @@ export function TemplateBuilder({
         target,
       });
     }
-    setNotice(
+    showNotice(
       `Version created at ${target.width}×${target.height} with automatic reflow applied. Review the layout, then publish.`,
+      10000,
     );
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 10000);
     // pendingReflowRef is consumed here exactly once; navigate/setDraft are
     // stable for the life of this keyed mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateState, resetHistory]);
 
   const sourceChosen = started || Boolean(draft.backgroundUrl);
+  useEffect(() => {
+    if (!sourceChosen || addOpenedForEmpty.current) return;
+    addOpenedForEmpty.current = true;
+    if (draft.fields.length === 0) setAddOpen(true);
+  }, [sourceChosen, draft.fields.length]);
   /** Publishing needs a REAL name, not the placeholder default. */
   const hasRealName = Boolean(draft.name.trim()) && draft.name.trim() !== "Untitled template";
   const fieldsComplete = draft.fields.length > 0;
@@ -621,7 +686,7 @@ export function TemplateBuilder({
   const [worstCaseFieldId, setWorstCaseFieldId] = useState<string | null>(null);
   const worstCaseValues = useMemo<FieldValues>(() => {
     const f = draft.fields.find((x) => x.id === worstCaseFieldId);
-    return f && !f.static ? { [f.fieldKey]: worstCaseText(f) } : {};
+    return f && !f.static ? worstCaseFieldValues(f) : {};
   }, [worstCaseFieldId, draft.fields]);
   useEffect(() => setWorstCaseFieldId(null), [selectedIds]);
 
@@ -652,8 +717,12 @@ export function TemplateBuilder({
    * never keeps them. */
   const [previewValues, setPreviewValues] = useState<FieldValues>({});
   const [previewCaption, setPreviewCaption] = useState<string | null>(null);
+  // As the fill page asks for them: a joined line as its entries.
   const previewFields = useMemo(
-    () => draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
+    () =>
+      withEntryFields(
+        draft.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"),
+      ),
     [draft.fields],
   );
   /** The artboard's scale in Preview, for the zoom readout. */
@@ -715,15 +784,6 @@ export function TemplateBuilder({
     });
     setSelectedVariantId(id);
   }, [setDraft, selectedVariantId]);
-
-  const renameVariation = useCallback(
-    (id: string, name: string) =>
-      setDraft((d) => ({
-        ...d,
-        variants: (d.variants ?? []).map((v) => (v.id === id ? { ...v, name } : v)),
-      })),
-    [setDraft],
-  );
 
   /** Delete a variation. Deleting the last returns the template to
    * single-variant: the column goes back to null. */
@@ -876,6 +936,21 @@ export function TemplateBuilder({
     [setDraft],
   );
 
+  /** Three confirmations, because grouping is otherwise invisible: the
+   * frame flashes on the canvas, the group is selected (so the inspector
+   * shows it), and a toast names what just happened. */
+  const announceGroup = useCallback(
+    (g: LayoutGroup, also = "") => {
+      setSelectedIds([groupChildRef(g.id)]);
+      setFlashGroupId(g.id);
+      window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlashGroupId(null), 1600);
+      const grouped = `Grouped ${g.children.length} elements as “${g.name}”`;
+      showNotice(also ? `${grouped}. ${also}` : grouped, 5000);
+    },
+    [showNotice],
+  );
+
   /** ⌘G: one history entry. Creates a PLAIN group — pure membership, nothing
    * moves — with auto layout available as a toggle in the inspector.
    * Selecting a group + fields nests the group as a child. */
@@ -891,30 +966,32 @@ export function TemplateBuilder({
     });
     if (!g) {
       // Silence is the worst answer to ⌘G. Say why nothing happened.
-      const alreadyGrouped = draft.fields.some(
-        (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
-      );
-      setNotice(
+      const alreadyGrouped =
+        draft.fields.some(
+          (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
+        ) || selGroupIds.some((id) => parentGroupOf(id, groups));
+      showNotice(
         alreadyGrouped
           ? "Those elements are already in a group. Ungroup them first."
           : "Select at least two elements to group them.",
+        5000,
       );
-      window.clearTimeout(noticeTimer.current);
-      noticeTimer.current = window.setTimeout(() => setNotice(null), 5000);
       return;
     }
     setDraft((d) => ({ ...d, layoutGroups: [...(d.layoutGroups ?? []), g] }));
-    setSelectedIds([groupChildRef(g.id)]);
-    // Three confirmations, because grouping is otherwise invisible: the
-    // frame flashes on the canvas, the group is selected (so the inspector
-    // shows it), and a toast names what just happened.
-    setFlashGroupId(g.id);
-    window.clearTimeout(flashTimer.current);
-    flashTimer.current = window.setTimeout(() => setFlashGroupId(null), 1600);
-    setNotice(`Grouped ${g.children.length} elements as “${g.name}”`);
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 5000);
-  }, [draft.fields, groups, selectedIds, selGroupIds, builderLayout, kit, measurer, setDraft]);
+    announceGroup(g);
+  }, [
+    draft.fields,
+    groups,
+    selectedIds,
+    selGroupIds,
+    builderLayout,
+    kit,
+    measurer,
+    setDraft,
+    showNotice,
+    announceGroup,
+  ]);
 
   /** Commit a whole-group drag. A stack owns its children's positions, so
    * one anchor patch moves everything; a plain group's children own theirs,
@@ -1195,14 +1272,35 @@ export function TemplateBuilder({
   const [pendingStack, setPendingStack] = useState<{ name: string; next: LayoutGroup } | null>(
     null,
   );
+  /** By field id, the `max` a layer was keyed with where this session's
+   * import had to lower it to fit. Once landed such a limit reads like a
+   * measured one, so this is what keeps a stack from raising it past its
+   * key. Nothing on a template records it, so a reload forgets it. */
+  const keyedMaxRef = useRef(new Map<string, number>());
   const applyStackConversion = useCallback(
     (next: LayoutGroup) => {
+      const swapIn = (all: LayoutGroup[] | undefined) =>
+        (all ?? []).map((g) => (g.id === next.id ? next : g));
+      // A pill's measured limit follows it into the stack, in the same
+      // history entry.
+      const raised = limitsRaisedByStack(
+        draft,
+        { ...draft, layoutGroups: swapIn(draft.layoutGroups) },
+        next,
+        kit,
+        // A fresh measurer, as the import takes for limits: the shared one
+        // may hold widths from before a face arrived.
+        createCanvasMeasurer(),
+        { canMeasure: faceLoadedNow, ceilings: keyedMaxRef.current },
+      );
       setDraft((d) => ({
         ...d,
-        layoutGroups: (d.layoutGroups ?? []).map((g) => (g.id === next.id ? next : g)),
+        fields: withRaisedLimits(d.fields, raised),
+        layoutGroups: swapIn(d.layoutGroups),
       }));
+      if (raised.length) showNotice(raisedLimitsNotice(raised), 5000);
     },
-    [setDraft],
+    [draft, kit, setDraft, showNotice],
   );
   const setGroupMode = useCallback(
     (id: string, nextMode: "free" | "stack") => {
@@ -1222,7 +1320,9 @@ export function TemplateBuilder({
       );
       // Exact simulation, not a heuristic: a roughly-stacked arrangement
       // converts within rounding; anything that would jump asks first.
-      if (conversionShift(next, draft.fields, builderLayout, after, kit, measurer) > 2) {
+      if (
+        asksBeforeStacking(conversionShift(next, draft.fields, builderLayout, after, kit, measurer))
+      ) {
         setPendingStack({ name: g.name, next });
       } else {
         applyStackConversion(next);
@@ -1230,6 +1330,87 @@ export function TemplateBuilder({
     },
     [groups, draft, builderLayout, kit, measurer, setDraft, applyStackConversion],
   );
+
+  /** A stack made from a selection joins the template in one history entry,
+   * selected, flashed and named in a toast like any new group. */
+  const [pendingNewStack, setPendingNewStack] = useState<LayoutGroup | null>(null);
+  const addStack = useCallback(
+    (g: LayoutGroup) => {
+      const raised = limitsRaisedByStack(
+        draft,
+        { ...draft, layoutGroups: [...(draft.layoutGroups ?? []), g] },
+        g,
+        kit,
+        createCanvasMeasurer(),
+        { canMeasure: faceLoadedNow, ceilings: keyedMaxRef.current },
+      );
+      setDraft((d) => ({
+        ...d,
+        fields: withRaisedLimits(d.fields, raised),
+        layoutGroups: [...(d.layoutGroups ?? []), g],
+      }));
+      announceGroup(g, raisedLimitsNotice(raised));
+    },
+    [draft, kit, setDraft, announceGroup],
+  );
+
+  /** ⇧A: auto layout in one step. One plain group alone turns its auto
+   * layout on; anything else becomes a stack derived from where it sits. A
+   * row or a column that is already even converts with nothing moving. A
+   * selection auto layout would rearrange asks first, as the switch does,
+   * and a group that already has it says so. */
+  const addAutoLayout = useCallback(() => {
+    const onlyGroup =
+      selectedIds.length === 1 && selGroupIds.length === 1
+        ? groups.find((g) => g.id === selGroupIds[0])
+        : undefined;
+    if (onlyGroup) {
+      if (isFreeGroup(onlyGroup)) setGroupMode(onlyGroup.id, "stack");
+      else showNotice("This group already has auto layout.", 5000);
+      return;
+    }
+    const g = deriveGroup({
+      fields: draft.fields,
+      groups,
+      fieldIds: selectedFieldIds(selectedIds),
+      groupIds: selGroupIds,
+      layout: builderLayout,
+      kit,
+      measure: measurer,
+    });
+    if (!g) {
+      const alreadyGrouped =
+        draft.fields.some(
+          (f) => selectedIds.includes(f.id) && outermostGroupOf(f.fieldKey, groups),
+        ) || selGroupIds.some((id) => parentGroupOf(id, groups));
+      const plainGroup = groups.some((x) => selGroupIds.includes(x.id) && isFreeGroup(x));
+      showNotice(
+        alreadyGrouped
+          ? "Those elements are already in a group. Ungroup them first."
+          : plainGroup
+            ? "A plain group can't sit inside an auto layout. Ungroup it first."
+            : "Select at least two elements to add auto layout.",
+        5000,
+      );
+      return;
+    }
+    if (asksBeforeStacking(newStackShift(g, draft, builderLayout, kit, measurer))) {
+      setPendingNewStack(g);
+      return;
+    }
+    addStack(g);
+  }, [
+    draft,
+    groups,
+    selectedIds,
+    selGroupIds,
+    builderLayout,
+    kit,
+    measurer,
+    setGroupMode,
+    showNotice,
+    addStack,
+  ]);
 
   /** ⇧⌘G: children freeze at their computed rects — also lossless. */
   const ungroupSelection = useCallback(() => {
@@ -1271,9 +1452,13 @@ export function TemplateBuilder({
           const prev = d.fields.find((f) => f.id === id);
           const fields = d.fields.map((f) => (f.id === id ? { ...f, ...patch } : f));
           const renamed = prev && patch.fieldKey && patch.fieldKey !== prev.fieldKey;
-          const captionTemplate = renamed
+          let captionTemplate = renamed
             ? retagCaption(d.captionTemplate, prev.fieldKey, patch.fieldKey!)
             : d.captionTemplate;
+          // A joined line's entries are tags too: a renamed entry's follow.
+          for (const [from, to] of prev ? renamedEntryKeys(prev, patch) : []) {
+            captionTemplate = retagCaption(captionTemplate, from, to);
+          }
           // Group children reference fields by fieldKey — a rename follows
           // through them exactly as it does through the caption tags.
           const layoutGroups = renamed
@@ -1576,41 +1761,51 @@ export function TemplateBuilder({
       setError("Pasting Figma layers needs the Supabase backend with Figma connected.");
       return;
     }
-    setNotice("Importing that Figma layer…");
+    showNotice("Importing that Figma layer…");
     try {
       const result = await stores.designImport.importElementsFromUrl(company.id, url);
       // The import can take a minute. The layer is placed and keyed against
       // the draft as it is now, and lands on whatever the draft holds by
       // then, so an edit made while it was in flight is kept.
       const current = draftRef.current;
-      const assembled = assembleElementFields(result, at, current.fields, {
-        width: current.canvasWidth,
-        height: current.canvasHeight,
-      });
+      const canvasBox = { width: current.canvasWidth, height: current.canvasHeight };
+      const assembled = assembleElementFields(result, at, current.fields, canvasBox);
+      // The layer's stacks move with it.
+      const origin = pasteOrigin(result, at, canvasBox);
+      const proposed = offsetImportedGroups(result.groups, origin.x, origin.y);
       // Labels and member flags arrive with the elements; the browser adds
       // the measured limits before they land, so the paste is one change.
-      const { fields, issues, missingFonts } = await prepareImported(
+      const { fields, issues, missingFonts, groups } = await prepareImported(
         assembled,
         result.intent,
         { canvasWidth: current.canvasWidth, canvasHeight: current.canvasHeight },
         result.frameName ?? "Pasted layer",
         current.fields,
+        proposed,
       );
-      setDraft((d) => ({ ...d, fields: [...d.fields, ...landOnTop(fields, d.fields)] }));
+      setDraft((d) => {
+        const landed = landOnTop(fields, d.fields);
+        const stacks = groups.length ? rekeyGroups(groups, fields, landed) : [];
+        return {
+          ...d,
+          fields: [...d.fields, ...landed],
+          ...(stacks.length ? { layoutGroups: [...(d.layoutGroups ?? []), ...stacks] } : {}),
+        };
+      });
       setSelectedIds(fields.map((f) => f.id));
-      setNotice(
+      showNotice(
         importSummary(fields, "pasted") +
+          keptStacksNote(groups) +
           unfilledNote(result.intent, fields) +
           (missingFonts.length
             ? ` Fonts not available here: ${missingFonts.join(", ")}. Upload them in Brand Studio.`
             : ""),
+        8000,
       );
-      window.clearTimeout(noticeTimer.current);
-      noticeTimer.current = window.setTimeout(() => setNotice(null), 8000);
       const report = degradedReport([...(result.warningDetails ?? []), ...issues]);
       if (report) setError(report);
     } catch (e) {
-      setNotice(null);
+      setNoticeState(null);
       setError(e instanceof Error ? e.message : "Couldn't import that Figma layer.");
     }
   };
@@ -1891,6 +2086,11 @@ export function TemplateBuilder({
       } else if (!mod && e.key === "?") {
         e.preventDefault();
         setShortcutsOpen((open) => !open);
+      } else if (!mod && !e.altKey && e.shiftKey && e.code === "KeyA" && selectedIds.length) {
+        e.preventDefault();
+        // A held key repeats, and the second run would land on the stack the
+        // first one made.
+        if (!e.repeat) addAutoLayout();
       } else if (!mod && !e.altKey && TOOL_KEYS[e.code]) {
         // Shift LOCKS the tool for repeated draws; plain is one draw and
         // back to Move. Every other modifier belongs to another shortcut.
@@ -1915,6 +2115,7 @@ export function TemplateBuilder({
     doUndo,
     doRedo,
     groupSelection,
+    addAutoLayout,
     ungroupSelection,
     selectAll,
     draft.fields.length,
@@ -2147,7 +2348,14 @@ export function TemplateBuilder({
     layer: string,
     /** Fields already on the canvas, for a pasted layer. */
     context: TemplateField[] = [],
-  ): Promise<{ fields: TemplateField[]; issues: ImportIssue[]; missingFonts: string[] }> => {
+    /** The stacks the import proposes. */
+    groups?: ImportedLayoutGroup[],
+  ): Promise<{
+    fields: TemplateField[];
+    issues: ImportIssue[];
+    missingFonts: string[];
+    groups: LayoutGroup[];
+  }> => {
     try {
       const missingFonts = await verifyMissingFamilies(
         fields,
@@ -2167,11 +2375,22 @@ export function TemplateBuilder({
         layer,
         missingFonts,
         context,
+        groups,
       });
+      for (const declared of intent?.limits ?? []) {
+        const landed = prepared.fields.find((f) => f.id === declared.fieldId);
+        if (
+          declared.max !== undefined &&
+          landed?.maxLength !== undefined &&
+          landed.maxLength < declared.max
+        ) {
+          keyedMaxRef.current.set(declared.fieldId, declared.max);
+        }
+      }
       return { ...prepared, missingFonts };
     } catch (e) {
       console.error("Import preparation failed", e);
-      return { fields, issues: [], missingFonts: [] };
+      return { fields, issues: [], missingFonts: [], groups: [] };
     }
   };
 
@@ -2185,21 +2404,14 @@ export function TemplateBuilder({
 
   /** The template's details from an import, filled without overwriting
    * what the admin already wrote, with caption tags re-pointed at any field
-   * the landing had to re-key. */
+   * or joined line entry the landing had to re-key. */
   const templatePatch = (
     template: Partial<AutoBuildResult["template"]>,
     arrived: TemplateField[],
     imported: TemplateField[],
     meta: AutoBuildMeta | undefined,
   ): Partial<NewTemplateInput> => {
-    const landedKey = new Map(imported.map((f) => [f.id, f.fieldKey]));
-    let caption = template.captionTemplate ?? "";
-    for (const f of arrived) {
-      const finalKey = landedKey.get(f.id);
-      if (finalKey && finalKey !== f.fieldKey) {
-        caption = caption.split(`{${f.fieldKey}}`).join(`{${finalKey}}`);
-      }
-    }
+    const caption = landedCaption(template.captionTemplate ?? "", arrived, imported);
     // What the admin has written by the time the import lands, which can be
     // a minute after it started.
     const current = draftRef.current;
@@ -2231,6 +2443,8 @@ export function TemplateBuilder({
      * re-render so both passes decompose one consistent snapshot. */
     tree?: unknown;
     fields: TemplateField[];
+    /** Stacks the import kept, their children as `fields`' keys. */
+    groups?: LayoutGroup[];
     /** Member field ids as the form should read. Paint order is untouched. */
     formOrder?: string[];
     /** The frame's own effects, which become the canvas's. */
@@ -2253,6 +2467,9 @@ export function TemplateBuilder({
     // The form's order is only the draft's array.
     const inForm = inFormOrder(imported, opts.formOrder);
     const patch = opts.patch?.(imported) ?? {};
+    // The stacks follow the keys the landing gave their fields, and land in
+    // the same change, so the import is one undo.
+    const groups = opts.groups?.length ? rekeyGroups(opts.groups, opts.fields, imported) : [];
     setDraft((d) => ({
       ...d,
       ...patch,
@@ -2264,6 +2481,7 @@ export function TemplateBuilder({
       // (recomposeBackground); a re-import clears the last frame's.
       canvasEffects: undefined,
       fields: [...d.fields, ...inForm],
+      ...(groups.length ? { layoutGroups: [...(d.layoutGroups ?? []), ...groups] } : {}),
     }));
     // A successful import IS a chosen source, even if the background render
     // came back empty — without this the wizard stays on the source screen
@@ -2277,9 +2495,8 @@ export function TemplateBuilder({
       opts.canvasWidth !== current.canvasWidth || opts.canvasHeight !== current.canvasHeight
         ? ` Canvas set to the frame's own size, ${opts.canvasWidth}×${opts.canvasHeight}.`
         : "";
-    setNotice(opts.summary(inForm) + sizeNote);
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 8000);
+    const stacksNote = keptStacksNote(groups);
+    showNotice(opts.summary(inForm) + stacksNote + sizeNote, 8000);
 
     // A designed template that silently falls back to system faces reads as
     // a broken import — name the missing families and the fix. Text in a
@@ -2295,13 +2512,13 @@ export function TemplateBuilder({
         brandAssets.filter((a) => a.kind === "font"),
       );
       if (missingFonts.length) {
-        setNotice(
+        showNotice(
           opts.summary(inForm) +
+            stacksNote +
             sizeNote +
             ` Fonts not available here: ${missingFonts.join(", ")}. That text shows its Figma render until you upload them in Brand Studio.`,
+          8000,
         );
-        window.clearTimeout(noticeTimer.current);
-        noticeTimer.current = window.setTimeout(() => setNotice(null), 8000);
       }
       recomposeBackground(opts.sourceUrl, imported, opts.tree, missingFonts, opts.canvasEffects);
     })();
@@ -2333,6 +2550,8 @@ export function TemplateBuilder({
       result.intent,
       { canvasWidth: result.canvasWidth, canvasHeight: result.canvasHeight },
       result.frameName ?? "This frame",
+      [],
+      result.suggestedGroups,
     );
     landImport({
       backgroundUrl: result.backgroundUrl,
@@ -2341,12 +2560,13 @@ export function TemplateBuilder({
       sourceUrl: result.sourceUrl,
       tree: result.tree,
       fields: prepared.fields,
+      groups: prepared.groups,
       formOrder: result.intent?.formOrder,
       canvasEffects: result.canvasEffects,
       // Keep the import's keys (the caption's merge tags reference them);
       // only a clash with the draft, or a key the form can't use, re-keys.
       fieldKeyFor: (f, existing) =>
-        FIELD_KEY_RE.test(f.fieldKey) && !existing.some((e) => e.fieldKey === f.fieldKey)
+        FIELD_KEY_RE.test(f.fieldKey) && !keyTaken(existing, f.fieldKey)
           ? f.fieldKey
           : suggestFieldKey(f.label, existing),
       patch: (imported) =>
@@ -2394,9 +2614,7 @@ export function TemplateBuilder({
       // Keep Claude's keys (the caption's merge tags reference them); only a
       // clash with fields already in the draft forces a re-key.
       fieldKeyFor: (f, existing) =>
-        existing.some((e) => e.fieldKey === f.fieldKey)
-          ? suggestFieldKey(f.label, existing)
-          : f.fieldKey,
+        keyTaken(existing, f.fieldKey) ? suggestFieldKey(f.label, existing) : f.fieldKey,
       patch: (imported) =>
         templatePatch(result.template, prepared.fields, imported, {
           ...result.meta,
@@ -2410,19 +2628,18 @@ export function TemplateBuilder({
     if (notes.length) setError(notes.join(" "));
   };
 
-  /** Take the start the list handed over, once, as the builder opens at a
+  /** Take the start New template handed over, once, as the builder opens at a
    * width it works at: a blank canvas at the chosen size, or the import or
    * auto build's result, landed as the editor lands its own. Opened on
    * /template-builder/new with nothing handed over (a reload, an old
-   * link), it goes back to the list with New template open. */
+   * link), it goes to the New template page. */
   const startTaken = useRef(false);
   useEffect(() => {
     if (templateId || startTaken.current || !viewportOk) return;
     startTaken.current = true;
     clearStart();
     if (!handedStart) {
-      requestNewTemplate();
-      navigate({ name: "adminTemplates" }, { replace: true });
+      navigate({ name: "newTemplate" }, { replace: true });
       return;
     }
     if (handedStart.kind === "blank") {
@@ -2570,7 +2787,18 @@ export function TemplateBuilder({
     }
     // Right-click on a group frame: the overlay passes the group ref.
     if (selectedGroupIds([menu.fieldId]).length) {
+      const framed = groups.find((g) => g.id === selectedGroupIds([menu.fieldId!])[0]);
       return [
+        ...(framed && isFreeGroup(framed)
+          ? [
+              {
+                label: "Add auto layout",
+                shortcut: "⇧A",
+                // The frame right-clicked, whatever else is selected.
+                onSelect: () => setGroupMode(framed.id, "stack"),
+              },
+            ]
+          : []),
         { label: "Ungroup", shortcut: isMac ? "⇧⌘G" : "Ctrl+Shift+G", onSelect: ungroupSelection },
         {
           label: "Center on canvas",
@@ -2695,6 +2923,7 @@ export function TemplateBuilder({
               shortcut: isMac ? "⌘G" : "Ctrl+G",
               onSelect: groupSelection,
             },
+            { label: "Add auto layout", shortcut: "⇧A", onSelect: addAutoLayout },
           ]
         : []),
       {
@@ -2747,6 +2976,8 @@ export function TemplateBuilder({
     reorderLayer,
     deleteFields,
     groupSelection,
+    addAutoLayout,
+    setGroupMode,
     ungroupSelection,
     selectAll,
     alignSelection,
@@ -2811,11 +3042,11 @@ export function TemplateBuilder({
     return (
       <div className="sp-builder-gate">
         <EmptyState
-          icon={Monitor}
+          icon={MonitorIcon}
           title="The builder needs a bigger screen"
           action={
             <Button kind="primary" onClick={() => navigate({ name: "adminTemplates" })}>
-              Back to Template Builder
+              Back to Create templates
             </Button>
           }
         >
@@ -2831,7 +3062,12 @@ export function TemplateBuilder({
     // An artboard-shaped pulse where the canvas is about to be, so the
     // builder doesn't flash a bare void while the template loads.
     return (
-      <div className="sp-builder-opening" aria-busy="true" aria-label="Loading this template">
+      <div
+        className="sp-builder-opening"
+        role="status"
+        aria-busy="true"
+        aria-label="Loading this template"
+      >
         <Skeleton shape="block" radius="md" />
       </div>
     );
@@ -2847,947 +3083,1060 @@ export function TemplateBuilder({
   }
 
   return (
-    <div className="sp-builder">
-      {publishOpen && (
-        <PublishDialog
-          schema={previewSchema}
-          details={{
-            name: draft.name,
-            captionTemplate: draft.captionTemplate,
-            category: draft.category,
-            tags: draft.tags,
-            description: draft.description,
-          }}
-          fields={draft.fields}
-          onDetails={(patch) =>
-            setDraft((d) => ({ ...d, ...patch }), `text:${Object.keys(patch)[0] ?? "details"}`)
-          }
-          overflows={publishOverflows}
-          onShowField={(fieldId) => {
-            setPublishOpen(false);
-            setMode("edit");
-            setSelectedIds([fieldId]);
-          }}
-          busy={publishState === "publishing"}
-          republish={draft.status === "published"}
-          onPublish={() => void publish()}
-          onClose={() => setPublishOpen(false)}
-        />
-      )}
-      {publishedOpen && (
-        <PublishedDialog
-          name={draft.name.trim()}
-          onPublicLink={() => {
-            setPublishedOpen(false);
-            setLinksOpen(true);
-          }}
-          onDone={() => setPublishedOpen(false)}
-        />
-      )}
-      {linksOpen && savedId && (
-        <TemplateLinksDialog template={previewSchema} onClose={() => setLinksOpen(false)} />
-      )}
-
-      {autoBuildOpen && (
-        <AutoBuildDialog onClose={() => setAutoBuildOpen(false)} onBuilt={applyAutoBuild} />
-      )}
-
-      {figmaOpen && (
-        <FigmaImportDialog
-          onClose={() => setFigmaOpen(false)}
-          onImported={async (result) => {
-            // No pre-selection step: everything lands on the canvas, and the
-            // admin changes what members fill in from the inspector.
-            await applyImport(result);
-            setFigmaOpen(false);
-          }}
-        />
-      )}
-
-      {menu && (
-        <FieldContextMenu
-          x={menu.x}
-          y={menu.y}
-          actions={menuActions}
-          onClose={() => setMenu(null)}
-        />
-      )}
-
-      {shortcutsOpen && <ShortcutsPanel isMac={isMac} onClose={() => setShortcutsOpen(false)} />}
-
-      {viewMenuAt && (
-        <FieldContextMenu
-          x={viewMenuAt.x}
-          y={viewMenuAt.y}
-          actions={viewMenuActions}
-          onClose={() => setViewMenuAt(null)}
-        />
-      )}
-
-      {sizeMenuAt && (
-        <>
-          {/* Click-away backdrop; the popover itself sits above it. */}
-          <div className="fixed inset-0 z-40" onClick={() => setSizeMenuAt(null)} />
-          <div
-            role="dialog"
-            aria-label="Canvas size"
-            className="sp-size-popover"
-            style={{
-              left: Math.max(8, Math.min(sizeMenuAt.x, window.innerWidth - SIZE_MENU_WIDTH - 8)),
-              ...(sizeMenuAt.below
-                ? { top: sizeMenuAt.y + 6 }
-                : { bottom: Math.max(8, window.innerHeight - sizeMenuAt.y + 6) }),
-              width: SIZE_MENU_WIDTH,
-              maxHeight: Math.round(window.innerHeight * 0.7),
+    <UiContextProvider value="editor">
+      <div className="sp-builder" data-context="editor">
+        {publishOpen && (
+          <PublishDialog
+            schema={previewSchema}
+            details={{
+              name: draft.name,
+              captionTemplate: draft.captionTemplate,
+              category: draft.category,
+              tags: draft.tags,
+              description: draft.description,
             }}
-          >
-            <CanvasSizePicker
-              sizes={sizes}
-              value={{ width: draft.canvasWidth, height: draft.canvasHeight }}
-              onPick={requestResize}
-              aspectLock={
-                draft.backgroundUrl
-                  ? {
-                      reason:
-                        "This template has a background image, so only sizes with the same aspect ratio can apply in place. A different shape becomes a new version: a draft copy, reflowed for review. This template stays untouched.",
-                    }
-                  : undefined
-              }
-              onPickVersion={(next) => void requestVersion(next)}
-            />
-          </div>
-        </>
-      )}
-
-      {bgReflow && (
-        <BackgroundReflowDialog
-          backgroundUrl={bgReflow.backgroundUrl}
-          source={bgReflow.source}
-          target={bgReflow.target}
-          hasFigmaProvenance={draft.fields.some((f) => f.sourceNodeId)}
-          onKeep={() => setBgReflow(null)}
-          onRemove={() => {
-            // The choice is an ordinary edit: undoable, and the canvas
-            // inspector's background upload is right there for the retake.
-            setDraft((d) => ({ ...d, backgroundUrl: "" }));
-            setBgReflow(null);
-          }}
-          onSolid={(hex) => {
-            if (hex) {
-              setDraft((d) => ({ ...d, backgroundUrl: "", backgroundColor: hex }));
-            } else {
-              // Sampling failed (unreadable image) — keep the image and say
-              // so instead of guessing a color.
-              setError("We couldn't read the image's colors, so the background image was kept.");
+            fields={draft.fields}
+            onDetails={(patch) =>
+              setDraft((d) => ({ ...d, ...patch }), `text:${Object.keys(patch)[0] ?? "details"}`)
             }
-            setBgReflow(null);
-          }}
-        />
-      )}
+            overflows={publishOverflows}
+            onShowField={(fieldId) => {
+              setPublishOpen(false);
+              setMode("edit");
+              setSelectedIds([fieldId]);
+            }}
+            busy={publishState === "publishing"}
+            republish={draft.status === "published"}
+            onPublish={() => void publish()}
+            onClose={() => setPublishOpen(false)}
+          />
+        )}
+        {publishedOpen && (
+          <PublishedDialog
+            name={draft.name.trim()}
+            onPublicLink={() => {
+              setPublishedOpen(false);
+              setLinksOpen(true);
+            }}
+            onDone={() => setPublishedOpen(false)}
+          />
+        )}
+        {linksOpen && savedId && (
+          <TemplateLinksDialog template={previewSchema} onClose={() => setLinksOpen(false)} />
+        )}
 
-      <ConfirmDialog
-        open={pendingResize !== null}
-        title="Resize a live template?"
-        description={
-          pendingResize
-            ? `This template is live through ${pendingResize.liveLinks.length} share link${
-                pendingResize.liveLinks.length === 1 ? "" : "s"
-              } (${pendingResize.liveLinks
-                .map((l) => (l.name.trim() ? `"${l.name}"` : "unnamed"))
-                .join(", ")}). Everyone holding ${
-                pendingResize.liveLinks.length === 1 ? "it" : "them"
-              } will start receiving the new ${pendingResize.next.width}×${
-                pendingResize.next.height
-              } size.`
-            : undefined
-        }
-        confirmLabel="Resize"
-        tone="primary"
-        onCancel={() => setPendingResize(null)}
-        onConfirm={() => {
-          if (pendingResize) applyResize(pendingResize.next);
-          setPendingResize(null);
-        }}
-      />
+        {autoBuildOpen && (
+          <AutoBuildDialog onClose={() => setAutoBuildOpen(false)} onBuilt={applyAutoBuild} />
+        )}
 
-      <ConfirmDialog
-        open={pendingStack !== null}
-        title="Turn on auto layout?"
-        description={`The elements in "${pendingStack?.name ?? ""}" aren't arranged as a stack yet, so auto layout will move them into one. Undo brings the current arrangement back.`}
-        confirmLabel="Turn on auto layout"
-        tone="primary"
-        onCancel={() => setPendingStack(null)}
-        onConfirm={() => {
-          if (pendingStack) applyStackConversion(pendingStack.next);
-          setPendingStack(null);
-        }}
-      />
+        {figmaOpen && (
+          <FigmaImportDialog
+            onClose={() => setFigmaOpen(false)}
+            onImported={async (result) => {
+              // No pre-selection step: everything lands on the canvas, and the
+              // admin changes what members fill in from the inspector.
+              await applyImport(result);
+              setFigmaOpen(false);
+            }}
+          />
+        )}
 
-      {notice && (
-        <div className="sp-builder__toast" aria-live="polite">
-          <Toast message={notice} />
-        </div>
-      )}
+        {menu && (
+          <FieldContextMenu
+            x={menu.x}
+            y={menu.y}
+            actions={menuActions}
+            onClose={() => setMenu(null)}
+          />
+        )}
 
-      {/* ── Top bar (322:157): the trail, the status and the save state, then
-          Edit or Preview and Publish. ───────────────────────────────────── */}
-      <header className="sp-builder__bar">
-        <nav aria-label="Breadcrumb" className="ui-breadcrumb sp-builder__crumbs">
-          <ol>
-            <li>
-              <a
-                href={routeToUrl({ name: "adminTemplates" })}
-                className="ui-reset ui-ring t-label-m ui-breadcrumb__link"
-                onClick={(e) => {
-                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  navigate({ name: "adminTemplates" });
-                }}
-              >
-                Template Builder
-              </a>
-            </li>
-            <li>
-              <span className="t-label-m ui-breadcrumb__divider" aria-hidden>
-                /
-              </span>
-              <CrumbRename
-                value={draft.name}
-                placeholder="Untitled template"
-                onSave={(name) => setDraft((d) => ({ ...d, name }), "text:name")}
-              />
-            </li>
-          </ol>
-        </nav>
-        {sourceChosen && (
+        {shortcutsOpen && <ShortcutsPanel isMac={isMac} onClose={() => setShortcutsOpen(false)} />}
+
+        {viewMenuAt && (
+          <FieldContextMenu
+            x={viewMenuAt.x}
+            y={viewMenuAt.y}
+            actions={viewMenuActions}
+            onClose={() => setViewMenuAt(null)}
+          />
+        )}
+
+        {sizeMenuAt && (
           <>
-            <Badge tone={draft.status === "published" ? "positive" : "neutral"}>
-              {draft.status === "published" ? "Published" : "Draft"}
-            </Badge>
-            <span
-              role="status"
-              className="t-caption-m sp-builder__save"
-              data-failed={saveFailed || undefined}
-              title={
-                lastSavedAt && !dirty && !saving && !saveFailed
-                  ? savedAgo(lastSavedAt, nowTick)
-                  : undefined
-              }
+            {/* Click-away backdrop; the popover itself sits above it. */}
+            <div className="fixed inset-0 z-40" onClick={() => setSizeMenuAt(null)} />
+            <div
+              role="dialog"
+              aria-label="Canvas size"
+              className="sp-size-popover"
+              style={{
+                left: Math.max(8, Math.min(sizeMenuAt.x, window.innerWidth - SIZE_MENU_WIDTH - 8)),
+                ...(sizeMenuAt.below
+                  ? { top: sizeMenuAt.y + 6 }
+                  : { bottom: Math.max(8, window.innerHeight - sizeMenuAt.y + 6) }),
+                width: SIZE_MENU_WIDTH,
+                maxHeight: Math.round(window.innerHeight * 0.7),
+              }}
             >
-              {saving
-                ? "Saving…"
-                : saveFailed
-                  ? "Not saved"
-                  : dirty
-                    ? "Unsaved changes"
-                    : lastSavedAt
-                      ? "Saved"
-                      : null}
-            </span>
-            {saveFailed && !saving && (
-              <Button kind="ghost" size="sm" onClick={() => void doSave(undefined, true)}>
-                Try again
-              </Button>
-            )}
+              <CanvasSizePicker
+                sizes={sizes}
+                value={{ width: draft.canvasWidth, height: draft.canvasHeight }}
+                onPick={requestResize}
+                aspectLock={
+                  draft.backgroundUrl
+                    ? {
+                        reason:
+                          "This template has a background image, so only sizes with the same aspect ratio can apply in place. A different shape becomes a new version: a draft copy, reflowed for review. This template stays untouched.",
+                      }
+                    : undefined
+                }
+                onPickVersion={(next) => void requestVersion(next)}
+              />
+            </div>
           </>
         )}
-        <span className="sp-builder__spacer" />
-        {sourceChosen && (
-          <>
+
+        {bgReflow && (
+          <BackgroundReflowDialog
+            backgroundUrl={bgReflow.backgroundUrl}
+            source={bgReflow.source}
+            target={bgReflow.target}
+            hasFigmaProvenance={draft.fields.some((f) => f.sourceNodeId)}
+            onKeep={() => setBgReflow(null)}
+            onRemove={() => {
+              // The choice is an ordinary edit: undoable, and the canvas
+              // inspector's background upload is right there for the retake.
+              setDraft((d) => ({ ...d, backgroundUrl: "" }));
+              setBgReflow(null);
+            }}
+            onSolid={(hex) => {
+              if (hex) {
+                setDraft((d) => ({ ...d, backgroundUrl: "", backgroundColor: hex }));
+              } else {
+                // Sampling failed (unreadable image) — keep the image and say
+                // so instead of guessing a color.
+                setError("We couldn't read the image's colors, so the background image was kept.");
+              }
+              setBgReflow(null);
+            }}
+          />
+        )}
+
+        <ConfirmDialog
+          open={pendingResize !== null}
+          title="Resize a live template?"
+          description={
+            pendingResize
+              ? `This template is live through ${pendingResize.liveLinks.length} share link${
+                  pendingResize.liveLinks.length === 1 ? "" : "s"
+                } (${pendingResize.liveLinks
+                  .map((l) => (l.name.trim() ? `"${l.name}"` : "unnamed"))
+                  .join(", ")}). Everyone holding ${
+                  pendingResize.liveLinks.length === 1 ? "it" : "them"
+                } will start receiving the new ${pendingResize.next.width}×${
+                  pendingResize.next.height
+                } size.`
+              : undefined
+          }
+          confirmLabel="Resize"
+          tone="primary"
+          onCancel={() => setPendingResize(null)}
+          onConfirm={() => {
+            if (pendingResize) applyResize(pendingResize.next);
+            setPendingResize(null);
+          }}
+        />
+
+        <ConfirmDialog
+          open={pendingStack !== null}
+          title="Turn on auto layout?"
+          description={`The elements in "${pendingStack?.name ?? ""}" aren't arranged as a stack yet, so auto layout will move them into one. Undo brings the current arrangement back.`}
+          confirmLabel="Turn on auto layout"
+          tone="primary"
+          onCancel={() => setPendingStack(null)}
+          onConfirm={() => {
+            if (pendingStack) applyStackConversion(pendingStack.next);
+            setPendingStack(null);
+          }}
+        />
+
+        <ConfirmDialog
+          open={pendingNewStack !== null}
+          title="Add auto layout?"
+          description="The elements you selected aren't arranged as a stack yet, so auto layout will move them into one. Undo brings the current arrangement back."
+          confirmLabel="Add auto layout"
+          tone="primary"
+          onCancel={() => setPendingNewStack(null)}
+          onConfirm={() => {
+            if (pendingNewStack) addStack(pendingNewStack);
+            setPendingNewStack(null);
+          }}
+        />
+
+        <div className="sp-builder__toast" aria-live="polite">
+          <Toast
+            open={notice !== null}
+            message={notice?.message}
+            messageKey={notice?.n}
+            duration={notice?.ms}
+            onTimeout={() => setNoticeState(null)}
+          />
+        </div>
+
+        {/* ── The top bar (Studio 04 `13:970`): back, the name and its
+          status, the Design and Form modes in the middle, then undo, redo,
+          Preview and Publish. ─── */}
+        <header className="sp-builder__bar">
+          <span className="sp-builder__lead">
+            <IconButton
+              variant="ghost"
+              size="sm"
+              icon={ArrowLeftIcon}
+              label={savedId ? "Back to the template" : "Back to Create templates"}
+              onClick={() =>
+                navigate(
+                  savedId
+                    ? { name: "templateHub", templateId: savedId }
+                    : { name: "adminTemplates" },
+                )
+              }
+            />
+            <CrumbRename
+              value={draft.name}
+              placeholder="Untitled template"
+              onSave={(name) => setDraft((d) => ({ ...d, name }), "text:name")}
+            />
+            {sourceChosen && (
+              <>
+                <Badge tone={draft.status === "published" ? "positive" : "neutral"}>
+                  {draft.status === "published" ? "Published" : "Draft"}
+                </Badge>
+                <span
+                  role="status"
+                  className="t-caption-m sp-builder__save"
+                  data-failed={saveFailed || undefined}
+                  title={
+                    lastSavedAt && !dirty && !saving && !saveFailed
+                      ? savedAgo(lastSavedAt, nowTick)
+                      : undefined
+                  }
+                >
+                  {saving
+                    ? "Saving…"
+                    : saveFailed
+                      ? "Not saved"
+                      : dirty
+                        ? "Unsaved changes"
+                        : lastSavedAt
+                          ? "Saved"
+                          : null}
+                </span>
+                {saveFailed && !saving && (
+                  <Button kind="ghost" size="sm" onClick={() => void doSave(undefined, true)}>
+                    Try again
+                  </Button>
+                )}
+              </>
+            )}
+          </span>
+          {sourceChosen && (
             <SegmentedControl
               aria-label="Mode"
               options={[
-                { id: "edit", label: "Edit" },
-                { id: "preview", label: "Preview" },
+                { id: "layers", label: "Design" },
+                { id: "form", label: "Form" },
               ]}
-              selectedId={mode}
-              onSelect={(id) => setMode(id as "edit" | "preview")}
+              // In Preview neither mode shows, so neither is checked; either
+              // one goes back to editing.
+              selectedId={mode === "preview" ? "" : railTab}
+              onSelect={(id) => {
+                setRailTab(id as "layers" | "form");
+                setMode("edit");
+              }}
+              className="sp-builder__modes"
             />
-            <Button
-              kind="primary"
-              onClick={() => setPublishOpen(true)}
-              disabled={!fieldsComplete || saving || publishState !== "idle"}
-            >
-              Publish
-            </Button>
-          </>
-        )}
-      </header>
-      {error && (
-        <Alert tone="error" title="Something went wrong" className="sp-builder__alert">
-          {error}
-        </Alert>
-      )}
-
-      <div className="sp-builder__workspace" data-mode={mode}>
-        {!sourceChosen ? (
-          /* A design handed over from the list is landing (its fonts load and
-           its limits are measured). */
-          <div className="sp-builder-opening" role="status" aria-busy="true">
-            <span className="sp-live">Opening your design</span>
-            <Skeleton shape="block" radius="md" />
-          </div>
-        ) : (
-          <>
-            {/* ── Left rail (322:186): a card, 260 wide ───────────────────── */}
-            {mode === "edit" && (
-              <section
-                className="sp-builder__rail sp-builder__rail--left"
-                aria-label="Elements and fields"
-              >
-                {/* Two orderings, two tabs: what paints over what, and what
-                your team fills in, in order. */}
-                <SegmentedControl
-                  aria-label="List"
-                  options={[
-                    { id: "layers", label: "Layers" },
-                    { id: "form", label: "Form" },
-                  ]}
-                  selectedId={railTab}
-                  onSelect={(id) => setRailTab(id as "layers" | "form")}
-                  className="sp-builder__rail-tabs"
+          )}
+          <span className="sp-builder__end">
+            {sourceChosen && (
+              <>
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  icon={UndoIcon}
+                  label="Undo"
+                  title={`Undo (${isMac ? "⌘" : "Ctrl+"}Z)`}
+                  onClick={doUndo}
+                  disabled={!canUndo || mode === "preview"}
                 />
-                <div className="sp-builder__rail-body sp-rail">
-                  {railTab === "layers" ? (
-                    <>
-                      <ElementPalette
-                        onAdd={(id) => addPaletteField(id)}
-                        onAddIcon={(name) => void addIconField(name)}
-                        logos={logoAssets}
-                        onOpenLogos={() => navigate({ name: "brandStudio", category: "logos" })}
-                        onImportFigma={
-                          stores.designImport.isConfigured() ? () => setFigmaOpen(true) : undefined
-                        }
-                        onAutoBuild={
-                          stores.designImport.isConfigured()
-                            ? () => setAutoBuildOpen(true)
-                            : undefined
-                        }
-                      />
-                      {draft.fields.length > 0 && <hr className="sp-rail__divider" />}
-                      <LayersPanel
-                        fields={draft.fields}
-                        groups={groups}
-                        selectedIds={selectedIds}
-                        onSelect={setSelectedIds}
-                        onPaintOrder={setPaintOrder}
-                        onRename={renameField}
-                        lockedIds={lockedIds}
-                        hiddenIds={hiddenIds}
-                        onToggleLocked={toggleLocked}
-                        onToggleHidden={toggleHidden}
-                        isLogo={isLogoField}
-                        onContextMenu={(e, fieldId) => {
-                          e.preventDefault();
-                          if (!selectedIds.includes(fieldId)) setSelectedIds([fieldId]);
-                          setMenu({
-                            x: e.clientX,
-                            y: e.clientY,
-                            fieldId,
-                            canvasPoint: { x: 0, y: 0 },
-                          });
-                        }}
-                      />
-                    </>
-                  ) : (
-                    <FieldListPanel
-                      fields={draft.fields}
-                      groups={groups}
-                      selectedIds={selectedIds}
-                      onSelect={setSelectedIds}
-                      onReorder={setFields}
-                      onReorderChildren={(id, children) => patchGroup(id, { children })}
-                      onContextMenu={(e, fieldId) => {
-                        e.preventDefault();
-                        if (!selectedIds.includes(fieldId)) setSelectedIds([fieldId]);
-                        setMenu({
-                          x: e.clientX,
-                          y: e.clientY,
-                          fieldId,
-                          canvasPoint: { x: 0, y: 0 },
-                        });
-                      }}
-                    />
-                  )}
-                </div>
-              </section>
-            )}
-
-            {/* ── Canvas viewport ───────────────────────────────────────── */}
-            <div className="sp-builder__canvas">
-              {/* The tools (322:428), floating on the stage's left edge: Ghost
-                  Small buttons in a raised column, then Undo and Redo under a
-                  divider. Same tools, same letters, same shift-to-lock. */}
-              {mode === "edit" && (
-                <div
-                  className="sp-builder__tools"
-                  role="toolbar"
-                  aria-label="Canvas tools"
-                  aria-orientation="vertical"
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  icon={RedoIcon}
+                  label="Redo"
+                  title={`Redo (${isMac ? "⇧⌘" : "Ctrl+Shift+"}Z)`}
+                  onClick={doRedo}
+                  disabled={!canRedo || mode === "preview"}
+                />
+                <Button
+                  kind="neutral"
+                  icon={mode === "preview" ? PenIcon : EyeIcon}
+                  onClick={() => setMode(mode === "preview" ? "edit" : "preview")}
                 >
-                  <div role="group" aria-label="Canvas tool" className="sp-builder__tool-group">
-                    {TOOL_ORDER.map(({ key, label, Icon }) => (
-                      <IconButton
-                        key={key}
-                        variant="ghost"
-                        size="sm"
-                        icon={Icon}
-                        label={`${label} (${TOOL_LETTER[key]})`}
-                        title={`${label} (${TOOL_LETTER[key]})`}
-                        aria-pressed={tool === key}
-                        selected={tool === key}
-                        onClick={() => {
-                          setTool(key);
-                          setToolLocked(false);
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <span className="sp-builder__tools-divider" aria-hidden />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    icon={Undo2}
-                    label="Undo"
-                    title={`Undo (${isMac ? "⌘" : "Ctrl+"}Z)`}
-                    onClick={doUndo}
-                    disabled={!canUndo}
-                  />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    icon={Redo2}
-                    label="Redo"
-                    title={`Redo (${isMac ? "⇧⌘" : "Ctrl+Shift+"}Z)`}
-                    onClick={doRedo}
-                    disabled={!canRedo}
-                  />
-                </div>
-              )}
-              {/* The variations (322:403), over the top of the stage; the
-                  selected one is what the canvas edits. */}
+                  {mode === "preview" ? "Back to editing" : "Preview"}
+                </Button>
+                <Button
+                  kind="primary"
+                  onClick={() => setPublishOpen(true)}
+                  disabled={!fieldsComplete || saving || publishState !== "idle"}
+                >
+                  {draft.status === "published" ? "Publish changes" : "Publish"}
+                </Button>
+              </>
+            )}
+          </span>
+        </header>
+        {error && (
+          <Alert tone="error" title="Something went wrong" className="sp-builder__alert">
+            {error}
+          </Alert>
+        )}
+
+        <div className="sp-builder__workspace" data-mode={mode}>
+          {!sourceChosen ? (
+            /* A design handed over from the list is landing (its fonts load and
+           its limits are measured). */
+            <div className="sp-builder-opening" role="status" aria-busy="true">
+              <span className="sp-live">Opening your design</span>
+              <Skeleton shape="block" radius="md" />
+            </div>
+          ) : (
+            <>
+              {/* ── Layers panel (Studio 04 `13:1030`): 264 wide ──────────── */}
               {mode === "edit" && (
-                <VariationSwitch
-                  variants={draft.variants ?? []}
-                  selectedId={selectedVariant?.id}
-                  onSelect={setSelectedVariantId}
-                  onAdd={addVariation}
-                  onRename={renameVariation}
-                  onRemove={deleteVariation}
-                  onSetDefault={setDefaultVariation}
-                />
+                <section
+                  className="sp-builder__rail sp-builder__rail--left"
+                  aria-label="Elements and fields"
+                >
+                  <div className="sp-builder__rail-body sp-rail">
+                    {railTab === "layers" ? (
+                      <>
+                        {/* Add panel (39:2147): its header's chevron folds
+                          the tiles away to give Layers room; it opens on
+                          its own for an empty template. */}
+                        <div className="sp-rail-head">
+                          <h2 className="t-compact-section">Add</h2>
+                          <IconButton
+                            ref={addButtonRef}
+                            variant="ghost"
+                            size="xs"
+                            icon={addOpen ? ChevronDownIcon : ChevronRightIcon}
+                            label="Add"
+                            aria-expanded={addOpen}
+                            aria-controls={addOpen ? "sp-builder-add" : undefined}
+                            onClick={() => setAddOpen((o) => !o)}
+                          />
+                        </div>
+                        {addOpen && (
+                          <div
+                            id="sp-builder-add"
+                            className="sp-builder__add"
+                            role="group"
+                            aria-label="Add an element"
+                            onKeyDown={(e) => {
+                              if (e.key !== "Escape" || e.defaultPrevented) return;
+                              e.stopPropagation();
+                              setAddOpen(false);
+                              addButtonRef.current?.focus();
+                            }}
+                          >
+                            <ElementPalette
+                              onAdd={(id) => {
+                                addPaletteField(id);
+                                closeAddAfterAdding();
+                              }}
+                              onAddIcon={(name) => {
+                                void addIconField(name);
+                                closeAddAfterAdding();
+                              }}
+                              logos={logoAssets}
+                              onOpenLogos={() =>
+                                navigate({ name: "brandStudio", category: "logos" })
+                              }
+                              onImportFigma={
+                                stores.designImport.isConfigured()
+                                  ? () => setFigmaOpen(true)
+                                  : undefined
+                              }
+                              onAutoBuild={
+                                stores.designImport.isConfigured()
+                                  ? () => setAutoBuildOpen(true)
+                                  : undefined
+                              }
+                            />
+                          </div>
+                        )}
+                        <div className="sp-rail-head">
+                          <h2 className="t-compact-section">Layers</h2>
+                        </div>
+                        <LayersPanel
+                          fields={draft.fields}
+                          groups={groups}
+                          selectedIds={selectedIds}
+                          onSelect={setSelectedIds}
+                          onPaintOrder={setPaintOrder}
+                          onRename={renameField}
+                          lockedIds={lockedIds}
+                          hiddenIds={hiddenIds}
+                          onToggleLocked={toggleLocked}
+                          onToggleHidden={toggleHidden}
+                          isLogo={isLogoField}
+                          onContextMenu={(e, fieldId) => {
+                            e.preventDefault();
+                            if (!selectedIds.includes(fieldId)) setSelectedIds([fieldId]);
+                            setMenu({
+                              x: e.clientX,
+                              y: e.clientY,
+                              fieldId,
+                              canvasPoint: { x: 0, y: 0 },
+                            });
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <div className="sp-rail-head">
+                          <h2 className="t-compact-section">Form</h2>
+                          <span className="t-compact-value sp-rail-head__count">
+                            {((n) => (n === 1 ? "1 field" : `${n} fields`))(
+                              draft.fields.filter(inForm).length,
+                            )}
+                          </span>
+                        </div>
+                        <FieldListPanel
+                          fields={draft.fields}
+                          groups={groups}
+                          selectedIds={selectedIds}
+                          onSelect={setSelectedIds}
+                          onReorder={setFields}
+                          onReorderChildren={(id, children) => patchGroup(id, { children })}
+                          onContextMenu={(e, fieldId) => {
+                            e.preventDefault();
+                            if (!selectedIds.includes(fieldId)) setSelectedIds([fieldId]);
+                            setMenu({
+                              x: e.clientX,
+                              y: e.clientY,
+                              fieldId,
+                              canvasPoint: { x: 0, y: 0 },
+                            });
+                          }}
+                        />
+                      </>
+                    )}
+                  </div>
+                </section>
               )}
-              <div className="sp-stage__area" data-mode={mode}>
-                {/* Canvas boundary: a crash on the design surface leaves the
+
+              {/* ── Canvas viewport ───────────────────────────────────────── */}
+              <div className="sp-builder__canvas">
+                {/* The tools (13:1200), floating on the stage's left edge: Ghost
+                  Small buttons in a raised column. Same tools, same letters,
+                  same shift-to-lock. Undo and Redo live in the top bar. */}
+                {mode === "edit" && (
+                  <div
+                    className="sp-builder__tools"
+                    role="toolbar"
+                    aria-label="Canvas tools"
+                    aria-orientation="vertical"
+                  >
+                    <div role="group" aria-label="Canvas tool" className="sp-builder__tool-group">
+                      {TOOL_ORDER.map(({ key, label, Icon }) => (
+                        <IconButton
+                          key={key}
+                          variant="ghost"
+                          size="compact"
+                          icon={Icon}
+                          label={`${label} (${TOOL_LETTER[key]})`}
+                          title={`${label} (${TOOL_LETTER[key]})`}
+                          aria-pressed={tool === key}
+                          selected={tool === key}
+                          onClick={() => {
+                            setTool(key);
+                            setToolLocked(false);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {/* The variations (322:403), over the top of the stage; the
+                  selected one is what the canvas edits. */}
+                {mode === "edit" && (
+                  <VariationSwitch
+                    variants={draft.variants ?? []}
+                    selectedId={selectedVariant?.id}
+                    onSelect={setSelectedVariantId}
+                    onAdd={addVariation}
+                    colorOf={(v) => variationColor(draft, v)}
+                    onRemove={deleteVariation}
+                    onSetDefault={setDefaultVariation}
+                  />
+                )}
+                <div className="sp-stage__area" data-mode={mode}>
+                  {/* Canvas boundary: a crash on the design surface leaves the
                   top bar, rails, and inspector standing; the draft is
                   autosaved up to the last change. Mode switches and edits
                   reset a crashed boundary. */}
-                <ErrorBoundary
-                  level="canvas"
-                  context={{ templateId: savedId ?? undefined }}
-                  resetKeys={[mode, draft.fields]}
-                  fallback={(retry) => (
-                    <ErrorState
-                      title="The canvas ran into a problem."
-                      detail="Everything up to your last save is safe. Try again. If it keeps happening, undo your last change."
-                      onRetry={retry}
-                    />
-                  )}
-                >
-                  {mode === "edit" ? (
-                    <FieldOverlayEditor
-                      canvasWidth={draft.canvasWidth}
-                      canvasHeight={draft.canvasHeight}
-                      backgroundUrl={variantBackground.url}
-                      backgroundCss={schemaBackgroundCss(
-                        {
-                          backgroundColor: variantBackground.color,
-                          backgroundGradient: variantBackground.gradient,
-                        },
-                        kit,
-                      )}
-                      canvasEffects={selectedVariant?.canvasEffects ?? draft.canvasEffects}
-                      appearanceOf={appearanceOf}
-                      fields={draft.fields}
-                      groups={groups}
-                      layout={builderLayout}
-                      values={worstCaseValues}
-                      overflowGroupIds={overflowGroupIds}
-                      selectedIds={selectedIds}
-                      onSelect={setSelectedIds}
-                      onChange={setFields}
-                      onMoveSelection={moveSelection}
-                      flashGroupId={flashGroupId}
-                      onReorderChildren={(id, children) => patchGroup(id, { children })}
-                      tool={tool}
-                      lockedIds={lockedIds}
-                      hiddenIds={paintHiddenIds}
-                      onDraw={addDrawnField}
-                      onTransformSelection={transformSelection}
-                      onDropElement={(id, at) => addPaletteField(id, at)}
-                      onDropFiles={(files, at) => void addImageFiles(files, at)}
-                      onContextMenu={(pos, fieldId, canvasPoint) =>
-                        setMenu({ x: pos.x, y: pos.y, fieldId, canvasPoint })
-                      }
-                      onRequestLabelFocus={setFocusLabelFieldId}
-                      selectionToolbar={
-                        selectedIds.length > 0 ? (
-                          <SelectionToolbar
-                            count={selectedIds.length}
-                            single={singleSelected}
-                            isGroup={Boolean(selectedGroup)}
-                            groupable={
-                              selectedFields.length >= 2 &&
-                              selectedFields.every(
-                                (f) => !groups.some((g) => g.children.includes(f.fieldKey)),
-                              )
-                            }
-                            onAlign={alignSelection}
-                            onDistribute={distributeSelection}
-                            alignDisabledReason={alignDisabledReason}
-                            distributeDisabledReason={distributeDisabledReason}
-                            onGroup={groupSelection}
-                            onUngroup={ungroupSelection}
-                            onBringForward={() => reorderLayer(selectedIds, "front")}
-                            onDelete={() => deleteFields(selectedIds)}
-                            onPatchSingle={(patch) =>
-                              singleSelected && patchField(singleSelected.id, patch)
-                            }
-                            singleLocked={singleLockedProps}
-                          />
-                        ) : null
-                      }
-                      apiRef={canvasViewRef}
-                      onScaleChange={onCanvasScale}
-                      viewKey={savedId ?? "new"}
-                      fitInsets={STAGE_FIT_INSETS}
-                    />
-                  ) : (
-                    /* Preview letterboxes inside the region, clear of the
-                     stage's controls as the edit view's fit is: full
-                     height, width from the canvas ratio, never wider. */
-                    <div
-                      ref={previewBoxRef}
-                      className="sp-stage__letterbox"
-                      style={{ aspectRatio: `${draft.canvasWidth} / ${draft.canvasHeight}` }}
-                    >
-                      <SchemaRenderer
-                        schema={previewSchema}
-                        values={previewValues}
-                        brandKit={kit}
-                        instrument={false}
-                        variantId={selectedVariant?.id}
+                  <ErrorBoundary
+                    level="canvas"
+                    context={{ templateId: savedId ?? undefined }}
+                    resetKeys={[mode, draft.fields]}
+                    fallback={(retry) => (
+                      <ErrorState
+                        title="The canvas ran into a problem."
+                        detail="Everything up to your last save is safe. Try again. If it keeps happening, undo your last change."
+                        onRetry={retry}
                       />
-                    </div>
-                  )}
-                </ErrorBoundary>
-              </div>
-
-              {/* The canvas size (bottom left) and the zoom (bottom right), as
-                  Small selects (322:379); the checks between them. The size
-                  opens the picker creation uses, for rescaling in place.
-                  Preview keeps the size and reads the zoom (326:924). */}
-              <button
-                type="button"
-                className="ui-reset ui-fill ui-ring ui-select sp-stage__size"
-                data-size="sm"
-                data-hug
-                aria-haspopup="dialog"
-                onClick={(e) => {
-                  const r = e.currentTarget.getBoundingClientRect();
-                  setSizeMenuAt({ x: r.left, y: r.top });
-                }}
-              >
-                <span className="ui-select__value t-body-s">{sizeLabel}</span>
-                <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />
-              </button>
-              {mode === "preview" && previewScale !== null && (
-                <span className="t-body-s sp-stage__zoom sp-stage__readout">
-                  {Math.round(previewScale * 100)}%
-                </span>
-              )}
-              {mode === "edit" && (
-                <>
-                  <div className="sp-stage__notes">
-                    {recomposing && (
-                      <span className="t-caption-m sp-stage__status" role="status">
-                        Lifting elements off the background…
-                      </span>
                     )}
-                    <StageChecks
-                      checks={layoutWarnings}
-                      review={reflowWarnings}
-                      onShow={(fieldId) => setSelectedIds([fieldId])}
-                      onDoneReviewing={() => setReflowWarnings(null)}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="ui-reset ui-fill ui-ring ui-select sp-stage__zoom"
-                    data-size="sm"
-                    data-hug
-                    aria-haspopup="menu"
-                    aria-label={`Zoom ${Math.round(canvasScale * 100)} percent, view commands`}
-                    onClick={(e) => {
-                      const r = e.currentTarget.getBoundingClientRect();
-                      setViewMenuAt({ x: r.left, y: r.top });
-                    }}
                   >
-                    <span className="ui-select__value t-body-s">
-                      {Math.round(canvasScale * 100)}%
-                    </span>
-                    <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* ── Preview (326:924): the fill page's Details, 380 wide ─────── */}
-            {mode === "preview" ? (
-              <DetailsPanel
-                title="Details"
-                className="sp-builder__details"
-                look={
-                  multiLook
-                    ? {
-                        options: (draft.variants ?? []).map((v) => ({ id: v.id, label: v.name })),
-                        selectedId: selectedVariant?.id ?? null,
-                        onSelect: setSelectedVariantId,
-                      }
-                    : null
-                }
-                fields={previewFields}
-                values={previewValues}
-                onValueChange={(key, value) => setPreviewValues((v) => ({ ...v, [key]: value }))}
-                maxLengthFor={(field) => resolveFieldStyle(field, kit).maxLength}
-                caption={
-                  draft.captionTemplate
-                    ? {
-                        value: previewCaption ?? mergeCaption(previewSchema, previewValues),
-                        onChange: setPreviewCaption,
-                      }
-                    : null
-                }
-                footer={null}
-              />
-            ) : (
-              /* ── Right inspector (322:380): a card, 320 wide ─────────────── */
-              <section className="sp-builder__rail sp-builder__rail--right" aria-label="Inspector">
-                <div className="sp-builder__rail-body">
-                  {selectedGroup ? (
-                    <GroupInspector
-                      group={selectedGroup}
-                      computedRect={builderLayout.groupRects.get(selectedGroup.id)}
-                      onChange={(patch, stream) => patchGroup(selectedGroup.id, patch, stream)}
-                      onModeChange={(m) => setGroupMode(selectedGroup.id, m)}
-                      onUngroup={ungroupSelection}
-                      onDelete={() => deleteFields([groupChildRef(selectedGroup.id)])}
-                    />
-                  ) : singleSelected ? (
-                    <FieldInspector
-                      field={singleSelected}
-                      allFields={draft.fields}
-                      canvasWidth={draft.canvasWidth}
-                      canvasHeight={draft.canvasHeight}
-                      focusLabelFieldId={focusLabelFieldId}
-                      containingGroup={groups.find((g) =>
-                        g.children.includes(singleSelected.fieldKey),
-                      )}
-                      computedRect={builderLayout.fieldRects.get(singleSelected.id)}
-                      computedFontSize={builderLayout.fontSizes.get(singleSelected.id)}
-                      worstCasePreview={worstCaseFieldId === singleSelected.id}
-                      onWorstCasePreview={(on) =>
-                        setWorstCaseFieldId(on ? singleSelected.id : null)
-                      }
-                      onChange={(patch, stream) => patchField(singleSelected.id, patch, stream)}
-                      onDelete={() => deleteFields([singleSelected.id])}
-                      onBringToFront={() => reorderLayer([singleSelected.id], "front")}
-                      onSendToBack={() => reorderLayer([singleSelected.id], "back")}
-                      variantMode={
-                        multiLook && selectedVariant
-                          ? {
-                              variant: selectedVariant,
-                              merged: applyVariant(singleSelected, selectedVariant),
-                              onOverride: (patch) =>
-                                setVariantOverride(singleSelected.fieldKey, patch),
-                            }
-                          : undefined
-                      }
-                    />
-                  ) : selectedFields.length > 1 ? (
-                    <div className="sp-insp">
-                      <InspectorHeader
-                        icon={SquareDashed}
-                        name={`${selectedFields.length} selected`}
-                        actions={[
+                    {mode === "edit" ? (
+                      <FieldOverlayEditor
+                        canvasWidth={draft.canvasWidth}
+                        canvasHeight={draft.canvasHeight}
+                        backgroundUrl={variantBackground.url}
+                        backgroundCss={schemaBackgroundCss(
                           {
-                            items: [
-                              {
-                                label: "Copy",
-                                icon: Copy,
-                                onSelect: () => copyFields(selectedIds),
-                              },
-                              {
-                                label: "Duplicate",
-                                icon: CopyPlus,
-                                onSelect: () => duplicateSelected(selectedIds),
-                              },
-                              {
-                                label: "Bring to front",
-                                icon: BringToFront,
-                                onSelect: () => reorderLayer(selectedIds, "front"),
-                              },
-                              {
-                                label: "Send to back",
-                                icon: SendToBack,
-                                onSelect: () => reorderLayer(selectedIds, "back"),
-                              },
-                            ],
+                            backgroundColor: variantBackground.color,
+                            backgroundGradient: variantBackground.gradient,
                           },
-                          {
-                            items: [
-                              {
-                                label: `Delete ${selectedFields.length} elements`,
-                                icon: Trash2,
-                                destructive: true,
-                                onSelect: () => deleteFields(selectedIds),
-                              },
-                            ],
-                          },
-                        ]}
-                      />
-                      <div className="sp-insp-panel">
-                        <InspectorSection id="selection-align" title="Align">
-                          <div className="sp-insp-row__control sp-insp-wrap">
-                            <AlignControls
-                              scope="selection"
+                          kit,
+                        )}
+                        canvasEffects={selectedVariant?.canvasEffects ?? draft.canvasEffects}
+                        appearanceOf={appearanceOf}
+                        fields={draft.fields}
+                        groups={groups}
+                        layout={builderLayout}
+                        values={worstCaseValues}
+                        overflowGroupIds={overflowGroupIds}
+                        selectedIds={selectedIds}
+                        onSelect={setSelectedIds}
+                        onChange={setFields}
+                        onMoveSelection={moveSelection}
+                        flashGroupId={flashGroupId}
+                        onReorderChildren={(id, children) => patchGroup(id, { children })}
+                        tool={tool}
+                        lockedIds={lockedIds}
+                        hiddenIds={paintHiddenIds}
+                        onDraw={addDrawnField}
+                        onTransformSelection={transformSelection}
+                        onDropElement={(id, at) => {
+                          addPaletteField(id, at);
+                          closeAddAfterAdding();
+                        }}
+                        onDropFiles={(files, at) => void addImageFiles(files, at)}
+                        onContextMenu={(pos, fieldId, canvasPoint) =>
+                          setMenu({ x: pos.x, y: pos.y, fieldId, canvasPoint })
+                        }
+                        onRequestLabelFocus={setFocusLabelFieldId}
+                        selectionToolbar={
+                          selectedIds.length > 0 ? (
+                            <SelectionToolbar
+                              count={selectedIds.length}
+                              single={singleSelected}
+                              isGroup={Boolean(selectedGroup)}
+                              groupable={
+                                selectedFields.length >= 2 &&
+                                selectedFields.every(
+                                  (f) => !groups.some((g) => g.children.includes(f.fieldKey)),
+                                )
+                              }
                               onAlign={alignSelection}
                               onDistribute={distributeSelection}
                               alignDisabledReason={alignDisabledReason}
                               distributeDisabledReason={distributeDisabledReason}
+                              onGroup={groupSelection}
+                              onUngroup={ungroupSelection}
+                              onBringForward={() => reorderLayer(selectedIds, "front")}
+                              onDelete={() => deleteFields(selectedIds)}
+                              onPatchSingle={(patch) =>
+                                singleSelected && patchField(singleSelected.id, patch)
+                              }
+                              singleLocked={singleLockedProps}
                             />
-                          </div>
-                        </InspectorSection>
-                        <Button kind="neutral" icon={GroupGlyph} onClick={groupSelection}>
-                          Group selection
-                        </Button>
+                          ) : null
+                        }
+                        apiRef={canvasViewRef}
+                        onScaleChange={onCanvasScale}
+                        viewKey={savedId ?? "new"}
+                        fitInsets={STAGE_FIT_INSETS}
+                      />
+                    ) : (
+                      /* Preview letterboxes inside the region, clear of the
+                     stage's controls as the edit view's fit is: full
+                     height, width from the canvas ratio, never wider. */
+                      <div
+                        ref={previewBoxRef}
+                        className="sp-stage__letterbox"
+                        style={{ aspectRatio: `${draft.canvasWidth} / ${draft.canvasHeight}` }}
+                      >
+                        <SchemaRenderer
+                          schema={previewSchema}
+                          values={previewValues}
+                          brandKit={kit}
+                          instrument={false}
+                          variantId={selectedVariant?.id}
+                        />
                       </div>
+                    )}
+                  </ErrorBoundary>
+                </div>
+
+                {/* Size switcher (23:503), bottom center: the template's
+                  size as a Size item, its shape, name and ratio; it opens
+                  the Canvas size pop-up for resizing in place. */}
+                <div className="sp-stage-bar sp-stage__size">
+                  <button
+                    type="button"
+                    className="ui-reset ui-ring sp-stage-item"
+                    data-selected
+                    aria-haspopup="dialog"
+                    aria-label={`${classifySize(draft.canvasWidth, draft.canvasHeight).assetType} ${aspectRatioOf(draft.canvasWidth, draft.canvasHeight)}, canvas size ${draft.canvasWidth} × ${draft.canvasHeight}`}
+                    title={sizeLabel}
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setSizeMenuAt({ x: r.left, y: r.top });
+                    }}
+                  >
+                    <SizeShape width={draft.canvasWidth} height={draft.canvasHeight} />
+                    <span className="t-label-m sp-stage-item__name">
+                      {classifySize(draft.canvasWidth, draft.canvasHeight).assetType}
+                    </span>
+                    <span className="t-caption-m sp-stage-item__ratio">
+                      {aspectRatioOf(draft.canvasWidth, draft.canvasHeight)}
+                    </span>
+                  </button>
+                </div>
+                {mode === "preview" && previewScale !== null && (
+                  <span className="t-body-s sp-stage__zoom sp-stage__readout">
+                    {Math.round(previewScale * 100)}%
+                  </span>
+                )}
+                {mode === "edit" && (
+                  <>
+                    <div className="sp-stage__notes">
+                      {recomposing && (
+                        <span className="t-caption-m sp-stage__status" role="status">
+                          Lifting elements off the background…
+                        </span>
+                      )}
+                      <StageChecks
+                        checks={layoutWarnings}
+                        review={reflowWarnings}
+                        onShow={(fieldId) => setSelectedIds([fieldId])}
+                        onDoneReviewing={() => setReflowWarnings(null)}
+                      />
                     </div>
-                  ) : (
-                    <div className="sp-insp">
-                      <InspectorHeader icon={FrameGlyph} name="Canvas" />
-                      <div className="sp-insp-panel">
-                        {multiLook && selectedVariant && (
-                          <SegmentedControl
-                            aria-label="Background for"
-                            options={[
-                              { id: "all", label: "All variations" },
-                              { id: "this", label: "This variation" },
-                            ]}
-                            selectedId={bgScope}
-                            onSelect={(id) => setBgScope(id as "all" | "this")}
-                            className="sp-builder__span-switch"
-                          />
+                    <button
+                      type="button"
+                      className="ui-reset ui-ring sp-stage-bar sp-stage__zoom"
+                      aria-haspopup="menu"
+                      aria-label={`Zoom ${Math.round(canvasScale * 100)} percent, view commands`}
+                      onClick={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        setViewMenuAt({ x: r.left, y: r.top });
+                      }}
+                    >
+                      <span className="t-label-m">{Math.round(canvasScale * 100)}%</span>
+                      <ChevronDownIcon size={16} className="ui-icon" aria-hidden />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* ── Preview (326:924): the fill page's Details, 380 wide ─────── */}
+              {mode === "preview" ? (
+                <DetailsPanel
+                  title="Details"
+                  className="sp-builder__details"
+                  look={
+                    multiLook
+                      ? {
+                          // Numbered, never named (D27), each shown by its dot.
+                          options: (draft.variants ?? []).map((v, i) => ({
+                            id: v.id,
+                            label: `Variation ${i + 1}`,
+                            color: variationColor(draft, v),
+                          })),
+                          selectedId: selectedVariant?.id ?? null,
+                          onSelect: setSelectedVariantId,
+                        }
+                      : null
+                  }
+                  fields={previewFields}
+                  values={previewValues}
+                  onValueChange={(key, value) => setPreviewValues((v) => ({ ...v, [key]: value }))}
+                  maxLengthFor={(field) => resolveFieldStyle(field, kit).maxLength}
+                  // A joined line run past its limit says so, as on the
+                  // fill page.
+                  errors={lineLimitErrors(
+                    draft.fields,
+                    previewValues,
+                    (f) => resolveFieldStyle(f, kit).maxLength,
+                  )}
+                  caption={
+                    draft.captionTemplate
+                      ? {
+                          value: previewCaption ?? mergeCaption(previewSchema, previewValues),
+                          onChange: setPreviewCaption,
+                        }
+                      : null
+                  }
+                  footer={null}
+                />
+              ) : (
+                /* ── Right inspector (322:380): a card, 320 wide ─────────────── */
+                <section
+                  className="sp-builder__rail sp-builder__rail--right"
+                  aria-label="Inspector"
+                >
+                  <div className="sp-builder__rail-body">
+                    {selectedGroup ? (
+                      <GroupInspector
+                        group={selectedGroup}
+                        computedRect={builderLayout.groupRects.get(selectedGroup.id)}
+                        onChange={(patch, stream) => patchGroup(selectedGroup.id, patch, stream)}
+                        onModeChange={(m) => setGroupMode(selectedGroup.id, m)}
+                        onUngroup={ungroupSelection}
+                        onDelete={() => deleteFields([groupChildRef(selectedGroup.id)])}
+                      />
+                    ) : singleSelected ? (
+                      <FieldInspector
+                        field={singleSelected}
+                        allFields={draft.fields}
+                        canvasWidth={draft.canvasWidth}
+                        canvasHeight={draft.canvasHeight}
+                        focusLabelFieldId={focusLabelFieldId}
+                        containingGroup={groups.find((g) =>
+                          g.children.includes(singleSelected.fieldKey),
                         )}
-                        <InspectorSection id="canvas-size" title="Size">
-                          <PropertyRow label="Size">
-                            <button
-                              type="button"
-                              className="ui-reset ui-fill ui-ring ui-select"
-                              data-size="md"
-                              aria-haspopup="dialog"
-                              onClick={(e) => {
-                                const r = e.currentTarget.getBoundingClientRect();
-                                setSizeMenuAt({
-                                  x: r.right - SIZE_MENU_WIDTH,
-                                  y: r.bottom,
-                                  below: true,
-                                });
-                              }}
-                            >
-                              <span className="ui-select__value t-body-m">{sizeLabel}</span>
-                              <ChevronDown
-                                size={16}
-                                className="ui-icon ui-select__chevron"
-                                aria-hidden
+                        computedRect={builderLayout.fieldRects.get(singleSelected.id)}
+                        computedFontSize={builderLayout.fontSizes.get(singleSelected.id)}
+                        worstCasePreview={worstCaseFieldId === singleSelected.id}
+                        onWorstCasePreview={(on) =>
+                          setWorstCaseFieldId(on ? singleSelected.id : null)
+                        }
+                        onChange={(patch, stream) => patchField(singleSelected.id, patch, stream)}
+                        onDelete={() => deleteFields([singleSelected.id])}
+                        onBringToFront={() => reorderLayer([singleSelected.id], "front")}
+                        onSendToBack={() => reorderLayer([singleSelected.id], "back")}
+                        variantMode={
+                          multiLook && selectedVariant
+                            ? {
+                                variant: selectedVariant,
+                                label: `Variation ${(draft.variants ?? []).indexOf(selectedVariant) + 1}`,
+                                merged: applyVariant(singleSelected, selectedVariant),
+                                onOverride: (patch) =>
+                                  setVariantOverride(singleSelected.fieldKey, patch),
+                              }
+                            : undefined
+                        }
+                      />
+                    ) : selectedFields.length > 1 ? (
+                      <div className="sp-insp">
+                        <InspectorHeader
+                          icon={SelectionIcon}
+                          name={`${selectedFields.length} selected`}
+                          actions={[
+                            {
+                              items: [
+                                {
+                                  label: "Copy",
+                                  icon: CopyIcon,
+                                  onSelect: () => copyFields(selectedIds),
+                                },
+                                {
+                                  label: "Duplicate",
+                                  icon: DuplicateIcon,
+                                  onSelect: () => duplicateSelected(selectedIds),
+                                },
+                                {
+                                  label: "Bring to front",
+                                  icon: BringToFrontIcon,
+                                  onSelect: () => reorderLayer(selectedIds, "front"),
+                                },
+                                {
+                                  label: "Send to back",
+                                  icon: SendToBackIcon,
+                                  onSelect: () => reorderLayer(selectedIds, "back"),
+                                },
+                              ],
+                            },
+                            {
+                              items: [
+                                {
+                                  label: `Delete ${selectedFields.length} elements`,
+                                  icon: TrashIcon,
+                                  destructive: true,
+                                  onSelect: () => deleteFields(selectedIds),
+                                },
+                              ],
+                            },
+                          ]}
+                        />
+                        <div className="sp-insp-panel">
+                          <InspectorSection id="selection-align" title="Align">
+                            <div className="sp-insp-row__control sp-insp-wrap">
+                              <AlignControls
+                                scope="selection"
+                                onAlign={alignSelection}
+                                onDistribute={distributeSelection}
+                                alignDisabledReason={alignDisabledReason}
+                                distributeDisabledReason={distributeDisabledReason}
                               />
-                            </button>
-                          </PropertyRow>
-                        </InspectorSection>
-                        <InspectorSection id="canvas-background" title="Background">
-                          <HexRow
-                            ref={bgSwatchRef}
-                            swatch={fillSwatchCss(backgroundColor)}
-                            swatchLabel={
-                              variantScoped
-                                ? `Background color of ${selectedVariant?.name ?? ""}`
-                                : "Background color"
-                            }
-                            expanded={bgPickerOpen}
-                            onSwatch={() => setBgPickerOpen((o) => !o)}
-                            hex={backgroundColor}
-                            hexLabel="Background hex value"
-                            onHex={setBackgroundColor}
-                          />
-                          {variantScoped && selectedVariant ? (
-                            <>
+                            </div>
+                          </InspectorSection>
+                          <Button kind="neutral" icon={GroupIcon} onClick={groupSelection}>
+                            Group selection
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="sp-insp">
+                        <InspectorHeader icon={FrameIcon} name="Canvas" />
+                        <div className="sp-insp-panel">
+                          {multiLook && selectedVariant && (
+                            <SegmentedControl
+                              aria-label="Background for"
+                              options={[
+                                { id: "all", label: "All variations" },
+                                { id: "this", label: "This variation" },
+                              ]}
+                              selectedId={bgScope}
+                              onSelect={(id) => setBgScope(id as "all" | "this")}
+                              className="sp-builder__span-switch"
+                            />
+                          )}
+                          <InspectorSection id="canvas-size" title="Size">
+                            <PropertyRow>
+                              <button
+                                type="button"
+                                className="ui-reset ui-fill ui-ring ui-select"
+                                data-density="compact"
+                                aria-haspopup="dialog"
+                                onClick={(e) => {
+                                  const r = e.currentTarget.getBoundingClientRect();
+                                  setSizeMenuAt({
+                                    x: r.right - SIZE_MENU_WIDTH,
+                                    y: r.bottom,
+                                    below: true,
+                                  });
+                                }}
+                              >
+                                <span className="ui-select__value t-compact-value">
+                                  {sizeLabel}
+                                </span>
+                                <ChevronDownIcon
+                                  size={16}
+                                  className="ui-icon ui-select__chevron"
+                                  aria-hidden
+                                />
+                              </button>
+                            </PropertyRow>
+                          </InspectorSection>
+                          <InspectorSection id="canvas-background" title="Background">
+                            <HexRow
+                              ref={bgSwatchRef}
+                              swatch={fillSwatchCss(backgroundColor)}
+                              swatchLabel={
+                                variantScoped
+                                  ? `Background color of Variation ${(draft.variants ?? []).findIndex((v) => v.id === selectedVariant?.id) + 1}`
+                                  : "Background color"
+                              }
+                              expanded={bgPickerOpen}
+                              onSwatch={() => setBgPickerOpen((o) => !o)}
+                              hex={backgroundColor}
+                              hexLabel="Background hex value"
+                              onHex={setBackgroundColor}
+                            />
+                            {variantScoped && selectedVariant ? (
+                              <>
+                                <GradientEditor
+                                  gradient={variantBackground.gradient}
+                                  defaultStops={[
+                                    {
+                                      position: 0,
+                                      color:
+                                        kit?.colors[0]?.hex ?? platformPrimitive("--accent-green"),
+                                    },
+                                    {
+                                      position: 1,
+                                      color: kit?.colors[1]?.hex ?? GRADIENT_END_FALLBACK,
+                                    },
+                                  ]}
+                                  onChange={(backgroundGradient) =>
+                                    setVariantBackground(
+                                      {
+                                        backgroundGradient,
+                                        // Clearing the gradient here means "this
+                                        // look wants the base pair again" unless a
+                                        // colour was set for it too.
+                                        ...(backgroundGradient === undefined &&
+                                        selectedVariant.backgroundColor === undefined
+                                          ? { backgroundColor: undefined }
+                                          : {}),
+                                      },
+                                      `vbg:gradient:${selectedVariant.id}`,
+                                    )
+                                  }
+                                />
+                                {(selectedVariant.backgroundColor !== undefined ||
+                                  selectedVariant.backgroundGradient !== undefined) && (
+                                  <Button
+                                    kind="neutral"
+                                    size="sm"
+                                    onClick={() =>
+                                      setVariantBackground({
+                                        backgroundColor: undefined,
+                                        backgroundGradient: undefined,
+                                      })
+                                    }
+                                  >
+                                    Use the base background
+                                  </Button>
+                                )}
+                              </>
+                            ) : (
                               <GradientEditor
-                                gradient={variantBackground.gradient}
+                                gradient={draft.backgroundGradient}
                                 defaultStops={[
                                   {
                                     position: 0,
-                                    color: kit?.colors[0]?.hex ?? platformPrimitive("--slime"),
+                                    color:
+                                      kit?.colors[0]?.hex ?? platformPrimitive("--accent-green"),
                                   },
                                   {
                                     position: 1,
-                                    color: kit?.colors[1]?.hex ?? platformPrimitive("--ink"),
+                                    color: kit?.colors[1]?.hex ?? GRADIENT_END_FALLBACK,
                                   },
                                 ]}
                                 onChange={(backgroundGradient) =>
-                                  setVariantBackground(
-                                    {
-                                      backgroundGradient,
-                                      // Clearing the gradient here means "this
-                                      // look wants the base pair again" unless a
-                                      // colour was set for it too.
-                                      ...(backgroundGradient === undefined &&
-                                      selectedVariant.backgroundColor === undefined
-                                        ? { backgroundColor: undefined }
-                                        : {}),
-                                    },
-                                    `vbg:gradient:${selectedVariant.id}`,
-                                  )
+                                  setDraft((d) => ({ ...d, backgroundGradient }), "bg:gradient")
                                 }
                               />
-                              {(selectedVariant.backgroundColor !== undefined ||
-                                selectedVariant.backgroundGradient !== undefined) && (
-                                <Button
-                                  kind="neutral"
-                                  size="sm"
-                                  onClick={() =>
-                                    setVariantBackground({
-                                      backgroundColor: undefined,
-                                      backgroundGradient: undefined,
-                                    })
-                                  }
-                                >
-                                  Use the base background
-                                </Button>
-                              )}
-                            </>
-                          ) : (
-                            <GradientEditor
-                              gradient={draft.backgroundGradient}
-                              defaultStops={[
-                                {
-                                  position: 0,
-                                  color: kit?.colors[0]?.hex ?? platformPrimitive("--slime"),
-                                },
-                                {
-                                  position: 1,
-                                  color: kit?.colors[1]?.hex ?? platformPrimitive("--ink"),
-                                },
-                              ]}
-                              onChange={(backgroundGradient) =>
-                                setDraft((d) => ({ ...d, backgroundGradient }), "bg:gradient")
-                              }
-                            />
-                          )}
-                          <PropertyRow label="Image">
-                            <Upload
-                              placeholder={uploading ? "Uploading…" : "Add an image"}
-                              thumbnail={draft.backgroundUrl ? signedBackground.url : null}
-                              fileName={backgroundFileName(draft.backgroundUrl)}
-                              disabled={uploading}
-                              onClick={() => bgFileRef.current?.click()}
-                              onDropFile={(file) => void onDropBackground([file])}
-                            />
-                            {draft.backgroundUrl && (
-                              <IconButton
-                                variant="ghost"
-                                size="sm"
-                                icon={Minus}
-                                label="Remove the image"
-                                onClick={() => setDraft((d) => ({ ...d, backgroundUrl: "" }))}
-                              />
                             )}
-                            <input
-                              ref={bgFileRef}
-                              type="file"
-                              accept="image/png,image/jpeg"
-                              hidden
-                              onChange={(e) => {
-                                const f = e.target.files?.[0];
-                                e.target.value = "";
-                                if (f) void onDropBackground([f]);
-                              }}
-                            />
-                          </PropertyRow>
-                        </InspectorSection>
-                        {/* Canvas effects: grain over everything, an inner shadow
+                            <PropertyRow label="Image">
+                              <Upload
+                                placeholder={uploading ? "Uploading…" : "Add an image"}
+                                thumbnail={draft.backgroundUrl ? signedBackground.url : null}
+                                fileName={
+                                  uploading ? undefined : backgroundFileName(draft.backgroundUrl)
+                                }
+                                disabled={uploading}
+                                busy={uploading}
+                                onClick={() => bgFileRef.current?.click()}
+                                onDropFile={(file) => void onDropBackground([file])}
+                              />
+                              {draft.backgroundUrl && (
+                                <IconButton
+                                  variant="ghost"
+                                  size="sm"
+                                  icon={MinusIcon}
+                                  label="Remove the image"
+                                  onClick={() => setDraft((d) => ({ ...d, backgroundUrl: "" }))}
+                                />
+                              )}
+                              <input
+                                ref={bgFileRef}
+                                type="file"
+                                accept="image/png,image/jpeg"
+                                hidden
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  e.target.value = "";
+                                  if (f) void onDropBackground([f]);
+                                }}
+                              />
+                            </PropertyRow>
+                          </InspectorSection>
+                          {/* Canvas effects: grain over everything, an inner shadow
                           at the edge. Scoped like the background: a look can
                           replace them, the base is what every look starts
                           from. */}
-                        {multiLook && selectedVariant && bgScope === "this" ? (
-                          <EffectsEditor
-                            id="canvas-effects"
-                            effects={selectedVariant.canvasEffects ?? draft.canvasEffects}
-                            target={{ kind: "canvas" }}
+                          {multiLook && selectedVariant && bgScope === "this" ? (
+                            <EffectsEditor
+                              id="canvas-effects"
+                              effects={selectedVariant.canvasEffects ?? draft.canvasEffects}
+                              target={{ kind: "canvas" }}
+                              kit={kit}
+                              companyId={company?.id}
+                              onChange={(next) =>
+                                setVariantBackground(
+                                  {
+                                    canvasEffects: normalizeEffects(next, { kind: "canvas" }) ?? [],
+                                  },
+                                  `vbg:effects:${selectedVariant.id}`,
+                                )
+                              }
+                              onUseBase={
+                                selectedVariant.canvasEffects !== undefined
+                                  ? () => setVariantBackground({ canvasEffects: undefined })
+                                  : undefined
+                              }
+                            />
+                          ) : (
+                            <EffectsEditor
+                              id="canvas-effects"
+                              effects={draft.canvasEffects}
+                              target={{ kind: "canvas" }}
+                              kit={kit}
+                              companyId={company?.id}
+                              onChange={(next) =>
+                                setDraft(
+                                  (d) => ({
+                                    ...d,
+                                    canvasEffects: normalizeEffects(next, { kind: "canvas" }),
+                                  }),
+                                  "bg:effects",
+                                )
+                              }
+                            />
+                          )}
+                        </div>
+                        {bgPickerOpen && (
+                          <FillPicker
+                            anchorRef={bgSwatchRef}
+                            field={backgroundProxy}
                             kit={kit}
                             companyId={company?.id}
-                            onChange={(next) =>
-                              setVariantBackground(
-                                { canvasEffects: normalizeEffects(next, { kind: "canvas" }) ?? [] },
-                                `vbg:effects:${selectedVariant.id}`,
-                              )
-                            }
-                            onUseBase={
-                              selectedVariant.canvasEffects !== undefined
-                                ? () => setVariantBackground({ canvasEffects: undefined })
-                                : undefined
-                            }
-                          />
-                        ) : (
-                          <EffectsEditor
-                            id="canvas-effects"
-                            effects={draft.canvasEffects}
-                            target={{ kind: "canvas" }}
-                            kit={kit}
-                            companyId={company?.id}
-                            onChange={(next) =>
-                              setDraft(
-                                (d) => ({
-                                  ...d,
-                                  canvasEffects: normalizeEffects(next, { kind: "canvas" }),
-                                }),
-                                "bg:effects",
-                              )
-                            }
+                            locked={false}
+                            solidOnly
+                            onChange={(patch) => {
+                              if (patch.colorHex) setBackgroundColor(patch.colorHex);
+                            }}
+                            onClose={() => setBgPickerOpen(false)}
                           />
                         )}
                       </div>
-                      {bgPickerOpen && (
-                        <FillPicker
-                          anchorRef={bgSwatchRef}
-                          field={backgroundProxy}
-                          kit={kit}
-                          companyId={company?.id}
-                          locked={false}
-                          solidOnly
-                          onChange={(patch) => {
-                            if (patch.colorHex) setBackgroundColor(patch.colorHex);
-                          }}
-                          onClose={() => setBgPickerOpen(false)}
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
-          </>
-        )}
+                    )}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </UiContextProvider>
+  );
+}
+
+/** A Size item's shape: the canvas's proportions drawn in a 16 box. */
+function SizeShape({ width, height }: { width: number; height: number }) {
+  const r = width / height;
+  return (
+    <span className="sp-size-shape" aria-hidden>
+      <span
+        className="sp-size-shape__box"
+        style={{ aspectRatio: `${width} / ${height}`, [r >= 1 ? "width" : "height"]: "100%" }}
+      />
+    </span>
   );
 }

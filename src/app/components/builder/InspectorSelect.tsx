@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Lock } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, LockIcon } from "@/app/components/icons";
 import { Input } from "../primitives";
 import { step, useDismiss, useScrollActiveIntoView } from "../primitives/Select";
 
@@ -120,7 +120,7 @@ export function MenuRow({
       <span className="ui-menu-item__label t-body-m" style={previewStyle}>
         {label}
       </span>
-      {selected && <Check size={16} className="ui-icon ui-menu-item__check" aria-hidden />}
+      {selected && <CheckIcon size={16} className="ui-icon ui-menu-item__check" aria-hidden />}
     </div>
   );
 }
@@ -178,17 +178,19 @@ export const TriggerButton = React.forwardRef<
       onClick={onOpen}
       onKeyDown={onKeyDown}
       className={className ?? "ui-reset ui-fill ui-ring ui-select"}
-      data-size={className ? undefined : "md"}
+      data-density={className ? undefined : "compact"}
       data-placeholder={value ? undefined : true}
       style={triggerStyle}
     >
-      <span className="ui-select__value t-body-m" style={value ? previewStyle : undefined}>
+      <span className="ui-select__value t-compact-value" style={value ? previewStyle : undefined}>
         {value || placeholder}
       </span>
       {lockedHint ? (
-        <Lock size={16} className="ui-icon ui-select__chevron" aria-hidden />
+        <LockIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
       ) : (
-        (chevron ?? <ChevronDown size={16} className="ui-icon ui-select__chevron" aria-hidden />)
+        (chevron ?? (
+          <ChevronDownIcon size={16} className="ui-icon ui-select__chevron" aria-hidden />
+        ))
       )}
     </button>
   );
@@ -351,7 +353,7 @@ export function Select<T extends string>({
     lastGroup = group;
     return (
       <React.Fragment key={o.value}>
-        {newGroup && group && <div className="ui-menu-label t-mono-eyebrow">{group}</div>}
+        {newGroup && group && <div className="ui-menu-label t-label-xs">{group}</div>}
         <MenuRow
           id={`${id}-opt-${i}`}
           label={o.label}
@@ -401,7 +403,7 @@ export function Select<T extends string>({
           >
             <div className="sp-select-search">
               <Input
-                size="sm"
+                density="compact"
                 autoFocus
                 placeholder={searchPlaceholder}
                 value={query}

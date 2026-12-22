@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronRight, LayoutGrid, X } from "lucide-react";
+import { CloseIcon, GridIcon } from "@/app/components/icons";
 import { platformById, type PlatformId } from "@/lib/templates/platforms";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 
@@ -8,20 +8,24 @@ type ButtonAttrs = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export interface ChipProps extends ButtonAttrs {
-  /** Chosen: the inverse fill. Pass it, true or false, on a chip that
+  /** Chosen: state/selected under text/primary. Pass it, true or false, on a chip that
    * toggles, and it sets aria-pressed. Leave it off a chip that only acts
    * (a suggestion). */
   selected?: boolean;
   /** A leading icon, drawn at 16. */
   icon?: IconComponent;
+  /** How many things the option holds, after the label in Label/XS on
+   * text/secondary. */
+  count?: React.ReactNode;
 }
 
-/** Chip (Figma 2212:187): a 28 pill on action/neutral with a hairline
- * edge, for a suggestion or one option in a set of choices. Selected takes
- * the inverse fill. The file's chip with a remove button is DetailTag,
- * which holds two controls and so cannot be one button. */
+/** Chip (Figma 7:265): a 28 chip at radius/chip on action/neutral with a
+ * border/strong hairline, the label in Label/M, for a suggestion or one
+ * option in a set of choices. Selected takes state/selected (CJ,
+ * 2026-11-25). The file's chip with a remove button is DetailTag, which
+ * holds two controls and so cannot be one button. */
 export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(function Chip(
-  { selected, icon: Icon, className, children, type = "button", ...rest },
+  { selected, icon: Icon, count, className, children, type = "button", ...rest },
   ref,
 ) {
   return (
@@ -34,7 +38,8 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(function Chip
       {...rest}
     >
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
-      <span className="t-label-s">{children}</span>
+      <span className="t-label-m">{children}</span>
+      {count !== undefined && <span className="t-label-xs ui-chip__count">{count}</span>}
     </button>
   );
 });
@@ -51,7 +56,7 @@ export function PlatformLogo({
   className?: string;
 }) {
   if (platform === "all") {
-    return <LayoutGrid size={size} className={cx("ui-icon", className)} aria-hidden />;
+    return <GridIcon size={size} className={cx("ui-icon", className)} aria-hidden />;
   }
   const { Icon } = platformById(platform);
   return <Icon width={size} height={size} className={cx("ui-icon", className)} aria-hidden />;
@@ -59,31 +64,18 @@ export function PlatformLogo({
 
 export interface PlatformChipProps extends ButtonAttrs {
   platform: PlatformId | "all";
-  /** Selected turns the chip inverse, with the tile on surface/raised, and
-   * the chevron down. */
+  /** Selected takes state/selected under text/primary (CJ, 2026-11-25). */
   selected?: boolean;
-  /** Its menu is open; the chevron points down. */
-  expanded?: boolean;
-  /** Off where the chip is drawn without it (Choose a size, 329:2970): the
-   * tile and the label, 16 from the end. */
-  chevron?: boolean;
 }
 
-/** Platform chip (Figma 53:96): a 50 pill that hugs its label, with the
- * platform's mark on a round tile and a chevron, raised at rest. The caller
- * gives it its role (radio in a filter group) and its aria state. */
+/** Platform chip (Figma 53:96): 32 tall at radius/sm, hugging its label,
+ * on action/neutral with its hairline edge (it keeps its container, CJ,
+ * 2026-11-26), with the platform's mark at 16 and no tile (CJ, 2026-11-25).
+ * No chevron: a chip opens no menu (CJ, 2026-11-26). The caller gives it
+ * its role (radio in a filter group) and its aria state. */
 export const PlatformChip = React.forwardRef<HTMLButtonElement, PlatformChipProps>(
   function PlatformChip(
-    {
-      platform,
-      selected = false,
-      expanded = false,
-      chevron = true,
-      className,
-      children,
-      type = "button",
-      ...rest
-    },
+    { platform, selected = false, className, children, type = "button", ...rest },
     ref,
   ) {
     return (
@@ -92,16 +84,10 @@ export const PlatformChip = React.forwardRef<HTMLButtonElement, PlatformChipProp
         type={type}
         className={cx("ui-reset ui-fill ui-ring ui-platform-chip", className)}
         data-selected={selected || undefined}
-        data-expanded={selected || expanded || undefined}
         {...rest}
       >
-        <span className="ui-platform-chip__tile">
-          <PlatformLogo platform={platform} />
-        </span>
-        <span className="t-label-m">{children}</span>
-        {chevron && (
-          <ChevronRight size={16} className="ui-icon ui-platform-chip__chevron" aria-hidden />
-        )}
+        <PlatformLogo platform={platform} size={16} />
+        <span className="t-label-s">{children}</span>
       </button>
     );
   },
@@ -117,7 +103,7 @@ export interface TagProps extends ButtonAttrs {
   icon?: IconComponent;
 }
 
-/** Tag (Figma 2212:143): a 24 pill in Label/XS. A tag is text, not a
+/** Tag (Figma 16:174): a 24 pill in Label/XS. A tag is text, not a
  * control. With onClick it is a button (a field the template still needs,
  * in Outline with a plus), which hovers and takes the ring. */
 export const Tag = React.forwardRef<HTMLButtonElement, TagProps>(function Tag(
@@ -199,7 +185,7 @@ export function DetailTag({
     return (
       <span className={cx("ui-tag ui-detail-tag", className)} data-kind="default" data-state="sent">
         {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
-        <span className="t-label-xs">{children}</span>
+        <span className="t-label-s">{children}</span>
       </span>
     );
   }
@@ -228,19 +214,29 @@ export function DetailTag({
         onClick={onRemove}
         className="ui-reset ui-ring ui-detail-tag__remove"
       >
-        <X size={16} className="ui-icon" aria-hidden />
+        <CloseIcon size={16} className="ui-icon" aria-hidden />
       </button>
     </span>
   );
 }
 
 export type BadgeTone =
-  "positive" | "active" | "neutral" | "error" | "warning" | "blue" | "purple" | "pink" | "warm";
+  | "positive"
+  | "active"
+  | "neutral"
+  | "error"
+  | "warning"
+  | "outline"
+  | "blue"
+  | "purple"
+  | "pink"
+  | "warm";
 
 export interface BadgeProps {
   /** Positive for connected integrations, Active for live links, Neutral
-   * for everything else that names a state, Error and Warning for a
-   * problem. Blue, Purple, Pink and Warm stand for a chart series. */
+   * for everything else that names a state, Error (the file's Danger) and
+   * Warning for a problem, Outline for a quiet one. The file's Inverse
+   * stays Figma only. Blue, Purple, Pink and Warm stand for a chart series. */
   tone: BadgeTone;
   /** A leading icon, drawn at 16. */
   icon?: IconComponent;
@@ -248,13 +244,44 @@ export interface BadgeProps {
   className?: string;
 }
 
-/** Badge (Figma 2212:130): a 24 pill in Label/XS naming a state. Text, not
- * a control. */
+/** Badge (Figma 7:280): a 20 pill in Label/XS naming a state. Text, not a
+ * control. */
 export function Badge({ tone, icon: Icon, children, className }: BadgeProps) {
   return (
     <span className={cx("ui-badge", className)} data-tone={tone}>
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
       <span className="t-label-xs">{children}</span>
     </span>
+  );
+}
+
+export interface ColorDotProps {
+  /** The colour shown: content, so a CSS colour rather than a token. */
+  color: string;
+  /** 12 in a row of colours, 24 where it is the thing chosen. */
+  size?: 12 | 24;
+  /** Chosen: a text/primary ring outside the dot. */
+  selected?: boolean;
+  /** The colour's name, for assistive tech. Without one the dot is hidden
+   * from it, as a mark beside text that names the colour. */
+  label?: string;
+  className?: string;
+}
+
+/** Color dot (Figma 16:196): a circle of a content colour with a 1px
+ * border/control ring inside, so a dark and a light colour both show on
+ * every surface in both themes. Text, not a control: a picker wraps it in
+ * its own button. */
+export function ColorDot({ color, size = 12, selected, label, className }: ColorDotProps) {
+  return (
+    <span
+      className={cx("ui-color-dot", className)}
+      data-size={size}
+      data-selected={selected || undefined}
+      style={{ "--_dot": color } as React.CSSProperties}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    />
   );
 }

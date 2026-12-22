@@ -2,13 +2,13 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Type } from "lucide-react";
+import { TextIcon } from "@/app/components/icons";
 import { InspectorHeader } from "./InspectorHeader";
 
 describe("InspectorHeader", () => {
   it("renames on Enter and hands focus back to the name", async () => {
     const onRename = vi.fn();
-    render(<InspectorHeader icon={Type} name="Role" onRename={onRename} />);
+    render(<InspectorHeader icon={TextIcon} name="Role" onRename={onRename} />);
     await userEvent.click(screen.getByRole("button", { name: "Role, rename" }));
     const input = screen.getByRole("textbox", { name: "Name" });
     await userEvent.clear(input);
@@ -21,7 +21,7 @@ describe("InspectorHeader", () => {
 
   it("keeps the name on Escape", async () => {
     const onRename = vi.fn();
-    render(<InspectorHeader icon={Type} name="Role" onRename={onRename} />);
+    render(<InspectorHeader icon={TextIcon} name="Role" onRename={onRename} />);
     await userEvent.click(screen.getByRole("button", { name: "Role, rename" }));
     await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "zzz{Escape}");
     expect(onRename).not.toHaveBeenCalled();
@@ -29,7 +29,7 @@ describe("InspectorHeader", () => {
   });
 
   it("opens the rename when the builder asks", () => {
-    render(<InspectorHeader icon={Type} name="Text" onRename={vi.fn()} renameRequest="f1" />);
+    render(<InspectorHeader icon={TextIcon} name="Text" onRename={vi.fn()} renameRequest="f1" />);
     expect(screen.getByRole("textbox", { name: "Name" })).toBeTruthy();
   });
 
@@ -45,7 +45,7 @@ describe("InspectorHeader", () => {
           </button>
           <InspectorHeader
             key={selected}
-            icon={Type}
+            icon={TextIcon}
             name={names[selected]}
             onRename={(next) => renamed.push([selected, next])}
             renameRequest={selected === "a" ? "a" : null}

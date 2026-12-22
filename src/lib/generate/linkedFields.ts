@@ -62,6 +62,7 @@ import type { BrandKit, FieldValues, TemplateField } from "../types";
 import { resolveFieldStyle } from "../brand/resolveStyle";
 import { isRequiredField } from "../templates/fieldRules";
 import { aspectRatioOf } from "../templates/platforms";
+import { withEntryFields } from "../templates/entryFields";
 import type { ChatDraft, ChatPhoto } from "./chat";
 import { draftName, imageTargetFor, platformLabelFor, tally } from "./draftView";
 
@@ -294,7 +295,8 @@ export function buildLinkedFields(
   const groups: Building[] = [];
 
   for (const draft of sizes) {
-    const fields = fieldsOf(draft.schema.fields, isLinkable);
+    // A joined line takes part as its entries, as the fill page asks.
+    const fields = fieldsOf(withEntryFields(draft.schema.fields), isLinkable);
 
     // Keys first, then labels, then new groups, so a key match is never
     // lost to a label match on another field of the same draft.
@@ -405,7 +407,8 @@ export function inputField(entry: LinkedEntry, drafts: ChatDraft[] = []): Templa
   if (entry.kind === "image") return { ...entry.field, label: entry.label };
   const byId = new Map(drafts.map((d) => [d.id, d]));
   const memberFields = entry.members.flatMap((m) => {
-    const f = byId.get(m.draftId)?.schema?.fields.find((x) => x.fieldKey === m.fieldKey);
+    const schema = byId.get(m.draftId)?.schema;
+    const f = schema && withEntryFields(schema.fields).find((x) => x.fieldKey === m.fieldKey);
     return f && isLinkable(f) ? [f] : [];
   });
   const representative =

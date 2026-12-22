@@ -5,6 +5,7 @@
 // exercises the parts that decide what an anonymous visitor receives. Nothing
 // at module level may touch Deno.
 
+import { parsePageStyle, parsePageText } from "./publicPage.ts";
 import { isCompanyStorageRef } from "./validate.ts";
 
 /** 32 bytes = 256 bits from the platform CSPRNG. Guessing is not a strategy:
@@ -274,6 +275,46 @@ export async function missingDependencies(
     for (const path of await signable(bucket, paths)) present.add(refKey({ bucket, path }));
   }
   return deps.filter((d) => !present.has(refKey(d.ref))).map((d) => d.label);
+}
+
+// ---------------------------------------------------------------------------
+// A link's own page (migration 0053)
+// ---------------------------------------------------------------------------
+
+/** template-links' answer when a page names a logo that is not one of the
+ * workspace's own: deleted since the editor opened, or never theirs. */
+export const PAGE_LOGO_GONE = "That logo is no longer in your workspace. Choose another one.";
+
+export type PageColumnsResult =
+  { columns: Record<string, unknown>; error?: never } | { error: string };
+
+/** The link's own page from a create or update body (template-links): the
+ * columns for exactly the keys the body names, each checked, blank as null.
+ * A logo picked by id must be one of the company's own logos, so an admin
+ * cannot head their page with another company's picture. isCompanyLogo
+ * asks the database, scoped to the caller's company; a lookup that fails
+ * throws rather than passing. */
+export async function pageColumns(
+  body: Record<string, unknown>,
+  isCompanyLogo: (id: string) => Promise<boolean>,
+): Promise<PageColumnsResult> {
+  const columns: Record<string, unknown> = {};
+  for (const field of ["heading", "message"] as const) {
+    if (!(field in body)) continue;
+    const words = parsePageText(body[field], field);
+    if (words.error !== undefined) return { error: words.error };
+    columns[field] = words.text;
+  }
+  if ("pageStyle" in body) {
+    const look = parsePageStyle(body.pageStyle);
+    if (look.error !== undefined) return { error: look.error };
+    const logo = look.style?.logo;
+    if (logo && logo !== "name" && logo !== "none" && !(await isCompanyLogo(logo))) {
+      return { error: PAGE_LOGO_GONE };
+    }
+    columns.page_style = look.style;
+  }
+  return { columns };
 }
 
 // ---------------------------------------------------------------------------

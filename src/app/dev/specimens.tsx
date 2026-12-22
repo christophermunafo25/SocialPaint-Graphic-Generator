@@ -1,15 +1,15 @@
 import React from "react";
 import {
-  ArrowUp,
-  Copy,
-  Ellipsis,
-  Link,
-  Paintbrush,
-  Pencil,
-  Plus,
-  Trash2,
-  Undo2,
-} from "lucide-react";
+  ArrowUpIcon,
+  BrandTemplatesIcon,
+  CopyIcon,
+  LinkIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/app/components/icons";
 import photoPlaceholder from "@/assets/socialpaint/photo-placeholder.jpg";
 import {
   Alert,
@@ -62,9 +62,21 @@ import {
   type TagKind,
 } from "@/app/components/primitives";
 import type { DemoStateAttr } from "@/app/components/primitives/cx";
+import type { FieldDensity } from "@/app/components/primitives/Field";
+import type { AlertTone } from "@/app/components/primitives/Alert";
 
 /** One variant as the file draws it: the value of each variant property
  * ("State" is "Hover"), and its sample texts in reading order. */
+/** The library's Alert tones (9:303) by the code's names. */
+const ALERT_TONES: Record<string, AlertTone> = {
+  Info: "neutral",
+  Neutral: "neutral",
+  Positive: "positive",
+  Warning: "warning",
+  Danger: "error",
+  Error: "error",
+};
+
 export interface Variant {
   values: Record<string, string>;
   texts: string[];
@@ -80,6 +92,14 @@ export interface Specimen {
 const noop = () => {};
 const SIZE = { Small: "sm", Medium: "md", Large: "lg" } as const;
 type FileSize = keyof typeof SIZE;
+/** A field's density from the file's variant: Density when it has one,
+ * otherwise Small is Compact and the rest Default. */
+const density = (values: Record<string, string>): FieldDensity =>
+  values.Density
+    ? (values.Density.toLowerCase() as FieldDensity)
+    : values.Size === "Small"
+      ? "compact"
+      : "default";
 
 /** The demo state a file state stands for. Selected, Disabled, Error and
  * the rest are props of the component itself. */
@@ -101,7 +121,7 @@ const PLATFORMS = ["Instagram", "LinkedIn", "Facebook"].map((label) => ({
 }));
 
 const copyAction = (
-  <Button kind="neutral" size="sm" icon={Copy}>
+  <Button kind="neutral" size="sm" icon={CopyIcon}>
     Copy
   </Button>
 );
@@ -129,7 +149,7 @@ export const SPECIMENS: Record<string, Specimen> = {
           values.Style === "Filled" ? "filled" : values.Style === "Outline" ? "outline" : "ghost"
         }
         size={values.Size === "Small" ? "sm" : "md"}
-        icon={Ellipsis}
+        icon={MoreIcon}
         label="More actions"
         selected={values.State === "Selected"}
         disabled={values.State === "Disabled"}
@@ -153,7 +173,7 @@ export const SPECIMENS: Record<string, Specimen> = {
       const filled = values.State === "Filled" || values.State === "Error";
       return (
         <Input
-          size={SIZE[values.Size as FileSize]}
+          density={density(values)}
           aria-label="Headline"
           placeholder={texts[0]}
           value={filled ? texts[0] : ""}
@@ -186,7 +206,7 @@ export const SPECIMENS: Record<string, Specimen> = {
     fill: true,
     render: ({ values }) => (
       <Select
-        size={SIZE[values.Size as FileSize]}
+        density={density(values)}
         ariaLabel="Variation"
         placeholder="Choose a variation"
         value={values.State === "Placeholder" ? undefined : "moss"}
@@ -219,7 +239,7 @@ export const SPECIMENS: Record<string, Specimen> = {
         ) : values.Kind === "Upload" ? (
           <Upload placeholder={texts[1]} />
         ) : (
-          <Input size="sm" placeholder={texts[1]} readOnly />
+          <Input density="compact" placeholder={texts[1]} readOnly />
         )}
       </Field>
     ),
@@ -285,8 +305,9 @@ export const SPECIMENS: Record<string, Specimen> = {
     ),
   },
   "Segmented Control": {
-    render: () => (
+    render: ({ values }) => (
       <SegmentedControl
+        density={values.Density === "Compact" ? "compact" : "default"}
         aria-label="Platform"
         options={PLATFORMS}
         selectedId="instagram"
@@ -295,7 +316,17 @@ export const SPECIMENS: Record<string, Specimen> = {
     ),
   },
   Stepper: {
-    render: () => <Stepper label="Variations" value={1} min={1} max={4} onChange={noop} />,
+    render: ({ values }) => (
+      <Stepper
+        label="Variations"
+        kind={values.Style === "Outlined" ? "outlined" : "inline"}
+        density={values.Density === "Touch" ? "touch" : "default"}
+        value={values.State === "At max" ? 4 : values.State === "Default" ? 2 : 1}
+        min={1}
+        max={4}
+        onChange={noop}
+      />
+    ),
   },
   Upload: {
     fill: true,
@@ -313,7 +344,17 @@ export const SPECIMENS: Record<string, Specimen> = {
   },
   Badge: {
     render: ({ values, texts }) => (
-      <Badge tone={values.Tone.toLowerCase() as BadgeTone}>{texts[0]}</Badge>
+      <Badge
+        tone={
+          (values.Style ?? values.Tone) === "Danger"
+            ? "error"
+            : (values.Style ?? values.Tone) === "Inverse"
+              ? "neutral"
+              : ((values.Style ?? values.Tone).toLowerCase() as BadgeTone)
+        }
+      >
+        {texts[0]}
+      </Badge>
     ),
   },
   Tag: {
@@ -345,7 +386,7 @@ export const SPECIMENS: Record<string, Specimen> = {
     fill: true,
     render: ({ values, texts }) => (
       <NavItem
-        icon={Paintbrush}
+        icon={BrandTemplatesIcon}
         selected={values.State === "Selected"}
         disabled={values.State === "Disabled"}
         data-demo-state={demo(values.State)}
@@ -363,7 +404,7 @@ export const SPECIMENS: Record<string, Specimen> = {
     fill: true,
     render: ({ values, texts }) => (
       <MenuItemStatic
-        icon={Copy}
+        icon={CopyIcon}
         selected={values.State === "Selected"}
         disabled={values.State === "Disabled"}
         data-demo-state={demo(values.State)}
@@ -377,13 +418,13 @@ export const SPECIMENS: Record<string, Specimen> = {
     render: () => (
       <MenuPanel>
         <MenuLabelStatic>Template</MenuLabelStatic>
-        <MenuItemStatic icon={Copy}>Duplicate</MenuItemStatic>
-        <MenuItemStatic icon={Pencil} data-demo-state="hover">
+        <MenuItemStatic icon={CopyIcon}>Duplicate</MenuItemStatic>
+        <MenuItemStatic icon={PenIcon} data-demo-state="hover">
           Rename
         </MenuItemStatic>
-        <MenuItemStatic icon={Link}>Copy link</MenuItemStatic>
+        <MenuItemStatic icon={LinkIcon}>Copy link</MenuItemStatic>
         <MenuDividerStatic />
-        <MenuItemStatic icon={Trash2}>Delete</MenuItemStatic>
+        <MenuItemStatic icon={TrashIcon}>Delete</MenuItemStatic>
       </MenuPanel>
     ),
   },
@@ -427,7 +468,7 @@ export const SPECIMENS: Record<string, Specimen> = {
           crumbs={[{ label: texts[0], onClick: noop }, { label: texts[1] }]}
           status={texts[2]}
           actions={
-            <Button kind="neutral" icon={Undo2}>
+            <Button kind="neutral" icon={UndoIcon}>
               {texts[3]}
             </Button>
           }
@@ -476,7 +517,7 @@ export const SPECIMENS: Record<string, Specimen> = {
           label={texts[0]}
           value={texts[1]}
           delta={
-            <Badge tone="positive" icon={ArrowUp}>
+            <Badge tone="positive" icon={ArrowUpIcon}>
               {texts[2]}
             </Badge>
           }
@@ -522,7 +563,7 @@ export const SPECIMENS: Record<string, Specimen> = {
   Alert: {
     fill: true,
     render: ({ values, texts }) => (
-      <Alert tone={values.Tone.toLowerCase() as "neutral" | "error" | "warning"} title={texts[0]}>
+      <Alert tone={ALERT_TONES[values.Tone] ?? "neutral"} title={texts[0]}>
         {texts[1]}
       </Alert>
     ),
@@ -530,10 +571,10 @@ export const SPECIMENS: Record<string, Specimen> = {
   "Empty State": {
     render: ({ texts }) => (
       <EmptyState
-        icon={Paintbrush}
+        icon={BrandTemplatesIcon}
         title={texts[0]}
         action={
-          <Button kind="primary" icon={Plus}>
+          <Button kind="primary" icon={PlusIcon}>
             {texts[2]}
           </Button>
         }

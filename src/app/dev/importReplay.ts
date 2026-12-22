@@ -9,6 +9,7 @@ import type { FigmaLayerUnit, TemplateField, TemplateSchema } from "@/lib/types"
 import { suggestFieldKey } from "@/lib/caption";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
 import { inFormOrder, stackImported } from "@/lib/figma/importLanding";
+import { rekeyGroups } from "@/lib/figma/importGroups";
 import { createFaceMeasurer, prepareImport } from "@/lib/figma/importPrepare";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
 import { fieldsFontUsage, fontUsageLoaded, loadGoogleFonts } from "@/lib/render/fonts";
@@ -70,7 +71,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     Object.fromEntries(keys.map((k) => [k, asset(k, what)]));
 
   // The server half of figma-import.
-  const { fields, canvasEffects, warnings, intents, parse, capTrim } = importFrame(root);
+  const { fields, canvasEffects, warnings, intents, parse, capTrim, groups } = importFrame(root);
   const fills = lookup(fillRefsOf(fields), "fill");
   const sources = {
     fills,
@@ -104,6 +105,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     canvasWidth,
     canvasHeight,
     layer: root.name,
+    groups,
   });
 
   // The builder lands the fields in paint order, then figma-layers
@@ -113,6 +115,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     suggestFieldKey(f.label, existing),
   );
   const lifted = imported.filter((f) => Boolean(f.sourceNodeId));
+  const layoutGroups = rekeyGroups(prepared.groups, prepared.fields, imported);
   const { units } = decomposeFrame(
     pruneTree(root as unknown as LayerNode),
     lifted.map((f) => f.sourceNodeId!),
@@ -155,5 +158,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     createdAt: STAMP,
     updatedAt: STAMP,
     fields: mergeOverlayFields(layerUnits, lifted, inFormOrder(imported, report.formOrder)),
+    // The auto layouts the import kept (auto layout, Phase 2).
+    ...(layoutGroups.length ? { layoutGroups } : {}),
   };
 }

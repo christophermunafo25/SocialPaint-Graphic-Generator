@@ -198,8 +198,14 @@ function labelByRole(fields: SuggestedField[], declaredById: Map<string, Declare
       });
   }
   // Keys follow the labels, unique across the frame. The keys of unkeyed
-  // fields stand as the walk made them.
-  const taken = new Set(fields.filter((f) => !declaredById.has(f.id)).map((f) => f.fieldKey));
+  // fields stand as the walk made them, and so do a joined line's entry
+  // keys, which share the namespace.
+  const taken = new Set(
+    fields.flatMap((f) => [
+      ...(declaredById.has(f.id) ? [] : [f.fieldKey]),
+      ...(f.entries ?? []).map((e) => e.key),
+    ]),
+  );
   for (const f of fields) {
     if (declaredById.has(f.id)) f.fieldKey = slug(f.label, taken);
   }
@@ -215,7 +221,8 @@ function labelByRole(fields: SuggestedField[], declaredById: Map<string, Declare
 const flowKids = (node: FigmaNode): FigmaNode[] =>
   visibleKids(node).filter((c) => c.layoutPositioning !== "ABSOLUTE");
 
-const hugsWidth = (node: FigmaNode): boolean =>
+/** Whether a frame is as wide as its content: a hug-width row or column. */
+export const hugsWidth = (node: FigmaNode): boolean =>
   node.layoutSizingHorizontal
     ? node.layoutSizingHorizontal === "HUG"
     : node.layoutMode === "HORIZONTAL"
@@ -341,11 +348,15 @@ export function applyLayoutIntent(
   return bands;
 }
 
-/** Read the frame's keys and apply them to the walk's fields, in place. */
+/** Read the frame's keys and apply them to the walk's fields, in place.
+ * `capNodes` names, by field id, the text layer a field takes its cap trim
+ * from when that isn't its own layer: a joined line takes its first
+ * part's. */
 export function applyFrameIntent(
   root: FigmaNode,
   fields: SuggestedField[],
   warnings: ImportWarning[],
+  capNodes: ReadonlyMap<string, string> = new Map(),
 ): FrameIntent {
   const byId = indexTree(root);
   const intents: FieldIntent[] = [];
@@ -373,7 +384,7 @@ export function applyFrameIntent(
   // grew back. A pill is placed from its container, so it isn't one.
   const capTrim: CapTrim[] = [];
   for (const field of fields) {
-    const node = byId.get(field.sourceNodeId)?.node;
+    const node = byId.get(capNodes.get(field.id) ?? field.sourceNodeId)?.node;
     if (!node || node.type !== "TEXT" || !isText(field)) continue;
     if (field.plateColor || field.rotation !== undefined) continue;
     if (node.style?.leadingTrim !== "CAP_HEIGHT") continue;

@@ -1,23 +1,22 @@
 import type { AutoBuildResult, DesignImportResult } from "@/lib/types";
 
-/** How a new template starts, chosen on the Template Builder list (new
- * brand, Phase 6a): New template, then Choose a size or one of the import
- * dialogs. The list hands the choice to the builder, which takes it when it
- * opens on /template-builder/new.
+/** How a new template starts, chosen on the New template page (Studio
+ * 02): a size tile, Choose a size, or one of the import dialogs. The page
+ * hands the choice to the builder, which takes it when it opens on
+ * /template-builder/new.
  *
  * It is held here rather than in the address: an import's result is far too
  * large for a URL and means nothing after a reload, and a reload of
- * /template-builder/new, finding nothing handed over, goes back to the list
- * with New template open. */
+ * /template-builder/new, finding nothing handed over, goes to the New
+ * template page. */
 export type BuilderStart =
   | { kind: "blank"; size: { width: number; height: number } }
   | { kind: "import"; result: DesignImportResult }
   | { kind: "build"; result: AutoBuildResult | DesignImportResult };
 
 let pending: BuilderStart | null = null;
-let newTemplateRequested = false;
 
-/** The list hands a start over, just before it opens the builder. */
+/** The New template page hands a start over, just before it opens the builder. */
 export function handOffStart(start: BuilderStart): void {
   pending = start;
 }
@@ -32,15 +31,21 @@ export function clearStart(): void {
   pending = null;
 }
 
-/** The builder, opened on /template-builder/new with nothing handed over,
- * asks the list to open New template when it gets there. */
-export function requestNewTemplate(): void {
-  newTemplateRequested = true;
+/** The template page's Edit form opens the editor on its Form tab (Hub
+ * card/What members fill, 23:219). Held like a start: it names the
+ * template, and the editor takes it once as it opens that template. */
+let formFor: string | null = null;
+
+export function openInForm(templateId: string): void {
+  formFor = templateId;
 }
 
-/** The list takes the request once, as it mounts. */
-export function takeNewTemplateRequest(): boolean {
-  const requested = newTemplateRequested;
-  newTemplateRequested = false;
-  return requested;
+/** Whether the editor opening `templateId` should start on Form. Read in a
+ * state initializer, so it is only peeked; clearFormMode drops it. */
+export function peekFormMode(templateId: string | null): boolean {
+  return templateId !== null && formFor === templateId;
+}
+
+export function clearFormMode(): void {
+  formFor = null;
 }

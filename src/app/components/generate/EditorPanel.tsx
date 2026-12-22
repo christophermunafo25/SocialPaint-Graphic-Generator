@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle } from "lucide-react";
 import type { BrandKit, TemplateField } from "@/lib/types";
 import type { ChatDraft, ChatPhoto } from "@/lib/generate/chat";
 import { captionFor, draftName, previewValues, tooLongFields } from "@/lib/generate/draftView";
+import { lineName, lineOfEntry } from "@/lib/templates/entryFields";
 import { indefiniteArticle } from "@/lib/generate/tryNext";
 import { blockedNote } from "@/lib/generate/editDetails";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
@@ -12,6 +12,7 @@ import {
   EXPORT_ERROR_TITLE,
   exportErrorMessage,
   instrumentsUsage,
+  lineErrors,
   missingFields,
 } from "@/lib/generate/draftDownload";
 import {
@@ -165,7 +166,7 @@ function tabbables(root: HTMLElement): HTMLElement[] {
  * `presentation` "inline" is the frame's: the page lays the panel beside
  * the narrowed chat and it fills the row's height. "sheet" (below 1180px)
  * lays the same panel over the chat on the right, full height, over a
- * --media-overlay scrim that closes it on click; the sheet is modal, so
+ * surface/scrim veil that closes it on click; the sheet is modal, so
  * Tab stays inside it. Both wrap the panel the same way, so crossing
  * 1180px while it is open (a tablet turning) moves it without remounting:
  * the field being typed in keeps focus, and nothing is opened again.
@@ -264,10 +265,18 @@ export function EditorPanel({
     () => new Set(selected ? missingFields(selected, values).map((f) => f.fieldKey) : []),
     [selected, values],
   );
+  // A joined line whose entries run past the limit they share, said on
+  // the entry the fill page says it on.
+  const overLimit = useMemo(
+    () => (selected ? lineErrors(selected, values, kit) : {}),
+    [selected, values, kit],
+  );
   const blocked = useMemo(() => {
     if (!selected) return null;
     const missing = missingFields(selected, values);
-    if (missing.length === 0 && tooLong.size === 0) return null;
+    if (missing.length === 0 && tooLong.size === 0 && Object.keys(overLimit).length === 0) {
+      return null;
+    }
     const hits = new Set(missing.map((f) => findGroupForField(entries, selected.id, f.fieldKey)));
     const listed = entries.filter((e) => hits.has(e));
     const unlisted = missing
@@ -275,16 +284,21 @@ export function EditorPanel({
       .map((f) => f.label);
     const long = entries.filter((e) => {
       const key = fieldKeyOn(e, selected.id);
-      return key !== undefined && tooLong.has(key);
+      return key !== undefined && (tooLong.has(key) || key in overLimit);
     });
+    // A joined line is shortened as a whole: named by its entries, once.
+    const shorten = new Set(
+      long.map((e) => {
+        const key = fieldKeyOn(e, selected.id);
+        const line = key ? lineOfEntry(selected.schema?.fields ?? [], key) : undefined;
+        return line ? lineName(line) : e.label;
+      }),
+    );
     return {
       first: listed[0] ?? long[0],
-      note: blockedNote(
-        [...listed.map((e) => e.label), ...unlisted],
-        long.map((e) => e.label),
-      ),
+      note: blockedNote([...listed.map((e) => e.label), ...unlisted], [...shorten]),
     };
-  }, [selected, values, entries, tooLong]);
+  }, [selected, values, entries, tooLong, overLimit]);
 
   // ── Focus ───────────────────────────────────────────────────────────────
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -388,14 +402,12 @@ export function EditorPanel({
   const rendererRef = useRef<SchemaRendererHandle>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
+  // The Toast owns its time (PROMPT.md section 7.2); `at` restarts it for
+  // a repeat of the same failure.
   const [toast, setToast] = useState<{ detail: string; at: number } | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const showError = useCallback((detail: string) => {
-    window.clearTimeout(toastTimer.current);
     setToast({ detail, at: Date.now() });
-    toastTimer.current = window.setTimeout(() => setToast(null), EXPORT_TOAST_MS);
   }, []);
 
   // The page's own export failure, once per message.
@@ -450,7 +462,7 @@ export function EditorPanel({
     if (missingKeys.has(key)) {
       return requiredError({ label: entry.label, type: entry.kind === "image" ? "image" : "text" });
     }
-    return tooLong.has(key) ? TOO_LONG_ERROR : undefined;
+    return overLimit[key] ?? (tooLong.has(key) ? TOO_LONG_ERROR : undefined);
   };
   const openedCaption = useMemo(() => {
     const opened = selected && openDrafts?.find((d) => d.id === selected.id);
@@ -513,6 +525,7 @@ export function EditorPanel({
               value: caption.value,
               onChange: caption.onChange,
               edited: openedCaption !== null && openedCaption !== caption.value,
+              copyInField: true,
             }
           : null
       }
@@ -557,11 +570,15 @@ export function EditorPanel({
       {sheet && <div className="sp-chat-editor-sheet__scrim" aria-hidden onClick={onClose} />}
       {panel}
       {stageMode && stageTarget && createPortal(stage, stageTarget)}
-      {toast && (
-        <div key={toast.at} className="sp-fill-toast" aria-live="assertive">
-          <Toast message={`${EXPORT_ERROR_TITLE}. ${toast.detail}`} />
-        </div>
-      )}
+      <div className="sp-fill-toast" aria-live="assertive">
+        <Toast
+          open={toast !== null}
+          message={toast ? `${EXPORT_ERROR_TITLE}. ${toast.detail}` : undefined}
+          messageKey={toast?.at}
+          duration={EXPORT_TOAST_MS}
+          onTimeout={() => setToast(null)}
+        />
+      </div>
     </div>
   );
 }
@@ -597,9 +614,15 @@ function StageGraphic({
     [onMarker, draft, values],
   );
   const overlay = useCallback(
-    ({ rects, scale }: { rects: ReadonlyMap<string, Rect>; scale: number }) =>
-      missing.map((f) => {
-        const rect = rects.get(f.id);
+    ({ rects, scale }: { rects: ReadonlyMap<string, Rect>; scale: number }) => {
+      // A joined line's missing entries share its box: one marker, which
+      // leads to the first of them.
+      const marked = new Set<string>();
+      return missing.map((f) => {
+        const id = (draft.schema && lineOfEntry(draft.schema.fields, f.fieldKey)?.id) ?? f.id;
+        if (marked.has(id)) return null;
+        marked.add(id);
+        const rect = rects.get(id);
         return rect ? (
           <MissingMarker
             key={f.id}
@@ -609,8 +632,9 @@ function StageGraphic({
             onClick={() => onMarker?.(f.fieldKey)}
           />
         ) : null;
-      }),
-    [missing, onMarker],
+      });
+    },
+    [missing, onMarker, draft.schema],
   );
   const schema = draft.schema;
   if (!schema) return null;
@@ -713,26 +737,9 @@ function MissingMarker({
   );
 }
 
-/** An export that failed, in TemplateFill's error toast: the danger tone,
- * "Couldn't export the graphic", and `detail` under it (an ExportAssetError
- * names the image that did not load; anything else gets the generic line).
- * The panel shows it for Download PNG, and the page for a card download
- * while the panel is closed; the caller takes it down. */
-export function ExportErrorToast({ detail }: { detail: string }) {
-  return (
-    <div className="sp-toast" data-tone="danger" role="alert" aria-live="assertive">
-      <AlertTriangle className="sp-chat-editor__toast-icon" aria-hidden />
-      <span className="sp-chat-editor__toast-text">
-        <span className="sp-chat-editor__toast-title">{EXPORT_ERROR_TITLE}</span>
-        <span className="sp-chat-editor__toast-detail">{detail}</span>
-      </span>
-    </div>
-  );
-}
-
 /** Save to library in the footer (PROMPT §8.5; the one-shot page's copy).
  * Busy keeps the button (and focus on it) but refuses clicks; once saved,
- * the button gives way to "Saved to Brand Templates." and Open in the
+ * the button gives way to "Saved to Home." and Open in the
  * builder, and focus follows to it when it was on Save. A failed save shows
  * its message over the button, which stays to try again. */
 export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibrary) {
@@ -752,7 +759,7 @@ export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSav
     return (
       <>
         <p className="t-caption-m sp-details__note" role="status">
-          Saved to Brand Templates.
+          Saved to Home.
         </p>
         <Button ref={builderRef} kind="neutral" size="lg" onClick={onOpenBuilder}>
           Open in the builder

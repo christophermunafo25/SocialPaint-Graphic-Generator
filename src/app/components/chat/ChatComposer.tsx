@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Globe } from "lucide-react";
+import { GlobeIcon } from "@/app/components/icons";
 import type { PlatformId } from "@/lib/templates/platforms";
 import { MAX_BRIEF, MAX_VARIATIONS, MIN_VARIATIONS } from "@/lib/generate/chatReducer";
 import { upsertDetail, type DetailTagValue } from "@/lib/generate/details";
@@ -8,6 +8,7 @@ import { useComposer, type ComposerProps } from "./useComposer";
 import { DetailTag, SendButton, Stepper } from "../primitives";
 import { AttachMenu, platformLabel, type AttachMenuHandle } from "./AttachMenu";
 import { FileTile, PhotoTile } from "./Attachments";
+import { useNarrowViewport } from "@/lib/viewport";
 
 export interface ChatComposerProps extends ComposerProps {
   /** The platform the next message asks for (Generate only): the attach
@@ -33,9 +34,10 @@ export interface ChatComposerProps extends ComposerProps {
   onMenuOpenChange?(open: boolean): void;
 }
 
-/** The Composer (new brand, 13:2454): the attachments, the text, the
- * Details row (a picked platform and the details as tags), then the toolbar:
- * Attach on the left, the Variations stepper and Send on the right. The
+/** The Composer (21:199): the attachments and the Details row (a picked
+ * platform and the details as tags), the text, then the actions row:
+ * Attach on the left, the Variations stepper and Send on the right. It
+ * floats as glass (D39). The
  * template chat has no platform, details or stepper. The behaviour is
  * useComposer's: Enter sends, a pasted or dropped photo attaches, Send
  * turns to Stop while a run is in flight. */
@@ -55,11 +57,13 @@ export function ChatComposer(props: ChatComposerProps) {
   } = props;
   const menuRef = useRef<AttachMenuHandle>(null);
   const c = useComposer(props);
+  const narrow = useNarrowViewport();
   // A tag's x goes with its tag; focus goes to the text.
   const focusText = () => c.rootRef.current?.querySelector("textarea")?.focus();
   // Only a platform picked for this message is a tag; one reused from the
   // last send shows in the menu alone (13:2985 draws no tag for it).
   const pickedPlatform = platform?.chosen ? platform.value : null;
+  const hasTags = Boolean(pickedPlatform || (details && details.value.length > 0));
   return (
     <form
       {...c.dropProps}
@@ -74,13 +78,57 @@ export function ChatComposer(props: ChatComposerProps) {
       <span className="sr-only" role="status" aria-live="polite">
         {c.isDragActive ? "Drop the image to upload" : ""}
       </span>
-      {c.attachedRow && (
-        <div className="ui-composer__attachments">
-          {photo && <PhotoTile src={photo.dataUrl} onRemove={c.removePhoto} />}
-          {doc && <FileTile name={doc.name} kind={doc.kind} onRemove={c.removeDocument} />}
-          {c.chip && <UploadChipView chip={c.chip} />}
+      {/* Composer (21:199): attachments and details stack above the
+          message once they are added, 6 under the top. */}
+      {(c.attachedRow || hasTags) && (
+        <div className="ui-composer__top">
+          {c.attachedRow && (
+            <div className="ui-composer__attachments">
+              {photo && <PhotoTile src={photo.dataUrl} onRemove={c.removePhoto} />}
+              {doc && <FileTile name={doc.name} kind={doc.kind} onRemove={c.removeDocument} />}
+              {c.chip && <UploadChipView chip={c.chip} />}
+            </div>
+          )}
+          {hasTags && (
+            <TagRail>
+              {platform && pickedPlatform && (
+                <li key="platform">
+                  <DetailTag
+                    editLabel={`Edit platform: ${platformLabel(pickedPlatform)}`}
+                    onEdit={(e) => menuRef.current?.editPlatform(e.currentTarget)}
+                    removeLabel={`Remove ${platformLabel(pickedPlatform)}`}
+                    onRemove={() => {
+                      platform.onReset();
+                      focusText();
+                    }}
+                  >
+                    {platformLabel(pickedPlatform)}
+                  </DetailTag>
+                </li>
+              )}
+              {details &&
+                details.value.map((tag) => (
+                  <li key={tag.fieldKey}>
+                    <DetailTag
+                      icon={tag.kind === "link" ? GlobeIcon : undefined}
+                      editLabel={`Edit ${tag.label}: ${tag.value}`}
+                      onEdit={(e) => menuRef.current?.editDetail(tag.fieldKey, e.currentTarget)}
+                      removeLabel={`Remove ${tag.label}`}
+                      onRemove={() => {
+                        details.onChange(details.value.filter((t) => t.fieldKey !== tag.fieldKey));
+                        focusText();
+                      }}
+                    >
+                      {tag.value}
+                    </DetailTag>
+                  </li>
+                ))}
+            </TagRail>
+          )}
         </div>
       )}
+      {/* The message, full width, then the actions row (21:184): Attach
+          on the left, the count stepper and Send on the right. */}
       <textarea
         ref={c.setTextarea}
         className="ui-reset ui-composer__input"
@@ -93,48 +141,7 @@ export function ChatComposer(props: ChatComposerProps) {
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={c.onKeyDown}
       />
-      {c.photoError && (
-        <p role="alert" className="t-caption-m ui-composer__error">
-          {c.photoError}
-        </p>
-      )}
-      {(pickedPlatform || (details && details.value.length > 0)) && (
-        <TagRail>
-          {platform && pickedPlatform && (
-            <li key="platform">
-              <DetailTag
-                editLabel={`Edit platform: ${platformLabel(pickedPlatform)}`}
-                onEdit={(e) => menuRef.current?.editPlatform(e.currentTarget)}
-                removeLabel={`Remove ${platformLabel(pickedPlatform)}`}
-                onRemove={() => {
-                  platform.onReset();
-                  focusText();
-                }}
-              >
-                {platformLabel(pickedPlatform)}
-              </DetailTag>
-            </li>
-          )}
-          {details &&
-            details.value.map((tag) => (
-              <li key={tag.fieldKey}>
-                <DetailTag
-                  icon={tag.kind === "link" ? Globe : undefined}
-                  editLabel={`Edit ${tag.label}: ${tag.value}`}
-                  onEdit={(e) => menuRef.current?.editDetail(tag.fieldKey, e.currentTarget)}
-                  removeLabel={`Remove ${tag.label}`}
-                  onRemove={() => {
-                    details.onChange(details.value.filter((t) => t.fieldKey !== tag.fieldKey));
-                    focusText();
-                  }}
-                >
-                  {tag.value}
-                </DetailTag>
-              </li>
-            ))}
-        </TagRail>
-      )}
-      <div className="ui-composer__toolbar">
+      <div className="ui-composer__bar">
         <div className="ui-composer__inputs">
           <AttachMenu
             ref={menuRef}
@@ -156,6 +163,8 @@ export function ChatComposer(props: ChatComposerProps) {
         <div className="ui-composer__output">
           {variations && (
             <Stepper
+              // Outlined Touch in the phone composer (Composer Size=Phone).
+              {...(narrow ? { kind: "outlined" as const, density: "touch" as const } : {})}
               label="Variations"
               value={variations.value}
               min={MIN_VARIATIONS}
@@ -173,6 +182,11 @@ export function ChatComposer(props: ChatComposerProps) {
           )}
         </div>
       </div>
+      {c.photoError && (
+        <p role="alert" className="t-caption-m ui-composer__error">
+          {c.photoError}
+        </p>
+      )}
     </form>
   );
 }

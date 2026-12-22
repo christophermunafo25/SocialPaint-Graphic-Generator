@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { GripVertical, Minus, Plus } from "lucide-react";
+import { GripIcon, MinusIcon, PlusIcon } from "@/app/components/icons";
 import type { BrandKit, FieldEffect, TemplateField } from "@/lib/types";
 import { Button, IconButton } from "../primitives";
 import { Menu, MenuItem } from "../primitives/Menu";
@@ -258,7 +258,7 @@ export function EffectsEditor({
           <Menu
             aria-label="Add an effect"
             align="end"
-            trigger={<IconButton variant="ghost" size="sm" icon={Plus} label="Add an effect" />}
+            trigger={<IconButton variant="ghost" size="sm" icon={PlusIcon} label="Add an effect" />}
           >
             {effectKindsFor(target).map((kind) => (
               <MenuItem
@@ -305,7 +305,7 @@ export function EffectsEditor({
                 }}
                 aria-label={`Reorder ${name.toLowerCase()}`}
               >
-                <GripVertical size={16} className="ui-icon" aria-hidden />
+                <GripIcon size={16} className="ui-icon" aria-hidden />
               </button>
               <button
                 type="button"
@@ -319,7 +319,7 @@ export function EffectsEditor({
               <IconButton
                 variant="ghost"
                 size="sm"
-                icon={Minus}
+                icon={MinusIcon}
                 label={`Remove ${name.toLowerCase()}`}
                 onClick={() => {
                   onChange(list.filter((_, i) => i !== index));

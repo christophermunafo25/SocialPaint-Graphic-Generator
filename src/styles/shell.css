@@ -23,14 +23,14 @@
     --page-pad: var(--space-32);
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   :root {
     --page-pad: var(--space-24);
     /* The bar's 56 row and the notch inset it carries as padding. */
     --chrome-top: calc(56px + env(safe-area-inset-top, 0px));
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   :root {
     --page-pad: var(--space-16);
   }
@@ -38,8 +38,10 @@
 
 /* ── The app frame (every product frame, e.g. Brand Templates 6010:2064) ──
    At 1024 and wider the window is the frame: the Sidebar flush against
-   its top, left and bottom, then Main, on surface/page, with no inset
-   around or between them (--layout-shell-inset, 0). It stops above the
+   its top, left and bottom with a border/subtle hairline on its right,
+   then Main, the whole frame on surface/shell (24:1943; no gray page
+   behind the app), with no inset around or between them
+   (--layout-shell-inset, 0). It stops above the
    local backend's banner, and the document does not scroll: Main's
    content does. Below 1024 the mobile bar sits on top and the document
    scrolls, as before. */
@@ -48,7 +50,7 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--surface-page);
+  background: var(--surface-shell);
   font-family: var(--font-sans);
 }
 .sp-main {
@@ -81,20 +83,24 @@
     flex-direction: column;
     min-height: 0;
   }
+  /* The editor fills the window (Studio 04 `13:970`): while its own top bar
+     is on screen, and only then, the Sidebar steps out. A member sent to
+     the gallery, a crash, a load error or the opening skeleton keep it. */
+  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) > .sp-shell-sidebar {
+    display: none;
+  }
 }
 
-/* ── Main: one page (Brand Templates 6010:2066) ──
-   The header row (6029:12824), 64 tall with a border/subtle hairline under
-   it and the 36 Page Header centred in it, then the content, each the full
-   width of Main with a 32 gutter inside it. Main has nothing above it, and
-   the footer links keep 16 under them so they never meet the window's
-   edge. The 24 under the header row is the content's own top
-   padding and the gutters its side padding, so a card's shadow is never
-   cut by the content's edge. "scroll": the header row, the content and
-   the footer links scroll inside the frame as one page, and nothing
-   sticks. "self": the content is a column as tall as Main allows and the
-   page scrolls its own region inside it. "bare": the builder editor fills
-   Main. */
+/* ── Main: one page (Studio 01 `10:2`, patterns.md section 2) ──
+   The page header sits in the content's inset, 32 from the top and 40 in
+   from the sides (D16), with no header row or hairline above it; the
+   content follows 32 under it, 40 in, and the footer links keep 16 under
+   them so they never meet the window's edge. The gutters are the
+   content's own padding, so a card's shadow is never cut by its edge.
+   "scroll": the header, the content and the footer links scroll inside
+   the frame as one page, and nothing sticks. "self": the content is a
+   column as tall as Main allows and the page scrolls its own region
+   inside it. "bare": the builder editor fills Main. */
 .sp-frame[data-kind="bare"] .sp-frame__body > .sp-page {
   padding: 0;
 }
@@ -106,14 +112,18 @@
    what the links leave (Generate Start). The footer carries the
    home-indicator inset, so a page's content above it takes none
    (--frame-inset-bottom, read by the pages' bottom padding). */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-frame__head {
     padding: var(--space-24) var(--page-pad) 0;
+  }
+  .sp-frame__head > * {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   /* As the earlier header did on a narrow screen, the actions take a line
      of their own when they don't fit beside the title or the trail, and
      wrap among themselves when one line can't hold them. */
-  .sp-frame__head .ui-page-header {
+  .sp-frame__head .ui-page-header__row {
     flex-wrap: wrap;
   }
   .sp-frame__head .ui-page-header__end {
@@ -123,6 +133,23 @@
   .sp-frame__head .ui-page-header__actions {
     flex-wrap: wrap;
   }
+}
+/* On a phone a header with a meta line gives its actions their own line,
+   so the meta ("6 templates") stays 8 under the title it describes and the
+   actions follow it, instead of the meta landing below the buttons. */
+@media (max-width: 599.98px) {
+  .sp-frame__head .ui-page-header:has(> .ui-page-header__meta) > .ui-page-header__row {
+    display: contents;
+  }
+  .sp-frame__head .ui-page-header__meta {
+    order: 1;
+  }
+  .sp-frame__head .ui-page-header:has(> .ui-page-header__meta) .ui-page-header__end {
+    order: 2;
+    margin-top: var(--space-4);
+  }
+}
+@media (max-width: 1023.98px) {
   .sp-frame[data-foot] {
     --frame-inset-bottom: 0px;
     display: flex;
@@ -161,14 +188,13 @@
   .sp-frame[data-kind="scroll"] .sp-frame__body {
     flex: 1 0 auto;
   }
+  /* The page header sits in the content's inset (D16, J8): 32 from the
+     top, 40 in from the sides, and the content 32 under it. */
   .sp-frame__head {
     display: flex;
     flex: none;
-    align-items: center;
     box-sizing: border-box;
-    min-height: calc(var(--space-64) + var(--stroke-hairline));
-    padding-inline: var(--space-32);
-    border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+    padding: var(--space-32) var(--space-40) 0;
   }
   .sp-frame__head > * {
     flex: 1 1 auto;
@@ -179,7 +205,7 @@
      page that scrolls its own region takes it as a margin. */
   .sp-frame__foot {
     flex: none;
-    padding: 0 var(--space-32) var(--space-16);
+    padding: 0 var(--space-40) var(--space-16);
   }
   .sp-frame[data-kind="self"] .sp-frame__foot {
     margin-top: var(--space-24);
@@ -196,17 +222,14 @@
      into the gutters by --page-pad. Positioned, so an absolute child (a
      screen-reader-only label) anchors to the content. */
   .sp-frame .sp-frame__body > .sp-page {
-    --page-pad: var(--space-32);
+    --page-pad: var(--space-40);
     position: relative;
     flex: 1 1 auto;
     box-sizing: border-box;
     max-width: none;
     min-height: 0;
     margin: 0;
-    padding: 0 var(--space-32) var(--space-24);
-  }
-  .sp-frame[data-head] .sp-frame__body > .sp-page {
-    padding-top: var(--space-24);
+    padding: var(--space-32) var(--space-40) var(--space-40);
   }
   .sp-frame[data-kind="scroll"] .sp-frame__body > .sp-page {
     flex: 1 0 auto;
@@ -225,13 +248,17 @@
   }
 }
 
-/* ── Settings › Workspace, Workspaces (13:14698) ── */
+/* ── Settings › Workspace, Workspaces (6095:1240): rows 60 tall, divided
+   with 8 either side of the rule. ── */
 .sp-workspaces {
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* Workspace row (35:585): the mark, the name over its meta line 6 apart,
+   then Current or Switch; 12 above and below, rows 16 apart in the card. */
 .sp-workspaces__row {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-12);
@@ -239,34 +266,50 @@
   color: var(--text-primary);
 }
 .sp-workspaces__row + .sp-workspaces__row {
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  margin-top: var(--space-16);
+}
+/* The square initials mark, 36 at radius/md: surface/soft, and
+   surface/inverse under text/inverse for the current workspace. */
+.sp-workspaces__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px; /* as drawn; no size token is 36 */
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+}
+.sp-workspaces__mark[data-current] {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
 }
 .sp-workspaces__text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px; /* as drawn (13:14707) */
+  gap: var(--space-6);
 }
 .sp-workspaces__text > :first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-block: 0.3em; /* the ellipsis needs the line box the trim removes */
+  margin-block: -0.3em;
 }
 .sp-workspaces__meta {
   color: var(--text-secondary);
 }
 
-/* ── The lockup and the marks (CJ's update in the Sidebar, 6243:8529;
-   the collapsed rail's mark, 6112:44073; the earlier mark, 61:467) ──
-   The lockup and its mark are drawn on currentColor in logo/ink, so they
-   are near-black on Light and off-white on Dark, and a nested
-   [data-theme] (the Light gate) recomputes it. The earlier mark alone
-   takes text/secondary from the theme it sits in. */
+/* ── The lockup and the marks (Logo/Lockup and Logo/Mark, Studio 6:2 and
+   6:3) ── The mark fills with logo/mark (Slime in both themes) and the
+   wordmark with logo/ink, near-black on Light and off-white on Dark; a
+   nested [data-theme] (the Light gate) recomputes both. */
 .sp-brand-lockup {
   display: block;
   flex: none;
-  color: var(--logo-ink);
 }
 .sp-brand-lockup > svg,
 .sp-brand-lockup-mark {
@@ -274,21 +317,29 @@
 }
 .sp-brand-lockup-mark {
   flex: none;
-  color: var(--logo-ink);
 }
 .sp-brand-mark {
   display: block;
   flex: none;
-  color: var(--text-secondary);
+}
+/* The logo's two colors (foundations.md section 9): the mark in logo/mark
+   (Slime in both themes) and the wordmark in logo/ink. */
+.sp-logo-mark {
+  fill: var(--logo-mark);
+}
+.sp-logo-ink {
+  fill: var(--logo-ink);
 }
 
-/* ── Sidebar (2218:679; open 2218:577, collapsed 2218:633) ──────────────────
-   The frame's first part, flush against the window: 300 wide plus a
-   border/raised hairline on its right (301 in all), or a 76 rail with its
-   edge, as tall as the frame, on surface/shell. Its other edges are
-   stroke/shell-edge (0), its corners radius/shell (0), and it casts no
-   shadow. 20 around and 24 between its header, nav and account. */
+/* ── Sidebar (10:189) ──────────────────────────────────────────────────────
+   The frame's first part, flush against the window's top, left and bottom:
+   layout/sidebar-width (240), or the 68 rail, on surface/shell with a
+   border/subtle hairline on its right and no shadow. 16 above and below,
+   12 at the sides, and 24 between the header, the switcher, the nav and
+   the foot. */
 .sp-shell-sidebar {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: none;
 }
@@ -297,37 +348,132 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  width: calc(300px + var(--stroke-hairline));
+  width: var(--layout-sidebar-width);
   height: 100%;
-  padding: var(--space-20);
-  border: var(--stroke-shell-edge) solid var(--border-raised);
-  border-right-width: var(--stroke-hairline);
-  border-radius: var(--radius-shell);
+  padding: var(--space-16) var(--space-12);
+  border-radius: 0 var(--radius-shell) var(--radius-shell) 0;
   background: var(--surface-shell);
+  box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--border-subtle);
   color: var(--text-primary);
 }
+/* The rail: 68, the 44 column (a 30 mark with its 7 either side, under
+   the 32 items) and the 12 sides. */
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel {
-  width: 76px;
+  align-items: center;
+  width: calc(var(--size-touch) + 2 * var(--space-12));
 }
-/* The header row (2218:578), 28 tall: the lockup 24 tall, then the theme
-   toggle and Collapse (Outline Small) 8 apart. Collapsed (2218:634):
-   Expand (Ghost Medium) alone, centred, under the mark. */
+/* Collapse or Expand and the account's Settings are Ghost
+   icon buttons: no fill or edge at rest, the glyph on text/secondary,
+   lifting to text/primary over state/hover. The account's Settings does
+   the same in the mobile drawer. */
+.sp-shell-panel .ui-iconbtn[data-variant="ghost"],
+.sp-shell-account .ui-iconbtn[data-variant="ghost"] {
+  --_fg: var(--text-secondary);
+  --_fg-hover: var(--text-primary);
+}
+/* Once you have used Collapse or Expand, the rail runs open and shut on
+   its width (CJ, 2026-11-25), clipping what it holds as it narrows. What
+   arrives with the new state (the lockup, the labels, the account's text,
+   or the mark) fades in once the width is under way. Reduced motion
+   zeroes the durations. */
+.sp-shell-sidebar[data-animate] .sp-shell-panel {
+  overflow: hidden;
+  transition: width var(--motion-duration-slow) var(--motion-easing-standard);
+}
+@keyframes sp-shell-arrive {
+  from {
+    opacity: 0;
+  }
+}
+.sp-shell-sidebar[data-animate]
+  :is(
+    .sp-shell-logo,
+    .sp-shell-panel__utility,
+    .ui-nav-item > .t-label-m,
+    .sp-shell-account__text,
+    .sp-shell-switcher__text,
+    .sp-shell-switcher__chevron,
+    .sp-shell-nav__group
+  ) {
+  animation: sp-shell-arrive var(--motion-duration-base) var(--motion-easing-standard)
+    var(--motion-duration-fast) both;
+}
+/* The header (10:189, Header): the lockup 18 tall on the left, and on the
+   right the header action, Collapse, Ghost Small inside a border/subtle
+   outline at radius/lg. Collapsed: the mark
+   over Expand, 16 apart. */
 .sp-shell-panel__header {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  height: var(--size-control-sm);
+  width: 100%;
 }
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel__header {
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+/* The workspace switcher (8:280): 32 tall, outlined like a Select with a
+   border/strong hairline at radius/lg, 12 in, the name in Body/S and a 16
+   chevron on text/secondary, 8 apart. Collapsed, the workspace's square 30
+   initials mark on surface/inverse at radius/md. */
+.sp-shell-switcher {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
   height: var(--size-control-md);
+  padding: 0 var(--space-12);
+  border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  --_fill: var(--action-neutral);
+  --_hover: var(--action-neutral-hover);
+  --_pressed: var(--action-neutral-pressed);
+  --_selected: var(--action-neutral-pressed);
+  --_fg: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.sp-shell-switcher--tile {
+  justify-content: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+.sp-shell-switcher__mark.ui-avatar {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+.sp-shell-switcher__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-shell-switcher__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+}
+.sp-shell-switcher__chevron {
+  color: var(--text-secondary);
 }
 .sp-shell-panel__utility {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-2);
+  border: var(--stroke-hairline) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
 }
 .sp-shell-logo {
   display: inline-flex;
@@ -338,8 +484,8 @@
   color: inherit;
   cursor: pointer;
 }
-/* Collapsed, the mark (21.16 square in the rail) sits centred over
-   Expand, in a 24 hit area. */
+/* Collapsed, the mark (21 square) sits centred over Expand, in a 24 hit
+   area. */
 .sp-shell-logo--mark {
   align-self: center;
   align-items: center;
@@ -348,43 +494,77 @@
   min-height: var(--size-control-xs);
 }
 
-/* The nav (2218:588): Nav Items 36 tall, 4 apart. It takes the free height
-   and scrolls on short viewports, so the account stays reachable; its 4 of
-   padding keeps the rows' 2px-out focus rings inside the scroll box.
-   Collapsed, each item fills the rail's 34 (2218:641). */
+/* The nav (10:189): the Content and Studio groups 24 apart, each its label
+   and its Nav items 8 apart. The label is Label/XS (capitals, J58) on
+   text/secondary, 6 above and below and 2 in. The nav takes the free
+   height and scrolls on short viewports, so the account stays reachable;
+   its 4 of padding keeps the rows' 2px-out focus rings inside the scroll
+   box. Collapsed, the items are 32 squares on the rail's axis. */
 .sp-shell-nav {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-24);
+  /* The column's width plus the 4 either side the margins take back. */
+  width: calc(100% + 2 * var(--space-4));
   margin: calc(-1 * var(--space-4));
   padding: var(--space-4);
   overflow-y: auto;
 }
-.sp-shell-sidebar[data-collapsed] .sp-shell-nav .ui-nav-item {
-  width: 100%;
+.sp-shell-sidebar[data-collapsed] .sp-shell-nav {
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-shell-nav__groupbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.sp-shell-sidebar[data-collapsed] .sp-shell-nav__groupbox {
+  align-items: center;
+}
+/* In by the Nav item's own 8, so the label lines up with the icons. */
+.sp-shell-nav__group {
+  padding: var(--space-6) var(--space-8);
+  color: var(--text-secondary);
 }
 
-/* ── Account (2218:620; the collapsed rail's avatar alone, 2218:673) ──
-   The avatar, the name (Label/M) over the email (Caption/M) 8 apart, and
-   Settings, 12 apart. Collapsed, the avatar is the Settings button. */
+/* The foot: on the rail, the theme toggle over Settings, 12 apart. */
+.sp-shell-panel__foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+}
+.sp-shell-panel__foot > .sp-shell-account:not([data-collapsed]) {
+  align-self: stretch;
+}
+
+/* ── Account row (8:256) ──
+   42 tall: the 30 avatar, the name (Label/M) over the role (Caption/M) 6
+   apart, and Settings, 12 apart, 6 in (2 on the right). Collapsed, Settings
+   alone. */
 .sp-shell-account {
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--space-12);
   min-width: 0;
+  padding: var(--space-6) var(--space-2) var(--space-6) var(--space-6);
 }
 .sp-shell-account[data-collapsed] {
   justify-content: center;
+  padding: 0;
 }
 .sp-shell-account__text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
 /* One line each. The text is trimmed to its capitals, so the clip box is
    widened past the descenders without moving the line. */
@@ -401,125 +581,6 @@
 .sp-shell-account__detail {
   color: var(--text-secondary);
 }
-.sp-shell-account__settings {
-  display: inline-flex;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-}
-/* Selected while Settings shows, as the open row's Settings button is. The
-   avatar fills the button, so no ground can show behind it: a border/strong
-   ring sits 2 out from it on the sidebar's ground instead, under the focus
-   ring's place. */
-.sp-shell-account__settings[aria-current="page"] {
-  box-shadow:
-    0 0 0 var(--space-2) var(--surface-shell),
-    0 0 0 var(--space-4) var(--border-strong);
-}
-
-/* ── The mobile bar (below 1024; no frame draws it) ──
-   The lockup, the theme toggle and the menu button in a 56 row, sticky
-   at the top, with the nav dropping down from under it over a scrim. At
-   rest it wears a frosted fade over the page (constant rather than
-   scroll-gated: on bare page it is invisible). The ramp is in px, solid
-   until 32 from the skirt's end, because the bar's height moves with the
-   safe-area inset. Open, the panel takes surface/raised and its hairline
-   and drops the fade. */
-.sp-mobilebar {
-  position: sticky;
-  top: 0;
-  z-index: 200; /* the drawer layer, as socialpaint.css's --z-drawer */
-  width: 100%;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  border-bottom: var(--stroke-hairline) solid transparent;
-  background: transparent;
-}
-.sp-mobilebar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -28px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--surface-page) calc(100% - 32px), transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to bottom, black calc(100% - 32px), transparent);
-}
-.sp-mobilebar[data-menu-open] {
-  background: var(--surface-raised);
-  border-bottom-color: var(--border-subtle);
-}
-.sp-mobilebar[data-menu-open]::before {
-  content: none;
-}
-/* One layer under the bar, so the open menu's scrim covers the page's
-   sticky chrome (the filter bar's 100, --z-sticky) too. */
-.sp-mobilebar__scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 199;
-  background: var(--surface-scrim);
-}
-.sp-mobilebar__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 56px;
-  padding-inline: var(--space-16);
-}
-.sp-mobilebar__end {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-/* The menu button holds the 44 touch floor. */
-.sp-mobilebar__toggle {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-  padding: 0;
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-/* The drop-down: rows 0fr to 1fr. Shut, the nav is held visible until the
-   collapse finishes, and hidden at once on the way open. */
-.sp-mobilebar__drawer {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--motion-duration-base) var(--motion-easing-standard);
-}
-.sp-mobilebar__drawer[data-open] {
-  grid-template-rows: 1fr;
-}
-.sp-mobilebar__clip {
-  overflow: hidden;
-  visibility: hidden;
-  transition: visibility 0s linear var(--motion-duration-base);
-}
-.sp-mobilebar__drawer[data-open] .sp-mobilebar__clip {
-  visibility: visible;
-  transition: visibility 0s;
-}
-/* dvh, not vh: mobile browser chrome shrinks the visual viewport, and the
-   last nav item must stay reachable under the bar and the notch inset. */
-.sp-mobilebar__nav {
-  max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px));
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-12) var(--space-12);
-}
-.sp-mobilebar__account {
-  margin-top: var(--space-12);
-  padding-top: var(--space-12);
-  border-top: var(--stroke-hairline) solid var(--border-subtle);
-}
-
 /* ── Settings: the rail (8:678) and the section column ──
    200 wide, 32 from the section column at desktop width; above it on
    narrow screens. */
@@ -528,14 +589,25 @@
   flex-direction: column;
   gap: var(--space-24);
 }
+/* Settings nav (43:2732): Nav items 4 apart, Account and Advanced 12
+   further down, apart from the workspace's five. */
 .sp-shell-settings__rail {
   display: flex;
   flex-direction: column;
-  gap: 2px; /* as drawn (13:14649) */
+  gap: var(--space-4);
 }
+.sp-shell-settings__rail > [data-group-start] {
+  margin-top: var(--space-12);
+}
+/* The section's cards: 760 wide as drawn (43:3178), Sharing's table card
+   1000. */
 .sp-shell-settings__section {
   flex: 1;
   min-width: 0;
+  max-width: 760px; /* as drawn */
+}
+.sp-shell-settings__section:has(.sp-st-section--wide) {
+  max-width: 1000px; /* as drawn */
 }
 @media (min-width: 900px) {
   .sp-shell-settings {
@@ -545,6 +617,30 @@
   }
   .sp-shell-settings__rail {
     flex: none;
-    width: 200px;
+    width: 216px; /* as drawn */
   }
+}
+/* From 1024 the sidebar takes its width of the window, so until the window
+   is wide enough the nav narrows to its longest label and the section keeps
+   the room its rows need (emails, the month's four figures). */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .sp-shell-settings {
+    gap: var(--space-24);
+  }
+  .sp-shell-settings__rail {
+    width: 160px;
+  }
+}
+
+/* A toast the app frame raises (the Canva connection's result): the Toast
+   primitive, centred 32 above the window's foot and above the local
+   backend's warning bar where it shows, as the fill page's and the
+   builder's toasts sit. */
+.sp-shell-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
+  z-index: var(--z-sticky);
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - var(--space-32)));
 }

@@ -93,6 +93,38 @@ describe("template field row mapping", () => {
     expect("image_rect" in fieldToRow("t1", shape, 0)).toBe(false);
   });
 
+  it("round-trips blend mode and constraints (migration 0054)", () => {
+    const blended: TemplateField = {
+      ...shape,
+      blendMode: "multiply",
+      constraints: { horizontal: "leftRight", vertical: "bottom" },
+    };
+    expect(roundTrip(blended)).toMatchObject({
+      blendMode: "multiply",
+      constraints: { horizontal: "leftRight", vertical: "bottom" },
+    });
+    const row = fieldToRow("t1", shape, 0);
+    expect("blend_mode" in row).toBe(false);
+    expect("constraints" in row).toBe(false);
+  });
+
+  it("round-trips a joined line's entries and joiner (migration 0055)", () => {
+    const joined: TemplateField = {
+      ...shape,
+      type: "text",
+      shape: undefined,
+      entries: [
+        { key: "title", label: "Title", placeholder: "Your title" },
+        { key: "organization", label: "Organization", optional: true },
+      ],
+      joiner: " | ",
+    };
+    expect(roundTrip(joined)).toMatchObject({ entries: joined.entries, joiner: " | " });
+    const row = fieldToRow("t1", shape, 0);
+    expect("entries" in row).toBe(false);
+    expect("joiner" in row).toBe(false);
+  });
+
   it("round-trips plate properties on text fields", () => {
     const plated: TemplateField = {
       ...shape,

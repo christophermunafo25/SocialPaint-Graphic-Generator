@@ -7,6 +7,7 @@
 import type { FigmaLayerUnit, TemplateField, TextGradient } from "../types";
 import { newId } from "../stores/local/db";
 import { suggestFieldKey } from "../caption";
+import { landedEntries } from "./importLanding";
 
 /** rgba(r, g, b, a) → { hex, alpha 0..1 }. Falls back to opaque black-ish
  * ink on anything unparsable, matching the renderer's default fill. */
@@ -202,6 +203,21 @@ export interface ElementImportPayload {
   units: FigmaLayerUnit[];
 }
 
+/** Where a pasted layer's top-left lands: centred on the drop point and
+ * kept on the canvas. Its fields and its stacks move by this much. */
+export function pasteOrigin(
+  payload: Pick<ElementImportPayload, "elementWidth" | "elementHeight">,
+  at: { x: number; y: number },
+  canvas: { width: number; height: number },
+): { x: number; y: number } {
+  const w = Math.max(1, payload.elementWidth);
+  const h = Math.max(1, payload.elementHeight);
+  return {
+    x: Math.round(Math.max(0, Math.min(canvas.width - w, at.x - w / 2))),
+    y: Math.round(Math.max(0, Math.min(canvas.height - h, at.y - h / 2))),
+  };
+}
+
 /** Build the fields a pasted Figma layer lands as: text/image fields and
  * leftover units interleaved back into EXACT paint order (a unit with
  * afterExcluded k paints between the k-th and k+1-th claimed field), the
@@ -214,20 +230,19 @@ export function assembleElementFields(
   canvas: { width: number; height: number },
 ): TemplateField[] {
   const { fields: claimed, units } = payload;
-  const w = Math.max(1, payload.elementWidth);
-  const h = Math.max(1, payload.elementHeight);
-  const x0 = Math.round(Math.max(0, Math.min(canvas.width - w, at.x - w / 2)));
-  const y0 = Math.round(Math.max(0, Math.min(canvas.height - h, at.y - h / 2)));
+  const { x: x0, y: y0 } = pasteOrigin(payload, at, canvas);
 
   const taken = [...existingFields];
   let z = existingFields.reduce((m, f) => Math.max(m, f.zIndex ?? 0), 0);
   const out: TemplateField[] = [];
   const place = (f: TemplateField) => {
+    const fieldKey = suggestFieldKey(f.label, taken);
     const placed: TemplateField = {
       ...f,
       x: f.x + x0,
       y: f.y + y0,
-      fieldKey: suggestFieldKey(f.label, taken),
+      fieldKey,
+      ...(f.entries ? { entries: landedEntries({ ...f, fieldKey }, taken) } : {}),
       zIndex: ++z,
     };
     out.push(placed);

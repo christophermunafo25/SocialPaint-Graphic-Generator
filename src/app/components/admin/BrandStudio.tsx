@@ -10,7 +10,6 @@ import { BrandOverview } from "./brand/BrandOverview";
 import { CATEGORY_TITLES } from "./brand/categories";
 import type { LogoSurface } from "./brand/kitOps";
 import { TOAST_MS, useBrandBindings, useBrandDraft } from "./brand/kitPlumbing";
-import { AREA_ICON } from "../areas";
 
 /** Brand Studio, in two steps: /brand-studio is an overview of category
  * cards, /brand-studio/<category> is that category's detail page, edited
@@ -30,8 +29,8 @@ export function BrandStudio({
   const bindings = useBrandBindings(brand.kit);
 
   // Autosave trails the keystroke; closing the tab inside that window would
-  // drop the last edit.
-  useUnsavedChangesWarning(brand.pending || brand.saving);
+  // drop the last edit, and so would closing it after a save that failed.
+  useUnsavedChangesWarning(brand.pending || brand.saving || brand.saveFailed);
 
   return (
     <Page
@@ -40,7 +39,7 @@ export function BrandStudio({
         category ? (
           <BrandDetailHeader title={CATEGORY_TITLES[category]} brand={brand} />
         ) : (
-          <PageHeader icon={AREA_ICON.brandStudio} title="Brand Studio" />
+          <PageHeader title="Brand Studio" />
         )
       }
     >

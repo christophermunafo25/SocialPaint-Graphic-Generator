@@ -4,6 +4,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useReducer,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -29,8 +30,9 @@ import { useRouter } from "../../router";
 import { ErrorState } from "../ErrorState";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
-import { Plus } from "lucide-react";
-import { Button, PageHeader } from "../primitives";
+import { PlusIcon } from "@/app/components/icons";
+import { Button, EmptyState, PageHeader } from "../primitives";
+import { AREA_ICON } from "../areas";
 import { LibrarySearch } from "../templates/LibrarySearch";
 import { PlatformFilter } from "../templates/PlatformFilter";
 import { HistoryCard } from "./HistoryCard";
@@ -38,7 +40,6 @@ import { useScrollFades } from "../layout/useScrollFades";
 import { ScrollFade } from "./ScrollFade";
 import { requestComposerFocus, takeHistoryFocus } from "./composerFocus";
 import { useThreadPreviews } from "./useThreadPreviews";
-import { AREA_ICON } from "../areas";
 
 /** The sentinel asks for the next page this far before it scrolls into
  * view (PROMPT §8.6), so the loading row is rarely seen at a reading pace. */
@@ -82,10 +83,10 @@ const noMatch = (query: string) => (query ? `No chats match “${query}”.` : "
  * opened ("Search chats", a case-insensitive title search), and the
  * platform chips, one per platform the member's chats use, in PLATFORMS
  * order, after "All chats" (PHASE-5 §9 D11).
- * The URL is the state, as on Brand Templates: a chip is a navigation, and
+ * The URL is the state, as on Home: a chip is a navigation, and
  * typing settles into the URL in place (replace) so the back button is not
  * buried under keystrokes. A platform the member's chats never use is no
- * filter, as on Brand Templates; the list waits for the chips to know.
+ * filter, as on Home; the list waits for the chips to know.
  *
  * The grid is square HistoryCards, newest first, twelve at a time: a
  * sentinel under the grid, watched inside the scroller with 400px to
@@ -264,13 +265,17 @@ export function GenerateHistoryPage() {
   const [gridRef, columns] = useGridColumns();
 
   // Arriving from a chat's History or View all, whose button unmounted with
-  // the chat page: focus lands on the title, so the next Tab reaches the
-  // search and the chips in order (New chat sits before it, in the header
-  // row).
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  // the chat page: focus lands on the page's heading, the trail's last
+  // crumb (6023:3648 draws no title under the header row), so the next Tab
+  // reaches the search and the chips in order.
+  const titleId = useId();
   useEffect(() => {
-    if (takeHistoryFocus()) titleRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (!takeHistoryFocus()) return;
+    const title = document.getElementById(titleId);
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }, [titleId]);
 
   // ── Actions ─────────────────────────────────────────────────────────────
   const newChat = useCallback(() => {
@@ -312,25 +317,27 @@ export function GenerateHistoryPage() {
   let body: React.ReactNode;
   if (noChats) {
     body = (
-      <div className="sp-emptystate">
-        <p className="sp-emptystate__title">{NO_CHATS}</p>
-        <div className="sp-emptystate__actions">
-          <Button kind="primary" size="sm" icon={Plus} onClick={newChat}>
+      <EmptyState
+        icon={AREA_ICON.generate}
+        title={NO_CHATS}
+        action={
+          <Button kind="primary" icon={PlusIcon} onClick={newChat}>
             New chat
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   } else if (empty) {
     body = (
-      <div className="sp-emptystate">
-        <p className="sp-emptystate__title">{noMatch(query)}</p>
-        <div className="sp-emptystate__actions">
-          <Button kind="neutral" size="sm" onClick={() => setFilter({ platform: null, q: "" })}>
+      <EmptyState
+        icon={AREA_ICON.generate}
+        title={noMatch(query)}
+        action={
+          <Button kind="neutral" onClick={() => setFilter({ platform: null, q: "" })}>
             Clear
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   } else if (failed && list.items.length === 0) {
     body = (
@@ -378,29 +385,20 @@ export function GenerateHistoryPage() {
     <Page
       kind="self"
       layout={{ className: "sp-chat-page", state: "history" }}
-      // The trail (13:3359), "Generate" / "History", with New chat (Neutral)
-      // at the row's end. The title under it is the page's heading, so the
-      // last crumb is not.
+      // The trail (6023:3648), "Generate" / "History", with New chat
+      // (Neutral) at the row's end. Its last crumb is the page's heading.
       header={
         <PageHeader
-          icon={AREA_ICON.generate}
           crumbs={[{ label: "Generate", onClick: newChat }, { label: "History" }]}
-          currentIsHeading={false}
+          currentId={titleId}
           actions={
-            <Button kind="neutral" icon={Plus} onClick={newChat}>
+            <Button kind="neutral" icon={PlusIcon} onClick={newChat}>
               New chat
             </Button>
           }
         />
       }
     >
-      {/* The title in Title/Page, over the filter bar. */}
-      <header className="sp-gen-history-head">
-        <h1 ref={titleRef} tabIndex={-1} className="t-title-page">
-          History
-        </h1>
-      </header>
-
       {!noChats && (
         <div className="sp-lib-filterbar">
           <LibrarySearch

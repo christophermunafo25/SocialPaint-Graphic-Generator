@@ -1,10 +1,13 @@
 import React, { useEffect, useRef } from "react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronRight, Ellipsis } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, MoreIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { trackInputModality } from "./inputModality";
+import { useSheetMenus } from "@/lib/viewport";
+import { SheetMenu, useSheetMenu } from "../mobile/SheetMenu";
+import { TouchRow } from "../mobile/TouchRow";
 
 export interface MenuProps {
   /** The control that opens it (an IconButton, a Button). It gets
@@ -36,6 +39,21 @@ export function Menu({
   "aria-label": ariaLabel,
 }: MenuProps) {
   useEffect(trackInputModality, []);
+  // On a phone with a coarse pointer the menu rises as a Sheet of Touch
+  // rows (PHASE-L13 step 3).
+  const sheet = useSheetMenus();
+  if (sheet) {
+    return (
+      <SheetMenu
+        trigger={trigger}
+        title={ariaLabel ?? "Options"}
+        open={open}
+        onOpenChange={onOpenChange}
+      >
+        {children}
+      </SheetMenu>
+    );
+  }
   return (
     <DropdownMenu.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
@@ -73,9 +91,42 @@ function MenuItemContent({ icon: Icon, children, meta, chevron, selected }: Menu
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
       <span className="ui-menu-item__label t-body-m">{children}</span>
       {meta && <span className="ui-menu-item__meta t-caption-m">{meta}</span>}
-      {chevron && <ChevronRight size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />}
-      {selected && <Check size={16} className="ui-icon" aria-hidden />}
+      {chevron && (
+        <ChevronRightIcon size={16} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+      {selected && <CheckIcon size={16} className="ui-icon" aria-hidden />}
     </>
+  );
+}
+
+/** Menu row (36:807): a row that opens a choice of its own, the current value
+ *  in Caption/M on text/secondary before a 14 chevron. The label is Label/S.
+ *  It is a plain button, so a hand-built panel (the Composer's attach menu)
+ *  can lay its rows out and move focus itself. */
+export interface MenuRowProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
+  icon: React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  value?: string;
+  chevron?: boolean;
+}
+
+export function MenuRow({
+  icon: Icon,
+  label,
+  value,
+  chevron = true,
+  className,
+  ...rest
+}: MenuRowProps) {
+  return (
+    <button type="button" className={cx("ui-reset ui-menu-item ui-menu-row", className)} {...rest}>
+      <Icon size={16} className="ui-icon" aria-hidden />
+      <span className="ui-menu-item__label t-label-s">{label}</span>
+      {value && <span className="ui-menu-item__meta t-caption-m">{value}</span>}
+      {chevron && (
+        <ChevronRightIcon size={14} className="ui-icon ui-menu-item__chevron" aria-hidden />
+      )}
+    </button>
   );
 }
 
@@ -85,10 +136,32 @@ export interface MenuItemProps extends MenuItemContentProps {
   className?: string;
 }
 
-/** Menu item (Figma 2213:157): 36 tall in Body/M with a 16 icon. Hover
+/** Menu item (Figma 2213:157): 32 tall in Body/M with a 16 icon. Hover
  * and keyboard focus take state/hover, the keyboard's item also takes the
  * ring, and the current choice state/selected with a check. */
 export function MenuItem({ onSelect, disabled, className, ...content }: MenuItemProps) {
+  const sheet = useSheetMenu();
+  if (sheet) {
+    return (
+      <TouchRow
+        role={content.selected ? "menuitemradio" : "menuitem"}
+        aria-checked={content.selected ? true : undefined}
+        icon={content.icon}
+        label={content.children}
+        value={content.meta}
+        trailing={content.selected ? "check" : content.chevron ? "chevron" : "none"}
+        disabled={disabled}
+        className={className}
+        onClick={() => {
+          // As in the dropdown, an onSelect that prevents the default keeps
+          // the menu open.
+          const event = new Event("select", { cancelable: true });
+          onSelect?.(event);
+          if (!event.defaultPrevented) sheet.close();
+        }}
+      />
+    );
+  }
   return (
     <DropdownMenu.Item
       className={cx("ui-menu-item", className)}
@@ -101,15 +174,16 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Mono/Eyebrow. */
+/** A group's heading inside a menu, in Label/XS (J58). */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <DropdownMenu.Label className="ui-menu-label t-mono-eyebrow">{children}</DropdownMenu.Label>
-  );
+  if (useSheetMenu())
+    return <div className="ui-menu-label t-label-xs sp-sheet__label">{children}</div>;
+  return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
 }
 
 /** The hairline between a menu's groups. */
 export function MenuDivider() {
+  if (useSheetMenu()) return <div className="ui-menu-divider" role="separator" />;
   return <DropdownMenu.Separator className="ui-menu-divider" />;
 }
 
@@ -146,7 +220,7 @@ export function MenuItemStatic({
   );
 }
 export function MenuLabelStatic({ children }: { children: React.ReactNode }) {
-  return <div className="ui-menu-label t-mono-eyebrow">{children}</div>;
+  return <div className="ui-menu-label t-label-xs">{children}</div>;
 }
 export function MenuDividerStatic() {
   return <div className="ui-menu-divider" />;
@@ -158,7 +232,7 @@ export function MenuDividerStatic() {
 export interface RowMenuAction {
   label: string;
   onSelect(): void;
-  /** A leading 16 icon (the Template Builder's row menu, 329:2206). */
+  /** A leading 16 icon (the Creator's row menu, 329:2206). */
   icon?: IconComponent;
   disabled?: boolean;
   destructive?: boolean;
@@ -198,7 +272,7 @@ function RowMenuItems({
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <kit.Separator className="ui-menu-divider" />}
-          {g.label && <kit.Label className="ui-menu-label t-mono-eyebrow">{g.label}</kit.Label>}
+          {g.label && <kit.Label className="ui-menu-label t-label-xs">{g.label}</kit.Label>}
           {g.items.map((item) => (
             <kit.Item
               key={item.label}
@@ -227,6 +301,37 @@ function RowMenuItems({
   );
 }
 
+/** A row menu's groups as Touch rows in a Sheet. */
+function SheetRowMenuItems({ groups }: { groups: RowMenuGroup[] }) {
+  const sheet = useSheetMenu();
+  return (
+    <>
+      {groups.map((g, gi) => (
+        <React.Fragment key={gi}>
+          {gi > 0 && <div className="ui-menu-divider" role="separator" />}
+          {g.label && <div className="ui-menu-label t-label-xs sp-sheet__label">{g.label}</div>}
+          {g.items.map((item) => (
+            <TouchRow
+              key={item.label}
+              role={item.checked !== undefined ? "menuitemradio" : "menuitem"}
+              aria-checked={item.checked}
+              icon={item.icon}
+              label={item.label}
+              trailing={item.checked ? "check" : "none"}
+              disabled={item.disabled}
+              data-destructive={item.destructive || undefined}
+              onClick={() => {
+                sheet?.close({ keepFocus: item.movesFocus });
+                item.onSelect();
+              }}
+            />
+          ))}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
 /** A row's "More actions" menu: a ghost Small icon button with the
  * ellipsis, shown at rest, and its menu, aligned to the trigger's end. The
  * trigger holds its selected look while the menu is open, and keeps the
@@ -237,23 +342,53 @@ export function RowMenu({
   label,
   className,
   disabled = false,
+  variant = "ghost",
+  icon = MoreIcon,
+  size = "sm",
 }: {
   groups: RowMenuGroup[];
+  /** 28 in rows and cards; 32 in the Phone header. */
+  size?: "sm" | "md";
+  /** The trigger's glyph: More by default; a rail section's own menu
+   * (Text styles) shows what it opens. */
+  icon?: IconComponent;
   /** Names the trigger and the menu: "More actions for Montserrat". */
   label: string;
   className?: string;
+  /** Ghost in a row; Secondary (filled) where it sits over a graphic, as
+   * on the admin Template card (21:45). */
+  variant?: "ghost" | "filled";
   /** The trigger disabled, with no menu (the viewer's own row in People). */
   disabled?: boolean;
 }) {
   const chosen = useRef<RowMenuAction | null>(null);
   useEffect(trackInputModality, []);
+  const sheet = useSheetMenus();
+  if (sheet && !disabled) {
+    return (
+      <SheetMenu
+        title={label}
+        trigger={
+          <IconButton
+            variant={variant}
+            size={size}
+            icon={icon}
+            label={label}
+            className={cx("ui-rowmenu", className)}
+          />
+        }
+      >
+        <SheetRowMenuItems groups={groups} />
+      </SheetMenu>
+    );
+  }
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
         <IconButton
-          variant="ghost"
-          size="sm"
-          icon={Ellipsis}
+          variant={variant}
+          size={size}
+          icon={icon}
           label={label}
           className={cx("ui-rowmenu", className)}
           disabled={disabled}

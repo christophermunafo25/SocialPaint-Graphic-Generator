@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { TemplateField } from "../types";
+import { keyTaken, suggestFieldKey } from "../caption";
 import { gradientOf } from "../../../supabase/functions/_shared/extract.ts";
-import { inFormOrder, landOnTop, stackImported } from "./importLanding";
+import { inFormOrder, landOnTop, landedCaption, stackImported } from "./importLanding";
 import { radialGeometryOf } from "./overlayFields";
 
 const field = (id: string, zIndex?: number): TemplateField => ({
@@ -31,6 +32,65 @@ describe("stackImported", () => {
       taken.some((t) => t.fieldKey === f.fieldKey) ? `${f.fieldKey}_2` : f.fieldKey;
     const out = stackImported([field("a"), field("x"), field("x")], [field("a", 0)], keyFor);
     expect(out.map((f) => f.fieldKey)).toEqual(["a_2", "x", "x_2"]);
+  });
+});
+
+describe("a joined line landing", () => {
+  /** A joined line keyed `id`, with an entry per key, each named for it. */
+  const line = (id: string, keys: string[], zIndex?: number): TemplateField => ({
+    ...field(id, zIndex),
+    label: "Role",
+    entries: keys.map((key) => ({ key, label: key.charAt(0).toUpperCase() + key.slice(1) })),
+  });
+  /** The builder's rule: keep the import's key unless the draft holds it. */
+  const keep = (f: TemplateField, taken: TemplateField[]) =>
+    keyTaken(taken, f.fieldKey) ? suggestFieldKey(f.label, taken) : f.fieldKey;
+  const keysOf = (f: TemplateField) => f.entries!.map((e) => e.key);
+
+  it("keeps its entry keys while nothing in the draft holds them", () => {
+    const [out] = stackImported([line("role", ["title", "organization"])], [field("name")], keep);
+    expect(out.entries).toEqual(line("role", ["title", "organization"]).entries);
+  });
+
+  it("gives an entry a fresh key where the draft holds its key, as a field or an entry", () => {
+    const existing = [field("title", 1), line("venue", ["city", "organization"], 2)];
+    const [out] = stackImported([line("role", ["title", "organization"])], existing, keep);
+    expect(out.fieldKey).toBe("role");
+    expect(keysOf(out)).toEqual(["title_2", "organization_2"]);
+    // Only the key moves.
+    expect(out.entries!.map((e) => e.label)).toEqual(["Title", "Organization"]);
+  });
+
+  it("gives an entry a fresh key where an earlier field or its own line holds it", () => {
+    const out = stackImported(
+      [field("title"), line("organization", ["title", "organization"])],
+      [],
+      keep,
+    );
+    expect(keysOf(out[1])).toEqual(["title_2", "organization_2"]);
+  });
+
+  it("re-keys a clash with what the draft holds when it lands on top", () => {
+    const [out] = landOnTop([line("role", ["title", "organization"], 1)], [field("title", 3)]);
+    expect(keysOf(out)).toEqual(["title_2", "organization"]);
+    expect(out.zIndex).toBe(4);
+  });
+
+  it("re-points the caption's tags at the keys the landing gave, each once", () => {
+    const arrived = [field("title"), line("role", ["title_2", "organization"])];
+    // The draft held "title", so the field took "title_2", and the entry
+    // that held "title_2" took "title_3".
+    const landed = [
+      { ...arrived[0], fieldKey: "title_2" },
+      {
+        ...arrived[1],
+        entries: [{ key: "title_3", label: "Title_2" }, arrived[1].entries![1]],
+      },
+    ];
+    expect(
+      landedCaption("{title} at {title_2}, {organization}. {role} {gone}", arrived, landed),
+    ).toBe("{title_2} at {title_3}, {organization}. {role} {gone}");
+    expect(landedCaption("{title}", arrived, arrived)).toBe("{title}");
   });
 });
 

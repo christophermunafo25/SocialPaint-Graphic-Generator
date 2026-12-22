@@ -136,13 +136,13 @@ function BlockView({ block }: { block: Block }) {
     <div className="dev-board__block" data-component={slug(block.name)}>
       <h3 className="t-title-card">{block.name}</h3>
       <p className="t-body-m dev-board__note">{block.note}</p>
-      <span className="t-mono-eyebrow dev-board__quiet">Light</span>
+      <span className="t-label-xs dev-board__quiet">Light</span>
       <div className="dev-board__light" data-panel="light">
         {block.parts.map((part) => (
           <PartView key={partKey(part)} part={part} boxed />
         ))}
       </div>
-      <span className="t-mono-eyebrow dev-board__quiet">Dark</span>
+      <span className="t-label-xs dev-board__quiet">Dark</span>
       <div
         className="dev-board__dark"
         data-theme="dark"
@@ -172,7 +172,7 @@ export function BoardView({ board }: { board: Board }) {
     >
       <div className="dev-board__inner">
         <header className="dev-board__header">
-          <p className="t-mono-eyebrow dev-board__quiet">{board.eyebrow}</p>
+          <p className="t-label-xs dev-board__quiet">{board.eyebrow}</p>
           <h2 className="t-title-section">{board.title}</h2>
           <p className="t-body-m dev-board__quiet">{board.description}</p>
         </header>

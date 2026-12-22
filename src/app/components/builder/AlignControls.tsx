@@ -1,14 +1,14 @@
 import React from "react";
 import {
-  AlignCenterHorizontal,
-  AlignCenterVertical,
-  AlignEndHorizontal,
-  AlignEndVertical,
-  AlignHorizontalSpaceAround,
-  AlignStartHorizontal,
-  AlignStartVertical,
-  AlignVerticalSpaceAround,
-} from "lucide-react";
+  AlignBottomIcon,
+  AlignMiddleIcon,
+  AlignObjectsCenterIcon,
+  AlignObjectsLeftIcon,
+  AlignObjectsRightIcon,
+  AlignTopIcon,
+  DistributeHorizontalIcon,
+  DistributeVerticalIcon,
+} from "@/app/components/icons";
 import { SegmentedIconGroup } from "./InspectorControls";
 import type { AlignEdge, Axis } from "./alignOps";
 
@@ -47,17 +47,17 @@ export function AlignControls({
         options={[
           {
             key: "start",
-            Icon: AlignStartVertical,
+            Icon: AlignObjectsLeftIcon,
             title: t(`Align left edge of ${against}`),
           },
           {
             key: "center",
-            Icon: AlignCenterVertical,
+            Icon: AlignObjectsCenterIcon,
             title: t(`Center horizontally on ${against}`),
           },
           {
             key: "end",
-            Icon: AlignEndVertical,
+            Icon: AlignObjectsRightIcon,
             title: t(`Align right edge of ${against}`),
           },
         ]}
@@ -69,17 +69,17 @@ export function AlignControls({
         options={[
           {
             key: "start",
-            Icon: AlignStartHorizontal,
+            Icon: AlignTopIcon,
             title: t(`Align top edge of ${against}`),
           },
           {
             key: "center",
-            Icon: AlignCenterHorizontal,
+            Icon: AlignMiddleIcon,
             title: t(`Center vertically on ${against}`),
           },
           {
             key: "end",
-            Icon: AlignEndHorizontal,
+            Icon: AlignBottomIcon,
             title: t(`Align bottom edge of ${against}`),
           },
         ]}
@@ -92,12 +92,12 @@ export function AlignControls({
           options={[
             {
               key: "h",
-              Icon: AlignHorizontalSpaceAround,
+              Icon: DistributeHorizontalIcon,
               title: distributeDisabledReason ?? "Even horizontal spacing",
             },
             {
               key: "v",
-              Icon: AlignVerticalSpaceAround,
+              Icon: DistributeVerticalIcon,
               title: distributeDisabledReason ?? "Even vertical spacing",
             },
           ]}

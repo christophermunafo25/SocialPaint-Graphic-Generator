@@ -5,6 +5,7 @@ import { useDataUrl } from "@/lib/render/useDataUrl";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { fieldsFontUsage, loadGoogleFonts } from "@/lib/render/fonts";
 import { fitText } from "@/lib/render/autoFit";
+import { memberValue } from "@/lib/templates/joinedLine";
 import {
   groupFieldKeys,
   outermostGroupOf,
@@ -13,7 +14,12 @@ import {
   type Rect,
 } from "@/lib/render/layout";
 import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
-import { cornerRadiusCss, DEFAULT_FILL_HEX, FieldBoxContent } from "../SchemaRenderer";
+import {
+  blendModeCss,
+  cornerRadiusCss,
+  DEFAULT_FILL_HEX,
+  FieldBoxContent,
+} from "../SchemaRenderer";
 import {
   innerShadowFrames,
   noiseEffects,
@@ -390,7 +396,7 @@ function RotateZones({ onRotate }: { onRotate(e: React.PointerEvent): void }) {
         <div
           key={key}
           title="Rotate (shift snaps to 15°)"
-          aria-label="Rotate"
+          aria-hidden="true"
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.stopPropagation();
@@ -443,12 +449,15 @@ function ResizeHandles({
             pointerEvents: "auto",
           }}
         >
+          {/* Canvas selection spec: 7 squares, white on a 1 editor/selection
+          edge, in both themes. */}
           <span
             style={{
-              width: 8,
-              height: 8,
-              background: "var(--bg-surface)",
-              border: "var(--editor-line) solid var(--editor-accent)",
+              boxSizing: "border-box",
+              width: 7,
+              height: 7,
+              background: "var(--text-on-color)",
+              border: "var(--stroke-hairline) solid var(--editor-selection)",
             }}
           />
         </div>
@@ -575,7 +584,7 @@ function InlineTextEditor({
             minWidth: 20,
             margin: 0,
             outline: "none",
-            caretColor: "var(--editor-accent)",
+            caretColor: "var(--editor-selection)",
             cursor: "text",
           }}
         >
@@ -586,7 +595,7 @@ function InlineTextEditor({
   );
 }
 
-/** The Template Builder's design canvas. Every drag — move, the 8 resize
+/** The Creator's design canvas. Every drag — move, the 8 resize
  * handles, rotate, draw-to-create — runs through the shared canvasGesture
  * core: pointer capture, rAF-throttled frames, a click/drag threshold, and
  * clean cancel on Escape/blur/unmount. Geometry writes are REAL per frame
@@ -2007,7 +2016,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             // The artboard against the pasteboard: surface colour plus a
             // hairline. An outline, not a border — the box is sized in exact
             // scaled pixels and must not grow by two.
-            outline: "1px solid var(--editor-artboard-edge)",
+            outline: "var(--stroke-hairline) solid var(--border-strong)",
             cursor: spacePan
               ? panning
                 ? "grabbing"
@@ -2146,12 +2155,12 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   // its warning outline whether or not you are looking at it.
                   border:
                     isSel || flashGroupId === g.id
-                      ? "var(--editor-line) solid var(--editor-accent)"
+                      ? "var(--stroke-hairline) solid var(--editor-selection)"
                       : overflow
-                        ? "var(--editor-line) dashed color-mix(in srgb, var(--destructive) 55%, transparent)"
+                        ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--feedback-error) 55%, transparent)"
                         : hoveredGroupId === g.id
-                          ? "var(--editor-line) dashed color-mix(in srgb, var(--editor-accent) 55%, transparent)"
-                          : "var(--editor-line) solid transparent",
+                          ? "var(--stroke-hairline) dashed color-mix(in srgb, var(--editor-selection) 55%, transparent)"
+                          : "var(--stroke-hairline) solid transparent",
                   background: "transparent",
                   cursor: isTop ? "move" : "default",
                 }}
@@ -2165,9 +2174,10 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   <span
                     className="absolute -top-4 left-0 rounded whitespace-nowrap"
                     style={{
-                      background: overflow ? "var(--destructive)" : "var(--editor-accent)",
-                      color: "var(--text-on-action)",
+                      background: overflow ? "var(--feedback-error)" : "var(--editor-selection)",
+                      color: "var(--text-inverse)",
                       fontSize: 9,
+                      letterSpacing: "var(--type-caption-s-tracking)",
                       fontWeight: 500,
                       padding: "1px 4px",
                       pointerEvents: "none",
@@ -2250,252 +2260,23 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                     : box.width * scale >= HANDLE_CROWD_PX)),
             );
             const edgeStrips = EDGE_STRIPS.filter(({ dx, dy }) => allowDir(dx, dy));
-            return (
-              <div
-                key={f.id}
-                onPointerDown={(e) => {
-                  if (e.button !== 0) return;
-                  e.stopPropagation();
-                  // While editing text in this box, the pointer belongs to the
-                  // editor — no drags, no reselection.
-                  if (editingId === f.id) return;
-                  // Press again on what is already the sole selection, quickly,
-                  // and that is a double-click: edit fixed text in place, or
-                  // send a member-editable element's NAME to the inspector.
-                  // Requiring it to be the sole selection first is what keeps
-                  // the click-into-a-group escalation intact — there the first
-                  // click lands on the group, not on this element.
-                  const now = Date.now();
-                  const prev = lastPressRef.current;
-                  const plain = !e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey;
-                  const isDouble =
-                    plain &&
-                    prev !== null &&
-                    prev.id === f.id &&
-                    now - prev.at < DOUBLE_CLICK_MS &&
-                    selectedIds.length === 1 &&
-                    selectedIds[0] === f.id;
-                  lastPressRef.current = isDouble ? null : { id: f.id, at: now };
-                  if (isDouble) {
-                    // Act on the RELEASE, not the press: opening the editor
-                    // mid-press lets the press's own default action pull focus
-                    // straight back out of it, which closes it again on the
-                    // very next frame. preventDefault stops the press taking
-                    // focus at all. The press still starts a move — a quick
-                    // second grab of the same element must drag it — and the
-                    // double-click action fires only from the gesture's tap
-                    // (release under the drag threshold).
-                    e.preventDefault();
-                    const doubleClickAction = () => {
-                      if (f.static && (f.type === "text" || f.type === "multiline")) {
-                        // Fixed text: its content lives on the canvas — edit it there.
-                        setEditingId(f.id);
-                      } else {
-                        // Member-editable elements have no builder-side content;
-                        // the double-clickable text is their NAME, in the inspector.
-                        onRequestLabelFocus(f.id);
-                      }
-                    };
-                    if (inStack(f)) {
-                      // Stack children have no free move to start — beginMove
-                      // drops them from its drag set — so the action keeps the
-                      // plain on-release path.
-                      window.addEventListener("pointerup", doubleClickAction, { once: true });
-                    } else {
-                      beginMove(e, [f.id], f.id, false, doubleClickAction);
-                    }
-                    return;
-                  }
-                  // Alt-click digs through the stack: each click selects the
-                  // next element beneath the pointer, wrapping at the bottom —
-                  // and drags it in the same gesture.
-                  if (e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
-                    const p = toCanvas(e);
-                    const stack = paintOrder(fieldsRef.current)
-                      .reverse()
-                      .filter((sf) => !inert(sf.id))
-                      .filter((sf) => hitTestRect(displayRect(sf), sf.rotation, p));
-                    if (stack.length > 1) {
-                      const cur = stack.findIndex((sf) => selectedIds.includes(sf.id));
-                      const next = stack[(cur + 1) % stack.length];
-                      onSelect([next.id]);
-                      if (!inStack(next)) beginMove(e, [next.id], next.id, false);
-                      return;
-                    }
-                  }
-                  const multi = e.shiftKey || e.metaKey || e.ctrlKey;
-                  // Grouped child, plain click: FIRST click selects the whole
-                  // group (drag moves it); a click while the group is selected
-                  // goes down INTO the child — dragging a stack child re-slots
-                  // it, dragging a plain-group child just moves it (that is the
-                  // point of a plain group).
-                  if (grouped && !multi) {
-                    const outer = outermostGroupOf(f.fieldKey, groupsRef.current);
-                    const outerRef = outer ? groupChildRef(outer.id) : null;
-                    // Not already working inside this group (neither it nor
-                    // any of its elements selected)? The click belongs to the
-                    // group as a whole.
-                    const insideSelected =
-                      outerRef &&
-                      (selectedIds.includes(outerRef) ||
-                        selectedIds.some((id) => {
-                          const sf = fieldsRef.current.find((x) => x.id === id);
-                          return (
-                            sf && outermostGroupOf(sf.fieldKey, groupsRef.current)?.id === outer?.id
-                          );
-                        }));
-                    if (outerRef && !insideSelected) {
-                      onSelect([outerRef]);
-                      beginMove(e, [outerRef], outerRef, false);
-                      return;
-                    }
-                    if (!isSelected) onSelect([f.id]);
-                    if (inStack(f)) beginChildReorder(e, f);
-                    else beginMove(e, [f.id], f.id, false);
-                    return;
-                  }
-                  let ids: string[];
-                  if (multi) {
-                    ids = isSelected
-                      ? selectedIds.filter((id) => id !== f.id)
-                      : [...selectedIds, f.id];
-                    onSelect(ids);
-                    // Toggled OFF — a drag from a just-deselected element would
-                    // move everything else out from under the pointer.
-                    if (!ids.includes(f.id)) return;
-                  } else {
-                    ids = isSelected ? selectedIds : [f.id];
-                    if (!isSelected) onSelect([f.id]);
-                  }
-                  // Selection and drag are ONE gesture — pressing an unselected
-                  // element and pulling moves it immediately, first time.
-                  beginMove(e, ids, f.id, !multi && isSelected && selectedIds.length > 1);
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  if (!isSelected) onSelect([f.id]);
-                  onContextMenu({ x: e.clientX, y: e.clientY }, f.id, toCanvas(e));
-                }}
-                onMouseEnter={() => setHoveredId(f.id)}
-                onMouseLeave={() => setHoveredId((id) => (id === f.id ? null : id))}
-                style={{
-                  position: "absolute",
-                  left: box.x * scale,
-                  top: box.y * scale,
-                  width: box.width * scale,
-                  height: box.height * scale,
-                  zIndex: (f.zIndex ?? 0) + 2, // above the background AND group frames
-                  transform: v.rotation ? `rotate(${v.rotation}deg)` : undefined,
-                  // Outlines are for the element you are working with, not for
-                  // every element at once — a canvas of dashed boxes hides the
-                  // design it is supposed to show.
-                  //
-                  // An OUTLINE, not a border. A border is part of the box: with
-                  // border-box sizing it eats 1px off each side of the padding
-                  // box, and the artwork inside — sized to the FULL box and
-                  // clipped to the padding box — lost 2px off its right and
-                  // bottom edge. Constant 2px, so the smaller the element the
-                  // larger the share: 1% of a 400px box, 6% of an 80px one,
-                  // taking a visible bite out of any corner radius. An outline
-                  // occupies no layout at all, and the negative offset puts it
-                  // exactly where the border used to sit, so nothing moves.
-                  outline: isSelected
-                    ? "var(--editor-line) solid var(--editor-accent)"
-                    : hoveredId === f.id || hasOverride
-                      ? "var(--editor-line) dashed color-mix(in srgb, var(--editor-accent) 65%, transparent)"
-                      : "var(--editor-line) solid transparent",
-                  outlineOffset: "calc(var(--editor-line) * -1)",
-                  // The outline follows the element's corner radius wherever the
-                  // renderer honors one (images, rect shapes) — a square outline
-                  // over a rounded element reads as "the radius didn't apply".
-                  // THIS box is screen-sized, so the radius scales with it;
-                  // canvas-pixel radii here would be wrong by 1/scale.
-                  borderRadius:
-                    f.type === "image" || (f.type === "shape" && (f.shape ?? "rect") === "rect")
-                      ? cornerRadiusCss(f, scale)
-                      : undefined,
-                  // Content lives INSIDE the box — no fill, the outline and
-                  // handles carry selection.
-                  background: "transparent",
-                  // A locked element is scenery: the pointer passes straight
-                  // through to whatever is behind it, which is the whole
-                  // point of locking a background you keep grabbing.
-                  pointerEvents: locked ? "none" : undefined,
-                  cursor: isEditing ? "text" : stackChild ? "grab" : "move",
-                }}
-              >
-                {/* The field's real appearance, riding inside the interaction box.
-                Sized in canvas units from the LIVE view geometry and scaled
-                down uniformly — during a resize the box gets real dimensions
-                every frame, so text reflows as it will look, never a
-                stretched glyph preview. */}
-                {isEditing ? (
-                  <InlineTextEditor
-                    field={{ ...v, width: box.width, height: box.height }}
-                    brandKit={kit}
-                    scale={scale}
-                    onCommit={(text) =>
-                      onChangeRef.current(
-                        fieldsRef.current.map((cf) =>
-                          cf.id === f.id ? { ...cf, staticValue: text || undefined } : cf,
-                        ),
-                      )
-                    }
-                    onExit={() => setEditingId(null)}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      // Clipped to its box, unless its shadow, glow, blur or
-                      // stroke paints beyond it, as it does in the export.
-                      overflow: paintsBeyondBox((appearanceOf ?? same)(v)) ? "visible" : "hidden",
-                      pointerEvents: "none",
-                    }}
-                  >
-                    <div
-                      data-field-content
-                      style={{
-                        width: box.width,
-                        height: box.height,
-                        transform: `scale(${scale})`,
-                        transformOrigin: "top left",
-                        pointerEvents: "none",
-                      }}
-                    >
-                      {/* Field boundary: a malformed element degrades to a
-                      placeholder that stays selectable, movable, and
-                      deletable — the admin can fix or remove it. Any edit
-                      to the field resets the boundary. */}
-                      <ErrorBoundary
-                        level="field"
-                        context={{ fieldId: f.id, fieldType: f.type }}
-                        resetKeys={[v]}
-                        fallback={() => (
-                          <FieldCrashFallback width={box.width} height={box.height} />
-                        )}
-                      >
-                        <FieldContent
-                          field={(appearanceOf ?? same)(
-                            grouped ? { ...v, width: box.width, height: box.height } : v,
-                          )}
-                          value={values?.[f.fieldKey]}
-                          brandKit={kit}
-                          // The layout pass runs on the DRAFT, which a live
-                          // gesture deliberately does not touch — so while
-                          // this element is being transformed its size must
-                          // come from the live box instead, or fit-mode text
-                          // would hold its old size and snap on release.
-                          // FieldBoxContent falls back to the same fitText
-                          // the pass uses, so live and committed agree.
-                          fontSize={hasOverride ? undefined : layout.fontSizes.get(f.id)}
-                        />
-                      </ErrorBoundary>
-                    </div>
-                  </div>
-                )}
+            // Blend mode (J44), as the variation renders it.
+            const blend = blendModeCss((appearanceOf ?? same)(v).blendMode);
+            const selectionOutline =
+              (isSelected && selectedIds.length === 1) || hoveredId === f.id || hasOverride
+                ? "calc(var(--stroke-hairline) * 2) solid var(--editor-selection)"
+                : isSelected
+                  ? "var(--stroke-hairline) solid var(--editor-selection)"
+                  : "var(--stroke-hairline) solid transparent";
+            // The outline follows the element's corner radius wherever the
+            // renderer honors one (images, rect shapes); see the box below.
+            const outlineRadius =
+              f.type === "image" || (f.type === "shape" && (f.shape ?? "rect") === "rect")
+                ? cornerRadiusCss(f, scale)
+                : undefined;
+            // Name chip, transform handles and size pill.
+            const chrome = (
+              <>
                 {/* Name chip: wayfinding while the pointer is involved — hover,
                 or this element's own drag. NOT on mere selection: chips sit
                 over the element above, and the inspector and field list
@@ -2506,9 +2287,10 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   <span
                     className="absolute -top-4 left-0 rounded whitespace-nowrap"
                     style={{
-                      background: "var(--editor-accent)",
-                      color: "#fff",
+                      background: "var(--editor-selection)",
+                      color: "var(--text-on-color)",
                       fontSize: 9,
+                      letterSpacing: "var(--type-caption-s-tracking)",
                       fontWeight: 500,
                       padding: "1px 4px",
                       pointerEvents: "none",
@@ -2558,31 +2340,307 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   </>
                 )}
 
-                {/* Live readout under the box: dimensions while moving/resizing,
+                {/* The size pill under a single selection (Canvas selection spec),
                 the angle while rotating. Derived from the same frame state
-                that renders the box — it can never disagree with what shows. */}
-                {showHandles && frame && (
+                that renders the box, so it can never disagree with what shows. */}
+                {showHandles && (
                   <span
-                    className="absolute whitespace-nowrap rounded"
+                    className="t-caption-s absolute whitespace-nowrap"
+                    data-size-pill=""
                     style={{
                       top: "100%",
                       left: "50%",
                       transform: "translateX(-50%)",
-                      marginTop: 6,
-                      background: "var(--editor-accent)",
-                      color: "#fff",
-                      fontSize: 9,
-                      fontWeight: 500,
-                      padding: "1px 4px",
+                      marginTop: "var(--space-8)",
+                      background: "var(--editor-selection)",
+                      color: "var(--text-on-color)",
+                      borderRadius: "var(--radius-xs)",
+                      padding: "var(--space-4) var(--space-6)",
                       pointerEvents: "none",
                     }}
                   >
-                    {frame.kind === "rotate"
+                    {frame?.kind === "rotate"
                       ? `${Math.round(v.rotation ?? 0)}°`
                       : `${Math.round(box.width)} × ${Math.round(box.height)}`}
                   </span>
                 )}
-              </div>
+              </>
+            );
+            return (
+              <React.Fragment key={f.id}>
+                <div
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    e.stopPropagation();
+                    // While editing text in this box, the pointer belongs to the
+                    // editor — no drags, no reselection.
+                    if (editingId === f.id) return;
+                    // Press again on what is already the sole selection, quickly,
+                    // and that is a double-click: edit fixed text in place, or
+                    // send a member-editable element's NAME to the inspector.
+                    // Requiring it to be the sole selection first is what keeps
+                    // the click-into-a-group escalation intact — there the first
+                    // click lands on the group, not on this element.
+                    const now = Date.now();
+                    const prev = lastPressRef.current;
+                    const plain = !e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey;
+                    const isDouble =
+                      plain &&
+                      prev !== null &&
+                      prev.id === f.id &&
+                      now - prev.at < DOUBLE_CLICK_MS &&
+                      selectedIds.length === 1 &&
+                      selectedIds[0] === f.id;
+                    lastPressRef.current = isDouble ? null : { id: f.id, at: now };
+                    if (isDouble) {
+                      // Act on the RELEASE, not the press: opening the editor
+                      // mid-press lets the press's own default action pull focus
+                      // straight back out of it, which closes it again on the
+                      // very next frame. preventDefault stops the press taking
+                      // focus at all. The press still starts a move — a quick
+                      // second grab of the same element must drag it — and the
+                      // double-click action fires only from the gesture's tap
+                      // (release under the drag threshold).
+                      e.preventDefault();
+                      const doubleClickAction = () => {
+                        if (f.static && (f.type === "text" || f.type === "multiline")) {
+                          // Fixed text: its content lives on the canvas — edit it there.
+                          setEditingId(f.id);
+                        } else {
+                          // Member-editable elements have no builder-side content;
+                          // the double-clickable text is their NAME, in the inspector.
+                          onRequestLabelFocus(f.id);
+                        }
+                      };
+                      if (inStack(f)) {
+                        // Stack children have no free move to start — beginMove
+                        // drops them from its drag set — so the action keeps the
+                        // plain on-release path.
+                        window.addEventListener("pointerup", doubleClickAction, { once: true });
+                      } else {
+                        beginMove(e, [f.id], f.id, false, doubleClickAction);
+                      }
+                      return;
+                    }
+                    // Alt-click digs through the stack: each click selects the
+                    // next element beneath the pointer, wrapping at the bottom —
+                    // and drags it in the same gesture.
+                    if (e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+                      const p = toCanvas(e);
+                      const stack = paintOrder(fieldsRef.current)
+                        .reverse()
+                        .filter((sf) => !inert(sf.id))
+                        .filter((sf) => hitTestRect(displayRect(sf), sf.rotation, p));
+                      if (stack.length > 1) {
+                        const cur = stack.findIndex((sf) => selectedIds.includes(sf.id));
+                        const next = stack[(cur + 1) % stack.length];
+                        onSelect([next.id]);
+                        if (!inStack(next)) beginMove(e, [next.id], next.id, false);
+                        return;
+                      }
+                    }
+                    const multi = e.shiftKey || e.metaKey || e.ctrlKey;
+                    // Grouped child, plain click: FIRST click selects the whole
+                    // group (drag moves it); a click while the group is selected
+                    // goes down INTO the child — dragging a stack child re-slots
+                    // it, dragging a plain-group child just moves it (that is the
+                    // point of a plain group).
+                    if (grouped && !multi) {
+                      const outer = outermostGroupOf(f.fieldKey, groupsRef.current);
+                      const outerRef = outer ? groupChildRef(outer.id) : null;
+                      // Not already working inside this group (neither it nor
+                      // any of its elements selected)? The click belongs to the
+                      // group as a whole.
+                      const insideSelected =
+                        outerRef &&
+                        (selectedIds.includes(outerRef) ||
+                          selectedIds.some((id) => {
+                            const sf = fieldsRef.current.find((x) => x.id === id);
+                            return (
+                              sf &&
+                              outermostGroupOf(sf.fieldKey, groupsRef.current)?.id === outer?.id
+                            );
+                          }));
+                      if (outerRef && !insideSelected) {
+                        onSelect([outerRef]);
+                        beginMove(e, [outerRef], outerRef, false);
+                        return;
+                      }
+                      if (!isSelected) onSelect([f.id]);
+                      if (inStack(f)) beginChildReorder(e, f);
+                      else beginMove(e, [f.id], f.id, false);
+                      return;
+                    }
+                    let ids: string[];
+                    if (multi) {
+                      ids = isSelected
+                        ? selectedIds.filter((id) => id !== f.id)
+                        : [...selectedIds, f.id];
+                      onSelect(ids);
+                      // Toggled OFF — a drag from a just-deselected element would
+                      // move everything else out from under the pointer.
+                      if (!ids.includes(f.id)) return;
+                    } else {
+                      ids = isSelected ? selectedIds : [f.id];
+                      if (!isSelected) onSelect([f.id]);
+                    }
+                    // Selection and drag are ONE gesture — pressing an unselected
+                    // element and pulling moves it immediately, first time.
+                    beginMove(e, ids, f.id, !multi && isSelected && selectedIds.length > 1);
+                  }}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!isSelected) onSelect([f.id]);
+                    onContextMenu({ x: e.clientX, y: e.clientY }, f.id, toCanvas(e));
+                  }}
+                  onMouseEnter={() => setHoveredId(f.id)}
+                  onMouseLeave={() => setHoveredId((id) => (id === f.id ? null : id))}
+                  style={{
+                    position: "absolute",
+                    left: box.x * scale,
+                    top: box.y * scale,
+                    width: box.width * scale,
+                    height: box.height * scale,
+                    zIndex: (f.zIndex ?? 0) + 2, // above the background AND group frames
+                    transform: v.rotation ? `rotate(${v.rotation}deg)` : undefined,
+                    // On the box, as SchemaRenderer does: the box is the
+                    // stacking context the element paints in (J44). Read
+                    // through the appearance hook, so a variation's own mode
+                    // shows on its canvas.
+                    mixBlendMode: blend,
+                    // Outlines are for the element you are working with, not for
+                    // every element at once — a canvas of dashed boxes hides the
+                    // design it is supposed to show.
+                    //
+                    // An OUTLINE, not a border. A border is part of the box: with
+                    // border-box sizing it eats 1px off each side of the padding
+                    // box, and the artwork inside — sized to the FULL box and
+                    // clipped to the padding box — lost 2px off its right and
+                    // bottom edge. Constant 2px, so the smaller the element the
+                    // larger the share: 1% of a 400px box, 6% of an 80px one,
+                    // taking a visible bite out of any corner radius. An outline
+                    // occupies no layout at all, and the negative offset puts it
+                    // exactly where the border used to sit, so nothing moves.
+                    // Hover and selection draw the same 2 outline (Canvas
+                    // selection spec); a multi-selection keeps the hairline on
+                    // each layer inside the group's box.
+                    outline: blend ? undefined : selectionOutline,
+                    outlineOffset: "calc(var(--stroke-hairline) * -1)",
+                    // The outline follows the element's corner radius wherever the
+                    // renderer honors one (images, rect shapes) — a square outline
+                    // over a rounded element reads as "the radius didn't apply".
+                    // THIS box is screen-sized, so the radius scales with it;
+                    // canvas-pixel radii here would be wrong by 1/scale.
+                    borderRadius: outlineRadius,
+                    // Content lives INSIDE the box — no fill, the outline and
+                    // handles carry selection.
+                    background: "transparent",
+                    // A locked element is scenery: the pointer passes straight
+                    // through to whatever is behind it, which is the whole
+                    // point of locking a background you keep grabbing.
+                    pointerEvents: locked ? "none" : undefined,
+                    cursor: isEditing ? "text" : stackChild ? "grab" : "move",
+                  }}
+                >
+                  {/* The field's real appearance, riding inside the interaction box.
+                Sized in canvas units from the LIVE view geometry and scaled
+                down uniformly — during a resize the box gets real dimensions
+                every frame, so text reflows as it will look, never a
+                stretched glyph preview. */}
+                  {isEditing ? (
+                    <InlineTextEditor
+                      field={{ ...v, width: box.width, height: box.height }}
+                      brandKit={kit}
+                      scale={scale}
+                      onCommit={(text) =>
+                        onChangeRef.current(
+                          fieldsRef.current.map((cf) =>
+                            cf.id === f.id ? { ...cf, staticValue: text || undefined } : cf,
+                          ),
+                        )
+                      }
+                      onExit={() => setEditingId(null)}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        // Clipped to its box, unless its shadow, glow, blur or
+                        // stroke paints beyond it, as it does in the export.
+                        overflow: paintsBeyondBox((appearanceOf ?? same)(v)) ? "visible" : "hidden",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <div
+                        data-field-content
+                        style={{
+                          width: box.width,
+                          height: box.height,
+                          transform: `scale(${scale})`,
+                          transformOrigin: "top left",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        {/* Field boundary: a malformed element degrades to a
+                      placeholder that stays selectable, movable, and
+                      deletable — the admin can fix or remove it. Any edit
+                      to the field resets the boundary. */}
+                        <ErrorBoundary
+                          level="field"
+                          context={{ fieldId: f.id, fieldType: f.type }}
+                          resetKeys={[v]}
+                          fallback={() => (
+                            <FieldCrashFallback width={box.width} height={box.height} />
+                          )}
+                        >
+                          <FieldContent
+                            field={(appearanceOf ?? same)(
+                              grouped ? { ...v, width: box.width, height: box.height } : v,
+                            )}
+                            value={memberValue(f, values)}
+                            brandKit={kit}
+                            // The layout pass runs on the DRAFT, which a live
+                            // gesture deliberately does not touch — so while
+                            // this element is being transformed its size must
+                            // come from the live box instead, or fit-mode text
+                            // would hold its old size and snap on release.
+                            // FieldBoxContent falls back to the same fitText
+                            // the pass uses, so live and committed agree.
+                            fontSize={hasOverride ? undefined : layout.fontSizes.get(f.id)}
+                          />
+                        </ErrorBoundary>
+                      </div>
+                    </div>
+                  )}
+                  {!blend && chrome}
+                </div>
+                {/* A blended element's box blends everything inside it, so its
+                  selection chrome moves to an unblended twin of the box with
+                  the same geometry, painted just above it (J44). Only the
+                  handles take the pointer there. */}
+                {blend && (
+                  <div
+                    className="sp-blend-chrome"
+                    style={{
+                      position: "absolute",
+                      left: box.x * scale,
+                      top: box.y * scale,
+                      width: box.width * scale,
+                      height: box.height * scale,
+                      zIndex: (f.zIndex ?? 0) + 2,
+                      transform: v.rotation ? `rotate(${v.rotation}deg)` : undefined,
+                      outline: selectionOutline,
+                      outlineOffset: "calc(var(--stroke-hairline) * -1)",
+                      borderRadius: outlineRadius,
+                      pointerEvents: "none",
+                    }}
+                  >
+                    {chrome}
+                  </div>
+                )}
+              </React.Fragment>
             );
           })}
 
@@ -2619,22 +2677,21 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "var(--space-md)",
+                padding: "var(--space-24)",
                 pointerEvents: "none",
                 zIndex: 1,
               }}
             >
               <p
+                className="t-body-m"
                 style={{
                   maxWidth: 380,
                   textAlign: "center",
-                  fontSize: "var(--type-label-size)",
-                  lineHeight: 1.55,
-                  color: "var(--text-muted)",
-                  background: "var(--bg-surface)",
+                  color: "var(--text-secondary)",
+                  background: "var(--surface-raised)",
                   border: "1px solid var(--border-strong)",
-                  borderRadius: "var(--radius-control)",
-                  padding: "var(--space-2xs) var(--space-xs)",
+                  borderRadius: "var(--radius-sm)",
+                  padding: "var(--space-8) var(--space-12)",
                 }}
               >
                 {emptyHint}
@@ -2655,7 +2712,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 top: selectionFrame.y * scale,
                 width: selectionFrame.width * scale,
                 height: selectionFrame.height * scale,
-                border: "var(--editor-line) solid var(--editor-accent)",
+                border: "var(--stroke-hairline) solid var(--editor-selection)",
                 pointerEvents: "none",
                 zIndex: 9997,
               }}
@@ -2683,8 +2740,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 top: marquee.y * scale,
                 width: marquee.w * scale,
                 height: marquee.h * scale,
-                border: "var(--editor-line) solid var(--editor-accent)",
-                background: "color-mix(in srgb, var(--editor-accent) 10%, transparent)",
+                border: "var(--stroke-hairline) solid var(--editor-selection)",
+                background: "color-mix(in srgb, var(--editor-selection) 10%, transparent)",
                 pointerEvents: "none",
                 zIndex: 9999,
               }}
@@ -2702,7 +2759,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   top: 0,
                   width: 1,
                   height: "100%",
-                  background: "var(--editor-accent)",
+                  background: "var(--editor-selection)",
                   pointerEvents: "none",
                   zIndex: 9998,
                 }}
@@ -2716,7 +2773,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   left: 0,
                   height: 1,
                   width: "100%",
-                  background: "var(--editor-accent)",
+                  background: "var(--editor-selection)",
                   pointerEvents: "none",
                   zIndex: 9998,
                 }}
@@ -2733,8 +2790,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 top: draw.y * scale,
                 width: draw.w * scale,
                 height: draw.h * scale,
-                border: "var(--editor-line) dashed var(--editor-accent)",
-                background: "color-mix(in srgb, var(--editor-accent) 8%, transparent)",
+                border: "var(--stroke-hairline) dashed var(--editor-selection)",
+                background: "color-mix(in srgb, var(--editor-selection) 8%, transparent)",
                 pointerEvents: "none",
                 zIndex: 10000,
               }}

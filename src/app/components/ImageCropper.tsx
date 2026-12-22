@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from "react";
+import React, { useCallback, useId, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { Button } from "./primitives";
+import { Button, Modal, ModalActions } from "./primitives";
 
 // Helper to create the cropped image
 const createImage = (url: string): Promise<HTMLImageElement> =>
@@ -82,17 +82,30 @@ interface ImageCropperProps {
   /** Crop aspect ratio (width/height). Template image fields pass their
    * aspectRatio guardrail; defaults to square. */
   aspect?: number;
+  /** The dialog's title; "Crop image" by default. */
+  title?: string;
+  /** The action's label; "Apply crop" by default. */
+  confirmLabel?: string;
+  /** A round window, for a profile photo. */
+  round?: boolean;
 }
 
+/** Image cropper (2174:2361): a glass dialog (J48). The crop window has a
+ * white edge and the photo outside it sits under surface/scrim; Zoom is a
+ * slider, and dragging the photo places it. */
 export function ImageCropper({
   imageSrc,
   onCancel,
   onCropComplete,
   aspect = 1,
+  title = "Crop image",
+  confirmLabel = "Apply crop",
+  round = false,
 }: ImageCropperProps) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const zoomId = useId();
 
   const onCropChange = (crop: { x: number; y: number }) => {
     setCrop(crop);
@@ -117,51 +130,52 @@ export function ImageCropper({
   }, [imageSrc, croppedAreaPixels, onCropComplete]);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Crop image"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-4 animate-in fade-in duration-[var(--dur-panel)]"
+    <Modal
+      open
+      onOpenChange={(next) => !next && onCancel()}
+      title={title}
+      titleStyle="card"
+      wide
+      className="ui-cropper"
     >
-      <div className="relative w-full max-w-2xl h-[60vh] overflow-hidden sp-card">
-        <Cropper
-          image={imageSrc}
-          crop={crop}
-          zoom={zoom}
-          aspect={aspect}
-          onCropChange={onCropChange}
-          onCropComplete={onCropCompleteCallback}
-          onZoomChange={onZoomChange}
-        />
-      </div>
-
-      <div className="w-full max-w-2xl mt-6 space-y-6">
-        <div className="flex items-center gap-4">
-          <span id="crop-zoom-label" className="text-sm" style={{ color: "var(--text-muted)" }}>
+      <div className="ui-cropper__body">
+        <div className="ui-cropper__area">
+          <Cropper
+            image={imageSrc}
+            crop={crop}
+            zoom={zoom}
+            aspect={aspect}
+            cropShape={round ? "round" : "rect"}
+            onCropChange={onCropChange}
+            onCropComplete={onCropCompleteCallback}
+            onZoomChange={onZoomChange}
+            classes={{ cropAreaClassName: "ui-cropper__window" }}
+          />
+        </div>
+        <div className="ui-cropper__zoom">
+          <label htmlFor={zoomId} className="t-label-m">
             Zoom
-          </span>
+          </label>
           <input
+            id={zoomId}
             type="range"
             value={zoom}
             min={1}
             max={3}
             step={0.1}
-            aria-labelledby="crop-zoom-label"
             onChange={(e) => setZoom(Number(e.target.value))}
-            className="w-full h-2 appearance-none cursor-pointer accent-[var(--ring)]"
-            style={{ background: "var(--bg-hover)", borderRadius: "var(--radius-control)" }}
+            className="ui-cropper__slider"
           />
         </div>
-
-        <div className="flex justify-end gap-3">
-          <Button kind="neutral" size="lg" onClick={onCancel} autoFocus>
-            Cancel
-          </Button>
-          <Button kind="primary" size="lg" onClick={() => void showCroppedImage()}>
-            Apply crop
-          </Button>
-        </div>
       </div>
-    </div>
+      <ModalActions>
+        <Button kind="neutral" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button kind="primary" onClick={() => void showCroppedImage()}>
+          {confirmLabel}
+        </Button>
+      </ModalActions>
+    </Modal>
   );
 }

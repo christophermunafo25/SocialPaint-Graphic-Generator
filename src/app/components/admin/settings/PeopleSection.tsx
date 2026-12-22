@@ -4,17 +4,18 @@ import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { personInitials } from "@/lib/account/names";
+import { useProfile } from "@/lib/account/ProfileContext";
 import { ErrorState } from "../../ErrorState";
-import {
-  Avatar,
-  Button,
-  Input,
-  RowMenu,
-  Select,
-  SettingsCard,
-  SkeletonRows,
-} from "../../primitives";
+import { PersonAvatar } from "../../PersonAvatar";
+import { Button, Input, RowMenu, Select, SettingsCard, SkeletonRows } from "../../primitives";
 import { ConfirmModal } from "./SettingsConfirm";
+import {
+  TransferOwnershipModal,
+  transferCandidates,
+  useCanTransferOwnership,
+  useTransferOwnership,
+} from "./TransferOwnership";
 import { DevBackendNotice } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
 
@@ -23,12 +24,27 @@ const ROLE_OPTIONS: Array<{ value: Role; label: string }> = [
   { value: "admin", label: "Admin" },
 ];
 
+/** A plain email check: something@something.tld, no spaces. */
+const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+
+/** The addresses an Invite bar entry holds: commas (or spaces) apart,
+ * lowercased, each once. Null when any of them is not an email, so Invite
+ * stays disabled until every one is (Invite bar 35:697). */
+export function parseInvites(raw: string): string[] | null {
+  const parts = raw
+    .split(/[\s,;]+/)
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  if (parts.length === 0 || !parts.every((p) => EMAIL.test(p))) return null;
+  return [...new Set(parts)];
+}
+
 /** Rows shown before "Show all {n} people" (PHASE-7 §9 D8). */
 const CAP = 8;
 
 /** You first, then admins, then members, each by name (or email). */
 export function sortMembers(members: Member[], viewerId: string | undefined): Member[] {
-  const key = (m: Member) => (m.name ?? m.email).toLowerCase();
+  const key = (m: Member) => (m.name?.trim() || m.email).toLowerCase();
   const rank = (m: Member) => (m.userId === viewerId ? 0 : m.role === "admin" ? 1 : 2);
   return [...members].sort((a, b) => rank(a) - rank(b) || key(a).localeCompare(key(b)));
 }
@@ -43,25 +59,25 @@ export function peopleMeta(members: Member[]): string {
 /** Two letters for a member: the first letters of their first two names,
  * or the first two letters of their email. */
 export function memberInitials(m: Member): string {
-  const words = (m.name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
-  const local = m.email.split("@")[0].replace(/[^a-z0-9]/gi, "");
-  return (words[0] ?? local).slice(0, 2).toUpperCase();
+  return personInitials(m.name, m.email);
 }
 
-/** Settings › People (13:14769): invite by email, change roles, remove.
+/** Settings › People (Settings card 43:2888): the Invite bar, then a
+ * Member row per person: invite by email, change roles, remove.
  * Invites are sent by the invite-member Edge Function (admin-verified
  * server-side), and an invited person is a member at once. Rows show the
  * name over the email; the list stops at eight with "Show all {n} people"
  * (PHASE-7 §9 D2, D8). */
 export function PeopleSection() {
   const { company, user, isDevAuth } = useAuth();
+  const { profile } = useProfile();
   const toast = useSettingsToast();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("member");
   const [busy, setBusy] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
+  const [transferTo, setTransferTo] = useState<Member | null>(null);
 
   /** Bumped after mutations so the list reloads through the same hook. */
   const [version, setVersion] = useState(0);
@@ -76,20 +92,50 @@ export function PeopleSection() {
   const failed = (e: unknown, fallback: string) =>
     toast(e instanceof Error && e.message ? e.message : fallback);
 
+  // Transfer ownership, the same flow as the Danger zone's, opened with the
+  // row's member chosen. Offered on every row but your own, on the
+  // Supabase backend only.
+  const canTransfer = useCanTransferOwnership();
+  const { transfer } = useTransferOwnership((msg) => msg && toast(msg));
+
+  const addresses = parseInvites(email);
   const invite = async () => {
-    const address = email.trim().toLowerCase();
-    if (!company || !address) return;
+    if (!company || !addresses) return;
     setBusy(true);
-    try {
-      await stores.people.invite(company.id, address, role);
-      toast(`Invite sent to ${address}.`);
-      setEmail("");
-      reload();
-    } catch (e) {
-      failed(e, "Invite failed.");
-    } finally {
-      setBusy(false);
+    // Every address is tried; the ones that fail stay in the field so
+    // Invite can try them again.
+    const sent: string[] = [];
+    const missed: string[] = [];
+    let firstError: unknown = null;
+    for (const address of addresses) {
+      try {
+        await stores.people.invite(company.id, address, role);
+        sent.push(address);
+      } catch (e) {
+        missed.push(address);
+        firstError ??= e;
+      }
     }
+    setBusy(false);
+    setEmail(missed.join(", "));
+    if (sent.length) reload();
+    const sentLine =
+      sent.length === 0
+        ? ""
+        : sent.length === 1
+          ? `Invite sent to ${sent[0]}.`
+          : `Invites sent to ${sent.length} people.`;
+    if (!missed.length) {
+      toast(sentLine);
+      return;
+    }
+    const reason =
+      firstError instanceof Error && firstError.message ? firstError.message : "Invite failed.";
+    const missedLine =
+      missed.length === 1
+        ? `${missed[0]} wasn't sent: ${reason}`
+        : `${missed.length} weren't sent: ${reason}`;
+    toast(sentLine ? `${sentLine} ${missedLine}` : missedLine);
   };
 
   const confirmRemove = () => {
@@ -107,7 +153,7 @@ export function PeopleSection() {
     void stores.people
       .setRole(company.id, m.userId, next)
       .then(reload)
-      .catch((e) => failed(e, `Couldn't change ${m.name ?? m.email}'s role.`));
+      .catch((e) => failed(e, `Couldn't change ${m.name?.trim() || m.email}'s role.`));
   };
 
   return (
@@ -120,12 +166,19 @@ export function PeopleSection() {
         onCancel={() => setRemoving(null)}
         onConfirm={confirmRemove}
       />
+      <TransferOwnershipModal
+        open={transferTo !== null}
+        candidates={transferCandidates(members, user?.id)}
+        initialTargetId={transferTo?.userId}
+        onClose={() => setTransferTo(null)}
+        onConfirm={(target) => void transfer(target)}
+      />
 
       <SettingsCard
         title="People"
         action={
           members.length > 0 && (
-            <span className="tu-label-xs sp-st-meta">{peopleMeta(members)}</span>
+            <span className="t-caption-m sp-st-meta">{peopleMeta(members)}</span>
           )
         }
       >
@@ -136,13 +189,22 @@ export function PeopleSection() {
           </DevBackendNotice>
         )}
 
-        <div className="sp-st-invite">
+        <form
+          className="sp-st-invite"
+          aria-label="Invite people"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void invite();
+          }}
+        >
           <Input
-            type="email"
-            aria-label="Invite email"
+            type="text"
+            inputMode="email"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Emails to invite"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && void invite()}
             placeholder="name@company.com"
             disabled={isDevAuth}
           />
@@ -154,40 +216,46 @@ export function PeopleSection() {
             onSelect={(v) => setRole(v as Role)}
             disabled={isDevAuth}
           />
-          <Button
-            kind="primary"
-            size="md"
-            disabled={busy || !email.trim() || isDevAuth}
-            onClick={() => void invite()}
-          >
+          <Button type="submit" kind="primary" disabled={busy || !addresses || isDevAuth}>
             {busy ? "Inviting…" : "Invite"}
           </Button>
-        </div>
+        </form>
 
         {membersState.status === "loading" ? (
-          <SkeletonRows rows={3} inset="var(--space-xs) 0" label="Loading your team" />
+          <SkeletonRows rows={3} inset="var(--space-12) 0" label="Loading your team" />
         ) : membersState.status === "error" ? (
           <ErrorState
+            layout="inline"
             title="We couldn't load your team."
             detail="Check your connection and try again."
             onRetry={membersState.retry}
           />
         ) : members.length === 0 ? (
-          <p className="tu-body-m sp-st-empty">No members yet.</p>
+          <p className="t-body-m sp-st-empty">No members yet.</p>
         ) : (
           <ul className="sp-st-list">
             {shown.map((m) => {
               const you = m.userId === user?.id;
-              const name = m.name ?? m.email;
+              const name = m.name?.trim() || m.email;
               return (
                 <li key={m.userId} className="sp-st-member">
-                  <Avatar initials={memberInitials(m)} />
+                  <PersonAvatar
+                    avatar={you ? (profile?.avatar ?? null) : m.avatar}
+                    initials={memberInitials(m)}
+                    size="lg"
+                  />
                   <span className="sp-st-member__text">
                     <span className="sp-st-member__name">
-                      <span className="tu-label-m">{name}</span>
-                      {you && <span className="tu-label-m sp-st-meta">(you)</span>}
+                      <span className="t-label-m" title={name}>
+                        {name}
+                      </span>
+                      {you && <span className="t-caption-m sp-st-member__you">You</span>}
                     </span>
-                    {m.name && <span className="tu-label-xs sp-st-meta">{m.email}</span>}
+                    {m.name?.trim() && (
+                      <span className="t-caption-m sp-st-meta sp-st-member__email" title={m.email}>
+                        {m.email}
+                      </span>
+                    )}
                   </span>
                   <Select
                     ariaLabel={`Role for ${name}`}
@@ -201,6 +269,18 @@ export function PeopleSection() {
                     label={`More actions for ${name}`}
                     disabled={you}
                     groups={[
+                      ...(canTransfer
+                        ? [
+                            {
+                              items: [
+                                {
+                                  label: "Transfer ownership",
+                                  onSelect: () => setTransferTo(m),
+                                },
+                              ],
+                            },
+                          ]
+                        : []),
                       {
                         items: [
                           {
@@ -221,7 +301,7 @@ export function PeopleSection() {
         {members.length > CAP && (
           <button
             type="button"
-            className="ui-reset ui-ring tu-label-m sp-st-show-all"
+            className="ui-reset ui-ring t-label-m sp-st-show-all"
             aria-expanded={showAll}
             onClick={() => setShowAll((v) => !v)}
           >

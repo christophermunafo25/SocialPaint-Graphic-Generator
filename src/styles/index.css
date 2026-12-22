@@ -1,6 +1,5 @@
 @import "./socialpaint.css";
 @import "./tokens.css";
-@import "./legacy-bridge.css";
 @import "./primitives.css";
 @import "./shell.css";
 @import "./brand-templates.css";
@@ -9,6 +8,8 @@
 @import "./brand-studio.css";
 @import "./settings.css";
 @import "./insights.css";
+@import "./link-table.css";
 @import "./auth.css";
+@import "./mobile.css";
 @import "./tailwind.css";
 @import "./theme.css";

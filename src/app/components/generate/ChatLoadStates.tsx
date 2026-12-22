@@ -1,13 +1,13 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import { ChatComposer } from "../chat/ChatComposer";
 import { GenerateHeader } from "../chat/GenerateHeader";
 import { AssistantMessage } from "../chat/Messages";
-import { Button, ResultCardSkeleton, Skeleton } from "../primitives";
-import { useScrollFades } from "../layout/useScrollFades";
+import { Button, EmptyState, ResultCardSkeleton, Skeleton } from "../primitives";
+import { AREA_ICON } from "../areas";
 import { takeComposerFocus } from "./composerFocus";
 
 /** The thread's composer placeholder (PROMPT §7.9), here and on the page. */
@@ -33,14 +33,8 @@ interface ChatPageActions {
  * announces itself once as busy.
  */
 export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
-  useFullViewport(true);
-  // The thread's scrollbar gutter, handed back as the real thread does, so
-  // the sketch's column does not jump sideways when the chat replaces it.
-  const threadRef = useRef<HTMLDivElement>(null);
-  const { gutter } = useScrollFades(threadRef);
   return (
     <Page
-      kind="self"
       layout={{ className: "sp-chat-page", state: "thread" }}
       header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
     >
@@ -48,16 +42,15 @@ export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
         <div className="sp-chat-split__chat">
           <div className="sp-chat-thread-frame">
             <div
-              ref={threadRef}
               className="sp-chat-thread"
-              style={{ "--thread-scrollbar": `${gutter}px` } as React.CSSProperties}
+              role="status"
               aria-busy="true"
               aria-label="Loading chat"
             >
               <div className="sp-chat-thread__column" aria-hidden>
                 {/* A one-line bubble: 12 around a line of Body/L. */}
                 <div className="sp-tchat-user">
-                  <Skeleton shape="block" width="min(320px, 70%)" height={36} radius="lg" />
+                  <Skeleton shape="block" width="min(320px, 70%)" height={36} radius="full" />
                 </div>
                 <AssistantMessage message={<Skeleton width={360} />}>
                   <ResultCardSkeleton />
@@ -118,17 +111,17 @@ export function ChatUnavailable({
             onRetry={failure.onRetry}
           />
         ) : (
-          <div className="sp-emptystate">
-            <p className="sp-emptystate__title">We couldn't find this chat.</p>
-            <p className="sp-emptystate__body">
-              It may have been deleted, or it was started in another workspace or account.
-            </p>
-            <div className="sp-emptystate__actions">
-              <Button kind="primary" size="sm" icon={Plus} onClick={onNewChat}>
+          <EmptyState
+            icon={AREA_ICON.generate}
+            title="We couldn't find this chat."
+            action={
+              <Button kind="primary" icon={PlusIcon} onClick={onNewChat}>
                 New chat
               </Button>
-            </div>
-          </div>
+            }
+          >
+            It may have been deleted, or it was started in another workspace or account.
+          </EmptyState>
         )}
       </div>
     </Page>

@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { CheckIcon } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { registerCustomFont } from "@/lib/render/fonts";
 import { FONT_ACCEPT, inspectFontFile } from "@/lib/brand/fontUpload";
-import { Input, ProgressBar, RowContextMenu, RowMenu, type RowMenuGroup } from "../../primitives";
+import { ProgressBar, RowContextMenu, RowMenu, type RowMenuGroup } from "../../primitives";
 import { consumeAddFlow } from "./addFlow";
 import type { BrandDraft } from "./kitPlumbing";
 import { AddSlot } from "./primitives/AddSlot";
+import { InlineEdit } from "./primitives/InlineEdit";
 
 /** A font file mid-upload: the row shows the family read from the file and
  * an indeterminate bar, then "Added", then becomes the real row. */
@@ -76,13 +77,13 @@ export function FontsDetail({ brand }: { brand: BrandDraft }) {
           {pending.map((p) => (
             <div key={p.key} className="sp-bs-font" data-uploading>
               <span className="sp-bs-font__aa sp-bs-font__aa--pending" aria-hidden>
-                Aa
+                <span className="t-title-group">Aa</span>
               </span>
               <span className="sp-bs-font__id sp-bs-font__id--pending">
-                <span className="tu-label-s sp-bs-font__family">{p.family}</span>
+                <span className="t-label-m sp-bs-font__family">{p.family}</span>
                 {p.done ? (
-                  <span className="tu-label-xs sp-bs-font__added" role="status">
-                    <Check size={12} className="ui-icon" aria-hidden />
+                  <span className="t-label-s sp-bs-font__added" role="status">
+                    <CheckIcon size={16} className="ui-icon" aria-hidden />
                     Added
                   </span>
                 ) : (
@@ -95,13 +96,13 @@ export function FontsDetail({ brand }: { brand: BrandDraft }) {
       )}
 
       <AddSlot
+        variant="row"
         label="Add font"
         onFiles={(files) => {
           for (const f of files) void uploadRef.current(f);
         }}
         accept={FONT_ACCEPT}
         multiple
-        style={{ minHeight: 56 }}
       />
       {/* The setup strip's add flow opens the picker straight away. */}
       <input
@@ -132,24 +133,21 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
   const [renaming, setRenaming] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
   const replaceRef = useRef<HTMLInputElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  /** Back to the row's menu trigger once the rename closes from the keyboard. */
-  const refocus = () =>
-    window.setTimeout(() => wrapRef.current?.querySelector<HTMLElement>(".ui-rowmenu")?.focus());
 
   const usedBy = draft.typeStyles.filter(
     (s) => s.font?.source === "custom" && (s.font.assetId === asset.id || s.font.family === family),
   );
 
   const rename = async (raw: string) => {
-    setRenaming(false);
     const next = raw.trim();
-    if (!next || next === asset.name) return;
+    if (!next || next === asset.name) return false;
     try {
       await stores.brandAssets.update(asset.id, { name: next });
       await refresh();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : `Couldn't rename ${asset.name}.`);
+      return false;
     }
   };
 
@@ -202,38 +200,26 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
   const face = { fontFamily: `"${family}", sans-serif` };
 
   return (
-    <div ref={wrapRef} className="sp-bs-font-wrap">
+    <div className="sp-bs-font-wrap">
       <RowContextMenu groups={groups} label={label} disabled={renaming}>
         <div className="sp-bs-font">
-          <span className="sp-bs-font__aa" style={face} aria-hidden>
-            Aa
+          <span className="sp-bs-font__aa" aria-hidden>
+            <span className="t-title-group" style={face}>
+              Aa
+            </span>
           </span>
           <span className="sp-bs-font__id">
-            <span className="tu-label-s sp-bs-font__family">{family}</span>
-            {renaming ? (
-              <Input
-                size="sm"
-                aria-label={`Rename ${asset.name}`}
-                defaultValue={asset.name}
-                autoFocus
-                onFocus={(e) => e.target.select()}
-                onBlur={(e) => void rename(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.currentTarget.blur();
-                    refocus();
-                  } else if (e.key === "Escape") {
-                    e.stopPropagation();
-                    setRenaming(false);
-                    refocus();
-                  }
-                }}
-              />
-            ) : (
-              <span className="tu-label-xs sp-bs-font__file">{asset.name}</span>
-            )}
+            <span className="t-label-m sp-bs-font__family">{family}</span>
+            <InlineEdit
+              value={asset.name}
+              label={asset.name}
+              className="t-caption-m sp-bs-font__file"
+              editing={renaming}
+              onEditingChange={setRenaming}
+              onSave={rename}
+            />
           </span>
-          <span className="sp-bs-font__specimen" style={face}>
+          <span className="t-body-l sp-bs-font__specimen" style={face}>
             {SPECIMEN}
           </span>
           <RowMenu groups={groups} label={label} />
@@ -253,7 +239,7 @@ function FontRow({ asset, brand }: { asset: BrandAsset; brand: BrandDraft }) {
         }}
       />
       {blocked && (
-        <p className="tu-caption-m sp-bs-error-line sp-bs-font__blocked" role="alert">
+        <p className="t-caption-m sp-bs-error-line sp-bs-font__blocked" role="alert">
           {blocked}
         </p>
       )}

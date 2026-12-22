@@ -36,6 +36,29 @@ describe("fillableFields", () => {
   });
 });
 
+describe("a joined line", () => {
+  const role = mkField({
+    fieldKey: "role",
+    label: "Role",
+    entries: [
+      { key: "title", label: "Title", placeholder: "Founder" },
+      { key: "organization", label: "Organization" },
+    ],
+  });
+
+  it("is filled entry by entry, a column each", () => {
+    expect(fillableFields({ fields: [role] }).map((f) => [f.fieldKey, f.label])).toEqual([
+      ["title", "Title"],
+      ["organization", "Organization"],
+    ]);
+    expect(starterCsv({ fields: [role] })).toBe("Title,Organization\r\nFounder,\r\n");
+    expect(autoMap(["Organization", "title"], fillableFields({ fields: [role] }))).toEqual([
+      "organization",
+      "title",
+    ]);
+  });
+});
+
 describe("autoMap", () => {
   const fields = [
     mkField({ fieldKey: "speaker_name", label: "Speaker name" }),

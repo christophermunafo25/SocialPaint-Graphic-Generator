@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LayoutGrid, Link } from "lucide-react";
+import { GridIcon, LinkIcon } from "@/app/components/icons";
 import type { FieldValues } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
@@ -10,8 +10,9 @@ import { ErrorState } from "./ErrorState";
 import { TemplateFill } from "./TemplateFill";
 import { TemplateLinksDialog } from "./admin/TemplateLinksDialog";
 import { Page } from "./layout/Page";
-import { Button, PageHeader, Skeleton } from "./primitives";
-import { AREA_ICON } from "./areas";
+import { Button, PageHeader, RowMenu, Skeleton } from "./primitives";
+import { usePhoneHeader } from "./mobile/phoneChrome";
+import { useNarrowViewport } from "@/lib/viewport";
 
 /** Member self-service flow. Loads the template through the authenticated
  * store, then hands it to the shared fill surface — the same component the
@@ -24,6 +25,39 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   const template = templateState.status === "ready" ? templateState.data : null;
   const [values, setValues] = useState<FieldValues>({});
   const [sharing, setSharing] = useState(false);
+  const narrow = useNarrowViewport();
+  const canShare = role === "admin";
+  const canBulkFill = role === "admin" && template?.status === "published";
+  // Below 1024 the Phone header carries the template's name, with Bulk fill
+  // and Public link in its More menu (Phone/Fill, 2054:335).
+  usePhoneHeader({
+    title: template?.name,
+    actions:
+      template && (canBulkFill || canShare) ? (
+        <RowMenu
+          label="More actions"
+          size="md"
+          groups={[
+            {
+              items: [
+                ...(canBulkFill
+                  ? [
+                      {
+                        label: "Bulk fill",
+                        icon: GridIcon,
+                        onSelect: () => navigate({ name: "bulk", templateId: template.id }),
+                      },
+                    ]
+                  : []),
+                ...(canShare
+                  ? [{ label: "Public link", icon: LinkIcon, onSelect: () => setSharing(true) }]
+                  : []),
+              ],
+            },
+          ]}
+        />
+      ) : undefined,
+  });
 
   if (templateState.status === "loading") {
     // The fill page's shape (header, stage, panel), so nothing jumps when
@@ -34,20 +68,23 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
         kind="self"
         footer={false}
         header={
-          <div className="ui-page-header">
-            <div className="ui-page-header__lead">
-              <AREA_ICON.brandTemplates
-                size={18}
-                strokeWidth={1.5}
-                className="ui-icon ui-page-header__icon"
-                aria-hidden
-              />
-              <Skeleton width={220} height={14} />
+          <div className="ui-page-header" aria-hidden>
+            <div className="ui-page-header__crumb">
+              <Skeleton width={112} height={14} />
+            </div>
+            <div className="ui-page-header__row">
+              <Skeleton width={220} height={24} />
             </div>
           </div>
         }
       >
-        <div className="sp-fill" data-place="member" aria-busy="true" aria-label="Loading template">
+        <div
+          className="sp-fill"
+          data-place="member"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading template"
+        >
           <div className="sp-fill__preview">
             <div className="sp-fill__stage" />
           </div>
@@ -55,10 +92,10 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
             <Skeleton width={80} height={13} />
             <div className="sp-details__fields">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} width="100%" height={36} radius="sm" />
+                <Skeleton key={i} width="100%" height="var(--size-control-md)" radius="control" />
               ))}
             </div>
-            <Skeleton width="100%" height={44} radius="sm" />
+            <Skeleton width="100%" height="var(--size-control-lg)" radius="control" />
           </div>
         </div>
       </Page>
@@ -80,7 +117,7 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   if (!template) {
     return (
       <Page>
-        <p className="tu-body-m text-center py-24" style={{ color: "var(--text-secondary)" }}>
+        <p className="t-body-m text-center py-24" style={{ color: "var(--text-secondary)" }}>
           Template not found.
         </p>
       </Page>
@@ -93,18 +130,15 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
    * for them, not merely disabled. Draft templates have nothing to share
    * yet, and the dialog says so rather than the button vanishing without
    * explanation. */
-  const canShare = role === "admin";
-  /** Bulk fill follows the same rule: admin-only, and only once there is a
+  /* Bulk fill follows the same rule: admin-only, and only once there is a
    * published template to fill. A draft has nothing to run forty times. */
-  const canBulkFill = role === "admin" && template.status === "published";
 
   // The page is form only (new brand, PLAN.md decision 9): no way into the
   // template chat from here.
-  const header = (
+  const header = narrow ? undefined : (
     <PageHeader
-      icon={AREA_ICON.brandTemplates}
       crumbs={[
-        { label: "Brand Templates", onClick: () => navigate({ name: "portal" }) },
+        { label: "Home", onClick: () => navigate({ name: "portal" }) },
         { label: template.name },
       ]}
       actions={
@@ -113,14 +147,14 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
             {canBulkFill && (
               <Button
                 kind="neutral"
-                icon={LayoutGrid}
+                icon={GridIcon}
                 onClick={() => navigate({ name: "bulk", templateId: template.id })}
               >
                 Bulk fill
               </Button>
             )}
             {canShare && (
-              <Button kind="neutral" icon={Link} onClick={() => setSharing(true)}>
+              <Button kind="neutral" icon={LinkIcon} onClick={() => setSharing(true)}>
                 Public link
               </Button>
             )}

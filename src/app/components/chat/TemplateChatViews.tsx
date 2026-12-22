@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useId, useMemo, useRef } from "react";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import type { TemplateSchema } from "@/lib/types";
 import type { AssistantTurn, ChatDraft, ChatPhoto } from "@/lib/generate/chat";
 import { isRunningTurn } from "@/lib/generate/chatReducer";
@@ -11,7 +11,7 @@ import { TemplateThumbnail } from "../TemplateThumbnail";
 import {
   Button,
   Chip,
-  LookTile,
+  VariationTile,
   Progress,
   ResultCard,
   ResultCardArt,
@@ -33,7 +33,7 @@ function Answer({ children, note }: { children: React.ReactNode; note?: React.Re
   return (
     <div className="sp-tchat-user">
       <MessageBubble>{children}</MessageBubble>
-      {note && <p className="tu-caption-m sp-tchat-user__note">{note}</p>}
+      {note && <p className="t-caption-m sp-tchat-user__note">{note}</p>}
     </div>
   );
 }
@@ -45,7 +45,7 @@ function PhotoAnswer({ photo, note }: { photo?: string | null; note?: React.Reac
   return (
     <div className="sp-tchat-user">
       <img src={photo} alt="Attached photo" className="sp-tchat-user__photo" />
-      {note && <p className="tu-caption-m sp-tchat-user__note">{note}</p>}
+      {note && <p className="t-caption-m sp-tchat-user__note">{note}</p>}
     </div>
   );
 }
@@ -166,7 +166,7 @@ export function TemplateInterviewLive({
       <div className="sp-tchat-ask" aria-live="polite">
         {question && <AssistantMessage mark={false} message={question} />}
         {error && (
-          <p className="tu-caption-m sp-tchat-ask__error" role="alert">
+          <p className="t-caption-m sp-tchat-ask__error" role="alert">
             {error}
           </p>
         )}
@@ -208,7 +208,7 @@ export interface TemplateTurnHandlers {
   onRetry(turnId: string): void;
 }
 
-/** The Look picker card (13:7899): the draft in each look as Look tiles on
+/** The Look picker card (13:7899): the draft in each look as Variation Tiles on
  * a sunken well, then "Look" and the chosen look's name. A radio group;
  * the arrows move the choice. Switching is instant and never calls the
  * model. */
@@ -252,7 +252,7 @@ function LookCard({
         {looks.map((v) => {
           const on = v.id === selected;
           return (
-            <LookTile
+            <VariationTile
               key={v.id}
               ref={(el) => {
                 if (el) refs.current.set(v.id, el);
@@ -283,10 +283,10 @@ function LookCard({
         })}
       </div>
       <div className="sp-tchat-looks__meta">
-        <span id={titleId} className="tu-label-m">
+        <span id={titleId} className="t-label-m">
           Look
         </span>
-        <span className="tu-caption-m sp-tchat-looks__name">{name}</span>
+        <span className="t-caption-m sp-tchat-looks__name">{name}</span>
       </div>
     </div>
   );
@@ -329,16 +329,27 @@ export const TemplateTurn = memo(function TemplateTurn({
   photo,
   canRetry,
   busyDraftId,
+  downloadedCount,
   handlers,
 }: {
   turn: AssistantTurn;
   photo: ChatPhoto | null;
   canRetry: boolean;
   busyDraftId: string | null;
+  /** Finished downloads of this turn's drafts, for the card's check. */
+  downloadedCount?: number;
   handlers: TemplateTurnHandlers;
 }) {
   const statusId = useId();
   const running = isRunningTurn(turn);
+  // The card arrives (PROMPT.md section 7.6) only for a run this view saw
+  // finish: a revisit or a reload shows the art at once.
+  const sawRun = useRef(running);
+  if (running) sawRun.current = true;
+  // A template chat's card mounts as soon as its draft resolves, while the
+  // run is still going, so the card arrives when the view saw the run at
+  // all.
+  const arrive = sawRun.current;
   const draft = turn.drafts[0] as ChatDraft | undefined;
   const values = useMemo(() => (draft ? previewValues(draft, photo) : {}), [draft, photo]);
   const entries = useMemo(() => (draft ? fillInEntries(draft, values) : []), [draft, values]);
@@ -367,13 +378,13 @@ export const TemplateTurn = memo(function TemplateTurn({
 
       {draft && entries.length > 0 && (
         <div className="sp-tchat-fillin">
-          <span className="tu-body-s sp-tchat-fillin__label">Fill in</span>
+          <span className="t-body-s sp-tchat-fillin__label">Fill in</span>
           <ul className="sp-tchat-fillin__tags" aria-label="Fill in">
             {entries.map((e) => (
               <li key={e.fieldKey}>
                 <Tag
                   kind="outline"
-                  icon={Plus}
+                  icon={PlusIcon}
                   aria-label={`Add ${e.label}${e.optional ? " (optional)" : ""}`}
                   onClick={() => handlers.onFillIn(turn.id, draft.id, e.fieldKey)}
                 >
@@ -408,6 +419,8 @@ export const TemplateTurn = memo(function TemplateTurn({
             onEdit={schema ? () => handlers.onEditDraft(turn.id, draft.id) : undefined}
             editLabel={`Edit ${draftName(draft)}`}
             editRef={previewRef}
+            downloadedKey={downloadedCount}
+            arrive={arrive}
             caption={running ? "" : caption}
             downloadAll={
               schema
@@ -433,7 +446,7 @@ export const TemplateTurn = memo(function TemplateTurn({
       {!running && turn.warnings.length > 0 && (
         <div className="sp-tchat-warnings">
           {turn.warnings.map((w, i) => (
-            <p key={i} className="tu-caption-m">
+            <p key={i} className="t-caption-m">
               {w}
             </p>
           ))}

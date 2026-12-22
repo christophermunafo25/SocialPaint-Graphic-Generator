@@ -3,6 +3,9 @@
 // Type-only: erased at compile time, so this pulls none of that module's
 // icon imports into consumers of types.ts.
 import type { PlatformId } from "./templates/platforms";
+import type { PageStyle } from "./publicLink/pageStyle";
+
+export type { PageStyle } from "./publicLink/pageStyle";
 
 export type Role = "admin" | "member";
 
@@ -299,6 +302,45 @@ export interface VectorPath {
 /** Decorative shape kinds (a "line" is a thin rect). */
 export type ShapeKind = "rect" | "ellipse" | "triangle" | "star";
 
+/** How an element mixes with what is under it (J44). The five drawn modes
+ * beside Normal, which is the property being absent. Painted as CSS
+ * mix-blend-mode against everything below it on the canvas. */
+export type BlendMode = "darken" | "multiply" | "lighten" | "screen" | "overlay";
+export const BLEND_MODES: readonly BlendMode[] = [
+  "darken",
+  "multiply",
+  "lighten",
+  "screen",
+  "overlay",
+];
+
+/** Figma's constraint set, per axis (J44): how an element holds its place
+ * when the canvas changes shape. `leftRight` and `topBottom` keep both
+ * margins and stretch the element between them; `scale` moves and sizes it
+ * by that axis's own factor; `center` keeps its centre's fraction. */
+export type HorizontalConstraint = "left" | "right" | "leftRight" | "center" | "scale";
+export type VerticalConstraint = "top" | "bottom" | "topBottom" | "center" | "scale";
+export interface FieldConstraints {
+  /** Absent: the reflow's guess from which third of the canvas the element
+   * sits in, as before constraints existed. */
+  horizontal?: HorizontalConstraint;
+  vertical?: VerticalConstraint;
+}
+
+/** One entry of a joined line (TemplateField.entries): a value the member
+ * fills on its own. */
+export interface FieldEntry {
+  /** Where the value lives in FieldValues, and its merge tag: a slug like a
+   * fieldKey, unique among the template's fieldKeys and entry keys. */
+  key: string;
+  /** What the member form calls it. */
+  label: string;
+  placeholder?: string;
+  /** The member may leave it empty, and it drops out with its joiner. A
+   * field marked optional makes every entry optional. */
+  optional?: boolean;
+}
+
 /** Per-corner radius for image fields (px, canvas space). Uniform radius is
  * simply all four corners equal — the builder's link toggle edits them
  * together. */
@@ -341,6 +383,13 @@ export interface TemplateField {
   cornerRadius?: CornerRadius;
   /** Element opacity, 0–100 (default 100). */
   opacity?: number;
+  /** How the element mixes with what is under it (J44). Absent: Normal. */
+  blendMode?: BlendMode;
+  /** How the element holds its place when the canvas changes aspect (J44),
+   * read by reflowTemplate. Absent, or an absent axis: the guess from where
+   * the element sits. Ignored for children of stack groups, which the stack
+   * places. */
+  constraints?: FieldConstraints;
   /** Shape fields only: which shape to draw. Fill comes from colorHex /
    * textGradient (same fill pipeline as text); rects also honor
    * cornerRadius. Shapes are always static — never member-editable. */
@@ -427,6 +476,16 @@ export interface TemplateField {
   aspectRatio?: number;
   options?: string[];
   placeholder?: string;
+  /** Text fields only: a joined line. The member fills each entry on its
+   * own, and the field paints the entries that hold text, in order, joined
+   * by `joiner`, as one text: one box, one fit, one style. An entry's value
+   * lives in FieldValues under the entry's key, never under the field's own
+   * fieldKey, whose merge tag reads the joined line. An empty entry drops
+   * out with its joiner. Absent, or fewer than two entries: the field takes
+   * one value, as always (see templates/joinedLine). */
+  entries?: FieldEntry[];
+  /** What joins a joined line's entries. Absent: ", " (DEFAULT_JOINER). */
+  joiner?: string;
   /** Legacy column, never read. Requiredness is isRequiredField. */
   required?: boolean;
   /** The admin marked this member field optional: the member may leave it
@@ -511,6 +570,9 @@ export interface VariantFieldOverride {
   typeStyleKey?: string;
   /** Element opacity, 0–100. */
   opacity?: number;
+  /** Blend mode in this variation (J44). Absent: the field's own. A
+   * variation cannot set Normal over a base mode; it clears its override. */
+  blendMode?: BlendMode;
   /** Text plate fill, replacing the field's plateColor in this variation
    * (the plate's geometry — paddings, radius — stays shared). */
   plateColor?: string;
@@ -628,6 +690,12 @@ export interface TemplateLink {
   revokedAt: string | null;
   createdAt: string;
   lastUsedAt: string | null;
+  /** The link's own page (migration 0053, CJ 2026-12-08): a heading and a
+   * message for whoever opens it, each null when unset, plain text. */
+  heading: string | null;
+  message: string | null;
+  /** What heads the page and its colors, or null for every default. */
+  pageStyle: PageStyle | null;
 }
 
 /** A newly minted (or regenerated) link with its plaintext token. */
@@ -648,12 +716,24 @@ export interface TemplateLinkPatch {
   expiresAt?: string | null;
   /** A positive integer, or null to remove the cap. */
   useCap?: number | null;
+  /** The page's words; null or blank clears them. */
+  heading?: string | null;
+  message?: string | null;
+  /** The page's look, whole; null puts back every default. */
+  pageStyle?: PageStyle | null;
 }
 
 /** A link joined to its template, for the workspace-wide Sharing inventory.
  * The per-template dialog stays the editor; this row exists so an admin can
- * answer "what of ours is on the open internet right now" in one place. */
-export interface CompanyTemplateLink extends TemplateLink {
+ * answer "what of ours is on the open internet right now" in one place.
+ *
+ * Its page (migration 0053) is left out: the inventory reads the table
+ * directly and has no use for it, and leaving it out keeps Settings ›
+ * Sharing loading on a database that has not had 0053 yet. */
+export interface CompanyTemplateLink extends Omit<
+  TemplateLink,
+  "heading" | "message" | "pageStyle"
+> {
   templateId: string;
   templateName: string;
   /** The plaintext token, for Copy in Settings › Sharing (migration 0033).
@@ -1219,6 +1299,32 @@ export interface ImportIntentReport {
   modelMs: number;
 }
 
+/** One child of a stack an import proposes: a field by the Figma node it
+ * came from, or a stack proposed before it. */
+export type ImportedGroupChild =
+  | {
+      nodeId: string;
+      /** Auto width or auto height text in Figma (D3), which lands Free
+       * once the stack is kept. */
+      textSizing?: "free";
+    }
+  | { groupId: string };
+
+/** A stack a Figma import proposes from an auto layout frame (auto layout,
+ * Phase 2). Its children name Figma nodes or other proposed stacks and
+ * resolve to fieldKeys when the import lands (src/lib/figma/importGroups.ts),
+ * where the browser keeps it only when it moves nothing. Mirrors
+ * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts. */
+export interface ImportedLayoutGroup extends Omit<
+  LayoutGroup,
+  "children" | "mode" | "shrinkToFit"
+> {
+  mode: "stack";
+  children: ImportedGroupChild[];
+  /** The Figma frame it came from. */
+  sourceNodeId: string;
+}
+
 export interface DesignImportResult {
   backgroundUrl: string;
   canvasWidth: number;
@@ -1242,6 +1348,9 @@ export interface DesignImportResult {
   rationale?: Array<{ fieldKey: string; why: string }>;
   meta?: AutoBuildMeta;
   intent?: ImportIntentReport;
+  /** Stacks the frame's auto layout proposes. Absent from a function
+   * deployed before them, and then the import lands as it always did. */
+  suggestedGroups?: ImportedLayoutGroup[];
 }
 
 /** Element-level import: a single Figma layer (pasted as a link) becomes
@@ -1259,6 +1368,8 @@ export interface ElementImportResult {
   /** The pasted layer's name. */
   frameName?: string;
   intent?: ImportIntentReport;
+  /** Stacks the pasted layer's auto layout proposes, relative to its box. */
+  groups?: ImportedLayoutGroup[];
 }
 
 /** One paintable unit of a decomposed Figma frame (frame-relative, scale 1). */
