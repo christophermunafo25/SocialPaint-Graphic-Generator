@@ -13,9 +13,11 @@ import {
   roundPx,
   sameAspect,
   scaleFieldType,
+  scaleStackFrame,
   uniformOnlyReason,
   type RescaleWarning,
 } from "./rescale";
+import { syncFills } from "./stackSizing";
 
 /** Which third of the source canvas a coordinate fraction falls in — the
  * inferred intent of where a field sits. */
@@ -211,7 +213,7 @@ export function reflowTemplate(
     };
   });
 
-  const layoutGroups = draft.layoutGroups?.map((g): LayoutGroup => {
+  const scaledGroups = draft.layoutGroups?.map((g): LayoutGroup => {
     if (isFreeGroup(g)) {
       // Frame computed from children; these stored values are ignored but
       // kept consistent with the uniform scale.
@@ -221,6 +223,7 @@ export function reflowTemplate(
         y: roundPx(g.y * u),
         gap: roundPx(g.gap * u),
         crossSize: roundPx(g.crossSize * u),
+        ...scaleStackFrame(g, u, u),
       };
     }
     // Stack frame. Main axis: the stored coordinate IS the declared anchor
@@ -254,8 +257,11 @@ export function reflowTemplate(
       y: roundPx(vertical ? newMain : newCross),
       gap: roundPx(g.gap * u),
       crossSize: roundPx(g.crossSize * u),
+      ...scaleStackFrame(g, u, u),
     };
   });
+  // Fill lengths follow their parents again after the rounding.
+  const layoutGroups = scaledGroups && syncFills(scaledGroups);
 
   return {
     draft: {

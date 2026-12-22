@@ -1,0 +1,504 @@
+{
+  "name": "auto-layout-clip",
+  "kind": "synthetic",
+  "values": {},
+  "schema": {
+    "id": "auto-layout-clip",
+    "companyId": "fidelity",
+    "name": "Auto layout / clip content",
+    "description": "",
+    "category": "fixture",
+    "tags": [],
+    "status": "published",
+    "canvasWidth": 1080,
+    "canvasHeight": 1000,
+    "backgroundUrl": "",
+    "backgroundColor": "#F4F1EA",
+    "captionTemplate": "",
+    "createdAt": "2026-12-17T00:00:00.000Z",
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "fields": [
+      {
+        "id": "f-frame_a",
+        "fieldKey": "frame_a",
+        "label": "frame a",
+        "type": "shape",
+        "shape": "rect",
+        "x": 40,
+        "y": 40,
+        "width": 600,
+        "height": 240,
+        "colorHex": "#E2DBCC",
+        "static": true,
+        "zIndex": 0
+      },
+      {
+        "id": "f-a_1",
+        "fieldKey": "a_1",
+        "label": "a 1",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 200,
+        "height": 200,
+        "colorHex": "#1F3A5F",
+        "static": true,
+        "zIndex": 2,
+        "rotation": 15,
+        "cornerRadius": {
+          "tl": 12,
+          "tr": 12,
+          "br": 12,
+          "bl": 12
+        },
+        "effects": [
+          {
+            "type": "dropShadow",
+            "x": 0,
+            "y": 16,
+            "blur": 32,
+            "color": "#00000059"
+          }
+        ]
+      },
+      {
+        "id": "f-a_2",
+        "fieldKey": "a_2",
+        "label": "a 2",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 200,
+        "height": 120,
+        "colorHex": "#2F6F5E",
+        "static": true,
+        "zIndex": 2,
+        "rotation": -8,
+        "cornerRadius": {
+          "tl": 12,
+          "tr": 12,
+          "br": 12,
+          "bl": 12
+        }
+      },
+      {
+        "id": "f-a_3",
+        "fieldKey": "a_3",
+        "label": "a 3",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 260,
+        "height": 160,
+        "colorHex": "#C8553D",
+        "static": true,
+        "zIndex": 2,
+        "cornerRadius": {
+          "tl": 12,
+          "tr": 12,
+          "br": 12,
+          "bl": 12
+        }
+      },
+      {
+        "id": "f-frame_b",
+        "fieldKey": "frame_b",
+        "label": "frame b",
+        "type": "shape",
+        "shape": "rect",
+        "x": 700,
+        "y": 40,
+        "width": 300,
+        "height": 300,
+        "colorHex": "#E2DBCC",
+        "static": true,
+        "zIndex": 0
+      },
+      {
+        "id": "f-b_1",
+        "fieldKey": "b_1",
+        "label": "b 1",
+        "type": "shape",
+        "shape": "ellipse",
+        "x": 0,
+        "y": 0,
+        "width": 220,
+        "height": 120,
+        "colorHex": "#1F3A5F",
+        "static": true,
+        "zIndex": 2,
+        "rotation": 20,
+        "effects": [
+          {
+            "type": "dropShadow",
+            "x": 0,
+            "y": 16,
+            "blur": 32,
+            "color": "#00000059"
+          }
+        ]
+      },
+      {
+        "id": "f-b_2",
+        "fieldKey": "b_2",
+        "label": "b 2",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 160,
+        "height": 160,
+        "colorHex": "#D9A441",
+        "static": true,
+        "zIndex": 2,
+        "rotation": 45,
+        "cornerRadius": {
+          "tl": 16,
+          "tr": 16,
+          "br": 16,
+          "bl": 16
+        }
+      },
+      {
+        "id": "f-frame_c",
+        "fieldKey": "frame_c",
+        "label": "frame c",
+        "type": "shape",
+        "shape": "rect",
+        "x": 40,
+        "y": 360,
+        "width": 1000,
+        "height": 360,
+        "colorHex": "#E2DBCC",
+        "static": true,
+        "zIndex": 0
+      },
+      {
+        "id": "f-frame_c_inner",
+        "fieldKey": "frame_c_inner",
+        "label": "frame c inner",
+        "type": "shape",
+        "shape": "rect",
+        "x": 60,
+        "y": 380,
+        "width": 440,
+        "height": 180,
+        "colorHex": "#ECE6DA",
+        "static": true,
+        "zIndex": 1
+      },
+      {
+        "id": "f-c_1",
+        "fieldKey": "c_1",
+        "label": "c 1",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 160,
+        "height": 120,
+        "colorHex": "#1F3A5F",
+        "static": true,
+        "zIndex": 2,
+        "rotation": 10,
+        "cornerRadius": {
+          "tl": 10,
+          "tr": 10,
+          "br": 10,
+          "bl": 10
+        },
+        "effects": [
+          {
+            "type": "dropShadow",
+            "x": 0,
+            "y": 16,
+            "blur": 32,
+            "color": "#00000059"
+          }
+        ]
+      },
+      {
+        "id": "f-c_2",
+        "fieldKey": "c_2",
+        "label": "c 2",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 160,
+        "height": 210,
+        "colorHex": "#D9A441",
+        "static": true,
+        "zIndex": 2,
+        "rotation": -6,
+        "cornerRadius": {
+          "tl": 10,
+          "tr": 10,
+          "br": 10,
+          "bl": 10
+        }
+      },
+      {
+        "id": "f-c_3",
+        "fieldKey": "c_3",
+        "label": "c 3",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 300,
+        "height": 100,
+        "colorHex": "#C8553D",
+        "static": true,
+        "zIndex": 2,
+        "cornerRadius": {
+          "tl": 10,
+          "tr": 10,
+          "br": 10,
+          "bl": 10
+        }
+      },
+      {
+        "id": "f-c_4",
+        "fieldKey": "c_4",
+        "label": "c 4",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 1100,
+        "height": 80,
+        "colorHex": "#2F6F5E",
+        "static": true,
+        "zIndex": 2,
+        "rotation": 3,
+        "cornerRadius": {
+          "tl": 10,
+          "tr": 10,
+          "br": 10,
+          "bl": 10
+        }
+      },
+      {
+        "id": "f-frame_d",
+        "fieldKey": "frame_d",
+        "label": "frame d",
+        "type": "shape",
+        "shape": "rect",
+        "x": 40,
+        "y": 760,
+        "width": 1000,
+        "height": 200,
+        "colorHex": "#E2DBCC",
+        "static": true,
+        "zIndex": 0
+      },
+      {
+        "id": "f-d_1",
+        "fieldKey": "d_1",
+        "label": "d 1",
+        "type": "image",
+        "static": true,
+        "staticValue": "/test/fidelity/fixtures/feature-highlight/photo.png",
+        "objectFit": "cover",
+        "x": 0,
+        "y": 0,
+        "width": 260,
+        "height": 180,
+        "rotation": -8,
+        "cornerRadius": {
+          "tl": 12,
+          "tr": 12,
+          "br": 12,
+          "bl": 12
+        },
+        "zIndex": 2
+      },
+      {
+        "id": "f-d_2",
+        "fieldKey": "d_2",
+        "label": "d 2",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 200,
+        "height": 190,
+        "colorHex": "#1F3A5F",
+        "static": true,
+        "zIndex": 2,
+        "rotation": 6,
+        "cornerRadius": {
+          "tl": 16,
+          "tr": 16,
+          "br": 16,
+          "bl": 16
+        },
+        "effects": [
+          {
+            "type": "innerShadow",
+            "x": 0,
+            "y": 6,
+            "blur": 16,
+            "spread": 2,
+            "color": "#00000080"
+          }
+        ]
+      },
+      {
+        "id": "f-d_3",
+        "fieldKey": "d_3",
+        "label": "d 3",
+        "type": "shape",
+        "shape": "ellipse",
+        "x": 0,
+        "y": 0,
+        "width": 220,
+        "height": 260,
+        "colorHex": "#D9A441",
+        "static": true,
+        "zIndex": 2,
+        "opacity": 60
+      },
+      {
+        "id": "f-d_4",
+        "fieldKey": "d_4",
+        "label": "d 4",
+        "type": "shape",
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 120,
+        "colorHex": "#C8553D",
+        "static": true,
+        "zIndex": 2,
+        "cornerRadius": {
+          "tl": 12,
+          "tr": 12,
+          "br": 12,
+          "bl": 12
+        },
+        "effects": [
+          {
+            "type": "layerBlur",
+            "radius": 10
+          }
+        ]
+      }
+    ],
+    "layoutGroups": [
+      {
+        "id": "clip-a",
+        "name": "Clip, row",
+        "mode": "stack",
+        "gap": 24,
+        "anchor": "start",
+        "align": "center",
+        "x": 40,
+        "y": 40,
+        "crossSize": 240,
+        "direction": "horizontal",
+        "mainSize": 600,
+        "padding": {
+          "top": 24,
+          "right": 24,
+          "bottom": 24,
+          "left": 24
+        },
+        "clip": true,
+        "children": ["a_1", "a_2", "a_3"]
+      },
+      {
+        "id": "clip-b",
+        "name": "Clip, column",
+        "mode": "stack",
+        "gap": 16,
+        "anchor": "center",
+        "align": "center",
+        "x": 700,
+        "y": 190,
+        "crossSize": 300,
+        "direction": "vertical",
+        "mainSize": 300,
+        "padding": {
+          "top": 20,
+          "right": 20,
+          "bottom": 20,
+          "left": 20
+        },
+        "clip": true,
+        "children": ["b_1", "b_2"]
+      },
+      {
+        "id": "clip-c",
+        "name": "Clip, outer",
+        "mode": "stack",
+        "gap": 20,
+        "anchor": "start",
+        "align": "start",
+        "x": 40,
+        "y": 360,
+        "crossSize": 1000,
+        "direction": "vertical",
+        "mainSize": 360,
+        "padding": {
+          "top": 20,
+          "right": 20,
+          "bottom": 20,
+          "left": 20
+        },
+        "clip": true,
+        "children": ["group:clip-c-row", "c_4"]
+      },
+      {
+        "id": "clip-c-row",
+        "name": "Clip, inner row",
+        "mode": "stack",
+        "gap": 16,
+        "anchor": "start",
+        "align": "center",
+        "x": 0,
+        "y": 0,
+        "crossSize": 180,
+        "direction": "horizontal",
+        "mainSize": 440,
+        "padding": {
+          "top": 16,
+          "right": 16,
+          "bottom": 16,
+          "left": 16
+        },
+        "clip": true,
+        "children": ["c_1", "c_2", "c_3"]
+      },
+      {
+        "id": "clip-d",
+        "name": "Clip, effects",
+        "mode": "stack",
+        "gap": 24,
+        "anchor": "start",
+        "align": "center",
+        "x": 40,
+        "y": 760,
+        "crossSize": 200,
+        "direction": "horizontal",
+        "mainSize": 1000,
+        "padding": {
+          "top": 20,
+          "right": 20,
+          "bottom": 20,
+          "left": 20
+        },
+        "clip": true,
+        "children": ["d_1", "d_2", "d_3", "d_4"]
+      }
+    ]
+  },
+  "unsupported": [
+    "A stack frame paints nothing, so a shape under each one shows the frame its children clip to. A rotated child and its shadow clip with the rest, as in Figma. At the bottom a clipping row sits inside a clipping column, so its children clip to both frames, and a rotated bar wider than the column clips at the column's edges. The last row cuts a rotated photo, a shape with an inner shadow, a see-through ellipse at 60 opacity and a blurred shape that runs past the frame's end, so the older WebKit engine shows whether each still clips."
+  ]
+}

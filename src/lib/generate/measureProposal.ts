@@ -25,6 +25,7 @@ import {
   platePad,
   typesetFieldText,
   type LayoutOptions,
+  type LayoutResult,
 } from "../render/layout";
 import { plateRoom, type PlacedElement } from "../render/plateRoom";
 import { memberValue, withLineText } from "../templates/joinedLine";
@@ -80,36 +81,72 @@ function stackAxisOf(schema: MeasurableSchema, field: TemplateField): StackAxis 
   return group && !isFreeGroup(group) ? group.direction : undefined;
 }
 
-/** The room a plate outside a stack is held to (plateRoom), by field. */
-type Rooms = (field: TemplateField, fontSizePx: number) => number;
+/** How far a field paints past the left, top, right and bottom of its clip
+ * box, 0 where it stays inside. */
+type Sides = readonly [number, number, number, number];
+const INSIDE: Sides = [0, 0, 0, 0];
 
-/** The rooms of one template. They are read from the template as designed,
- * every field showing its placeholder or its fixed text, so a plate's room
- * belongs to the template and one field's value never moves another field's
- * room. The designed layout is computed on first use and once, so a
- * template with no plate outside a stack never pays for it. */
-function roomsOf(schema: MeasurableSchema, kit: BrandKit | null, measure: LineMeasurer): Rooms {
-  let designed: PlacedElement[] | undefined;
-  const known = new Map<string, number>();
-  return (field, fontSizePx) => {
-    const hit = known.get(field.id);
-    if (hit !== undefined) return hit;
-    if (!designed) {
-      const layout = computeLayout(schema, {}, kit, measure);
-      designed = schema.fields.flatMap((f) => {
-        const rect = layout.fieldRects.get(f.id);
+/** How far a field paints past each side of its clip box in one layout,
+ * turned the way it paints. A field no stack clips paints whole. */
+function cutOf(layout: LayoutResult, field: TemplateField): Sides {
+  const clip = layout.clipRects.get(field.id);
+  const r = layout.fieldRects.get(field.id);
+  if (!clip || !r) return INSIDE;
+  const rad = ((field.rotation ?? 0) * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const halfW = (r.width * cos + r.height * sin) / 2;
+  const halfH = (r.width * sin + r.height * cos) / 2;
+  const cx = r.x + r.width / 2;
+  const cy = r.y + r.height / 2;
+  return [
+    Math.max(0, clip.x - (cx - halfW)),
+    Math.max(0, clip.y - (cy - halfH)),
+    Math.max(0, cx + halfW - (clip.x + clip.width)),
+    Math.max(0, cy + halfH - (clip.y + clip.height)),
+  ];
+}
+
+/** What measuring reads from the template as designed, every field showing
+ * its placeholder or its fixed text, so it belongs to the template and one
+ * field's value never moves another field's reading. The designed layout
+ * is computed on first use and once, so a template that never asks never
+ * pays for it. */
+interface Designed {
+  /** The room a plate outside a stack is held to (plateRoom). */
+  room: (field: TemplateField, fontSizePx: number) => number;
+  /** How far the field paints past its clip box as designed. */
+  cut: (field: TemplateField) => Sides;
+}
+
+function designedOf(
+  schema: MeasurableSchema,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+): Designed {
+  let layout: LayoutResult | undefined;
+  const laid = () => (layout ??= computeLayout(schema, {}, kit, measure));
+  let placed: PlacedElement[] | undefined;
+  const rooms = new Map<string, number>();
+  return {
+    room: (field, fontSizePx) => {
+      const hit = rooms.get(field.id);
+      if (hit !== undefined) return hit;
+      placed ??= schema.fields.flatMap((f) => {
+        const rect = laid().fieldRects.get(f.id);
         return rect ? [{ id: f.id, type: f.type, rect }] : [];
       });
-    }
-    const room = plateRoom(
-      field,
-      fontSizePx,
-      designed.find((o) => o.id === field.id)?.rect,
-      designed,
-      { width: schema.canvasWidth, height: schema.canvasHeight },
-    );
-    known.set(field.id, room);
-    return room;
+      const room = plateRoom(
+        field,
+        fontSizePx,
+        placed.find((o) => o.id === field.id)?.rect,
+        placed,
+        { width: schema.canvasWidth, height: schema.canvasHeight },
+      );
+      rooms.set(field.id, room);
+      return room;
+    },
+    cut: (field) => cutOf(laid(), field),
   };
 }
 
@@ -134,7 +171,7 @@ function overflowsAlone(
   style: ResolvedFieldStyle,
   text: string,
   measure: LineMeasurer,
-  rooms: Rooms,
+  designed: Designed,
 ): boolean {
   const axis = stackAxisOf(schema, field);
   const singleLine = field.type !== "multiline";
@@ -154,7 +191,7 @@ function overflowsAlone(
             Math.max(1, field.width - pad.x),
             measure,
           ) + pad.y;
-      return extent > rooms(field, size) + SUBPIXEL_PX;
+      return extent > designed.room(field, size) + SUBPIXEL_PX;
     }
     if (singleLine) {
       return (
@@ -195,11 +232,46 @@ function containingGroups(schema: MeasurableSchema, fieldKey: string) {
   return groups.filter((g) => groupFieldKeys(g, groups).includes(fieldKey));
 }
 
-/** fitsInContext with the template's rooms already in hand, so a pass that
+/** Text a clipping stack can cut. Photos, shapes and icons it cuts are what
+ * Clip content is for. */
+const holdsCopy = (f: TemplateField): boolean =>
+  f.type === "text" || f.type === "multiline" || f.type === "select";
+
+/** The keys of every field in a stack that clips (Clip content) once it
+ * cuts off text, fixed or not, further than the template as designed does:
+ * that part of the copy would not paint. Text the design itself runs past
+ * the frame is the design's. Like a stack that runs off the canvas, any of
+ * its fields can make the room, so all of them answer for it. */
+function cutGroupKeys(
+  schema: MeasurableSchema,
+  layout: LayoutResult,
+  among: LayoutGroup[],
+  designed: Designed,
+): Set<string> {
+  const out = new Set<string>();
+  const clipping = among.filter((g) => g.clip && !isFreeGroup(g));
+  if (!clipping.length) return out;
+  const all = schema.layoutGroups ?? [];
+  const cut = new Set<string>();
+  for (const f of schema.fields) {
+    if (!holdsCopy(f)) continue;
+    const now = cutOf(layout, f);
+    if (now.every((d) => d <= SUBPIXEL_PX)) continue;
+    const was = designed.cut(f);
+    if (now.some((d, i) => d > was[i] + SUBPIXEL_PX)) cut.add(f.fieldKey);
+  }
+  for (const g of clipping) {
+    const keys = groupFieldKeys(g, all);
+    if (keys.some((k) => cut.has(k))) for (const k of keys) out.add(k);
+  }
+  return out;
+}
+
+/** fitsInContext with the template as designed already in hand, so a pass that
  * asks many times (a budget's search, every field of a proposal) lays the
  * template out as designed once. */
 function fitsWith(
-  rooms: Rooms,
+  designed: Designed,
   schema: MeasurableSchema,
   values: FieldValues,
   kit: BrandKit | null,
@@ -209,11 +281,14 @@ function fitsWith(
   text: string,
   opts: LayoutOptions,
 ): boolean {
-  if (overflowsAlone(schema, field, style, text, measure, rooms)) return false;
+  if (overflowsAlone(schema, field, style, text, measure, designed)) return false;
   const groups = containingGroups(schema, field.fieldKey);
   if (groups.length === 0) return true;
   const layout = computeLayout(schema, withLineText(field, values, text), kit, measure, opts);
-  return groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true);
+  return (
+    groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true) &&
+    cutGroupKeys(schema, layout, groups, designed).size === 0
+  );
 }
 
 /** Does this candidate text keep the field inside its box (for a plate
@@ -231,8 +306,8 @@ export function fitsInContext(
   text: string,
   opts: LayoutOptions,
 ): boolean {
-  const rooms = roomsOf(schema, kit, measure);
-  return fitsWith(rooms, schema, values, kit, measure, field, style, text, opts);
+  const designed = designedOf(schema, kit, measure);
+  return fitsWith(designed, schema, values, kit, measure, field, style, text, opts);
 }
 
 /** Safety margin on a measured budget: the repair writes DIFFERENT glyphs
@@ -240,9 +315,9 @@ export function fitsInContext(
  * model a limit that only the failed value's exact letters could meet. */
 export const BUDGET_MARGIN = 0.9;
 
-/** characterBudget with the template's rooms already in hand. */
+/** characterBudget with the template as designed already in hand. */
 function budgetWith(
-  rooms: Rooms,
+  designed: Designed,
   schema: MeasurableSchema,
   values: FieldValues,
   kit: BrandKit | null,
@@ -255,7 +330,7 @@ function budgetWith(
   const fits = (len: number) =>
     len === 0 ||
     fitsWith(
-      rooms,
+      designed,
       schema,
       values,
       kit,
@@ -290,8 +365,8 @@ export function characterBudget(
   value: string,
   opts: LayoutOptions = {},
 ): number {
-  const rooms = roomsOf(schema, kit, measure);
-  return budgetWith(rooms, schema, values, kit, measure, field, style, value, opts);
+  const designed = designedOf(schema, kit, measure);
+  return budgetWith(designed, schema, values, kit, measure, field, style, value, opts);
 }
 
 /** Measure one proposal's values against the real template. Covers filled,
@@ -309,13 +384,15 @@ export function measureProposal(
   // One layout pass with the full proposal: a stack that grows off the
   // canvas is an overflow even when every member fits its own box.
   const layout = computeLayout(schema, values, kit, measure, opts);
-  const rooms = roomsOf(schema, kit, measure);
+  const designed = designedOf(schema, kit, measure);
   const groups = schema.layoutGroups ?? [];
-  const overflowingGroupKeys = new Set(
-    groups
+  // A stack that clips cuts what runs past its frame, which counts the same.
+  const overflowingGroupKeys = new Set([
+    ...groups
       .filter((g) => layout.groupRects.get(g.id)?.overflows === true)
       .flatMap((g) => groupFieldKeys(g, groups)),
-  );
+    ...cutGroupKeys(schema, layout, groups, designed),
+  ]);
 
   const fields: FieldMeasurement[] = [];
   for (const field of schema.fields) {
@@ -328,7 +405,7 @@ export function measureProposal(
     const style = resolveFieldStyle(field, kit);
     let fit: FieldFit;
     if (
-      overflowsAlone(schema, field, style, value, measure, rooms) ||
+      overflowsAlone(schema, field, style, value, measure, designed) ||
       overflowingGroupKeys.has(field.fieldKey)
     ) {
       fit = "overflows";
@@ -347,7 +424,7 @@ export function measureProposal(
     const entry: FieldMeasurement = { fieldKey: field.fieldKey, label: field.label, fit, value };
     if (fit === "overflows") {
       entry.characterBudget = budgetWith(
-        rooms,
+        designed,
         schema,
         values,
         kit,
