@@ -12,6 +12,7 @@
 import type { FieldValues, TemplateField, TemplateSchema } from "../types";
 import { suggestFieldKey } from "../caption";
 import { defaultVariant, hasVariants } from "../templates/variants";
+import { withEntryFields } from "../templates/entryFields";
 
 /** The ColumnMap entry for a column that names the LOOK (variation) a row
  * renders in, rather than filling a field. A `$` can never appear in a
@@ -26,10 +27,14 @@ const VARIANT_HEADERS = new Set(["variant", "variation", "look", "colourway", "c
 
 /** The fields a CSV row can fill: member-editable, non-image, non-shape. A
  * static field paints its staticValue whatever a member enters, an image
- * cannot travel in a spreadsheet cell, and a shape is always static. */
+ * cannot travel in a spreadsheet cell, and a shape is always static. A
+ * joined line is filled entry by entry, a column each, as the fill form
+ * asks for it. */
 export function fillableFields(schema: Pick<TemplateSchema, "fields">): TemplateField[] {
-  return schema.fields.filter(
-    (f) => !f.static && (f.type === "text" || f.type === "multiline" || f.type === "select"),
+  return withEntryFields(
+    schema.fields.filter(
+      (f) => !f.static && (f.type === "text" || f.type === "multiline" || f.type === "select"),
+    ),
   );
 }
 
@@ -118,10 +123,11 @@ function starterCell(text: string): string {
 export function starterCsv(schema: Pick<TemplateSchema, "fields" | "variants">): string {
   const fields = fillableFields(schema);
   const cells = fields.map((f) => [starterCell(f.label), starterCell(f.placeholder ?? "")]);
-  // A template with several looks gets a "Look" column, pre-filled with the
-  // default's name, so the person sees where the choice goes.
+  // A template with several variations (looks in the schema) gets a
+  // "Variation" column, pre-filled with the default's name, so the person
+  // sees where the choice goes.
   if (hasVariants(schema)) {
-    cells.push(["Look", starterCell(defaultVariant(schema)?.name ?? "")]);
+    cells.push(["Variation", starterCell(defaultVariant(schema)?.name ?? "")]);
   }
   const header = cells.map((c) => c[0]).join(",");
   const row = cells.map((c) => c[1]).join(",");

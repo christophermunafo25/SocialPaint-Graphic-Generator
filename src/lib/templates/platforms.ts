@@ -1,4 +1,4 @@
-import { LayoutTemplate, Megaphone, Printer } from "lucide-react";
+import { GridIcon, MegaphoneIcon, PrintIcon } from "@/app/components/icons";
 import {
   EmailColor,
   EmailMark,
@@ -47,7 +47,7 @@ export interface Platform {
   Icon: PlatformIcon;
   /** The full-colour mark, where the brand has one. Optional on purpose: a
    *  platform without one (X and Threads are black marks; display, print,
-   *  and general are lucide outlines) degrades to the mono rendition. */
+   *  and general are icon-role outlines) degrades to the mono rendition. */
   ColorIcon?: PlatformIcon;
   /** The colour mark is an ACCENT rendition (Slime, Lapis) rather than the
    *  brand's own colour: Email and Website have no brand colour. Accents
@@ -70,7 +70,7 @@ export const PLATFORMS: Platform[] = [
   { id: "pinterest", label: "Pinterest", Icon: PinterestMono, ColorIcon: PinterestColor },
   { id: "threads", label: "Threads", Icon: ThreadsMono },
   { id: "email", label: "Email", Icon: EmailMark, ColorIcon: EmailColor, accentMark: true },
-  { id: "display", label: "Display ads", Icon: Megaphone },
+  { id: "display", label: "Display ads", Icon: MegaphoneIcon },
   {
     id: "web",
     label: "Web & Open Graph",
@@ -78,8 +78,8 @@ export const PLATFORMS: Platform[] = [
     ColorIcon: WebColor,
     accentMark: true,
   },
-  { id: "print", label: "Print", Icon: Printer },
-  { id: "general", label: "General", Icon: LayoutTemplate },
+  { id: "print", label: "Print", Icon: PrintIcon },
+  { id: "general", label: "General", Icon: GridIcon },
 ];
 
 const BY_ID = new Map(PLATFORMS.map((p) => [p.id, p]));

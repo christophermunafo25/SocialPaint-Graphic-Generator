@@ -5,11 +5,13 @@
 // The dividing line it enforces (Rule 1): Claude decides SEMANTICS, the
 // extractor owns GEOMETRY. Every x/y/width/height/rotation/fontSize/color/
 // align on a geometry path is copied verbatim from the extraction after the
-// model responds; the model contributes only the twelve semantic properties.
+// model responds; the model contributes only the semantic properties. Character limits are not among them: the browser measures those from real glyphs (import intent, Phase 1).
 // The one exception is the flat-image path, where no geometry exists and the
 // model's proposed boxes are clamped hard.
 
-import type { ExtractedElement, ExtractionResult } from "./extract.ts";
+import type { ExtractedElement, ExtractionResult, ImportedEffect } from "./extract.ts";
+import { plainCaption } from "./captionCopy.ts";
+import type { JoinedEntry } from "./joinedLine.ts";
 
 export type AutobuildSourceKind = "figma" | "canva" | "image";
 
@@ -23,7 +25,6 @@ export interface ProposedField {
   type: "text" | "multiline" | "image" | "select";
   options?: string[];
   static?: boolean;
-  maxLength?: number;
   placeholder?: string;
   typeStyleKey?: string;
   colorKey?: string;
@@ -74,6 +75,12 @@ export interface ValidatedField {
     center?: { x: number; y: number };
     radius?: { x: number; y: number };
   };
+  /** Shape fields: the stroke and depth the importer lifted with the node
+   * (brand-system Phase 4), copied from the extraction. */
+  strokeColor?: string;
+  strokeWidthPx?: number;
+  strokeAlign?: "center" | "outside";
+  effects?: ImportedEffect[];
   sourceNodeId?: string;
   x: number;
   y: number;
@@ -131,8 +138,8 @@ const FIELD_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
 const FIELD_TYPES = new Set(["text", "multiline", "image", "select"]);
 const MAX_ELEMENTS = 40;
 
-/** Slug a string into a valid, unique fieldKey. */
-function reslug(raw: string, taken: Set<string>): string {
+/** Slug a string into a valid, unique fieldKey, and take it. */
+export function reslug(raw: string, taken: Set<string>): string {
   const base =
     raw
       .toLowerCase()
@@ -145,6 +152,142 @@ function reslug(raw: string, taken: Set<string>): string {
   while (taken.has(key)) key = `${rooted}_${n++}`;
   taken.add(key);
   return key;
+}
+
+/** The template's own details, cleaned: lengths held, caption tags that name
+ * no field removed, and the caption held to the house copy rules. Shared by
+ * every route that asks the model. */
+export function sanitizeTemplate(
+  raw: unknown,
+  validKeys: Set<string>,
+  warnings: string[],
+): ProposedTemplate {
+  const t = (raw && typeof raw === "object" ? raw : {}) as Partial<ProposedTemplate>;
+  const caption = plainCaption(
+    (typeof t.captionTemplate === "string" ? t.captionTemplate : "").replace(
+      /\{([a-z][a-z0-9_]*)\}/g,
+      (tag, key: string) => {
+        if (validKeys.has(key)) return tag;
+        warnings.push(`Caption tag {${key}} doesn't match any field, so it was removed.`);
+        return "";
+      },
+    ),
+  );
+  return {
+    name: (typeof t.name === "string" && t.name.trim() ? t.name.trim() : "Untitled template").slice(
+      0,
+      80,
+    ),
+    description: typeof t.description === "string" ? t.description.trim().slice(0, 300) : "",
+    category: typeof t.category === "string" ? t.category.trim().slice(0, 60) : "",
+    tags: (Array.isArray(t.tags) ? t.tags : [])
+      .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+      .map((x) => x.trim().slice(0, 40))
+      .slice(0, 8),
+    captionTemplate: caption,
+  };
+}
+
+/** The model's reasons, kept only for fields that landed. */
+export function sanitizeRationale(
+  raw: unknown,
+  validKeys: Set<string>,
+): Array<{ fieldKey: string; why: string }> {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(
+      (r) =>
+        r &&
+        typeof r.fieldKey === "string" &&
+        typeof r.why === "string" &&
+        validKeys.has(r.fieldKey),
+    )
+    .map((r) => ({ fieldKey: r.fieldKey, why: r.why.slice(0, 200) }));
+}
+
+// ---------------------------------------------------------------------------
+// Joined lines: one text field a member fills in parts (templates/joinedLine).
+// A Figma import reads them from the layers (joinedLineImport.ts); the model
+// may only rename their entries, and what it says is checked here first.
+// ---------------------------------------------------------------------------
+
+/** The longest joiner a joined line takes. The builder's own are three
+ * characters at most (" · "). */
+export const MAX_JOINER = 5;
+/** The longest name an entry takes, as for a field's label. */
+export const MAX_ENTRY_LABEL = 60;
+
+/** Why a joined line can't land as it stands, or nothing when it can. It
+ * needs two or more entries, each with a name of 1 to MAX_ENTRY_LABEL
+ * characters and a key a merge tag can use that no other entry, its own
+ * line or anything in `taken` holds, and a joiner of at most MAX_JOINER
+ * characters on one line. */
+export function joinedLineProblems(
+  line: { fieldKey: string; entries?: unknown; joiner?: unknown },
+  taken: ReadonlySet<string>,
+): string[] {
+  const problems: string[] = [];
+  const entries: unknown[] = Array.isArray(line.entries) ? line.entries : [];
+  if (entries.length < 2) problems.push("a joined line needs two or more entries.");
+  const keys = new Set<string>([line.fieldKey]);
+  for (const raw of entries) {
+    const entry = (raw && typeof raw === "object" ? raw : {}) as { key?: unknown; label?: unknown };
+    const label = typeof entry.label === "string" ? entry.label.trim() : "";
+    if (!label || label.length > MAX_ENTRY_LABEL) {
+      problems.push(`an entry needs a name of 1 to ${MAX_ENTRY_LABEL} characters.`);
+    }
+    const key = typeof entry.key === "string" ? entry.key : "";
+    if (!FIELD_KEY_RE.test(key)) problems.push(`entry key "${key}" can't be a merge tag.`);
+    else if (keys.has(key) || taken.has(key)) problems.push(`entry key "${key}" is taken.`);
+    keys.add(key);
+  }
+  const joiner = line.joiner;
+  if (
+    joiner !== undefined &&
+    (typeof joiner !== "string" ||
+      joiner.length < 1 ||
+      joiner.length > MAX_JOINER ||
+      /[\r\n]/.test(joiner))
+  ) {
+    problems.push(`the joiner has to be 1 to ${MAX_JOINER} characters on one line.`);
+  }
+  return problems;
+}
+
+/** The model's names for a joined line's entries, applied where they pass.
+ * The answer names every entry, in order, or none of it is read: the model
+ * never adds, drops or reorders entries, and never changes the joiner or the
+ * copy. Which name goes with which entry is the model's word, as a field's
+ * label is. A name that is empty or longer than MAX_ENTRY_LABEL characters
+ * keeps the entry's own. A key is taken when a merge tag can use it and
+ * nothing in `taken` holds it; otherwise the entry keeps its own while that
+ * is free, and a clash is slugged afresh from the name. Every key given is
+ * added to `taken`. */
+export function renameLineEntries(
+  raw: unknown,
+  entries: readonly JoinedEntry[],
+  taken: Set<string>,
+): JoinedEntry[] {
+  const named: unknown[] = Array.isArray(raw) && raw.length === entries.length ? raw : [];
+  return entries.map((entry, i) => {
+    const said = (named[i] && typeof named[i] === "object" ? named[i] : {}) as {
+      label?: unknown;
+      key?: unknown;
+    };
+    const proposed = typeof said.label === "string" ? said.label.trim() : "";
+    const label = proposed && proposed.length <= MAX_ENTRY_LABEL ? proposed : entry.label;
+    const asked = typeof said.key === "string" ? said.key : "";
+    let key: string;
+    if (FIELD_KEY_RE.test(asked) && !taken.has(asked)) {
+      key = asked;
+      taken.add(key);
+    } else if (FIELD_KEY_RE.test(entry.key) && !taken.has(entry.key)) {
+      key = entry.key;
+      taken.add(key);
+    } else {
+      key = reslug(label, taken);
+    }
+    return { ...entry, label, key };
+  });
 }
 
 /** Copy geometry + typography from the extraction — never from the model. */
@@ -165,6 +308,10 @@ function geometryFrom(
     shape: el.shape,
     cornerRadius: el.cornerRadius,
     textGradient: el.textGradient,
+    strokeColor: el.strokeColor,
+    strokeWidthPx: el.strokeWidthPx,
+    strokeAlign: el.strokeAlign,
+    effects: el.effects,
     fontFamily: el.fontFamily,
     fontWeight: el.fontWeight,
     fontSizePx: el.fontSizePx,
@@ -284,11 +431,6 @@ export function validateProposal(
       }
     }
 
-    let maxLength =
-      typeof p.maxLength === "number" && Number.isFinite(p.maxLength)
-        ? Math.min(2000, Math.max(1, Math.round(p.maxLength)))
-        : undefined;
-
     const isStatic = p.static === true;
 
     // ---- geometry ----------------------------------------------------------
@@ -372,7 +514,6 @@ export function validateProposal(
         : undefined,
       // No required flag: requiredness is derived (see fieldRules.ts), so
       // the draft carries nothing for the legacy column to store.
-      maxLength: !isStatic && type !== "image" ? maxLength : undefined,
       typeStyleKey,
       ...(brandHex !== undefined ? { colorHex: brandHex } : {}),
       textSizing: type === "text" || type === "multiline" ? ("shrink" as const) : undefined,
@@ -445,41 +586,9 @@ export function validateProposal(
   if (errors.length > 0) throw new AutobuildValidationError(errors);
 
   // ---- template + caption --------------------------------------------------
-  const t = proposal.template ?? ({} as ProposedTemplate);
   const validKeys = new Set(fields.map((f) => f.fieldKey));
-  let caption = typeof t.captionTemplate === "string" ? t.captionTemplate : "";
-  caption = caption
-    .replace(/\{([a-z][a-z0-9_]*)\}/g, (tag, key: string) => {
-      if (validKeys.has(key)) return tag;
-      warnings.push(`Caption tag {${key}} doesn't match any field — removed.`);
-      return "";
-    })
-    .replace(/[ \t]{2,}/g, " ")
-    .trim();
-
-  const template: ProposedTemplate = {
-    name: (typeof t.name === "string" && t.name.trim() ? t.name.trim() : "Untitled template").slice(
-      0,
-      80,
-    ),
-    description: typeof t.description === "string" ? t.description.trim().slice(0, 300) : "",
-    category: typeof t.category === "string" ? t.category.trim().slice(0, 60) : "",
-    tags: (Array.isArray(t.tags) ? t.tags : [])
-      .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
-      .map((x) => x.trim().slice(0, 40))
-      .slice(0, 8),
-    captionTemplate: caption,
-  };
-
-  const rationale = (Array.isArray(proposal.rationale) ? proposal.rationale : [])
-    .filter(
-      (r) =>
-        r &&
-        typeof r.fieldKey === "string" &&
-        typeof r.why === "string" &&
-        validKeys.has(r.fieldKey),
-    )
-    .map((r) => ({ fieldKey: r.fieldKey, why: r.why.slice(0, 200) }));
+  const template = sanitizeTemplate(proposal.template, validKeys, warnings);
+  const rationale = sanitizeRationale(proposal.rationale, validKeys);
 
   return { fields, template, rationale, warnings };
 }

@@ -4,17 +4,21 @@ export interface SettingsSectionDef {
   key: SettingsSection;
   label: string;
   adminOnly: boolean;
+  /** 0 for the workspace's sections, 1 for Account and Advanced, which
+   * the nav sets 12 apart. */
+  group: 0 | 1;
 }
 
-/** The Settings rail, in the frames' order (Figma Settings 8:678). */
+/** The Settings nav (43:2732), in its order: the workspace's five, then
+ * Account and Advanced apart (`group` 1). */
 export const SETTINGS_SECTION_DEFS: readonly SettingsSectionDef[] = [
-  { key: "workspace", label: "Workspace", adminOnly: true },
-  { key: "people", label: "People", adminOnly: true },
-  { key: "integrations", label: "Integrations", adminOnly: true },
-  { key: "usage", label: "Plan & usage", adminOnly: true },
-  { key: "sharing", label: "Sharing", adminOnly: true },
-  { key: "account", label: "Account", adminOnly: false },
-  { key: "advanced", label: "Advanced", adminOnly: true },
+  { key: "workspace", label: "Workspace", adminOnly: true, group: 0 },
+  { key: "people", label: "People", adminOnly: true, group: 0 },
+  { key: "sharing", label: "Sharing", adminOnly: true, group: 0 },
+  { key: "integrations", label: "Integrations", adminOnly: true, group: 0 },
+  { key: "usage", label: "Plan and usage", adminOnly: true, group: 0 },
+  { key: "account", label: "Account", adminOnly: false, group: 1 },
+  { key: "advanced", label: "Advanced", adminOnly: true, group: 1 },
 ];
 
 /** Who is looking: their role, and whether they can switch workspaces
@@ -52,3 +56,8 @@ export function resolveSettingsSection(
   const visible = settingsSectionsFor(viewer);
   return visible.some((s) => s.key === requested) ? requested! : settingsFallback(viewer.role);
 }
+
+/** Each section's name, for the phone's header. */
+export const SETTINGS_SECTION_LABEL = Object.fromEntries(
+  SETTINGS_SECTION_DEFS.map((s) => [s.key, s.label]),
+) as Record<SettingsSection, string>;

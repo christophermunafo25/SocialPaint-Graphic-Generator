@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Lock } from "lucide-react";
+import { LockIcon } from "@/app/components/icons";
 import type { BrandTypeStyle, FontRef } from "@/lib/types";
 import { GOOGLE_FONTS, loadGoogleFonts } from "@/lib/render/fonts";
 import {
@@ -13,14 +13,14 @@ import {
 import { ruleSentences } from "@/lib/brand/resolveStyle";
 import { assignFontRole, type FontRole } from "@/lib/brand/fontRoles";
 import {
+  Badge,
   Button,
-  ChoiceChip,
+  Chip,
   Field,
   Input,
   RowContextMenu,
   RowMenu,
   Select,
-  Tag,
   type RowMenuGroup,
 } from "../../primitives";
 import { consumeAddFlow } from "./addFlow";
@@ -31,6 +31,7 @@ import {
   type useBrandBindings,
 } from "./kitPlumbing";
 import { AddSlot } from "./primitives/AddSlot";
+import { InlineEdit } from "./primitives/InlineEdit";
 
 type Bindings = ReturnType<typeof useBrandBindings>;
 
@@ -38,6 +39,12 @@ type Bindings = ReturnType<typeof useBrandBindings>;
 type ValueField = "size" | "lineHeight" | "tracking";
 
 const VALUE_ORDER: readonly ValueField[] = ["size", "lineHeight", "tracking"];
+/** Each value's label over it in the row (35:563). */
+const VALUE_LABEL: Record<ValueField, string> = {
+  size: "Size",
+  lineHeight: "Line",
+  tracking: "Tracking",
+};
 const VALUE_NAME: Record<ValueField, string> = {
   size: "size",
   lineHeight: "line height",
@@ -137,7 +144,7 @@ export function TypeStylesDetail({ brand, bindings }: { brand: BrandDraft; bindi
           />
         ))}
       </div>
-      <AddSlot label="Add style" onClick={addStyle} style={{ minHeight: 56 }} />
+      <AddSlot variant="row" label="Add style" onClick={addStyle} />
     </section>
   );
 }
@@ -234,54 +241,31 @@ function StyleRow({
   };
 
   const label = `More actions for ${s.name}`;
+  const faceLabel = `${s.font?.family ?? "Any face"}${s.weight ? ` · ${s.weight}` : ""}`;
   return (
     <div ref={rowRef} className="sp-bs-style" data-expanded={expanded || undefined}>
       <RowContextMenu groups={groups} label={label} disabled={renaming || editingValue !== null}>
         <div className="sp-bs-style__row">
-          {renaming ? (
-            <input
-              className="ui-reset ui-ring-none sp-bs-style__spec sp-bs-style__rename"
-              style={specimenStyle}
-              aria-label={`Rename ${s.name}`}
-              defaultValue={s.name}
-              autoFocus
-              onFocus={(e) => e.target.select()}
-              onBlur={(e) => {
-                const next = e.target.value.trim();
-                if (next && next !== s.name) update({ name: next });
-                setRenaming(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.currentTarget.blur();
-                  refocus(".sp-bs-style__row .ui-rowmenu");
-                } else if (e.key === "Escape") {
-                  e.currentTarget.value = s.name;
-                  setRenaming(false);
-                  refocus(".sp-bs-style__row .ui-rowmenu");
-                }
-              }}
-            />
-          ) : (
-            <span className="sp-bs-style__spec" style={specimenStyle}>
-              {s.name}
-            </span>
-          )}
-          <span className="t-body-xs sp-bs-style__face">
-            <span>
-              {s.font?.family ?? "Any face"}
-              {s.weight ? ` · ${s.weight}` : ""}
-            </span>
-            {s.useFor && <Tag>{ROLE_LABELS[s.useFor]}</Tag>}
+          <InlineEdit
+            value={s.name}
+            label={s.name}
+            className="sp-bs-style__spec"
+            rootClassName="sp-bs-style__name"
+            style={specimenStyle}
+            editing={renaming}
+            onEditingChange={setRenaming}
+            onSave={(next) => update({ name: next })}
+          />
+          <span className="t-body-s sp-bs-style__face">
+            <span title={faceLabel}>{faceLabel}</span>
+            {s.useFor && <Badge tone="neutral">{ROLE_LABELS[s.useFor]}</Badge>}
           </span>
-          <span className="t-body-s sp-bs-style__values">
+          <span className="sp-bs-style__values">
             {VALUE_ORDER.map((field, i) => (
-              <React.Fragment key={field}>
-                {i > 0 && (
-                  <span aria-hidden className="sp-bs-style__slash">
-                    /
-                  </span>
-                )}
+              <span key={field} className="sp-bs-style__metric">
+                <span aria-hidden className="t-caption-s sp-bs-style__metric-label">
+                  {VALUE_LABEL[field]}
+                </span>
                 {editingValue === field ? (
                   <ValueInput
                     field={field}
@@ -301,7 +285,7 @@ function StyleRow({
                 ) : (
                   <button
                     type="button"
-                    className="ui-reset ui-ring sp-bs-style__value"
+                    className="ui-reset ui-ring t-label-s sp-bs-style__value"
                     data-value={field}
                     data-auto={valueFor(field) === undefined || undefined}
                     aria-label={`${s.name} ${VALUE_NAME[field]}: ${displayFor(field)}`}
@@ -310,14 +294,14 @@ function StyleRow({
                     {displayFor(field)}
                   </button>
                 )}
-              </React.Fragment>
+              </span>
             ))}
           </span>
           <RowMenu groups={groups} label={label} />
         </div>
       </RowContextMenu>
       {blocked && !expanded && (
-        <p className="t-caption-s sp-bs-error-line sp-bs-style__blocked" role="alert">
+        <p className="t-caption-m sp-bs-error-line sp-bs-style__blocked" role="alert">
           {blocked}
         </p>
       )}
@@ -357,7 +341,7 @@ function cutLabel(style: FontStyle): string {
  * Every property of one style (13:11314): Name, Font, Weight (the cuts the
  * family ships, §9 D10), Color, Fixed size, Max characters, Letter spacing
  * and Line height on the Field primitive, then Use for (§9 D3), Always
- * uppercase and Shrink to fit the box as ChoiceChips, the rules the style
+ * uppercase and Shrink to fit the box as Chips, the rules the style
  * enforces, and Delete style (quiet: Undo brings it back) and Done.
  * "Not enforced" leaves a property for each template to set.
  */
@@ -459,7 +443,6 @@ function StyleEditor({
         <Field label="Font">
           <Select
             ariaLabel="Font"
-            size="lg"
             value={s.font ? `${s.font.source}:${s.font.family}` : NONE}
             options={fontOptions}
             onSelect={(v) => {
@@ -484,7 +467,6 @@ function StyleEditor({
         <Field label="Weight">
           <Select
             ariaLabel="Weight"
-            size="lg"
             value={s.weight === undefined ? NONE : styleKey(current)}
             options={weightOptions}
             onSelect={(v) => {
@@ -504,7 +486,6 @@ function StyleEditor({
         <Field label="Color">
           <Select
             ariaLabel="Color"
-            size="lg"
             value={s.colorKey ?? NONE}
             options={colorOptions}
             onSelect={(v) => update({ colorKey: v || undefined })}
@@ -547,43 +528,46 @@ function StyleEditor({
       </div>
 
       <div className="sp-bs-style__toggles">
-        <span id={useForId} className="t-label-xs sp-bs-style__toggle-label">
-          Use for
-        </span>
-        <div role="group" aria-labelledby={useForId} className="sp-bs-chips">
-          <ChoiceChip selected={!s.useFor} onClick={() => s.useFor && setRole(null)}>
-            None
-          </ChoiceChip>
-          {(["heading", "body"] as const).map((role) => (
-            <ChoiceChip
-              key={role}
-              selected={s.useFor === role}
-              onClick={() => s.useFor !== role && setRole(role)}
-            >
-              {ROLE_LABELS[role]}
-            </ChoiceChip>
-          ))}
+        <div className="sp-bs-style__toggle-group">
+          <span id={useForId} className="t-label-s sp-bs-style__toggle-label">
+            Use for
+          </span>
+          <div role="group" aria-labelledby={useForId} className="sp-bs-chips">
+            <Chip selected={!s.useFor} onClick={() => s.useFor && setRole(null)}>
+              None
+            </Chip>
+            {(["heading", "body"] as const).map((role) => (
+              <Chip
+                key={role}
+                selected={s.useFor === role}
+                onClick={() => s.useFor !== role && setRole(role)}
+              >
+                {ROLE_LABELS[role]}
+              </Chip>
+            ))}
+          </div>
         </div>
-        <span className="sp-bs-style__toggle-gap" aria-hidden />
-        <ChoiceChip
-          selected={!!s.uppercase}
-          onClick={() => update({ uppercase: s.uppercase ? undefined : true })}
-        >
-          Always uppercase
-        </ChoiceChip>
-        <ChoiceChip
-          selected={s.textSizing === "shrink"}
-          onClick={() => update({ textSizing: s.textSizing === "shrink" ? undefined : "shrink" })}
-        >
-          Shrink to fit the box
-        </ChoiceChip>
+        <div className="sp-bs-chips">
+          <Chip
+            selected={!!s.uppercase}
+            onClick={() => update({ uppercase: s.uppercase ? undefined : true })}
+          >
+            Always uppercase
+          </Chip>
+          <Chip
+            selected={s.textSizing === "shrink"}
+            onClick={() => update({ textSizing: s.textSizing === "shrink" ? undefined : "shrink" })}
+          >
+            Shrink to fit the box
+          </Chip>
+        </div>
       </div>
 
       {rules.length > 0 && (
         <div className="sp-bs-style__rules">
           {rules.map((r) => (
-            <p key={r} className="t-body-xs sp-bs-style__rule">
-              <Lock size={12} className="ui-icon" aria-hidden />
+            <p key={r} className="t-body-s sp-bs-style__rule">
+              <LockIcon size={14} className="ui-icon" aria-hidden />
               {r}
             </p>
           ))}
@@ -591,7 +575,7 @@ function StyleEditor({
       )}
 
       {blocked && (
-        <p className="t-caption-s sp-bs-error-line" role="alert">
+        <p className="t-caption-m sp-bs-error-line" role="alert">
           {blocked}
         </p>
       )}
@@ -599,7 +583,7 @@ function StyleEditor({
       <div className="sp-bs-style__foot">
         <button
           type="button"
-          className="ui-reset ui-ring t-label-xs sp-bs-quiet-action"
+          className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
           onClick={onDelete}
         >
           Delete style
@@ -632,7 +616,7 @@ function ValueInput({
 
   return (
     <Input
-      size="sm"
+      density="compact"
       className="sp-bs-style__value-input"
       aria-label={`Edit ${VALUE_NAME[field]}`}
       inputMode="decimal"

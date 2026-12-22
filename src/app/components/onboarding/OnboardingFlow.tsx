@@ -1,21 +1,21 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  BarChart3,
-  Book,
-  Box,
-  Building,
-  Calendar,
-  Ellipsis,
-  Globe,
-  MapPin,
-  Pencil,
-  Plus,
-  Sparkles,
-  User,
-  Users,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  BookIcon,
+  BoxIcon,
+  BuildingIcon,
+  CalendarIcon,
+  CloseIcon,
+  GenerateIcon,
+  GlobeIcon,
+  InsightsIcon,
+  MapPointIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  UserIcon,
+  UsersIcon,
+} from "@/app/components/icons";
+import type { IconComponent } from "@/app/components/icons";
 import type { Role, TemplateSchema } from "@/lib/types";
 import {
   EMPTY_ANSWERS,
@@ -58,50 +58,49 @@ import { PreAppShell } from "../PreAppShell";
 import { ColorControl } from "../ColorControl";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import {
+  Badge,
   Button,
   IconButton,
   Input,
   OptionCheckboxGroup,
   OptionRadioGroup,
-  PlatformLogo,
   Select,
-  Status,
   Upload,
   type OptionTileOption,
 } from "../primitives";
 import { AddColorButton, ProgressSegments, Question, WorkspacePreview } from "./pieces";
 import type { CreatedWorkspace, OnboardingServices } from "./services";
 
-const ROLE_ICON: Record<JobRole, LucideIcon> = {
-  marketing: Sparkles,
-  design: Pencil,
-  founder: Building,
-  people: Users,
-  events: Calendar,
-  sales: BarChart3,
-  agency: Box,
-  other: Ellipsis,
+const ROLE_ICON: Record<JobRole, IconComponent> = {
+  marketing: GenerateIcon,
+  design: PenIcon,
+  founder: BuildingIcon,
+  people: UsersIcon,
+  events: CalendarIcon,
+  sales: InsightsIcon,
+  agency: BoxIcon,
+  other: MoreIcon,
 };
-const SETUP_ICON: Record<SetupFor, LucideIcon> = {
-  company: Building,
-  clients: Box,
-  locations: MapPin,
-  just_me: User,
+const SETUP_ICON: Record<SetupFor, IconComponent> = {
+  company: BuildingIcon,
+  clients: BoxIcon,
+  locations: MapPointIcon,
+  just_me: UserIcon,
 };
-const FIRST_UP_ICON: Record<FirstUp, LucideIcon> = {
-  hiring: Users,
-  events: Calendar,
-  speakers: Sparkles,
-  product: Box,
-  stories: Book,
-  team: User,
-  webinars: Globe,
-  other: Ellipsis,
+const FIRST_UP_ICON: Record<FirstUp, IconComponent> = {
+  hiring: UsersIcon,
+  events: CalendarIcon,
+  speakers: GenerateIcon,
+  product: BoxIcon,
+  stories: BookIcon,
+  team: UserIcon,
+  webinars: GlobeIcon,
+  other: MoreIcon,
 };
 
 const options = <T extends string>(
   labels: Record<T, string>,
-  icons?: Record<T, LucideIcon>,
+  icons?: Record<T, IconComponent>,
 ): OptionTileOption<T>[] =>
   (Object.keys(labels) as T[]).map((value) => ({
     value,
@@ -121,7 +120,7 @@ const PLATFORM_OPTIONS: OptionTileOption<PostPlatform>[] = (
 ).map((value) => ({
   value,
   label: POST_PLATFORMS[value],
-  icon: <PlatformLogo platform={value} size={16} />,
+  platform: value,
 }));
 const HEARD_OPTIONS = HEARD_FROM.map((h) => ({ value: h, label: h }));
 const FONT_OPTIONS = (extra: string[]) =>
@@ -481,18 +480,20 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             ariaLabel={`${c.name}, ${c.hex}`}
             swatchStyle={
               shape === "dot"
-                ? { width: 40, height: 40, borderRadius: "var(--radius-pill)" }
-                : { width: "100%", height: 48, borderRadius: "var(--radius-control)" }
+                ? { width: 40, height: 40, borderRadius: "var(--radius-full)" }
+                : { width: "100%", height: 48, borderRadius: "var(--radius-sm)" }
             }
           />
-          {shape === "card" && <span className="t-mono-s sp-onb-muted">{c.hex.toUpperCase()}</span>}
+          {shape === "card" && (
+            <span className="t-caption-m tabular-nums sp-onb-muted">{c.hex.toUpperCase()}</span>
+          )}
           <button
             type="button"
             className="ui-reset ui-ring sp-onb-dot__remove"
             aria-label={`Remove ${c.name}`}
             onClick={() => editBrand({ colors: brand.colors.filter((_, j) => j !== i) })}
           >
-            <X size={12} className="ui-icon" aria-hidden />
+            <CloseIcon size={12} className="ui-icon" aria-hidden />
           </button>
         </span>
       ))}
@@ -508,7 +509,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
   );
 
   const fontSelects = (labelled: boolean) => (
-    <div className="sp-onb-fonts">
+    <div className="sp-onb-fonts" data-cards={labelled || undefined}>
       <FontPick
         role="Headings"
         label="Heading font"
@@ -548,6 +549,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
               errorId={`${ids.name}-e`}
             >
               <Input
+                density="default"
                 id={ids.name}
                 value={answers.name}
                 autoComplete="name"
@@ -568,6 +570,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-invalid={!!errors.role || undefined}
                 aria-describedby={errors.role ? `${ids.role}-e` : undefined}
                 layout="grid"
+                stacked
                 options={ROLE_OPTIONS}
                 value={answers.role}
                 onChange={(v) => set("role", v)}
@@ -582,7 +585,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
       break;
 
     case "setupFor":
-      title = "Who are you setting SocialPaint up for?";
+      title = "Who are you setting this account up for?";
       onSubmit = () => check("setupFor") && go("team");
       body = (
         <>
@@ -593,6 +596,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-invalid={!!errors.setupFor || undefined}
                 aria-describedby={errors.setupFor ? `${ids.role}-s` : undefined}
                 layout="full"
+                stacked
                 options={SETUP_OPTIONS}
                 value={answers.setupFor}
                 onChange={(v) => set("setupFor", v)}
@@ -601,7 +605,8 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="How did you hear about SocialPaint?" labelId={ids.heard}>
               <Select
                 ariaLabel="How did you hear about SocialPaint?"
-                size="lg"
+                className="sp-onb-select"
+                density="default"
                 placeholder="Choose one"
                 value={answers.heardFrom}
                 options={HEARD_OPTIONS}
@@ -632,6 +637,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
               errorId={`${ids.company}-e`}
             >
               <Input
+                density="default"
                 id={ids.company}
                 value={answers.companyName}
                 autoComplete="organization"
@@ -651,7 +657,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                 aria-labelledby={ids.size}
                 aria-invalid={!!errors.teamSize || undefined}
                 aria-describedby={errors.teamSize ? `${ids.size}-e` : undefined}
-                layout="hug"
+                layout="chips"
                 options={SIZE_OPTIONS}
                 value={answers.teamSize}
                 onChange={(v: TeamSize) => set("teamSize", v)}
@@ -660,7 +666,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="Who will be making graphics?" labelId={ids.makers}>
               <OptionCheckboxGroup
                 aria-labelledby={ids.makers}
-                layout="hug"
+                layout="chips"
                 options={MAKER_OPTIONS}
                 values={answers.makers}
                 onChange={(v: Maker[]) => set("makers", v)}
@@ -692,6 +698,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <OptionCheckboxGroup
               aria-labelledby={titleId}
               layout="grid"
+              stacked
               options={FIRST_UP_OPTIONS}
               values={answers.firstUp}
               onChange={(v: FirstUp[]) => set("firstUp", v)}
@@ -699,7 +706,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             <Question label="Where do you post the most?" labelId={ids.platforms}>
               <OptionCheckboxGroup
                 aria-labelledby={ids.platforms}
-                layout="hug"
+                layout="chips"
                 options={PLATFORM_OPTIONS}
                 values={answers.platforms}
                 onChange={(v: PostPlatform[]) => set("platforms", v)}
@@ -729,6 +736,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
               errorId={`${ids.website}-e`}
             >
               <Input
+                density="default"
                 id={ids.website}
                 value={answers.website}
                 autoComplete="url"
@@ -760,8 +768,8 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
       onSubmit = () => go("brand");
       body = (
         <>
-          {pullNote && <p className="t-body-s sp-onb-muted sp-onb-note">{pullNote}</p>}
-          <div className="sp-onb-questions" data-dense>
+          {pullNote && <p className="t-body-m sp-onb-muted sp-onb-note">{pullNote}</p>}
+          <div className="sp-onb-questions">
             <Question label="What does your logo look like?" labelId={ids.logo}>
               <Upload
                 placeholder="Upload your logo"
@@ -806,7 +814,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
       onSubmit = () => void confirmBrand();
       body = (
         <>
-          <div className="sp-onb-questions" data-dense>
+          <div className="sp-onb-questions">
             <Question label="Logos" labelId={ids.logo}>
               {brand.logoPreview ? (
                 <div className="sp-onb-logos">
@@ -837,7 +845,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
             </Question>
           </div>
           {failure && (
-            <p className="t-caption-s sp-onb-failure" role="alert">
+            <p className="t-caption-m sp-onb-failure" role="alert">
               {failure}
             </p>
           )}
@@ -863,6 +871,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                   <div key={row.id} className="sp-onb-invite">
                     <div className="sp-onb-invite__row">
                       <Input
+                        density="default"
                         type="email"
                         value={row.email}
                         aria-label={`Email ${i + 1}`}
@@ -881,7 +890,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                       />
                       <Select
                         ariaLabel={`Role for email ${i + 1}`}
-                        size="lg"
+                        density="default"
                         className="sp-onb-invite__role"
                         value={row.role}
                         options={ROLE_CHOICES}
@@ -893,7 +902,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                       />
                       {i > 0 && (
                         <IconButton
-                          icon={X}
+                          icon={CloseIcon}
                           label={`Remove email ${i + 1}`}
                           onClick={() => setInvites((rows) => rows.filter((r) => r.id !== row.id))}
                         />
@@ -902,7 +911,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                     {row.error && (
                       <p
                         id={`${ids.invites}-${row.id}`}
-                        className="t-caption-s sp-onb-question__error"
+                        className="t-caption-m sp-onb-question__error"
                       >
                         {row.error}
                       </p>
@@ -912,9 +921,9 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
               </div>
               {invites.length < MAX_INVITES && (
                 <Button
-                  kind="neutralOnPage"
+                  kind="neutral"
                   size="sm"
-                  icon={Plus}
+                  icon={PlusIcon}
                   className="sp-onb-add-invite"
                   onClick={() =>
                     setInvites((rows) => [
@@ -964,14 +973,14 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
                     <span className="sp-onb-starter__thumb">
                       <TemplateThumbnail template={t} brandKit={created?.kit ?? null} />
                     </span>
-                    <span className="t-label-s">{t.name}</span>
+                    <span className="t-label-s sp-onb-starter__name">{t.name}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
           {failure && (
-            <p className="t-caption-s sp-onb-failure" role="alert">
+            <p className="t-caption-m sp-onb-failure" role="alert">
               {failure}
             </p>
           )}
@@ -988,7 +997,6 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
 
   return (
     <PreAppShell width="wide" panel={<WorkspacePreview state={preview} />}>
-      {progress && <ProgressSegments done={progress.done} total={progress.total} />}
       <h1 ref={titleRef} id={titleId} tabIndex={-1} className="t-title-page sp-onb-title">
         {title}
       </h1>
@@ -1003,6 +1011,7 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
       >
         {body}
       </form>
+      {progress && <ProgressSegments done={progress.done} total={progress.total} />}
     </PreAppShell>
   );
 }
@@ -1042,7 +1051,7 @@ function PullRow({ label, status }: { label: string; status: PullStatus }) {
   return (
     <li className="sp-onb-pull__row" data-status={status}>
       <span className="t-label-m sp-onb-pull__label">{label}</span>
-      <Status tone={tone}>{word}</Status>
+      <Badge tone={tone}>{word}</Badge>
     </li>
   );
 }
@@ -1069,7 +1078,7 @@ function FontPick({
   const select = (
     <Select
       ariaLabel={label}
-      size="lg"
+      density="default"
       placeholder={placeholder}
       value={value}
       options={options}
@@ -1080,12 +1089,13 @@ function FontPick({
   return (
     <div className="sp-onb-font-card">
       {/* The brand's own face (content, PHASE-9 §9 D3) on the title step. */}
+      {/* eslint-disable-next-line no-restricted-syntax -- the tenant's font is content */}
       <span className="t-title-page" style={{ fontFamily: value }} aria-hidden>
         Aa
       </span>
       <span className="sp-onb-font-card__text">
         {select}
-        <span className="t-caption-s sp-onb-muted">{role}</span>
+        <span className="t-caption-m sp-onb-muted">{role}</span>
       </span>
     </div>
   );

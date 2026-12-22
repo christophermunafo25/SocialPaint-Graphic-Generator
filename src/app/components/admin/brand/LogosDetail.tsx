@@ -13,14 +13,15 @@ import {
   type LogoSurface,
 } from "./kitOps";
 import type { BrandDraft } from "./kitPlumbing";
-import { Button, ChoiceChip, Input, PreviewOverlay, SegmentedControl, Tag } from "../../primitives";
+import { Button, Chip, Input, SegmentedControl, Tag } from "../../primitives";
 import { AddSlot } from "./primitives/AddSlot";
+import { AssetCard } from "./primitives/AssetCard";
 import { useInPlaceEdit, type InPlaceEdit } from "./primitives/useInPlaceEdit";
 
 const SURFACE_LABELS: Record<LogoSurface, string> = { dark: "Dark", light: "Light" };
 
 /** The Logos page (13:10014): a surface filter in the URL, four columns of
- * proof-plate cards with the edit overlay (PHASE-6 §9 D8), per-surface
+ * Asset cards (35:485) on their proof plates, per-surface
  * primaries, everything edited in place on the card (13:10150) and
  * autosaved; Done closes (§9 D2). */
 export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: LogoSurface }) {
@@ -89,7 +90,7 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
         className="sp-bs-logos-filter"
       />
 
-      <div className="sp-bs-logos">
+      <div className="sp-bs-assets" role="region" aria-label="Logos">
         {filtered.map((a) =>
           a.id === edit.editingId ? (
             <LogoEditingCard
@@ -101,30 +102,28 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
               primaryFor={primaryFor}
             />
           ) : (
-            <button
+            <AssetCard
               key={a.id}
-              type="button"
-              className="ui-reset ui-ring sp-bs-logo"
+              as="button"
+              kind="logo"
               aria-label={`Edit ${a.name}`}
               data-edit-item={a.id}
               onClick={() => edit.start(a.id)}
-            >
-              <PreviewOverlay decorative className="sp-bs-logo__plate">
-                <LogoPlate asset={a} />
-              </PreviewOverlay>
-              <span className="sp-bs-logo__meta">
-                <span className="t-label-l sp-bs-logo__name">{a.name}</span>
-                <span className="sp-bs-logo__tags">
-                  {isPrimary(a) && <Tag>Primary</Tag>}
+              preview={<LogoPlate asset={a} />}
+              name={<span className="t-label-m sp-bs-asset__name">{a.name}</span>}
+              detail={
+                <span className="sp-bs-asset__tags">
                   {logoSurfaces(a).map((s) => (
                     <Tag key={s}>{SURFACE_LABELS[s]}</Tag>
                   ))}
+                  {isPrimary(a) && <Tag>Primary</Tag>}
                 </span>
-              </span>
-            </button>
+              }
+            />
           ),
         )}
         <AddSlot
+          variant="tile"
           label="Add logo"
           detail="SVG or PNG"
           accept="image/*"
@@ -132,7 +131,6 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
           onFiles={(files) => {
             for (const f of files) void uploadRef.current(f);
           }}
-          style={{ minHeight: 213 }}
         />
       </div>
       {/* The setup strip's "Upload logo" opens the picker straight away. */}
@@ -154,7 +152,8 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
 }
 
 /** The proof plate: one half per surface the logo shows on, each on its
- * fixed ground, which never inverts with the theme. */
+ * fixed ground (plate/light, plate/dark), which never inverts with the
+ * theme. */
 function LogoPlate({ asset }: { asset: BrandAsset }) {
   return (
     <span className="sp-bs-plate">
@@ -177,7 +176,7 @@ interface LogoEditingProps {
 
 function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingProps) {
   const { company, draft, commit, refresh, setError } = brand;
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
   const [name, setName] = useState(asset.name);
   const [note, setNote] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -289,11 +288,11 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
   };
 
   return (
-    <div
+    <AssetCard
       ref={rootRef}
+      kind="logo"
       role="group"
       aria-label={`Edit ${asset.name}`}
-      className="sp-bs-logo"
       data-editing
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -301,14 +300,10 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
           edit.cancel();
         }
       }}
+      preview={<LogoPlate asset={asset} />}
     >
-      <span className="sp-bs-logo__plate">
-        <LogoPlate asset={asset} />
-      </span>
-
       <div className="sp-bs-logo__fields">
         <Input
-          size="sm"
           aria-label="Logo name"
           value={name}
           autoFocus
@@ -318,47 +313,47 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
         />
 
         <div className="sp-bs-choice-row">
-          <span id={`${asset.id}-show`} className="t-label-xs sp-bs-choice-row__label">
+          <span id={`${asset.id}-show`} className="t-label-s sp-bs-choice-row__label">
             Show on
           </span>
           <div role="group" aria-labelledby={`${asset.id}-show`} className="sp-bs-chips">
             {(["dark", "light"] as const).map((s) => (
-              <ChoiceChip
+              <Chip
                 key={s}
                 selected={surfaces.includes(s)}
                 onClick={() => void toggleSurface(s, !surfaces.includes(s))}
               >
                 {SURFACE_LABELS[s]}
-              </ChoiceChip>
+              </Chip>
             ))}
           </div>
           {note && (
-            <p className="t-caption-s sp-bs-note" role="status">
+            <p className="t-caption-m sp-bs-note" role="status">
               {note}
             </p>
           )}
         </div>
 
         <div className="sp-bs-choice-row">
-          <span id={`${asset.id}-primary`} className="t-label-xs sp-bs-choice-row__label">
+          <span id={`${asset.id}-primary`} className="t-label-s sp-bs-choice-row__label">
             Primary
           </span>
           <div role="group" aria-labelledby={`${asset.id}-primary`} className="sp-bs-chips">
             {(["dark", "light"] as const).map((s) => (
-              <ChoiceChip
+              <Chip
                 key={s}
                 selected={primaryFor(s) === asset.id}
                 disabled={!surfaces.includes(s)}
                 onClick={() => primaryFor(s) !== asset.id && makePrimary(s)}
               >
                 On {s}
-              </ChoiceChip>
+              </Chip>
             ))}
           </div>
         </div>
 
         {blocked && (
-          <p className="t-caption-s sp-bs-error-line" role="alert">
+          <p className="t-caption-m sp-bs-error-line" role="alert">
             {blocked}
           </p>
         )}
@@ -367,7 +362,7 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
           {/* The file goes, and Undo can't bring it back: red (§9 D6). */}
           <button
             type="button"
-            className="ui-reset ui-ring t-label-xs sp-bs-quiet-action"
+            className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
             data-destructive
             onClick={() => void remove()}
           >
@@ -378,6 +373,6 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
           </Button>
         </div>
       </div>
-    </div>
+    </AssetCard>
   );
 }

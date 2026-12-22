@@ -7,61 +7,56 @@
    layer), not colours.
    ========================================================================== */
 
-/* ── The library (13:5776, 13:6310, 13:6511) ─────────────────────────────── */
+/* ── The library (new brand: 2308:4, platform filter 2308:538, search
+   2308:739) ───────────────────────────────────────────────────────────────── */
 
-/* The filter bar pins under the app chrome as the page scrolls. Flat at
-   rest; pinned, the page's own ground runs behind it and fades out 24
-   below, so cards scroll under it without meeting an edge. The sentinel
-   above it tells the page when it has pinned. */
-.sp-lib-sentinel {
-  height: 1px;
-  margin-top: -1px;
-}
+/* The filter bar scrolls with the page (CJ, 2026-11-16: nothing sticks).
+   The search button, then the chips, 8 apart, in a 40 row, the height of
+   Insights' filters (CJ, 2026-12-15, replacing the 32 row of 2026-11-25). */
 .sp-lib-filterbar {
-  position: sticky;
-  top: var(--chrome-top);
-  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
-  min-height: 56px;
+  gap: var(--space-8);
+  min-height: var(--size-control-lg);
 }
-.sp-lib-filterbar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--space-md));
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--surface-page) 70%, transparent);
-  opacity: 0;
+/* The chips here match Insights' filter Selects: 40 tall, 16 in from the
+   edge. The mark and its Label/S stay as they are. */
+.sp-lib-filterbar .ui-platform-chip {
+  height: var(--size-control-lg);
+  padding: 0 var(--space-16);
 }
-.sp-lib-filterbar[data-pinned]::before {
-  opacity: 1;
-}
+/* The search (50:62) at Medium, raised to a 40 square to match the chips;
+   open it is still the 280 field. */
 .sp-lib-search {
   flex: none;
   display: flex;
 }
+.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"] {
+  height: var(--size-control-lg);
+}
+.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"]:not(.ui-search--open) {
+  width: var(--size-control-lg);
+}
 
-/* A rail that scrolls sideways and fades out at its right edge over 96 to
-   the page (13:5978), the fade gone once the end is in view. The chips'
-   rail and the shelves' rails share it. */
+/* A rail that scrolls sideways. The chips' rail fades out at its right
+   edge to the page, the fade gone once the end is in view: 72 (2308:4).
+   A shelf's rail has no fade (CJ, 2026-12-17). */
 .sp-lib-rail {
   position: relative;
   min-width: 0;
 }
-.sp-lib-rail::after {
+.sp-lib-chips::after {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: var(--space-3xl);
+  width: 72px;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(to right, transparent, var(--surface-page));
+  background: linear-gradient(to right, transparent, var(--surface-shell));
 }
-.sp-lib-rail[data-at-end]::after {
+.sp-lib-chips[data-at-end]::after {
   opacity: 0;
 }
 .sp-lib-rail__track {
@@ -73,182 +68,122 @@
   display: none;
 }
 
-/* The chips' rail: the focus ring's room inside the scroller on every side
-   (a scroller clips), cancelled by the rail's margins, so the chips sit
-   exactly where they are drawn. */
+/* The chips' rail: room inside the scroller for the focus ring (a
+   scroller clips it), 12 above, below and at the end,
+   and 8 at the start, where the search button sits 8 away. The rail's
+   margins give it back, so the chips sit exactly where they are drawn and
+   the fade ends at the content's edge. */
 .sp-lib-chips {
   flex: 1;
-  margin: -4px;
+  margin: calc(-1 * var(--space-12)) 0 calc(-1 * var(--space-12)) calc(-1 * var(--space-8));
 }
 .sp-lib-chips__track {
   align-items: center;
-  gap: var(--space-2xs);
-  padding: 4px;
-  scroll-padding-inline: 4px;
-}
-/* Today's chip size (CJ, 2026-10-04), over the frame's hugging 50: 48 tall
-   on a 152 floor, the chevron at the far right. A label that needs more
-   grows the chip by that much. The search square matches its height. */
-.sp-lib-chips .ui-platform-chip {
-  flex: none;
-  box-sizing: border-box;
-  min-width: 152px;
-  height: 48px;
-  padding: 0 var(--space-xs) 0 var(--space-2xs);
-  gap: var(--space-2xs);
-}
-.sp-lib-chips .ui-platform-chip__chevron {
-  margin-left: auto;
-}
-.sp-lib-search .ui-search:not(.ui-search--open) {
-  width: 48px;
-  height: 48px;
-}
-.sp-lib-search .ui-search--open {
-  height: 48px;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-8);
+  scroll-padding-inline: var(--space-8) var(--space-12);
 }
 
 /* The page under the filter bar: 40 down to the first shelf (16 + 24),
-   then 32 between shelves, 24 between a platform's groups and 28 between
-   a search's (PHASE-4.md §8). */
+   then 48 between shelves and groups, so each starts with room rather than
+   size (spacing audit finding 2, CJ, 2026-12-12), and 32 from a result
+   line to its first group. */
+/* The body names two values its code reads too (useCardsPerRow): the gap
+   between a shelf's cards, and the side gutter its rows take where the
+   page bleeds to the screen's edge. */
 .sp-lib-body {
+  --_shelf-gap: var(--space-16);
+  --_lib-gutter: 0px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding-top: 40px;
-}
-.sp-lib-body[data-state="platform"] {
-  gap: var(--space-md);
-}
-.sp-lib-body[data-state="search"] {
-  gap: 28px; /* as drawn (13:6635) */
+  gap: var(--space-48);
+  padding-top: var(--space-40);
 }
 
-/* A shelf: its header 32 tall, 16 above the rail. */
+/* A shelf (6010:2084): its header, 28 tall and 8 in from the content's
+   sides, the title in Title/Group (18 since D16) on text/primary (darkest in Light,
+   lightest in Dark; CJ, 2026-11-25, from a BYQ reference) with View all at
+   its end, 16 above the rail. */
 .sp-lib-shelf {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-16);
   min-width: 0;
 }
+/* The shelf's Section heading (18:238). The title sits 8 in, over the
+   cards' previews; the row's end has no inset, so View all, pulled by its
+   own padding, ends on the content edge (premium polish D19). */
 .sp-lib-shelf__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  min-height: 32px;
-  padding-left: var(--space-3xs);
-  color: var(--text-strong);
+  padding-inline: var(--space-8) 0;
 }
-.sp-lib-shelf__header > h2 {
-  margin: 0;
-}
-/* "View all": a text link, 32 tall, underlined (13:5921). */
-.sp-lib-link {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 var(--space-2xs);
-  border-radius: var(--radius-control);
-  color: var(--text-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-}
-/* Exactly --shelf-visible cards fill the rail before it scrolls (CJ,
-   2026-10-04: today's sizes, over the frame's fixed 302 with a fourth cut
-   by the fade): three across at laptop widths, four from 1800, two and a
-   bit on a phone. The width is derived from the rail's own gap, so the
-   two can never drift. The track pads for the cards' shadow and the
-   focus ring (a scroller clips both) and the rail steps back by as much,
-   as the chips' rail does, so the fade ends where the cards are clipped. */
+/* The rail: cards 302 wide and 16 apart. It reaches through the page's
+   gutters on both sides, so a scrolled card is cut at the Sidebar and the
+   window's edge rather than at the content's edge (CJ, 2026-12-17). The
+   track gives the gutters back as padding, so the cards still start on the
+   content's edge, and keeps 12 above and below for the cards' focus ring
+   (a scroller clips it), the rail stepping back by as much. */
 .sp-lib-shelf > .sp-lib-rail {
-  margin: -4px -4px calc(-1 * var(--space-sm));
+  margin: calc(-1 * var(--space-12)) calc(-1 * var(--page-pad));
 }
 .sp-lib-shelf__track {
-  --shelf-visible: 1.15;
-  --shelf-gap: var(--space-sm);
-  gap: var(--shelf-gap);
-  padding: 4px 4px var(--space-sm);
-  scroll-padding-inline: 4px;
+  gap: var(--_shelf-gap, var(--space-16));
+  padding: var(--space-12) var(--page-pad);
+  scroll-padding-inline: var(--page-pad);
   scroll-snap-type: x mandatory;
 }
-@media (min-width: 480px) {
-  .sp-lib-shelf__track {
-    --shelf-visible: 2;
-  }
-}
-@media (min-width: 768px) {
-  .sp-lib-shelf__track {
-    --shelf-visible: 3;
-  }
-}
-@media (min-width: 1800px) {
-  .sp-lib-shelf__track {
-    --shelf-visible: 4;
-  }
-}
+/* The row's share (Template shelf 37:1825): up to four cards fill the row
+   and the rest scroll in from the side. useCardsPerRow writes --_card-w;
+   302 is a phone's card, the next one peeking in (SHELF_CARD_WIDTH). */
 .sp-lib-shelf__item {
   flex: none;
-  width: calc((100% - (var(--shelf-visible) - 1) * var(--shelf-gap)) / var(--shelf-visible));
+  width: var(--_card-w, 302px);
   scroll-snap-align: start;
 }
 
-/* The result line (13:6452): what the page shows, and Clear. */
+/* One grid (CJ, 2026-11-25, premium polish D11): when every shelf fits in
+   a row, the library is one grid in shelf order with no shelf headers.
+   Its cards show each template whole at its own shape, as a chosen
+   platform's results do (CJ, 2026-12-12). */
+.sp-lib-grid.sp-lib-onegrid {
+  padding-inline: var(--_lib-gutter);
+}
+
+/* The result line (2308:538): what the page shows in Label/XS, and
+   Clear, 12 apart. */
 .sp-lib-resultline {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-12);
+  margin-bottom: calc(-1 * var(--space-16));
 }
 .sp-lib-eyebrow {
   margin: 0;
-  font: var(--type-mono-eyebrow);
-  letter-spacing: var(--type-mono-eyebrow-tracking);
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
-/* A result group (13:6456): its label and count, then three columns of
-   cards 17 apart (as drawn, off the scale). */
+/* A result group (6010:2457): its label and its count (Label/XS on
+   text/secondary) at either end, 32 tall and 8 in from the content's sides,
+   16 above the grid; three columns of cards 16 apart both ways (RULES.md
+   section 10; the frame's 17 between rows is off the scale). */
 .sp-lib-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-16);
   min-width: 0;
 }
+/* The group's Section heading (18:238) in Title/Group, its count 8 after
+   it, inset to the cards' edge. */
 .sp-lib-group__header {
-  display: flex;
-  align-items: baseline;
-  gap: 10px; /* as drawn (13:6457) */
-  padding-left: var(--space-3xs);
-  color: var(--text-strong);
-}
-.sp-lib-group__header > h2 {
-  margin: 0;
-}
-.sp-lib-group__count {
-  color: var(--text-secondary);
+  padding-inline: var(--space-8);
 }
 .sp-lib-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
+  /* As many columns as the row holds 220 cards, up to four: four across at
+     1440, three under 1280 (Template card 21:45). useCardsPerRow writes
+     the count onto the body. */
+  grid-template-columns: repeat(var(--_per-row, 3), minmax(0, 1fr));
+  gap: var(--space-16);
   align-items: start;
-}
-@media (max-width: 1023px) {
-  .sp-lib-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 599px) {
-  .sp-lib-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (min-width: 1800px) {
-  .sp-lib-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 /* Empty and no results: not drawn. Today's copy, centred, with Buttons. */
@@ -256,10 +191,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2xs);
-  padding: var(--space-2xl) var(--space-lg);
+  gap: var(--space-8);
+  padding: var(--space-64) var(--space-32);
   text-align: center;
-  color: var(--text-strong);
+  color: var(--text-primary);
 }
 .sp-lib-empty > p {
   margin: 0;
@@ -271,59 +206,41 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2xs);
-  margin-top: var(--space-xs);
+  gap: var(--space-8);
+  margin-top: var(--space-12);
 }
 
-/* Terms and Privacy under the page (13:6040). */
-.sp-lib-legal {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-sm);
-  margin: var(--space-xl) 0 0;
-  color: var(--text-secondary);
-}
-.sp-lib-legal > a {
-  color: inherit;
-  text-decoration: none;
-}
-.sp-lib-legal > a:hover {
-  text-decoration: underline;
-}
-
-/* ── Template card (13:5924): the Result card's anatomy with a go arrow.
-   One button with the keyboard ring; hover and focus step through its
-   looks (CJ, 2026-10-04: today's hover, kept over the frame's dim). ── */
+/* ── Template card (21:45): a card on surface/card with Elevation/Card at
+   radius/card and 8 padding, with its edge (J49, J50). The graphic is the
+   whole preview at its own aspect, at radius/xl with a border/raised
+   hairline and no well; the name in Label/M over the details in Caption/M
+   sit 16 under it, 8 in from its edges. Hover lifts the card to
+   Elevation/Card hover at once, with no animation (J54), so nothing moves.
+   One button with the keyboard ring. Hover and focus step through its
+   variations (judgement call 4), the details naming the one showing. ── */
 .sp-tcard {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
   width: 100%;
-  padding: var(--space-2xs);
+  padding: var(--space-8);
   border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  color: var(--text-primary);
   text-align: left;
   cursor: pointer;
 }
-/* Hover deepens the card's shadow to Elevation/Large and fills the go
-   arrow with the primary pair, eased (CJ, 2026-10-04: today's hover). */
-.sp-tcard {
-  transition: box-shadow var(--dur-state) var(--ease);
-}
-.sp-tcard:hover {
-  box-shadow: var(--elevation-large);
-}
-.sp-tcard__go {
-  transition:
-    background-color var(--dur-state) var(--ease),
-    color var(--dur-state) var(--ease);
-}
-.sp-tcard:hover .sp-tcard__go,
-.sp-tcard:focus-visible .sp-tcard__go {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-fg);
+@media (hover: hover) and (pointer: fine) {
+  button.sp-tcard:hover {
+    box-shadow: var(--elevation-card-hover);
+  }
 }
 .sp-tcard__frame {
   position: relative;
@@ -332,336 +249,772 @@
   justify-content: center;
   aspect-ratio: var(--frame-ratio, 4 / 5);
   overflow: hidden;
-  border-radius: var(--radius-media-plate);
-  background: var(--surface-sunken);
+  border-radius: var(--radius-xl);
 }
-/* The looks a card steps through: dots, and the name while stepping, on
-   the Overlay tag, 8 in from the preview's bottom left. */
-.sp-tcard__looks {
+/* The graphic's border/raised hairline, drawn over its rim so a white
+   template on the white card keeps its edge. */
+.sp-tcard__frame::after {
+  content: "";
   position: absolute;
-  left: var(--space-2xs);
-  bottom: var(--space-2xs);
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   pointer-events: none;
 }
-.sp-tcard__dots {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-}
-.sp-tcard__dots:not(:last-child) {
-  margin-right: 6px;
-}
-.sp-tcard__dot {
-  width: 5px;
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background: currentColor;
-  opacity: 0.45;
-}
-.sp-tcard__dot[data-on] {
-  opacity: 1;
-}
+/* 8 in from the graphic's edges, 6 above the card's padding at the foot. */
 .sp-tcard__meta {
   display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  padding: var(--space-sm) var(--space-2xs) var(--space-2xs);
+  align-items: flex-end;
+  gap: var(--space-8);
+  padding: 0 var(--space-8) var(--space-6);
 }
 .sp-tcard__text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xs);
+  gap: var(--space-8);
 }
+/* One line each. The text is trimmed to its capitals, so the clip box is
+   widened past the descenders without moving the line. */
 .sp-tcard__title,
 .sp-tcard__size {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 .sp-tcard__size {
   color: var(--text-secondary);
 }
-.sp-tcard__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px; /* as drawn (13:6653) */
-  padding-top: 6px;
+/* Loading (21:42): a full-width well and two skeleton lines, the card's
+   own height. */
+.sp-tcard__frame--loading {
+  background: var(--surface-skeleton);
 }
-.sp-tcard__go {
-  flex: none;
+.sp-tcard__frame--loading::after {
+  content: none;
 }
 
 /* ── Below 768 the library's rails bleed to the screen edge (.sp-page--bleed
    drops the page's side padding); text and grids keep a 16 gutter. ── */
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
+  .sp-page--bleed .sp-lib-body {
+    --_lib-gutter: var(--space-16);
+  }
   .sp-page--bleed .sp-lib-filterbar,
   .sp-page--bleed .sp-lib-resultline,
   .sp-page--bleed .sp-lib-group,
   .sp-page--bleed .sp-lib-empty,
-  .sp-page--bleed .sp-lib-legal,
   .sp-page--bleed .sp-lib-shelf__header {
-    padding-inline: var(--space-sm);
+    padding-inline: var(--space-16);
   }
   .sp-page--bleed .sp-lib-shelf > .sp-lib-rail {
     margin-inline: 0;
   }
   .sp-page--bleed .sp-lib-shelf__track {
-    padding-inline: var(--space-sm);
-    scroll-padding-inline: var(--space-sm);
+    padding-inline: var(--space-16);
+    scroll-padding-inline: var(--space-16);
   }
   .sp-page--bleed .sp-lib-chips {
     margin-right: 0;
   }
+  /* The open search (280) leaves a phone's bar no room for the chips: it
+     takes a row of its own and the chips wrap under it, 12 apart, so the
+     chips' rail and its 12 of focus-ring room meet the field without
+     covering it. */
+  .sp-lib-filterbar {
+    flex-wrap: wrap;
+    row-gap: var(--space-12);
+  }
+  .sp-lib-search:has(.ui-search--open),
+  .sp-lib-filterbar:has(.ui-search--open) .sp-lib-chips {
+    flex: 1 1 100%;
+  }
+  .sp-lib-search .ui-search--open {
+    width: 100%;
+  }
 }
 
-/* ── The fill page and the public link page ─────────────────────────────────
-   The step form on the left, the live Preview on the right (CJ,
-   2026-10-04: the earlier page on the new look, over the frames' single
-   Details panel; the breadcrumb header and the buttons stay the frame's). */
-.sp-page.sp-fill-page {
-  padding-bottom: var(--space-xl);
-}
+/* ── The fill page and the public link page (new brand, 2322:918) ─────────
+   The graphic on its stage on the left, Terms and Privacy 16 under it, and
+   the Details panel (380) on the right, 24 apart. In the app frame (1024
+   and wider, "self" in layout/Page.tsx) the page holds to the window: the
+   stage takes the height Main leaves and the graphic is as large as the
+   stage allows either way, while the panel's fields scroll. The public
+   link page scrolls, and its graphic takes the stage's width up to the
+   window's height. */
 .sp-fill {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--space-md);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-24);
 }
-.sp-fill__form {
+.sp-fill__preview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
   min-width: 0;
 }
-.sp-fill__description {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-/* The step rail: a numbered dot per field, Look and Finish as pills. The
-   step being filled is inverse; a filled one shows its check. */
-.sp-fill__rail {
+/* The stage (Fill layout 37:1996): surface/stage at radius/card, 40 in
+   from its edges, the graphic centred on it at its real aspect at
+   radius/xs (tenant content). */
+.sp-fill__stage {
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.sp-fill__stepdot,
-.sp-fill__stepchip {
-  display: inline-flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.sp-fill__stepdot {
-  width: 28px;
-}
-.sp-fill__stepchip {
-  padding: 0 var(--space-xs);
-}
-.sp-fill__stepdot[data-filled] {
-  box-shadow: none;
-  background: var(--control-fill);
-  color: var(--text-strong);
-}
-.sp-fill__stepdot[data-error] {
-  box-shadow: inset 0 0 0 1px var(--state-error);
-  color: var(--state-error);
-}
-.sp-fill__stepdot[data-current],
-.sp-fill__stepchip[data-current] {
-  box-shadow: none;
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
-}
-
-/* A step: a card with its count, the field, then Back and Next. */
-.sp-fill__step {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: 20px;
+  min-height: 0;
+  padding: var(--space-40);
   border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
-}
-.sp-fill__stephead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-xs);
-}
-.sp-fill__stephead > h2 {
-  margin: 0;
-}
-.sp-fill__step:has(> .sp-fill__stephead > h2) .sp-fill__stephead {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3xs);
-}
-.sp-fill__eyebrow {
-  font: var(--type-mono-eyebrow);
-  letter-spacing: var(--type-mono-eyebrow-tracking);
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-/* The field's label is the step's title. */
-.sp-fill__step .ui-field__label {
-  font: var(--type-label-l);
-  letter-spacing: var(--type-label-l-tracking);
-  color: var(--text-strong);
-}
-.sp-fill__step .ui-input[data-size="multiline"] {
-  field-sizing: content;
-  min-height: 64px;
-  resize: none;
-}
-.sp-fill__nav {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2xs);
-  padding-top: var(--space-3xs);
-}
-.sp-fill__looks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-.sp-fill__lookthumb {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-control);
-}
-.sp-fill__downloads > .ui-btn {
-  width: 100%;
-}
-
-/* The Preview: sticky beside the steps, the graphic as large as the
-   window's height allows. */
-.sp-fill__preview {
-  position: sticky;
-  top: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.sp-fill__previewcard {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
-}
-.sp-fill__previewhead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-xs);
-}
-.sp-fill__previewhead > h2 {
-  margin: 0;
-}
-.sp-fill__size {
-  color: var(--text-secondary);
+  background: var(--surface-stage);
+  container-type: inline-size;
 }
 .sp-fill__art {
+  flex: none;
   width: 100%;
-  max-width: calc((100vh - 240px) * var(--art-ratio, 1));
-  margin-inline: auto;
+  aspect-ratio: var(--art-ratio, 1);
   overflow: hidden;
-  border-radius: var(--radius-media-plate);
-  background: var(--surface-sunken);
-  /* A hairline over the artwork's edge, so a white graphic still reads on
-     the white card. */
-  outline: 1px solid var(--border-default);
-  outline-offset: -1px;
+  border-radius: var(--radius-xs);
 }
 .sp-fill__note {
-  margin: 0;
+  margin: var(--space-16) 0 0;
   color: var(--text-secondary);
 }
+/* Terms and Privacy under the stage (2322:931): Footer Links, 16 under it. */
 .sp-fill__legal {
+  padding-top: var(--space-16);
+}
+@media (min-width: 1024px) {
+  .sp-fill[data-place="member"] {
+    height: 100%;
+    min-height: 0;
+  }
+  .sp-fill[data-place="member"] .sp-fill__stage {
+    container-type: size;
+  }
+  .sp-fill[data-place="member"] .sp-fill__art {
+    width: min(100cqw, 100cqh * var(--art-ratio, 1));
+  }
+}
+/* A public link that cannot open (src/app/public/PublicFrame.tsx): the
+   page ground, the column, and the credit under a hairline. */
+.sp-public {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface-page);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+.sp-public__main {
+  flex: 1;
+  min-width: 0;
+}
+.sp-public__column {
+  max-width: 1720px;
+}
+.sp-public__attribution {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-16);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.sp-public__link {
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── The public link's page (Public Link Reimagined, 11:80;
+   src/app/public/PublicFillView.tsx) ──
+   The fill panel, 480 wide (the frame's 400, widened by CJ on
+   2026-12-11) on surface/shell with border/strong at its end, held to the
+   window: whose page it is (22 over it, 24 in), the heading
+   and a divider 24 apart, then Style and the fields, which scroll, and
+   Download in a footer under border/strong. The stage takes the rest, a
+   dark ground in both themes (#181818 in the frame, gray 870 here): the
+   post 480 wide, 80 from the top, and the credit and legal links 24 in
+   from its foot. Under 1024 it is one column: the heading, the post on
+   its stage, the fields, and Download held to the window's foot. */
+.sp-pub {
+  --_pub-stage: var(--gray-870);
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface-shell);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+.sp-pub__panel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  border-right: var(--stroke-hairline) solid var(--border-strong);
+  background: var(--surface-shell);
+}
+.sp-pub__brand {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-20) var(--space-24) var(--space-6);
+}
+.sp-pub__workspace {
+  margin: 0;
+}
+/* The workspace's logo, 48 tall (the frame's 33, made bigger by CJ on
+   2026-12-11), up to 280 wide. One made for a single ground sits on
+   that ground's plate when the panel is the other. */
+.sp-pub__logo {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+.sp-pub__logo img {
+  display: block;
+  width: auto;
+  max-width: 280px;
+  height: 48px;
+  object-fit: contain;
+}
+[data-theme="light"] .sp-pub__logo[data-surfaces="dark"],
+[data-theme="dark"] .sp-pub__logo[data-surfaces="light"] {
+  padding: var(--space-8);
+}
+[data-theme="light"] .sp-pub__logo[data-surfaces="dark"] {
+  background: var(--plate-dark);
+}
+[data-theme="dark"] .sp-pub__logo[data-surfaces="light"] {
+  background: var(--plate-light);
+}
+.sp-pub__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-32) var(--space-24) var(--space-24);
+}
+.sp-pub__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin-bottom: var(--space-24);
+}
+.sp-pub__title {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sp-pub__divider {
+  width: 100%;
+  height: var(--stroke-hairline);
+  margin: 0;
+  border: 0;
+  background: var(--border-subtle);
+}
+.sp-pub__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+}
+.sp-pub__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.sp-pub .ui-field__row {
+  justify-content: space-between;
+}
+/* The form's type, as the frame sets it (7:117), on this page only: field
+   labels 16 semibold on text/item, 12 apart from their control; entries
+   and placeholders 14 on a 20 line (the frame's 12, made bigger by CJ on
+   2026-12-11), entries on text/item, lighter than text/primary (CJ, the
+   same day; the face loads 400 to 600, so lighter is the colour); inputs
+   40 tall. The
+   frame's text/tertiary and field/fill have no token here, so placeholders
+   keep text/secondary and the wells take surface/page (the same F5 gray in
+   Light). */
+.sp-pub .ui-field__label {
+  font: 600 16px/16px var(--font-sans);
+  letter-spacing: var(--type-label-l-tracking);
+  color: var(--text-item);
+  text-box: trim-both cap alphabetic;
+}
+.sp-pub .ui-input {
+  font: 400 14px/20px var(--font-sans);
+  letter-spacing: var(--type-body-m-tracking);
+  --_fg: var(--text-item);
+}
+.sp-pub .ui-input:not([data-size="multiline"]) {
+  height: 40px;
+  padding: 0 var(--space-12);
+}
+.sp-pub .ui-input[data-size="multiline"] {
+  field-sizing: content;
+  min-height: 40px;
+  resize: none;
+}
+/* Caption: its text on text/item in a filled well with no edge, 8 under
+   its label row. */
+.sp-pub__caption-field {
+  gap: var(--space-8);
+}
+.sp-pub .sp-details__caption.ui-input[data-size="multiline"] {
+  min-height: 96px;
+  padding: var(--space-12);
+  --_fill: var(--surface-page);
+  --_hover: var(--surface-page);
+  --_pressed: var(--surface-page);
+  --_fg: var(--text-item);
+  box-shadow: none;
+}
+/* Its focus keeps the field's focus/ring hairline, which the rest state's
+   box-shadow: none would otherwise remove. */
+.sp-pub .sp-details__caption.ui-input[data-size="multiline"]:focus {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
+}
+/* A photo field: a dashed border/card outline on the filled well, the
+   tile on surface/raised, and its action in Label/M as the frame sets it
+   (13 medium on text/primary). */
+.sp-pub .ui-upload {
+  --_fill: var(--surface-page);
+  --_hover: var(--surface-page);
+  --_pressed: var(--surface-page);
+  box-shadow: none;
+  outline: var(--stroke-hairline) dashed var(--border-card);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+}
+.sp-pub .ui-upload[aria-invalid="true"] {
+  outline-color: var(--feedback-error);
+  outline-style: solid;
+}
+.sp-pub .ui-upload:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.sp-pub .ui-upload__tile {
+  background: var(--surface-raised);
+}
+.sp-pub .ui-upload__placeholder,
+.sp-pub .ui-upload__name {
+  font: 500 13px/18px var(--font-sans);
+  letter-spacing: -0.016em;
+  color: var(--text-primary);
+  padding-block: 0.5em;
+  margin-block: -0.5em;
+}
+/* Style: one tile per look, 72 by 88 at radius 10 with 4 inside (the
+   frame's 3, on the scale), the chosen one ringed in text/primary. Each draws the visitor's graphic in
+   its look, whole, on surface/stage. */
+.sp-pub__looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.sp-pub__look {
+  box-sizing: border-box;
+  display: flex;
+  width: 72px;
+  height: 88px;
+  padding: var(--space-4);
+  border-radius: calc(var(--radius-xs) + var(--space-4));
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+  cursor: pointer;
+}
+.sp-pub__look[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--text-primary);
+}
+.sp-pub__lookwell {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--surface-stage);
+  container-type: size;
+}
+.sp-pub__lookart {
+  display: block;
+  width: min(100cqw, 100cqh * var(--art-ratio, 1));
+  aspect-ratio: var(--art-ratio, 1);
+  pointer-events: none;
+}
+.sp-pub__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24);
+  border-top: var(--stroke-hairline) solid var(--border-strong);
+  background: var(--surface-shell);
+}
+.sp-pub__actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.sp-pub__stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: calc(var(--space-64) + var(--space-16)) var(--space-24) var(--space-24);
+  background: var(--_pub-stage);
+}
+/* From 1024 the stage is held to the window and never scrolls (CJ,
+   2026-12-11): the post sits in the room between the stage's top and the
+   credit, and its width is whatever lets the whole graphic show. That is
+   the smallest of 480, the room's width, and the room's height less the
+   post's chrome (the author row, three caption lines and the hairlines),
+   times the graphic's ratio. */
+@media (min-width: 1024px) {
+  .sp-pub__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding-top: var(--space-64);
+  }
+  .sp-pub__fit {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-height: 0;
+    container-type: size;
+  }
+  .sp-pub__fit .sp-pub__post {
+    --_post-chrome: calc(
+      var(--space-16) + 40px + var(--space-12) + 3 * 20px + var(--space-12) + 2 *
+        var(--stroke-hairline)
+    );
+    width: min(480px, 100cqw, (100cqh - var(--_post-chrome)) * var(--art-ratio));
+    max-width: none;
+  }
+  .sp-pub__stage .sp-pub__credit {
+    margin-top: 0;
+    padding-top: var(--space-24);
+  }
+}
+.sp-pub__fit {
   display: flex;
   justify-content: center;
-  gap: var(--space-sm);
-  margin: 0;
-  padding-top: var(--space-sm);
+  width: 100%;
+}
+/* The post, as the visitor's network will see it: their photo, name and
+   title, the caption to three lines, and the graphic edge to edge. */
+.sp-pub__post {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+  border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+}
+.sp-pub__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-16) var(--space-12);
+}
+.sp-pub__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
   color: var(--text-secondary);
 }
-.sp-fill__legal > a {
-  color: inherit;
-  text-decoration: none;
+.sp-pub__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.sp-fill__legal > a:hover {
-  text-decoration: underline;
+.sp-pub__who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+/* One line each, cut with an ellipsis. The text is trimmed to its
+   capitals, so the clip box reaches past the ascenders and descenders
+   (a "y" or "g" in a name) without moving the line. */
+.sp-pub__name,
+.sp-pub__role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+}
+.sp-pub__role {
+  color: var(--text-secondary);
+}
+.sp-pub__name[data-empty],
+.sp-pub__role[data-empty] {
+  color: var(--text-secondary);
+}
+/* Three lines at most. The clamp's clip is the padding box, so the space
+   under the caption is margin: as padding, the top of a fourth line showed
+   in it under the ellipsis. */
+.sp-pub__caption {
+  display: -webkit-box;
+  margin: 0 0 var(--space-12);
+  padding: 0 var(--space-16);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: pre-line;
+  text-box: none;
+  line-height: 20px;
+}
+.sp-pub__art {
+  width: 100%;
+  aspect-ratio: var(--art-ratio, 1);
+}
+.sp-pub__note {
+  max-width: 480px;
+  margin: var(--space-16) 0 0;
+  color: var(--text-secondary);
+}
+/* The credit and the legal links, on the stage's own dark ground in both
+   themes: 24 from the stage's foot, across its width. */
+.sp-pub__credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: var(--space-48);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.sp-pub__made {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-pub__lockup {
+  display: inline-flex;
+  border-radius: var(--radius-xs);
+}
+.sp-pub__legal {
+  padding: 0;
+}
+
+@media (max-width: 1023.98px) {
+  .sp-pub {
+    flex-direction: column;
+  }
+  .sp-pub__panel,
+  .sp-pub__scroll {
+    display: contents;
+  }
+  .sp-pub__brand {
+    order: 1;
+    padding: var(--space-20) var(--space-16) var(--space-6);
+  }
+  .sp-pub__intro {
+    order: 2;
+    margin: 0;
+    padding: var(--space-24) var(--space-16);
+  }
+  .sp-pub__stage {
+    order: 3;
+    padding: var(--space-24) var(--space-16);
+  }
+  .sp-pub__credit {
+    padding-top: var(--space-24);
+  }
+  .sp-pub__form {
+    order: 4;
+    padding: var(--space-24) var(--space-16) var(--space-32);
+  }
+  .sp-pub__fields {
+    order: 4;
+  }
+  .sp-pub__foot {
+    position: sticky;
+    bottom: var(--dev-banner-h, 0px);
+    z-index: 1;
+    order: 5;
+    padding: var(--space-12) var(--space-16)
+      calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+  }
+  html:has(.sp-pub) {
+    scroll-padding-bottom: calc(var(--size-control-lg) + var(--space-64));
+  }
+  html:has(.sp-pub) .sp-fill-toast {
+    bottom: calc(var(--size-control-lg) + var(--space-48) + var(--dev-banner-h, 0px));
+  }
 }
 /* Today's export messages, at the foot of the viewport. */
 .sp-fill-toast {
   position: fixed;
   left: 50%;
   /* Above the local backend's warning bar, where it shows. */
-  bottom: calc(var(--space-lg) + var(--dev-banner-h, 0px));
+  bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
   z-index: var(--z-sticky);
   transform: translateX(-50%);
-  max-width: min(560px, calc(100vw - 32px));
+  max-width: min(560px, calc(100vw - var(--space-32)));
 }
-/* The public link page's note on what survives a closed tab. */
-.sp-fill__resume {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2xs);
+/* The public link's status line by Download PNG (premium polish D19, CJ,
+   2026-11-25): Caption/M on text/secondary. It holds its trimmed line while
+   it has nothing to say, so the panel does not move when it speaks. */
+.sp-fill__saved {
+  margin: 0;
+  min-height: 1cap;
   color: var(--text-secondary);
 }
-.sp-fill__resume > p {
-  margin: 0;
-}
 
-/* Below 1024 the steps and the preview stack: the steps first on the
-   member page, the preview first on the public link page. */
-@media (max-width: 1023px) {
+/* Stacked: the graphic first, 24 in from the stage's edges and no wider
+   than 480, then the panel, then Terms and Privacy at the page's foot
+   (decision 14). The preview column steps aside so its links can follow
+   the panel. Below 1024 the document scrolls. */
+@media (max-width: 1023.98px) {
   .sp-fill {
     grid-template-columns: minmax(0, 1fr);
   }
   .sp-fill__preview {
-    position: static;
+    display: contents;
   }
-  .sp-fill[data-place="public"] .sp-fill__preview {
-    order: -1;
+  .sp-fill__stage {
+    padding: var(--space-24);
+  }
+  .sp-fill__art {
+    max-width: 480px;
+  }
+  .sp-fill__note {
+    margin: 0;
+  }
+  .sp-fill__legal {
+    order: 1;
+    padding-top: 0;
+  }
+}
+/* Stacked below 1024, Download PNG would sit at the end of a form taller
+   than the screen, so the panel's footer sticks to the screen's foot while
+   the panel is on it and rests in place past the panel's end (mobile pass,
+   2026-11-30). It spans the panel's edges on the panel's own surface, so
+   the fields pass under it, with border/raised continuing the panel's edge
+   and drawing 12 over the buttons. A focused field keeps clear of it, and
+   the export toast rises over it, keeping at least its 32. --_fill-foot is
+   the footer's height: 12, a Large button and 20, and on the public link
+   its status line too (a Caption/M line, under 12) with the 8 under it.
+   The app frame's own stacked column from 1024 (below) does not stick. */
+@media (max-width: 1023.98px) {
+  html:has(.sp-fill__details) {
+    --_fill-foot: calc(var(--space-12) + var(--size-control-lg) + var(--space-20));
+    scroll-padding-bottom: calc(var(--_fill-foot) + var(--space-32) + var(--dev-banner-h, 0px));
+  }
+  html:has(.sp-fill__details .sp-details__fields > .sp-details__footer) {
+    --_fill-foot: calc(
+      var(--space-12) + var(--space-12) + var(--space-8) + var(--size-control-lg) + var(--space-20)
+    );
+  }
+  /* Download is the form's last item (J64), reaching the panel's edges. */
+  .sp-fill__details .sp-details__fields > :is(.sp-details__foot, .sp-details__footer) {
+    position: sticky;
+    bottom: var(--dev-banner-h, 0px);
+    z-index: 1;
+    margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-20)) calc(-1 * var(--space-20));
+    padding: var(--space-12) var(--space-20)
+      calc(var(--space-20) + env(safe-area-inset-bottom, 0px));
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  }
+  .sp-fill-toast {
+    bottom: calc(var(--_fill-foot, 0px) + var(--space-32) + var(--dev-banner-h, 0px));
+  }
+}
+/* In the app frame at 1024 and wider, a fill page whose content is too
+   narrow for the panel (380), the gap and a 360 stage (the sidebar open at
+   1024 to 1180) stacks the same way and scrolls its own column, with 12 of
+   room inside it for the shadows and the focus ring. */
+@media (min-width: 1024px) {
+  .sp-frame .sp-frame__body > .sp-fill-page {
+    container: fillpage / inline-size;
+  }
+}
+@container fillpage (max-width: 763px) {
+  .sp-fill[data-place="member"] {
+    grid-template-columns: minmax(0, 1fr);
+    /* Each row keeps its content's height (the stage and the panel set no
+       floor of their own), so the column scrolls instead of squeezing. */
+    grid-auto-rows: max-content;
+    align-content: start;
+    height: calc(100% + 2 * var(--space-12));
+    margin: calc(-1 * var(--space-12));
+    padding: var(--space-12);
+    overflow-y: auto;
+  }
+  .sp-fill[data-place="member"] .sp-fill__preview {
+    display: contents;
+  }
+  .sp-fill[data-place="member"] .sp-fill__stage {
+    padding: var(--space-24);
+    container-type: inline-size;
+  }
+  .sp-fill[data-place="member"] .sp-fill__art {
+    width: 100%;
+    max-width: 480px;
+  }
+  .sp-fill[data-place="member"] .sp-fill__note {
+    margin: 0;
+  }
+  .sp-fill[data-place="member"] .sp-fill__legal {
+    order: 1;
+    padding-top: 0;
   }
 }
 
-/* ── The Details panel (156:782; 13:8148 in the template chat) ──────────── */
+/* ── The Details panel (new brand, 2322:918; 13:8148 in the template chat) ──
+   One component, configured per place (DetailsPanel.tsx): the title in
+   Title/Card, the fields 16 apart, then the footer, each 20 apart and 20
+   in from the panel's edges: a panel on surface/raised at radius/lg with a
+   border/raised hairline inside the box, so nothing moves, and no shadow. */
 .sp-details {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-20);
   min-height: 0;
-  padding: 20px; /* as drawn (156:782) */
+  padding: var(--space-20);
   border-radius: var(--radius-card);
   background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  color: var(--text-primary);
 }
 .sp-details__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs);
-  min-height: 32px;
+  gap: var(--space-12);
 }
 .sp-details__head > h2 {
   margin: 0;
@@ -673,51 +1026,152 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  margin: -4px;
-  padding: 4px;
+  gap: var(--space-24);
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
   overflow-y: auto;
 }
-/* Multiline fields and the caption hug their text (156:820): no resize
-   grip, and no 100 floor. */
+/* Multiline fields hug their text: no resize grip, and no floor above a
+   Medium input's height. The caption opens 96 tall (2308:3596). */
 .sp-details .ui-input[data-size="multiline"] {
   field-sizing: content;
-  min-height: 40px;
+  min-height: var(--size-control-md);
   resize: none;
 }
-/* Look's segments share the panel's width (156:792). */
+.sp-details .sp-details__caption.ui-input[data-size="multiline"] {
+  min-height: 96px;
+}
+/* Variation's segments share the panel's width (2322:918), and a long
+   name ends in an ellipsis when several share it. */
 .sp-details__look {
   display: flex;
   width: 100%;
 }
 .sp-details__look > * {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.sp-details__look .ui-segment > .t-label-s {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 .sp-details__foot {
   display: flex;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
 }
 .sp-details__grow {
   flex: 1;
 }
+
+/* ── Fill panel (37:1904): one card, surface/card with Elevation/Card at
+   radius/card, 20 in all round and 24 between its items, with no title
+   drawn. Variation leads as Color dots (24, 6 apart, the chosen one
+   ringed) over a divider; Download is the form's last item, 24 under the
+   caption, in its flow with no glass (J64). ── */
+.sp-details.sp-fill__details {
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  /* The card's edge: border/raised, stroke/thin at the top and bottom and a
+     hairline at the sides (CJ, 2026-12-14), drawn as a border so it runs
+     evenly round the corners. */
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+}
+.sp-details__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  /* Room for the chosen dot's ring (3 round it). */
+  padding: var(--space-4);
+  margin: calc(-1 * var(--space-4)) 0;
+}
+.sp-details__dot {
+  display: inline-flex;
+  border-radius: var(--radius-full);
+}
+.sp-details__divider {
+  width: 100%;
+  height: var(--stroke-hairline);
+  margin: 0;
+  border: 0;
+  background: var(--border-subtle);
+}
+
+/* ── Caption box (2329:46529): at rest no fill and a border/subtle
+   hairline at radius/control, the words from the fields on text/primary
+   and the template's own on text/secondary (J63), drawn by a copy of the
+   text under the Text area's own, which turns clear while it rests.
+   Pointing at it gives field/fill-hover; focus gives the field look with
+   every word on text/primary. Once typed in, it is a plain Text area. ── */
+.sp-caption-box {
+  position: relative;
+  display: block;
+}
+.sp-details .sp-caption-box[data-runs] > .ui-input[data-size="multiline"] {
+  --_fill: transparent;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
+}
+.sp-caption-box[data-runs] > .ui-input:not(:focus) {
+  color: transparent;
+}
+.sp-details .sp-caption-box[data-runs] > .ui-input[data-size="multiline"]:focus {
+  background: var(--field-fill);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
+}
+.sp-caption-box__runs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  /* The Text area's own type and box, so each word lies over its twin. */
+  padding: calc(var(--space-12) - (1lh - 1cap) / 2) var(--space-16);
+  font: var(--type-body-m);
+  /* The Text area's own tracking (normal; see the PR's proposal). */
+  letter-spacing: normal;
+  overflow: hidden;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.sp-caption-box__field {
+  color: var(--text-primary);
+}
+.sp-caption-box:has(> .ui-input:focus) > .sp-caption-box__runs {
+  visibility: hidden;
+}
+/* Forced colours paint the area's own text, so the copy steps aside. */
+@media (forced-colors: active) {
+  .sp-caption-box__runs {
+    display: none;
+  }
+  .sp-caption-box[data-runs] > .ui-input:not(:focus) {
+    color: CanvasText;
+  }
+}
 /* Generate's footer: Save to library (and its saved state or error) full
-   width above Discard and Download PNG (PHASE-5 §9 D8). */
+   width above Discard and Download PNG (PHASE-5 §9 D8). The public link
+   page's status line sits there too. */
 .sp-details__footer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
 }
 .sp-details__note {
   margin: 0;
   color: var(--text-secondary);
 }
 .sp-details__note[role="alert"] {
-  color: var(--state-error);
+  color: var(--feedback-error-text);
 }
-/* Generate's preview stage (13:3312): 290 tall, the draft contained 10
-   inside a sunken well, with the fill page's hairline so a white graphic
-   still reads (PHASE-5 §8). It gives up height on a short window so the
+/* Generate's preview stage (new brand, 13:3150): 290 tall, the draft
+   contained 16 inside surface/field at radius/lg, with a hairline so a
+   white graphic still reads. It gives up height on a short window so the
    fields keep room. */
+/* ElevenLabs E1: the preview stage reads surface/stage, gray on the white Details panel (Details panel 6227:2623). */
 .sp-details__stage {
   display: flex;
   flex: 0 1 290px;
@@ -726,9 +1180,9 @@
   height: 290px;
   min-height: 180px;
   box-sizing: border-box;
-  padding: 10px;
-  border-radius: var(--radius-control-md);
-  background: var(--surface-sunken);
+  padding: var(--space-16);
+  border-radius: var(--radius-card);
+  background: var(--surface-stage);
   container-type: size;
 }
 @media (max-height: 760px) {
@@ -737,15 +1191,16 @@
   }
 }
 .sp-details__stage .sp-chat-editor__graphic {
-  outline: 1px solid var(--border-default);
+  outline: var(--stroke-hairline) solid var(--border-subtle);
   outline-offset: -1px;
 }
+/* 8 under Generate's stage: the panel's 20 between its parts, given back. */
 .sp-details__warning {
   flex: none;
-  margin: calc(var(--space-2xs) - var(--space-sm)) 0 0;
+  margin: calc(var(--space-8) - var(--space-20)) 0 0;
   color: var(--text-secondary);
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .sp-details__fields {
     overflow: visible;
   }
@@ -756,22 +1211,24 @@
    them); the turns inside are the new look's. */
 
 /* The person's side: a bubble or a 64 photo, on the right. */
+/* The sent message (13:2985): its attachments, then the bubble 8 under
+   them. */
 .sp-tchat-user {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: var(--space-8);
 }
 .sp-tchat-user__attachments {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
 }
 .sp-tchat-user__photo {
   width: 64px;
   height: 64px;
-  border-radius: var(--radius-control-md);
+  border-radius: var(--radius-md);
   object-fit: cover;
 }
 .sp-tchat-user__note {
@@ -784,23 +1241,22 @@
   display: block;
   width: 112px;
   overflow: hidden;
-  border-radius: var(--radius-control);
-  box-shadow: 2px 2px 4px 0 var(--shadow-raised);
+  border-radius: var(--radius-sm);
 }
 .sp-tchat-ask {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
 }
 .sp-tchat-ask__error {
   margin: 0;
-  color: var(--state-error);
+  color: var(--feedback-error);
 }
 .sp-tchat-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2xs);
-  padding-top: var(--space-3xs);
+  gap: var(--space-8);
+  padding-top: var(--space-4);
 }
 
 /* The Fill in row (13:7871): Caption/M, then a Missing tag per gap. */
@@ -808,7 +1264,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
 }
 .sp-tchat-fillin__label {
   color: var(--text-secondary);
@@ -816,7 +1272,7 @@
 .sp-tchat-fillin__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -827,24 +1283,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: var(--space-xs);
-}
-.sp-tchat-result {
-  flex: none;
-  max-width: 100%;
-}
-.sp-tchat-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: var(--surface-sunken);
-}
-.sp-tchat-preview > * {
-  width: 100%;
+  gap: var(--space-12);
 }
 
-/* The Looks card (13:7899): Look tiles centred on a 264 sunken well, then
+/* The Looks card (13:7899): Variation Tiles centred on a 264 sunken well, then
    "Look" and the chosen name. */
 .sp-tchat-looks {
   box-sizing: border-box;
@@ -852,70 +1294,43 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--space-2xs);
+  padding: var(--space-8);
   border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  color: var(--text-primary);
 }
 .sp-tchat-looks__well {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px; /* as drawn (13:7899) */
-  height: 264px;
-  padding: 0 var(--space-sm);
+  gap: var(--space-20);
+  height: 160px; /* the 88 Variation tiles (21:327) and 24 round them */
+  padding: 0 var(--space-16);
   overflow-x: auto;
-  border-radius: var(--radius-media-plate);
+  border-radius: var(--radius-md);
   background: var(--surface-sunken);
 }
-.sp-tchat-looks__well .ui-look-tile {
+.sp-tchat-looks__well .ui-variation-tile {
   width: auto;
 }
+/* The draft at its own ratio, as large as fits the 80 square. */
 .sp-tchat-looks__thumb {
   display: block;
-  height: 160px;
+  height: 100%;
+  max-width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-control);
 }
 .sp-tchat-looks__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xs);
-  padding: var(--space-sm) var(--space-2xs) var(--space-2xs);
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-8) var(--space-8);
 }
 .sp-tchat-looks__name {
   color: var(--text-secondary);
 }
 
-/* The caption card (13:7920). */
-.sp-tchat-caption {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-sm) 20px 20px;
-  border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
-}
-.sp-tchat-caption__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-}
-.sp-tchat-caption__lead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-.sp-tchat-caption__text {
-  margin: 0;
-  white-space: pre-wrap;
-}
 .sp-tchat-warnings > p {
   margin: 0;
   color: var(--text-secondary);
@@ -927,14 +1342,14 @@
 }
 .sp-tchat-skeleton__preview {
   display: block;
-  border-radius: var(--radius-media-plate);
+  border-radius: var(--radius-md);
   background: var(--surface-sunken);
 }
 .sp-tchat-skeleton__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
-  padding: var(--space-sm) var(--space-2xs) var(--space-2xs);
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-8) var(--space-8);
 }
 .sp-tchat-skeleton__bar {
   display: block;
@@ -942,51 +1357,29 @@
   border-radius: 6px;
   background: var(--surface-sunken);
 }
-/* Generate's caption skeleton (13:2795): the switch's block, the copy
-   circle, and two lines 10 apart. */
-.sp-tchat-skeleton__switch {
-  display: block;
-  width: 150px;
-  height: 36px;
-  border-radius: var(--radius-control-md);
-  background: var(--surface-sunken);
-}
-.sp-tchat-skeleton__circle {
-  display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-}
-.sp-tchat-skeleton__lines {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 6px 0;
-}
 
-/* Edit details (13:8148): the Details panel beside the stage, or over the
-   chat as a sheet below 1180. */
+/* The Edit panel (2171:138): the Details panel beside the stage, 340
+   wide with 24 between its parts, or over the chat as a sheet below 1180. */
 .sp-tchat-details {
   flex: none;
-  width: 380px;
+  width: 340px;
   min-height: 0;
+  gap: var(--space-24);
 }
 .sp-tchat-details:focus {
   outline: none;
 }
 .sp-tchat-details[data-presentation="sheet"] {
   position: relative;
-  width: min(380px, 100%);
+  width: min(340px, 100%);
   height: 100%;
 }
-/* The chat's header sits right on the thread (13:7138); the thread's own
-   top padding and Edit details' split carry the gap. */
-.sp-chat-page > .sp-shell-pagehead {
-  margin-bottom: 0;
+/* ── The Public links dialog (new brand, 2323:888): 520 wide, its own
+   header (the 18 link icon and the title in Title/Card), then New link,
+   16 between its rows, a divider, and Links. ── */
+.ui-modal.sp-links-dialog {
+  width: 520px; /* as drawn (2323:888) */
 }
-
-/* ── The Public links dialog (168:758): New link, a divider, then Links ── */
 .sp-links__note {
   margin: 0;
   color: var(--text-secondary);
@@ -994,57 +1387,32 @@
 .sp-links__alert,
 .sp-links__error {
   margin: 0;
-  color: var(--state-error);
+  color: var(--feedback-error-text);
 }
-.sp-links__confirm {
-  margin: 0;
-  color: var(--text-secondary);
-}
-.sp-links__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2xs);
-}
-.sp-links__fresh,
-.sp-links__form {
+.sp-links__fresh {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-16);
 }
-.sp-links__form > h3,
-.sp-links__list > h3 {
-  margin: 0;
-}
-.sp-links__pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
-}
-@media (max-width: 599px) {
-  .sp-links__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.sp-links__toggle {
+/* Links, and New link at the end of its row. */
+.sp-links__listhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs);
+  gap: var(--space-12);
 }
-.sp-links__divider {
+.sp-links__listhead > h3 {
   margin: 0;
-  border: 0;
-  border-top: 1px solid var(--border-default);
 }
 .sp-links__list {
   display: flex;
   flex-direction: column;
-  gap: 14px; /* as drawn (168:760) */
+  gap: var(--space-16);
 }
 .sp-links__rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-24);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1052,35 +1420,84 @@
 .sp-links__row {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-16);
 }
 .sp-links__rowhead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs);
+  gap: var(--space-12);
 }
 .sp-links__rowname,
 .sp-links__rowactions {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
   min-width: 0;
 }
 /* Four Stats in equal columns (168:760); two on a phone. */
 .sp-links__stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-sm);
+  gap: var(--space-16);
 }
 @media (max-width: 599px) {
   .sp-links__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.sp-links__look {
-  width: 180px;
+
+/* The upload step: the drop zone is the card, the error and what the
+   upload does 16 under it. */
+.sp-bulk-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+/* ── Bulk fill drop zone (37:2112): dashed border/control on surface/card
+   at radius/card, 48 above and below and 32 at the sides, its parts 16
+   apart and centred: the upload icon in a 48 circle on surface/soft, the
+   title in Title/Card, then Choose CSV and Download starter CSV 8 apart.
+   A file dragged over it turns the fill wash/green and the edge a 1.5
+   accent/green. ── */
+.sp-bulk-drop {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-32);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  outline: var(--stroke-hairline) dashed var(--border-control);
+  outline-offset: calc(-1 * var(--stroke-hairline));
+  text-align: center;
+}
+.sp-bulk-drop[data-active="true"] {
+  background: var(--wash-green);
+  outline: 1.5px dashed var(--accent-green); /* as drawn (37:2093) */
+  outline-offset: -1.5px;
+}
+.sp-bulk-drop__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-48); /* as drawn (37:2073) */
+  height: var(--space-48);
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
+  color: var(--icon-default);
+}
+.sp-bulk-drop__title {
+  margin: 0;
+  color: var(--text-primary);
+}
+.sp-bulk-drop__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
 }
 
 /* ── Sizes (size families, Phase 2): a template's family in one dialog,
@@ -1094,25 +1511,29 @@
   list-style: none;
 }
 .sp-sizes__rows {
-  gap: var(--space-sm);
+  gap: var(--space-24);
+}
+/* The text trims to its letters, so the lines need the gap. */
+.sp-sizes__diff {
+  gap: var(--space-12);
 }
 .sp-sizes__row {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xs);
+  gap: var(--space-12);
 }
 .sp-sizes__rowhead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs);
+  gap: var(--space-12);
 }
 .sp-sizes__rowname,
 .sp-sizes__rowactions {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-8);
   min-width: 0;
 }
 .sp-sizes__name,
@@ -1122,12 +1543,12 @@
 }
 .sp-sizes__error {
   margin: 0;
-  color: var(--state-error);
+  color: var(--feedback-error-text);
 }
 .sp-sizes__section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-12);
 }
 .sp-sizes__section > h3 {
   margin: 0;

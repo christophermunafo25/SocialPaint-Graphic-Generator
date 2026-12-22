@@ -3,7 +3,7 @@ import type { NewTemplateInput } from "../../types";
 import { LocalTemplateStore } from "./localStores";
 
 // The local backend's size families, held to the Supabase store's contract
-// and the templates_family_size_key index (migration 0049).
+// and the templates_family_size_key index (migration 0051).
 
 function installStorage() {
   const backing = new Map<string, string>();

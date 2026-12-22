@@ -1,35 +1,33 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "lucide-react";
-import type {
-  CompanyLinkDefaults,
-  TemplateLink,
-  TemplateSchema,
-  TemplateVariant,
-} from "@/lib/types";
-import { hasVariants } from "@/lib/templates/variants";
+import { LinkIcon } from "@/app/components/icons";
+import type { TemplateLink, TemplateSchema } from "@/lib/types";
 import { templateAssetDependencies } from "@/lib/brand/assetUsage";
 import { resolveImageUrl } from "@/lib/stores/supabase/signedUrls";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { publicLinkUrl } from "@/lib/publicLink/route";
+import { useRouter } from "../../router";
+import { rememberLinkPageReturn } from "./TemplateLinkPage";
 import { ErrorState } from "../ErrorState";
-import { Button, Field, Input, Modal, Select, Stat, Status, Switch } from "../primitives";
-
-/** What a link-creating form sends. */
-export interface NewLinkInput {
-  name?: string;
-  expiresAt?: string | null;
-  useCap?: number | null;
-  allowUploads?: boolean;
-  pinnedVariantId?: string | null;
-}
+import {
+  Badge,
+  Button,
+  Field,
+  Input,
+  Modal,
+  ModalActions,
+  ModalBody,
+  Skeleton,
+  Stat,
+} from "../primitives";
 
 /** Public links for one template (new look, 168:758 and 168:846; PHASE-4
- * §9 D7): create, name, pin a look, revoke, regenerate. One dialog,
- * opened from the fill page, the template chat and Settings › Sharing.
+ * §9 D7): the template's links, each with its state, New address and
+ * Revoke. New link and Edit open the link's own page (Studio 06, PLAN.md
+ * P3), where a link is made and its settings and page are edited. One dialog, opened from the fill page, the template chat and
+ * Settings › Sharing.
  *
- * A new or regenerated link's address shows here right away, with Copy
- * link. Since migration 0033 (CJ, 2026-09-15) the token is also stored, so
+ * A regenerated link's address shows here right away, with Copy link. Since migration 0033 (CJ, 2026-09-15) the token is also stored, so
  * Settings › Sharing and Insights can copy the link again later. Links made
  * before 0033 have no stored token; New address gives them one. */
 export function TemplateLinksDialog({
@@ -93,20 +91,23 @@ export function TemplateLinksDialog({
     }
   };
 
-  const update = (linkId: string, patch: Parameters<typeof stores.publicLinks.update>[2]) => {
-    if (!company) return;
-    void run(async () => {
-      await stores.publicLinks.update(company.id, linkId, patch);
-      await load();
-    });
+  const { route, navigate } = useRouter();
+  const open = (linkId: string | null) => {
+    rememberLinkPageReturn(route);
+    onClose();
+    navigate({ name: "templateLink", templateId: template.id, linkId });
   };
 
   return (
-    <Modal open onOpenChange={(open) => !open && onClose()} title="Public links" icon={Link}>
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title="Public links"
+      icon={LinkIcon}
+      className="sp-links-dialog"
+    >
       <PublicLinksBody
         state={!available ? "unavailable" : template.status !== "published" ? "draft" : "ready"}
-        variants={hasVariants(template) ? template.variants : undefined}
-        defaults={company?.linkDefaults ?? { allowUploads: true, expiryDays: null, useCap: null }}
         links={links}
         loadError={loadError !== null}
         onRetryLoad={() => void load()}
@@ -114,14 +115,6 @@ export function TemplateLinksDialog({
         error={error}
         freshUrl={freshUrl}
         missingAssets={missingAssets}
-        onCreate={(input) => {
-          if (!company) return;
-          void run(async () => {
-            const result = await stores.publicLinks.create(company.id, template.id, input);
-            setFreshUrl(publicLinkUrl(window.location.origin, result.token));
-            await load();
-          });
-        }}
         onRevoke={(link) => {
           if (!company) return;
           void run(async () => {
@@ -137,8 +130,8 @@ export function TemplateLinksDialog({
             await load();
           });
         }}
-        onPin={(link, next) => update(link.id, { pinnedVariantId: next })}
-        onToggleUploads={(link, next) => update(link.id, { allowUploads: next })}
+        onNew={() => open(null)}
+        onEdit={(link) => open(link.id)}
       />
     </Modal>
   );
@@ -148,8 +141,6 @@ export function TemplateLinksDialog({
  * show it with sample links (the local backend issues none). */
 export function PublicLinksBody({
   state,
-  variants,
-  defaults,
   links,
   loadError,
   onRetryLoad,
@@ -157,18 +148,13 @@ export function PublicLinksBody({
   error,
   freshUrl,
   missingAssets,
-  onCreate,
   onRevoke,
   onRegenerate,
-  onPin,
-  onToggleUploads,
+  onNew,
+  onEdit,
 }: {
   /** Ready, or why there is nothing to manage. */
   state: "ready" | "unavailable" | "draft";
-  /** The template's looks, when there is more than one to pin. */
-  variants?: TemplateVariant[];
-  /** Workspace-level starting values (Settings › Sharing). */
-  defaults: CompanyLinkDefaults;
   /** Null while loading. */
   links: TemplateLink[] | null;
   loadError: boolean;
@@ -177,18 +163,19 @@ export function PublicLinksBody({
   error: string | null;
   freshUrl: string | null;
   missingAssets: string[] | null;
-  onCreate(input: NewLinkInput): void;
   onRevoke(link: TemplateLink): void;
   onRegenerate(link: TemplateLink): void;
-  onPin(link: TemplateLink, next: string | null): void;
-  onToggleUploads(link: TemplateLink, next: boolean): void;
+  /** Opens the focused page for a new link (PLAN.md P3). */
+  onNew(): void;
+  /** Opens a link's own page. */
+  onEdit(link: TemplateLink): void;
 }) {
   const [revoking, setRevoking] = useState<TemplateLink | null>(null);
   const [regenerating, setRegenerating] = useState<TemplateLink | null>(null);
 
   if (state === "unavailable") {
     return (
-      <p className="t-body-s sp-links__note">
+      <p className="t-body-m sp-links__note">
         Public links need the Supabase backend. This session is running on the local development
         store, which has no way to issue or check a link.
       </p>
@@ -196,7 +183,7 @@ export function PublicLinksBody({
   }
   if (state === "draft") {
     return (
-      <p className="t-body-s sp-links__note">
+      <p className="t-body-m sp-links__note">
         Publish this template first. A link to a draft would refuse the moment someone opened it.
       </p>
     );
@@ -228,11 +215,10 @@ export function PublicLinksBody({
           setRegenerating(null);
         }}
       />
-
       {freshUrl && <FreshLink url={freshUrl} />}
 
       {missingAssets && missingAssets.length > 0 && (
-        <p role="alert" className="t-body-s sp-links__alert">
+        <p role="alert" className="t-body-m sp-links__alert">
           Links to this template won't open right now.{" "}
           {missingAssets.length === 1
             ? `“${missingAssets[0]}” points at an image that no longer exists.`
@@ -243,19 +229,20 @@ export function PublicLinksBody({
       )}
 
       {error && (
-        <p role="alert" className="t-caption-s sp-links__error">
+        <p role="alert" className="t-caption-m sp-links__error">
           {error}
         </p>
       )}
 
-      <CreateLinkForm busy={busy} defaults={defaults} variants={variants} onCreate={onCreate} />
-
-      <hr className="sp-links__divider" />
-
       <section className="sp-links__list" aria-labelledby="sp-links-title">
-        <h3 id="sp-links-title" className="t-label-m">
-          Links
-        </h3>
+        <div className="sp-links__listhead">
+          <h3 id="sp-links-title" className="t-label-m">
+            Links
+          </h3>
+          <Button kind="neutral" size="sm" icon={LinkIcon} onClick={onNew}>
+            New link
+          </Button>
+        </div>
         {loadError ? (
           <ErrorState
             title="We couldn't load this template's links."
@@ -263,9 +250,12 @@ export function PublicLinksBody({
             onRetry={onRetryLoad}
           />
         ) : links === null ? (
-          <p className="t-body-s sp-links__note">Loading…</p>
+          <div className="sp-links__rows" role="status" aria-busy="true" aria-label="Loading links">
+            <Skeleton width="40%" height={13} />
+            <Skeleton width="100%" height="var(--size-control-md)" radius="control" />
+          </div>
         ) : links.length === 0 ? (
-          <p className="t-body-s sp-links__note">No links yet.</p>
+          <p className="t-body-m sp-links__note">No links yet.</p>
         ) : (
           <ul className="sp-links__rows">
             {links.map((link) => (
@@ -273,11 +263,9 @@ export function PublicLinksBody({
                 <LinkRow
                   link={link}
                   busy={busy}
-                  variants={variants}
-                  onPin={(next) => onPin(link, next)}
                   onRevoke={() => setRevoking(link)}
                   onRegenerate={() => setRegenerating(link)}
-                  onToggleUploads={(next) => onToggleUploads(link, next)}
+                  onEdit={() => onEdit(link)}
                 />
               </li>
             ))}
@@ -309,15 +297,15 @@ function Confirm({
 }) {
   return (
     <Modal open={open} onOpenChange={(next) => !next && onCancel()} title={title}>
-      <p className="t-body-s sp-links__confirm">{body}</p>
-      <div className="sp-links__actions">
-        <Button kind="neutral" size="lg" onClick={onCancel}>
+      <ModalBody>{body}</ModalBody>
+      <ModalActions>
+        <Button kind="neutral" onClick={onCancel}>
           Cancel
         </Button>
-        <Button kind={destructive ? "destructive" : "primary"} size="lg" onClick={onConfirm}>
+        <Button kind={destructive ? "destructive" : "primary"} onClick={onConfirm}>
           {confirmLabel}
         </Button>
-      </div>
+      </ModalActions>
     </Modal>
   );
 }
@@ -340,7 +328,7 @@ function FreshLink({ url }: { url: string }) {
         ref={copyRef}
         kind="primary"
         size="lg"
-        icon={Link}
+        icon={LinkIcon}
         onClick={() => {
           void navigator.clipboard.writeText(url).then(() => {
             setCopied(true);
@@ -354,150 +342,43 @@ function FreshLink({ url }: { url: string }) {
   );
 }
 
-/** The look options: "Visitor chooses" or one look. */
-const lookOptions = (variants: TemplateVariant[]) => [
-  { value: "", label: "Visitor chooses" },
-  ...variants.map((v) => ({ value: v.id, label: v.isDefault ? `${v.name} (default)` : v.name })),
-];
-
-function CreateLinkForm({
-  busy,
-  defaults,
-  variants,
-  onCreate,
-}: {
-  busy: boolean;
-  defaults: CompanyLinkDefaults;
-  variants?: TemplateVariant[];
-  onCreate(input: NewLinkInput): void;
-}) {
-  const [name, setName] = useState("");
-  const [expires, setExpires] = useState(() => {
-    if (defaults.expiryDays === null) return "";
-    const d = new Date();
-    d.setDate(d.getDate() + defaults.expiryDays);
-    return d.toISOString().slice(0, 10);
-  });
-  const [cap, setCap] = useState(defaults.useCap === null ? "" : String(defaults.useCap));
-  const [allowUploads, setAllowUploads] = useState(defaults.allowUploads);
-  const [pinned, setPinned] = useState("");
-
-  const submit = () => {
-    const capValue = cap.trim() ? Number(cap.trim()) : null;
-    onCreate({
-      name: name.trim() || undefined,
-      // A date input gives a day, not an instant. End of that day in the
-      // admin's own timezone is what "dies after the event" means to them.
-      expiresAt: expires ? new Date(`${expires}T23:59:59`).toISOString() : null,
-      useCap: capValue && Number.isFinite(capValue) && capValue > 0 ? capValue : null,
-      allowUploads,
-      ...(variants ? { pinnedVariantId: pinned || null } : {}),
-    });
-    setName("");
-    setExpires("");
-    setCap("");
-  };
-
-  const today = new Date().toISOString().slice(0, 10);
-
-  return (
-    <section className="sp-links__form" aria-labelledby="sp-links-new">
-      <h3 id="sp-links-new" className="t-label-m">
-        New link
-      </h3>
-      <Field label="Name">
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={80}
-          placeholder="Speaker confirmation email"
-        />
-      </Field>
-      <div className="sp-links__pair">
-        <Field label="Stops working after">
-          <Input
-            type="date"
-            min={today}
-            value={expires}
-            onChange={(e) => setExpires(e.target.value)}
-          />
-        </Field>
-        <Field label="Open limit">
-          <Input
-            type="number"
-            min={1}
-            inputMode="numeric"
-            value={cap}
-            onChange={(e) => setCap(e.target.value)}
-            placeholder="No limit"
-          />
-        </Field>
-      </div>
-      {variants && (
-        <div className="ui-field">
-          <span className="t-label-xs ui-field__label">Look</span>
-          <Select
-            ariaLabel="Which look this link opens"
-            size="lg"
-            value={pinned}
-            options={lookOptions(variants)}
-            onSelect={setPinned}
-          />
-        </div>
-      )}
-      <div className="sp-links__toggle">
-        <span className="t-body-s">Allow photo uploads</span>
-        <Switch
-          checked={allowUploads}
-          onChange={setAllowUploads}
-          ariaLabel="Allow photo uploads through this link"
-        />
-      </div>
-      <Button
-        kind="primary"
-        size="lg"
-        icon={Link}
-        onClick={submit}
-        disabled={busy}
-        aria-busy={busy || undefined}
-      >
-        Create link
-      </Button>
-    </section>
-  );
-}
-
 /** One link's state at a glance: what it is, whether it still works, how
- * much it has been used, when it was last touched, its look and its photo
- * uploads (168:760, sp-link-row). */
+ * much it has been used and when it was last touched (168:760,
+ * sp-link-row). */
 function LinkRow({
   link,
   busy,
-  variants,
-  onPin,
   onRevoke,
   onRegenerate,
-  onToggleUploads,
+  onEdit,
 }: {
   link: TemplateLink;
   busy: boolean;
-  variants?: TemplateVariant[];
-  onPin(next: string | null): void;
   onRevoke(): void;
   onRegenerate(): void;
-  onToggleUploads(next: boolean): void;
+  onEdit(): void;
 }) {
   const state = linkState(link);
   const name = link.name || "Untitled link";
-  const off = busy || Boolean(link.revokedAt);
   return (
     <div className="sp-links__row">
       <div className="sp-links__rowhead">
         <span className="sp-links__rowname">
           <span className="t-label-m">{name}</span>
-          <Status tone={state.live ? "active" : "neutral"}>{state.label}</Status>
+          <Badge tone={state.live ? "active" : "neutral"}>{state.label}</Badge>
         </span>
         <span className="sp-links__rowactions">
+          {!link.revokedAt && (
+            <Button
+              kind="neutral"
+              size="sm"
+              onClick={onEdit}
+              disabled={busy}
+              aria-label={`Edit ${name}`}
+            >
+              Edit
+            </Button>
+          )}
           <Button kind="neutral" size="sm" onClick={onRegenerate} disabled={busy}>
             New address
           </Button>
@@ -517,28 +398,6 @@ function LinkRow({
         />
         <Stat label="Last used" value={link.lastUsedAt ? shortDate(link.lastUsedAt) : "Never"} />
       </div>
-      {variants && (
-        <div className="sp-links__toggle">
-          <span className="t-body-s">Look</span>
-          <Select
-            ariaLabel={`Which look ${name} opens`}
-            value={link.pinnedVariantId ?? ""}
-            options={lookOptions(variants)}
-            onSelect={(next) => onPin(next || null)}
-            disabled={off}
-            className="sp-links__look"
-          />
-        </div>
-      )}
-      <div className="sp-links__toggle">
-        <span className="t-body-s">Photo uploads</span>
-        <Switch
-          checked={link.allowUploads}
-          onChange={onToggleUploads}
-          disabled={off}
-          ariaLabel={`Allow photo uploads through ${name}`}
-        />
-      </div>
     </div>
   );
 }
@@ -548,7 +407,9 @@ function LinkRow({
  * admin absolutely can, and this is the one place the distinction belongs.
  * Exported: the builder's resize confirmation counts live links with the
  * same definition, so the two surfaces can never disagree. */
-export function linkState(link: TemplateLink): { label: string; live: boolean } {
+export function linkState(
+  link: Pick<TemplateLink, "revokedAt" | "expiresAt" | "useCap" | "useCount">,
+): { label: string; live: boolean } {
   if (link.revokedAt) return { label: `Revoked ${shortDate(link.revokedAt)}`, live: false };
   if (link.expiresAt && Date.parse(link.expiresAt) <= Date.now()) {
     return { label: `Expired ${shortDate(link.expiresAt)}`, live: false };

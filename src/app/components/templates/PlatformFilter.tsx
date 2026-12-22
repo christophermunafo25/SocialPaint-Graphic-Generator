@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import type { PlatformFacet } from "@/lib/templates/groups";
 import type { PlatformId } from "@/lib/templates/platforms";
 import { PlatformChip } from "../primitives";
+import { cx } from "../primitives/cx";
 import { useEdgeFade } from "./useEdgeFade";
 
 /**
@@ -12,14 +13,15 @@ import { useEdgeFade } from "./useEdgeFade";
  * Roving tabindex: one stop in the tab order, arrows (and Home and End)
  * move within the group and select as they go, the radio-group contract.
  * The chips scroll horizontally behind the shelves' right-edge fade when
- * they outrun the bar (PHASE-4.md §8). A chip has no menu: selected, its
- * chevron turns down, as the component draws it.
+ * they outrun the bar (PHASE-4.md §8). A chip has no menu, so it draws
+ * no chevron (CJ, 2026-11-26).
  */
 export function PlatformFilter({
   facets,
   selected,
   onSelect,
   allLabel = "All",
+  className,
 }: {
   facets: PlatformFacet[];
   /** The first chip's label; History's is "All chats". */
@@ -27,6 +29,8 @@ export function PlatformFilter({
   /** null is the "All" chip. */
   selected: PlatformId | null;
   onSelect(next: PlatformId | null): void;
+  /** Choose a size's rail fades to the dialog's surface. */
+  className?: string;
 }) {
   const { ref, atStart, atEnd } = useEdgeFade<HTMLDivElement>([facets.length]);
   const chipRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -62,7 +66,7 @@ export function PlatformFilter({
 
   return (
     <div
-      className="sp-lib-rail sp-lib-chips"
+      className={cx("sp-lib-rail sp-lib-chips", className)}
       data-at-start={atStart || undefined}
       data-at-end={atEnd || undefined}
     >

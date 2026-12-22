@@ -1,4 +1,5 @@
 import type { TemplateField } from "../types";
+import { isRequiredField } from "../templates/fieldRules";
 
 /** What an empty member field does.
  *  "placeholder": today. It paints its placeholder (or label) at 55%, and an
@@ -18,7 +19,7 @@ export type EmptyFieldsMode = "placeholder" | "hideOptional" | "chat";
 /** A member field with nothing in it. Fixed fields are never empty: the
  * admin owns their content. */
 export function isEmptyMemberField(field: TemplateField, value: string | undefined): boolean {
-  return !field.static && field.type !== "shape" && !value;
+  return !field.static && field.type !== "shape" && field.type !== "icon" && !value;
 }
 
 /** Is this field left off the graphic (neither measured nor painted)? */
@@ -28,7 +29,8 @@ export function isLeftOff(
   mode: EmptyFieldsMode | undefined,
 ): boolean {
   if (!mode || mode === "placeholder") return false;
-  return Boolean(field.optional) && isEmptyMemberField(field, value);
+  // Not required: marked optional, or a joined line every entry of which is.
+  return !isRequiredField(field) && isEmptyMemberField(field, value);
 }
 
 /** Does this field keep its slot but paint nothing? Only an empty required

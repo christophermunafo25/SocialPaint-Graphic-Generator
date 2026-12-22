@@ -32,7 +32,7 @@ Each stays open until CJ marks it, here or at a gate. A phase that needs an open
 | D3  | `templates.family_id uuid` (nullable), an index on `(company_id, family_id)`, a unique index on `(company_id, family_id, canvas_width, canvas_height)` where `family_id is not null`, and `TemplateSchema.familyId?: string`              | Yes                   | Approved 2026-10-26   |
 | D4  | A family forms when "Create a version" saves its copy at a new size, or when an admin links an existing template of another size. Removing a size unlinks it and never deletes it                                          | Yes                   | Approved 2026-10-26   |
 | D5  | Generate sends the model one candidate per family: the member that matches the platform hint, else the oldest member                                                                                                       | Yes                   | Open   |
-| D6  | A public link offers the published sizes of its template's family                                                                                                                                                          | Yes, in its own phase | Open   |
+| D6  | A public link can offer the published sizes of its template's family, with a switch on each link. Links that already exist keep one size until an admin turns it on | Yes, in its own phase | Approved 2026-12-22 |
 
 Recorded at Phase 1 recon (CJ, 2026-10-25):
 
@@ -42,9 +42,14 @@ Recorded at Phase 1 recon (CJ, 2026-10-25):
 
 Recorded at Phase 2 recon (CJ, 2026-10-26):
 
-- D3's unique index leads with `company_id`: `(company_id, family_id, canvas_width, canvas_height)`, so another workspace can never claim a family's size. The migration is 0049.
+- D3's unique index leads with `company_id`: `(company_id, family_id, canvas_width, canvas_height)`, so another workspace can never claim a family's size. The migration is 0051 (first numbered 0049, which icon fields took on `main`).
 - `familyId` is written only through `TemplateStore.setFamily`. `create`, `update` and `duplicate` never write it, so a builder save (autosave included) can never undo a change made in the Sizes dialog.
 - D4's flows: a version joins on its first save at a size the family lacks, in one `setFamily` call (a source with no family gets a new id in the same call); at a size the family has it stays standalone. Link a template joins a template of a missing size that has no family. Remove unlinks and never deletes. Any unlink, join or delete that leaves a family with one member dissolves it.
+
+Recorded when Phase 2 was brought up to date (CJ, 2026-12-22):
+
+- D6 is per link, not on every link as first proposed: the switch needs a `template_links` column, off for existing links, whose exact shape Phase 5 proposes at its recon gate.
+- The library's row menu keeps "Make another size" and gains "Sizes", which opens the family's dialog. Adding a size from the dialog opens the same Choose a size gallery.
 
 ## Phases
 
@@ -305,7 +310,7 @@ Out: the template chat, Generate, public links, and the member library, where ea
 
 #### Step 1: Recon gate
 
-- If D6 is still open, ask CJ. Then propose the payload change and the event rule, and **stop for CJ**, because both widen what a link exposes.
+- D6 is approved with a switch on each link. Propose the link's column and its control, the payload change and the event rule, and **stop for CJ**, because both widen what a link exposes.
 
 #### Step 2: The payload
 

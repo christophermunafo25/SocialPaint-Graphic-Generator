@@ -1,14 +1,8 @@
 import React, { useRef, useState } from "react";
-import { ArrowLeft, Check, Images, Upload } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon, ImagesIcon, UploadIcon } from "@/app/components/icons";
 import type { BrandAsset } from "@/lib/types";
 import { SignedImg } from "./SignedImg";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "./ui/alert-dialog";
+import { Button, Modal, ModalActions, OptionTile, SegmentedControl } from "./primitives";
 
 /** The brand assets a picture can come from: logos and any uploaded images. */
 export const pickableAssets = (assets: BrandAsset[]): BrandAsset[] =>
@@ -53,28 +47,12 @@ export function ImageSourceChooser({
 
   return (
     <div className="space-y-2" style={{ minWidth: 0 }}>
-      <div role="tablist" aria-label="Where the image comes from" className="sp-tabstrip">
-        {tabs.map((t) => {
-          const on = source === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setSource(t.key)}
-              className="sp-tabstrip__tab"
-              style={{
-                padding: compact ? "3px 8px" : "5px 12px",
-                fontSize: "var(--type-caption-size)",
-                fontWeight: on ? 500 : 400,
-              }}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        aria-label="Where the image comes from"
+        options={tabs.map((t) => ({ id: t.key, label: t.label }))}
+        selectedId={source}
+        onSelect={(id) => setSource(id as "brand" | "device")}
+      />
       {source === "device" ? (
         device
       ) : (
@@ -108,7 +86,7 @@ function BrandAssetGrid({
       style={{
         display: "grid",
         gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? 64 : 88}px, 1fr))`,
-        gap: "var(--space-3xs)",
+        gap: "var(--space-4)",
       }}
     >
       {assets.map((asset) => {
@@ -122,13 +100,12 @@ function BrandAssetGrid({
             aria-selected={selected}
             title={name}
             onClick={() => onPick(asset)}
-            className="flex flex-col items-center gap-1 relative"
+            className="t-caption-m flex flex-col items-center gap-1 relative"
             style={{
               padding: compact ? 4 : 6,
-              border: selected ? "1px solid var(--state-primary)" : "1px solid var(--border)",
-              borderRadius: "var(--radius-control)",
-              background: "var(--bg-surface)",
-              fontSize: 10.5,
+              border: `var(--stroke-hairline) solid ${selected ? "var(--border-focus)" : "var(--border-subtle)"}`,
+              borderRadius: "var(--radius-sm)",
+              background: "var(--surface-raised)",
               color: "var(--text-secondary)",
               minWidth: 0,
             }}
@@ -146,7 +123,7 @@ function BrandAssetGrid({
             </span>
             <span className="truncate w-full text-center">{name}</span>
             {selected && (
-              <Check
+              <CheckIcon
                 aria-hidden
                 style={{
                   position: "absolute",
@@ -154,10 +131,49 @@ function BrandAssetGrid({
                   right: 3,
                   width: 12,
                   height: 12,
-                  color: "var(--state-primary)",
+                  color: "var(--text-primary)",
                 }}
               />
             )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The brand's logos and images in the Image source dialog (2174:2339):
+ * square tiles at radius/md, four across and 8 apart. A logo sits on
+ * surface/sunken; a photo fills its tile. The picked one shows the focus
+ * ring. */
+function DialogAssetGrid({
+  assets,
+  selectedUrl,
+  onPick,
+}: {
+  assets: BrandAsset[];
+  selectedUrl?: string;
+  onPick(asset: BrandAsset): void;
+}) {
+  return (
+    <div role="listbox" aria-label="Brand images" className="ui-image-source__grid">
+      {assets.map((asset) => {
+        const name = asset.name.replace(/\.[^.]+$/, "");
+        const selected = Boolean(selectedUrl) && asset.url === selectedUrl;
+        return (
+          <button
+            key={asset.id}
+            type="button"
+            role="option"
+            aria-selected={selected}
+            aria-label={name}
+            title={name}
+            onClick={() => onPick(asset)}
+            className="ui-reset ui-ring ui-image-source__asset"
+            data-kind={asset.kind}
+            data-selected={selected || undefined}
+          >
+            <SignedImg src={asset.url} alt="" draggable={false} />
           </button>
         );
       })}
@@ -221,139 +237,75 @@ export function ImageSourceDialog({
     setShowingBrand(opensOnBrand);
     onClose();
   };
-  const optionStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    padding: "18px 12px",
-    border: "1px solid var(--border-strong)",
-    borderRadius: "var(--radius-control)",
-    background: "var(--bg-surface)",
-    color: "var(--text-primary)",
-    fontSize: "var(--type-label-size)",
-    fontWeight: 500,
-    cursor: "pointer",
-    textAlign: "center",
-  };
-
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !next && close()}>
-      <AlertDialogContent
-        onOverlayClick={close}
-        onEscapeKeyDown={close}
-        // An AlertDialog opens on its AlertDialogCancel, and this dialog's
-        // Cancel is a plain button (it closes through `close`, not through
-        // Radix), so by default nothing inside takes focus: focus stays on
-        // the control behind the overlay and the focus trap never arms.
-        // Open on the choice instead: the picked asset (or the first) on the
-        // grid, the first option card on the question.
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
-          const content = e.currentTarget as HTMLElement;
-          const target =
-            content.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ??
-            content.querySelector<HTMLElement>('[role="option"], button');
-          target?.focus({ preventScroll: true });
-        }}
-        style={{
-          background: "var(--bg-surface)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-card)",
-          maxWidth: 440,
-        }}
-      >
-        <AlertDialogHeader>
-          <AlertDialogTitle
-            style={{
-              fontSize: "var(--type-cardtitle-size)",
-              fontWeight: "var(--weight-ui)",
-              color: "var(--text-primary)",
+    <Modal
+      open={open}
+      onOpenChange={(next) => !next && close()}
+      title={title}
+      wide
+      // Open on the choice: the picked asset (or the first) on the grid, the
+      // first option on the question.
+      onOpenAutoFocus={(e) => {
+        e.preventDefault();
+        const content = e.currentTarget as HTMLElement;
+        const target =
+          content.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ??
+          content.querySelector<HTMLElement>('[role="option"], .ui-option-tile');
+        target?.focus({ preventScroll: true });
+      }}
+    >
+      {showingBrand ? (
+        <DialogAssetGrid
+          assets={assets}
+          selectedUrl={selectedUrl}
+          onPick={(asset) => {
+            onPickAsset(asset);
+            close();
+          }}
+        />
+      ) : (
+        <div className="ui-image-source__options">
+          {assets.length > 0 && (
+            <OptionTile
+              label="Your brand"
+              description={`${assets.length} ${assets.length === 1 ? "image" : "images"}`}
+              icon={ImagesIcon}
+              selected={false}
+              stacked
+              onClick={() => setShowingBrand(true)}
+            />
+          )}
+          <OptionTile
+            label="This device"
+            description="Choose a file"
+            icon={UploadIcon}
+            selected={false}
+            stacked
+            onClick={() => fileRef.current?.click()}
+          />
+          <input
+            ref={fileRef}
+            type="file"
+            accept={accept}
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              onPickFile(f);
+              close();
             }}
-          >
-            {title}
-          </AlertDialogTitle>
-          <AlertDialogDescription
-            style={{ fontSize: "var(--type-label-size)", color: "var(--text-secondary)" }}
-          >
-            {showingBrand
-              ? "Pick one of your brand's logos or images."
-              : "Where should the new image come from?"}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        {showingBrand ? (
-          <div className="space-y-3">
-            <BrandAssetGrid
-              assets={assets}
-              selectedUrl={selectedUrl}
-              onPick={(asset) => {
-                onPickAsset(asset);
-                close();
-              }}
-            />
-            <button
-              type="button"
-              className="sp-btn sp-btn-ghost"
-              onClick={() => setShowingBrand(false)}
-            >
-              <ArrowLeft style={{ width: 14, height: 14 }} />
-              Back
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2xs)" }}>
-            {assets.length > 0 && (
-              <button type="button" style={optionStyle} onClick={() => setShowingBrand(true)}>
-                <Images style={{ width: 20, height: 20, color: "var(--state-primary)" }} />
-                Your brand
-                <span
-                  style={{
-                    fontSize: "var(--type-caption-size)",
-                    fontWeight: 400,
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  {assets.length} {assets.length === 1 ? "image" : "images"}
-                </span>
-              </button>
-            )}
-            <button type="button" style={optionStyle} onClick={() => fileRef.current?.click()}>
-              <Upload style={{ width: 20, height: 20, color: "var(--state-primary)" }} />
-              This device
-              <span
-                style={{
-                  fontSize: "var(--type-caption-size)",
-                  fontWeight: 400,
-                  color: "var(--text-muted)",
-                }}
-              >
-                Choose a file
-              </span>
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept={accept}
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (!f) return;
-                onPickFile(f);
-                close();
-              }}
-            />
-          </div>
-        )}
-
-        <div className="flex justify-end">
-          <button type="button" className="sp-btn sp-btn-ghost" onClick={close}>
-            Cancel
-          </button>
+          />
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      )}
+
+      {showingBrand && (
+        <ModalActions className="ui-image-source__actions">
+          <Button kind="neutral" icon={ArrowLeftIcon} onClick={() => setShowingBrand(false)}>
+            Back
+          </Button>
+        </ModalActions>
+      )}
+    </Modal>
   );
 }

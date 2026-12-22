@@ -39,6 +39,9 @@ export function kitShape(kit: BrandKit | null): KitShape {
     // write the whole kit, so dropping these here would silently reset them.
     allowStyleOverride: kit?.allowStyleOverride ?? false,
     allowOffPalette: kit?.allowOffPalette ?? true,
+    // The design system rides every save too: dropping it here would reset
+    // the admin's role corrections on the next autosave.
+    ...(kit?.system ? { system: kit.system } : {}),
   };
 }
 
@@ -82,7 +85,9 @@ const COALESCE_MS = 900;
  * network, and a burst of edits costs one round trip. */
 const AUTOSAVE_MS = 600;
 const HISTORY_CAP = 40;
-const TOAST_MS = 5000;
+/** How long the undo toast shows. The Toast owns the timer and waits while
+ * the pointer or focus is on it (ElevenLabs PROMPT.md section 7.2). */
+export const TOAST_MS = 5000;
 
 /** Brand Studio's working copy of the kit. Every edit lands locally at once,
  * persists a beat later, and pushes an undo step — there is no Save button
@@ -97,6 +102,7 @@ export function useBrandDraft() {
   const [history, setHistory] = useState<KitShape[]>([]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
@@ -115,7 +121,6 @@ export function useBrandDraft() {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const saveTimer = useRef<number | undefined>(undefined);
-  const toastTimer = useRef<number | undefined>(undefined);
   const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);
 
   const pendingRef = useRef(false);
@@ -127,13 +132,19 @@ export function useBrandDraft() {
     setPending(false);
     setSaving(true);
     setError(null);
+    let stored = false;
     try {
       await stores.brandKits.upsert(company.id, draftRef.current);
-      await refresh(); // re-theme the app + reload fonts immediately
+      stored = true;
       setSavedAt(Date.now());
+      await refresh(); // re-theme the app + reload fonts immediately
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't save. Your last change isn't stored.");
     } finally {
+      // Only a write that didn't land leaves a change unsaved, not a refresh
+      // failing after one. Every write carries the whole draft, so the next
+      // write to land takes the failed change with it.
+      setSaveFailed(!stored);
       setSaving(false);
     }
   }, [company, refresh]);
@@ -151,9 +162,7 @@ export function useBrandDraft() {
   flushRef.current = flush;
 
   const showUndo = useCallback((offer: UndoOffer | null) => {
-    window.clearTimeout(toastTimer.current);
     setUndoOffer(offer);
-    if (offer) toastTimer.current = window.setTimeout(() => setUndoOffer(null), TOAST_MS);
   }, []);
 
   const commit = useCallback(
@@ -260,7 +269,6 @@ export function useBrandDraft() {
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current);
-      window.clearTimeout(toastTimer.current);
       if (pendingRef.current) void flushRef.current();
     },
     [],
@@ -283,6 +291,10 @@ export function useBrandDraft() {
     dismissUndo: () => showUndo(null),
     savedAt,
     saving,
+    /** The last write of the kit failed, so the draft holds a change the
+     * kit doesn't. `error` can't say this: uploads, renames and the
+     * clipboard report there too. */
+    saveFailed,
     /** An edit is made but not yet written — the unload guard reads this. */
     pending,
     error,
@@ -299,11 +311,6 @@ export interface BindingUsage {
   fields: number;
   templateNames: string[];
 }
-
-export const usageLabel = (u: BindingUsage | undefined): string =>
-  !u || u.fields === 0
-    ? "Not used yet"
-    : `Used by ${u.fields} field${u.fields === 1 ? "" : "s"} in ${u.templateNames.length} template${u.templateNames.length === 1 ? "" : "s"}`;
 
 /** The blast radius: which fields across which templates bind to each type
  * style. Fields carry no palette binding of their own — a palette color

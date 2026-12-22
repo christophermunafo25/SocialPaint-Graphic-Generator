@@ -1,49 +1,130 @@
 import React, { useId } from "react";
-import { cx, type DemoStateAttr } from "./cx";
+import { CheckIcon, CopyIcon } from "@/app/components/icons";
+import { cx, type DemoStateAttr, type IconComponent } from "./cx";
+import { IconButton } from "./IconButton";
 
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
-  /** Default 40, Small 32. */
-  size?: "default" | "sm";
+/** Default is 40 in the app and 30 in the template editor (`size/control`,
+ * J55); Compact is 30 in the editor rails; Touch is 44 on phones and
+ * tablets, with the value at 16 so iOS never zooms. */
+export type FieldDensity = "default" | "compact" | "touch";
+
+/** The value's text style at each density, for a field's text outside an
+ * input (a select's value): Body/M, Compact/Value or Touch/Value. */
+export const fieldTextClass = (density: FieldDensity): string =>
+  density === "compact" ? "t-compact-value" : density === "touch" ? "t-touch-value" : "t-body-m";
+
+export interface InputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "size" | "prefix"
+> {
+  density?: FieldDensity;
+  /** A leading icon, drawn at 16 on text/secondary. */
+  icon?: IconComponent;
+  /** Text before the value: a rail's axis letter (X, Y, W, H). */
+  prefix?: string;
+  /** Text after the value: its unit (px, %). */
+  suffix?: string;
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Input (Figma 48:37). No border; hover tints the fill; focus shows the
- * caret and nothing else. */
+/** Input (Figma 6:474): filled with field/fill and no border at rest,
+ * field/fill-hover on hover, a 1px focus/ring edge while focused and a 1px
+ * feedback/error edge while invalid. With an icon, a prefix or a suffix the
+ * input sits in a box that carries those states; `className` and the demo
+ * state go to the box, and everything else to the input.
+ *
+ * The input takes no text style class. The classes trim to cap height, and
+ * Chromium applies the trim to an input's inner box and clips accents and
+ * descenders. primitives.css sets the density's style from its variables
+ * instead. */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
-  { size = "default", className, type = "text", ...rest },
+  {
+    density = "default",
+    icon: Icon,
+    prefix,
+    suffix,
+    className,
+    type = "text",
+    "data-demo-state": demoState,
+    ...rest
+  },
   ref,
 ) {
+  if (!Icon && !prefix && !suffix) {
+    return (
+      <input
+        ref={ref}
+        type={type}
+        className={cx("ui-reset ui-fill ui-ring ui-input", className)}
+        data-density={density}
+        data-demo-state={demoState}
+        {...rest}
+      />
+    );
+  }
+  // The box is a label, so a click on the icon, the affixes or the padding
+  // lands in the input. The affixes are hidden from the input's name: the
+  // Field's label names it.
   return (
-    <input
-      ref={ref}
-      type={type}
-      className={cx(
-        "ui-reset ui-tint ui-ring-none ui-input",
-        size === "sm" ? "t-body-xs" : "t-body-s",
-        className,
+    <label
+      className={cx("ui-fill ui-ring ui-input ui-input--box", className)}
+      data-density={density}
+      data-demo-state={demoState}
+    >
+      {Icon && <Icon size={16} className="ui-icon ui-input__icon" aria-hidden />}
+      {prefix && (
+        <span className="ui-input__affix" aria-hidden>
+          {prefix}
+        </span>
       )}
-      data-size={size}
-      {...rest}
-    />
+      <input ref={ref} type={type} className="ui-reset ui-input__control" {...rest} />
+      {suffix && (
+        <span className="ui-input__affix" aria-hidden>
+          {suffix}
+        </span>
+      )}
+    </label>
   );
 });
 
 export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   "data-demo-state"?: DemoStateAttr;
+  /** A generated caption's copy button (judgement call 10): a Small Ghost
+   * Icon Button 6 in from the box's bottom right, its glyph swapping to the
+   * drawn check while `copied`. */
+  copy?: { label: string; onCopy(): void; copied?: boolean };
 }
 
-/** Input, Size=Multiline (Figma 48:30): 100 tall, top-aligned text. */
+/** Text area (Figma 6:526): 96 tall with 12 around the text, growing
+ * with what is typed, and the Input's fill and states. Like the Input it takes no
+ * text style class: a trim would move the value and leave the placeholder
+ * where it was. primitives.css sets Body/M. */
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { className, ...rest },
+  { className, copy, ...rest },
   ref,
 ) {
-  return (
+  const area = (
     <textarea
       ref={ref}
-      className={cx("ui-reset ui-tint ui-ring-none ui-input t-body-s", className)}
+      className={cx("ui-reset ui-fill ui-ring ui-input", className)}
       data-size="multiline"
+      data-copy={copy ? "" : undefined}
       {...rest}
     />
+  );
+  if (!copy) return area;
+  return (
+    <span className="ui-textarea-copy">
+      {area}
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={copy.copied ? CheckIcon : CopyIcon}
+        label={copy.label}
+        className="ui-textarea-copy__button"
+        onClick={copy.onCopy}
+      />
+    </span>
   );
 });
 
@@ -64,10 +145,10 @@ export interface FieldProps {
   label: React.ReactNode;
   /** The message under the control while the value is invalid, too long or
    * a required value is missing. Fields have no hint or helper text
-   * (RULES §9). */
+   * (RULES section 9): the component's help text property stays off. */
   error?: string | null;
-  /** Edited: the value differs from when the panel opened (a state/selection
-   * dot and the word, after the label). */
+  /** Edited: the value differs from when the panel opened (a dot on
+   * editor/selection and the word, after the label). */
   edited?: boolean;
   /** Optional: right-aligned on the label row, on a field that can stay
    * empty. */
@@ -77,12 +158,22 @@ export interface FieldProps {
   /** One control: an Input, TextArea, Select or Upload. */
   children: React.ReactElement<ControlProps>;
   className?: string;
+  /** Default: Label/S on text/primary. Compact (the editor's rails):
+   *  Compact/Field label on text/field-label. Touch: Label/M (8:62). */
+  density?: FieldDensity;
 }
 
-/** Field (Figma 48:38): a label row over one control, and the error 6 under
- * it when there is one (182:1965). The label row carries markers, never
- * hint text (217:2271): Edited after the label, Optional and an Action at
- * the right. The control keeps its look; it gets aria-invalid, and its
+const FIELD_LABEL_CLASS: Record<FieldDensity, string> = {
+  default: "t-label-s",
+  compact: "t-compact-field-label",
+  touch: "t-label-m",
+};
+
+/** Field (Figma 4015:628): a label row in Label/S (Compact/Field label in
+ * the editor, Label/M on touch), 6 over one control, and
+ * the error 6 under it when there is one. The label row carries markers,
+ * never hint text: Edited after the label, Optional and an action at the
+ * right. The control gets aria-invalid, which draws its error edge, and its
  * aria-describedby points at the message. */
 export function Field({
   label,
@@ -92,6 +183,7 @@ export function Field({
   action,
   children,
   className,
+  density = "default",
 }: FieldProps) {
   const fallbackId = useId();
   const errorId = useId();
@@ -100,14 +192,14 @@ export function Field({
     [children.props["aria-describedby"], error ? errorId : null].filter(Boolean).join(" ") ||
     undefined;
   return (
-    <div className={cx("ui-field", className)}>
+    <div className={cx("ui-field", className)} data-density={density}>
       <div className="ui-field__row">
         <span className="ui-field__lead">
-          <label htmlFor={controlId} className="t-label-xs ui-field__label">
+          <label htmlFor={controlId} className={cx(FIELD_LABEL_CLASS[density], "ui-field__label")}>
             {label}
           </label>
           {edited && (
-            <span className="t-caption-s ui-field__marker ui-field__edited">
+            <span className="t-caption-m ui-field__marker ui-field__edited">
               <span className="ui-field__dot" aria-hidden />
               Edited
             </span>
@@ -115,12 +207,12 @@ export function Field({
         </span>
         {(optional || action) && (
           <span className="ui-field__end">
-            {optional && <span className="t-caption-s ui-field__marker">Optional</span>}
+            {optional && <span className="t-caption-m ui-field__marker">Optional</span>}
             {action && (
               <button
                 type="button"
                 onClick={action.onClick}
-                className="ui-reset ui-ring t-label-xs ui-field__action"
+                className="ui-reset ui-ring t-label-s ui-field__action"
               >
                 {action.label}
               </button>
@@ -134,7 +226,7 @@ export function Field({
         "aria-describedby": describedBy,
       })}
       {error && (
-        <p id={errorId} className="t-caption-s ui-field__error">
+        <p id={errorId} className="t-caption-m ui-field__error">
           {error}
         </p>
       )}

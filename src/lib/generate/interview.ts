@@ -22,7 +22,8 @@ import type { FieldValues, TemplateSchema } from "../types";
 import { isRequiredField } from "../templates/fieldRules";
 import { applyVariantToSchema, defaultVariant } from "../templates/variants";
 import type { ChatDetail } from "./chat";
-import { detailFieldsFor, type DetailField } from "./details";
+import { joinNames } from "../templates/entryFields";
+import { detailFieldsFor, type DetailField, type SharedLimit } from "./details";
 
 /** One question. */
 export interface InterviewStep {
@@ -34,6 +35,8 @@ export interface InterviewStep {
   placeholder?: string;
   maxLength?: number;
   options?: string[];
+  /** An entry of a joined line: the limit its entries share. */
+  line?: SharedLimit;
 }
 
 /** The member's answer to a step: its text, or null when skipped. A photo
@@ -82,6 +85,7 @@ export function interviewSteps(schema: TemplateSchema): InterviewStep[] {
       ...(f.placeholder ? { placeholder: f.placeholder } : {}),
       ...(f.maxLength !== undefined ? { maxLength: f.maxLength } : {}),
       ...(f.options ? { options: f.options } : {}),
+      ...(f.line ? { line: f.line } : {}),
     };
     step.question = questionFor(step);
     return step;
@@ -116,13 +120,22 @@ export function currentStep(
 
 export type AnswerCheck = { ok: true; value: string } | { ok: false; error: string };
 
-/** Checks a typed answer against its step. */
-export function checkAnswer(step: InterviewStep, raw: string): AnswerCheck {
+/** Checks a typed answer against its step and, for an entry of a joined
+ * line, against the answers already given for the line's other entries. */
+export function checkAnswer(
+  step: InterviewStep,
+  raw: string,
+  answers: InterviewAnswers = {},
+): AnswerCheck {
   const value = step.type === "multiline" ? raw.trim() : raw.replace(/\s+/g, " ").trim();
   if (!value) return { ok: false, error: "Type an answer first." };
   if (step.type === "select") {
     const match = step.options?.find((o) => o.toLowerCase() === value.toLowerCase());
     return match ? { ok: true, value: match } : { ok: false, error: "Choose one of the options." };
+  }
+  if (step.line) {
+    const error = sharedLimitError(step, step.line, value, answers);
+    return error ? { ok: false, error } : { ok: true, value };
   }
   if (step.maxLength !== undefined && value.length > step.maxLength) {
     return {
@@ -131,6 +144,29 @@ export function checkAnswer(step: InterviewStep, raw: string): AnswerCheck {
     };
   }
   return { ok: true, value };
+}
+
+/** Why an entry's answer does not fit the limit its line shares with the
+ * entries answered before it, or null when it fits. The room left is said
+ * as a number; with none left, the entries that took it are named, since
+ * the member can only shorten those by going back. */
+function sharedLimitError(
+  step: InterviewStep,
+  line: SharedLimit,
+  value: string,
+  answers: InterviewAnswers,
+): string | null {
+  const others = line.entries.filter((e) => e.key !== step.fieldKey && answers[e.key]?.trim());
+  const used = others.reduce(
+    (n, e) => n + (answers[e.key] ?? "").trim().length + line.joiner.length,
+    0,
+  );
+  if (used + value.length <= line.maxLength) return null;
+  const shared = `${line.names} share ${line.maxLength} characters`;
+  const room = line.maxLength - used;
+  if (room > 0) return `${shared}, so keep this to ${room}. That's ${value.length}.`;
+  const one = others.length === 1;
+  return `${shared}, and ${joinNames(others.map((e) => e.label))} ${one ? "uses" : "use"} them all. Go back to shorten ${one ? "it" : "them"}.`;
 }
 
 /** The opening line above the first question. */

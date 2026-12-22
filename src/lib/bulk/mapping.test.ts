@@ -36,6 +36,29 @@ describe("fillableFields", () => {
   });
 });
 
+describe("a joined line", () => {
+  const role = mkField({
+    fieldKey: "role",
+    label: "Role",
+    entries: [
+      { key: "title", label: "Title", placeholder: "Founder" },
+      { key: "organization", label: "Organization" },
+    ],
+  });
+
+  it("is filled entry by entry, a column each", () => {
+    expect(fillableFields({ fields: [role] }).map((f) => [f.fieldKey, f.label])).toEqual([
+      ["title", "Title"],
+      ["organization", "Organization"],
+    ]);
+    expect(starterCsv({ fields: [role] })).toBe("Title,Organization\r\nFounder,\r\n");
+    expect(autoMap(["Organization", "title"], fillableFields({ fields: [role] }))).toEqual([
+      "organization",
+      "title",
+    ]);
+  });
+});
+
 describe("autoMap", () => {
   const fields = [
     mkField({ fieldKey: "speaker_name", label: "Speaker name" }),
@@ -164,8 +187,8 @@ describe("the look column", () => {
     expect(rowVariantName(["Ada"], ["name"])).toBe("");
   });
 
-  it("adds a Look column to the starter, pre-filled with the default", () => {
-    expect(starterCsv({ fields, variants })).toBe("Name,Look\r\n,Green\r\n");
+  it("adds a Variation column to the starter, pre-filled with the default", () => {
+    expect(starterCsv({ fields, variants })).toBe("Name,Variation\r\n,Green\r\n");
     expect(starterCsv({ fields, variants: [variants[0]] })).toBe("Name\r\n\r\n");
   });
 });

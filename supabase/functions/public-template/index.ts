@@ -22,6 +22,11 @@
 //   6. Only objects under "{bucket}/{companyId}/" of the link's own company
 //      are signed. The references come from rows the company's admin wrote,
 //      so a template naming any other object refuses outright (rule 4).
+//   7. The link's own page (migration 0053, CJ 2026-12-08) is read by the
+//      link id from step 2 and leaves through the same allowlist: words its
+//      admin wrote for visitors, #RRGGBB colors, and a logo chosen only from
+//      the company's own logos. Reading it can fail without refusing the
+//      link; the page then looks as every link did before 0053.
 //
 // This function must keep doing exactly one thing. Every future request to
 // have it return "just one more field" is a request to widen the only hole
@@ -44,12 +49,14 @@ import {
   hashToken,
   refInCompany,
   refKey,
+  refWithImpliedBucket,
   type StorageRef,
 } from "../_shared/publicLink.ts";
 import {
   buildPublicPayload,
   findUnsignedRefs,
   payloadAssetRefs,
+  pickLinkLogo,
   type Row,
 } from "../_shared/publicTemplate.ts";
 
@@ -197,7 +204,15 @@ Deno.serve(async (req) => {
 
     // --- Past this line every query key is server-derived. ---
 
-    const [templateResult, fieldsResult, kitResult, fontsResult] = await Promise.all([
+    const [
+      templateResult,
+      fieldsResult,
+      kitResult,
+      fontsResult,
+      companyResult,
+      logosResult,
+      pageResult,
+    ] = await Promise.all([
       db
         .from("templates")
         .select(
@@ -214,7 +229,7 @@ Deno.serve(async (req) => {
         .order("sort_order", { ascending: true }),
       db
         .from("brand_kits")
-        .select("colors, type_styles")
+        .select("colors, type_styles, primary_logo_asset_id")
         .eq("company_id", link.company_id)
         .eq("is_active", true)
         .maybeSingle(),
@@ -223,6 +238,20 @@ Deno.serve(async (req) => {
         .select("name, storage_path, metadata")
         .eq("company_id", link.company_id)
         .eq("kind", "font"),
+      // Whose page this is (premium polish D19): the name and the logos, for
+      // the header. Only the name and one logo's picture leave, through
+      // buildPublicPayload's allowlist.
+      db.from("companies").select("name").eq("id", link.company_id).maybeSingle(),
+      db
+        .from("brand_assets")
+        .select("id, storage_path, metadata")
+        .eq("company_id", link.company_id)
+        .eq("kind", "logo")
+        .order("created_at", { ascending: true }),
+      // The link's own page (migration 0053): its heading. Keyed by the link id the gate resolved, like
+      // every read past the gate, and through buildPublicPayload's
+      // allowlist like everything else that leaves.
+      db.from("template_links").select("heading").eq("id", link.link_id).maybeSingle(),
     ]);
 
     const template = templateResult.data as Row | null;
@@ -234,6 +263,17 @@ Deno.serve(async (req) => {
     const fields = ((fieldsResult.data as Row[] | null) ?? []).map(stripTemplateId);
     const brandKit = (kitResult.data as Row | null) ?? null;
     const fontAssets = (fontsResult.data as Row[] | null) ?? [];
+    // The header's and the page's reads never refuse the link: a failure
+    // leaves the page as every link looked before 0053.
+    if (companyResult.error) logError("public-template", companyResult.error);
+    if (logosResult.error) logError("public-template", logosResult.error);
+    if (pageResult.error) logError("public-template", pageResult.error);
+    const company = (companyResult.data as Row | null) ?? null;
+    const linkPage = pageResult.error ? null : ((pageResult.data as Row | null) ?? null);
+    // Every link's page is the same page: the workspace's primary logo and
+    // the link's heading. A style or message stored before that (0053) is
+    // left in its row and never read.
+    const logo = pickLinkLogo(null, brandKit, (logosResult.data as Row[] | null) ?? []);
 
     const pinnedVariantId = link.pinned_variant_id ?? null;
     const { own: refs, foreign } = payloadAssetRefs({
@@ -256,7 +296,17 @@ Deno.serve(async (req) => {
       return refuse(json, "foreign-ref", ipKey);
     }
 
-    const signed = await signRefs(db, refs, link.company_id);
+    // The header's logo is signed beside the template's objects but kept out
+    // of the count below: it is the page's chrome, not the graphic, so a logo
+    // that cannot be signed leaves the workspace's name in its place instead
+    // of refusing the link. signRefs still signs only the company's own.
+    const logoRef = logo
+      ? refWithImpliedBucket("brand-assets", logo.storage_path as string | null)
+      : null;
+    const [signed, logoSigned] = await Promise.all([
+      signRefs(db, refs, link.company_id),
+      logoRef ? signRefs(db, [logoRef], link.company_id) : new Map<string, string>(),
+    ]);
 
     // An object we could not sign is a HARD failure, not a degraded render.
     // A missing background would export as a graphic with no background and
@@ -276,10 +326,12 @@ Deno.serve(async (req) => {
       fields,
       brandKit,
       fontAssets,
-      signed,
+      signed: new Map([...signed, ...logoSigned]),
       allowUploads: link.allow_uploads,
       assetTtlSeconds: PUBLIC_SIGNED_URL_TTL_S,
       pinnedVariantId,
+      workspace: { name: company?.name, logo },
+      page: linkPage ? { heading: linkPage.heading, message: null, style: null } : null,
     });
 
     // Belt and braces on the allowlist: if anything that still parses as one

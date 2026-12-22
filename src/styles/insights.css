@@ -1,412 +1,446 @@
-/* ── Insights on the new look (PHASE-8.md; frames 13:832 and 13:1142) ──
-   The page's rhythm, the filters, the digest, the headline cards and their
-   change chips, the trend, and the two bar lists (Top templates and Public
-   links). Tokens and .t-* classes only. */
+/* ── Insights (component library Phase L10; screen 2130:9365, Dark
+   2179:27730, phone 2181:28618). The filters, then the Stat row over
+   the Chart card beside Top templates, then Public links. Semantic
+   tokens and .t-* classes only. */
 
-/* The page: header, 20, filters, then 28 between every section (13:905). */
 .sp-in-page {
   display: flex;
   flex-direction: column;
-  gap: 28px; /* off the scale, as drawn */
-  padding-bottom: calc(40px + var(--dev-banner-h, 0px)); /* as drawn */
-}
-.sp-in-page > .sp-shell-pagehead {
-  margin-bottom: -8px; /* 20 under the header, not the column's 28 */
+  gap: var(--space-24);
 }
 .sp-in-content {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--space-24);
 }
-.sp-in-content[aria-busy="true"] {
+/* While a range change loads, the numbers dim; the filters stay usable.
+   The first load's skeleton screen is busy too, but has no numbers to dim,
+   and its Stat card labels keep their contrast. */
+.sp-in-content[aria-busy="true"]:not([role="status"]) > :not(.sp-in-filters) {
   opacity: 0.56;
 }
-
-/* Filters (13:911): four menus, 8 apart. */
-.sp-in-filters {
+/* The Stat row over the chart and the ranked list, 16 apart (2300:26223). */
+.sp-in-results {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.sp-in-muted {
+  color: var(--text-secondary);
 }
 
-/* A raised card: Elevation/Small, radius 20 (every part of the page). */
-.sp-in-card {
+/* A card (Card, J49): surface/card at radius/card with Elevation/Card and
+   its edge, border/raised at stroke/thin top and bottom and a hairline at
+   the sides. */
+.sp-in-card,
+.sp-in-stat {
   box-sizing: border-box;
   min-width: 0;
   border-radius: var(--radius-card);
-  background: var(--surface-raised);
-  box-shadow: var(--elevation-small);
-  color: var(--text-strong);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  color: var(--text-primary);
 }
 .sp-in-card h2,
-.sp-in-card p {
+.sp-in-card p,
+.sp-in-stat h2 {
   margin: 0;
 }
 .sp-in-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-16);
 }
 
-/* "View all": a text link, underlined, on text/strong (13:1037). */
-.sp-in-link {
-  border-radius: var(--radius-control);
-  color: var(--text-strong);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-
-/* ── Digest (13:926): padding 24 / 28; the tile, the heading over its
-   dates, 16, then the sentence. ── */
-.sp-in-digest {
+/* ── Insights filters (41:2657): four Selects 160 wide, 8 apart, then
+   Export CSV at the end of the row. Below 600 the Selects fill the width
+   two across and Export CSV takes its own row (D42). ── */
+.sp-in-filters {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-md) 28px;
-}
-.sp-in-digest__head {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-8);
 }
-.sp-in-digest__tile {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-control);
-  background: var(--surface-sunken);
-  color: var(--text-strong);
+.sp-in-filter {
+  width: 160px; /* as drawn */
 }
-.sp-in-digest__titles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px; /* as drawn */
+.sp-in-export {
+  margin-left: auto;
 }
-.sp-in-muted {
-  color: var(--text-secondary);
-}
-/* The sentence: 22 / 30, −0.01em (13:938); no text style exists for it
-   yet (§8), so it is set here, on the body face. */
-.sp-in-digest__sentence {
-  max-width: 860px;
-  font: 400 22px/30px var(--font-ui); /* as the type tokens are written */
-  letter-spacing: -0.01em;
+@media (max-width: 599.98px) {
+  .sp-in-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-in-filters > * {
+    width: auto;
+    min-width: 0;
+  }
+  .sp-in-export {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
 }
 
-/* ── Headline cards (13:940): four across, 16 apart; padding 25. ── */
-.sp-in-kpis {
+/* ── Stat row (41:2686): four Stat cards, equal widths, 16 apart; two
+   across below 1024. ── */
+.sp-in-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-sm);
+  gap: var(--space-16);
 }
 @media (max-width: 1023.98px) {
-  .sp-in-kpis {
+  .sp-in-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.sp-in-kpi {
+
+/* ── Stat card (34:323): 20 in, 16 between the label, the value and the
+   footer. ── */
+.sp-in-stat {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  padding: 25px; /* as drawn */
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-20);
 }
-.sp-in-kpi__change {
-  display: flex;
-  flex-wrap: wrap; /* the comparison moves under the chip, never breaks */
-  align-items: center;
-  gap: var(--space-2xs);
-  min-width: 0;
-}
-.sp-in-kpi__change > * {
-  white-space: nowrap;
-}
-
-/* The change chip (D7): the card's family colour in every state, the arrow
-   and words carrying the direction. Light: the family's field fill with
-   its accent label. Dark: the accent as the fill (10% green and blue, 20%
-   purple and pink) with the same accent label. */
-.sp-in-chip {
+.sp-in-stat__label {
   display: inline-flex;
   align-items: center;
-  height: 21px;
-  padding: 0 var(--space-2xs);
-  border-radius: var(--radius-pill);
+  gap: var(--space-8);
+  color: var(--text-secondary);
+}
+.sp-in-stat__dot {
+  flex: none;
+  width: 8px; /* as drawn; no size token is 8 */
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+.sp-in-stat[data-series="green"] .sp-in-stat__dot {
+  background: var(--accent-green);
+}
+.sp-in-stat[data-series="blue"] .sp-in-stat__dot {
+  background: var(--accent-blue);
+}
+.sp-in-stat[data-series="purple"] .sp-in-stat__dot {
+  background: var(--accent-purple);
+}
+/* The footer fills the card and wraps: on a narrow card the comparison
+   drops under the pill, 8 below it. */
+.sp-in-stat__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+}
+.sp-in-stat__footer > * {
   white-space: nowrap;
 }
-.sp-in-chip[data-family="green"] {
-  background: var(--field-green);
-  color: var(--accent-green);
+
+/* ── Delta pill (32:265): 20 tall, 4 before the arrow and 6 after the
+   value (6 both sides on Flat), Label/XS. ── */
+.sp-in-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 20px; /* as drawn; no size token is 20 */
+  padding: 0 var(--space-6) 0 var(--space-4);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
 }
-.sp-in-chip[data-family="blue"] {
-  background: var(--field-blue);
-  color: var(--accent-blue);
+.sp-in-delta[data-direction="up"] {
+  background: var(--status-positive-surface);
+  color: var(--status-positive-text);
 }
-.sp-in-chip[data-family="purple"] {
-  background: var(--field-purple);
-  color: var(--accent-purple);
+.sp-in-delta[data-direction="down"] {
+  background: var(--feedback-error-surface);
+  color: var(--feedback-error-text);
 }
-.sp-in-chip[data-family="pink"] {
-  background: var(--field-pink);
-  color: var(--accent-pink);
+.sp-in-delta[data-direction="flat"] {
+  padding: 0 var(--space-6);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
 }
-[data-theme="dark"] .sp-in-chip[data-family="green"] {
-  background: color-mix(in srgb, var(--accent-green) 10%, transparent);
+.sp-in-delta .ui-icon {
+  color: currentColor;
 }
-[data-theme="dark"] .sp-in-chip[data-family="blue"] {
-  background: color-mix(in srgb, var(--accent-blue) 10%, transparent);
-}
-[data-theme="dark"] .sp-in-chip[data-family="purple"] {
-  background: color-mix(in srgb, var(--accent-purple) 20%, transparent);
-}
-[data-theme="dark"] .sp-in-chip[data-family="pink"] {
-  background: color-mix(in srgb, var(--accent-pink) 20%, transparent);
+.sp-in-delta[data-direction="down"] .sp-in-delta__arrow {
+  transform: rotate(180deg);
 }
 
-/* ── The row: the trend, 16, Top templates (304) (13:974). ── */
+/* ── The row (2130:9629): the chart, 16, the ranked list at 368; one
+   column below 1200, where the chart's switch and range no longer fit
+   beside a 368 list. ── */
 .sp-in-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 304px;
-  gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr) 368px; /* as drawn */
+  gap: var(--space-16);
   align-items: stretch;
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1199.98px) {
   .sp-in-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ── Trend (13:975): 22 / 24 / 24 / 24; the tabs and the range note, 23,
-   then the chart (196 tall). ── */
+/* ── Chart card (41:2758): 20 in; the switch (300) and the range, 32, then
+   the plot: 160 between the top gridline and the baseline, the x labels
+   16 under it, the y labels in the 28 at its left. ── */
 .sp-in-trend {
+  --sp-in-series: var(--accent-green);
   display: flex;
   flex-direction: column;
-  gap: 23px; /* as drawn */
-  padding: 22px var(--space-md) var(--space-md);
+  gap: var(--space-32);
+  padding: var(--space-20);
+}
+.sp-in-trend[data-metric="opens"] {
+  --sp-in-series: var(--accent-blue);
+}
+.sp-in-trend[data-metric="posted"] {
+  --sp-in-series: var(--accent-purple);
 }
 .sp-in-trend__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+.sp-in-trend__switch.ui-segmented {
+  flex: none;
+  width: 300px; /* as drawn */
+}
+.sp-in-trend__range {
+  white-space: nowrap;
+}
+.sp-in-trend__readout {
+  display: none;
 }
 .sp-in-chart {
   position: relative;
-  height: 196px;
-  border-radius: var(--radius-control);
+  height: 200px; /* as drawn */
+  border-radius: var(--radius-sm);
 }
 .sp-in-chart:focus-visible {
-  outline: var(--focus-width) solid var(--ring);
+  outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
 }
-/* The plot: 32 in from the left for the y labels, 30 up for the x labels. */
 .sp-in-chart__plot {
   position: absolute;
-  inset: 6px 0 30px 32px;
+  top: 0;
+  right: 0;
+  left: 28px; /* as drawn: the y labels' column */
+  height: 160px; /* as drawn */
+  touch-action: pan-y;
 }
 .sp-in-chart__grid {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1px;
-  background: var(--border-default);
+  height: var(--stroke-hairline);
+  background: var(--border-subtle);
 }
+/* Axes in Caption/S on text/secondary, not the drawn text/tertiary, until
+   Q9 is answered. */
 .sp-in-chart__ylabel {
   position: absolute;
-  left: -32px;
-  transform: translateY(50%); /* centred on its gridline */
+  left: -28px; /* the plot's inset */
+  transform: translateY(50%);
   color: var(--text-secondary);
 }
-.sp-in-chart__bars {
+.sp-in-chart__svg {
   position: absolute;
   inset: 0;
-  display: flex;
-  gap: 1px;
-  align-items: flex-end;
-  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.sp-in-chart__bar {
-  flex: 0 1 auto; /* narrower than drawn when the bars can't fit */
-  min-width: 2px;
-  min-height: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+.sp-in-chart__line {
+  fill: none;
+  stroke: var(--sp-in-series);
+  stroke-width: var(--stroke-focus);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.sp-in-chart__bar[data-selected] {
-  background: var(--sp-in-series);
+.sp-in-chart__stop {
+  stop-color: var(--sp-in-series);
 }
-.sp-in-chart__xlabels {
+.sp-in-chart__stop[data-at="top"] {
+  stop-opacity: 0.5;
+}
+.sp-in-chart__stop[data-at="base"] {
+  stop-opacity: 0;
+}
+/* The highlighted day: a border/strong Guide from the top gridline to the
+   baseline and an 8 Marker with a 2 surface/card ring. */
+.sp-in-chart__guide {
   position: absolute;
-  left: 32px;
-  right: 0;
+  top: 0;
   bottom: 0;
-  height: 20px;
-}
-/* 11 Medium, upper case, 0.08em (13:987); no text style exists (§8). */
-.sp-in-chart__xlabel {
-  position: absolute;
-  top: 6px;
+  width: var(--stroke-hairline);
+  background: var(--border-strong);
   transform: translateX(-50%);
-  color: var(--text-secondary);
-  font: 500 11px/1 var(--font-ui);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  pointer-events: none;
 }
-.sp-in-chart__xlabel[data-first] {
-  transform: none;
+.sp-in-chart__marker {
+  position: absolute;
+  width: 8px; /* as drawn */
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--sp-in-series);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--surface-card);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
 }
+/* The Tooltip beside its Marker, 8 from the ring (4 + 2 + 8 from the
+   point), level with the point and kept inside the plot; past two thirds
+   of the width it takes the left side. */
 .sp-in-chart__tooltip {
   position: absolute;
   z-index: 1;
-  transform: translate(-50%, -100%);
+  top: clamp(12px, var(--sp-in-y), calc(100% - 12px)); /* half the bubble */
+  transform: translateY(-50%);
   pointer-events: none;
 }
-.sp-in-chart__tooltip[data-edge="start"] {
-  transform: translate(-12px, -100%);
+.sp-in-chart__tooltip[data-side="end"] {
+  left: calc(var(--sp-in-x) + var(--space-4) + var(--stroke-focus) + var(--space-8));
 }
-.sp-in-chart__tooltip[data-edge="end"] {
-  transform: translate(calc(-100% + 12px), -100%);
+.sp-in-chart__tooltip[data-side="start"] {
+  right: calc(100% - var(--sp-in-x) + var(--space-4) + var(--stroke-focus) + var(--space-8));
 }
-.sp-in-chart__tooltip > .ui-tooltip {
+.sp-in-chart__xlabels {
+  position: absolute;
+  top: 176px; /* the baseline, 16 */
+  left: 28px;
+  right: 0;
+}
+.sp-in-chart__xlabel {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
-
-/* ── Bar lists: an 8-tall track, radius 4, its fill on text/strong, the
-   leader full width (D6). ── */
-.sp-in-track {
-  position: relative;
-  display: block;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--surface-sunken);
+.sp-in-chart__xlabel[data-edge="start"] {
+  transform: none;
 }
-.sp-in-track > span {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--text-strong);
+.sp-in-chart__xlabel[data-edge="end"] {
+  transform: translateX(-100%);
 }
 
-/* Top templates (13:1036): 24 in, the header, 24, rows 10 apart. */
-.sp-in-top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-md);
+/* Size=Phone below 768 (2090:2975): 16 in, the switch full width, 32,
+   then the highlighted day read out on one line with the range on its
+   right, 12, then the plot (150 tall, 20 for the y labels). No floating
+   Tooltip. */
+@media (max-width: 767.98px) {
+  .sp-in-trend {
+    padding: var(--space-16);
+  }
+  .sp-in-trend__switch.ui-segmented {
+    width: 100%;
+  }
+  .sp-in-trend__range,
+  .sp-in-chart__tooltip,
+  .sp-in-chart__xlabel[data-minor] {
+    display: none;
+  }
+  .sp-in-trend__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+  .sp-in-trend__readout {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0 var(--space-4); /* 5 as drawn, on the scale */
+  }
+  .sp-in-trend__readout-range {
+    margin-left: auto;
+  }
+  .sp-in-chart {
+    height: 182px; /* as drawn */
+  }
+  .sp-in-chart__plot {
+    left: var(--space-20);
+    height: 150px; /* as drawn */
+  }
+  .sp-in-chart__ylabel {
+    left: calc(-1 * var(--space-20));
+  }
+  .sp-in-chart__xlabels {
+    top: 166px; /* the baseline, 16 */
+    left: var(--space-20);
+  }
 }
-.sp-in-top__rows {
+
+/* ── Ranked list card (41:2812): 16 above, 20 at the sides and below; the
+   header, 16, then the rows between border/subtle hairlines, one above the
+   first and one below the last, each 8 above and below, 2 at the sides. ── */
+.sp-in-list {
   display: flex;
   flex-direction: column;
-  gap: 10px; /* as drawn */
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-20) var(--space-20);
+}
+.sp-in-list__rows {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
-.sp-in-top__row {
+.sp-in-list__rows > li {
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+.sp-in-list__row {
   display: flex;
-  flex-direction: column;
-  gap: 7px; /* as drawn */
-  padding: 1.5px 0;
-  border-radius: var(--radius-control);
-  color: var(--text-strong);
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
   text-decoration: none;
 }
-.sp-in-top__line {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2xs);
-  min-width: 0;
+.sp-in-list__row:hover {
+  background: var(--state-hover);
 }
-.sp-in-top__line > :first-child {
+.sp-in-list__name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding-block: 0.3em; /* the ellipsis needs the line box the trim removes */
+  margin-block: -0.3em;
+}
+.sp-in-list__note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
 }
 
-/* Public links (13:1076): padding 24, gap 16; the table's columns 16
-   apart, rows 12 above and below, divided, none after the last. */
+/* ── Public links card (2307:46095): 16 above, 20 at the sides and below,
+   the header, 16, then the Link table. ── */
 .sp-in-links {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-}
-.sp-in-links__table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.sp-in-links__table th {
-  padding: 0 0 8px var(--space-sm);
-  color: var(--text-secondary);
-  font-weight: inherit;
-  text-align: right;
-  white-space: nowrap;
-}
-.sp-in-links__table th:first-child {
-  padding-left: 0;
-  text-align: left;
-}
-.sp-in-links__table td {
-  padding: 12px 0 12px var(--space-sm);
-  text-align: right;
-  white-space: nowrap;
-}
-.sp-in-links__table td:first-child {
-  width: 240px;
-  min-width: 240px; /* as drawn: the bars start 256 in */
-  max-width: 240px;
-  padding-left: 0;
-  text-align: left;
-  white-space: normal;
-}
-.sp-in-links__table td.sp-in-links__bar {
-  width: 100%;
-}
-.sp-in-links__table td.sp-in-links__num {
-  width: 64px;
-  min-width: 64px;
-}
-.sp-in-links__table tbody tr + tr {
-  border-top: 1px solid var(--border-default);
-}
-.sp-in-links__name {
-  display: flex;
-  flex-direction: column;
-  gap: 2px; /* as drawn */
-  min-width: 0;
-}
-.sp-in-links__name > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 767.98px) {
-  .sp-in-links__table td.sp-in-links__bar,
-  .sp-in-links__table th.sp-in-links__bar {
-    display: none;
-  }
-  .sp-in-links__table td:first-child {
-    width: auto;
-    min-width: 0;
-    max-width: 120px;
-  }
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-20) var(--space-20);
 }
 
-/* The whole-page empty state (D12): the title and the way in. */
+/* The whole-page empty state (D12, 2178:12845): the title and the way in. */
 .sp-in-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-3xl) var(--space-md);
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-24);
   text-align: center;
 }

@@ -35,9 +35,22 @@ describe("ImportDetail Figma card (PHASE-6 §9 D11)", () => {
   it("not connected: points to Settings › Integrations instead", async () => {
     designImport.isConnected.mockResolvedValueOnce(false);
     render(<ImportDetail brand={brand} />);
-    const link = await screen.findByRole("link", { name: "Connect Figma in Settings" });
+    const link = await screen.findByRole("link", { name: "Connect Figma" });
     expect(link.getAttribute("href")).toBe("/settings/integrations");
     expect(screen.queryByRole("textbox", { name: "Figma file link" })).toBeNull();
     expect(screen.getByText("Choose tokens.json")).toBeTruthy();
+  });
+});
+
+describe("ImportDetail tokens card", () => {
+  it("a file that can't be read fails in an Alert", async () => {
+    render(<ImportDetail brand={brand} />);
+    const picker = screen.getByText("Choose tokens.json").closest("label")?.querySelector("input");
+    expect(picker).toBeTruthy();
+    const file = new File(["not json"], "tokens.json", { type: "application/json" });
+    fireEvent.change(picker!, { target: { files: [file] } });
+    const alert = await screen.findByRole("alert");
+    expect(alert.className).toContain("ui-alert");
+    expect(alert.textContent).toBe("Could not parse that file as JSON.");
   });
 });

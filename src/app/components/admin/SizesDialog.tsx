@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Proportions } from "lucide-react";
+import { PlusIcon } from "@/app/components/icons";
 import type { TemplateSchema } from "@/lib/types";
-import type { CanvasSize } from "@/lib/templates/platforms";
 import { stores } from "@/lib/stores";
 import { familySizeLabels, memberFieldDiff, sameSize } from "@/lib/templates/families";
 import { useRouter } from "../../router";
-import { Button, Modal, Select, Status } from "../primitives";
-import { CanvasSizePicker } from "../builder/CanvasSizePicker";
+import { Badge, Button, Modal, Select } from "../primitives";
 
 /** The size family of a template, oldest first: the template alone when it
  * has none. Read from the admin list, which already holds every status. */
-export function familyOf(template: TemplateSchema, templates: TemplateSchema[]): TemplateSchema[] {
+export function familyOf(
+  template: TemplateSchema,
+  templates: readonly TemplateSchema[],
+): TemplateSchema[] {
   if (!template.familyId) return [template];
   return templates
     .filter((t) => t.familyId === template.familyId)
@@ -31,42 +32,45 @@ export function diffLines(from: TemplateSchema, to: TemplateSchema): string[] {
   ];
 }
 
+/** A size the family already has. */
+export const SIZE_TAKEN =
+  "This family already has a template at this size. Pick another size, or remove that one from the family first.";
+
 function familyErrorMessage(e: unknown): string {
   const raw = e instanceof Error ? e.message : String(e);
   return raw.includes("templates_family_size_key")
-    ? "This family already has a template at this size. Pick another size, or remove that one from the family first."
+    ? SIZE_TAKEN
     : "Couldn't change this template's sizes. Try again.";
 }
 
 /** Sizes (size families, Phase 2): one dialog for a template's family. Each
  * size opens in the builder or leaves the family (never deleted); a new
- * size runs the create-a-version flow; a template of a missing size that
+ * size goes through Choose a size (Make another size); a template of a missing size that
  * belongs to no family can be linked in. */
 export function SizesDialog({
   template,
   templates,
-  sizes,
   onClose,
   onChanged,
-  onAddSize,
+  onMakeSize,
+  returnFocus,
 }: {
   /** The template the dialog opened from. */
   template: TemplateSchema;
   /** The workspace's templates, every status. */
-  templates: TemplateSchema[];
-  /** The workspace's enabled sizes. */
-  sizes: CanvasSize[];
+  templates: readonly TemplateSchema[];
   onClose(): void;
   /** A link or a removal landed: reload the list. */
   onChanged(): void;
-  /** Make a version of `template` at this size. */
-  onAddSize(target: { width: number; height: number }): void;
+  /** Make another size of `template`: hands over to Choose a size. */
+  onMakeSize(): void;
+  returnFocus?: React.RefObject<HTMLElement | null>;
 }) {
   const { navigate } = useRouter();
   const [writing, setWriting] = useState(false);
   /** The list a change was made against. The dialog stays busy until a
    * newer list arrives, so nothing is chosen from a stale family. */
-  const [staleList, setStaleList] = useState<TemplateSchema[] | null>(null);
+  const [staleList, setStaleList] = useState<readonly TemplateSchema[] | null>(null);
   useEffect(() => {
     if (staleList && templates !== staleList) setStaleList(null);
   }, [templates, staleList]);
@@ -75,13 +79,6 @@ export function SizesDialog({
 
   const members = useMemo(() => familyOf(template, templates), [template, templates]);
   const labels = useMemo(() => familySizeLabels(members), [members]);
-  const missingSizes = useMemo(
-    () =>
-      sizes.filter(
-        (s) => !members.some((m) => sameSize(m, { canvasWidth: s.width, canvasHeight: s.height })),
-      ),
-    [sizes, members],
-  );
   const linkable = useMemo(
     () =>
       templates.filter(
@@ -115,7 +112,14 @@ export function SizesDialog({
   const remove = (id: string) => change(() => stores.templates.setFamily([id], null));
 
   return (
-    <Modal open onOpenChange={(open) => !open && onClose()} title="Sizes" icon={Proportions}>
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title="Sizes"
+      titleStyle="card"
+      className="sp-sizes"
+      returnFocus={returnFocus}
+    >
       <ul className="sp-sizes__rows">
         {members.map((m, i) => {
           const lines = m.id === template.id ? [] : diffLines(template, m);
@@ -124,9 +128,9 @@ export function SizesDialog({
               <div className="sp-sizes__rowhead">
                 <span className="sp-sizes__rowname">
                   <span className="t-label-m">{labels[i]}</span>
-                  <Status tone={m.status === "published" ? "active" : "neutral"} size="sm">
+                  <Badge tone={m.status === "published" ? "positive" : "neutral"}>
                     {m.status === "published" ? "Published" : "Draft"}
-                  </Status>
+                  </Badge>
                 </span>
                 <span className="sp-sizes__rowactions">
                   <Button
@@ -191,27 +195,9 @@ export function SizesDialog({
         </section>
       )}
 
-      <section className="sp-sizes__section" aria-labelledby="sp-sizes-add">
-        <h3 id="sp-sizes-add" className="t-label-m">
-          Add a size
-        </h3>
-        <CanvasSizePicker
-          sizes={missingSizes}
-          value={{ width: template.canvasWidth, height: template.canvasHeight }}
-          onPick={(next) => {
-            // Custom mode can name a size the family already has; a version
-            // there could never join, so it isn't made.
-            const taken = members.some((m) =>
-              sameSize(m, { canvasWidth: next.width, canvasHeight: next.height }),
-            );
-            if (taken) {
-              setError(familyErrorMessage(new Error("templates_family_size_key")));
-              return;
-            }
-            onAddSize(next);
-          }}
-        />
-      </section>
+      <Button kind="neutral" icon={PlusIcon} disabled={busy} onClick={onMakeSize}>
+        Make another size
+      </Button>
     </Modal>
   );
 }

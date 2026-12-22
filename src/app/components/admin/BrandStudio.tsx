@@ -3,12 +3,13 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useUnsavedChangesWarning } from "@/lib/useUnsavedChangesWarning";
 import { type BrandCategory } from "../../router";
 import { Page } from "../layout/Page";
-import { LegalLinks } from "../generate/LegalLinks";
-import { Toast } from "../primitives";
+import { PageHeader, Toast } from "../primitives";
 import { BrandDetail } from "./brand/BrandDetail";
+import { BrandDetailHeader } from "./brand/BrandDetailHeader";
 import { BrandOverview } from "./brand/BrandOverview";
+import { CATEGORY_TITLES } from "./brand/categories";
 import type { LogoSurface } from "./brand/kitOps";
-import { useBrandBindings, useBrandDraft } from "./brand/kitPlumbing";
+import { TOAST_MS, useBrandBindings, useBrandDraft } from "./brand/kitPlumbing";
 
 /** Brand Studio, in two steps: /brand-studio is an overview of category
  * cards, /brand-studio/<category> is that category's detail page, edited
@@ -28,11 +29,20 @@ export function BrandStudio({
   const bindings = useBrandBindings(brand.kit);
 
   // Autosave trails the keystroke; closing the tab inside that window would
-  // drop the last edit.
-  useUnsavedChangesWarning(brand.pending || brand.saving);
+  // drop the last edit, and so would closing it after a save that failed.
+  useUnsavedChangesWarning(brand.pending || brand.saving || brand.saveFailed);
 
   return (
-    <Page layout={{ className: "sp-bs-page" }}>
+    <Page
+      layout={{ className: "sp-bs-page" }}
+      header={
+        category ? (
+          <BrandDetailHeader title={CATEGORY_TITLES[category]} brand={brand} />
+        ) : (
+          <PageHeader title="Brand Studio" />
+        )
+      }
+    >
       <div className="sp-bs-content">
         {category ? (
           <BrandDetail category={category} surface={surface} brand={brand} bindings={bindings} />
@@ -43,18 +53,16 @@ export function BrandStudio({
 
       {/* The toast (13:9850): the Toast primitive, centred on the page. */}
       <div className="sp-bs-toast-anchor">
-        {brand.undoOffer && (
-          <Toast
-            message={brand.undoOffer.message}
-            actionLabel="Undo"
-            onAction={() => brand.undo(brand.undoOffer?.snapshot)}
-          />
-        )}
+        <Toast
+          open={brand.undoOffer !== null}
+          message={brand.undoOffer?.message}
+          messageKey={brand.undoOffer}
+          actionLabel="Undo"
+          onAction={() => brand.undo(brand.undoOffer?.snapshot)}
+          duration={TOAST_MS}
+          onTimeout={brand.dismissUndo}
+        />
       </div>
-
-      <p className="t-caption-s sp-bs-legal">
-        <LegalLinks />
-      </p>
     </Page>
   );
 }

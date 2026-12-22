@@ -21,14 +21,22 @@ const TABLE: Array<[url: string, admin: string, member: string]> = [
   ["/templates", "portal", "portal"],
   ["/templates?platform=instagram&q=hiring", "portal", "portal"],
   ["/templates/t1", "template", "template"],
-  ["/templates/t1/chat", "templateChat", "templateChat"],
-  ["/templates/t1/chat/c1", "templateChat", "templateChat"],
+  // The template chat is hidden (new brand, PLAN.md judgement calls 1 and
+  // 8): its addresses open the fill page.
+  ["/templates/t1/chat", "template", "template"],
+  ["/templates/t1/chat/c1", "template", "template"],
   ["/templates/t1/bulk", "bulk", "portal"],
   ["/generate", "generate", "generate"],
   ["/generate/c/c1", "generate", "generate"],
   ["/generate/history", "generateHistory", "generateHistory"],
   ["/template-builder", "adminTemplates", "portal"],
   ["/template-builder/new", "builder", "portal"],
+  ["/template-builder/start", "newTemplate", "portal"],
+  ["/template-builder/t1", "builder", "portal"],
+  ["/template-builder/t1/overview", "templateHub", "portal"],
+  ["/template-builder/t1/links/new", "templateLink", "portal"],
+  ["/template-builder/t1/links/l1", "templateLink", "portal"],
+  ["/template-builder?size=1080x1350&sort=name&view=list", "adminTemplates", "portal"],
   ["/insights", "dashboard", "portal"],
   ["/brand-studio", "brandStudio", "portal"],
   ["/brand-studio/colors", "brandStudio", "portal"],
@@ -54,6 +62,28 @@ describe("every address, for each role", () => {
     expect(lands(url, "member")).toBe(member);
   });
 
+  it("keeps the library's filters in its address, and drops what it does not know", () => {
+    const url = "/template-builder?size=1080x1350&status=draft&sort=name&view=list";
+    const [path, query] = url.split("?");
+    expect(routeToUrl(urlToRoute(path, `?${query}`))).toBe(url);
+    expect(
+      routeToUrl(
+        urlToRoute("/template-builder", "?use=Hiring&size=big&status=gone&sort=loud&view=table"),
+      ),
+    ).toBe("/template-builder");
+    expect(routeToUrl({ name: "templateHub", templateId: "t1" })).toBe(
+      "/template-builder/t1/overview",
+    );
+    expect(routeToUrl({ name: "templateLink", templateId: "t1", linkId: null })).toBe(
+      "/template-builder/t1/links/new",
+    );
+    expect(urlToRoute("/template-builder/t1/links/l1", "")).toEqual({
+      name: "templateLink",
+      templateId: "t1",
+      linkId: "l1",
+    });
+  });
+
   it("rewrites the old People addresses to Settings › People", () => {
     expect(routeToUrl(urlToRoute("/people", ""))).toBe("/settings/people");
     expect(routeToUrl(urlToRoute("/settings/team", ""))).toBe("/settings/people");
@@ -64,13 +94,13 @@ describe("the Settings rail, for each role", () => {
   const keys = (role: "admin" | "member", canSwitchWorkspace = false): SettingsSection[] =>
     settingsSectionsFor({ role, canSwitchWorkspace }).map((s) => s.key);
 
-  it("shows an admin every section, People in Team's place", () => {
+  it("shows an admin every section in the Settings nav's order (43:2732)", () => {
     expect(keys("admin")).toEqual([
       "workspace",
       "people",
+      "sharing",
       "integrations",
       "usage",
-      "sharing",
       "account",
       "advanced",
     ]);

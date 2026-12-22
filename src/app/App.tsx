@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DevAuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { SupabaseAuthProvider } from "@/lib/auth/SupabaseAuthProvider";
+import { ProfileProvider } from "@/lib/account/ProfileContext";
 import { stores } from "@/lib/stores";
 import { AuthPage } from "./components/auth/AuthPage";
 import { useRecovering } from "@/lib/auth/recovery";
@@ -15,8 +16,10 @@ import {
 } from "./router";
 import { readCanvaReturn, takeCanvaConnectPending } from "@/lib/canvaReturn";
 import { AppShell } from "./components/AppShell";
+import { Page } from "./components/layout/Page";
 import { DevBackendBanner } from "./components/DevBackendBanner";
 import { ErrorState } from "./components/ErrorState";
+import { Toast } from "./components/primitives";
 import { Portal } from "./components/Portal";
 import { TemplateUsePage } from "./components/TemplateUsePage";
 import { BulkFillPage } from "./components/bulk/BulkFillPage";
@@ -26,7 +29,12 @@ import { GenerateHistoryPage } from "./components/generate/GenerateHistoryPage";
 import { OnboardingFlow } from "./components/onboarding/OnboardingFlow";
 import { useOnboardingServices } from "./components/onboarding/services";
 import { AdminTemplates } from "./components/admin/AdminTemplates";
+import { NewTemplatePage } from "./components/admin/NewTemplatePage";
+import { TemplateHubPage } from "./components/admin/TemplateHubPage";
+import { TemplateLinkPage } from "./components/admin/TemplateLinkPage";
 import { TemplateBuilder } from "./components/builder/TemplateBuilder";
+import { QuickEdit } from "./components/mobile/QuickEdit";
+import { useNarrowViewport } from "@/lib/viewport";
 import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
 import { SettingsAdmin } from "./components/admin/SettingsAdmin";
@@ -114,6 +122,51 @@ function Onboarding({ inApp }: { inApp: boolean }) {
   return <OnboardingFlow services={services} inApp={inApp} />;
 }
 
+/** The builder's route. Below 1024 a template opens in Quick edit (L13),
+ * chosen when the route mounts, so a window that narrows never unmounts a
+ * builder holding unsaved edits (the builder shows its own gate instead).
+ * Quick edit hands over to the builder when the window widens, unless it
+ * holds unpublished changes. */
+function BuilderRoute({
+  templateId,
+  reflow,
+  family,
+}: {
+  templateId: string | null;
+  reflow: string | null;
+  family: string | null;
+}) {
+  const narrow = useNarrowViewport();
+  const [quick, setQuick] = useState(() => narrow && !!templateId);
+  const [quickDirty, setQuickDirty] = useState(false);
+  useEffect(() => {
+    if (quick && !narrow && !quickDirty) setQuick(false);
+  }, [quick, narrow, quickDirty]);
+  if (quick && templateId) {
+    return <QuickEdit templateId={templateId} onDirtyChange={setQuickDirty} />;
+  }
+  return (
+    // The editor fills Main with its own bar and regions.
+    <Page kind="bare">
+      <TemplateBuilder templateId={templateId} reflowParam={reflow} familyParam={family} />
+    </Page>
+  );
+}
+
+/** /profile and /studio, the Profile and Studio tabs of the Tab bar that
+ * L13 added and CJ took out (2026-12-15): links to them still land, on
+ * Settings › Account and Create templates, without a history entry. */
+function OldTabRedirect({ tab }: { tab: "profile" | "studio" }) {
+  const { navigate } = useRouter();
+  useEffect(() => {
+    navigate(
+      tab === "profile" ? { name: "settings", section: "account" } : { name: "adminTemplates" },
+      { replace: true },
+    );
+  }, [tab, navigate]);
+  return null;
+}
+
 function Screen() {
   const { loading, error, retry, company, role, user, backend } = useAuth();
   const brand = useBrand();
@@ -159,9 +212,9 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
-        <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
+        <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
           Loading…
         </p>
       </div>
@@ -174,7 +227,7 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
         <ErrorState
           title="We couldn't load your account."
@@ -198,7 +251,7 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
         <ErrorState
           title="We couldn't load your brand."
@@ -220,26 +273,14 @@ function Screen() {
 
   return (
     <AppShell>
-      {canvaReturn.notice && (
-        <div className="sp-toast" role="status" aria-live="polite">
-          <span
-            style={{
-              fontSize: "var(--type-label-size)",
-              fontWeight: 500,
-              color: "var(--text-primary)",
-            }}
-          >
-            {canvaReturn.notice}
-          </span>
-          <button
-            onClick={canvaReturn.dismiss}
-            aria-label="Dismiss"
-            style={{ color: "var(--text-muted)" }}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <div className="sp-shell-toast" aria-live="polite">
+        <Toast
+          open={canvaReturn.notice !== null}
+          message={canvaReturn.notice ?? undefined}
+          actionLabel="Dismiss"
+          onAction={canvaReturn.dismiss}
+        />
+      </div>
       {/* The ROUTE boundary: a crash inside any screen leaves the shell and
           sidebar standing, so the user can retry or simply go somewhere
           else. Navigation resets a crashed boundary via resetKeys. */}
@@ -252,11 +293,13 @@ function Screen() {
           "threadId" in route ? route.threadId : null,
         ]}
         fallback={(retry) => (
-          <ErrorState
-            title="This screen ran into a problem."
-            detail="Everything up to your last save is safe. Try again, or head somewhere else from the sidebar."
-            onRetry={retry}
-          />
+          <Page>
+            <ErrorState
+              title="This screen ran into a problem."
+              detail="Everything up to your last save is safe. Try again, or head somewhere else from the sidebar."
+              onRetry={retry}
+            />
+          </Page>
         )}
       >
         {(gated || route.name === "portal") && <Portal />}
@@ -289,15 +332,29 @@ function Screen() {
         )}
         {route.name === "generateHistory" && <GenerateHistoryPage />}
         {!gated && route.name === "adminTemplates" && <AdminTemplates />}
+        {!gated && route.name === "newTemplate" && <NewTemplatePage />}
+        {!gated && route.name === "templateHub" && (
+          <TemplateHubPage key={route.templateId} templateId={route.templateId} />
+        )}
+        {!gated && route.name === "templateLink" && (
+          // A public link's focused page draws its own bar, like the editor.
+          <Page kind="bare">
+            <TemplateLinkPage
+              key={`${route.templateId}:${route.linkId ?? "new"}`}
+              templateId={route.templateId}
+              linkId={route.linkId}
+            />
+          </Page>
+        )}
         {!gated && route.name === "builder" && (
           // Keyed: the builder's saved-id and wizard state assume one
           // template per mount, and create-a-version navigates builder →
           // builder (the freshly duplicated copy).
-          <TemplateBuilder
+          <BuilderRoute
             key={route.templateId ?? "new"}
             templateId={route.templateId}
-            reflowParam={route.reflow ?? null}
-            familyParam={route.family ?? null}
+            reflow={route.reflow ?? null}
+            family={route.family ?? null}
           />
         )}
         {!gated && route.name === "brandStudio" && (
@@ -315,6 +372,11 @@ function Screen() {
         {/* Not admin-only: members reach Account (and their workspaces).
             The page gates its own sections (settingsSections.ts). */}
         {route.name === "settings" && <SettingsAdmin section={route.section} />}
+        {/* The Tab bar's old addresses (L13) move on to the pages that
+            hold what they held. */}
+        {(route.name === "profile" || (!gated && route.name === "studio")) && (
+          <OldTabRedirect tab={route.name} />
+        )}
       </ErrorBoundary>
     </AppShell>
   );
@@ -332,13 +394,15 @@ export default function App() {
   return (
     <ColorSchemeProvider>
       <AuthProvider>
-        <BrandProvider>
-          <RouterProvider>
-            <MonitoringBridge />
-            <Screen />
-            <DevBanner />
-          </RouterProvider>
-        </BrandProvider>
+        <ProfileProvider>
+          <BrandProvider>
+            <RouterProvider>
+              <MonitoringBridge />
+              <Screen />
+              <DevBanner />
+            </RouterProvider>
+          </BrandProvider>
+        </ProfileProvider>
       </AuthProvider>
     </ColorSchemeProvider>
   );

@@ -9,7 +9,8 @@
 // (createCanvasMeasurer), a deterministic fake under vitest, exactly like
 // layout.test.ts.
 
-import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "../types";
+import type { BrandKit, FieldValues, LayoutGroup, TemplateField, TemplateSchema } from "../types";
+import { isFreeGroup } from "../types";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
 import {
   DEFAULT_FONT_SIZE,
@@ -17,14 +18,24 @@ import {
   measuredTextWidth,
   type LineMeasurer,
 } from "../render/autoFit";
-import { computeLayout, fitFieldText, groupFieldKeys, type LayoutOptions } from "../render/layout";
+import {
+  computeLayout,
+  groupFieldKeys,
+  groupOfField,
+  platePad,
+  typesetFieldText,
+  type LayoutOptions,
+} from "../render/layout";
+import { plateRoom, type PlacedElement } from "../render/plateRoom";
+import { memberValue, withLineText } from "../templates/joinedLine";
 
 /** How one proposed value sits in its box:
  *  - "fits": nothing to do.
  *  - "shrinks": textSizing shrink/fill fitted it below the set size but at or
  *    above the floor — acceptable by design, nothing to do.
  *  - "overflows": the shrink hit its floor, a free box grew past its authored
- *    extent, or a containing group overflows the canvas. Repair material. */
+ *    extent, a plate outgrew the room it has, or a containing group
+ *    overflows the canvas. Repair material. */
 export type FieldFit = "fits" | "shrinks" | "overflows";
 
 export interface FieldMeasurement {
@@ -46,7 +57,7 @@ export interface ProposalMeasurement {
   ok: boolean;
 }
 
-type MeasurableSchema = Pick<
+export type MeasurableSchema = Pick<
   TemplateSchema,
   "fields" | "layoutGroups" | "canvasWidth" | "canvasHeight"
 >;
@@ -60,27 +71,121 @@ type MeasurableSchema = Pick<
  * could ever fit it. Half a pixel admits rounding and never a line. */
 const SUBPIXEL_PX = 0.5;
 
+type StackAxis = LayoutGroup["direction"] | undefined;
+
+/** The direction of the stack that directly holds a field, or undefined for
+ * a field in a plain group or in no group. */
+function stackAxisOf(schema: MeasurableSchema, field: TemplateField): StackAxis {
+  const group = groupOfField(field.fieldKey, schema.layoutGroups);
+  return group && !isFreeGroup(group) ? group.direction : undefined;
+}
+
+/** The room a plate outside a stack is held to (plateRoom), by field. */
+type Rooms = (field: TemplateField, fontSizePx: number) => number;
+
+/** The rooms of one template. They are read from the template as designed,
+ * every field showing its placeholder or its fixed text, so a plate's room
+ * belongs to the template and one field's value never moves another field's
+ * room. The designed layout is computed on first use and once, so a
+ * template with no plate outside a stack never pays for it. */
+function roomsOf(schema: MeasurableSchema, kit: BrandKit | null, measure: LineMeasurer): Rooms {
+  let designed: PlacedElement[] | undefined;
+  const known = new Map<string, number>();
+  return (field, fontSizePx) => {
+    const hit = known.get(field.id);
+    if (hit !== undefined) return hit;
+    if (!designed) {
+      const layout = computeLayout(schema, {}, kit, measure);
+      designed = schema.fields.flatMap((f) => {
+        const rect = layout.fieldRects.get(f.id);
+        return rect ? [{ id: f.id, type: f.type, rect }] : [];
+      });
+    }
+    const room = plateRoom(
+      field,
+      fontSizePx,
+      designed.find((o) => o.id === field.id)?.rect,
+      designed,
+      { width: schema.canvasWidth, height: schema.canvasHeight },
+    );
+    known.set(field.id, room);
+    return room;
+  };
+}
+
 /** Overflow-only classification of one field with one candidate text,
- * ignoring groups (those are checked against the full layout). */
+ * against its own box (a containing stack's canvas check is separate).
+ *
+ * The value is measured as it paints: typesetFieldText gives the size and
+ * the string the layout chooses, so a value that ends on an orphan is
+ * measured with its last two words joined.
+ *
+ * Inside a stack, growth along the stack's direction belongs to the stack:
+ * the stack pushes its siblings and the canvas check decides. Growth across
+ * the stack, and anything outside one, still has to fit the field's box.
+ *
+ * A plate paints at its set size and hugs, so it is measured that way, with
+ * its paddings. In a stack it is held to its box across the stack. Outside
+ * one its box is not what stops it: it grows from the edge it holds, and it
+ * is too long when it outgrows the room it has (plateRoom). */
 function overflowsAlone(
+  schema: MeasurableSchema,
   field: TemplateField,
   style: ResolvedFieldStyle,
   text: string,
   measure: LineMeasurer,
+  rooms: Rooms,
 ): boolean {
+  const axis = stackAxisOf(schema, field);
+  const singleLine = field.type !== "multiline";
+  const size = style.fontSizePx ?? DEFAULT_FONT_SIZE;
+  const painted = () => typesetFieldText(field, style, text, measure);
+
+  if (field.plateColor) {
+    const pad = platePad(field);
+    if (axis === undefined) {
+      const extent = singleLine
+        ? measuredTextWidth(style, text, size, measure) + pad.x
+        : measuredTextHeight(
+            true,
+            style,
+            painted().text,
+            size,
+            Math.max(1, field.width - pad.x),
+            measure,
+          ) + pad.y;
+      return extent > rooms(field, size) + SUBPIXEL_PX;
+    }
+    if (singleLine) {
+      return (
+        axis === "vertical" &&
+        measuredTextWidth(style, text, size, measure) + pad.x > field.width + SUBPIXEL_PX
+      );
+    }
+    const wrapWidth = Math.max(1, field.width - pad.x);
+    return (
+      axis === "horizontal" &&
+      measuredTextHeight(true, style, painted().text, size, wrapWidth, measure) + pad.y >
+        field.height + SUBPIXEL_PX
+    );
+  }
+
   const mode = style.textSizing ?? "free";
   if (mode === "shrink" || mode === "fill") {
-    return fitFieldText(field, style, text, measure).overflows;
+    // A stack hugs a single line at whatever size it fits, floor included.
+    if (singleLine && axis === "horizontal") return false;
+    return painted().overflows;
   }
   // Free: the font size is fixed. A multiline box grows taller as lines
   // wrap — growth past the authored height is the overflow signal for
   // generated copy. A single line never wraps, so its signal is width.
-  const size = style.fontSizePx ?? DEFAULT_FONT_SIZE;
-  if (field.type !== "multiline") {
-    return measuredTextWidth(style, text, size, measure) > field.width;
+  if (singleLine) {
+    return axis !== "horizontal" && measuredTextWidth(style, text, size, measure) > field.width;
   }
   return (
-    measuredTextHeight(true, style, text, size, field.width, measure) > field.height + SUBPIXEL_PX
+    axis !== "vertical" &&
+    measuredTextHeight(true, style, painted().text, size, field.width, measure) >
+      field.height + SUBPIXEL_PX
   );
 }
 
@@ -90,11 +195,11 @@ function containingGroups(schema: MeasurableSchema, fieldKey: string) {
   return groups.filter((g) => groupFieldKeys(g, groups).includes(fieldKey));
 }
 
-/** Does this candidate text keep the field inside its box AND keep every
- * containing group on the canvas? The group half re-runs the real layout
- * pass with the candidate substituted, so the budget accounts for stack
- * growth, not just the field's own box. */
-function fitsInContext(
+/** fitsInContext with the template's rooms already in hand, so a pass that
+ * asks many times (a budget's search, every field of a proposal) lays the
+ * template out as designed once. */
+function fitsWith(
+  rooms: Rooms,
   schema: MeasurableSchema,
   values: FieldValues,
   kit: BrandKit | null,
@@ -104,17 +209,72 @@ function fitsInContext(
   text: string,
   opts: LayoutOptions,
 ): boolean {
-  if (overflowsAlone(field, style, text, measure)) return false;
+  if (overflowsAlone(schema, field, style, text, measure, rooms)) return false;
   const groups = containingGroups(schema, field.fieldKey);
   if (groups.length === 0) return true;
-  const layout = computeLayout(schema, { ...values, [field.fieldKey]: text }, kit, measure, opts);
+  const layout = computeLayout(schema, withLineText(field, values, text), kit, measure, opts);
   return groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true);
+}
+
+/** Does this candidate text keep the field inside its box (for a plate
+ * outside a stack, inside its room) AND keep every containing group on the
+ * canvas? The group half re-runs the real layout pass with the candidate
+ * substituted, so the budget accounts for stack growth, not just the
+ * field's own box. */
+export function fitsInContext(
+  schema: MeasurableSchema,
+  values: FieldValues,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+  field: TemplateField,
+  style: ResolvedFieldStyle,
+  text: string,
+  opts: LayoutOptions,
+): boolean {
+  const rooms = roomsOf(schema, kit, measure);
+  return fitsWith(rooms, schema, values, kit, measure, field, style, text, opts);
 }
 
 /** Safety margin on a measured budget: the repair writes DIFFERENT glyphs
  * than the ones measured, so the budget backs off rather than handing the
  * model a limit that only the failed value's exact letters could meet. */
-const BUDGET_MARGIN = 0.9;
+export const BUDGET_MARGIN = 0.9;
+
+/** characterBudget with the template's rooms already in hand. */
+function budgetWith(
+  rooms: Rooms,
+  schema: MeasurableSchema,
+  values: FieldValues,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+  field: TemplateField,
+  style: ResolvedFieldStyle,
+  value: string,
+  opts: LayoutOptions,
+): number {
+  const fits = (len: number) =>
+    len === 0 ||
+    fitsWith(
+      rooms,
+      schema,
+      values,
+      kit,
+      measure,
+      field,
+      style,
+      value.slice(0, len).trimEnd(),
+      opts,
+    );
+  let lo = 0;
+  let hi = value.length;
+  // Largest len with fits(len); fits(0) holds by definition.
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (fits(mid)) lo = mid;
+    else hi = mid - 1;
+  }
+  return Math.floor(lo * BUDGET_MARGIN);
+}
 
 /** The largest character count that measurably fits, from a binary search
  * over prefixes of the actual overlong value — real glyphs, not an average-
@@ -130,18 +290,8 @@ export function characterBudget(
   value: string,
   opts: LayoutOptions = {},
 ): number {
-  const fits = (len: number) =>
-    len === 0 ||
-    fitsInContext(schema, values, kit, measure, field, style, value.slice(0, len).trimEnd(), opts);
-  let lo = 0;
-  let hi = value.length;
-  // Largest len with fits(len); fits(0) holds by definition.
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (fits(mid)) lo = mid;
-    else hi = mid - 1;
-  }
-  return Math.floor(lo * BUDGET_MARGIN);
+  const rooms = roomsOf(schema, kit, measure);
+  return budgetWith(rooms, schema, values, kit, measure, field, style, value, opts);
 }
 
 /** Measure one proposal's values against the real template. Covers filled,
@@ -159,6 +309,7 @@ export function measureProposal(
   // One layout pass with the full proposal: a stack that grows off the
   // canvas is an overflow even when every member fits its own box.
   const layout = computeLayout(schema, values, kit, measure, opts);
+  const rooms = roomsOf(schema, kit, measure);
   const groups = schema.layoutGroups ?? [];
   const overflowingGroupKeys = new Set(
     groups
@@ -170,26 +321,33 @@ export function measureProposal(
   for (const field of schema.fields) {
     if (field.static) continue;
     if (field.type !== "text" && field.type !== "multiline") continue;
-    const value = values[field.fieldKey];
+    // A joined line is measured as the line its entries join to.
+    const value = memberValue(field, values);
     if (typeof value !== "string" || !value) continue;
 
     const style = resolveFieldStyle(field, kit);
     let fit: FieldFit;
-    if (overflowsAlone(field, style, value, measure) || overflowingGroupKeys.has(field.fieldKey)) {
+    if (
+      overflowsAlone(schema, field, style, value, measure, rooms) ||
+      overflowingGroupKeys.has(field.fieldKey)
+    ) {
       fit = "overflows";
     } else {
       const mode = style.textSizing ?? "free";
       const base = style.fontSizePx ?? DEFAULT_FONT_SIZE;
+      // A plate paints at its set size whatever the mode, so it never shrinks.
       fit =
+        !field.plateColor &&
         (mode === "shrink" || mode === "fill") &&
-        fitFieldText(field, style, value, measure).fontSizePx < base
+        typesetFieldText(field, style, value, measure).fontSizePx < base
           ? "shrinks"
           : "fits";
     }
 
     const entry: FieldMeasurement = { fieldKey: field.fieldKey, label: field.label, fit, value };
     if (fit === "overflows") {
-      entry.characterBudget = characterBudget(
+      entry.characterBudget = budgetWith(
+        rooms,
         schema,
         values,
         kit,

@@ -7,8 +7,9 @@ import { CONTRAST_PASS, contrastReadout } from "./contrast";
 import { assignColorRole, newCustomColor, type ColorRole } from "./kitOps";
 import { propagationNote, type BrandDraft, type useBrandBindings } from "./kitPlumbing";
 import { ColorControl } from "../../ColorControl";
-import { Button, ChoiceChip, Input, PreviewOverlay, Tag } from "../../primitives";
+import { Button, Chip, Input, Tag } from "../../primitives";
 import { AddSlot } from "./primitives/AddSlot";
+import { AssetCard } from "./primitives/AssetCard";
 import { useInPlaceEdit, type InPlaceEdit } from "./primitives/useInPlaceEdit";
 
 const ROLES: readonly ColorRole[] = ["primary", "secondary", "accent"];
@@ -20,8 +21,8 @@ const ROLE_LABELS: Record<ColorRole, string> = {
 
 type Bindings = ReturnType<typeof useBrandBindings>;
 
-/** The Colors page (13:9309): the palette as six columns of swatch cards,
- * each a button with the edit overlay (PHASE-6 §9 D8), then the roles
+/** The Colors page (13:9309): the palette as an Asset grid (40:2666) of
+ * Asset cards (35:485), each a button that lifts on hover, then the roles
  * summary. Opening a card rings it and floats its editor 10 below it
  * (13:9470), with the rest of the grid and the summary blurred; a click on
  * a blurred card only closes the editor. Every change autosaves, and Done
@@ -54,35 +55,36 @@ export function ColorsDetail({ brand, bindings }: { brand: BrandDraft; bindings:
   const editing = edit.editingId !== null;
   return (
     <div className="sp-bs-colors-page" data-editing={editing || undefined}>
-      <div className="sp-bs-colors">
+      <div className="sp-bs-assets" aria-label="Colors" role="region">
         {colors.map((c) => {
           const open = c.key === edit.editingId;
           return (
             <div key={c.key} className="sp-bs-color-cell" data-open={open || undefined}>
-              <button
-                type="button"
-                className="ui-reset ui-ring sp-bs-color"
+              <AssetCard
+                as="button"
+                kind="color"
                 aria-label={`Edit ${c.name}`}
                 aria-expanded={open}
                 data-edit-item={c.key}
                 onClick={() => (open ? edit.done() : edit.start(c.key))}
-              >
-                <PreviewOverlay decorative className="sp-bs-color__swatch">
-                  <span
-                    className="sp-bs-color__fill"
-                    style={{ "--swatch": c.hex } as React.CSSProperties}
-                  />
-                  {c.role && (
-                    <Tag kind="overlay" className="sp-bs-color__role">
-                      {ROLE_LABELS[c.role]}
-                    </Tag>
-                  )}
-                </PreviewOverlay>
-                <span className="sp-bs-color__meta">
-                  <span className="t-label-l sp-bs-color__name">{c.name}</span>
-                  <span className="t-label-xs sp-bs-color__hex">{c.hex}</span>
-                </span>
-              </button>
+                preview={
+                  <>
+                    <span
+                      className="sp-bs-asset__swatch"
+                      style={{ "--swatch": c.hex } as React.CSSProperties}
+                    />
+                    {c.role && (
+                      <Tag kind="overlay" className="sp-bs-asset__role">
+                        {ROLE_LABELS[c.role]}
+                      </Tag>
+                    )}
+                  </>
+                }
+                name={<span className="t-label-m sp-bs-asset__name">{c.name}</span>}
+                detail={
+                  <span className="t-caption-m tabular-nums sp-bs-asset__detail">{c.hex}</span>
+                }
+              />
               {open && (
                 <ColorPopover
                   color={c}
@@ -95,7 +97,7 @@ export function ColorsDetail({ brand, bindings }: { brand: BrandDraft; bindings:
             </div>
           );
         })}
-        <AddSlot label="Add color" onClick={addColor} style={{ alignSelf: "stretch" }} />
+        <AddSlot variant="tile" label="Add color" onClick={addColor} />
       </div>
 
       <RolesSummary colors={colors} />
@@ -114,8 +116,8 @@ function RolesSummary({ colors }: { colors: BrandColor[] }) {
     <div className="sp-bs-roles">
       {held.map(({ role, color }) => (
         <span key={role} className="sp-bs-roles__item">
-          <span className="t-body-xs sp-bs-roles__role">{ROLE_LABELS[role]}</span>
-          <span className="t-button-m">{color.name}</span>
+          <span className="t-body-s sp-bs-roles__role">{ROLE_LABELS[role]}</span>
+          <span className="t-label-m">{color.name}</span>
         </span>
       ))}
     </div>
@@ -170,7 +172,7 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
   // with its text selected.
   useLayoutEffect(() => {
     const el = rootRef.current;
-    const grid = el?.closest(".sp-bs-colors");
+    const grid = el?.closest(".sp-bs-assets");
     const cell = el?.parentElement;
     if (el && grid && cell) {
       const g = grid.getBoundingClientRect();
@@ -277,77 +279,77 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
         edit.cancel();
       }}
     >
-      <Input
-        ref={nameRef}
-        size="sm"
-        aria-label="Color name"
-        value={color.name}
-        onChange={(e) => patch({ name: e.target.value }, undefined, `name:${color.key}`)}
-        onKeyDown={(e) => e.key === "Enter" && finish()}
-      />
-      <div className="sp-bs-color-popover__value">
-        <ColorControl
-          value={color.hex}
-          size={32}
-          hexField={false}
-          brandSwatches={false}
-          ariaLabel={`Pick ${color.name}`}
-          onChange={(hex) =>
-            patch(
-              { hex: hex.toUpperCase() },
-              noteFor(color.key, `${color.name} recolored`),
-              `hex:${color.key}`,
-            )
-          }
-        />
+      <div className="sp-bs-popover__group">
         <Input
-          ref={valueRef}
-          size="sm"
-          aria-label="Color value"
-          aria-invalid={valueError ? true : undefined}
-          spellCheck={false}
-          value={valueText}
-          onChange={(e) => {
-            setValueText(e.target.value);
-            // Errors never appear per keystroke, but a shown one clears the
-            // moment the value turns valid.
-            if (valueError && parseColorInput(e.target.value)) setValueError(null);
-          }}
-          onBlur={commitValueField}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && commitValueField()) finish();
-          }}
+          ref={nameRef}
+          aria-label="Color name"
+          value={color.name}
+          onChange={(e) => patch({ name: e.target.value }, undefined, `name:${color.key}`)}
+          onKeyDown={(e) => e.key === "Enter" && finish()}
         />
-      </div>
-      {valueError && (
-        <p className="t-caption-s sp-bs-error-line" role="alert">
-          {valueError}
-        </p>
-      )}
-
-      {readout && (
-        <div className="sp-bs-color-popover__contrast">
-          <p className="t-caption-s">
-            Ink {readout.ink}:1 {readout.ink >= CONTRAST_PASS ? "passes" : "fails"}
-          </p>
-          <p className="t-caption-s">
-            White {readout.white}:1 {readout.white >= CONTRAST_PASS ? "passes" : "fails"}
-          </p>
+        <div className="sp-bs-color-popover__value">
+          <ColorControl
+            value={color.hex}
+            size={36}
+            hexField={false}
+            brandSwatches={false}
+            ariaLabel={`Pick ${color.name}`}
+            onChange={(hex) =>
+              patch(
+                { hex: hex.toUpperCase() },
+                noteFor(color.key, `${color.name} recolored`),
+                `hex:${color.key}`,
+              )
+            }
+          />
+          <Input
+            ref={valueRef}
+            aria-label="Color value"
+            aria-invalid={valueError ? true : undefined}
+            spellCheck={false}
+            value={valueText}
+            onChange={(e) => {
+              setValueText(e.target.value);
+              // Errors never appear per keystroke, but a shown one clears the
+              // moment the value turns valid.
+              if (valueError && parseColorInput(e.target.value)) setValueError(null);
+            }}
+            onBlur={commitValueField}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && commitValueField()) finish();
+            }}
+          />
         </div>
-      )}
+        {valueError && (
+          <p className="t-caption-m sp-bs-error-line" role="alert">
+            {valueError}
+          </p>
+        )}
+
+        {readout && (
+          <div className="sp-bs-color-popover__contrast">
+            <p className="t-caption-m">
+              Ink {readout.ink}:1 {readout.ink >= CONTRAST_PASS ? "passes" : "fails"}
+            </p>
+            <p className="t-caption-m">
+              White {readout.white}:1 {readout.white >= CONTRAST_PASS ? "passes" : "fails"}
+            </p>
+          </div>
+        )}
+      </div>
 
       <div className="sp-bs-color-popover__role">
-        <span id={titleId} className="t-label-xs sp-bs-color-popover__label">
+        <span id={titleId} className="t-label-s sp-bs-color-popover__label">
           Role
         </span>
         <div role="group" aria-labelledby={titleId} className="sp-bs-chips">
-          <ChoiceChip selected={!color.role} onClick={() => setRole(null)}>
+          <Chip selected={!color.role} onClick={() => setRole(null)}>
             None
-          </ChoiceChip>
+          </Chip>
           {ROLES.map((role) => (
-            <ChoiceChip key={role} selected={color.role === role} onClick={() => setRole(role)}>
+            <Chip key={role} selected={color.role === role} onClick={() => setRole(role)}>
               {ROLE_LABELS[role]}
-            </ChoiceChip>
+            </Chip>
           ))}
         </div>
       </div>
@@ -356,7 +358,7 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
         {!isDefault ? (
           <button
             type="button"
-            className="ui-reset ui-ring t-label-xs sp-bs-quiet-action"
+            className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
             onClick={() => {
               setColors(
                 colors.filter((c) => c.key !== color.key),

@@ -4,8 +4,7 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ErrorState } from "../../ErrorState";
-import { SkeletonLines } from "../../Skeleton";
-import { Button, SettingsCard, Status } from "../../primitives";
+import { Badge, Button, SettingsCard, SkeletonLines } from "../../primitives";
 import { FigmaConnectForm } from "./FigmaConnectForm";
 import { ConfirmModal } from "./SettingsConfirm";
 import { DevBackendNotice } from "./settingsShared";
@@ -96,6 +95,7 @@ export function IntegrationsSection() {
         <SkeletonLines lines={3} label="Loading integrations" />
       ) : state.status === "error" ? (
         <ErrorState
+          layout="inline"
           title="We couldn't load your integrations."
           detail="Check your connection and try again."
           onRetry={state.retry}
@@ -104,11 +104,11 @@ export function IntegrationsSection() {
         state.data.map((row) => {
           const name = PROVIDER_LABELS[row.provider];
           const status = !row.enabled ? (
-            <Status tone="neutral">Not available</Status>
+            <Badge tone="neutral">Not available</Badge>
           ) : row.connected ? (
-            <Status tone="positive">Connected</Status>
+            <Badge tone="positive">Connected</Badge>
           ) : (
-            <Status tone="neutral">Not connected</Status>
+            <Badge tone="neutral">Not connected</Badge>
           );
           const connect = () =>
             row.provider === "canva"
@@ -117,7 +117,7 @@ export function IntegrationsSection() {
           return (
             <SettingsCard
               key={row.provider}
-              className="sp-st-gap-12 sp-st-integration"
+              className="sp-st-integration"
               title={
                 <>
                   {name}
@@ -129,6 +129,7 @@ export function IntegrationsSection() {
                   <span className="sp-st-actions">
                     <Button
                       kind="neutral"
+                      size="sm"
                       disabled={busy}
                       onClick={connect}
                       aria-expanded={row.provider === "figma" ? connecting === "figma" : undefined}
@@ -136,7 +137,12 @@ export function IntegrationsSection() {
                       {row.connected ? "Reconnect" : "Connect"}
                     </Button>
                     {row.connected && (
-                      <Button kind="neutral" disabled={busy} onClick={() => setDisconnecting(row)}>
+                      <Button
+                        kind="neutral"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => setDisconnecting(row)}
+                      >
                         Disconnect
                       </Button>
                     )}

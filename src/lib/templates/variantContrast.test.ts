@@ -51,7 +51,9 @@ describe("variantContrastWarnings", () => {
     expect(warnings[0].fieldKey).toBe("wordmark");
     expect(warnings[0].ratio).toBeCloseTo(1.03, 1);
     expect(warnings[0].required).toBe(4.5);
-    expect(warnings[0].message).toContain("Light");
+    // Numbered by position, never by the stored name (D27).
+    expect(warnings[0].message).toContain("Variation 1");
+    expect(warnings[0].message).not.toContain("Light");
   });
 
   it("uses the 3:1 floor at 24px and over", () => {

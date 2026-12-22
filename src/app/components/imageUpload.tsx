@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { CheckIcon } from "@/app/components/icons";
 import { downscaleImage } from "@/lib/render/downscaleImage";
 
 // ---------------------------------------------------------------------------
@@ -167,7 +167,7 @@ export function UploadChipView({
       <span className="sp-upload-chip__name">{chip.name}</span>
       {chip.done ? (
         <span className="sp-upload-chip__done">
-          <Check aria-hidden style={{ width: 12, height: 12 }} />
+          <CheckIcon aria-hidden style={{ width: 12, height: 12 }} />
           {doneLabel}
         </span>
       ) : (

@@ -9,6 +9,7 @@
 import type { FieldValues, TemplateField, TemplateSchema } from "../types";
 import { platformLabelFor } from "../generate/draftView";
 import { renameTies } from "../generate/linkedFields";
+import { withEntryFields } from "./entryFields";
 import { aspectRatioOf } from "./platforms";
 
 type Sized = Pick<TemplateSchema, "canvasWidth" | "canvasHeight">;
@@ -31,8 +32,10 @@ export function familySizeLabels(templates: Sized[]): string[] {
   return renameTies(labels, (l, _i, n) => `${l} ${n}`);
 }
 
+/** What a member fills, by key: a joined line as its entries, and never a
+ * fixed element, a shape or an icon. */
 const memberFields = (t: Pick<TemplateSchema, "fields">): TemplateField[] =>
-  t.fields.filter((f) => !f.static);
+  withEntryFields(t.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon"));
 
 /** Does a value typed for `from` mean the same thing in `to`? A key `to`
  * doesn't have is fine (the renderer ignores it); a field whose type
@@ -56,8 +59,8 @@ export function carryValues(
   from: Pick<TemplateSchema, "fields">,
   to: Pick<TemplateSchema, "fields">,
 ): FieldValues {
-  const fromByKey = new Map(from.fields.map((f) => [f.fieldKey, f]));
-  const toByKey = new Map(to.fields.map((f) => [f.fieldKey, f]));
+  const fromByKey = new Map(withEntryFields(from.fields).map((f) => [f.fieldKey, f]));
+  const toByKey = new Map(withEntryFields(to.fields).map((f) => [f.fieldKey, f]));
   const out: FieldValues = {};
   for (const [key, value] of Object.entries(values)) {
     if (carries(value, fromByKey.get(key), toByKey.get(key))) out[key] = value;

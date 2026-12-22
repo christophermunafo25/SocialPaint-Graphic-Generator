@@ -1,6 +1,6 @@
 /** Storage references — the persisted, sign-on-read form of an image source.
  *
- * A reference is "{bucket}/{objectPath}" naming one of our two private
+ * A reference is "{bucket}/{objectPath}" naming one of our private
  * buckets. Persisted image columns (templates.background_storage_path,
  * template_fields.static_value, brand_assets.storage_path) hold either a
  * reference, a bare object path (legacy rows; the bucket is implied by the
@@ -10,7 +10,7 @@
  * after it.
  *
  * The two forms can't collide: object paths always start with a company
- * UUID, never a bucket name.
+ * (or, for avatars, a user) UUID, never a bucket name.
  *
  * Pure string logic — no Supabase client, safe for tests and local mode.
  */
@@ -18,6 +18,10 @@
 export const BUCKETS = {
   brandAssets: "brand-assets",
   templateBackgrounds: "template-backgrounds",
+  /** Profile photos (0056), "avatars/<user id>/<file>". Never in template
+   * content, so the public link mirror (_shared/publicLink.ts) leaves it
+   * out: a public page signs only the two template buckets. */
+  avatars: "avatars",
 } as const;
 
 export type BucketName = (typeof BUCKETS)[keyof typeof BUCKETS];

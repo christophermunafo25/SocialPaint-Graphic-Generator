@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ExtractionResult } from "./extract.ts";
 import {
   AutobuildValidationError,
+  joinedLineProblems,
+  renameLineEntries,
   validateProposal,
   type ModelProposal,
   type ProposedField,
@@ -163,7 +165,22 @@ describe("caption merge tags", () => {
       "figma",
     );
     expect(out.template.captionTemplate).toBe("Meet {headline} at today");
-    expect(out.warnings.some((w) => w.includes("{venue}"))).toBe(true);
+    expect(out.warnings).toContain(
+      "Caption tag {venue} doesn't match any field, so it was removed.",
+    );
+  });
+
+  it("holds the caption to the house copy rules", () => {
+    // Emoji and the dash are escapes: the repository holds no emoji.
+    const out = validateProposal(
+      proposal([field({})], {
+        captionTemplate: "Congrats {headline}! \u{1F389} Proud of you \u{2014} always",
+      }),
+      extraction([element("1:10")]),
+      brand,
+      "figma",
+    );
+    expect(out.template.captionTemplate).toBe("Congrats {headline}. Proud of you, always");
   });
 });
 
@@ -407,7 +424,7 @@ describe("select and static rules", () => {
 
   it("a Fixed text field bakes the source text and drops member-input props", () => {
     const out = validateProposal(
-      proposal([field({ static: true, maxLength: 40, placeholder: "unused" })]),
+      proposal([field({ static: true, placeholder: "unused" })]),
       extraction([element("1:10", "text", { text: "SocialPaint" })]),
       brand,
       "figma",
@@ -420,18 +437,14 @@ describe("select and static rules", () => {
     expect(f.placeholder).toBeUndefined();
   });
 
-  it("clamps maxLength into 1..2000", () => {
+  it("takes no character limit from the model: the browser measures it", () => {
     const out = validateProposal(
-      proposal([
-        field({ maxLength: 99999 }),
-        field({ sourceId: "1:11", label: "Sub", fieldKey: "sub", maxLength: 0 }),
-      ]),
-      extraction([element("1:10"), element("1:11")]),
+      proposal([{ ...field({}), maxLength: 40 } as ProposedField]),
+      extraction([element("1:10")]),
       brand,
       "figma",
     );
-    expect(out.fields[0].maxLength).toBe(2000);
-    expect(out.fields[1].maxLength).toBe(1);
+    expect(out.fields[0].maxLength).toBeUndefined();
   });
 });
 
@@ -457,5 +470,131 @@ describe("text lands as Shrink at a 75% floor", () => {
     const unclaimed = out.fields.find((f) => f.staticValue === "Fine print");
     expect(unclaimed).toMatchObject({ static: true, textSizing: "shrink" });
     expect(unclaimed?.minFontScale).toBeUndefined();
+  });
+});
+
+describe("a joined line", () => {
+  const line = {
+    fieldKey: "role",
+    entries: [
+      { key: "title", label: "Title" },
+      { key: "organization", label: "Organization" },
+    ],
+  };
+  const JOINER = "the joiner has to be 1 to 5 characters on one line.";
+
+  it("holds together with two or more named entries a merge tag can use", () => {
+    expect(joinedLineProblems(line, new Set(["name"]))).toEqual([]);
+    expect(joinedLineProblems({ ...line, joiner: " · " }, new Set())).toEqual([]);
+  });
+
+  it("needs two or more entries", () => {
+    const one = { ...line, entries: [line.entries[0]] };
+    expect(joinedLineProblems(one, new Set())).toEqual([
+      "a joined line needs two or more entries.",
+    ]);
+    expect(joinedLineProblems({ fieldKey: "role" }, new Set())).toEqual([
+      "a joined line needs two or more entries.",
+    ]);
+  });
+
+  it("names each entry and keys it for a merge tag", () => {
+    const entries = [
+      { key: "title", label: "  " },
+      { key: "Org", label: "x".repeat(61) },
+    ];
+    expect(joinedLineProblems({ ...line, entries }, new Set())).toEqual([
+      "an entry needs a name of 1 to 60 characters.",
+      "an entry needs a name of 1 to 60 characters.",
+      'entry key "Org" can\'t be a merge tag.',
+    ]);
+  });
+
+  it("keeps entry keys apart from each other, its own line and every other key", () => {
+    const entries = [
+      { key: "role", label: "Role" },
+      { key: "name", label: "Name" },
+      { key: "city", label: "City" },
+      { key: "city", label: "Town" },
+    ];
+    expect(joinedLineProblems({ ...line, entries }, new Set(["name"]))).toEqual([
+      'entry key "role" is taken.',
+      'entry key "name" is taken.',
+      'entry key "city" is taken.',
+    ]);
+  });
+
+  it("takes a short joiner on one line", () => {
+    for (const joiner of ["", " and also ", ",\n", 5]) {
+      expect(joinedLineProblems({ ...line, joiner }, new Set())).toEqual([JOINER]);
+    }
+  });
+});
+
+describe("renaming a joined line's entries", () => {
+  const entries = [
+    { key: "title", label: "Title", placeholder: "Title" },
+    { key: "organization", label: "Organization", placeholder: "Organization", optional: true },
+  ];
+
+  it("takes names and keys that pass, and keeps the rest of each entry", () => {
+    const taken = new Set(["role"]);
+    const renamed = renameLineEntries(
+      [
+        { label: " Job title ", key: "job_title" },
+        { label: "Company", key: "company" },
+      ],
+      entries,
+      taken,
+    );
+    expect(renamed).toEqual([
+      { key: "job_title", label: "Job title", placeholder: "Title" },
+      { key: "company", label: "Company", placeholder: "Organization", optional: true },
+    ]);
+    expect([...taken]).toEqual(["role", "job_title", "company"]);
+  });
+
+  it("keeps an entry's own name or key where the answer's can't be used", () => {
+    const renamed = renameLineEntries(
+      [
+        { label: "", key: "Job Title" },
+        { label: "Company", key: "role" },
+      ],
+      entries,
+      new Set(["role"]),
+    );
+    expect(renamed.map((e) => [e.label, e.key])).toEqual([
+      ["Title", "title"],
+      ["Company", "organization"],
+    ]);
+  });
+
+  it("makes a key afresh from the name when the entry's own is taken too", () => {
+    const renamed = renameLineEntries(undefined, entries, new Set(["title", "organization"]));
+    expect(renamed.map((e) => e.key)).toEqual(["title_2", "organization_2"]);
+  });
+
+  it("keeps an entry's own name where the model's runs past 60 characters", () => {
+    const [first, second] = renameLineEntries(
+      [
+        { label: `${"x".repeat(59)} tail`, key: "a" },
+        { label: "y".repeat(60), key: "b" },
+      ],
+      entries,
+      new Set(),
+    );
+    expect(first.label).toBe("Title");
+    expect(second.label).toBe("y".repeat(60));
+  });
+
+  it("reads none of an answer that adds, drops or isn't a list", () => {
+    const three = [
+      { label: "A", key: "a" },
+      { label: "B", key: "b" },
+      { label: "C", key: "c" },
+    ];
+    for (const raw of [[{ label: "Only", key: "only" }], three, "Title", null]) {
+      expect(renameLineEntries(raw, entries, new Set())).toEqual(entries);
+    }
   });
 });

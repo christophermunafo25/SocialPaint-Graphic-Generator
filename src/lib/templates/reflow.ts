@@ -1,4 +1,11 @@
-import type { GroupAxisPoint, LayoutGroup, NewTemplateInput, TemplateField } from "../types";
+import type {
+  GroupAxisPoint,
+  HorizontalConstraint,
+  LayoutGroup,
+  NewTemplateInput,
+  TemplateField,
+  VerticalConstraint,
+} from "../types";
 import { isFreeGroup, parseGroupChildRef } from "../types";
 import { classifySize } from "./platforms";
 import {
@@ -32,13 +39,80 @@ function placeAxis(
   return ((lead + size / 2) / src) * dst - newSize / 2;
 }
 
+/** One axis's constraint (J44), with the two axes' names folded together:
+ * left/top is "start", right/bottom "end", leftRight/topBottom "stretch". */
+type AxisConstraint = "start" | "end" | "stretch" | "center" | "scale";
+
+const H_CONSTRAINT: Record<HorizontalConstraint, AxisConstraint> = {
+  left: "start",
+  right: "end",
+  leftRight: "stretch",
+  center: "center",
+  scale: "scale",
+};
+const V_CONSTRAINT: Record<VerticalConstraint, AxisConstraint> = {
+  top: "start",
+  bottom: "end",
+  topBottom: "stretch",
+  center: "center",
+  scale: "scale",
+};
+
+/** A stored constraint, read rather than trusted: an unknown value is no
+ * constraint, so the axis falls back to the guess. */
+function axisConstraint(
+  f: TemplateField,
+  axis: "horizontal" | "vertical",
+): AxisConstraint | undefined {
+  const raw = f.constraints?.[axis] as string | undefined;
+  if (!raw) return undefined;
+  return axis === "horizontal"
+    ? H_CONSTRAINT[raw as HorizontalConstraint]
+    : V_CONSTRAINT[raw as VerticalConstraint];
+}
+
+/** Place one axis of a field under its constraint. Margins and sizes scale
+ * by the uniform factor, as the guess does, except where the constraint asks
+ * for more: stretch keeps both scaled margins and fills between them, scale
+ * moves and sizes by this axis's own factor. A field that must keep its
+ * proportions (`keepSize`, an aspect-locked image) keeps its uniform size
+ * and sits in the middle of the span a stretch or scale would give it. */
+function placeConstrained(
+  c: AxisConstraint,
+  lead: number,
+  size: number,
+  src: number,
+  dst: number,
+  u: number,
+  keepSize: boolean,
+): { lead: number; size: number } {
+  const uniform = size * u;
+  if (c === "start" || c === "end" || c === "center") {
+    const anchor: GroupAxisPoint = c;
+    return { lead: placeAxis(anchor, lead, size, src, dst, u), size: uniform };
+  }
+  const span =
+    c === "scale"
+      ? { lead: lead * (dst / src), size: size * (dst / src) }
+      : {
+          lead: lead * u,
+          size: Math.max(1, dst - (src - (lead + size)) * u - lead * u),
+        };
+  if (!keepSize) return span;
+  return { lead: span.lead + (span.size - uniform) / 2, size: uniform };
+}
+
 /** Anchor-inferred reflow for an aspect-ratio change — the transform behind
  * "Create a version for another platform". Uniform scaling across a changed
  * aspect leaves everything clustered in one corner; instead each field's
  * intent is inferred from where it sits (thirds of the source canvas, per
  * axis) and reproduced against the same anchor in the target.
  *
- * Sizes always scale by min(sx, sy) — uniform, so nothing distorts. Stack
+ * A field's constraints (J44) win over the guess on each axis they set:
+ * Left/Top and Right/Bottom pin that edge, Center keeps the centre's
+ * fraction, Left and right/Top and bottom stretch between both margins and
+ * Scale uses the axis's own factor. Without a stretch or scale, sizes scale
+ * by min(sx, sy) — uniform, so nothing distorts. Stack
  * groups use their DECLARED anchor on the main axis (the admin already said
  * what they meant) and the existing stack layout places their children.
  * Rotated, aspect-locked, and ellipse/star fields land safely but earn a
@@ -84,9 +158,9 @@ export function reflowTemplate(
               : `"${f.label}" is a ${f.shape} — check where it landed in the new shape.`,
       });
     }
-    const newW = f.width * u;
-    const newH = f.height * u;
     if (stackChildKeys.has(f.fieldKey)) {
+      const newW = f.width * u;
+      const newH = f.height * u;
       // Position comes from the stack; only the size (and type) matter.
       return {
         ...f,
@@ -100,22 +174,33 @@ export function reflowTemplate(
     // The box in left/top space, whatever the field's anchor mode.
     const left = f.anchor === "center" ? f.x - f.width / 2 : f.x;
     const top = f.anchor === "center" ? f.y - f.height / 2 : f.y;
-    const newLeft = placeAxis(
-      bucketOf((left + f.width / 2) / draft.canvasWidth),
+    // An axis with a constraint (J44) does what the admin said; one without
+    // keeps the guess from which third of the canvas the element sits in.
+    // Checked directly: uniformOnlyReason names rotation first, and a
+    // rotated image with a locked ratio still keeps it.
+    const keepSize = f.type === "image" && f.aspectRatio != null;
+    const h = placeConstrained(
+      axisConstraint(f, "horizontal") ?? bucketOf((left + f.width / 2) / draft.canvasWidth),
       left,
       f.width,
       draft.canvasWidth,
       next.width,
       u,
+      keepSize,
     );
-    const newTop = placeAxis(
-      bucketOf((top + f.height / 2) / draft.canvasHeight),
+    const vt = placeConstrained(
+      axisConstraint(f, "vertical") ?? bucketOf((top + f.height / 2) / draft.canvasHeight),
       top,
       f.height,
       draft.canvasHeight,
       next.height,
       u,
+      keepSize,
     );
+    const newLeft = h.lead;
+    const newTop = vt.lead;
+    const newW = h.size;
+    const newH = vt.size;
     return {
       ...f,
       x: roundPx(f.anchor === "center" ? newLeft + newW / 2 : newLeft),

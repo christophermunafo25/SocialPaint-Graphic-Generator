@@ -28,7 +28,7 @@ src/lib/stores/             Data layer — components import ONLY these interfac
   index.ts                    Factory: picks backend from env
 src/lib/auth/AuthContext.tsx  Auth boundary (dev switcher now, Supabase Auth later)
 src/lib/brand/BrandContext.tsx Active company's kit/assets/locations + theming
-src/lib/render/              Canvas math: data-URL pipeline, autofit, fonts, toPng export
+src/lib/render/              Canvas math: data-URL pipeline, autofit, fonts, PNG export
 src/lib/bulk/                Bulk fill: CSV parser, column mapping, row checks, run loop
                               (pure; the render step is injected)
 src/app/components/bulk/     Bulk fill page + the off-screen render stage
@@ -37,13 +37,26 @@ src/lib/generate/            Generate chat: thread model and reducer, the run,
                               stores and measurer injected)
 src/app/components/generate/ Generate chat page, History page, editor panel
 src/app/components/SchemaRenderer.tsx  THE renderer — every template goes through it
-src/app/components/builder/  Admin Template Builder — a guided wizard:
-                              source (PNG/Figma) → Name → Fields → Caption →
-                              Tags & details → Publish. The Fields step is an
-                              element palette (drag onto canvas) + canvas
-                              (multi-select, ⌘C/X/V/D + context menu) + field
-                              list (drag = member form order) + inspector
-                              (z-order via To front/back; image corner radius)
+src/app/components/builder/  Admin Template Builder. A template starts on the
+                              list (admin/AdminTemplates.tsx): New template,
+                              then Choose a size (SizeGallery) or an import's
+                              dialog (Figma, Auto build, Canva). The list hands
+                              the result over (startHandoff.ts, held in the
+                              module, never the URL) and the builder takes it
+                              as it opens on /template-builder/new; with
+                              nothing handed over it goes back to the list
+                              with New template open. The editor
+                              (TemplateBuilder) is a top bar (the trail, whose
+                              last crumb renames, the status and save state,
+                              Edit or Preview, Publish) over three cards: the
+                              Layers and Form rail (Add tiles, Layer Rows,
+                              Form Rows), the stage (the canvas with
+                              multi-select, ⌘C/X/V/D and a context menu; the
+                              variation capsule, the tools, size, zoom and the
+                              checks pill) and the inspector (Design and
+                              Field). Publish holds the name, caption and
+                              details; Preview is the fill page's Details
+                              panel beside the stage.
 src/app/components/onboarding/ Create account (OnboardingFlow) and its pieces
 supabase/migrations/         Schema + RLS (dev-active, real-ready)
 supabase/functions/          figma-status / figma-connect / figma-import /
@@ -60,8 +73,8 @@ from the platform in migration 0009.)
 - `brand_kits` (palette jsonb, `type_styles` jsonb — the brand rules engine's
   named roles, `guidelines` jsonb — accepted free-text rules, heading/body
   font refs (unread since migration 0042; the font roles live on the type
-  styles), primary logo) — one active per company. Unlimited colors, type
-  styles, and rules.
+  styles), primary logo, `system` jsonb — the brand's design system, migration
+  0052) — one active per company. Unlimited colors, type styles, and rules.
 - `brand_assets` (logo | font | image; Storage-backed)
 - `company_canvas_presets` — per-workspace canvas-size opt-outs, keyed by
   `SIZE_CATALOG` ids. No longer read or written: since the new look's Phase 3
@@ -95,7 +108,11 @@ from the platform in migration 0009.)
 - `template_links` — public share links (migration 0026). Tokens are stored
   **hashed**; the plaintext exists only in the response that mints it.
   `pinned_variant_id` (0031) pins a link to one look; null lets the visitor
-  choose.
+  choose. `heading`, `message` and `page_style` (0053) are the link's own
+  page: plain words for whoever opens it (80 and 280 characters, checked in
+  the table and in the functions) and a jsonb object naming the logo that
+  heads the page and its page, stage and button colors. Null is the
+  default page.
 - `template_link_events` — who created, renamed, revoked, or regenerated a
   link. Folds into the audit log when that lands.
 - `rate_limit_counters` — fixed-window counters keyed by an opaque string.
@@ -203,7 +220,49 @@ route over the existing data path. **RLS is not relaxed anywhere for it.**
   BODY and nothing else. After the lookup, every query key is server-derived
   — there is no id parameter to tamper with. The response is built by an
   allowlist in `_shared/publicTemplate.ts`, swept for unsigned storage
-  references, and refuses outright if any asset could not be signed.
+  references, and refuses outright if any asset could not be signed. The
+  page's header also gets the workspace's name and its primary logo
+  (premium polish D19): only the name, the logo's signed URL and the
+  surfaces its tag names leave, and the signed URL carries the company
+  folder as every signed asset does. The logo is signed apart from the
+  template's objects and never refuses the link: one that cannot be signed,
+  sits outside the company's folder or is not a storage reference at all
+  leaves the name in its place.
+- **The link's own page (0053).** An admin can give each link a heading, a
+  message, a choice of logo (the primary, another of the workspace's logos,
+  the name, or nothing) and three colors, in Customize page in the Public
+  links dialog. Customize page is the link's page itself, full screen, drawn
+  by the same `PublicFrame` through its `edit` seam: the heading and message
+  are typed where they sit, the logo opens its choices, and the page, the
+  stage and the primary button each open their color where they are
+  pressed, over the visitors' form drawn inert (CJ, 2026-12-09). It saves
+  the same three columns. `public-template` reads them by the link's own
+  id after the gate, sends them through the same allowlist
+  (`_shared/publicPage.ts`, byte-identical to
+  `src/lib/publicLink/pageStyle.ts`: words as plain text cut to their
+  limits, colors only as `#RRGGBB`), and treats a failed read
+  as no page rather than refusing the link. A named logo is chosen only
+  among the company's own logo rows, so a stale or foreign id falls back to
+  the primary; `template-links` refuses an id that is not one of the
+  workspace's logos when the admin saves it (`pageColumns` in
+  `_shared/publicLink.ts`), and Customize page drops a logo that has left
+  the workspace before it saves. The words are never swept for storage
+  references, so a heading shaped like a path cannot refuse a link. On the
+  page, `pageLook.ts` turns the colors into custom properties, and a page
+  color holds the page's theme (and the document's, through
+  `useHeldColorScheme`, never stored) to whichever of black or white ink
+  reads better on it by WCAG contrast. The words set straight on the color
+  take that exact ink, not the theme's text colors, so they always read at
+  4.5:1; the button's label is chosen the same way, and its hover and
+  pressed fills move so the label keeps 4.5:1 too. The heading and message
+  are measured into the graphic's height cap, so Download PNG stays in the
+  first screen.
+- **Shipping 0053.** In this order: migration `0053` first, since
+  `template-links` selects the new columns on every action and, deployed
+  before it, fails them all, Revoke every active link included; then
+  `template-links` and `public-template`; then the app, since the old
+  `template-links` answers a page save with Nothing to update and drops a
+  new link's page.
 - **Uniform refusal.** Every rejection returns the same 404 body whatever the
   cause. A revoked token and a never-existed token are indistinguishable, or
   the endpoint becomes an oracle for probing which tokens exist. The admin UI
@@ -247,46 +306,78 @@ isolation, the lifecycle, the cascades, and cap concurrency.
 
 ## App shell
 
-Navigation is a persistent left sidebar (`src/app/components/Sidebar.tsx`,
-layout from Figma `KFBFgZBs7Tl9LXovzNUaNP` node 13:28, surface treatment from
-the current design system — flat, no glass): a panel pinned to the left
-edge, rounded on its right corners, with logo + collapse toggle, six
-role-gated destinations (Brand Templates · Template Builder · Insights &
-Analytics · Brand Studio · People · Settings & Admin — members see only the
-first), and a user block pinned to the bottom (theme toggle, sign out, and —
-on the dev backend — the tenant/role switcher). Every sidebar color is a
-`--sb-*` token themed for light AND dark in `socialpaint.css`; tenant brand
-kits never re-color the shell.
+At 1024 and wider the window is the app frame (Studio, Phase S2; the Sidebar component
+`8:30` of `YrOEt4BJQa1T45FBZ56TWr`): `AppShell` lays the Sidebar flush against the window
+and Main beside it on surface/page, with no inset (`--layout-shell-inset`), stops above the
+local backend's banner, and the document does not scroll. The Sidebar
+(`src/app/components/Sidebar.tsx`) runs on surface/shell with square corners and a
+border/subtle hairline on its right, 240 wide (`layout/sidebar-width`) or a rail of icons.
+Top to bottom it holds CJ's lockup on `--logo-ink` with the theme toggle and Collapse, the
+workspace switcher, Brand Templates and Generate, the "Studio" group (Creator, Brand Studio
+and Insights, which members don't see) and the account row, whose Settings button is the
+avatar when collapsed. Each area's icon comes from `areas.ts`. Below 1024 a sticky mobile
+bar with a drop-down nav takes its place and the document scrolls.
+
+Main is `layout/Page.tsx`: the page header (the `PageHeader` primitive: a title or a
+breadcrumb, a status badge, a meta line and the actions; `docs/design-system/patterns.md`
+section 2) 32 from the top and 40 in from the sides, the content 32 under it, and Footer
+Links at the foot. Most pages scroll inside Main as one page, header and links included,
+with nothing sticky ("scroll"); the Generate thread and History scroll their own region
+("self"); the builder editor fills Main ("bare"). Page Up and Down from the sidebar or the
+page itself reach the content (`layout/useFrameKeys.ts`), and the content returns to the
+top when the route's path changes. The shell reads tokens and the two measures it
+defines itself in `src/styles/shell.css` (the page gutter `--page-pad` and the mobile
+bar's height `--chrome-top`); tenant brand kits never re-color it.
 
 ## Theming
 
 The platform chrome is styled by the SocialPaint design system
-(`src/styles/socialpaint.css`) and is never re-themed per tenant.
+(`docs/design-system/`, built in `src/styles/`) and is never re-themed per tenant.
 `applyBrandTheme` (src/lib/theme.ts) exposes the active kit's palette as
 `--brand-*` CSS variables for template-adjacent surfaces only; tenant brand
 expression lives in the template graphics. Fonts load via the Google Fonts css2 API or
 runtime `@font-face` with data URLs for uploads (export-safe — see
 `src/lib/render/fonts.ts`).
 
-Token values come from the Figma file "Master UX-UI". `design/tokens/master.tokens.json`
-is its export (made with the development plugin in `design/tokens/figma-export/`), and
-`npm run tokens` generates `src/styles/tokens.css` from it with `scripts/build-tokens.mjs`.
-Nobody edits either file by hand. While the new look moves page by page
-(`docs/design/new-look/`), `src/styles/legacy-bridge.css` points old token names at the
-Figma ones. `npm run tokens:check`, part of `npm run verify` and CI, fails when
-`tokens.css` is out of date or when a stylesheet redeclares a token it owns.
+Token values come from the Figma file "SocialPaint · Component Library (Copy)"
+(`8K6iN4Sdy9B7CeXeyPFm73`), the design system's source of truth since 2026-12-11
+(`docs/design-system/decisions.md`, D23). It replaced "SocialPaint · Studio Reimagined"
+(`YrOEt4BJQa1T45FBZ56TWr`) and, before it, the ElevenLabs master (`dQ8bQq3V7Bue5pvFrI2g9X`),
+whose programs in `docs/design/` stay as history. `design/tokens/library/library.tokens.json`
+is its export (made by running `design/tokens/library/export.js` through the Figma
+connector, `docs/design-system/tokens.md` section 5), and `npm run tokens` generates
+`src/styles/tokens.css` from it with `scripts/build-tokens.mjs`. `npm run ds:tokens` writes
+the same CSS to `design/tokens/library/tokens.css`, with the W3C format beside it; both
+scripts build the CSS in `scripts/design-system/library-css.mjs`, so the two files differ
+only in their header comments. The template editor's root carries `data-context="editor"`,
+which switches `--radius-control` and `--radius-card` to the editor's tighter corners (D38).
+Nobody edits either file by hand. Stylesheets read the semantic tokens and markup uses
+the trimmed `.t-*` text classes. The older names (the theme layer in `src/styles/socialpaint.css`, the shadcn names in
+`src/styles/theme.css` and the canvas editor's names, most of them aliases of a token)
+were removed in Studio Phase S7, so color, type, space, radius, elevation and motion come
+only from the names `tokens.css` declares; a stylesheet declares only a few layout
+measures of its own, such as the page gutter, the mobile bar's height and the z-index
+steps. `npm run tokens:check`, part of `npm run verify` and CI, fails when
+`tokens.css` is out of date or when a stylesheet redeclares a token it owns, and
+`npm run lint` fails a style prop holding a hex string literal or inline type, outside
+the exempt and ratchet lists in `eslint.config.js`.
 
 Interface controls are the primitives in `src/app/components/primitives/`, one per
-component on the Figma file's Master UI Elements page, styled in
-`src/styles/primitives.css` with their interaction states built in and tested in the
-happy-dom Vitest project. In development, `/dev/ui` renders every primitive and the
-file's Interaction states table. Screens move onto the primitives in the phase that
-rebuilds them (`docs/design/new-look/PLAN.md`); the `.sp-btn`, `.sp-input` and
-`.sp-chat-*` classes stay until nothing uses them.
+core component on the six component type pages (Actions, Inputs, Selection, Labels and
+feedback, Navigation, Containers) of the Figma file "Master UX-UI New Brand Eleven Labs
+Inspired", styled in `src/styles/primitives.css` with their interaction states and their
+microinteractions built in (`docs/design/elevenlabs/PROMPT.md` section 7) and tested in
+the happy-dom Vitest project. In development, `/dev/ui` draws those six pages from
+`src/app/dev/boards.json`, one board a page and every component in every variant and
+state in its own Light and Dark panel, then a working sheet of live controls. Screens
+moved onto the primitives in the phases that rebuilt them (`docs/design/elevenlabs/PLAN.md`,
+then `docs/design/studio/PLAN.md`); `.sp-btn` and `.sp-input` are gone, and the
+`.sp-chat-*` classes lay out Generate's thread around the primitives.
 
 The shell is the sidebar (`src/app/components/Sidebar.tsx`: the Figma Sidebar component,
 expanded or collapsed, built on the primitives and styled in `src/styles/shell.css`) and
-the page header (`layout/Page.tsx`: a title and its actions). Settings opens from the
+Main (`layout/Page.tsx`), which places each page's `PageHeader` (the primitive: a title or
+a breadcrumb, with a status and actions) and the footer links. Settings opens from the
 account gear and holds People (`/people` and `/settings/team` redirect there), workspace
 switching (the Workspaces card) and sign out; on the local backend the dev role switch
 sits in `DevBackendBanner`. What each role reaches is `screenFor` (`src/app/router.tsx`)
@@ -311,20 +402,22 @@ lands in Phase 7b. Sharing's rows copy a link's address (its token is stored sin
 before 0033 need New address first.
 
 Brand Studio is on the new look (Phase 6; styles in `src/styles/brand-studio.css`, the
-`sp-bs-*` classes). Detail pages head themselves with `BreadcrumbHeader` (save status and
-Undo on the right); file rows and cards carry `RowMenu` / `RowContextMenu` (the same menu
+`sp-bs-*` classes). Detail pages head with `BrandDetailHeader` (the PageHeader primitive's
+breadcrumb kind, with the save status and Undo on the right), which `BrandStudio` places
+in the frame's header row; file rows and cards carry `RowMenu` / `RowContextMenu` (the same menu
 on right-click); preview cards use `PreviewOverlay decorative`. Escape on an in-place edit
 also drops that edit's undo steps (`brand.cancelTo`).
 
-Brand Templates is on the new look (Phase 4; styles in `src/styles/brand-templates.css`).
-The library's template card is one button that steps through its looks on hover. A page
-under the library (the fill page, the template chat) heads itself with
-`layout/Breadcrumb.tsx` in place of a title. The fill page (`TemplateFill`, shared with the
-public link page) is a step form, one field per step on the Field primitive (a photo on the
-Upload control, whose picking and cropping is `imagePick.tsx`, shared with Generate's
-editor), then a finish step with the look, the caption with Copy and the downloads, beside
-a live Preview card. Both chats' Edit details is `details/DetailsPanel.tsx`: every
-field in one panel, with Close and Discard; Generate's adds a size switch and its own stage.
+Brand Templates is on the new brand (Phase 4; styles in `src/styles/brand-templates.css`).
+The library's template card is one button that steps through its variations on hover. A
+page under the library (the fill page) heads itself with the breadcrumb kind of the
+`PageHeader` primitive in place of a title. The fill page (`TemplateFill`, shared with the
+public link page) is form only: the graphic on its stage, beside the Details panel
+(`details/DetailsPanel.tsx`) with every field at once (a photo on the Upload control, whose
+picking and cropping is `imagePick.tsx`, shared with Generate's editor), the caption with
+Copy, and Download PNG, then Download again and Post to LinkedIn. Generate's Edit details
+uses the same panel, with Close and Discard, a size switch and its own stage. The template
+chat is hidden: its addresses open the fill page.
 
 ## Insights
 
@@ -341,10 +434,6 @@ since PostgREST caps an unpaged read without saying so.
   events and never redefine a count. The member filter's last entry, Public
   links, keeps `actor = 'public'` rows. Platform matches a template by
   `classifySize`. An unknown id reads as "all".
-- **The digest** (`src/lib/insights/digest.ts`) builds its heading and
-  sentence from the numbers alone: the export count and change, the leading
-  template's share when it is 20% or more, and the busiest weekday and part
-  of day in the workspace's zone.
 - **Export CSV** writes one row per template in scope, and its filename
   carries the filters.
 - **Public links** lists the five busiest active links. Copy is disabled
@@ -355,10 +444,43 @@ since PostgREST caps an unpaged read without saying so.
 the single export (`exportSchemaPng`, which adds delivery) and bulk fill both
 call it. It ports the proven technique from the original generators: dimensions from the schema (never hardcoded),
 all raster assets pre-converted to data URLs (html-to-image drops
-cross-origin images silently), a double `toPng` with 150 ms pause (Safari
-decode warm-up), `navigator.share` on mobile with download fallback. Custom
+cross-origin images silently), one html-to-image snapshot (`toSvg`) that the
+export loads and draws itself, twice with a 150 ms pause,
+`navigator.share` on mobile with download fallback. Custom
 uploaded fonts are embedded via `fontEmbedCSS`; Google fonts render from the
 document font cache.
+
+The first draw waits 50 ms after the snapshot image loads. Firefox suppresses
+painting for the first 5 ms of a new document's life, the snapshot image's
+included, and a draw made in that window leaves out everything clipped to
+text (a text gradient, grain on glyphs). Firefox then reuses that raster, so
+a later draw cannot repair it. html-to-image's own `toPng` draws one
+animation frame after the load, which on a busy page falls inside the
+window; that is why the export does not use it.
+
+WebKit decodes a large bitmap inside the snapshot off the main thread. It
+starts only when the snapshot is first drawn and paints nothing of the bitmap
+until the decode lands, so a draw that comes first exports the graphic
+without its photos. The export therefore sets `decoding="sync"` on every
+`<img>` in the snapshot before loading it (`withSyncDecodedImages`,
+src/lib/render/snapshotDecoding.ts), and WebKit decodes the image inside the
+draw that paints it, however slow the machine. If the edited snapshot does
+not load, the export logs it and loads the snapshot as html-to-image made it.
+
+Chromium and Firefox paint a snapshot's images in the draw either way and
+render the same pixels. WebKit's pixels change where an image is drawn
+smaller than it is: decoded in the draw it is decoded whole and scaled as it
+is drawn, where the decode off the main thread was made at the drawn size.
+Three WebKit fidelity baselines were recorded with the attribute in place and
+fail without it (test/fidelity/README.md).
+
+Two things still depend on the second draw coming 150 ms after the first. A
+CSS image has no such attribute, and the one large bitmap the renderer paints
+as a CSS image is an image field's alpha mask: until it is decoded WebKit
+paints nothing of the masked photo. (Grain tiles are CSS backgrounds too, but
+at 128 px square they are small enough that WebKit decodes them in the draw.)
+And before Safari 26 the snapshot's load does not wait for the images inside
+it to load, so an image can still arrive after the first draw.
 
 ## The way in: the gate and onboarding
 
@@ -466,11 +588,14 @@ look (Phase 5) is `docs/design/new-look/PHASE-5.md`.
 - **Components** in `src/app/components/generate/`: `GeneratePage` (Start
   and thread), `GenerateHistoryPage`, `EditorPanel`, and the hooks that hold
   the side effects (`useChatController`, `useThreadPersistence`,
-  `useDraftDownload`). The chat's pieces on the new look, shared with the
+  `useDraftDownload`). The chat's pieces on the new brand, shared with the
   template chat, are in `src/app/components/chat/`: `ChatComposer` (on
-  `useComposer`), `AttachMenu` (Upload, and Generate's Details), the
-  messages, `GenerateTurn` on the Result card primitive, `CaptionCard` and
-  `GenerateHeader`. Styles are `src/styles/generate.css`.
+  `useComposer`; the Details row holds the platform and the details as
+  tags), `AttachMenu` (Generate's Output with Platform, Upload, Generate's
+  Details, and Context), the messages, `GenerateTurn` (one Result Card a
+  turn, the primitive in `primitives/Previews.tsx`, with the switch between
+  its drafts and its own Download for all of them) and `GenerateHeader`.
+  Styles are `src/styles/generate.css`.
 - **Server**: `supabase/functions/template-generate/` (the function and its
   system prompt) and `_shared/generateValidate.ts` (every parser and
   validator, pure, so vitest runs the same code the function does).
@@ -515,13 +640,102 @@ fits it. A run with facts never asks a question first. The template chat's
 **Measure and repair in the browser.** Deno has no font stack, so the
 function can only count characters. `measureProposal` lays every value out
 against real glyphs through the same autofit and layout code that paints.
+Inside a stack, growth along the stack's direction belongs to the stack, so
+a value is too long there only when the stack leaves the canvas; growth
+across the stack still has to fit the field's own box. A plated field is
+measured the way it paints, at its set size with its paddings, and never
+counts as shrinking. In a stack it is held to its box across the stack.
+Outside a stack its box is not what stops it, because a plate hugs its text
+and grows from the edge it holds: it is too long when it outgrows the room
+it has (`plateRoom` in `src/lib/render/plateRoom.ts`). That room is read
+from what shows, the plate as the template shows it, because the box it was
+drawn in is not something an admin sees. It runs to the next element in the
+plate's way, less a gap as wide as the plate's own padding, or to the margin
+the plate keeps from the canvas edge. What is set flush against the plate
+is in its way even where it reaches a pixel or two into it: the builder
+commits whole pixels, and a neighbour set by hand lands that close without
+anyone seeing it. A pill grows along its line from the
+edge its `align` holds, and a plated paragraph up or down from the edge its
+`verticalAlign` holds (its middle by default, so both ways). The plate as
+the template shows it always counts as room, with a little slack past it: a
+quarter of the font size, never more than half the space to the nearest
+element in its way or to the canvas edge. The box it was drawn in counts
+too, as far as it is on the canvas and that same gap short of what is in
+the plate's way, so a pill made in the builder never runs over the pill set
+beside it under its wider, hidden box. The room is read from the template
+as designed, so one field's value never moves another field's room; a group
+that holds the plate is still checked against the canvas with every value
+in place.
+The import reads a pill's character limit from this same measurement, so
+the two agree about the room: copy as long as the limit, in the sample's
+own letters, is copy the measurement accepts. A limit counts characters and
+the room is in pixels, so a value inside it in wider letters can still
+measure too long.
+A stack changes that room: a pill in a row pushes its neighbours and is
+bounded by the canvas. The fill page stops typing at the limit, so when the
+editor makes a stack (⇧A, or the Auto layout switch on a plain group) a
+pill's limit that is exactly what its old room held is measured again in
+the stack and raised, in the same history entry
+(`limitsRaisedByStack` in `src/lib/templates/stackLimits.ts`). The pills
+of one stack share its room, so they are measured together, with
+everything else members type into the stack at its own limit: all of them
+at their limits at once still fit, which matters because the fill page has
+no guard but the limit. A limit that is anything else was chosen and
+stays, no limit is lowered, a pill whose face is not loaded is not
+measured, and a stack that shrinks its text to fit is left alone. A layer's
+`max` key the import had to lower reads like a measured limit once it has
+landed; the editor remembers those for the session and never raises such a
+pill past its key, and after a reload that is no longer known.
+A single line of Free text without a plate hugs its copy along a row the
+same way, so a stack measures it with the pills (CJ, 2026-12-16): its limit
+qualifies when it is exactly what its own box held at import.
+A Figma import keeps the stacks its auto layout already says
+(auto layout, Phase 2). `proposeStacks` in
+`supabase/functions/_shared/autoLayout.ts` runs inside `importFrame`, so
+`figma-import` and `template-autobuild` both send them: an unpainted auto
+layout frame that doesn't wrap, isn't space between (import intent keeps
+those as fixed positions with growth anchors), has no child that fills it,
+and whose two or more in-flow children each land as exactly one field from
+their whole subtree, or as a nested stack without padding that hugs along
+its direction, is proposed as a `stack` with Figma's direction, gap, cross
+alignment and anchor (alignment for a fixed-size frame, the parent's
+alignment or the constraint for a hugging one), children by Figma node id.
+The server has no fonts, so the browser settles each proposal
+(`src/lib/figma/importGroups.ts`, from `prepareImport`): Figma's geometry
+first, then the geometry the painted extents give, kept only when nothing
+moves past `STACK_ASK_PX` (`src/lib/templates/stackShift.ts`, the check
+Shift A asks with); otherwise the layers keep their fixed positions and an
+info line says so. Auto width and auto height text in a kept stack lands
+Free (D3), and the stack's pills and Free lines get limits measured
+together in it, capped at each layer's `max`. Fields and stacks land in one
+draft change; a function that sends no stacks lands exactly as before.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that
 measurement, the server rewrites only those, and the result is measured
 again); one that still overflows is dropped with a warning. A freestyle
 proposal becomes a complete `TemplateSchema` (`designToSchema`) and is
 measured; the server shrink-sizes its text, so there is no repair round and
-an overflow drops it. A member never sees text off the edge.
+an overflow drops it. A plate never shrinks, and the copy a design was drawn
+with always fits its own plate, so a plated field is never what drops a
+design. A member never sees text off the edge.
+
+**Line breaks.** Member text in a multiline field never ends a paragraph on
+one stray word (`typesetFieldText` in `src/lib/render/layout.ts`; the
+line-breaks-and-size-families program, Phase 1). A Shrink or Fill field
+first takes up to 8% more shrink, never below its floor; when that can't
+clear it, and always for Free, the last two words are joined with a
+no-break space if they fit the wrap width together and the join adds no
+line. A plated field fits as Free, so it only takes the join, inside its
+paddings. Where a stack shrinks its text to fit the canvas, the join is
+taken again from the member's own text at the new size. The pair is given
+room for the letter spacing the browser adds after
+a line's last glyph, and a paragraph that holds a tab is left as typed,
+because the measure cannot know how wide the browser paints a tab. The
+joined string lives only in `LayoutResult.texts`, which the layout
+measures and `SchemaRenderer` paints. Stored values, captions and everything
+sent to the model keep what was typed, and Fixed text and placeholders paint
+as authored. Because `measureProposal` measures through the same function, a
+value can move from `fits` to `shrinks` but never to `overflows`.
 
 **One run at a time.** `chatReducer` owns every transition of the thread;
 components never mutate a turn. `runChat` sequences a run with every side
@@ -815,6 +1029,26 @@ migration are given roles as they load (`withFontRoles`), by the same rule
 the SQL runs. `brand_kits.heading_font` / `body_font` stay in the table,
 unread, until Phase 9 of the new look.
 
+**The brand system** (brand-system Phase 5, migration 0052,
+`src/lib/brand/system/`): `brand_kits.system` stores only what the admin
+decided (colour roles, the neutral temperature, enabled schemes, the type
+ratio and type roles); pure resolvers derive the rest at read time.
+`deriveColorRoles` maps the palette onto eight graphic roles (Ground, Soft,
+Deep, Accent, Card, Ink on light, Ink on dark, Emphasis): the admin's
+corrections first, then how the templates use each colour (`paletteUsage`),
+then the old Primary / Accent labels, then lightness and saturation, then a
+neutral ramp. `resolveScheme` turns the roles into the colours of one of five
+schemes (Light, Dark, Brand, Accent, Tonal) with contrast fixes: body ink at
+4.5:1 (one ink serves body and display), the accent and ink on the accent at
+3:1, fixed by swapping
+the ink or walking the tone (`contrast.ts`, shared with the starter
+materializer). `typeScale` gives each type role a size per canvas from a
+per-shape body size, its floor and the brand's headline ratio (at least 2.8).
+With off-palette colours turned off, `enforceFieldPalette` and
+`enforceBackground` (`resolveStyle.ts`) hold every colour a graphic paints
+(fills, gradients, strokes, plates, icon paths, the canvas) to the palette;
+the derived role colours pass untouched, and alpha is kept.
+
 **Design-system import** (file-based, not a live connector): a design-tokens
 JSON (e.g. a Claude Design `tokens.json` export — W3C or flat formats) fills
 the palette + type styles; a `guidelines.md` is mined for rule-like lines the
@@ -850,7 +1084,8 @@ manually.
 
 ## Canva integration
 
-Auto-build only (there is no plain Canva import); off unless `CANVA_ENABLED`
+Auto-build only: New template's Import from Canva runs the auto build on a
+Canva link and shows Auto build's steps. Off unless `CANVA_ENABLED`
 and a Connect API client id are set. Client code talks ONLY to our Edge
 Functions:
 

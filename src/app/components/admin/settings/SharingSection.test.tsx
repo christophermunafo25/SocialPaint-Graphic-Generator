@@ -42,6 +42,9 @@ const stores = vi.hoisted(() => ({
     revoke: vi.fn(async () => undefined),
     regenerate: vi.fn(async () => ({ token: "tok" })),
   },
+  usage: {
+    getPublicLinkUsage: vi.fn(async () => [{ linkId: "l1", opens: 40, downloads: 9 }]),
+  },
   templates: { get: vi.fn() },
   companies: { update: vi.fn() },
 }));
@@ -66,19 +69,38 @@ describe("SharingSection (PHASE-7 §9 D5, PHASE-8 §9 D1)", () => {
   it("lists active links, with the revoked ones behind the filter", async () => {
     renderSection();
     expect(await screen.findByText("Recruiting partners")).toBeTruthy();
-    expect(screen.getByText("112 of 200")).toBeTruthy();
+    // Opens are the link's own count, against its cap when it has one;
+    // exports are the usage store's all-time count.
+    const first = screen.getByText("Recruiting partners").closest("tr")!;
+    expect(within(first).getByText("37")).toBeTruthy();
+    expect(await within(first).findByText("9")).toBeTruthy();
+    const fair = screen.getByText("Career fair").closest("tr")!;
+    expect(within(fair).getByText("112 of 200")).toBeTruthy();
+    expect(within(fair).getByText("0")).toBeTruthy();
     expect(screen.queryByText("Old campaign")).toBeNull();
-    // Copy on every active row (the token is stored since 0033).
+    // Copy on every active row with a stored token (since 0033); the one
+    // made before it offers New address in Copy's place. Each comes twice:
+    // the labelled Button, and the Icon button a phone shows instead.
     expect(screen.getAllByRole("button", { name: /^Copy the link for/ })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "New address for Career fair" })).toHaveLength(2);
     await userEvent.click(screen.getByRole("switch", { name: "Show revoked and expired links" }));
     const row = screen.getByText("Old campaign").closest("tr")!;
     expect(within(row).getByText(/^Revoked /)).toBeTruthy();
-    expect(within(row).queryByRole("button", { name: /^Revoke / })).toBeNull();
+    await userEvent.click(
+      within(row).getByRole("button", { name: "More actions for Old campaign" }),
+    );
+    expect(await screen.findByRole("menuitem", { name: "Manage" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Revoke" })).toBeNull();
   });
 
-  it("revokes one link after its confirm", async () => {
+  it("revokes one link from More, after its confirm (J53)", async () => {
     renderSection();
-    await userEvent.click(await screen.findByRole("button", { name: "Revoke Career fair" }));
+    // Revoke never sits beside Copy.
+    expect(screen.queryByRole("button", { name: /^Revoke / })).toBeNull();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "More actions for Career fair" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Revoke" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Revoke link" }));
     expect(stores.publicLinks.revoke).toHaveBeenCalledWith("c1", "l2");
@@ -108,23 +130,20 @@ describe("SharingSection (PHASE-7 §9 D5, PHASE-8 §9 D1)", () => {
     expect(stores.publicLinks.revoke).toHaveBeenCalledTimes(2);
   });
 
-  it("copies an active link's address, and explains a link made before 0033", async () => {
+  it("copies an active link's address, and offers New address for one made before 0033", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     renderSection();
-    const copy = await screen.findByRole("button", {
+    const [copy] = await screen.findAllByRole("button", {
       name: "Copy the link for Recruiting partners",
     });
     await userEvent.click(copy);
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("tok_l1"));
-    expect(
-      await screen.findByRole("button", { name: "Copy the link for Recruiting partners" }),
-    ).toBeTruthy();
-    expect(screen.getByText("Copied")).toBeTruthy();
-    const old = screen.getByRole("button", {
-      name: "Copy the link for Career fair",
-    }) as HTMLButtonElement;
-    expect(old.disabled).toBe(true);
-    expect(old.title).toContain("Use New address");
+    expect(await screen.findByText("Copied")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copy the link for Career fair" })).toBeNull();
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "New address for Career fair" })[0],
+    );
+    expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 });

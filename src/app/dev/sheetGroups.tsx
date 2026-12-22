@@ -10,37 +10,43 @@ import {
   WorkspacePreview,
 } from "../components/onboarding/pieces";
 import {
-  BarChart3,
-  Building,
-  Download,
-  FileText,
-  Globe,
-  Image,
-  Link,
-  Loader2,
-  Minus,
-  Paintbrush,
-  Pencil,
-  Settings,
-  Sparkles,
-  Trash2,
-  Users,
-  X,
-} from "lucide-react";
+  BrandTemplatesIcon,
+  BuildingIcon,
+  CloseIcon,
+  DocIcon,
+  DownloadIcon,
+  GenerateIcon,
+  GlobeIcon,
+  ImageIcon,
+  InsightsIcon,
+  LinkIcon,
+  LoaderIcon,
+  MinusIcon,
+  MoonIcon,
+  MoreIcon,
+  PenIcon,
+  PlusIcon,
+  SettingsIcon,
+  SunIcon,
+  TrashIcon,
+  UsersIcon,
+} from "@/app/components/icons";
+import * as IconSet from "@/app/components/icons";
+import { BrandLockup, BrandLockupMark, BrandMark } from "@/app/components/BrandMark";
+import faviconUrl from "@/assets/socialpaint/favicon.svg";
 import {
-  AttachButton,
   Avatar,
+  Badge,
+  ColorDot as LibraryColorDot,
   Button,
-  Card,
+  Checkbox,
   Chip,
-  ChoiceChip,
-  CompactSelect,
   DetailTag,
   Field,
-  Filter,
+  FooterLinks,
   IconButton,
   Input,
-  LookTile,
+  VariationTile,
   Menu,
   MenuDivider,
   MenuItem,
@@ -48,36 +54,41 @@ import {
   MenuLabel,
   MenuLabelStatic,
   MenuPanel,
-  Metric,
   Modal,
   ModalPanel,
   NavItem,
   PlatformChip,
   Progress,
   ProgressBar,
+  Radio,
   ResultCard,
-  RowMenuTrigger,
+  ResultCardArt,
+  ResultCardSkeleton,
+  Search,
   SearchField,
+  Segment,
   SegmentedControl,
   Select,
   SendButton,
   SettingsCard,
   SettingsRailItem,
   Stat,
-  Status,
   Stepper,
-  StepperButton,
   Switch,
+  Tab,
+  Table,
+  TableCell,
+  TableRow,
   Tabs,
   Tag,
   TextArea,
   Upload,
-  ThemeToggle,
   Toast,
   Tooltip,
   OptionTile,
   OptionRadioGroup,
   OptionCheckboxGroup,
+  PageHeader,
   type ButtonKind,
   type ButtonSize,
 } from "@/app/components/primitives";
@@ -87,11 +98,17 @@ export interface SheetGroup {
   render(): React.ReactNode;
 }
 
-const KINDS: ButtonKind[] = ["primary", "neutral", "neutralOnPage", "destructive"];
-const SIZES: ButtonSize[] = ["lg", "md", "default", "sm"];
+const KINDS: ButtonKind[] = ["primary", "neutral", "ghost", "destructive"];
+const SIZES: ButtonSize[] = ["lg", "md", "sm"];
 
-/** The component sheet's groups, one per family, in build order. */
+/** The working sheet's groups: the keyboard ring on every control, then
+ * live controls to click and Tab through, and the Product components that
+ * are rebuilt in later phases. */
 export const SHEET_GROUPS: SheetGroup[] = [
+  {
+    title: "Focus",
+    render: () => <FocusGroup />,
+  },
   {
     title: "Buttons",
     render: () => (
@@ -103,10 +120,10 @@ export const SHEET_GROUPS: SheetGroup[] = [
                 Button
               </Button>
             ))}
-            <Button kind={kind} icon={Download}>
+            <Button kind={kind} icon={DownloadIcon}>
               Download
             </Button>
-            <Button kind={kind} icon={Loader2} aria-busy="true">
+            <Button kind={kind} icon={LoaderIcon} aria-busy="true">
               Saving
             </Button>
             <Button kind={kind} disabled>
@@ -117,7 +134,7 @@ export const SHEET_GROUPS: SheetGroup[] = [
         <div className="dev-ui-sheet__line">
           <SendButton label="Send" />
           <SendButton label="Stop" action="stop" />
-          <AttachButton label="Attach" />
+          <IconButton icon={PlusIcon} label="Attach" />
         </div>
       </>
     ),
@@ -147,6 +164,14 @@ export const SHEET_GROUPS: SheetGroup[] = [
     render: () => <ContainersGroup />,
   },
   {
+    title: "Icons",
+    render: () => <IconsGroup />,
+  },
+  {
+    title: "Logo",
+    render: () => <LogoGroup />,
+  },
+  {
     title: "Onboarding (Phase 8b)",
     render: () => <OnboardingGroup />,
   },
@@ -160,18 +185,18 @@ function OnboardingGroup() {
   return (
     <>
       <div className="dev-ui-sheet__line">
-        <OptionTile label="Default" icon={Sparkles} selected={false} style={{ width: 234 }} />
+        <OptionTile label="Default" icon={GenerateIcon} selected={false} style={{ width: 234 }} />
         <OptionTile
           label="Hover"
-          icon={Sparkles}
+          icon={GenerateIcon}
           selected={false}
           data-demo-state="hover"
           style={{ width: 234 }}
         />
-        <OptionTile label="Selected" icon={Sparkles} selected style={{ width: 234 }} />
+        <OptionTile label="Selected" icon={GenerateIcon} selected style={{ width: 234 }} />
         <OptionTile
           label="Focus"
-          icon={Sparkles}
+          icon={GenerateIcon}
           selected={false}
           data-demo-state="focus"
           style={{ width: 234 }}
@@ -186,10 +211,10 @@ function OnboardingGroup() {
             value={role}
             onChange={setRole}
             options={[
-              { value: "marketing", label: "Marketing", icon: Sparkles },
-              { value: "design", label: "Design", icon: Pencil },
-              { value: "people", label: "People and recruiting", icon: Users },
-              { value: "other", label: "Something else", icon: Globe },
+              { value: "marketing", label: "Marketing", icon: GenerateIcon },
+              { value: "design", label: "Design", icon: PenIcon },
+              { value: "people", label: "People and recruiting", icon: UsersIcon },
+              { value: "other", label: "Something else", icon: GlobeIcon },
             ]}
           />
         </Question>
@@ -234,20 +259,149 @@ function OnboardingGroup() {
   );
 }
 
+/** Every control with its keyboard ring held on: stroke/focus of
+ * border/focus, focus/offset outside the control. The boards draw Focus
+ * only for the fields. */
+function FocusGroup() {
+  const noop = () => {};
+  return (
+    <>
+      <div className="dev-ui-sheet__line dev-ui-sheet__line--focus">
+        {KINDS.map((kind) => (
+          <Button key={kind} kind={kind} data-demo-state="focus">
+            Button
+          </Button>
+        ))}
+        <IconButton icon={CloseIcon} label="Close" data-demo-state="focus" />
+        <IconButton variant="ghost" icon={SettingsIcon} label="Settings" data-demo-state="focus" />
+        <SendButton label="Send" data-demo-state="focus" />
+        <Chip data-demo-state="focus">Instagram</Chip>
+        <Chip selected data-demo-state="focus">
+          LinkedIn
+        </Chip>
+        <Switch checked onChange={noop} ariaLabel="Allow photo uploads" data-demo-state="focus" />
+        <Checkbox checked onChange={noop} label="Allow photo uploads" data-demo-state="focus" />
+        <Radio checked onChange={noop} label="Team fills in" data-demo-state="focus" />
+        <Segment data-demo-state="focus">Instagram</Segment>
+        <Tab style={{ flex: "none" }} data-demo-state="focus">
+          Design
+        </Tab>
+      </div>
+      <div className="dev-ui-sheet__line dev-ui-sheet__line--focus">
+        <Input
+          className="dev-ui-w-200"
+          aria-label="Headline"
+          placeholder="Creative Director"
+          readOnly
+          data-demo-state="focus"
+        />
+        <Select
+          className="dev-ui-w-200"
+          ariaLabel="Variation"
+          value="moss"
+          options={LOOKS}
+          onSelect={noop}
+          data-demo-state="focus"
+        />
+        <Search
+          className="dev-ui-w-200"
+          label="Search templates"
+          placeholder="Search templates"
+          value=""
+          onChange={noop}
+          data-demo-state="focus"
+        />
+        <SearchField
+          open={false}
+          onOpenChange={noop}
+          value=""
+          onChange={noop}
+          onClear={noop}
+          label="Search templates"
+          focusOnOpen={false}
+          data-demo-state="focus"
+        />
+        <div className="dev-ui-w-288">
+          <Upload placeholder="Add a photo" data-demo-state="focus" />
+        </div>
+      </div>
+      <div className="dev-ui-sheet__line dev-ui-sheet__line--focus">
+        <NavItem icon={GenerateIcon} className="dev-ui-w-200" data-demo-state="focus">
+          Generate
+        </NavItem>
+        <MenuPanel>
+          <MenuItemStatic icon={ImageIcon} data-demo-state="focus">
+            Photo
+          </MenuItemStatic>
+        </MenuPanel>
+        <Table className="dev-ui-w-400" aria-label="Public links">
+          <TableRow title="Newsletter readers" subtitle="Webinar invite" data-demo-state="focus">
+            <TableCell>31</TableCell>
+          </TableRow>
+        </Table>
+      </div>
+    </>
+  );
+}
+
 function IconButtonsGroup() {
   const [value, setValue] = React.useState(1);
   return (
     <div className="dev-ui-sheet__panel">
-      <IconButton icon={X} label="Close" />
-      <IconButton icon={X} label="Close (disabled)" disabled />
-      <IconButton variant="ghost" icon={Settings} label="Settings" />
-      <IconButton variant="ghost" icon={Settings} label="Settings (selected)" selected />
-      <IconButton variant="ghost" icon={Settings} label="Settings (disabled)" disabled />
-      <RowMenuTrigger label="More actions" aria-haspopup="menu" aria-expanded={false} />
-      <RowMenuTrigger label="More actions (disabled)" disabled />
-      <ThemeToggle label="Switch theme" />
-      <StepperButton icon={Minus} label="Decrease (disabled)" disabled />
+      <IconButton icon={CloseIcon} label="Close" />
+      <IconButton icon={CloseIcon} label="Close (disabled)" disabled />
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings" />
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings (selected)" selected />
+      <IconButton variant="ghost" icon={SettingsIcon} label="Settings (disabled)" disabled />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={MoreIcon}
+        label="More actions"
+        aria-haspopup="menu"
+        aria-expanded={false}
+      />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={MoreIcon}
+        label="More actions (disabled)"
+        disabled
+      />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={{ light: SunIcon, dark: MoonIcon }}
+        label="Switch theme"
+      />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={MinusIcon}
+        label="Decrease (disabled)"
+        focusableWhenDisabled
+        disabled
+      />
       <Stepper label="Variations" value={value} min={1} max={3} onChange={setValue} />
+      <Stepper
+        label="Variations, outlined"
+        kind="outlined"
+        value={value}
+        min={1}
+        max={3}
+        onChange={setValue}
+      />
+      <Stepper
+        label="Variations, touch"
+        kind="outlined"
+        density="touch"
+        value={value}
+        min={1}
+        max={3}
+        onChange={setValue}
+      />
+      <IconButton variant="ghost" size="compact" icon={MoreIcon} label="More actions, compact" />
+      <IconButton variant="ghost" size="xs" icon={PlusIcon} label="Add, extra small" />
     </div>
   );
 }
@@ -262,13 +416,8 @@ const LOOKS = [
  * use. */
 const SAMPLE_PHOTO = photoPlaceholder;
 
-/** Sample looks and a link for the Public links dialog (168:758): the
- * local backend issues no links. */
-const SAMPLE_LOOKS = [
-  { id: "moss", name: "Moss", isDefault: true, overrides: {} },
-  { id: "lime", name: "Lime", overrides: {} },
-  { id: "ocean", name: "Ocean", overrides: {} },
-];
+/** A link for the Public links dialog (168:758): the local backend issues
+ * no links. */
 const SAMPLE_LINKS = [
   {
     id: "link-1",
@@ -283,6 +432,9 @@ const SAMPLE_LINKS = [
     revokedAt: null,
     createdAt: "2026-09-14T12:00:00.000Z",
     lastUsedAt: "2026-09-30T12:00:00.000Z",
+    heading: "Tell people you're going",
+    message: null,
+    pageStyle: null,
   },
 ];
 
@@ -301,7 +453,13 @@ function FieldsGroup() {
           <Input />
         </Field>
         <Field label="Location">
-          <Input size="sm" placeholder="Chicago" />
+          <Input density="compact" placeholder="Chicago" />
+        </Field>
+        <Field label="Width">
+          <Input density="compact" prefix="W" suffix="px" defaultValue="1080" />
+        </Field>
+        <Field label="Headline, touch">
+          <Input density="touch" placeholder="Creative Director" />
         </Field>
         <Field label="Description">
           <TextArea placeholder="What the role is and who it is for." />
@@ -324,10 +482,10 @@ function FieldsGroup() {
         <Field label="Look">
           <Select ariaLabel="Look" value={look} options={LOOKS} onSelect={setLook} />
         </Field>
-        <Field label="Look, large">
+        <Field label="Look, touch">
           <Select
-            ariaLabel="Look, large"
-            size="lg"
+            ariaLabel="Look, touch"
+            density="touch"
             value={look}
             options={LOOKS}
             onSelect={setLook}
@@ -342,7 +500,9 @@ function FieldsGroup() {
           disabled
         />
         <div className="dev-ui-sheet__line">
-          <CompactSelect
+          <Select
+            density="compact"
+            hug
             ariaLabel="Platform"
             value={platform}
             options={[
@@ -352,9 +512,13 @@ function FieldsGroup() {
             ]}
             onSelect={setPlatform}
           />
-          <Filter aria-haspopup="menu" aria-expanded={false}>
-            Last 30 days
-          </Filter>
+          <Select
+            hug
+            ariaLabel="Date range"
+            value="30"
+            options={[{ value: "30", label: "Last 30 days" }]}
+            onSelect={() => {}}
+          />
         </div>
         <SearchField
           open={open}
@@ -375,11 +539,35 @@ function TogglesGroup() {
   const [off, setOff] = React.useState(false);
   const [platform, setPlatform] = React.useState("instagram");
   const [metric, setMetric] = React.useState("exports");
+  const [check, setCheck] = React.useState<boolean | "mixed">("mixed");
+  const [rows, setRows] = React.useState("all");
   return (
     <div className="dev-ui-sheet__panel">
       <Switch checked={on} onChange={setOn} ariaLabel="Allow photo uploads" />
       <Switch checked={off} onChange={setOff} ariaLabel="Fields may override type styles" />
       <Switch checked={false} onChange={() => {}} ariaLabel="Disabled switch" disabled />
+      <Switch checked onChange={() => {}} ariaLabel="Disabled switch, on" disabled />
+      <Checkbox checked={check} onChange={setCheck} label="Include drafts" />
+      <Checkbox checked={false} onChange={() => {}} label="Off" />
+      <Checkbox checked onChange={() => {}} label="On" />
+      <Checkbox checked={false} onChange={() => {}} label="Disabled" disabled />
+      <Checkbox checked onChange={() => {}} label="Disabled, on" disabled />
+      <Radio
+        name="dev-rows"
+        value="all"
+        checked={rows === "all"}
+        onChange={() => setRows("all")}
+        label="All rows"
+      />
+      <Radio
+        name="dev-rows"
+        value="problems"
+        checked={rows === "problems"}
+        onChange={() => setRows("problems")}
+        label="Rows with problems"
+      />
+      <Radio checked={false} onChange={() => {}} label="Disabled" disabled />
+      <Radio checked onChange={() => {}} label="Disabled, on" disabled />
       <SegmentedControl
         aria-label="Platform"
         options={[
@@ -389,12 +577,32 @@ function TogglesGroup() {
         selectedId={platform}
         onSelect={setPlatform}
       />
+      <SegmentedControl
+        aria-label="Platform, compact"
+        density="compact"
+        options={[
+          { id: "instagram", label: "Instagram" },
+          { id: "linkedin", label: "LinkedIn" },
+        ]}
+        selectedId={platform}
+        onSelect={setPlatform}
+      />
+      <SegmentedControl
+        aria-label="Trend metric"
+        options={[
+          { id: "exports", label: "Exports", dot: "green" },
+          { id: "opens", label: "Opens", dot: "blue" },
+          { id: "posted", label: "Posted", dot: "purple" },
+        ]}
+        selectedId={metric}
+        onSelect={setMetric}
+      />
       <Tabs
         aria-label="Metric"
         items={[
-          { id: "exports", label: "Exports", dot: "green" },
-          { id: "opens", label: "Opens", dot: "blue" },
-          { id: "links", label: "Links", dot: "purple" },
+          { id: "exports", label: "Exports" },
+          { id: "opens", label: "Opens" },
+          { id: "links", label: "Links" },
         ]}
         selectedId={metric}
         onSelect={setMetric}
@@ -412,25 +620,34 @@ function ChipsGroup() {
         <Chip>Add a location</Chip>
         <Chip>Make a Facebook version</Chip>
         <Chip disabled>Disabled</Chip>
+        <Chip count={12}>Logos</Chip>
       </div>
       <div className="dev-ui-sheet__panel">
         {["primary", "secondary", "accent"].map((r) => (
-          <ChoiceChip key={r} selected={role === r} onClick={() => setRole(r)}>
+          <Chip key={r} selected={role === r} onClick={() => setRole(r)}>
             {r[0].toUpperCase() + r.slice(1)}
-          </ChoiceChip>
+          </Chip>
         ))}
         <Tag>Primary</Tag>
         <Tag kind="overlay">On media</Tag>
-        <DetailTag icon={Globe} removeLabel="Remove socialpaint.ai/careers">
+        <DetailTag icon={GlobeIcon} removeLabel="Remove socialpaint.ai/careers">
           socialpaint.ai/careers
         </DetailTag>
         <DetailTag state="sent">Remote</DetailTag>
-        <Status tone="positive">Connected</Status>
-        <Status tone="active">Active</Status>
-        <Status tone="neutral">Expired</Status>
-        <Status tone="positive" size="sm">
-          Connected
-        </Status>
+        <Badge tone="positive">Connected</Badge>
+        <Badge tone="active">Active</Badge>
+        <Badge tone="neutral">Expired</Badge>
+        <Badge tone="error">Failed</Badge>
+        <Badge tone="warning">Expiring</Badge>
+        <Badge tone="blue">Opens</Badge>
+        <Badge tone="purple">Posted</Badge>
+        <Badge tone="pink">New</Badge>
+        <Badge tone="warm">Hot</Badge>
+        <Badge tone="outline">Draft</Badge>
+        <Tag kind="outline">Optional</Tag>
+        <LibraryColorDot color="rgb(20, 20, 20)" label="Ink" />
+        <LibraryColorDot color="rgb(255, 255, 255)" label="Paper" />
+        <LibraryColorDot color="rgb(46, 125, 50)" size={24} selected label="Moss, chosen" />
       </div>
       <div className="dev-ui-sheet__line" role="radiogroup" aria-label="Platform">
         {(["all", "instagram", "linkedin"] as const).map((p) => (
@@ -445,22 +662,24 @@ function ChipsGroup() {
             {p === "all" ? "All" : p === "instagram" ? "Instagram" : "LinkedIn"}
           </PlatformChip>
         ))}
-        <Tag kind="filter">Hiring</Tag>
-        <Tag kind="missing">Location</Tag>
+        <Tag kind="outline">Draft</Tag>
+        <Tag kind="outline" icon={PlusIcon} onClick={() => {}}>
+          Location
+        </Tag>
       </div>
     </>
   );
 }
 
 const NAV = [
-  { id: "templates", label: "Brand Templates", icon: Paintbrush },
-  { id: "generate", label: "Generate", icon: Sparkles },
-  { id: "insights", label: "Insights & Analytics", icon: BarChart3 },
+  { id: "templates", label: "Home", icon: BrandTemplatesIcon },
+  { id: "generate", label: "Generate", icon: GenerateIcon },
+  { id: "insights", label: "Insights", icon: InsightsIcon },
 ];
 const RAIL = [
-  { id: "workspace", label: "Workspace", icon: Building },
-  { id: "people", label: "People", icon: Users },
-  { id: "sharing", label: "Sharing", icon: Link },
+  { id: "workspace", label: "Workspace", icon: BuildingIcon },
+  { id: "people", label: "People", icon: UsersIcon },
+  { id: "sharing", label: "Sharing", icon: LinkIcon },
 ];
 
 function NavigationGroup() {
@@ -485,23 +704,27 @@ function NavigationGroup() {
         <div className="dev-ui-sheet__stack">
           <Avatar initials="AS" size="lg" label="Acme Studios" />
           <Avatar initials="AS" />
+          <Avatar initials="AS" size="sm" />
           <Avatar initials="AS" shape="square" />
         </div>
-        <Menu trigger={<RowMenuTrigger label="More actions" />} align="end">
+        <Menu
+          trigger={<IconButton variant="ghost" size="sm" icon={MoreIcon} label="More actions" />}
+          align="end"
+        >
           <MenuLabel>Template</MenuLabel>
-          <MenuItem icon={Pencil}>Rename</MenuItem>
-          <MenuItem icon={FileText} meta="Optional">
+          <MenuItem icon={PenIcon}>Rename</MenuItem>
+          <MenuItem icon={DocIcon} meta="Optional">
             Details
           </MenuItem>
           <MenuDivider />
-          <MenuItem icon={Trash2}>Delete</MenuItem>
+          <MenuItem icon={TrashIcon}>Delete</MenuItem>
         </Menu>
         <MenuPanel>
           <MenuLabelStatic>Upload</MenuLabelStatic>
           {["photo", "document", "website"].map((id) => (
             <MenuItemStatic
               key={id}
-              icon={id === "photo" ? Image : id === "document" ? FileText : Globe}
+              icon={id === "photo" ? ImageIcon : id === "document" ? DocIcon : GlobeIcon}
               selected={attach === id}
             >
               {id[0].toUpperCase() + id.slice(1)}
@@ -523,11 +746,25 @@ function NavigationGroup() {
           ))}
         </div>
         <Tooltip label="Tue, Sep 8" value="56 exports" />
+        <Tooltip label="Attach" />
+        <Tooltip label="Switch theme" placement="top">
+          <IconButton variant="ghost" size="sm" icon={SettingsIcon} label="Hover or Tab to me" />
+        </Tooltip>
         <Toast
           message={"Added \u201cCustom 1\u201d"}
           actionLabel="Undo"
           onAction={() => setAttach("photo")}
         />
+        <Toast message="Link copied" />
+      </div>
+      <div className="dev-ui-sheet__stack" style={{ width: 640 }}>
+        <PageHeader title="Insights" actions={<Button kind="neutral">Export CSV</Button>} />
+        <PageHeader
+          crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
+          status="All changes saved"
+          actions={<Button kind="neutral">Undo</Button>}
+        />
+        <FooterLinks />
       </div>
     </>
   );
@@ -535,23 +772,36 @@ function NavigationGroup() {
 
 function ContainersGroup() {
   const [look, setLook] = React.useState("moss");
+  const [size, setSize] = React.useState("instagram");
   const [open, setOpen] = React.useState(false);
   return (
     <>
       <div className="dev-ui-sheet__line">
         <ResultCard
-          title="Now hiring"
-          meta="1080 × 1350"
-          preview={<span className="dev-ui-sample-preview" />}
+          sizes={[
+            { id: "instagram", label: "Instagram" },
+            { id: "linkedin", label: "LinkedIn" },
+          ]}
+          selectedId={size}
+          onSelect={setSize}
+          meta={size === "instagram" ? "1080 × 1350" : "1200 × 628"}
+          art={
+            <ResultCardArt ratio={size === "instagram" ? 0.8 : 1.91}>
+              <span className="dev-ui-sample-preview" />
+            </ResultCardArt>
+          }
           onEdit={() => {}}
           editLabel="Edit Now hiring"
           onDownload={() => {}}
           downloadLabel="Download Now hiring"
-          className="dev-ui-w-227"
+          caption="We're hiring a Creative Director. The link to apply is in our bio."
+          downloadAll={{ label: "Download both", onClick: () => {} }}
+          className="dev-ui-w-720"
         />
+        <ResultCardSkeleton />
         <div className="dev-ui-sheet__line" role="radiogroup" aria-label="Look">
           {["moss", "lime"].map((id) => (
-            <LookTile
+            <VariationTile
               key={id}
               name={id === "moss" ? "Moss" : "Lime"}
               thumbnail={<span className="dev-ui-sample-thumb" />}
@@ -563,9 +813,6 @@ function ContainersGroup() {
           ))}
         </div>
       </div>
-      <Card title="Your month in brief" subtitle="Aug 17 to Sep 15">
-        <Metric label="Exports" value="1,046" />
-      </Card>
       <SettingsCard
         title="Workspaces"
         action={
@@ -581,11 +828,9 @@ function ContainersGroup() {
         <ProgressBar value={0.4} label="Importing" />
         <ProgressBar label="Uploading" />
       </SettingsCard>
-      <ModalPanel title="Public links" icon={Link}>
+      <ModalPanel title="Public links" icon={LinkIcon} className="sp-links-dialog">
         <PublicLinksBody
           state="ready"
-          variants={SAMPLE_LOOKS}
-          defaults={{ allowUploads: true, expiryDays: null, useCap: null }}
           links={SAMPLE_LINKS}
           loadError={false}
           onRetryLoad={() => {}}
@@ -593,18 +838,63 @@ function ContainersGroup() {
           error={null}
           freshUrl={null}
           missingAssets={null}
-          onCreate={() => {}}
           onRevoke={() => {}}
           onRegenerate={() => {}}
-          onPin={() => {}}
-          onToggleUploads={() => {}}
+          onNew={() => {}}
+          onEdit={() => {}}
         />
       </ModalPanel>
-      <Modal open={open} onOpenChange={setOpen} title="Public links" icon={Link}>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Public links"
+        icon={LinkIcon}
+        className="sp-links-dialog"
+      >
         <Field label="Headline">
           <Input placeholder="Creative Director" />
         </Field>
       </Modal>
+    </>
+  );
+}
+
+/** Every icon role (docs/design-system/icons.json): Solar Linear at 18 on
+ * the 1.5 stroke, and the five local glyphs, each named by its role. */
+function IconsGroup() {
+  const roles = Object.entries(IconSet as Record<string, unknown>).filter(([name]) =>
+    name.endsWith("Icon"),
+  ) as [string, IconSet.IconComponent][];
+  return (
+    <div className="dev-ui-sheet__line dev-ui-icons">
+      {roles.map(([name, Icon]) => (
+        <span key={name} className="dev-ui-icons__cell" title={name}>
+          <Icon />
+          <span className="t-caption-s">{name.replace(/Icon$/, "")}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Each logo placement at the size it ships: the lockup (sidebar, mobile
+ * bar, sign-in, onboarding), the collapsed rail's mark, the mark at
+ * Generate's byline (20), the public footer (16) and the link page
+ * preview (12), and the favicon. */
+function LogoGroup() {
+  return (
+    <>
+      <div className="dev-ui-sheet__line">
+        <BrandLockup />
+        <BrandLockup height={24} />
+        <BrandLockupMark />
+      </div>
+      <div className="dev-ui-sheet__line">
+        <BrandMark width={20} />
+        <BrandMark width={16} />
+        <BrandMark width={12} />
+        <img src={faviconUrl} width={32} height={32} alt="Favicon" />
+      </div>
     </>
   );
 }

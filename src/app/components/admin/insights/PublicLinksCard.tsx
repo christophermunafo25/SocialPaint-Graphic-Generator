@@ -1,34 +1,35 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon, LinkIcon } from "@/app/components/icons";
 import type { LinkCount } from "@/lib/insights/buildInsights";
 import type { PublicLinkUsageRow } from "@/lib/types";
 import { publicLinkUrl } from "@/lib/publicLink/route";
-import { routeToUrl } from "../../../router";
+import { routeToUrl, useRouter } from "../../../router";
 import { useLinkClick } from "../brand/useLinkClick";
-import { Button } from "../../primitives";
-import { BarTrack } from "./BarTrack";
+import { Button, IconButton } from "../../primitives";
+import { LinkTable, linkKind, type LinkTableRowData } from "../LinkTable";
 
-/** The rows the card shows; "View all" opens Settings › Sharing (D11). */
+/** The rows the card shows; "View all" opens Settings, Sharing (D11). */
 const CAP = 5;
 
-/** Why Copy is off on a link made before tokens were stored. */
-const NOT_COPYABLE =
-  "Made before links could be copied. Use New address in Settings › Sharing to get one you can copy.";
-
-/** Public links (13:1076): the active links by exports in the window, five
- * at most, each the link's name over its template, a bar of its exports,
- * Opens, Exports and Copy. Since migration 0033 the token is stored, so a
- * link copies its address; one made before 0033 has none (D1). */
+/** Public links card (2307:46095, Phone 2309:46155): how each live public
+ * link is used, most exports first, five at most: the Link table with its
+ * opens, exports, last use and expiry, and Copy. Since migration 0033 the
+ * token is stored, so a link copies its address; one made before 0033 has
+ * none and offers Sharing instead (D1). */
 export function PublicLinksCard({
   links,
   counts,
+  expiries,
 }: {
-  /** Active (non-revoked) links, with names and tokens. */
+  /** Live links, with names and tokens. */
   links: PublicLinkUsageRow[];
   /** Per-link counts for the current window, from buildInsights. */
   counts: LinkCount[];
+  /** Each link's expiry from the link list; null while it is unknown. */
+  expiries: Map<string, string | null> | null;
 }) {
   const linkTo = useLinkClick();
+  const { navigate } = useRouter();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -47,82 +48,104 @@ export function PublicLinksCard({
   };
 
   const countOf = new Map(counts.map((c) => [c.linkId, c]));
-  const rows = links
-    .map((l) => ({
-      linkId: l.linkId,
-      name: l.linkName || "Untitled link",
-      templateName: l.templateName,
-      token: l.token,
-      opens: countOf.get(l.linkId)?.views ?? 0,
-      exports: countOf.get(l.linkId)?.exports ?? 0,
-    }))
+  const tokenOf = new Map(links.map((l) => [l.linkId, l.token]));
+  const rows: LinkTableRowData[] = links
+    .map((l) => {
+      const expiresAt = expiries?.has(l.linkId) ? (expiries.get(l.linkId) ?? null) : undefined;
+      const status = linkKind(expiresAt ?? null);
+      return {
+        id: l.linkId,
+        name: l.linkName || "Untitled link",
+        templateName: l.templateName,
+        opens: countOf.get(l.linkId)?.views ?? 0,
+        exports: countOf.get(l.linkId)?.exports ?? 0,
+        lastUsedAt: l.lastUsedAt,
+        expiresAt,
+        kind: status.kind,
+        statusLabel: status.label,
+      };
+    })
     .sort((a, b) => b.exports - a.exports || b.opens - a.opens || a.name.localeCompare(b.name))
     .slice(0, CAP);
-  const max = Math.max(1, ...rows.map((r) => r.exports));
+
+  const sharing = { name: "settings", section: "sharing" } as const;
 
   return (
     <section className="sp-in-card sp-in-links" aria-labelledby="sp-in-links-title">
       <div className="sp-in-card__head">
-        <h2 id="sp-in-links-title" className="t-title-panel">
+        <h2 id="sp-in-links-title" className="t-label-l">
           Public links
         </h2>
         <a
-          className="ui-ring t-label-m sp-in-link"
-          href={routeToUrl({ name: "settings", section: "sharing" })}
-          onClick={linkTo({ name: "settings", section: "sharing" })}
+          className="ui-reset ui-fill ui-ring ui-btn"
+          data-kind="neutral"
+          data-size="sm"
+          href={routeToUrl(sharing)}
+          onClick={linkTo(sharing)}
         >
-          View all
+          <span className="t-label-s">View all</span>
         </a>
       </div>
-      <table className="sp-in-links__table">
-        <thead>
-          <tr className="t-label-xs">
-            <th scope="col">Link</th>
-            <th scope="col" className="sp-in-links__bar">
-              <span className="sr-only">Exports, as a bar</span>
-            </th>
-            <th scope="col">Opens</th>
-            <th scope="col">Exports</th>
-            <th scope="col">
-              <span className="sr-only">Copy</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.linkId}>
-              <td>
-                <span className="sp-in-links__name">
-                  <span className="t-caption-m">{row.name}</span>
-                  <span className="t-label-xs sp-in-muted">{row.templateName}</span>
-                </span>
-              </td>
-              <td className="sp-in-links__bar">
-                <BarTrack value={row.exports} max={max} />
-              </td>
-              <td className="sp-in-links__num t-caption-m sp-in-muted">
-                {row.opens.toLocaleString("en-US")}
-              </td>
-              <td className="sp-in-links__num t-label-s">{row.exports.toLocaleString("en-US")}</td>
-              <td>
+      <LinkTable
+        label="Public links"
+        rows={rows}
+        renderActions={(row) => {
+          const token = tokenOf.get(row.id) ?? null;
+          if (token === null) {
+            // Made before links could be copied (no stored token): the way
+            // to a copyable address is New address in Sharing.
+            const label = `Open ${row.name} in Sharing to make a new address`;
+            return (
+              <>
                 <Button
                   kind="neutral"
                   size="sm"
-                  icon={copiedId === row.linkId ? Check : Copy}
-                  disabled={row.token === null}
-                  title={row.token === null ? NOT_COPYABLE : undefined}
-                  aria-label={`Copy the link for ${row.name}`}
-                  onClick={() => {
-                    if (row.token !== null) void copy(row.linkId, row.token);
-                  }}
+                  className="sp-links__wide"
+                  icon={LinkIcon}
+                  aria-label={label}
+                  onClick={() => navigate(sharing)}
                 >
-                  {copiedId === row.linkId ? "Copied" : "Copy"}
+                  Open Sharing
                 </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                <IconButton
+                  className="sp-links__narrow"
+                  variant="filled"
+                  size="md"
+                  icon={LinkIcon}
+                  label={label}
+                  onClick={() => navigate(sharing)}
+                />
+              </>
+            );
+          }
+          const copied = copiedId === row.id;
+          const label = copied
+            ? `Copied the link for ${row.name}`
+            : `Copy the link for ${row.name}`;
+          return (
+            <>
+              <Button
+                kind="neutral"
+                size="sm"
+                className="sp-links__wide"
+                icon={copied ? CheckIcon : CopyIcon}
+                aria-label={label}
+                onClick={() => void copy(row.id, token)}
+              >
+                {copied ? "Copied" : "Copy"}
+              </Button>
+              <IconButton
+                className="sp-links__narrow"
+                variant="filled"
+                size="md"
+                icon={copied ? CheckIcon : CopyIcon}
+                label={label}
+                onClick={() => void copy(row.id, token)}
+              />
+            </>
+          );
+        }}
+      />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Modal } from "../primitives";
 
 interface Row {
   keys: string;
@@ -80,6 +81,7 @@ function sections(isMac: boolean): Section[] {
         { keys: `${mod} D`, what: "Duplicate" },
         { keys: `${mod} G`, what: "Group" },
         { keys: isMac ? "⇧⌘ G" : "Ctrl Shift G", what: "Ungroup" },
+        { keys: "⇧ A", what: "Add auto layout" },
         { keys: "Delete", what: "Delete the selection" },
         { keys: "?", what: "Open and close this list" },
       ],
@@ -87,93 +89,47 @@ function sections(isMac: boolean): Section[] {
   ];
 }
 
+/** Shortcuts panel (2169:2587): every shortcut the canvas answers to, in
+ * the groups an admin thinks in, each row what it does beside its Kbd.
+ * Opened with ? and closed with Escape, on the shared Modal. */
 export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): void }) {
+  // ? closes the list as it opened it; the dialog holds focus, so the
+  // builder's own key handler never sees it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
+      if (e.key !== "?") return;
+      e.preventDefault();
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-6"
-      style={{ background: "color-mix(in srgb, var(--text-on-accent) 45%, transparent)" }}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Keyboard shortcuts"
+    <Modal
+      open
+      onOpenChange={(next) => !next && onClose()}
+      title="Keyboard shortcuts"
+      titleStyle="card"
+      className="sp-shortcuts-dialog"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full overflow-y-auto"
-        style={{
-          maxWidth: 860,
-          maxHeight: "80dvh",
-          background: "var(--bg-surface)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-card)",
-          padding: "var(--space-md)",
-        }}
-      >
-        <header className="flex items-center justify-between gap-4 mb-4">
-          <h2
-            style={{
-              fontFamily: "var(--font-head)",
-              fontWeight: "var(--weight-head)",
-              fontSize: "var(--type-cardtitle-size)",
-              letterSpacing: "var(--track-head)",
-              color: "var(--text-primary)",
-            }}
-          >
-            Keyboard shortcuts
-          </h2>
-          <button onClick={onClose} className="sp-btn sp-btn-ghost" style={{ minHeight: 32 }}>
-            Close
-          </button>
-        </header>
-        <div
-          className="grid gap-x-8 gap-y-5"
-          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}
-        >
-          {sections(isMac).map((section) => (
-            <section key={section.title}>
-              <h3 className="sp-eyebrow" style={{ marginBottom: "var(--space-2xs)" }}>
-                {section.title}
-              </h3>
-              <dl className="space-y-1">
-                {section.rows.map((row) => (
-                  <div key={row.keys + row.what} className="flex items-baseline gap-3">
-                    <dt
-                      className="flex-shrink-0 text-right"
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 11,
-                        color: "var(--text-primary)",
-                        minWidth: 96,
-                      }}
-                    >
-                      {row.keys}
-                    </dt>
-                    <dd
-                      style={{
-                        fontSize: "var(--type-caption-size)",
-                        color: "var(--text-secondary)",
-                      }}
-                    >
-                      {row.what}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
-        </div>
+      <div className="sp-shortcuts">
+        {sections(isMac).map((section) => (
+          <section key={section.title} className="sp-shortcuts__group">
+            <h3 className="t-label-xs sp-shortcuts__title">{section.title}</h3>
+            <dl className="sp-shortcuts__rows">
+              {section.rows.map((row) => (
+                <div key={row.keys + row.what} className="sp-shortcuts__row">
+                  <dt className="t-body-s sp-shortcuts__what">{row.what}</dt>
+                  <dd className="sp-shortcuts__keys">
+                    <kbd className="t-caption-m ui-kbd">{row.keys}</kbd>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
       </div>
-    </div>
+    </Modal>
   );
 }

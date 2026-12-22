@@ -32,15 +32,16 @@ export function fontRowCount(assets: BrandAsset[]): number {
   return assets.filter((a) => a.kind === "font").length;
 }
 
-/** The overview card's meta line, in sentence case (13:9043). Zero anywhere
- * reads "Empty"; Import has no count and names its sources instead. */
+/** The section tile's meta line, in sentence case (40:2559), or null when
+ * the section is empty: the tile then shows its Empty state, Not set up.
+ * Import has no count and names its sources instead. */
 export function categoryCount(
   category: BrandCategory,
   draft: BrandDraft["draft"],
   assets: BrandAsset[],
-): string {
+): string | null {
   const n = (count: number, one: string, many: string) =>
-    count === 0 ? "Empty" : `${count} ${count === 1 ? one : many}`;
+    count === 0 ? null : `${count} ${count === 1 ? one : many}`;
   switch (category) {
     case "colors":
       return n(draft.colors.length, "color", "colors");
@@ -53,6 +54,6 @@ export function categoryCount(
     case "images":
       return n(assets.filter((a) => a.kind === "image").length, "image", "images");
     case "import":
-      return "Figma or JSON";
+      return "Figma or tokens.json";
   }
 }

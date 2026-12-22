@@ -143,3 +143,30 @@ describe("joinPlanFor", () => {
     expect(joinPlanFor(source, [], { ...saved, familyId: "other" }, mint)).toBeNull();
   });
 });
+
+describe("joined lines, shapes and icons", () => {
+  const line = field({
+    fieldKey: "byline",
+    entries: [
+      { key: "title", label: "Title" },
+      { key: "organization", label: "Organization" },
+    ],
+  });
+
+  it("compares a joined line by its entries, and skips what members never fill", () => {
+    const diff = memberFieldDiff(
+      { fields: [line, field({ fieldKey: "mark", type: "icon" })] },
+      { fields: [field({ fieldKey: "title" }), field({ fieldKey: "rule", type: "shape" })] },
+    );
+    expect(diff.onlyInA.map((f) => f.fieldKey)).toEqual(["organization"]);
+    expect(diff.onlyInB).toEqual([]);
+    expect(diff.changed).toEqual([]);
+  });
+
+  it("checks an entry's value against the field that takes it", () => {
+    const to = { fields: [field({ fieldKey: "title", type: "select", options: ["Host"] })] };
+    expect(carryValues({ title: "Chair", organization: "Acme" }, { fields: [line] }, to)).toEqual({
+      organization: "Acme",
+    });
+  });
+});
