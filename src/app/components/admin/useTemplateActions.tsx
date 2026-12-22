@@ -4,6 +4,7 @@ import {
   EyeClosedIcon,
   EyeIcon,
   FrameIcon,
+  LayersIcon,
   PenIcon,
   TrashIcon,
 } from "@/app/components/icons";
@@ -13,10 +14,12 @@ import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { versionName } from "@/lib/templates/reflow";
 import type { CanvasSize } from "@/lib/templates/platforms";
+import { sameSize } from "@/lib/templates/families";
 import { useRouter } from "../../router";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ChooseSizeDialog, type SizesState } from "../builder/SizeGallery";
 import { Toast, type RowMenuGroup } from "../primitives";
+import { SIZE_TAKEN, SizesDialog, familyOf } from "./SizesDialog";
 
 /** A name no other template has: `base`, then `base 2`, 3, and so on. */
 function freeName(base: string, taken: Iterable<string>): string {
@@ -27,31 +30,40 @@ function freeName(base: string, taken: Iterable<string>): string {
 }
 
 /** What a template's More menu does, shared by Creator's library (Studio
- * 01) and a template's hub (03): Edit, Duplicate, Make another size, then
- * Publish or Unpublish, and Delete, each as the library has always done it.
+ * 01) and a template's hub (03): Edit, Duplicate, Make another size, Sizes
+ * (the template's size family), then Publish or Unpublish, and Delete, each as the library has always done it.
  * Returns the menu's groups for a template, the dialogs and Toast they
  * open (render `elements` once), and `notify` for the page's own toasts.
  *
- * `names` are the workspace's template names, for a copy's name.
+ * `templates` are the workspace's templates, every status: they name a copy
+ * and make up a size family. Empty while they load.
  * `onChanged` runs after a publish, unpublish or duplicate; `onDeleted`
- * after a delete. `returnFocus` is where a closing dialog hands focus when
+ * after a delete; `onSizesChanged` after a link or removal in Sizes
+ * (`onChanged` when absent). `returnFocus` is where a closing dialog hands focus when
  * the menu it came from is gone. */
 export function useTemplateActions({
-  names,
+  templates,
   onChanged,
   onDeleted,
+  onSizesChanged = onChanged,
   returnFocus,
   edit = true,
 }: {
-  names: readonly string[];
+  templates: readonly TemplateSchema[];
   onChanged(): void;
   onDeleted(t: TemplateSchema): void;
+  onSizesChanged?(): void;
   returnFocus: React.RefObject<HTMLElement | null>;
   /** False where the page has its own Edit design (the hub). */
   edit?: boolean;
 }) {
   const { company } = useAuth();
   const { navigate } = useRouter();
+  const names = templates.map((t) => t.name);
+  // The last list that loaded, so a reload after a link or removal doesn't
+  // close Sizes while it runs.
+  const loaded = useRef<readonly TemplateSchema[]>(templates);
+  if (templates.length > 0) loaded.current = templates;
 
   // The Toast owns its time (PROMPT.md section 7.2); each message keeps its
   // own length, and n restarts it for a repeat.
@@ -66,7 +78,11 @@ export function useTemplateActions({
   const [deleting, setDeleting] = useState<TemplateSchema | null>(null);
   /** Template whose Make another size is open (Choose a size). */
   const [versionFor, setVersionFor] = useState<TemplateSchema | null>(null);
-  /** Where Choose a size and Delete hand focus back: the menu they came
+  /** Template whose Sizes is open, read from the list so a link or removal
+   * shows once the list reloads. */
+  const [sizesForId, setSizesForId] = useState<string | null>(null);
+  const sizesFor = loaded.current.find((t) => t.id === sizesForId) ?? null;
+  /** Where Choose a size, Sizes and Delete hand focus back: the menu they came
    * from while it is still there, else `returnFocus`. */
   const dialogReturn = useRef<HTMLElement | null>(null);
   const fromOpenMenu = () => {
@@ -114,6 +130,15 @@ export function useTemplateActions({
    * review. Named from what the size means ("Hiring announcement, Story"). */
   const createVersion = async (t: TemplateSchema, target: { width: number; height: number }) => {
     setVersionFor(null);
+    // A custom size can name one the family has; a version there could
+    // never join it, so none is made.
+    const taken = familyOf(t, loaded.current).some((m) =>
+      sameSize(m, { canvasWidth: target.width, canvasHeight: target.height }),
+    );
+    if (taken) {
+      notify(SIZE_TAKEN, 6000);
+      return;
+    }
     try {
       const copy = await stores.templates.duplicate(
         t.id,
@@ -123,6 +148,7 @@ export function useTemplateActions({
         name: "builder",
         templateId: copy.id,
         reflow: `${target.width}x${target.height}`,
+        family: t.id,
       });
     } catch (e) {
       console.error("Version create failed", e);
@@ -166,6 +192,15 @@ export function useTemplateActions({
           movesFocus: true,
           onSelect: () => makeAnotherSize(t),
         },
+        {
+          label: "Sizes",
+          icon: LayersIcon,
+          movesFocus: true,
+          onSelect: () => {
+            fromOpenMenu();
+            setSizesForId(t.id);
+          },
+        },
       ],
     },
     {
@@ -185,6 +220,23 @@ export function useTemplateActions({
       ],
     },
   ];
+
+  // Choose a size leaves out the sizes the template's family already has.
+  const versionFamily = versionFor ? familyOf(versionFor, loaded.current) : [];
+  const versionSizes: SizesState =
+    sizes.status === "ready"
+      ? {
+          status: "ready",
+          sizes: sizes.sizes.filter(
+            (s) =>
+              !versionFamily.some(
+                (m) =>
+                  m.id !== versionFor?.id &&
+                  sameSize(m, { canvasWidth: s.width, canvasHeight: s.height }),
+              ),
+          ),
+        }
+      : sizes;
 
   const elements = (
     <>
@@ -211,13 +263,26 @@ export function useTemplateActions({
       <ChooseSizeDialog
         open={versionFor !== null}
         onOpenChange={(next) => !next && setVersionFor(null)}
-        state={sizes}
+        state={versionSizes}
         current={
           versionFor ? { width: versionFor.canvasWidth, height: versionFor.canvasHeight } : null
         }
         onPick={(size) => versionFor && void createVersion(versionFor, size)}
         returnFocus={dialogReturn}
       />
+      {sizesFor && (
+        <SizesDialog
+          template={sizesFor}
+          templates={loaded.current}
+          onClose={() => setSizesForId(null)}
+          onChanged={onSizesChanged}
+          onMakeSize={() => {
+            setSizesForId(null);
+            setVersionFor(sizesFor);
+          }}
+          returnFocus={dialogReturn}
+        />
+      )}
     </>
   );
 

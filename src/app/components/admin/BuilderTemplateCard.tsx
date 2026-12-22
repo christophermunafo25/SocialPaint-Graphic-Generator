@@ -37,6 +37,8 @@ type CardProps = {
   template: TemplateSchema;
   /** Its exports, or null while usage loads or when it failed. */
   exports: number | null;
+  /** How many sizes its family has; 1 or absent without a family. */
+  sizes?: number;
   menu: RowMenuGroup[];
   onOpen(): void;
   view?: "grid" | "list";
@@ -62,12 +64,12 @@ export function BuilderTemplateCard(props: CardProps) {
   return props.view === "list" ? <TemplateListRow {...props} /> : <GridCard {...props} />;
 }
 
-function GridCard({ template, exports, menu, onOpen }: CardProps) {
+function GridCard({ template, exports, sizes, menu, onOpen }: CardProps) {
   const nameId = useId();
   const name = template.name.trim() || "Untitled template";
   const draft = template.status !== "published";
   const dots = variationDots(template);
-  const meta = templateMetaLine(template);
+  const meta = templateMetaLine(template, sizes);
   return (
     <article className="sp-tbcard" aria-labelledby={nameId}>
       <div className="sp-tbcard__meta">
@@ -134,11 +136,11 @@ function GridCard({ template, exports, menu, onOpen }: CardProps) {
  * name over its use case and size, then its size, exports and last edit in
  * Body/S, its status as a Badge and More. Hover is state/hover; the whole
  * row opens the template's page. */
-function TemplateListRow({ template, exports, menu, onOpen }: CardProps) {
+function TemplateListRow({ template, exports, sizes, menu, onOpen }: CardProps) {
   const nameId = useId();
   const name = template.name.trim() || "Untitled template";
   const published = template.status === "published";
-  const meta = templateMetaLine(template);
+  const meta = templateMetaLine(template, sizes);
   const ago = editedAgo(template.updatedAt, new Date());
   const edited = ago ? `Edited ${ago}` : "";
   const dots = variationDots(template);

@@ -130,9 +130,11 @@ function Onboarding({ inApp }: { inApp: boolean }) {
 function BuilderRoute({
   templateId,
   reflow,
+  family,
 }: {
   templateId: string | null;
   reflow: string | null;
+  family: string | null;
 }) {
   const narrow = useNarrowViewport();
   const [quick, setQuick] = useState(() => narrow && !!templateId);
@@ -146,7 +148,7 @@ function BuilderRoute({
   return (
     // The editor fills Main with its own bar and regions.
     <Page kind="bare">
-      <TemplateBuilder templateId={templateId} reflowParam={reflow} />
+      <TemplateBuilder templateId={templateId} reflowParam={reflow} familyParam={family} />
     </Page>
   );
 }
@@ -352,6 +354,7 @@ function Screen() {
             key={route.templateId ?? "new"}
             templateId={route.templateId}
             reflow={route.reflow ?? null}
+            family={route.family ?? null}
           />
         )}
         {!gated && route.name === "brandStudio" && (

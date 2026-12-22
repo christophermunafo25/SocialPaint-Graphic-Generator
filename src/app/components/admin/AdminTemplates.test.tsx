@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +11,7 @@ vi.mock("../TemplateThumbnail", () => ({
   TemplateThumbnail: () => <span data-testid="thumb" />,
 }));
 const stores = vi.hoisted(() => ({
-  templates: { listAll: vi.fn() },
+  templates: { listAll: vi.fn(), setFamily: vi.fn(), duplicate: vi.fn() },
   usage: { getUsageSummary: vi.fn() },
   companies: { listCanvasSizes: vi.fn() },
 }));
@@ -53,6 +53,7 @@ beforeEach(() => {
   wide = true;
   route.current = { name: "adminTemplates" };
   stores.templates.listAll.mockResolvedValue([]);
+  stores.templates.setFamily.mockResolvedValue(undefined);
   stores.usage.getUsageSummary.mockResolvedValue(null);
   stores.companies.listCanvasSizes.mockResolvedValue(SIZE_CATALOG);
   window.matchMedia = ((query: string) => ({
@@ -162,7 +163,75 @@ describe("Create templates' library (Studio 01)", () => {
       await screen.findByRole("button", { name: "More actions for Now hiring" }),
     );
     const items = (await screen.findAllByRole("menuitem")).map((i) => i.textContent);
-    expect(items).toEqual(["Edit", "Duplicate", "Make another size", "Unpublish", "Delete"]);
+    expect(items).toEqual([
+      "Edit",
+      "Duplicate",
+      "Make another size",
+      "Sizes",
+      "Unpublish",
+      "Delete",
+    ]);
+  });
+
+  describe("size families", () => {
+    const family = () => [
+      tpl("a", { name: "Now hiring", familyId: "fam" }),
+      tpl("b", {
+        name: "Now hiring, Story",
+        familyId: "fam",
+        canvasHeight: 1920,
+        createdAt: "2026-12-02T10:00:00.000Z",
+      }),
+      tpl("c", { name: "Square promo", canvasHeight: 1080 }),
+    ];
+    const openFromMenu = async (item: string) => {
+      await userEvent.click(
+        await screen.findByRole("button", { name: "More actions for Now hiring" }),
+      );
+      await userEvent.click(await screen.findByRole("menuitem", { name: item }));
+    };
+
+    it("counts a family's sizes on its cards, and nothing on a template alone", async () => {
+      stores.templates.listAll.mockResolvedValue(family());
+      renderList();
+      expect(await screen.findAllByText("Hiring · 2 sizes")).toHaveLength(2);
+      expect(screen.getByText("Hiring · Square")).toBeTruthy();
+    });
+
+    it("links and removes sizes, staying open while the list reloads", async () => {
+      stores.templates.listAll.mockImplementation(async () => family());
+      renderList();
+      await openFromMenu("Sizes");
+      const dialog = await screen.findByRole("dialog", { name: "Sizes" });
+      await userEvent.click(within(dialog).getByRole("button", { name: "Link a template" }));
+      await userEvent.click(await screen.findByRole("option", { name: /Square promo/ }));
+      expect(stores.templates.setFamily).toHaveBeenCalledWith(["c"], "fam");
+      const remove = await within(dialog).findByRole("button", {
+        name: "Remove Instagram · 9:16 from this template's sizes",
+      });
+      await waitFor(() => expect(remove).toHaveProperty("disabled", false));
+      await userEvent.click(remove);
+      expect(stores.templates.setFamily).toHaveBeenLastCalledWith(["b"], null);
+      expect(screen.getByRole("dialog", { name: "Sizes" })).toBeTruthy();
+    });
+
+    it("makes another size from Sizes, handing the source to the editor", async () => {
+      stores.templates.listAll.mockResolvedValue(family());
+      stores.templates.duplicate.mockResolvedValue(tpl("copy"));
+      renderList();
+      await openFromMenu("Sizes");
+      await userEvent.click(await screen.findByRole("button", { name: "Make another size" }));
+      const gallery = await screen.findByRole("dialog", { name: "Choose a size" });
+      // The family already has the story size, so it isn't offered.
+      expect(within(gallery).queryByRole("button", { name: /1080 by 1920/ })).toBeNull();
+      await userEvent.click(within(gallery).getAllByRole("button", { name: /1080 by 1080/ })[0]);
+      expect(navigate).toHaveBeenCalledWith({
+        name: "builder",
+        templateId: "copy",
+        reflow: "1080x1080",
+        family: "a",
+      });
+    });
   });
 
   it("offers to clear the filters when they leave nothing", async () => {

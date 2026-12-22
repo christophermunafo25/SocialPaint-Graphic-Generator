@@ -40,13 +40,15 @@ export function sizeName(width: number, height: number): string {
 export const sizeKey = (width: number, height: number): string => `${width}x${height}`;
 
 /** A template card's meta line (patterns.md section 5): its category and
- * its size, "Hiring · Portrait". Its variations show as the card's dots. */
-export function templateMetaLine(t: {
-  category: string;
-  canvasWidth: number;
-  canvasHeight: number;
-}): string {
-  return [t.category.trim(), sizeName(t.canvasWidth, t.canvasHeight)].filter(Boolean).join(" · ");
+ * its size, "Hiring · Portrait". In a size family the count stands in for the
+ * size, "Hiring · 3 sizes", so it fits beside the exports. Its variations show as the card's dots. */
+export function templateMetaLine(
+  t: { category: string; canvasWidth: number; canvasHeight: number },
+  sizes = 1,
+): string {
+  return [t.category.trim(), sizes > 1 ? `${sizes} sizes` : sizeName(t.canvasWidth, t.canvasHeight)]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Exports in words, for a card and the hub: "128 exports", "1 export". */
