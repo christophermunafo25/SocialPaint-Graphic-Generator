@@ -1,73 +1,72 @@
 import React from "react";
-import { routeToUrl } from "../../../router";
-import { useLinkClick } from "./useLinkClick";
+import { UndoIcon } from "@/app/components/icons";
+import { routeToUrl, useRouter } from "../../../router";
+import { Button, PageHeader, SaveStatus, type SaveState } from "../../primitives";
 import type { BrandDraft } from "./kitPlumbing";
 
 const clockTime = (at: number) =>
   new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
-/** The detail page header (D5): breadcrumb line above, then the title row
- * with save status and Undo vertically centred on the title. No eyebrow,
- * no description — the breadcrumb carries the context. */
+/** "Saving…" while a write is in flight, "Not saved" once one fails (the
+ * builder's words) until a later one lands, "Unsaved changes" while an edit
+ * waits for its write, then the time of the last save (PHASE-6 §9 D7 to
+ * D9), and "All changes saved" before any. */
+function saveStatus({ saving, saveFailed, savedAt, pending }: BrandDraft): {
+  state: SaveState;
+  message: string;
+} {
+  if (saving) return { state: "saving", message: "Saving…" };
+  if (saveFailed) return { state: "failed", message: "Not saved" };
+  if (pending) return { state: "unsaved", message: "Unsaved changes" };
+  return {
+    state: "saved",
+    message: savedAt ? `Saved ${clockTime(savedAt)}` : "All changes saved",
+  };
+}
+
+/** A detail page's header (every Brand Studio detail frame, 13:10088): the
+ * breadcrumb "Brand Studio" / the page, whose last crumb is the page's
+ * heading, then the Save status (34:375) with its Ghost Small action: Undo,
+ * disabled while a save is in flight or with nothing to take back, or
+ * Retry once a save failed. "Brand Studio" stays a real link. ⌘Z still
+ * works, unhinted. */
 export function BrandDetailHeader({ title, brand }: { title: string; brand: BrandDraft }) {
-  const linkClick = useLinkClick();
-  const { saving, savedAt, canUndo, undo } = brand;
-
+  const { navigate } = useRouter();
+  const { canUndo, undo, flush } = brand;
+  const status = saveStatus(brand);
   return (
-    <header style={{ marginBottom: "var(--space-lg)" }}>
-      <nav
-        aria-label="Breadcrumb"
-        className="flex items-center"
-        style={{ gap: "var(--space-2xs)", marginBottom: "var(--space-xs)" }}
-      >
-        <a
-          href={routeToUrl({ name: "brandStudio" })}
-          onClick={linkClick({ name: "brandStudio" })}
-          style={{
-            fontSize: "var(--type-label-size)",
-            color: "var(--text-secondary)",
-            textDecoration: "underline",
-            textUnderlineOffset: 2,
-          }}
-        >
-          Brand Studio
-        </a>
-        <span
-          aria-hidden
-          style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--text-muted)" }}
-        >
-          /
-        </span>
-        <span
-          aria-current="page"
-          style={{ fontSize: "var(--type-label-size)", color: "var(--text-primary)" }}
-        >
-          {title}
-        </span>
-      </nav>
-
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="sp-page-title">{title}</h1>
-        <div className="flex items-center flex-shrink-0" style={{ gap: "var(--space-xs)" }}>
-          <span className="sp-eyebrow" role="status" aria-live="polite">
-            {saving ? "Saving…" : savedAt ? `Saved ${clockTime(savedAt)}` : "All changes saved"}
-          </span>
-          <button
-            onClick={() => undo()}
-            disabled={!canUndo}
-            className="sp-btn sp-btn-ghost"
-            style={{ height: 30, padding: "0 12px", fontSize: "var(--type-caption-size)" }}
-          >
-            Undo
-          </button>
-          <span
-            aria-hidden
-            style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--text-muted)" }}
-          >
-            ⌘Z
-          </span>
-        </div>
-      </div>
-    </header>
+    <PageHeader
+      crumbs={[
+        {
+          label: "Brand Studio",
+          href: routeToUrl({ name: "brandStudio" }),
+          onClick: () => navigate({ name: "brandStudio" }),
+        },
+        { label: title },
+      ]}
+      actions={
+        <SaveStatus
+          state={status.state}
+          message={status.message}
+          action={
+            status.state === "failed" ? (
+              <Button kind="ghost" size="sm" onClick={() => void flush()}>
+                Retry
+              </Button>
+            ) : (
+              <Button
+                kind="ghost"
+                size="sm"
+                icon={UndoIcon}
+                disabled={!canUndo || status.state === "saving"}
+                onClick={() => undo()}
+              >
+                Undo
+              </Button>
+            )
+          }
+        />
+      }
+    />
   );
 }

@@ -49,16 +49,11 @@ export interface CompanyStore {
    * current slug is always available to itself. */
   isSlugAvailable(slug: string, excludeCompanyId: string): Promise<boolean>;
   hasAnyCompany(): Promise<boolean>; // first-run / onboarding routing
-  /** The company's ENABLED subset of SIZE_CATALOG — dimension data always
-   * comes from the catalogue in code; the store only records which entries a
-   * workspace turned off. Omitting companyId returns the full catalogue
-   * (onboarding runs before a company exists). Never returns empty: a
-   * workspace that somehow disabled everything falls back to all. */
+  /** The canvas sizes a workspace offers: the whole SIZE_CATALOG (new look,
+   * Phase 3 removed the per-workspace toggles; company_canvas_presets is no
+   * longer read and Phase 9 drops it). companyId stays in the signature so
+   * the callers need not change. */
   listCanvasSizes(companyId?: string): Promise<CanvasSize[]>;
-  /** Settings → Workspace: every catalogue size with this company's on/off
-   * state. */
-  listCanvasSizeSettings(companyId: string): Promise<Array<{ size: CanvasSize; enabled: boolean }>>;
-  setCanvasSizeEnabled(companyId: string, sizeId: string, enabled: boolean): Promise<void>;
 }
 
 export interface TemplateStore {
@@ -79,7 +74,8 @@ export interface TemplateStore {
 /** Public share links for a published template.
  *
  * Every method here goes through the template-links Edge Function rather
- * than a table write: tokens are minted server-side and stored hashed, and
+ * than a table write: tokens are minted server-side (stored with their hash,
+ * and since migration 0033 in plaintext for Copy), and
  * every action lands in the link audit trail. A client that could write this
  * table directly would be a client that decides what a token is. */
 export interface PublicLinkStore {
@@ -88,7 +84,8 @@ export interface PublicLinkStore {
    * admin UI explains rather than offering a button that cannot work. */
   isAvailable(): boolean;
   list(companyId: string, templateId: string): Promise<TemplateLink[]>;
-  /** Returns the plaintext token, which is visible exactly once — here. */
+  /** Returns the plaintext token; since migration 0033 listAll returns it
+   * too, so the link can be copied again later. */
   create(
     companyId: string,
     templateId: string,
@@ -124,6 +121,10 @@ export interface BrandAssetStore {
     id: string,
     patch: { name?: string; metadata?: BrandAsset["metadata"] },
   ): Promise<BrandAsset>;
+  /** Swap an asset's file and keep its id, so everything pointing at the
+   * asset follows (Brand Studio's Replace file, PHASE-6 §9 D6). The name
+   * becomes the new file's; the metadata patch merges as `update` does. */
+  replace(id: string, file: File, metadata?: BrandAsset["metadata"]): Promise<BrandAsset>;
   remove(id: string): Promise<void>;
 }
 
@@ -132,6 +133,9 @@ export interface Member {
   email: string;
   name?: string;
   role: import("../types").Role;
+  /** Their profile photo (users.avatar_path, 0056): a storage reference the
+   * Avatar signs, or a data URL on the dev backend. Absent is initials. */
+  avatar?: string;
 }
 
 /** Team management under real auth (invites go through the invite-member
@@ -178,6 +182,14 @@ export interface UsageStore {
   /** Current-calendar-month totals for Settings → Usage & plan. The month
    * boundary follows `timeZone` too. */
   getMonthlyUsage(companyId: string, timeZone?: string): Promise<MonthlyUsage>;
+  /** Model requests and tokens since `sinceIso` (migration 0040's
+   * ai_usage_summary; template-chat PROMPT §14). Admin-only under RLS: a
+   * member's call reads zeros. Null where no model calls can happen (the
+   * localStorage backend), so the card is not shown. */
+  getAiUsage(
+    companyId: string,
+    sinceIso: string,
+  ): Promise<{ requests: number; inputTokens: number; outputTokens: number } | null>;
   /** Raw events since `sinceIso` for the Insights page — every column the
    * aggregation needs (buildInsights does all the counting client-side,
    * like every other Insights number). The filter only has to be generous;
@@ -231,12 +243,13 @@ export interface DesignImportProvider {
   /** Auto-build: Claude turns a design into a complete template proposal —
    * fields with Fixed marks, labels, guardrails, brand bindings, metadata,
    * and a caption. The client applies it to the draft; nothing is written
-   * server-side. */
+   * server-side. A Figma source answers with the import itself, model pass
+   * included: the same result importFromUrl gives. */
   autoBuild(
     companyId: string,
     source: import("../types").DesignSource,
     hint?: string,
-  ): Promise<import("../types").AutoBuildResult>;
+  ): Promise<import("../types").AutoBuildResult | DesignImportResult>;
   /** Canva connection lifecycle (flagged server-side; enabled=false hides the
    * tab). The PKCE state and verifier never reach the browser — start returns
    * only the authorize URL, and the callback echoes code+state back. */
@@ -271,9 +284,10 @@ export interface DesignImportProvider {
  * this interface: `hasImage` and `imageAspect` are all a request says of
  * it. */
 export interface GenerateProvider {
-  /** Backend reachable at all. The localStorage dev backend has no Edge
-   * Functions and no model key, so it says false and the surface explains
-   * rather than offering a button that cannot work. */
+  /** Both chats can run: on Supabase, and on the local backend in a
+   * development build, where a stand-in answers (new look, Phase 5). A
+   * production build on the local backend says false, and the surfaces
+   * explain rather than offering a button that cannot work. */
   isConfigured(): boolean;
   /** `opts.signal` aborts the request when the member presses Stop. An
    * aborted call can still finish on the server and count toward the rate
@@ -348,18 +362,62 @@ export interface StyleImportResult {
   typeStyles: import("../types").BrandTypeStyle[];
 }
 
-/** Swappable hook for the Template Builder's "Suggest fields" button.
+/** Swappable hook for the Creator's "Suggest fields" button.
  * v1 ships a stub; a vision-model implementation can drop in later. */
 export type DetectFields = (imageUrl: string) => Promise<import("../types").TemplateField[]>;
 
+/** First-run hints (Template chat PROMPT §8.4, §12.10), per user and never
+ * per company: whether they have opened the chat box's plus, and how many
+ * template chats they have started. Self-scoped (migration 0040). */
+export interface MemberHintState {
+  plusOpened: boolean;
+  templateChatsStarted: number;
+}
+
+export interface MemberHintStore {
+  /** An absent row resolves to { plusOpened: false, templateChatsStarted: 0 }. */
+  get(userId: string): Promise<MemberHintState>;
+  /** Opening the plus once turns its hint off for good, on every device. */
+  markPlusOpened(userId: string): Promise<void>;
+  /** A template chat's first send. Resolves to the new count. */
+  noteTemplateChatStarted(userId: string): Promise<number>;
+}
+
+/** What a person sets about themselves in Settings, Account. */
+export interface AccountProfile {
+  /** users.name; null or empty means the app names them from their email. */
+  name: string | null;
+  /** Onboarding's role (users.job_role, 0045): a JobRole id. */
+  jobRole: string | null;
+  /** The photo (users.avatar_path, 0056): a storage reference, or a data URL
+   * on the dev backend. Null is initials. */
+  avatar: string | null;
+}
+
 /** The signed-in user's own profile and preferences (Settings → Account).
- * Real accounts only: the localStorage dev backend has no users, says so via
- * isAvailable(), and the Account section explains instead of offering
- * controls that cannot work. */
+ * The profile (name, role, photo) works on both backends: the dev backend
+ * keeps one for its single dev user in browser storage. Sign-in details and
+ * notification preferences need real accounts, which isAvailable() reports;
+ * the dev backend says false and the Account section explains instead. */
 export interface AccountStore {
+  /** Real accounts: email, password and notification preferences. */
   isAvailable(): boolean;
-  getDisplayName(userId: string): Promise<string | null>;
+  getProfile(userId: string): Promise<AccountProfile>;
+  /** An empty or blank name is stored as none, so the app names the
+   * person from their email. */
   setDisplayName(userId: string, name: string): Promise<void>;
+  /** Onboarding's "What is your role?" and Settings' Role. */
+  setJobRole(userId: string, role: string): Promise<void>;
+  /** Stores a cropped photo and resolves to its new avatar value. The
+   * previous photo is deleted once the new one is saved. */
+  setAvatar(userId: string, image: Blob): Promise<string>;
+  removeAvatar(userId: string): Promise<void>;
+  /** Starts an email change. Nothing changes until the person follows the
+   * confirmation link Supabase sends. */
+  changeEmail(email: string): Promise<void>;
+  /** Checks the current password by signing in with it, then sets the new
+   * one. Rejects with the Supabase auth error, which accountErrors words. */
+  changePassword(email: string, current: string, next: string): Promise<void>;
   /** Absent row resolves to all-on defaults — flipping delivery on later
    * honors what people chose rather than starting everyone silent. */
   getNotificationPrefs(userId: string): Promise<NotificationPrefs>;
@@ -378,6 +436,7 @@ export interface Stores {
   designImport: DesignImportProvider;
   generate: GenerateProvider;
   generateThreads: GenerateThreadStore;
+  memberHints: MemberHintStore;
   /** "supabase" or "local" — surfaced in the dev switcher so it's obvious
    * which backend is active. */
   backend: "supabase" | "local";

@@ -3,6 +3,7 @@ import type { Company, CompanyPatch } from "../../types";
 import type { CompanyStore } from "../interfaces";
 import { supabase } from "./client";
 import { COMPANY_COLUMNS, toCompany, type CompanyRow } from "./rows";
+import { readFunctionError } from "./functionError";
 
 export class SupabaseCompanyStore implements CompanyStore {
   async list(): Promise<Company[]> {
@@ -50,6 +51,17 @@ export class SupabaseCompanyStore implements CompanyStore {
     }
     // Empty string clears the column back to null.
     if (patch.website !== undefined) row.website = patch.website || null;
+    if (patch.profile !== undefined) {
+      const p = patch.profile;
+      row.profile = {
+        setup_for: p.setupFor,
+        heard_from: p.heardFrom,
+        team_size: p.teamSize,
+        makers: p.makers,
+        first_up: p.firstUp,
+        platforms: p.platforms,
+      };
+    }
     const { data, error } = await supabase()
       .from("companies")
       .update(row)
@@ -67,7 +79,12 @@ export class SupabaseCompanyStore implements CompanyStore {
     const { data, error } = await supabase().functions.invoke("delete-company", {
       body: { companyId: id },
     });
-    if (error) throw new Error(`Workspace deletion failed: ${error.message}`);
+    if (error) {
+      // A refusal (a plan that still renews, PHASE-7B Q5) carries its reason.
+      throw new Error(
+        (await readFunctionError(error)) ?? `Workspace deletion failed: ${error.message}`,
+      );
+    }
     const body = data as { error?: string };
     if (body?.error) throw new Error(body.error);
   }
@@ -89,41 +106,9 @@ export class SupabaseCompanyStore implements CompanyStore {
     return (count ?? 0) > 0;
   }
 
-  // Dimension data lives in SIZE_CATALOG (code); company_canvas_presets only
-  // records which catalogue ids a workspace turned off.
-  async listCanvasSizes(companyId?: string): Promise<CanvasSize[]> {
-    if (!companyId) return SIZE_CATALOG;
-    const disabled = await this.disabledSizeIds(companyId);
-    const filtered = SIZE_CATALOG.filter((s) => !disabled.has(s.id));
-    // A workspace that disabled everything still has to be able to create —
-    // fall back to the full catalogue rather than an empty size picker.
-    return filtered.length > 0 ? filtered : SIZE_CATALOG;
-  }
-
-  async listCanvasSizeSettings(
-    companyId: string,
-  ): Promise<Array<{ size: CanvasSize; enabled: boolean }>> {
-    const disabled = await this.disabledSizeIds(companyId);
-    return SIZE_CATALOG.map((size) => ({ size, enabled: !disabled.has(size.id) }));
-  }
-
-  async setCanvasSizeEnabled(companyId: string, sizeId: string, enabled: boolean): Promise<void> {
-    const { error } = await supabase()
-      .from("company_canvas_presets")
-      .upsert(
-        { company_id: companyId, preset_id: sizeId, enabled },
-        { onConflict: "company_id,preset_id" },
-      );
-    if (error) throw error;
-  }
-
-  private async disabledSizeIds(companyId: string): Promise<Set<string>> {
-    const { data, error } = await supabase()
-      .from("company_canvas_presets")
-      .select("preset_id")
-      .eq("company_id", companyId)
-      .eq("enabled", false);
-    if (error) throw error;
-    return new Set((data as Array<{ preset_id: string }>).map((r) => r.preset_id));
+  // Every workspace offers the whole catalogue (new look, Phase 3).
+  // company_canvas_presets is no longer read; Phase 9 drops it.
+  async listCanvasSizes(_companyId?: string): Promise<CanvasSize[]> {
+    return SIZE_CATALOG;
   }
 }

@@ -1,29 +1,67 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DevAuthProvider, useAuth } from "@/lib/auth/AuthContext";
 import { SupabaseAuthProvider } from "@/lib/auth/SupabaseAuthProvider";
+import { ProfileProvider } from "@/lib/account/ProfileContext";
 import { stores } from "@/lib/stores";
 import { AuthPage } from "./components/auth/AuthPage";
-import { PeopleAdmin } from "./components/admin/PeopleAdmin";
+import { useRecovering } from "@/lib/auth/recovery";
 import { BrandProvider, useBrand } from "@/lib/brand/BrandContext";
 import { ColorSchemeProvider } from "@/lib/colorScheme";
-import { RouterProvider, generatePageKey, useRouter } from "./router";
+import {
+  RouterProvider,
+  generatePageKey,
+  screenFor,
+  templateChatPageKey,
+  useRouter,
+} from "./router";
 import { readCanvaReturn, takeCanvaConnectPending } from "@/lib/canvaReturn";
 import { AppShell } from "./components/AppShell";
+import { Page } from "./components/layout/Page";
 import { DevBackendBanner } from "./components/DevBackendBanner";
 import { ErrorState } from "./components/ErrorState";
+import { Toast } from "./components/primitives";
 import { Portal } from "./components/Portal";
 import { TemplateUsePage } from "./components/TemplateUsePage";
 import { BulkFillPage } from "./components/bulk/BulkFillPage";
 import { GeneratePage } from "./components/generate/GeneratePage";
+import { TemplateChatPage } from "./components/generate/TemplateChatPage";
 import { GenerateHistoryPage } from "./components/generate/GenerateHistoryPage";
-import { OnboardingWizard } from "./components/onboarding/OnboardingWizard";
+import { OnboardingFlow } from "./components/onboarding/OnboardingFlow";
+import { useOnboardingServices } from "./components/onboarding/services";
 import { AdminTemplates } from "./components/admin/AdminTemplates";
+import { NewTemplatePage } from "./components/admin/NewTemplatePage";
+import { TemplateHubPage } from "./components/admin/TemplateHubPage";
+import { TemplateLinkPage } from "./components/admin/TemplateLinkPage";
 import { TemplateBuilder } from "./components/builder/TemplateBuilder";
+import { QuickEdit } from "./components/mobile/QuickEdit";
+import { useNarrowViewport } from "@/lib/viewport";
 import { BrandStudio } from "./components/admin/BrandStudio";
 import { Dashboard } from "./components/admin/Dashboard";
 import { SettingsAdmin } from "./components/admin/SettingsAdmin";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { setMonitoringContext } from "@/lib/monitoring";
+
+/** The primitives sheet (/dev/ui). A production build replaces
+ * import.meta.env.DEV with false, so neither the page nor its chunk ship. */
+const DevUiPage = import.meta.env.DEV
+  ? React.lazy(() => import("./dev/DevUiPage").then((m) => ({ default: m.DevUiPage })))
+  : null;
+/** Onboarding's steps on stand-in services (/dev/onboarding, PHASE-8B). */
+const DevOnboardingPage = import.meta.env.DEV
+  ? React.lazy(() =>
+      import("./dev/DevOnboardingPage").then((m) => ({ default: m.DevOnboardingPage })),
+    )
+  : null;
+/** The sign-in gate without Supabase (/dev/auth, PHASE-8B §9 D8). */
+const DevAuthPage = import.meta.env.DEV
+  ? React.lazy(() => import("./dev/DevAuthPage").then((m) => ({ default: m.DevAuthPage })))
+  : null;
+/** One fidelity fixture on a bare page (/dev/render/:fixture, brand-system
+ * PHASE-0). The fixtures load through this chunk alone, so a production
+ * build ships none of them. */
+const DevRenderPage = import.meta.env.DEV
+  ? React.lazy(() => import("./dev/DevRenderPage").then((m) => ({ default: m.DevRenderPage })))
+  : null;
 
 /** Keeps the ambient error-report context current: route name, company id,
  * opaque user id, role. Ids and enums only — never email or name. */
@@ -77,19 +115,104 @@ function useCanvaOAuthReturn(companyId: string | undefined) {
   return { notice, dismiss: () => setNotice(null) };
 }
 
+/** Onboarding on the real services (PHASE-8B): first run with no
+ * workspace, or the in-app Create company path. */
+function Onboarding({ inApp }: { inApp: boolean }) {
+  const services = useOnboardingServices();
+  return <OnboardingFlow services={services} inApp={inApp} />;
+}
+
+/** The builder's route. Below 1024 a template opens in Quick edit (L13),
+ * chosen when the route mounts, so a window that narrows never unmounts a
+ * builder holding unsaved edits (the builder shows its own gate instead).
+ * Quick edit hands over to the builder when the window widens, unless it
+ * holds unpublished changes. */
+function BuilderRoute({
+  templateId,
+  reflow,
+}: {
+  templateId: string | null;
+  reflow: string | null;
+}) {
+  const narrow = useNarrowViewport();
+  const [quick, setQuick] = useState(() => narrow && !!templateId);
+  const [quickDirty, setQuickDirty] = useState(false);
+  useEffect(() => {
+    if (quick && !narrow && !quickDirty) setQuick(false);
+  }, [quick, narrow, quickDirty]);
+  if (quick && templateId) {
+    return <QuickEdit templateId={templateId} onDirtyChange={setQuickDirty} />;
+  }
+  return (
+    // The editor fills Main with its own bar and regions.
+    <Page kind="bare">
+      <TemplateBuilder templateId={templateId} reflowParam={reflow} />
+    </Page>
+  );
+}
+
+/** /profile and /studio, the Profile and Studio tabs of the Tab bar that
+ * L13 added and CJ took out (2026-12-15): links to them still land, on
+ * Settings › Account and Create templates, without a history entry. */
+function OldTabRedirect({ tab }: { tab: "profile" | "studio" }) {
+  const { navigate } = useRouter();
+  useEffect(() => {
+    navigate(
+      tab === "profile" ? { name: "settings", section: "account" } : { name: "adminTemplates" },
+      { replace: true },
+    );
+  }, [tab, navigate]);
+  return null;
+}
+
 function Screen() {
   const { loading, error, retry, company, role, user, backend } = useAuth();
   const brand = useBrand();
   const { route } = useRouter();
   const canvaReturn = useCanvaOAuthReturn(company?.id);
+  const recovering = useRecovering();
+
+  // The dev sheet needs no account or workspace, so it renders before any
+  // of the gates below.
+  if (route.name === "devUi" && DevUiPage) {
+    return (
+      <React.Suspense fallback={null}>
+        <DevUiPage />
+      </React.Suspense>
+    );
+  }
+
+  if (route.name === "devOnboarding" && DevOnboardingPage) {
+    return (
+      <React.Suspense fallback={null}>
+        <DevOnboardingPage step={route.step} />
+      </React.Suspense>
+    );
+  }
+
+  if (route.name === "devAuth" && DevAuthPage) {
+    return (
+      <React.Suspense fallback={null}>
+        <DevAuthPage view={route.view} error={route.error} />
+      </React.Suspense>
+    );
+  }
+
+  if (route.name === "devRender" && DevRenderPage) {
+    return (
+      <React.Suspense fallback={null}>
+        <DevRenderPage fixture={route.fixture} variant={route.variant} />
+      </React.Suspense>
+    );
+  }
 
   if (loading) {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
-        <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
+        <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
           Loading…
         </p>
       </div>
@@ -102,7 +225,7 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
         <ErrorState
           title="We couldn't load your account."
@@ -113,9 +236,11 @@ function Screen() {
     );
   }
 
-  // Real auth: no session → sign in / sign up.
-  if (backend === "supabase" && !user) {
-    return <AuthPage />;
+  // Real auth: no session → sign in / sign up. A password reset in progress
+  // has a session (the link signs them in), so the gate stays on New
+  // password until it's saved (recovery.ts, PHASE-8B §9 D5).
+  if (backend === "supabase" && (!user || recovering)) {
+    return <AuthPage initialView={recovering ? "setPassword" : "signin"} />;
   }
 
   // Same rule for the brand kit: don't render brand-aware screens against a
@@ -124,7 +249,7 @@ function Screen() {
     return (
       <div
         className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
+        style={{ background: "var(--surface-page)" }}
       >
         <ErrorState
           title="We couldn't load your brand."
@@ -137,33 +262,23 @@ function Screen() {
 
   // No company for this identity (or "Create company") → onboarding.
   if (!company || route.name === "onboarding") {
-    return <OnboardingWizard firstRun={!company} />;
+    return <Onboarding inApp={!!company} />;
   }
 
-  const adminOnly = (node: React.ReactNode) => (role === "admin" ? node : <Portal />);
+  // A member on an admin-only route sees the gallery, with the address left
+  // as it is (screenFor, router.tsx).
+  const gated = screenFor(route, role) !== route.name;
 
   return (
     <AppShell>
-      {canvaReturn.notice && (
-        <div className="sp-toast" role="status" aria-live="polite">
-          <span
-            style={{
-              fontSize: "var(--type-label-size)",
-              fontWeight: 500,
-              color: "var(--text-primary)",
-            }}
-          >
-            {canvaReturn.notice}
-          </span>
-          <button
-            onClick={canvaReturn.dismiss}
-            aria-label="Dismiss"
-            style={{ color: "var(--text-muted)" }}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <div className="sp-shell-toast" aria-live="polite">
+        <Toast
+          open={canvaReturn.notice !== null}
+          message={canvaReturn.notice ?? undefined}
+          actionLabel="Dismiss"
+          onAction={canvaReturn.dismiss}
+        />
+      </div>
       {/* The ROUTE boundary: a crash inside any screen leaves the shell and
           sidebar standing, so the user can retry or simply go somewhere
           else. Navigation resets a crashed boundary via resetKeys. */}
@@ -176,16 +291,18 @@ function Screen() {
           "threadId" in route ? route.threadId : null,
         ]}
         fallback={(retry) => (
-          <ErrorState
-            title="This screen ran into a problem."
-            detail="Everything up to your last save is safe. Try again, or head somewhere else from the sidebar."
-            onRetry={retry}
-          />
+          <Page>
+            <ErrorState
+              title="This screen ran into a problem."
+              detail="Everything up to your last save is safe. Try again, or head somewhere else from the sidebar."
+              onRetry={retry}
+            />
+          </Page>
         )}
       >
-        {route.name === "portal" && <Portal />}
+        {(gated || route.name === "portal") && <Portal />}
         {route.name === "template" && <TemplateUsePage templateId={route.templateId} />}
-        {route.name === "bulk" && adminOnly(<BulkFillPage templateId={route.templateId} />)}
+        {!gated && route.name === "bulk" && <BulkFillPage templateId={route.templateId} />}
         {route.name === "generate" && (
           // Keyed per chat (PROMPT §11.1): opening another chat, or leaving
           // one for a new chat, starts from fresh state. Every new chat
@@ -199,36 +316,74 @@ function Screen() {
           // started in, so switching workspace ends it (the unmount stops a
           // run in flight) and nothing written for one company is sent,
           // shown or saved under another.
-          <GeneratePage
-            key={`${company.id}:${generatePageKey(route)}`}
-            templateIdHint={route.templateId}
+          <GeneratePage key={`${company.id}:${generatePageKey(route)}`} threadId={route.threadId} />
+        )}
+        {route.name === "templateChat" && (
+          // A template chat (template-chat PROMPT §12.1), keyed like the
+          // Generate chat: per workspace, per template and per saved chat,
+          // and not by the Edit details query.
+          <TemplateChatPage
+            key={`${company.id}:${templateChatPageKey(route)}`}
+            templateId={route.templateId}
             threadId={route.threadId}
           />
         )}
         {route.name === "generateHistory" && <GenerateHistoryPage />}
-        {route.name === "adminTemplates" && adminOnly(<AdminTemplates />)}
-        {route.name === "builder" &&
-          adminOnly(
-            // Keyed: the builder's saved-id and wizard state assume one
-            // template per mount, and create-a-version navigates builder →
-            // builder (the freshly duplicated copy).
-            <TemplateBuilder
-              key={route.templateId ?? "new"}
+        {!gated && route.name === "adminTemplates" && <AdminTemplates />}
+        {!gated && route.name === "newTemplate" && <NewTemplatePage />}
+        {!gated && route.name === "templateHub" && (
+          <TemplateHubPage key={route.templateId} templateId={route.templateId} />
+        )}
+        {!gated && route.name === "templateLink" && (
+          // A public link's focused page draws its own bar, like the editor.
+          <Page kind="bare">
+            <TemplateLinkPage
+              key={`${route.templateId}:${route.linkId ?? "new"}`}
               templateId={route.templateId}
-              reflowParam={route.reflow ?? null}
-            />,
-          )}
-        {route.name === "brandStudio" &&
-          adminOnly(<BrandStudio category={route.category} surface={route.surface} />)}
-        {route.name === "dashboard" &&
-          adminOnly(<Dashboard range={route.range} metric={route.metric} />)}
-        {route.name === "people" && adminOnly(<PeopleAdmin />)}
-        {/* NOT adminOnly: members reach Account (theme, sign out). The page
-            itself gates the admin sections and lands a member on Account. */}
+              linkId={route.linkId}
+            />
+          </Page>
+        )}
+        {!gated && route.name === "builder" && (
+          // Keyed: the builder's saved-id and wizard state assume one
+          // template per mount, and create-a-version navigates builder →
+          // builder (the freshly duplicated copy).
+          <BuilderRoute
+            key={route.templateId ?? "new"}
+            templateId={route.templateId}
+            reflow={route.reflow ?? null}
+          />
+        )}
+        {!gated && route.name === "brandStudio" && (
+          <BrandStudio category={route.category} surface={route.surface} />
+        )}
+        {!gated && route.name === "dashboard" && (
+          <Dashboard
+            range={route.range}
+            metric={route.metric}
+            template={route.template}
+            member={route.member}
+            platform={route.platform}
+          />
+        )}
+        {/* Not admin-only: members reach Account (and their workspaces).
+            The page gates its own sections (settingsSections.ts). */}
         {route.name === "settings" && <SettingsAdmin section={route.section} />}
+        {/* The Tab bar's old addresses (L13) move on to the pages that
+            hold what they held. */}
+        {(route.name === "profile" || (!gated && route.name === "studio")) && (
+          <OldTabRedirect tab={route.name} />
+        )}
       </ErrorBoundary>
     </AppShell>
   );
+}
+
+/** The local backend's warning bar, on every page but the fidelity render
+ * page, which has to be the canvas alone. */
+function DevBanner() {
+  const { route } = useRouter();
+  return route.name === "devRender" ? null : <DevBackendBanner />;
 }
 
 export default function App() {
@@ -236,13 +391,15 @@ export default function App() {
   return (
     <ColorSchemeProvider>
       <AuthProvider>
-        <BrandProvider>
-          <RouterProvider>
-            <MonitoringBridge />
-            <Screen />
-            <DevBackendBanner />
-          </RouterProvider>
-        </BrandProvider>
+        <ProfileProvider>
+          <BrandProvider>
+            <RouterProvider>
+              <MonitoringBridge />
+              <Screen />
+              <DevBanner />
+            </RouterProvider>
+          </BrandProvider>
+        </ProfileProvider>
       </AuthProvider>
     </ColorSchemeProvider>
   );

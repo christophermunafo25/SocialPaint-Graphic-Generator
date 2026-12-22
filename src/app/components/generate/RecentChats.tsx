@@ -5,6 +5,7 @@ import { chatMeta } from "@/lib/generate/relativeDate";
 import { NEW_CHAT_TITLE } from "@/lib/generate/runCopy";
 import { threadWritesSettled } from "@/lib/generate/threadSaver";
 import { stores } from "@/lib/stores";
+import { Button } from "../primitives";
 import { RecentCard } from "./RecentCard";
 import { useThreadPreviews } from "./useThreadPreviews";
 
@@ -23,10 +24,10 @@ const lastShown = new Map<string, GenerateThreadSummary[]>();
 const NO_CHATS: readonly GenerateThreadSummary[] = [];
 
 /**
- * Recent on the Start state (Figma "Generate · Chat", frame 01, "Recent";
- * PROMPT §8.2 item 4): the member's four most recently updated chats, 56
- * under what sits above. A header row ("Recent", and View all, which opens
- * History), 12, then up to four RecentCards in a four-column grid: the
+ * Recent on Generate home (38:2131): the member's four most recently
+ * updated chats, 64 under the composer. A header row 28 tall
+ * ("Recent" in Title/Card, and View all, Ghost Small, which opens History),
+ * 16, then up to four Chat cards in one row of four columns: the
  * chat's first draft letterboxed in the well, its title, and its platforms
  * and date ("Instagram, LinkedIn · Today", §9.9). A card opens its chat.
  *
@@ -45,9 +46,13 @@ export function RecentChats({
   onOpen,
   onViewAll,
   onSettled,
+  blurred = false,
 }: {
+  /** The attach menu or Add a detail is open over it (PHASE-5 §9 D6). */
+  blurred?: boolean;
   companyId: string;
-  onOpen(threadId: string): void;
+  /** A chat's card: its id, and its template when it is a template chat. */
+  onOpen(threadId: string, templateId: string | null): void;
   onViewAll(): void;
   /** Called once the row's height is known, at mount when a cached list
    * has chats. */
@@ -103,23 +108,28 @@ export function RecentChats({
   if (!chats || chats.length === 0) return null;
 
   return (
-    <section className="sp-chat-recent" aria-labelledby={headingId}>
-      <div className="sp-chat-recent__head">
-        <h2 id={headingId} className="sp-chat-recent__title">
+    <section
+      className="sp-gen-recent"
+      data-blurred={blurred || undefined}
+      aria-labelledby={headingId}
+    >
+      <div className="sp-gen-recent__head">
+        <h2 id={headingId} className="t-title-card">
           Recent
         </h2>
-        <button type="button" className="sp-chat-recent__viewall" onClick={onViewAll}>
+        <Button kind="ghost" size="sm" data-flush="end" onClick={onViewAll}>
           View all
-        </button>
+        </Button>
       </div>
-      <div className="sp-chat-recent__grid">
+      <div className="sp-gen-recent__grid">
         {chats.map((chat) => (
           <RecentCard
             key={chat.id}
             title={chat.title.trim() || NEW_CHAT_TITLE}
             meta={chatMeta(chat.platforms, chat.updatedAt)}
             preview={previewOf(chat).preview}
-            onOpen={() => onOpen(chat.id)}
+            aspect={previewOf(chat).aspect}
+            onOpen={() => onOpen(chat.id, chat.templateId)}
           />
         ))}
       </div>

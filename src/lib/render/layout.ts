@@ -20,14 +20,21 @@ import type { BrandKit, FieldValues, LayoutGroup, TemplateField, TemplateSchema 
 import { isFreeGroup, parseGroupChildRef } from "../types";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
 import {
-  DEFAULT_MIN_FONT_SIZE,
+  DEFAULT_FONT_SIZE,
   fitTextWith,
+  fitsAtSize,
+  joinLastWords,
+  lastWordPair,
+  minFontSizeFor,
   measuredTextHeight as measuredHeight,
   measuredTextWidth,
+  orphanedParagraphs,
   wrapLines,
   type LineMeasurer,
   type TextFit,
 } from "./autoFit";
+import { isLeftOff, type EmptyFieldsMode } from "./emptyFields";
+import { joinedPlaceholder, memberValue } from "../templates/joinedLine";
 
 // The measurement and wrapping implementations live in autoFit.ts (the one
 // module every surface shares); re-exported here so layout consumers keep a
@@ -56,6 +63,10 @@ export interface LayoutResult {
    * ungrouped fields this is exactly what the renderer computed before this
    * feature existed; grouped children also reflect shrinkToFit. */
   fontSizes: Map<string, number>;
+  /** The string every text-ish field paints and measures with, by field id:
+   * renderedText, with a paragraph's last two words joined by a no-break
+   * space where member text would end on an orphan (typesetFieldText). */
+  texts: Map<string, string>;
   warnings: string[];
 }
 
@@ -63,7 +74,10 @@ export interface LayoutResult {
  * TextFieldBox, so measurement can never diverge from painting. */
 export function renderedText(field: TemplateField, value: string | undefined): string {
   const effective = field.static ? field.staticValue : value;
-  return effective || (field.static ? field.label : field.placeholder || field.label);
+  if (effective) return effective;
+  if (field.static) return field.label;
+  // A joined line with nothing filled paints its entries' placeholders.
+  return joinedPlaceholder(field) || field.placeholder || field.label;
 }
 
 const isTextual = (f: TemplateField): boolean =>
@@ -95,6 +109,115 @@ export function resolvedFontSize(
   measure: LineMeasurer,
 ): number {
   return fitFieldText(field, style, text, measure).fontSizePx;
+}
+
+// ---------------------------------------------------------------------------
+// Line breaks: member text never ends a paragraph on one stray word
+// (docs/design/line-breaks-and-size-families, Phase 1, D1 and D2)
+// ---------------------------------------------------------------------------
+
+/** How far below the size it chose the fit may shrink to clear an orphan. */
+const ORPHAN_SHRINK_LIMIT = 0.08;
+
+/** Does the line-break rule apply? Member-supplied text in a multiline
+ * field only: a value that is there and isn't the placeholder. Fixed text
+ * and a painted placeholder are the admin's and paint as authored. */
+export function typesetsMemberText(field: TemplateField, value: string | undefined): boolean {
+  if (field.type !== "multiline" || field.static) return false;
+  const typed = value?.trim();
+  return Boolean(typed) && typed !== (field.placeholder ?? "").trim();
+}
+
+/** A plate means hug: the box derives from the content, so there is
+ * nothing for Shrink or Fill to fit into and the field fits as Free. */
+const fitStyleOf = (f: TemplateField, style: ResolvedFieldStyle): ResolvedFieldStyle =>
+  f.plateColor ? { ...style, textSizing: "free" } : style;
+
+/** The width a field's text wraps at: inside the plate's side paddings. */
+const wrapWidthOf = (f: TemplateField): number => Math.max(1, f.width - platePad(f).x);
+
+/** Join each paragraph that ends on an orphan at this size, when its last
+ * two words fit the wrap width together and the join adds no line. A pair
+ * wider than the wrap width keeps its orphan: joining it would only break
+ * the pair mid-word. The pair is given room for one more gap of letter
+ * spacing than lineWidth counts, because the browser adds the spacing after
+ * a line's last glyph too. A paragraph that holds a tab keeps its orphan:
+ * the measure counts a tab as one space and the browser moves it to a tab
+ * stop, so the pair's painted width is not known. So does a paragraph the
+ * join would make a line taller. That is one that ends in typed white space
+ * when the pair fills its line: the space has no room beside the pair, so
+ * wrapLines closes the line on it and counts an empty one below. */
+export function joinAtSize(
+  field: TemplateField,
+  style: ResolvedFieldStyle,
+  text: string,
+  fontSizePx: number,
+  measure: LineMeasurer,
+): string {
+  const width = wrapWidthOf(field);
+  const trailingGap = Math.max(0, style.letterSpacingPx ?? 0);
+  const paragraphs = text.split("\n");
+  const lineCount = (paragraph: string) =>
+    wrapLines(paragraph, width, style, fontSizePx, measure).length;
+  const joinable = orphanedParagraphs(text, width, style, fontSizePx, measure).filter((i) => {
+    if (paragraphs[i].includes("\t")) return false;
+    const pair = lastWordPair(paragraphs[i]);
+    if (pair === null) return false;
+    if (measuredTextWidth(style, pair, fontSizePx, measure) + trailingGap > width) return false;
+    return lineCount(joinLastWords(paragraphs[i], [0])) <= lineCount(paragraphs[i]);
+  });
+  return joinable.length ? joinLastWords(text, joinable) : text;
+}
+
+export interface TypesetText {
+  /** What paints and measures. */
+  text: string;
+  fontSizePx: number;
+  overflows: boolean;
+}
+
+/** A text field's painted string and size. Everything an admin authored,
+ * and any value the rule doesn't cover, comes back exactly as the fit
+ * computes it. Member text that ends a paragraph on an orphan first tries
+ * up to 8% more shrink (Shrink and Fill, never below the floor), and
+ * otherwise keeps the last two words together. The rule only picks sizes
+ * that fit and joins that keep the line count, so it never overflows. */
+export function typesetFieldText(
+  field: TemplateField,
+  style: ResolvedFieldStyle,
+  value: string | undefined,
+  measure: LineMeasurer,
+): TypesetText {
+  const text = renderedText(field, value);
+  const fitStyle = fitStyleOf(field, style);
+  const fit = fitFieldText(field, fitStyle, text, measure);
+  if (!typesetsMemberText(field, value) || fit.overflows) return { text, ...fit };
+
+  const size = fit.fontSizePx;
+  const mode = fitStyle.textSizing ?? "free";
+  if (
+    (mode === "shrink" || mode === "fill") &&
+    orphanedParagraphs(text, field.width, style, size, measure).length > 0
+  ) {
+    const input = { ...style, multiline: true, width: field.width, height: field.height };
+    const lowest = Math.max(
+      minFontSizeFor(style, style.fontSizePx ?? DEFAULT_FONT_SIZE),
+      Math.ceil(size * (1 - ORPHAN_SHRINK_LIMIT)),
+    );
+    for (let next = size - 1; next >= lowest; next--) {
+      if (
+        fitsAtSize(measure, input, text, next) &&
+        orphanedParagraphs(text, field.width, style, next, measure).length === 0
+      ) {
+        return { text, fontSizePx: next, overflows: false };
+      }
+    }
+  }
+  return {
+    text: joinAtSize(field, style, text, size, measure),
+    fontSizePx: size,
+    overflows: false,
+  };
 }
 
 /** A text field's hugged content height at the given size — the field-shaped
@@ -139,7 +262,7 @@ export const PLATE_PADDING_X_DEFAULT = 24;
 export const PLATE_PADDING_Y_DEFAULT = 12;
 
 /** Total plate padding per axis (both sides), zero without a plate. */
-function platePad(f: TemplateField): { x: number; y: number } {
+export function platePad(f: TemplateField): { x: number; y: number } {
   if (!f.plateColor) return { x: 0, y: 0 };
   return {
     x: 2 * (f.platePaddingX ?? PLATE_PADDING_X_DEFAULT),
@@ -155,7 +278,7 @@ function platePad(f: TemplateField): { x: number; y: number } {
  * (left edge, center, or right edge holds still), verticalAlign for y —
  * mirroring freeTextRect. Font size is the authored one: a box derived from
  * the content leaves shrink nothing to fit into. */
-function platedRect(
+export function platedRect(
   field: TemplateField,
   style: ResolvedFieldStyle,
   text: string,
@@ -183,6 +306,31 @@ function platedRect(
         ? box.y + box.height - height
         : box.y + (box.height - height) / 2;
   return { x, y, width, height };
+}
+
+/** A text box that keeps its authored extents whatever the text: a multiline
+ * field without a plate under Shrink or Fill. Its font adapts to the box, so
+ * a stack places it as a constant and shrinking it frees no space. A plate
+ * always hugs, so a plated field is never one. */
+export function isFixedTextBox(field: TemplateField, style: ResolvedFieldStyle): boolean {
+  return (
+    field.type === "multiline" &&
+    !field.plateColor &&
+    (style.textSizing === "shrink" || style.textSizing === "fill")
+  );
+}
+
+/** The font size a plated field paints at before any stack shrinks it: the
+ * size typesetFieldText gives it, from the same fit style. A plate makes the
+ * field hug on both axes at the authored font size, so textSizing has
+ * nothing to fit into and is ignored (free semantics). */
+export function plateFontSize(
+  field: TemplateField,
+  style: ResolvedFieldStyle,
+  text: string,
+  measure: LineMeasurer,
+): number {
+  return fitFieldText(field, fitStyleOf(field, style), text, measure).fontSizePx;
 }
 
 /** Authored rect normalized to top-left space. */
@@ -279,6 +427,10 @@ interface Ctx {
   /** fieldKeys placed by a group — first claim wins across the whole pass. */
   claimed: Set<string>;
   warned: Set<string>;
+  /** fieldKeys deliberately absent from this render: hidden by the look, or
+   * left off as empty optional fields. A group skips them silently; only a
+   * reference to a field that truly no longer exists warns. */
+  hidden: ReadonlySet<string>;
 }
 
 const styleOf = (ctx: Ctx, f: TemplateField): ResolvedFieldStyle => {
@@ -350,7 +502,9 @@ function sizedChildren(
     }
     const f = ctx.fields.get(ref);
     if (!f) {
-      warnOnce(ctx, `Group "${group.name}": field "${ref}" no longer exists — skipped.`);
+      if (!ctx.hidden.has(ref)) {
+        warnOnce(ctx, `Group "${group.name}": field "${ref}" no longer exists — skipped.`);
+      }
       continue;
     }
     if (ctx.claimed.has(ref)) {
@@ -375,7 +529,7 @@ function sizedChildren(
       continue;
     }
     const style = styleOf(ctx, f);
-    const text = renderedText(f, ctx.values[f.fieldKey]);
+    const text = ctx.result.texts.get(f.id) ?? renderedText(f, memberValue(f, ctx.values));
     const size = ctx.result.fontSizes.get(f.id) ?? resolvedFontSize(f, style, text, ctx.measure);
     // A multiline field under Shrink is a FIXED box — its font adapts to its
     // authored extents, so it contributes constants to the stack. Everything
@@ -384,10 +538,7 @@ function sizedChildren(
     // all — the paddings ride the measured extents (and a plated multiline
     // is never a fixed box; a plate means hug).
     const pad = platePad(f);
-    const fixedBox =
-      f.type === "multiline" &&
-      !f.plateColor &&
-      (style.textSizing === "shrink" || style.textSizing === "fill");
+    const fixedBox = isFixedTextBox(f, style);
     const wrapWidth = Math.max(1, f.width - pad.x);
     if (vertical) {
       out.push({
@@ -559,7 +710,9 @@ function placeFreeGroup(ctx: Ctx, group: LayoutGroup, ancestors: Set<string>): v
     }
     const f = ctx.fields.get(ref);
     if (!f) {
-      warnOnce(ctx, `Group "${group.name}": field "${ref}" no longer exists — skipped.`);
+      if (!ctx.hidden.has(ref)) {
+        warnOnce(ctx, `Group "${group.name}": field "${ref}" no longer exists — skipped.`);
+      }
       continue;
     }
     if (ctx.claimed.has(ref)) {
@@ -600,15 +753,13 @@ function applyShrink(ctx: Ctx, group: LayoutGroup, anchorPos: number, vertical: 
         : 2 * Math.min(anchorPos, canvasMain - anchorPos);
   if (available <= 0) return;
 
-  // Fixed-box children (multiline Shrink) contribute constant extents —
-  // scaling their font would shrink the text without freeing any space.
+  // Fixed-box children contribute constant extents — scaling their font
+  // would shrink the text without freeing any space. A plate hugs, so a
+  // plated field always takes part.
   const textFields = groupFieldKeys(group, [...ctx.groups.values()])
     .map((k) => ctx.fields.get(k))
     .filter((f): f is TemplateField => Boolean(f && isTextual(f)))
-    .filter((f) => {
-      const mode = styleOf(ctx, f).textSizing;
-      return !(f.type === "multiline" && (mode === "shrink" || mode === "fill"));
-    });
+    .filter((f) => !isFixedTextBox(f, styleOf(ctx, f)));
 
   for (let i = 0; i < 8; i++) {
     const contentMain = contentMainSize(ctx, group, new Set());
@@ -617,13 +768,23 @@ function applyShrink(ctx: Ctx, group: LayoutGroup, anchorPos: number, vertical: 
     let changed = false;
     for (const f of textFields) {
       const style = styleOf(ctx, f);
-      const text = renderedText(f, ctx.values[f.fieldKey]);
+      const value = memberValue(f, ctx.values);
+      const text = ctx.result.texts.get(f.id) ?? renderedText(f, value);
       const current =
         ctx.result.fontSizes.get(f.id) ?? resolvedFontSize(f, style, text, ctx.measure);
-      const floor = style.minFontSizePx ?? DEFAULT_MIN_FONT_SIZE;
+      const floor = minFontSizeFor(style, style.fontSizePx ?? DEFAULT_FONT_SIZE);
       const next = Math.max(floor, Math.floor(current * scale));
       if (next < current) {
         ctx.result.fontSizes.set(f.id, next);
+        // The orphans move with the size: join again from the member's own
+        // text. The extra shrink belongs to fixed text boxes (Shrink and
+        // Fill without a plate), which this loop never resizes.
+        if (typesetsMemberText(f, value)) {
+          ctx.result.texts.set(
+            f.id,
+            joinAtSize(f, style, renderedText(f, value), next, ctx.measure),
+          );
+        }
         changed = true;
       }
     }
@@ -634,26 +795,44 @@ function applyShrink(ctx: Ctx, group: LayoutGroup, anchorPos: number, vertical: 
   }
 }
 
+export interface LayoutOptions {
+  /** What empty member fields do (render/emptyFields). Default "placeholder". */
+  emptyFields?: EmptyFieldsMode;
+  /** fieldKeys the look hides. Looks remove hidden fields before layout;
+   * this tells a group they are gone on purpose, so it does not warn. */
+  hiddenKeys?: ReadonlySet<string>;
+}
+
 /**
  * THE layout pass. Every field gets a rect: ungrouped fields resolve to their
  * authored rects (normalized to top-left space) and text sizes exactly as the
  * renderer computed them before groups existed; grouped children get stacked,
  * hugged, and anchored. Deterministic given the measurer.
+ *
+ * A field left off by `opts.emptyFields` gets no rect and no font size.
  */
 export function computeLayout(
   schema: Pick<TemplateSchema, "fields" | "layoutGroups" | "canvasWidth" | "canvasHeight">,
   values: FieldValues,
   kit: BrandKit | null,
   measure: LineMeasurer,
+  opts: LayoutOptions = {},
 ): LayoutResult {
   const result: LayoutResult = {
     fieldRects: new Map(),
     groupRects: new Map(),
     fontSizes: new Map(),
+    texts: new Map(),
     warnings: [],
   };
+  const hidden = new Set(opts.hiddenKeys);
+  const fields = schema.fields.filter((f) => {
+    if (!isLeftOff(f, memberValue(f, values), opts.emptyFields)) return true;
+    hidden.add(f.fieldKey);
+    return false;
+  });
   const ctx: Ctx = {
-    fields: new Map(schema.fields.map((f) => [f.fieldKey, f])),
+    fields: new Map(fields.map((f) => [f.fieldKey, f])),
     groups: new Map((schema.layoutGroups ?? []).map((g) => [g.id, g])),
     values,
     kit,
@@ -664,31 +843,32 @@ export function computeLayout(
     styles: new Map(),
     claimed: new Set(),
     warned: new Set(),
+    hidden,
   };
 
   // Baseline: every field at its rect and renderer-identical font size.
   // Free text hugs — its height is computed from the wrapped content, grown
   // from the verticalAlign anchor; everything else keeps its authored rect.
   // Groups then override their children's rects (and, under shrink, sizes).
-  for (const f of schema.fields) {
+  for (const f of fields) {
     if (!isTextual(f)) {
       result.fieldRects.set(f.id, authoredRect(f));
       continue;
     }
     const style = styleOf(ctx, f);
-    const text = renderedText(f, values[f.fieldKey]);
+    // typesetFieldText owns the painted string and the size: renderedText
+    // at the fitted size unless member text would end on an orphan.
+    const fit = typesetFieldText(f, style, memberValue(f, values), measure);
+    const text = fit.text;
+    result.texts.set(f.id, text);
+    result.fontSizes.set(f.id, fit.fontSizePx);
     // A plate makes the field hug on both axes at the authored font size —
     // textSizing has nothing to fit into when the box derives from the
-    // content, so it is ignored (free semantics).
+    // content, so it is ignored (free semantics, in typesetFieldText).
     if (f.plateColor) {
-      const free = { ...style, textSizing: "free" as const };
-      const fit = fitFieldText(f, free, text, measure);
-      result.fontSizes.set(f.id, fit.fontSizePx);
       result.fieldRects.set(f.id, platedRect(f, style, text, fit.fontSizePx, measure));
       continue;
     }
-    const fit = fitFieldText(f, style, text, measure);
-    result.fontSizes.set(f.id, fit.fontSizePx);
     result.fieldRects.set(
       f.id,
       // "free" is the only mode whose box follows the text; shrink and
@@ -701,7 +881,7 @@ export function computeLayout(
       warnOnce(
         ctx,
         `"${f.label}": the text doesn't fit even at the minimum size (${Math.round(
-          style.minFontSizePx ?? DEFAULT_MIN_FONT_SIZE,
+          minFontSizeFor(style, style.fontSizePx ?? DEFAULT_FONT_SIZE),
         )}px) — shorten it or enlarge the box.`,
       );
     }

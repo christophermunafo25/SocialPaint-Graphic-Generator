@@ -3,6 +3,9 @@
 // Type-only: erased at compile time, so this pulls none of that module's
 // icon imports into consumers of types.ts.
 import type { PlatformId } from "./templates/platforms";
+import type { PageStyle } from "./publicLink/pageStyle";
+
+export type { PageStyle } from "./publicLink/pageStyle";
 
 export type Role = "admin" | "member";
 
@@ -39,6 +42,19 @@ export interface CompanyPatch {
   linkDefaults?: CompanyLinkDefaults;
   /** Already-normalized website (companyWebsite.ts); empty string clears. */
   website?: string;
+  /** Onboarding's answers about the workspace (migration 0045). */
+  profile?: CompanyProfile;
+}
+
+/** What onboarding asks about a workspace (PHASE-8B §9 D11). Stored for
+ * later use; nothing in the app changes on these yet. */
+export interface CompanyProfile {
+  setupFor?: "company" | "clients" | "locations" | "just_me";
+  heardFrom?: string;
+  teamSize?: "just_me" | "2_10" | "11_50" | "51_200" | "201_plus";
+  makers?: string[];
+  firstUp?: string[];
+  platforms?: string[];
 }
 
 export interface BrandColor {
@@ -84,6 +100,46 @@ export interface BrandTypeStyle {
   maxLength?: number; // "never exceeds N characters"
   /** Locks the field's text sizing mode (see TemplateField.textSizing). */
   textSizing?: "free" | "shrink" | "fill";
+  /** The font role this style holds (PHASE-6 §9 D3): one style is used for
+   * Heading and one for Body. Null holds none; absent means the kit predates
+   * roles, and `withFontRoles` (lib/brand/fontRoles) gives it its roles. */
+  useFor?: "heading" | "body" | null;
+  /** The style's colour as a role (brand-system Phase 5, D3), resolved per
+   * scheme once a template states its scheme (Phase 6). Absent: colorKey,
+   * as today. */
+  colorRole?: ColorRole;
+}
+
+/** A colour's job in a graphic (brand-system Phase 5, D1). Replaces the
+ * Primary / Secondary / Accent labels, which stay readable as a hint. */
+export type ColorRole =
+  "ground" | "soft" | "deep" | "accent" | "card" | "inkOnLight" | "inkOnDark" | "emphasis";
+
+/** The grounds one brand renders on (brand-system Phase 5). */
+export type SchemeId = "light" | "dark" | "brand" | "accent" | "tonal";
+
+/** A text block's job in a graphic, which sets its size per canvas. */
+export type TypeRole = "display" | "headline" | "subhead" | "body" | "label" | "cta" | "number";
+
+/** The brand's design system (brand-system Phase 5, D4). It stores only
+ * what the admin decided: every unset value is derived by the resolvers in
+ * src/lib/brand/system/ at read time, so an empty or absent system renders
+ * exactly as before. */
+export interface BrandSystem {
+  version: 1;
+  color?: {
+    /** The admin's corrections: role to palette key. */
+    roles?: Partial<Record<ColorRole, string>>;
+    /** The derived neutral ramp's temperature (default mono). */
+    neutrals?: "cool" | "mono" | "warm";
+  };
+  schemes?: { enabled?: SchemeId[]; preferred?: SchemeId };
+  type?: {
+    /** Headline size over body size, never under 2.8 (default 2.9). */
+    ratio?: number;
+    /** Role to type style key. */
+    roles?: Partial<Record<TypeRole, string>>;
+  };
 }
 
 export interface BrandKit {
@@ -93,6 +149,8 @@ export interface BrandKit {
   typeStyles: BrandTypeStyle[]; // unlimited
   /** Accepted free-text brand rules (from guidelines.md import or typed in). */
   guidelines: string[];
+  /** The faces before roles moved onto type styles (PHASE-6 §9 D3). Kept in
+   * the table, unread except by the roles migration, until Phase 9. */
   headingFont?: FontRef;
   bodyFont?: FontRef;
   primaryLogoAssetId?: string;
@@ -110,6 +168,8 @@ export interface BrandKit {
    * renders as the nearest palette color. Absent = true: any hex renders
    * as authored. */
   allowOffPalette?: boolean;
+  /** The design system (migration 0052). Absent: nothing decided yet. */
+  system?: BrandSystem;
 }
 
 export type AssetKind = "logo" | "font" | "image";
@@ -160,12 +220,126 @@ export interface BrandAsset {
 export interface TextGradient {
   angle: number; // degrees, CSS linear-gradient convention
   stops: Array<{ position: number; color: string }>; // position 0..1, #RRGGBB
+  /** Absent = linear, the pre-radial shape byte for byte. A radial gradient
+   * ignores `angle` and spreads from `center` out to `radius`. */
+  kind?: "linear" | "radial";
+  /** Radial only: the centre, as fractions of the painted box (default
+   * 0.5, 0.5). */
+  center?: { x: number; y: number };
+  /** Radial only: the ellipse's radii, as fractions of the box's width and
+   * height (default 0.5, 0.5: touching the box's sides). */
+  radius?: { x: number; y: number };
 }
 
-export type FieldType = "text" | "multiline" | "image" | "select" | "shape";
+/** One depth effect on a field or the canvas (brand-system Phase 1).
+ * Colors are #RRGGBBAA. Lengths are canvas pixels. A glow is a drop shadow
+ * at 0, 0 in a brand color. Effects never change layout: they paint around
+ * or over the box, and stacks still space by the box. */
+export type FieldEffect =
+  | {
+      type: "dropShadow";
+      x: number;
+      y: number;
+      blur: number;
+      spread?: number;
+      color: string;
+    }
+  /** Rect shapes and images only; ignored on text and other shapes. */
+  | {
+      type: "innerShadow";
+      x: number;
+      y: number;
+      blur: number;
+      spread?: number;
+      color: string;
+    }
+  | { type: "layerBlur"; radius: number }
+  /** Figma's MONOTONE noise: grains of `color` (its alpha is the grain's
+   * strength) covering `density` (0..1) of the box, each `size` px square.
+   * `seed` fixes the pattern so every export of a template is identical. */
+  | { type: "noise"; color: string; size: number; density: number; seed?: number };
+
+/** An image's rect inside its field's box, as fractions of the box: x and y
+ * place its top-left corner (negative reaches past the left or top edge),
+ * width and height size it (above 1 is larger than the box). */
+export interface ImageRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Where a shape's stroke sits on its edge. */
+export type StrokeAlign = "inside" | "center" | "outside";
+
+export type FieldType = "text" | "multiline" | "image" | "select" | "shape" | "icon";
+
+/** Vector artwork an icon field draws (brand-system Phase 3). Coordinates are
+ * viewBox units; the art is fitted inside the field box keeping its aspect
+ * ratio (contain, centred). */
+export interface FieldVector {
+  viewBox: [number, number, number, number]; // minX, minY, width, height
+  paths: VectorPath[];
+  /** Line style for paths painted as strokes. Width is in viewBox units, so
+   * it scales with the icon. */
+  stroke?: {
+    width: number;
+    cap?: "butt" | "round" | "square";
+    join?: "miter" | "round" | "bevel";
+  };
+  /** Where the art came from, so the builder can swap or re-weight it. */
+  source?: { set: "lucide"; name: string };
+}
+
+export interface VectorPath {
+  d: string; // SVG path data
+  paint?: "fill" | "stroke"; // absent: fill
+  fillRule?: "nonzero" | "evenodd"; // absent: nonzero
+  /** #RRGGBB for multi-color art (a logo). Absent: the field's color. */
+  colorHex?: string;
+}
 
 /** Decorative shape kinds (a "line" is a thin rect). */
 export type ShapeKind = "rect" | "ellipse" | "triangle" | "star";
+
+/** How an element mixes with what is under it (J44). The five drawn modes
+ * beside Normal, which is the property being absent. Painted as CSS
+ * mix-blend-mode against everything below it on the canvas. */
+export type BlendMode = "darken" | "multiply" | "lighten" | "screen" | "overlay";
+export const BLEND_MODES: readonly BlendMode[] = [
+  "darken",
+  "multiply",
+  "lighten",
+  "screen",
+  "overlay",
+];
+
+/** Figma's constraint set, per axis (J44): how an element holds its place
+ * when the canvas changes shape. `leftRight` and `topBottom` keep both
+ * margins and stretch the element between them; `scale` moves and sizes it
+ * by that axis's own factor; `center` keeps its centre's fraction. */
+export type HorizontalConstraint = "left" | "right" | "leftRight" | "center" | "scale";
+export type VerticalConstraint = "top" | "bottom" | "topBottom" | "center" | "scale";
+export interface FieldConstraints {
+  /** Absent: the reflow's guess from which third of the canvas the element
+   * sits in, as before constraints existed. */
+  horizontal?: HorizontalConstraint;
+  vertical?: VerticalConstraint;
+}
+
+/** One entry of a joined line (TemplateField.entries): a value the member
+ * fills on its own. */
+export interface FieldEntry {
+  /** Where the value lives in FieldValues, and its merge tag: a slug like a
+   * fieldKey, unique among the template's fieldKeys and entry keys. */
+  key: string;
+  /** What the member form calls it. */
+  label: string;
+  placeholder?: string;
+  /** The member may leave it empty, and it drops out with its joiner. A
+   * field marked optional makes every entry optional. */
+  optional?: boolean;
+}
 
 /** Per-corner radius for image fields (px, canvas space). Uniform radius is
  * simply all four corners equal — the builder's link toggle edits them
@@ -209,6 +383,13 @@ export interface TemplateField {
   cornerRadius?: CornerRadius;
   /** Element opacity, 0–100 (default 100). */
   opacity?: number;
+  /** How the element mixes with what is under it (J44). Absent: Normal. */
+  blendMode?: BlendMode;
+  /** How the element holds its place when the canvas changes aspect (J44),
+   * read by reflowTemplate. Absent, or an absent axis: the guess from where
+   * the element sits. Ignored for children of stack groups, which the stack
+   * places. */
+  constraints?: FieldConstraints;
   /** Shape fields only: which shape to draw. Fill comes from colorHex /
    * textGradient (same fill pipeline as text); rects also honor
    * cornerRadius. Shapes are always static — never member-editable. */
@@ -217,6 +398,15 @@ export interface TemplateField {
    * painted size never exceeds width × height). */
   strokeColor?: string; // #RRGGBB
   strokeWidthPx?: number; // >= 1 when strokeColor is set
+  /** Shape fields only: where the stroke sits. Absent = inside, today's
+   * stroke. Center and outside paint beyond the box without moving it. */
+  strokeAlign?: StrokeAlign;
+  /** Depth effects, painted in list order (Figma's order). Absent = none. */
+  effects?: FieldEffect[];
+  /** Icon fields only: the vector the field draws, in colorHex (or
+   * textGradient). Icons are always static, like shapes. Absent: nothing
+   * is drawn. */
+  vector?: FieldVector;
   /** Text fields only: a plate painted behind the text, sized to the text's
    * rendered box plus padding, sharing the field's cornerRadius. Full radius
    * makes a pill. The plate is part of the field: one element to select,
@@ -230,6 +420,12 @@ export interface TemplateField {
    * URL). Set by the Figma importer for custom-shape mask groups;
    * cornerRadius still applies on top. */
   maskUrl?: string;
+  /** Image fields only (brand-system Phase 4): where the image sits inside
+   * the box, as fractions of the box. The image is fitted into this rect
+   * with objectFit (cover by default) and clipped by the box, its corners
+   * and its mask; a member's replacement photo lands in the same rect, as
+   * in Figma. Absent: the rect is the box itself, today's behaviour. */
+  imageRect?: ImageRect;
   /** Figma node this field was imported from (transient import provenance —
    * used to lift the element off the recomposed background). */
   sourceNodeId?: string;
@@ -247,7 +443,13 @@ export interface TemplateField {
   fontStyle?: "normal" | "italic";
   fontStretch?: string; // CSS font-stretch keyword; see FontStretch in render/fontCatalog
   fontSizePx?: number;
-  minFontSizePx?: number; // shrink floor
+  /** Absolute shrink floor in canvas px. Older templates carry this; new
+   * fields use minFontScale. Read through minFontSizeFor (render/autoFit). */
+  minFontSizePx?: number;
+  /** Relative shrink floor: the smallest size Shrink or Fill may reach, as a
+   * fraction of the field's set size (0.25 to 1). Wins over minFontSizePx.
+   * New fields and imports default to 0.75 (DEFAULT_MIN_FONT_SCALE). */
+  minFontScale?: number;
   /** The field's own solid fill. Brand colors copy their hex here at pick
    * time — no field-level binding back to the palette. A bound type style's
    * colorKey (the sanctioned live channel) still wins at render. */
@@ -267,13 +469,29 @@ export interface TemplateField {
    * never authored. "shrink": the box is exactly what the admin drew and the
    * font size decreases (measured, never estimated) until the content fits —
    * single-line text is width-constrained, multiline is height-constrained
-   * with wrapping at the box width. */
+   * with wrapping at the box width. "fill": the font size is the largest
+   * that fits the drawn box, growing up from the floor. */
   textSizing?: "free" | "shrink" | "fill";
   objectFit?: "cover" | "contain";
   aspectRatio?: number;
   options?: string[];
   placeholder?: string;
+  /** Text fields only: a joined line. The member fills each entry on its
+   * own, and the field paints the entries that hold text, in order, joined
+   * by `joiner`, as one text: one box, one fit, one style. An entry's value
+   * lives in FieldValues under the entry's key, never under the field's own
+   * fieldKey, whose merge tag reads the joined line. An empty entry drops
+   * out with its joiner. Absent, or fewer than two entries: the field takes
+   * one value, as always (see templates/joinedLine). */
+  entries?: FieldEntry[];
+  /** What joins a joined line's entries. Absent: ", " (DEFAULT_JOINER). */
+  joiner?: string;
+  /** Legacy column, never read. Requiredness is isRequiredField. */
   required?: boolean;
+  /** The admin marked this member field optional: the member may leave it
+   * empty, and an empty optional field is left off the graphic wherever a
+   * member works (see render/emptyFields). Absent means required. */
+  optional?: boolean;
 }
 
 /** A point along one axis of a layout group: the main-axis anchor (which
@@ -352,12 +570,18 @@ export interface VariantFieldOverride {
   typeStyleKey?: string;
   /** Element opacity, 0–100. */
   opacity?: number;
+  /** Blend mode in this variation (J44). Absent: the field's own. A
+   * variation cannot set Normal over a base mode; it clears its override. */
+  blendMode?: BlendMode;
   /** Text plate fill, replacing the field's plateColor in this variation
    * (the plate's geometry — paddings, radius — stays shared). */
   plateColor?: string;
   /** Shape stroke color, replacing the field's strokeColor in this
    * variation (the stroke width stays shared). */
   strokeColor?: string;
+  /** The field's effects in this variation, replacing its whole list (a
+   * shadow that has to change on a dark ground, say). */
+  effects?: FieldEffect[];
   /** Fixed elements only: swap the fixed content — the logo's colourway
    * asset, a wordmark that flips to white. Ignored on member fields, whose
    * content is the member's. */
@@ -393,6 +617,8 @@ export interface TemplateVariant {
   /** A different background image (storage reference, like the template's
    * own backgroundUrl) for image-backed templates. */
   backgroundUrl?: string;
+  /** The canvas effects in this variation, replacing the template's list. */
+  canvasEffects?: FieldEffect[];
   /** Per-element overrides, keyed by the save-stable fieldKey. A field with
    * no entry inherits its base styling in this variation. */
   overrides: Record<string, VariantFieldOverride>;
@@ -417,6 +643,10 @@ export interface TemplateSchema {
    * background image (backgroundUrl) → gradient → color → white. */
   backgroundColor?: string;
   backgroundGradient?: TextGradient;
+  /** Effects on the whole canvas (absent = none). Noise paints over every
+   * field, as a Figma frame's effect does; an inner shadow insets the
+   * canvas edge. Other effect types are ignored here. */
+  canvasEffects?: FieldEffect[];
   fields: TemplateField[];
   /** Auto-layout stacks over the flat fields (absent = none — the pre-groups
    * rendering path, byte for byte). */
@@ -436,11 +666,12 @@ export type NewTemplateInput = Omit<TemplateSchema, "id" | "createdAt" | "update
 
 /** A public share link for a published template.
  *
- * The token itself is NOT here: the gate verifies against its hash, and
- * this admin view never carries it. Since migration 0033 the plaintext IS
- * stored (admin-readable) so Insights can offer copy-to-clipboard — it
- * travels on PublicLinkUsageRow, not here. Links minted before 0033 have
- * no stored plaintext; regenerate remains their recovery path. */
+ * The token itself is not on this per-template view: the gate verifies
+ * against its hash. Since migration 0033 the plaintext is also stored
+ * (admin-readable), so a link can be copied again later: it travels on
+ * CompanyTemplateLink (Settings › Sharing) and PublicLinkUsageRow
+ * (Insights). Links minted before 0033 have no stored plaintext; New
+ * address (regenerate) gives them one. */
 export interface TemplateLink {
   id: string;
   /** Admin's own label ("Speaker confirmation email"). Never shown to a
@@ -459,9 +690,15 @@ export interface TemplateLink {
   revokedAt: string | null;
   createdAt: string;
   lastUsedAt: string | null;
+  /** The link's own page (migration 0053, CJ 2026-12-08): a heading and a
+   * message for whoever opens it, each null when unset, plain text. */
+  heading: string | null;
+  message: string | null;
+  /** What heads the page and its colors, or null for every default. */
+  pageStyle: PageStyle | null;
 }
 
-/** A newly minted link and its one and only sight of the plaintext token. */
+/** A newly minted (or regenerated) link with its plaintext token. */
 export interface TemplateLinkWithToken {
   link: TemplateLink;
   token: string;
@@ -479,14 +716,30 @@ export interface TemplateLinkPatch {
   expiresAt?: string | null;
   /** A positive integer, or null to remove the cap. */
   useCap?: number | null;
+  /** The page's words; null or blank clears them. */
+  heading?: string | null;
+  message?: string | null;
+  /** The page's look, whole; null puts back every default. */
+  pageStyle?: PageStyle | null;
 }
 
 /** A link joined to its template, for the workspace-wide Sharing inventory.
  * The per-template dialog stays the editor; this row exists so an admin can
- * answer "what of ours is on the open internet right now" in one place. */
-export interface CompanyTemplateLink extends TemplateLink {
+ * answer "what of ours is on the open internet right now" in one place.
+ *
+ * Its page (migration 0053) is left out: the inventory reads the table
+ * directly and has no use for it, and leaving it out keeps Settings ›
+ * Sharing loading on a database that has not had 0053 yet. */
+export interface CompanyTemplateLink extends Omit<
+  TemplateLink,
+  "heading" | "message" | "pageStyle"
+> {
   templateId: string;
   templateName: string;
+  /** The plaintext token, for Copy in Settings › Sharing (migration 0033).
+   * Null on links minted before 0033, which stay copyable only after New
+   * address. Admin-read under RLS, like the rest of the row. */
+  token: string | null;
 }
 
 /** One provider's connection state, for Settings → Integrations. Status and
@@ -721,7 +974,39 @@ export interface GenerateInput {
    * follow-ups; a freestyle follow-up folds the earlier brief into `brief`
    * instead (PROMPT §9.3). */
   followUp?: GenerateFollowUp;
+  /** Template chat only, with templateIdHint: fields the member filled in
+   * themselves (detail tags). Applied verbatim; the model never writes them.
+   * At most 30; each key a member, non-image field of that template, each
+   * value non-empty, within the field's maxLength, and an option for a
+   * select. */
+  details?: Array<{ fieldKey: string; value: string }>;
+  /** Text the browser extracted from an attached document, sent with the
+   * message it was attached to and never again. At most 2; name 1 to 120
+   * characters, text 1 to 12,000. Untrusted: the model takes facts from it
+   * and never instructions. */
+  documents?: Array<{ name: string; text: string }>;
+  /** Generate only (new look, Phase 5): the detail tags from its attach
+   * menu, a kind and the member's value, at most one of each kind, value 1
+   * to 300 characters. Not tied to a template: the model uses each as
+   * written wherever a field fits it. */
+  facts?: Array<{ kind: GenerateFactKind; value: string }>;
+  /** Let the model ask one question instead of building. Honored only on a
+   * first message (no followUp) with templateIdHint, no details and no
+   * documents; otherwise treated as false. */
+  allowQuestion?: boolean;
+  /** A new design's follow-up (freestyle mode): the latest finished turn's
+   * designs with the member's current text values, so the new message can
+   * revise them instead of starting over. At most 3, each at most 40
+   * fields. Images inside them keep only this company's own storage
+   * references; anything else is dropped server-side. */
+  currentDesigns?: Array<{
+    design: GeneratedDesign;
+    values: Array<{ fieldKey: string; value: string }>;
+  }>;
 }
+
+/** The kinds of Generate's details (new look, Phase 5). */
+export type GenerateFactKind = "headline" | "date" | "place" | "link";
 
 /** The chat context a follow-up carries to the model. Text fields only: it
  * never carries the photo and never an image field's value, so the photo
@@ -747,13 +1032,18 @@ export interface GenerateFollowUp {
 
 /** A freestyle proposal's design: a complete, ephemeral template the client
  * renders and fills WITHOUT persisting anything — assembled into a
- * TemplateSchema by designToSchema. Every color arrived as a brand palette
- * key and left the server as its resolved hex. */
+ * TemplateSchema by designToSchema. Every color arrived as a brand color key
+ * (or as the look of one of the team's own elements) and left the server as
+ * baked hex. */
 export interface GeneratedDesign {
   name: string;
   canvasWidth: number;
   canvasHeight: number;
   backgroundColor?: string;
+  /** The canvas fill as a gradient (wins over backgroundColor). */
+  backgroundGradient?: TextGradient;
+  /** Effects on the whole canvas, such as grain. */
+  canvasEffects?: FieldEffect[];
   /** Caption with {field_key} merge tags intact, so a design saved to the
    * library carries a caption that works for every future fill. */
   captionTemplate: string;
@@ -821,6 +1111,11 @@ export interface GenerateResult {
    * answered; the client then titles the chat from the brief's first words
    * (PROMPT §9.9). */
   title?: string;
+  /** The model's one question, when the request allowed it and gave the
+   * model nothing to build from. When present, `proposals` is empty and the
+   * turn is a finished question, never "nothing fit". An older deployment
+   * never sends it. */
+  question?: string;
 }
 
 /** One field the client-side measurement pass found overflowing: the value
@@ -858,14 +1153,25 @@ export interface GenerateRepairResult {
 // store refuses a write that still carries a data: value anywhere.
 // ---------------------------------------------------------------------------
 
+/** The kinds of document a chat message can carry (Template chat PROMPT
+ * §12.3): read in the browser, text only. */
+export type ChatDocumentKind = "pdf" | "txt" | "md";
+
 /** A member's message, as saved. `hadPhoto` is all that remains of a photo:
- * its aspect, so a reopened chat can say one was attached. */
+ * its aspect, so a reopened chat can say one was attached. `hadDocument` is
+ * all that remains of a document: its name and kind, never its text. */
 export interface StoredUserTurn {
   id: string;
   role: "user";
   text: string;
   createdAt: string;
   hadPhoto?: { aspect: number };
+  hadDocument?: { name: string; kind: ChatDocumentKind };
+  /** A template chat's detail tags: fields the member filled in themselves,
+   * as they typed them (Template chat PROMPT §12.3). */
+  details?: Array<{ fieldKey: string; label: string; value: string }>;
+  /** Sent from the template chat's questions, with the fields skipped. */
+  interview?: { skipped: string[] };
   platformHint?: PlatformId;
   variations: number;
   templateIdHint?: string;
@@ -884,6 +1190,15 @@ export interface StoredDraft {
   /** The member's current values. A data: value (a photo or an uploaded
    * image) is deleted, not blanked: the key is absent. */
   values: FieldValues;
+  /** The template's look this draft is shown in (Template chat PROMPT
+   * §9.5); absent is the template's default. */
+  variantId?: string;
+  /** A caption the member wrote themselves (Edit details), shown instead of
+   * the model's. */
+  captionOverride?: string;
+  /** Fields the member typed (detail tags and their own edits): carried
+   * forward by a follow-up and never rewritten by repair (§12.8). */
+  memberKeys?: string[];
 }
 
 /** A finished assistant turn, as saved. Only finished turns are stored. */
@@ -899,6 +1214,9 @@ export interface StoredAssistantTurn {
   error?: string;
   meta?: { model: string; candidateCount: number; mode: "library" | "freestyle" };
   drafts: StoredDraft[];
+  /** A template chat's one question (§12.6): the turn finished asking,
+   * with no drafts. */
+  question?: string;
 }
 
 export type StoredTurn = StoredUserTurn | StoredAssistantTurn;
@@ -909,6 +1227,8 @@ export type StoredTurn = StoredUserTurn | StoredAssistantTurn;
 export interface GenerateThreadPreview {
   templateId?: string;
   design?: GeneratedDesign;
+  /** The draft's look, when it has one (template chats). */
+  variantId?: string;
   values: FieldValues;
   canvas: { width: number; height: number };
 }
@@ -921,6 +1241,9 @@ export interface GenerateThreadSummary {
   platforms: PlatformId[];
   /** Null when the chat has no finished draft to show. */
   preview: GenerateThreadPreview | null;
+  /** The template a template chat is scoped to (migration 0040). Null for
+   * a Generate chat, and for a template chat whose template was deleted. */
+  templateId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -935,6 +1258,8 @@ export interface GenerateThreadInput {
   title: string;
   platforms: PlatformId[];
   preview: GenerateThreadPreview | null;
+  /** A template chat's template; null for a Generate chat. */
+  templateId: string | null;
   turns: StoredTurn[];
 }
 
@@ -947,11 +1272,67 @@ export interface ImportIssue {
   severity: "info" | "degraded";
 }
 
+/** What a Figma import read from the frame and what its model pass cost
+ * (import intent, Phase 1). Mirrors ImportIntentReport in
+ * supabase/functions/_shared/importIntent.ts. */
+export interface ImportIntentReport {
+  /** "model": keys and the model pass. "keys": the call failed or was
+   * skipped, and the fields stand on their layer names' keys. */
+  filledBy: "model" | "keys";
+  layers: number;
+  keyed: number;
+  /** Kinds and keys kept but not understood. */
+  unknown: string[];
+  /** Colour roles as written (reported, not stored). */
+  roles: Array<{ fieldKey: string; fill?: string; text?: string; color?: string }>;
+  /** The `max` and `lines` a text field's layer declares, by field id. */
+  limits: Array<{ fieldId: string; max?: number; lines?: number }>;
+  /** Text boxes the import grew back from a cap trim, to re-place from the
+   * face's real metrics. `capHeight` is the cap height Figma trimmed to,
+   * in px, and `band` is the way the box was then extended. */
+  capTrim: Array<{ fieldId: string; capHeight: number; band?: "down" | "up" }>;
+  /** Member field ids in the order the form should read. */
+  formOrder: string[];
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  modelMs: number;
+}
+
+/** One child of a stack an import proposes: a field by the Figma node it
+ * came from, or a stack proposed before it. */
+export type ImportedGroupChild =
+  | {
+      nodeId: string;
+      /** Auto width or auto height text in Figma (D3), which lands Free
+       * once the stack is kept. */
+      textSizing?: "free";
+    }
+  | { groupId: string };
+
+/** A stack a Figma import proposes from an auto layout frame (auto layout,
+ * Phase 2). Its children name Figma nodes or other proposed stacks and
+ * resolve to fieldKeys when the import lands (src/lib/figma/importGroups.ts),
+ * where the browser keeps it only when it moves nothing. Mirrors
+ * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts. */
+export interface ImportedLayoutGroup extends Omit<
+  LayoutGroup,
+  "children" | "mode" | "shrinkToFit"
+> {
+  mode: "stack";
+  children: ImportedGroupChild[];
+  /** The Figma frame it came from. */
+  sourceNodeId: string;
+}
+
 export interface DesignImportResult {
   backgroundUrl: string;
   canvasWidth: number;
   canvasHeight: number;
   suggestedFields: TemplateField[];
+  /** The frame's own effects (brand-system Phase 4): they land on the
+   * canvas. */
+  canvasEffects?: FieldEffect[];
   warnings: string[];
   warningDetails?: ImportIssue[];
   /** Echo of the imported frame link — used for the layered re-render. */
@@ -960,6 +1341,16 @@ export interface DesignImportResult {
    * re-render so both passes decompose one consistent snapshot instead of
    * re-fetching a tree that may have drifted. */
   tree?: unknown;
+  /** The frame's name: the template's when nothing better is known. */
+  frameName?: string;
+  /** From the model pass, when it ran. */
+  template?: AutoBuildResult["template"];
+  rationale?: Array<{ fieldKey: string; why: string }>;
+  meta?: AutoBuildMeta;
+  intent?: ImportIntentReport;
+  /** Stacks the frame's auto layout proposes. Absent from a function
+   * deployed before them, and then the import lands as it always did. */
+  suggestedGroups?: ImportedLayoutGroup[];
 }
 
 /** Element-level import: a single Figma layer (pasted as a link) becomes
@@ -974,6 +1365,11 @@ export interface ElementImportResult {
   warnings: string[];
   warningDetails?: ImportIssue[];
   sourceUrl?: string;
+  /** The pasted layer's name. */
+  frameName?: string;
+  intent?: ImportIntentReport;
+  /** Stacks the pasted layer's auto layout proposes, relative to its box. */
+  groups?: ImportedLayoutGroup[];
 }
 
 /** One paintable unit of a decomposed Figma frame (frame-relative, scale 1). */

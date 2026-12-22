@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, FileSpreadsheet, Download } from "lucide-react";
+import { DownloadIcon, UploadIcon } from "@/app/components/icons";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import { isRequiredField } from "@/lib/templates/fieldRules";
 import { stores } from "@/lib/stores";
@@ -22,10 +22,17 @@ import { MAX_BULK_ROWS, runBulk, slugify, type BulkRunResult } from "@/lib/bulk/
 import { overCapLine, readyLine, rowStatus } from "@/lib/bulk/copy";
 import { useRouter } from "../../router";
 import { ErrorState } from "../ErrorState";
-import { Page, PageHeader } from "../layout/Page";
-import { Bone, SkeletonLines } from "../Skeleton";
-import { Select } from "../ui/Select";
-import { Switch } from "../Switch";
+import { Page } from "../layout/Page";
+import {
+  Button,
+  Checkbox,
+  PageHeader,
+  ProgressBar,
+  Select,
+  Skeleton,
+  SkeletonLines,
+  Switch,
+} from "../primitives";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { BulkExportStage, type BulkExportStageHandle } from "./BulkExportStage";
 
@@ -62,15 +69,12 @@ function downloadBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-const labelText: React.CSSProperties = {
-  fontSize: "var(--type-label-size)",
-  color: "var(--text-secondary)",
-};
-const mutedText: React.CSSProperties = {
-  fontSize: "var(--type-label-size)",
-  color: "var(--text-muted)",
-};
-const mono: React.CSSProperties = { fontFamily: "var(--font-mono)" };
+// Chrome text colours: secondary and muted copy, and the tables' cells.
+const secondary: React.CSSProperties = { color: "var(--text-secondary)" };
+const muted: React.CSSProperties = { color: "var(--text-secondary)" };
+const strong: React.CSSProperties = { color: "var(--text-primary)" };
+// A content card with a header (patterns.md section 9): the Card recipe at 20 in.
+const card: React.CSSProperties = { padding: "var(--space-20)" };
 
 export function BulkFillPage({ templateId }: { templateId: string }) {
   const { kit } = useBrand();
@@ -78,13 +82,22 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   const templateState = useAsync(() => stores.templates.get(templateId), [templateId]);
   const template = templateState.status === "ready" ? templateState.data : null;
 
+  // Every state keeps the page's header row, so nothing jumps as the
+  // template loads. The trail goes one level up, to the template's fill
+  // page (patterns.md section 2), and names it once it is known.
+  const header = (
+    <BulkHeader
+      templateName={template?.name}
+      onBack={() => navigate({ name: "template", templateId })}
+    />
+  );
   if (templateState.status === "loading") {
     return (
-      <Page>
-        <div aria-busy="true" aria-label="Loading template">
-          <Bone w={148} h={13} style={{ marginBottom: 20 }} />
-          <div className="sp-card p-5">
-            <SkeletonLines lines={4} />
+      <Page header={header}>
+        <div role="status" aria-busy="true" aria-label="Loading template">
+          <Skeleton width={148} height={13} style={{ marginBottom: 20 }} />
+          <div className="ui-card" style={card}>
+            <SkeletonLines lines={4} label={null} />
           </div>
         </div>
       </Page>
@@ -92,25 +105,28 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   }
   if (templateState.status === "error") {
     return (
-      <ErrorState
-        title="We couldn't load this template."
-        detail="Check your connection and try again."
-        onRetry={templateState.retry}
-      />
+      <Page header={header}>
+        <ErrorState
+          title="We couldn't load this template."
+          detail="Check your connection and try again."
+          onRetry={templateState.retry}
+        />
+      </Page>
     );
   }
   if (!template) {
     return (
-      <p className="text-center py-24" style={mutedText}>
-        Template not found.
-      </p>
+      <Page header={header}>
+        <p className="t-body-s text-center py-24" style={muted}>
+          Template not found.
+        </p>
+      </Page>
     );
   }
   if (template.status !== "published") {
     return (
-      <Page>
-        <BackLink onClick={() => navigate({ name: "template", templateId })} />
-        <p className="text-center py-24" style={mutedText}>
+      <Page header={header}>
+        <p className="t-body-s text-center py-24" style={muted}>
           Publish this template before filling it in bulk.
         </p>
       </Page>
@@ -119,12 +135,11 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   return <BulkFill template={template} kit={kit} />;
 }
 
-function BackLink({ onClick }: { onClick(): void }) {
+function BulkHeader({ templateName, onBack }: { templateName?: string; onBack(): void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-1.5 mb-5" style={labelText}>
-      <ArrowLeft style={{ width: 14, height: 14 }} />
-      Back to the template
-    </button>
+    <PageHeader
+      crumbs={[{ label: templateName ?? "Template", onClick: onBack }, { label: "Bulk fill" }]}
+    />
   );
 }
 
@@ -289,14 +304,14 @@ function BulkFill({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   return (
-    <Page>
-      <BackLink onClick={() => navigate({ name: "template", templateId: template.id })} />
-      <PageHeader
-        eyebrow="Bulk fill"
-        title={template.name}
-        description="One spreadsheet in, one graphic per row out, every one exported exactly as a single fill would be."
-      />
-
+    <Page
+      header={
+        <BulkHeader
+          templateName={template.name}
+          onBack={() => navigate({ name: "template", templateId: template.id })}
+        />
+      }
+    >
       {/* The off-screen canvas is mounted for the whole visit, so the
           background and fonts are resolved once, before the first row. */}
       <BulkExportStage ref={stageRef} schema={template} brandKit={kit} />
@@ -312,10 +327,12 @@ function BulkFill({
       )}
 
       {step === "mapping" && csv && (
-        <div className="sp-card p-5 space-y-4">
+        <div className="ui-card" style={card}>
           <div className="space-y-1">
-            <h2 className="sp-panel-title">Match columns to fields</h2>
-            <p style={mutedText}>
+            <h2 className="t-label-l" style={strong}>
+              Match columns to fields
+            </h2>
+            <p className="t-body-s" style={muted}>
               Read {csv.rows.length} {csv.rows.length === 1 ? "row" : "rows"} and{" "}
               {csv.headers.length} {csv.headers.length === 1 ? "column" : "columns"} from {fileName}{" "}
               ({delimiterName(csv.delimiter)}-separated). Each column can fill one field; columns
@@ -324,11 +341,14 @@ function BulkFill({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full" style={{ fontSize: "var(--type-label-size)", minWidth: 560 }}>
+            <table className="t-body-s w-full" style={{ minWidth: 560 }}>
               <thead>
-                <tr className="text-left" style={{ borderBottom: "1px solid var(--border)" }}>
+                <tr
+                  className="text-left"
+                  style={{ borderBottom: "1px solid var(--border-subtle)" }}
+                >
                   {["Column", "First row", "Fills"].map((h) => (
-                    <th key={h} className="sp-eyebrow px-3 py-2" style={{ fontWeight: 400 }}>
+                    <th key={h} className="t-label-xs px-3 py-2" style={secondary}>
                       {h}
                     </th>
                   ))}
@@ -336,21 +356,15 @@ function BulkFill({
               </thead>
               <tbody>
                 {csv.headers.map((header, i) => (
-                  <tr key={i} style={{ borderTop: "1px solid var(--border)" }}>
-                    <td
-                      className="px-3 py-2"
-                      style={{ color: "var(--text-primary)", fontWeight: 500 }}
-                    >
-                      {header || <span style={mutedText}>(no heading)</span>}
+                  <tr key={i} style={{ borderTop: "1px solid var(--border-subtle)" }}>
+                    <td className="t-label-s px-3 py-2" style={strong}>
+                      {header || (
+                        <span className="t-body-s" style={muted}>
+                          (no heading)
+                        </span>
+                      )}
                     </td>
-                    <td
-                      className="px-3 py-2"
-                      style={{
-                        ...mono,
-                        fontSize: "var(--type-caption-size)",
-                        color: "var(--text-secondary)",
-                      }}
-                    >
+                    <td className="t-caption-m tabular-nums px-3 py-2" style={secondary}>
                       {truncate(csv.rows[0]?.[i] ?? "", 48)}
                     </td>
                     <td className="px-3 py-2" style={{ width: 240 }}>
@@ -366,9 +380,7 @@ function BulkFill({
                           })),
                           // Only when there is a choice of look: the column
                           // names a variation, not a field.
-                          ...(multiLook
-                            ? [{ value: VARIANT_COLUMN, label: "Look (which variation)" }]
-                            : []),
+                          ...(multiLook ? [{ value: VARIANT_COLUMN, label: "Variation" }] : []),
                         ]}
                         onSelect={(v) => setColumn(i, v)}
                       />
@@ -380,44 +392,46 @@ function BulkFill({
           </div>
 
           {requiredUnmapped.length > 0 && (
-            <p role="status" style={labelText}>
+            <p role="status" className="t-body-s" style={secondary}>
               {requiredUnmapped.length === 1
                 ? `${requiredUnmapped[0].label} is required and has no column yet. Map a column to it before continuing.`
                 : `${requiredUnmapped.map((f) => f.label).join(", ")} are required and have no column yet. Map a column to each before continuing.`}
             </p>
           )}
           {requiredUnmapped.length === 0 && mappedCount === 0 && (
-            <p role="status" style={labelText}>
+            <p role="status" className="t-body-s" style={secondary}>
               No column is mapped yet. Choose a field for at least one column.
             </p>
           )}
 
           <div className="flex items-center justify-between gap-3">
-            <button className="sp-btn sp-btn-ghost" onClick={reset}>
+            <Button kind="neutral" onClick={reset}>
               Choose a different file
-            </button>
-            <button
-              className="sp-btn sp-btn-primary"
+            </Button>
+            <Button
+              kind="primary"
               disabled={requiredUnmapped.length > 0 || mappedCount === 0}
               onClick={() => void review()}
             >
               Check rows
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {step === "review" && csv && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="sp-card p-5 space-y-4 lg:col-span-7">
+          <div className="ui-card lg:col-span-7" style={card}>
             <div className="space-y-1">
-              <h2 className="sp-panel-title">{readyLine(readyCount, checks.length)}</h2>
+              <h2 className="t-label-l" style={strong}>
+                {readyLine(readyCount, checks.length)}
+              </h2>
               {overCap ? (
-                <p role="status" style={labelText}>
+                <p role="status" className="t-body-s" style={secondary}>
                   {overCapLine(checks.length, MAX_BULK_ROWS)}
                 </p>
               ) : (
-                <p style={mutedText}>
+                <p className="t-body-s" style={muted}>
                   {readyCount === checks.length
                     ? "Every row fits its template. Export when you are ready."
                     : "Rows with problems are left out of the export unless you include them below. Hover a row to preview it."}
@@ -430,33 +444,35 @@ function BulkFill({
                 <Switch
                   checked={problemsOnly}
                   onChange={setProblemsOnly}
-                  label={<span style={labelText}>Show only rows with problems</span>}
+                  label={
+                    <span className="t-body-s" style={secondary}>
+                      Show only rows with problems
+                    </span>
+                  }
                 />
-                <label className="flex items-start gap-2" style={labelText}>
-                  <input
-                    type="checkbox"
-                    className="mt-0.5"
+                <div>
+                  <Checkbox
                     checked={includeProblems}
-                    onChange={(e) => setIncludeProblems(e.target.checked)}
+                    onChange={setIncludeProblems}
+                    label="Include rows with problems anyway"
                   />
-                  <span>
-                    Include rows with problems anyway. They export as they are: text that overflows
-                    runs past the edge of the graphic, and an empty required field shows the field's
-                    placeholder.
-                  </span>
-                </label>
+                  <p className="t-body-s pl-6 mt-1" style={secondary}>
+                    They export as they are: text that overflows runs past the edge of the graphic,
+                    and an empty required field shows the field's placeholder.
+                  </p>
+                </div>
               </div>
             )}
 
             <div className="overflow-x-auto">
-              <table
-                className="w-full"
-                style={{ fontSize: "var(--type-label-size)", minWidth: 480 }}
-              >
+              <table className="t-body-s w-full" style={{ minWidth: 480 }}>
                 <thead>
-                  <tr className="text-left" style={{ borderBottom: "1px solid var(--border)" }}>
+                  <tr
+                    className="text-left"
+                    style={{ borderBottom: "1px solid var(--border-subtle)" }}
+                  >
                     {["Row", identifierField?.label ?? "Value", "Status"].map((h) => (
-                      <th key={h} className="sp-eyebrow px-3 py-2" style={{ fontWeight: 400 }}>
+                      <th key={h} className="t-label-xs px-3 py-2" style={secondary}>
                         {h}
                       </th>
                     ))}
@@ -474,25 +490,15 @@ function BulkFill({
                         tabIndex={0}
                         aria-selected={selected}
                         style={{
-                          borderTop: "1px solid var(--border)",
-                          background: selected ? "var(--bg-hover)" : undefined,
+                          borderTop: "1px solid var(--border-subtle)",
+                          background: selected ? "var(--surface-sunken)" : undefined,
                           cursor: "default",
                         }}
                       >
-                        <td
-                          className="px-3 py-2"
-                          style={{
-                            ...mono,
-                            fontSize: "var(--type-caption-size)",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
+                        <td className="t-caption-m tabular-nums px-3 py-2" style={secondary}>
                           {c.index + 1}
                         </td>
-                        <td
-                          className="px-3 py-2"
-                          style={{ color: "var(--text-primary)", fontWeight: 500 }}
-                        >
+                        <td className="t-label-s px-3 py-2" style={strong}>
                           {truncate(
                             identifierField ? (c.values[identifierField.fieldKey] ?? "") : "",
                             40,
@@ -509,7 +515,7 @@ function BulkFill({
                   })}
                   {visibleChecks.length === 0 && (
                     <tr>
-                      <td className="px-3 py-3" colSpan={3} style={mutedText}>
+                      <td className="px-3 py-3" colSpan={3} style={muted}>
                         No rows have problems.
                       </td>
                     </tr>
@@ -519,17 +525,17 @@ function BulkFill({
             </div>
 
             <div className="flex items-center justify-between gap-3">
-              <button className="sp-btn sp-btn-ghost" onClick={() => setStep("mapping")}>
+              <Button kind="neutral" onClick={() => setStep("mapping")}>
                 Back to columns
-              </button>
-              <button
-                className="sp-btn sp-btn-primary"
+              </Button>
+              <Button
+                kind="primary"
+                icon={DownloadIcon}
                 disabled={overCap || toRender.length === 0}
                 onClick={() => void run()}
               >
-                <Download style={{ width: 14, height: 14 }} />
                 Export {toRender.length} {toRender.length === 1 ? "graphic" : "graphics"}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -545,46 +551,34 @@ function BulkFill({
       )}
 
       {step === "running" && (
-        <div className="sp-card p-5 space-y-4">
-          <h2 className="sp-panel-title">
+        <div className="ui-card" style={card}>
+          <h2 className="t-label-l" style={strong}>
             Rendering {Math.min(progress.done + 1, progress.total)} of {progress.total}
           </h2>
-          <div
-            aria-hidden
-            style={{
-              height: 4,
-              borderRadius: "var(--radius-pill)",
-              background: "var(--bg-hover)",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                height: "100%",
-                width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%`,
-                background: "var(--state-primary)",
-                transition: "width var(--dur-state) var(--ease)",
-              }}
-            />
-          </div>
-          <p style={mutedText}>
+          <ProgressBar
+            value={progress.total ? progress.done / progress.total : 0}
+            label="Bulk export progress"
+          />
+          <p className="t-body-s" style={muted}>
             Each graphic goes through the same export as a single download. Stopping keeps
             everything rendered so far.
           </p>
-          <button className="sp-btn sp-btn-ghost" onClick={() => abortRef.current?.abort()}>
-            Stop after this row
-          </button>
+          <div>
+            <Button kind="neutral" onClick={() => abortRef.current?.abort()}>
+              Stop after this row
+            </Button>
+          </div>
         </div>
       )}
 
       {step === "done" && outcome && (
-        <div className="sp-card p-5 space-y-4">
-          <h2 className="sp-panel-title">
+        <div className="ui-card" style={card}>
+          <h2 className="t-label-l" style={strong}>
             {outcome.result.rendered === 0
               ? "Nothing rendered."
               : `${outcome.result.rendered} ${outcome.result.rendered === 1 ? "graphic" : "graphics"} rendered and downloaded as ${outcome.zipName}.`}
           </h2>
-          <div className="space-y-1" style={labelText}>
+          <div className="t-body-s space-y-1" style={secondary}>
             {outcome.canceled && (
               <p>
                 Stopped after {outcome.result.rendered + outcome.result.failed.length} of{" "}
@@ -607,15 +601,15 @@ function BulkFill({
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <button className="sp-btn sp-btn-primary" onClick={reset}>
+            <Button kind="primary" onClick={reset}>
               Start over
-            </button>
-            <button
-              className="sp-btn sp-btn-ghost"
+            </Button>
+            <Button
+              kind="neutral"
               onClick={() => navigate({ name: "template", templateId: template.id })}
             >
               Back to the template
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -639,65 +633,69 @@ function UploadStep({
   const drop = useFileDrop((files) => {
     if (files[0]) onFile(files[0]);
   });
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
-    <div className="sp-card p-5 space-y-4">
-      <label
+    <div className="sp-bulk-upload">
+      {/* Bulk fill drop zone (37:2112): dashed on surface/card at
+          radius/card, the upload icon in a 48 circle, the title in
+          Title/Card, then Choose CSV and Download starter CSV. A file
+          dragged over it turns it wash/green on an accent/green edge. */}
+      {/* The wash is a brand colour that stays light in Dark, so the zone
+          keeps its Light mode while a file is over it (J43). */}
+      <div
         {...drop.bind}
         data-active={drop.active}
-        className="sp-dropzone flex flex-col items-center justify-center gap-2 cursor-pointer text-center"
-        style={{
-          minHeight: 160,
-          padding: "var(--space-md)",
-          border: "1.5px dashed var(--border-strong)",
-          borderRadius: "var(--radius-control)",
-          color: "var(--text-secondary)",
-          fontSize: "var(--type-label-size)",
+        data-theme={drop.active ? "light" : undefined}
+        className="sp-bulk-drop"
+        // A press anywhere on the zone opens the picker, as it did when the
+        // zone was a label; Choose CSV is its keyboard way in.
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest("button, input")) fileRef.current?.click();
         }}
       >
-        <span className="sp-dropzone__icon flex">
-          <FileSpreadsheet style={{ width: 22, height: 22 }} />
+        <span className="sp-bulk-drop__icon" aria-hidden>
+          <UploadIcon size={20} className="ui-icon" />
         </span>
-        <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>
-          Drop a CSV here, or click to choose one
-        </span>
-        <span style={mutedText}>One row per graphic. Comma, tab, or semicolon separated.</span>
+        <p className="t-title-card sp-bulk-drop__title">
+          {drop.active ? "Drop to fill one graphic per row" : "Drop a CSV with one row per graphic"}
+        </p>
+        <div className="sp-bulk-drop__actions">
+          <Button kind="primary" onClick={() => fileRef.current?.click()}>
+            Choose CSV
+          </Button>
+          <Button kind="neutral" icon={DownloadIcon} onClick={onStarter}>
+            Download starter CSV
+          </Button>
+        </div>
         <input
+          ref={fileRef}
           type="file"
           accept=".csv,.tsv,text/csv,text/tab-separated-values"
           className="hidden"
+          aria-label="Choose CSV"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) onFile(f);
             e.target.value = "";
           }}
         />
-      </label>
+      </div>
 
       {error && (
-        <p role="alert" style={labelText}>
+        <p role="alert" className="t-body-s" style={secondary}>
           {error}
         </p>
       )}
 
-      <div className="space-y-2" style={mutedText}>
-        <p>
-          The first line is the column headings. Headings that match a field name are mapped
-          automatically ({fields.join(", ")}); anything else you match by hand on the next step.
-          Rows whose text does not fit the template are left out of the export unless you choose to
-          include them.
-        </p>
-        {hasImageSlots && (
-          <p>
-            Image slots are not filled from a CSV. They render as the template designed them: the
-            fixed artwork where there is one, and the placeholder where there is not.
-          </p>
-        )}
-      </div>
-
-      <button className="sp-btn sp-btn-ghost" onClick={onStarter}>
-        <Download style={{ width: 14, height: 14 }} />
-        Download a starter CSV
-      </button>
+      {/* What the upload does, in one Caption line under the zone (spacing
+          audit finding 9). */}
+      <p className="t-caption-m" style={{ ...muted, margin: 0 }}>
+        Comma, tab or semicolon separated, with the headings in the first row. Headings that match a
+        field ({fields.join(", ")}) map automatically and you match the rest on the next step. Rows
+        whose text doesn&apos;t fit are left out of the export unless you include them.
+        {hasImageSlots &&
+          " Image slots aren’t filled from a CSV: they keep the template’s artwork, or its placeholder where there is none."}
+      </p>
     </div>
   );
 }
@@ -714,25 +712,32 @@ function PreviewCard({
   row: number;
 }) {
   return (
-    <div className="sp-card p-5">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="sp-panel-title">Row {row + 1}</h3>
-        <span className="sp-eyebrow">
+    <div className="ui-card" style={card}>
+      <div className="flex items-center justify-between">
+        <h3 className="t-label-l" style={strong}>
+          Row {row + 1}
+        </h3>
+        <span className="t-body-s" style={secondary}>
           {template.canvasWidth}×{template.canvasHeight} · live
         </span>
       </div>
       <div
         className="overflow-hidden"
         style={{
-          background: "var(--bg-hover)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-media-inner)",
+          background: "var(--surface-sunken)",
+          border: "1px solid var(--border-subtle)",
+          borderRadius: "var(--radius-sm)",
           aspectRatio: `${template.canvasWidth} / ${template.canvasHeight}`,
           maxWidth: `calc((100vh - 180px) * ${template.canvasWidth / template.canvasHeight})`,
           marginInline: "auto",
         }}
       >
-        <TemplateThumbnail template={template} values={values} variantId={variantId} />
+        <TemplateThumbnail
+          template={template}
+          values={values}
+          variantId={variantId}
+          emptyFields="hideOptional"
+        />
       </div>
     </div>
   );

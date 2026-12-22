@@ -605,6 +605,38 @@ describe("titleSet", () => {
   });
 });
 
+describe("valuesEdited on a joined line", () => {
+  it("takes edits to its entries, never to the line's own key, and carries them on", () => {
+    const d = draft("d1");
+    const role = field({
+      id: "f-role",
+      fieldKey: "role",
+      label: "Role",
+      entries: [
+        { key: "title", label: "Title" },
+        { key: "organization", label: "Organization" },
+      ],
+    });
+    const joined = { ...d, schema: { ...d.schema!, fields: [...d.schema!.fields, role] } };
+    const edited = chatReducer(doneThread([joined]), {
+      type: "valuesEdited",
+      turnId: "run-1",
+      edits: [
+        { draftId: "d1", fieldKey: "title", value: "CEO" },
+        { draftId: "d1", fieldKey: "role", value: "CEO, Acme" },
+      ],
+      at: T2,
+    });
+    const values = assistant(edited).drafts[0].values;
+    expect(values.title).toBe("CEO");
+    expect(values.role).toBeUndefined();
+    expect(followUpFrom(edited.turns)?.drafts[0].values).toContainEqual({
+      fieldKey: "title",
+      value: "CEO",
+    });
+  });
+});
+
 describe("valuesEdited", () => {
   it("writes each edit to its draft and stamps the thread", () => {
     const t = doneThread();
@@ -891,15 +923,19 @@ describe("pickMode", () => {
       : t,
   );
 
-  it("fills the library by default", () => {
-    expect(pickMode([], { intent: "brief" }, false)).toBe("library");
+  it("composes a new design for a chat's first message, fitting template or not", () => {
+    expect(pickMode([], { intent: "brief" }, false)).toBe("freestyle");
+    expect(pickMode([], { intent: "brief" }, true)).toBe("freestyle");
+  });
+
+  it("keeps revising a saved chat's template fills as fills", () => {
     expect(pickMode(library, { intent: "followUp" }, false)).toBe("library");
     expect(pickMode(library, { intent: "platform" }, false)).toBe("library");
   });
 
-  it("runs freestyle when the library is empty and for Try another layout", () => {
-    expect(pickMode([], { intent: "brief" }, true)).toBe("freestyle");
+  it("composes for Try another layout and with no finished turn to follow", () => {
     expect(pickMode(library, { intent: "freestyle" }, false)).toBe("freestyle");
+    expect(pickMode([userTurn()], { intent: "followUp" }, false)).toBe("freestyle");
   });
 
   it("revises freestyle drafts as freestyle", () => {
@@ -1089,6 +1125,34 @@ describe("buildGenerateInput", () => {
     });
   });
 
+  it("sends Generate's details as facts, one per kind, and never as details", () => {
+    const first = userTurn({
+      intent: "brief",
+      details: [
+        { fieldKey: "headline", label: "Headline", value: "  Spring open house " },
+        { fieldKey: "date", label: "Date & time", value: "Friday" },
+        { fieldKey: "date", label: "Date & time", value: "Saturday" },
+        { fieldKey: "venue", label: "Venue", value: "Not a kind" },
+        { fieldKey: "link", label: "Link", value: "   " },
+      ],
+    });
+    const input = buildGenerateInput([], first, "freestyle");
+    expect(input.facts).toEqual([
+      { kind: "headline", value: "Spring open house" },
+      { kind: "date", value: "Saturday" },
+    ]);
+    expect(input.details).toBeUndefined();
+    // A template chat's details stay field-keyed.
+    const pinned = userTurn({
+      intent: "brief",
+      templateIdHint: "tpl-1",
+      details: [{ fieldKey: "headline", label: "Headline", value: "Hi" }],
+    });
+    const chat = buildGenerateInput([], pinned, "library", true);
+    expect(chat.facts).toBeUndefined();
+    expect(chat.details).toEqual([{ fieldKey: "headline", value: "Hi" }]);
+  });
+
   it("carries only the photo's flag and its clamped aspect", () => {
     const first = userTurn({ intent: "brief", photo: PHOTO });
     const input = buildGenerateInput([], first, "library");
@@ -1127,6 +1191,29 @@ describe("buildGenerateInput", () => {
     const input = buildGenerateInput(prior, userTurn(), "freestyle");
     expect(input.brief).toBe(`${BRIEF}\n\nMake the date Friday`);
     expect(input.followUp).toBeUndefined();
+  });
+
+  it("carries a new design's drafts with the member's current values into its follow-up", () => {
+    const f = draft("f1", "freestyle-1", "Bold", true);
+    f.values = { ...f.values, headline: "Now hiring designers", photo: PHOTO.dataUrl };
+    const prior = doneThread([f]).turns;
+    const input = buildGenerateInput(prior, userTurn(), "freestyle");
+    expect(input.currentDesigns).toHaveLength(1);
+    expect(input.currentDesigns?.[0].design).toBe(f.proposal.design);
+    expect(input.currentDesigns?.[0].values).toContainEqual({
+      fieldKey: "headline",
+      value: "Now hiring designers",
+    });
+    expect(JSON.stringify(input)).not.toContain("data:");
+  });
+
+  it("sends no designs with a first message or a library follow-up", () => {
+    expect(buildGenerateInput([], userTurn({ intent: "brief" }), "freestyle").currentDesigns).toBe(
+      undefined,
+    );
+    expect(buildGenerateInput(doneThread().turns, userTurn(), "library").currentDesigns).toBe(
+      undefined,
+    );
   });
 
   it("builds a platform version as a one-draft follow-up hinted to that platform", () => {

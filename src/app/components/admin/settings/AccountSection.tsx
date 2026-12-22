@@ -1,93 +1,106 @@
-import React, { useState } from "react";
-import { LogOut, Monitor, Moon, Sun } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { LogOutIcon, UploadIcon } from "@/app/components/icons";
 import type { NotificationPrefs } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useColorScheme, type ColorScheme } from "@/lib/colorScheme";
-import { InlineEdit } from "../../InlineEdit";
-import { SkeletonLines } from "../../Skeleton";
-import { Switch } from "../../Switch";
-import { ControlRow, DevBackendNotice, SettingsCard } from "./settingsShared";
+import { useIdentity, useProfile } from "@/lib/account/ProfileContext";
+import { avatarBlob } from "@/lib/account/avatarImage";
+import { nameFromEmail } from "@/lib/account/names";
+import { ROLE_LABEL as JOB_ROLE_LABEL, type JobRole } from "@/lib/onboarding/answers";
+import { ImageCropper } from "../../ImageCropper";
+import { PersonAvatar } from "../../PersonAvatar";
+import { MAX_UPLOAD_BYTES, readAndDownscale, rejectionMessage } from "../../imageUpload";
+import {
+  Button,
+  Field,
+  Input,
+  SegmentedControl,
+  Select,
+  SettingsCard,
+  SkeletonLines,
+  Stat,
+} from "../../primitives";
+import { DevBackendNotice, SettingRow, SwitchRow } from "./settingsShared";
+import { ChangeEmailModal, ChangePasswordModal } from "./SignInChanges";
+import { useSettingsToast } from "./settingsToast";
 
-const SCHEMES: Array<{ key: ColorScheme; label: string; Icon: typeof Sun; hint: string }> = [
-  { key: "system", label: "System", Icon: Monitor, hint: "Follow the OS preference" },
-  { key: "light", label: "Light", Icon: Sun, hint: "Always light chrome" },
-  { key: "dark", label: "Dark", Icon: Moon, hint: "Always dark chrome" },
+const SCHEMES: Array<{ id: ColorScheme; label: string }> = [
+  { id: "system", label: "System" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
 ];
 
-/** The one section every member can reach: their own profile, appearance,
- * notification preferences, and the way out. */
+const ACCESS_LABEL = { admin: "Admin", member: "Member" } as const;
+
+const JOB_ROLES = (Object.keys(JOB_ROLE_LABEL) as JobRole[]).map((value) => ({
+  value,
+  label: JOB_ROLE_LABEL[value],
+}));
+
+type Failed = (e: unknown, fallback: string) => void;
+
+/** Settings › Account (13:15649), the one section every member reaches:
+ * their profile (photo, name, role, then their access to this workspace),
+ * their email and password, then Preferences: the theme (per browser,
+ * PHASE-7 §9 D13) and the notification switches, then the way out. */
 export function AccountSection() {
   const { company, role, user, backend, signOut } = useAuth();
   const { scheme, setScheme } = useColorScheme();
+  const toast = useSettingsToast();
   const accountAvailable = stores.account.isAvailable() && user !== null;
-  const [error, setError] = useState<string | null>(null);
+  const failed: Failed = (e, fallback) =>
+    toast(e instanceof Error && e.message ? e.message : fallback);
+  // Profile saves go through Storage and PostgREST, whose messages are not
+  // written for people ("Bucket not found"): show the plain fallback and
+  // keep the detail in the console.
+  const profileFailed: Failed = (e, fallback) => {
+    console.error(fallback, e);
+    toast(fallback);
+  };
 
   return (
-    <div className="space-y-6">
-      {error && (
-        <p
-          role="alert"
-          className="px-4 py-3"
-          data-radius-card
-          style={{ background: "var(--danger-wash)", color: "var(--destructive)" }}
-        >
-          {error}
-        </p>
-      )}
-
-      <SettingsCard title="Profile">
-        <div
-          className="grid gap-x-6 gap-y-2"
-          style={{ gridTemplateColumns: "140px 1fr", fontSize: "var(--type-label-size)" }}
-        >
-          <span style={{ color: "var(--text-muted)" }}>Email</span>
-          <span style={{ color: "var(--text-primary)" }}>
-            {user?.email ?? "None (dev backend)"}
-          </span>
-          <span style={{ color: "var(--text-muted)" }}>Role</span>
-          <span className="capitalize" style={{ color: "var(--text-primary)" }}>
-            {role}
-          </span>
-          <span style={{ color: "var(--text-muted)" }}>Workspace</span>
-          <span style={{ color: "var(--text-primary)" }}>{company?.name ?? "—"}</span>
-          <span style={{ color: "var(--text-muted)" }}>Backend</span>
-          <span style={{ color: "var(--text-primary)" }}>
-            {backend === "supabase" ? "Supabase (live)" : "Local dev (browser storage)"}
-          </span>
-        </div>
-        {accountAvailable ? <DisplayNameRow onError={setError} /> : null}
-      </SettingsCard>
-
-      <SettingsCard
-        title="Appearance"
-        description="Applies to the SocialPaint chrome only. Template graphics and exports are identical in both modes."
-      >
-        <div className="grid grid-cols-3 gap-2">
-          {SCHEMES.map(({ key, label, Icon, hint }) => (
-            <button
-              key={key}
-              onClick={() => setScheme(key)}
-              title={hint}
-              aria-pressed={scheme === key}
-              className="sp-choice-tile flex flex-col items-center gap-1.5 py-3"
-              data-radius-card
-              style={{ fontSize: 12.5 }}
-            >
-              <Icon style={{ width: 16, height: 16 }} />
-              {label}
-            </button>
-          ))}
+    <div className="sp-st-section">
+      <SettingsCard title="Profile" layout="form">
+        <ProfileFields onFailed={profileFailed} />
+        <div className="sp-st-grid sp-st-grid--stats">
+          <Stat label="Workspace" value={company?.name ?? "None"} />
+          <Stat label="Workspace access" value={ACCESS_LABEL[role]} />
+          {/* A dev aid, on the local backend only (D11). */}
+          {backend !== "supabase" && <Stat label="Backend" value="Local dev (browser storage)" />}
         </div>
       </SettingsCard>
 
-      <SettingsCard
-        title="Notifications"
-        description="Preferences only for now. Email delivery isn't set up yet, so nothing sends either way. What you choose here is honored the day it is."
-      >
+      <SettingsCard title="Email and password" layout="rows">
         {accountAvailable ? (
-          <NotificationRows userId={user!.id} onError={setError} />
+          <SignInRows email={user!.email} />
+        ) : (
+          <DevBackendNotice>
+            Changing your email or password needs the Supabase backend with auth enabled. This dev
+            backend has no accounts.
+          </DevBackendNotice>
+        )}
+      </SettingsCard>
+
+      {/* Preferences (43:3089): the theme, the one place it changes since
+          #288, then the notification switches, each a Setting row. */}
+      <SettingsCard title="Preferences" layout="rows">
+        <SettingRow
+          label="Theme"
+          control={(labelId) => (
+            <SegmentedControl
+              aria-labelledby={labelId}
+              className="sp-st-appearance"
+              options={SCHEMES}
+              selectedId={scheme}
+              onSelect={(id) => setScheme(id as ColorScheme)}
+            />
+          )}
+        />
+        {accountAvailable ? (
+          <NotificationRows userId={user!.id} isAdmin={role === "admin"} onFailed={failed} />
         ) : (
           <DevBackendNotice>
             Notification preferences need the Supabase backend with auth enabled. This dev backend
@@ -96,70 +109,283 @@ export function AccountSection() {
         )}
       </SettingsCard>
 
+      {/* The way out, here since the sidebar lost its button (13:15828). */}
       {signOut && (
-        <button onClick={() => void signOut()} className="sp-btn sp-btn-ghost">
-          <LogOut className="w-3.5 h-3.5" />
-          Sign out
-        </button>
+        <span>
+          <Button kind="neutral" icon={LogOutIcon} onClick={() => void signOut()}>
+            Sign out
+          </Button>
+        </span>
       )}
     </div>
   );
 }
 
-function DisplayNameRow({ onError }: { onError(msg: string | null): void }) {
-  const { user } = useAuth();
-  const [version, setVersion] = useState(0);
-  const nameState = useAsync<string | null>(
-    () => (user ? stores.account.getDisplayName(user.id) : Promise.resolve(null)),
-    [user, version],
-  );
-  if (!user) return null;
+/** The person's own part of Profile: the photo, then Name and Role two a
+ * row. Each saves as it changes, like Workspace details. */
+function ProfileFields({ onFailed }: { onFailed: Failed }) {
+  const { status, retry } = useProfile();
+  if (status === "loading") return <SkeletonLines lines={3} label="Loading your profile" />;
+  if (status === "error") {
+    return (
+      <p className="t-body-m sp-st-empty">
+        Couldn't load your profile.{" "}
+        <button type="button" onClick={retry} className="ui-reset ui-ring sp-st-show-all">
+          Try again
+        </button>
+      </p>
+    );
+  }
+  if (status !== "ready") return null;
   return (
-    <InlineEdit
-      label="Display name"
-      value={nameState.status === "ready" ? (nameState.data ?? "") : ""}
-      placeholder="Add a name"
-      ariaLabel="Edit display name"
-      maxLength={80}
-      disabled={nameState.status !== "ready"}
-      onSave={async (next) => {
-        onError(null);
-        try {
-          await stores.account.setDisplayName(user.id, next);
-          setVersion((v) => v + 1);
-        } catch (e) {
-          onError(e instanceof Error ? e.message : "Could not save your name.");
-          throw e;
-        }
-      }}
-    />
+    <>
+      <PhotoRow onFailed={onFailed} />
+      <div className="sp-st-grid">
+        <NameField onFailed={onFailed} />
+        <RoleField onFailed={onFailed} />
+      </div>
+    </>
   );
 }
 
-const PREF_ROWS: Array<{ key: keyof NotificationPrefs; title: string; description: string }> = [
-  {
-    key: "inviteAccepted",
-    title: "Invited members accepted",
-    description: "When someone you invited joins the workspace.",
-  },
-  {
-    key: "weeklyDigest",
-    title: "Weekly usage digest",
-    description: "A summary of opens and exports, once a week.",
-  },
-  {
-    key: "linkExpiring",
-    title: "Public link expiring soon",
-    description: "Before a link you created stops working.",
-  },
+/** The photo at 64 with Upload photo (Change photo once there is one) and
+ * Remove photo. A picked file is checked, downscaled and cropped round in the
+ * Image cropper, then stored as a 512 square. */
+function PhotoRow({ onFailed }: { onFailed: Failed }) {
+  const { profile, setAvatar, removeAvatar } = useProfile();
+  const { initials, name } = useIdentity();
+  const toast = useSettingsToast();
+  const input = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const hasPhoto = !!profile?.avatar;
+
+  const pick = async (file: File | undefined) => {
+    if (input.current) input.current.value = "";
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      toast(rejectionMessage("file-invalid-type"));
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast(rejectionMessage("file-too-large"));
+      return;
+    }
+    try {
+      setSource(await readAndDownscale(file));
+    } catch {
+      toast(rejectionMessage(undefined));
+    }
+  };
+
+  const save = async (cropped: string) => {
+    setSource(null);
+    setBusy(true);
+    try {
+      await setAvatar(await avatarBlob(cropped));
+    } catch (e) {
+      onFailed(e, "Could not save your photo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await removeAvatar();
+    } catch (e) {
+      onFailed(e, "Could not remove your photo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="sp-st-photo">
+      <PersonAvatar avatar={profile?.avatar} initials={initials} size="xl" label={name} />
+      <div className="sp-st-photo__actions">
+        <Button kind="neutral" icon={UploadIcon} busy={busy} onClick={() => input.current?.click()}>
+          {hasPhoto ? "Change photo" : "Upload photo"}
+        </Button>
+        {hasPhoto && (
+          <Button kind="ghost" disabled={busy} onClick={() => void remove()}>
+            Remove photo
+          </Button>
+        )}
+        <input
+          ref={input}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="sp-st-photo__file"
+          tabIndex={-1}
+          aria-hidden
+          onChange={(e) => void pick(e.target.files?.[0])}
+        />
+      </div>
+      {source &&
+        createPortal(
+          <ImageCropper
+            imageSrc={source}
+            aspect={1}
+            round
+            title="Crop your photo"
+            confirmLabel="Save photo"
+            onCancel={() => setSource(null)}
+            onCropComplete={(cropped) => void save(cropped)}
+          />,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/** Name: saves on blur or Enter, and Escape puts back the saved one. Empty
+ * is allowed: the app then names you from your email, which the placeholder
+ * shows. A sign-up copies the email's local part into the name, so that
+ * shows as empty too, the same rule as displayNameFor. */
+function NameField({ onFailed }: { onFailed: Failed }) {
+  const { user } = useAuth();
+  const { profile, setName } = useProfile();
+  const stored = profile?.name?.trim() ?? "";
+  const saved = user && stored === user.email.split("@")[0] ? "" : stored;
+  const [value, setValue] = useState(saved);
+  const [saving, setSaving] = useState(false);
+  // Follow a name saved elsewhere, but only when it changes: syncing on
+  // mount could undo what was typed before the effect ran.
+  const lastSaved = useRef(saved);
+  useEffect(() => {
+    if (lastSaved.current === saved) return;
+    lastSaved.current = saved;
+    setValue(saved);
+  }, [saved]);
+
+  // Escape blurs too; this tells that blur to put the saved name back.
+  const reverting = useRef(false);
+
+  const save = async () => {
+    const next = value.trim();
+    if (reverting.current || next === saved) {
+      reverting.current = false;
+      setValue(saved);
+      return;
+    }
+    setSaving(true);
+    try {
+      await setName(next);
+    } catch (e) {
+      setValue(saved);
+      onFailed(e, "Could not save your name.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Field label="Name">
+      <Input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={() => void save()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+          if (e.key === "Escape") {
+            reverting.current = true;
+            e.currentTarget.blur();
+          }
+        }}
+        placeholder={user ? nameFromEmail(user.email) : undefined}
+        maxLength={80}
+        disabled={saving}
+        autoComplete="name"
+      />
+    </Field>
+  );
+}
+
+/** Role: onboarding's "What is your role?", saved when it changes. */
+function RoleField({ onFailed }: { onFailed: Failed }) {
+  const { profile, setJobRole } = useProfile();
+  const [saving, setSaving] = useState(false);
+  const current = JOB_ROLES.some((r) => r.value === profile?.jobRole)
+    ? (profile!.jobRole as JobRole)
+    : undefined;
+
+  const save = async (next: JobRole) => {
+    if (next === current) return;
+    setSaving(true);
+    try {
+      await setJobRole(next);
+    } catch (e) {
+      onFailed(e, "Could not save your role.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Field label="Role">
+      <Select
+        ariaLabel="Role"
+        value={current}
+        options={JOB_ROLES}
+        placeholder="Choose your role"
+        disabled={saving}
+        onSelect={(r) => void save(r)}
+      />
+    </Field>
+  );
+}
+
+/** Email and password, each a Setting row whose button opens its dialog. */
+function SignInRows({ email }: { email: string }) {
+  const [open, setOpen] = useState<"email" | "password" | null>(null);
+  return (
+    <>
+      <SettingRow
+        label="Email"
+        control={() => (
+          <span className="sp-st-signin">
+            <span className="t-body-m sp-st-signin__value" title={email}>
+              {email}
+            </span>
+            <Button kind="neutral" size="sm" onClick={() => setOpen("email")}>
+              Change email
+            </Button>
+          </span>
+        )}
+      />
+      <SettingRow
+        label="Password"
+        control={() => (
+          <Button kind="neutral" size="sm" onClick={() => setOpen("password")}>
+            Change password
+          </Button>
+        )}
+      />
+      <ChangeEmailModal open={open === "email"} email={email} onClose={() => setOpen(null)} />
+      <ChangePasswordModal open={open === "password"} email={email} onClose={() => setOpen(null)} />
+    </>
+  );
+}
+
+const PREF_ROWS: Array<{ key: keyof NotificationPrefs; title: string; adminOnly?: boolean }> = [
+  // Only admins invite, so only they hear back (PHASE-7 §9 D10).
+  { key: "inviteAccepted", title: "Invited members accepted", adminOnly: true },
+  { key: "weeklyDigest", title: "Weekly usage digest" },
+  { key: "linkExpiring", title: "Public link expiring soon" },
 ];
 
+/** The three notification switches (13:15809). Preferences save and are
+ * honoured once email delivery ships; nothing sends yet (D10). */
 function NotificationRows({
   userId,
-  onError,
+  isAdmin,
+  onFailed,
 }: {
   userId: string;
-  onError(msg: string | null): void;
+  isAdmin: boolean;
+  onFailed: Failed;
 }) {
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -172,9 +398,9 @@ function NotificationRows({
   }
   if (state.status === "error") {
     return (
-      <p style={{ fontSize: "var(--type-label-size)", color: "var(--text-muted)" }}>
+      <p className="t-body-m sp-st-empty">
         We couldn't load your preferences.{" "}
-        <button onClick={state.retry} className="underline">
+        <button type="button" onClick={state.retry} className="ui-reset ui-ring sp-st-show-all">
           Try again
         </button>
       </p>
@@ -183,30 +409,23 @@ function NotificationRows({
   const prefs = state.data;
   const save = (patch: Partial<NotificationPrefs>) => {
     setBusy(true);
-    onError(null);
     void stores.account
       .setNotificationPrefs(userId, { ...prefs, ...patch })
       .then(() => setVersion((v) => v + 1))
-      .catch((e) => onError(e instanceof Error ? e.message : "Could not save that preference."))
+      .catch((e) => onFailed(e, "Could not save that preference."))
       .finally(() => setBusy(false));
   };
   return (
-    <div className="space-y-3">
-      {PREF_ROWS.map(({ key, title, description }) => (
-        <ControlRow
+    <>
+      {PREF_ROWS.filter((r) => isAdmin || !r.adminOnly).map(({ key, title }) => (
+        <SwitchRow
           key={key}
-          title={title}
-          description={description}
-          control={
-            <Switch
-              checked={prefs[key]}
-              disabled={busy}
-              onChange={(next) => save({ [key]: next })}
-              ariaLabel={title}
-            />
-          }
+          label={title}
+          checked={prefs[key]}
+          disabled={busy}
+          onChange={(next) => save({ [key]: next })}
         />
       ))}
-    </div>
+    </>
   );
 }

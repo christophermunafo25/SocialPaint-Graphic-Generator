@@ -1,13 +1,17 @@
 import React, {
+  createContext,
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
+  useContext,
 } from "react";
-import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import type { BlendMode, BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import { BLEND_MODES } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "./ErrorBoundary";
 import { useDataUrl } from "@/lib/render/useDataUrl";
 import { createCanvasMeasurer, fitText } from "@/lib/render/autoFit";
@@ -18,11 +22,36 @@ import {
   renderedText,
   type Rect,
 } from "@/lib/render/layout";
-import { resolveFieldStyle } from "@/lib/brand/resolveStyle";
-import { loadGoogleFonts, schemaFontUsage } from "@/lib/render/fonts";
+import {
+  enforceBackground,
+  enforceFieldPalette,
+  resolveFieldStyle,
+} from "@/lib/brand/resolveStyle";
+import {
+  ensureSchemaFontsLoaded,
+  fontUsageLoaded,
+  loadGoogleFonts,
+  schemaFontUsage,
+} from "@/lib/render/fonts";
 import { exportSchemaPng, renderSchemaBlob, type ExportOutcome } from "@/lib/render/exportPng";
-import { applyVariantToSchema, getVariant } from "@/lib/templates/variants";
+import { applyVariantToSchema, getVariant, hiddenFieldKeys } from "@/lib/templates/variants";
+import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emptyFields";
+import { memberValue } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
+import { gradientCss, radialGeometry } from "@/lib/render/gradient";
+import {
+  filterCss,
+  innerShadowFrames,
+  noiseEffects,
+  readEffects,
+  readStrokeAlign,
+} from "@/lib/render/effects";
+import { NOISE_TILE_CELLS, noiseLayerCss, noiseTileDataUrl } from "@/lib/render/noise";
+import { readVector } from "@/lib/render/vector";
+import { imageRectStyle, readImageRect } from "@/lib/render/imageRect";
+import type { CornerRadius, FieldEffect } from "@/lib/types";
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 export interface SchemaRendererHandle {
   /** Renders the canvas to PNG and hands it to the user. Records a
@@ -40,8 +69,13 @@ interface SchemaRendererProps {
   brandKit: BrandKit | null;
   /** Record open/download usage events (default true; builder previews pass false). */
   instrument?: boolean;
-  /** Optional overlay painted in canvas space (Template Builder field boxes). */
-  overlay?: React.ReactNode;
+  /** Optional overlay painted in canvas space (Creator field boxes).
+   * A function gets the layout's field rects (by field id, canvas px) and
+   * the live scale, for chrome that sits on laid-out fields and keeps its
+   * on-screen size (the chat's Missing markers). Never exported. */
+  overlay?:
+    | React.ReactNode
+    | ((ctx: { rects: ReadonlyMap<string, Rect>; scale: number }) => React.ReactNode);
   /** Layout warnings for the hosting page (e.g. text that can't fit at its
    * minimum size). Called whenever the layout pass re-runs. */
   onWarnings?(warnings: string[]): void;
@@ -53,7 +87,21 @@ interface SchemaRendererProps {
    * default look renders — a single-variant template is byte for byte the
    * pre-feature path. */
   variantId?: string | null;
+  /** What an empty member field does (render/emptyFields): "placeholder"
+   * (default) paints its placeholder, "hideOptional" leaves an empty
+   * optional field off, "chat" also paints nothing for an empty required
+   * one while keeping its slot. Layout and painting read the same mode, so
+   * measurement always agrees with what is painted and exported. */
+  emptyFields?: EmptyFieldsMode;
+  /** Previews only: paint every image from a copy no longer than this on its
+   * long side (render/useDataUrl, loadPreviewUrl). Gallery cards set it so a
+   * phone never decodes full-size photos and 2x Figma layers for a
+   * thumbnail. Never set on a renderer that exports. */
+  previewImageEdge?: number;
 }
+
+/** The renderer's preview cap, for the image fields below it. */
+const PreviewImageEdge = createContext<number | undefined>(undefined);
 
 /** Renders ANY TemplateSchema onto a live-scaled canvas sized from
  * schema.canvasWidth/Height, using the coordinate/scale/export technique
@@ -61,7 +109,17 @@ interface SchemaRendererProps {
  * changes is field content — positions and styling are locked in the schema. */
 export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererProps>(
   function SchemaRenderer(
-    { schema: source, values, brandKit, instrument = true, overlay, onWarnings, variantId },
+    {
+      schema: source,
+      values,
+      brandKit,
+      instrument = true,
+      overlay,
+      onWarnings,
+      variantId,
+      emptyFields = "placeholder",
+      previewImageEdge,
+    },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -73,7 +131,8 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
     /** The look actually painted, for the usage events — a stale id records
      * the default it fell back to, never the id that was asked for. */
     const renderedVariantId = getVariant(source, variantId)?.id;
-    const background = useDataUrl(schema.backgroundUrl || undefined);
+    const hiddenKeys = useMemo(() => hiddenFieldKeys(source, variantId), [source, variantId]);
+    const background = useDataUrl(schema.backgroundUrl || undefined, previewImageEdge);
     const backgroundDataUrl = background.dataUrl;
 
     // Live scale-to-fit, generalized from the reference's parentWidth/1440.
@@ -91,24 +150,41 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
       return () => observer.disconnect();
     }, [schema.canvasWidth, schema.canvasHeight]);
 
+    // Fixed-width fitting and the layout pass measure real glyphs, so every
+    // moment a face can land re-keys the measurer (fontsTick) and the layout
+    // re-runs with the real metrics instead of the fallback's.
+    const [fontsTick, setFontsTick] = useState(0);
+    const bumpFonts = useCallback(() => setFontsTick((t) => t + 1), []);
+
     // Best-effort load of every family the schema references (imported
     // Figma fonts and type-style-bound fonts included) so fields render in
-    // their designed typeface.
+    // their designed typeface — and re-measure once those exact faces have
+    // loaded. document.fonts.ready alone is not that moment: it can resolve
+    // before this schema's stylesheet has even been injected, and then
+    // nothing would ever measure again.
     useEffect(() => {
-      loadGoogleFonts(schemaFontUsage(schema, brandKit));
-    }, [schema, brandKit]);
-
-    // Fixed-width fitting and the layout pass measure real glyphs —
-    // re-render once webfonts finish loading so measurements switch from the
-    // fallback font's metrics.
-    const [fontsTick, setFontsReady] = useState(0);
-    useEffect(() => {
-      let mounted = true;
-      void document.fonts?.ready.then(() => mounted && setFontsReady(1));
+      let live = true;
+      const usage = schemaFontUsage(schema, brandKit);
+      loadGoogleFonts(usage);
+      void fontUsageLoaded(usage).then(() => live && bumpFonts());
       return () => {
-        mounted = false;
+        live = false;
       };
-    }, []);
+    }, [schema, brandKit, bumpFonts]);
+
+    // Any later face too: an uploaded brand font registered after mount, or
+    // a face the browser only fetched once the painted text asked for it.
+    useEffect(() => {
+      const fonts = document.fonts;
+      if (!fonts) return;
+      let live = true;
+      void fonts.ready.then(() => live && bumpFonts());
+      fonts.addEventListener?.("loadingdone", bumpFonts);
+      return () => {
+        live = false;
+        fonts.removeEventListener?.("loadingdone", bumpFonts);
+      };
+    }, [bumpFonts]);
 
     // THE layout pass: schema + values in, rects out. One measurer (and its
     // memo) per fonts generation — a webfont landing changes what the same
@@ -116,8 +192,8 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsTick deliberately busts the cache
     const measurer = useMemo(() => createCanvasMeasurer(), [fontsTick]);
     const layout = useMemo(
-      () => computeLayout(schema, values, brandKit, measurer),
-      [schema, values, brandKit, measurer],
+      () => computeLayout(schema, values, brandKit, measurer, { emptyFields, hiddenKeys }),
+      [schema, values, brandKit, measurer, emptyFields, hiddenKeys],
     );
 
     // Surface layout warnings (text at its floor that still overflows) to
@@ -133,7 +209,35 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
       }
     }, [instrument, schema.companyId, schema.id, renderedVariantId]);
 
+    // Exports rasterize the DOM as committed, so the layout must have been
+    // measured with the loaded faces first. settleLayout waits for them,
+    // re-keys the measurer, and resolves after React commits that pass and
+    // the browser paints it. Same faces measure the same, so a canvas that
+    // was already right re-renders identically.
+    const commitWaiters = useRef<Array<() => void>>([]);
+    useEffect(() => {
+      for (const resolve of commitWaiters.current.splice(0)) resolve();
+    }, [layout]);
+    // An export still waiting when the canvas unmounts must not hang; it
+    // proceeds to its "Canvas not mounted" error instead.
+    useEffect(
+      () => () => {
+        for (const resolve of commitWaiters.current.splice(0)) resolve();
+      },
+      [],
+    );
+    const settleLayout = useCallback(async () => {
+      await ensureSchemaFontsLoaded(schema, brandKit);
+      await new Promise<void>((resolve) => {
+        commitWaiters.current.push(resolve);
+        bumpFonts();
+      });
+      await nextFrame();
+      await nextFrame();
+    }, [schema, brandKit, bumpFonts]);
+
     const exportPng = useCallback(async () => {
+      await settleLayout();
       if (!canvasRef.current) throw new Error("Canvas not mounted");
       const outcome = await exportSchemaPng(schema, canvasRef.current, brandKit);
       // A dismissed share sheet produced no graphic — don't count it.
@@ -147,21 +251,31 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
         );
       }
       return outcome;
-    }, [schema, instrument, brandKit, renderedVariantId]);
+    }, [schema, instrument, brandKit, renderedVariantId, settleLayout]);
 
     const renderBlob = useCallback(async () => {
+      await settleLayout();
       if (!canvasRef.current) throw new Error("Canvas not mounted");
       return renderSchemaBlob(schema, canvasRef.current, brandKit);
-    }, [schema, brandKit]);
+    }, [schema, brandKit, settleLayout]);
 
     useImperativeHandle(ref, () => ({ exportPng, renderBlob }), [exportPng, renderBlob]);
 
-    return (
+    // Canvas effects: an inner shadow and noise. Other types don't apply to
+    // the canvas and are ignored.
+    const canvasEffects = useMemo(() => readEffects(schema.canvasEffects), [schema.canvasEffects]);
+    const canvasInner = innerShadowFrames(canvasEffects);
+    const canvasNoise = noiseLayerCss(noiseEffects(canvasEffects));
+
+    const tree = (
       <div
         ref={containerRef}
         className="relative w-full overflow-hidden"
         style={{
           aspectRatio: `${schema.canvasWidth} / ${schema.canvasHeight}`,
+          // A field with no letter-spacing of its own tracks at 0, never at
+          // the interface tracking of the element the graphic sits in.
+          letterSpacing: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -184,7 +298,10 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
               height: schema.canvasHeight,
               position: "relative",
               overflow: "hidden",
-              background: schemaBackgroundCss(schema),
+              // Its own stacking context, so canvas noise (and any field's
+              // zIndex) stays under the builder and Generate overlays.
+              isolation: "isolate",
+              background: schemaBackgroundCss(schema, brandKit),
             }}
           >
             {schema.backgroundUrl && !backgroundDataUrl && (
@@ -209,24 +326,54 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
                 }}
               />
             )}
-            {schema.fields.map((field) => (
-              <FieldBox
-                key={field.id}
-                field={field}
-                value={values[field.fieldKey]}
-                brandKit={brandKit}
-                templateId={schema.id}
-                rect={layout.fieldRects.get(field.id)}
-                fontSize={layout.fontSizes.get(field.id)}
-              />
-            ))}
+            {canvasInner.length > 0 && (
+              // Under every field: a frame's inner shadow insets its fill.
+              <div style={{ ...overlayBase, overflow: "hidden" }}>
+                {canvasInner.map((frame, i) => (
+                  <div key={i} style={frame} />
+                ))}
+              </div>
+            )}
+            {schema.fields.map((field) => {
+              // A joined line's value is its filled entries, joined.
+              const value = memberValue(field, values);
+              // Left off (an empty optional field) or, in a chat, an empty
+              // required one: nothing reaches the canvas or the export.
+              if (
+                isLeftOff(field, value, emptyFields) ||
+                paintsNothing(field, value, emptyFields)
+              ) {
+                return null;
+              }
+              return (
+                <FieldBox
+                  key={field.id}
+                  field={field}
+                  value={value}
+                  brandKit={brandKit}
+                  templateId={schema.id}
+                  rect={layout.fieldRects.get(field.id)}
+                  fontSize={layout.fontSizes.get(field.id)}
+                  text={layout.texts.get(field.id)}
+                />
+              );
+            })}
+            {canvasNoise && (
+              // Over every field, as a Figma frame's noise is.
+              <div style={{ ...overlayBase, ...canvasNoise, zIndex: CANVAS_NOISE_Z }} />
+            )}
           </div>
           {overlay && (
-            <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>{overlay}</div>
+            <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+              {typeof overlay === "function"
+                ? overlay({ rects: layout.fieldRects, scale })
+                : overlay}
+            </div>
           )}
         </div>
       </div>
     );
+    return <PreviewImageEdge.Provider value={previewImageEdge}>{tree}</PreviewImageEdge.Provider>;
   },
 );
 
@@ -271,7 +418,21 @@ function boxStyle(field: TemplateField, rect?: Rect): React.CSSProperties {
     // Canvas layer order. Fields array order is the member FORM order; paint
     // order is zIndex (ties fall back to DOM order = form order).
     zIndex: field.zIndex ?? 0,
+    // Blend mode (J44) sits here, not on the content: a z-indexed box is its
+    // own stacking context, so a mode set inside it would blend with
+    // nothing. Here it mixes with everything below it on the canvas, which
+    // isolates itself so nothing outside the graphic joins in.
+    mixBlendMode: blendModeCss(field.blendMode),
   };
+}
+
+/** The CSS mix-blend-mode for a field's blend mode, or undefined at Normal.
+ * Stored values are read, not trusted: anything outside the five is
+ * Normal. Shared with the builder's interaction boxes. */
+export function blendModeCss(mode: unknown): React.CSSProperties["mixBlendMode"] {
+  return typeof mode === "string" && (BLEND_MODES as readonly string[]).includes(mode)
+    ? (mode as BlendMode)
+    : undefined;
 }
 
 /** Appearance base for a field's content: fills the positioning parent (the
@@ -293,22 +454,18 @@ function contentBaseStyle(field: TemplateField): React.CSSProperties {
   };
 }
 
-/** CSS linear-gradient from the shared gradient shape. */
-export function gradientCss(g: {
-  angle: number;
-  stops: Array<{ position: number; color: string }>;
-}): string {
-  return `linear-gradient(${g.angle}deg, ${g.stops
-    .map((s) => `${s.color} ${Math.round(s.position * 100)}%`)
-    .join(", ")})`;
-}
+/** CSS for the shared gradient shape, linear or radial
+ * (src/lib/render/gradient.ts). Re-exported for the builder's previews. */
+export { gradientCss };
 
 /** Canvas base fill: gradient → color → white. A background image (rendered
  * as an <img> above this) still wins visually. Shared with the builder's
  * edit canvas so every surface paints the same base. */
 export function schemaBackgroundCss(
-  schema: Pick<TemplateSchema, "backgroundColor" | "backgroundGradient">,
+  source: Pick<TemplateSchema, "backgroundColor" | "backgroundGradient">,
+  brandKit: BrandKit | null = null,
 ): string {
+  const schema = enforceBackground(source, brandKit);
   const g = schema.backgroundGradient;
   if (g?.stops.length) return gradientCss(g);
   return schema.backgroundColor || "#ffffff";
@@ -349,6 +506,9 @@ interface FieldBoxProps {
   /** Text size from the layout pass (reflects shrinkToFit). Absent → the
    * field computes its own, renderer-identical. */
   fontSize?: number;
+  /** The string the layout pass measured (member text may keep its last two
+   * words together). Absent → renderedText, as the host has no pass. */
+  text?: string;
 }
 
 /** Positioning wrapper (boxStyle) around the field's visual content. The
@@ -363,6 +523,7 @@ export function FieldBox({
   brandKit,
   rect,
   fontSize,
+  text,
   templateId,
 }: FieldBoxProps & { templateId?: string }) {
   return (
@@ -373,7 +534,13 @@ export function FieldBox({
         resetKeys={[field, value]}
         fallback={() => <FieldCrashFallback width={field.width} height={field.height} />}
       >
-        <FieldBoxContent field={field} value={value} brandKit={brandKit} fontSize={fontSize} />
+        <FieldBoxContent
+          field={field}
+          value={value}
+          brandKit={brandKit}
+          fontSize={fontSize}
+          text={text}
+        />
       </ErrorBoundary>
     </div>
   );
@@ -383,11 +550,23 @@ export function FieldBox({
  * parent sized to field.width × field.height. The builder hosts this inside
  * its screen-space interaction boxes so content moves with the box during
  * drags — no second source of truth, no catch-up jump on release. */
-export function FieldBoxContent({ field, value, brandKit, fontSize }: FieldBoxProps) {
+export function FieldBoxContent({
+  field: authored,
+  value,
+  brandKit,
+  fontSize,
+  text,
+}: FieldBoxProps) {
+  // Every colour the field paints held to the palette when the brand forbids
+  // off-palette colour; the field itself otherwise.
+  const field = useMemo(() => enforceFieldPalette(authored, brandKit), [authored, brandKit]);
   // Static elements carry their own fixed content — member values never apply.
   const effective = field.static ? field.staticValue : value;
   if (field.type === "shape") {
     return <ShapeFieldBox field={field} />;
+  }
+  if (field.type === "icon") {
+    return <IconFieldBox field={field} />;
   }
   if (field.type === "image") {
     // A member image field previews its designed artwork until a value
@@ -395,7 +574,67 @@ export function FieldBoxContent({ field, value, brandKit, fontSize }: FieldBoxPr
     // keeps an imported full-bleed photo visible after Fixed is turned off.
     return <ImageFieldBox field={field} value={effective || field.staticValue} />;
   }
-  return <TextFieldBox field={field} value={effective} brandKit={brandKit} fontSize={fontSize} />;
+  return (
+    <TextFieldBox
+      field={field}
+      value={effective}
+      brandKit={brandKit}
+      fontSize={fontSize}
+      text={text}
+    />
+  );
+}
+
+/** Above any field's zIndex: canvas noise covers the whole graphic. */
+const CANVAS_NOISE_Z = 2147483000;
+
+/** An absolutely placed layer filling its parent, never hit-testable. */
+const overlayBase: React.CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  pointerEvents: "none",
+};
+
+/** Inner shadows and noise drawn over a box-shaped element's content,
+ * clipped to its corner radius. Null when there is neither.
+ *
+ * An inner shadow's frame with no blur has no filter of its own, so it is
+ * a plain positioned layer, and Safari before 26 drew it whole, outside the
+ * box, when the element above it carried a drop shadow or a blur, as a rect
+ * shape does (WebKit bug 219520, the fault WRAPPED_IMAGE_BOX answers for a
+ * photo). An overlay that holds such a frame is its own stacking context,
+ * so the frame paints inside this layer, which clips. A blurred frame is
+ * clipped when its own filter is applied and needs nothing. */
+function BoxOverlay({ effects, radius }: { effects: FieldEffect[]; radius?: CornerRadius }) {
+  const frames = innerShadowFrames(effects, radius);
+  const noise = noiseLayerCss(noiseEffects(effects));
+  if (!frames.length && !noise) return null;
+  const r = radius ? `${radius.tl}px ${radius.tr}px ${radius.br}px ${radius.bl}px` : undefined;
+  const holdsPlainFrame = frames.some((frame) => frame.filter === undefined);
+  return (
+    <div
+      style={{
+        ...overlayBase,
+        overflow: "hidden",
+        ...(holdsPlainFrame ? { isolation: "isolate" } : {}),
+        borderRadius: r,
+        ...(noise ?? {}),
+      }}
+    >
+      {frames.map((frame, i) => (
+        <div key={i} style={frame} />
+      ))}
+    </div>
+  );
+}
+
+/** An id unique to this rendered element, for the defs an inline SVG
+ * references. The same template often renders several times on one page
+ * (the builder's look strip, gallery thumbnails); a url(#id) resolves to
+ * the first match in the document, so a per-field id would paint another
+ * look's gradient, or nothing when that copy is hidden. */
+function useSvgId(): string {
+  return useId().replace(/[^\w-]/g, "");
 }
 
 /** 5-point star, unit square. */
@@ -403,35 +642,65 @@ const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
 
 /** Decorative shape: fill = gradient → hex. Rects render
  * as plain divs (corner radius applies); ellipse/triangle/star render as
- * inline SVG so gradients survive the PNG export. Strokes are INNER strokes
- * (the painted size never exceeds the box): rects use a border-box border;
- * SVG shapes double the stroke width and clip to their own geometry, which
- * leaves exactly strokeWidthPx inside the edge. The viewBox is the field's
- * real size, so the stroke stays uniform at any aspect ratio. */
+ * inline SVG so gradients survive the PNG export. The viewBox is the field's
+ * real size, so the stroke stays uniform at any aspect ratio.
+ *
+ * Strokes sit where strokeAlign says, inside by default (the painted size
+ * never exceeds the box). Rects: inside is a border-box border; center and
+ * outside are an outline offset to straddle or hug the edge, which grows
+ * the corner radius outward exactly as those strokes do. SVG shapes: inside
+ * doubles the stroke and clips it to the shape; center draws it unclipped;
+ * outside doubles it and masks the shape's interior away. Center and
+ * outside paint beyond the box without moving it. */
 function ShapeFieldBox({ field }: { field: TemplateField }) {
+  const uid = useSvgId();
   const kind = field.shape ?? "rect";
   const stroke = field.strokeColor;
   const strokeW = stroke ? Math.max(1, field.strokeWidthPx ?? 1) : 0;
+  const align = readStrokeAlign(field.strokeAlign);
+  const effects = readEffects(field.effects);
   // Palette shapes always carry a colorHex; only a stroke-only import leaves
   // it unset, and there the outline IS the artwork — no default grey fill.
   const solid = field.colorHex ?? (stroke ? "transparent" : DEFAULT_FILL_HEX);
   const g = field.textGradient?.stops.length ? field.textGradient : undefined;
 
   if (kind === "rect") {
+    // Center and outside strokes are one outline, offset so it straddles or
+    // hugs the edge; it follows the corner radius outward and paints in a
+    // single pass, so there is no seam between two halves.
+    let stroked: React.CSSProperties = {};
+    if (stroke && align === "inside") {
+      stroked = { boxSizing: "border-box", border: `${strokeW}px solid ${stroke}` };
+    } else if (stroke) {
+      stroked = {
+        outline: `${strokeW}px solid ${stroke}`,
+        outlineOffset: align === "center" ? `${-strokeW / 2}px` : "0px",
+      };
+    }
+    // Drop shadows and blur are the filter; inner shadows and noise
+    // overlay the fill inside its corners.
+    const radius = cornerRadiusCss(field);
+    const rectFilter = filterCss(effects);
     return (
       <div
         style={{
           ...contentBaseStyle(field),
           background: g ? gradientCss(g) : solid,
-          borderRadius: cornerRadiusCss(field),
-          ...(stroke ? { boxSizing: "border-box", border: `${strokeW}px solid ${stroke}` } : {}),
+          borderRadius: radius,
+          ...stroked,
+          ...(rectFilter ? { filter: rectFilter } : {}),
+          ...(effects.length ? { position: "relative" } : {}),
         }}
-      />
+      >
+        {effects.length > 0 && <BoxOverlay effects={effects} radius={field.cornerRadius} />}
+      </div>
     );
   }
 
-  const gradId = `sp-shape-grad-${field.id}`;
-  const clipId = `sp-shape-clip-${field.id}`;
+  const gradId = `sp-shape-grad-${uid}`;
+  const clipId = `sp-shape-clip-${uid}`;
+  const maskId = `sp-shape-mask-${uid}`;
+  const noiseId = `sp-shape-noise-${uid}`;
   const paint = g ? `url(#${gradId})` : solid;
   const w = field.width;
   const h = field.height;
@@ -458,42 +727,258 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
             .join(" ");
     return <polygon points={points} {...(extra as React.SVGProps<SVGPolygonElement>)} />;
   };
+  // A stroke that sits outside the box needs the SVG to paint past its
+  // viewport; inside strokes keep today's clipped root.
+  const beyond = Boolean(stroke) && align !== "inside";
+  let strokeEl: React.ReactNode = null;
+  if (stroke && align === "inside") {
+    strokeEl = shapeEl({
+      fill: "none",
+      stroke,
+      strokeWidth: strokeW * 2,
+      clipPath: `url(#${clipId})`,
+    });
+  } else if (stroke && align === "center") {
+    strokeEl = shapeEl({ fill: "none", stroke, strokeWidth: strokeW });
+  } else if (stroke) {
+    strokeEl = shapeEl({ fill: "none", stroke, strokeWidth: strokeW * 2, mask: `url(#${maskId})` });
+  }
+  // Drop shadows follow the shape's alpha; the blur follows them. Inner
+  // shadows don't apply to these shapes.
+  const svgFilter = filterCss(effects);
+  const noise = noiseEffects(effects);
   return (
-    <div style={contentBaseStyle(field)}>
-      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "100%", display: "block" }}>
+    <div style={{ ...contentBaseStyle(field), ...(svgFilter ? { filter: svgFilter } : {}) }}>
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "block",
+          ...(beyond ? { overflow: "visible" } : {}),
+        }}
+      >
         <defs>
-          {g && (
-            <linearGradient
-              id={gradId}
-              gradientTransform={`rotate(${(((g.angle - 90) % 360) + 360) % 360}, 0.5, 0.5)`}
+          {g && <GradientDef id={gradId} gradient={g} />}
+          {stroke && align === "inside" && <clipPath id={clipId}>{shapeEl()}</clipPath>}
+          {stroke && align === "outside" && (
+            // The mask reaches as far as a mitered corner can (miter limit
+            // 4, at twice the stroke width), so sharp tips keep their points.
+            <mask
+              id={maskId}
+              maskUnits="userSpaceOnUse"
+              x={-strokeW * 8}
+              y={-strokeW * 8}
+              width={w + strokeW * 16}
+              height={h + strokeW * 16}
             >
-              {g.stops.map((s, i) => (
-                <stop key={i} offset={`${Math.round(s.position * 100)}%`} stopColor={s.color} />
-              ))}
-            </linearGradient>
+              <rect
+                x={-strokeW * 8}
+                y={-strokeW * 8}
+                width={w + strokeW * 16}
+                height={h + strokeW * 16}
+                fill="white"
+              />
+              {shapeEl({ fill: "black" })}
+            </mask>
           )}
-          {stroke && <clipPath id={clipId}>{shapeEl()}</clipPath>}
+          {noise.map((n, i) => {
+            const tile = NOISE_TILE_CELLS * n.size;
+            return (
+              <pattern
+                key={i}
+                id={`${noiseId}-${i}`}
+                patternUnits="userSpaceOnUse"
+                width={tile}
+                height={tile}
+              >
+                <image
+                  href={noiseTileDataUrl(n)}
+                  width={tile}
+                  height={tile}
+                  preserveAspectRatio="none"
+                  style={{ imageRendering: "pixelated" }}
+                />
+              </pattern>
+            );
+          })}
         </defs>
         {shapeEl({ fill: paint })}
-        {stroke &&
-          shapeEl({
-            fill: "none",
-            stroke,
-            strokeWidth: strokeW * 2,
-            clipPath: `url(#${clipId})`,
-          })}
+        {noise.map((_, i) => (
+          <React.Fragment key={i}>{shapeEl({ fill: `url(#${noiseId}-${i})` })}</React.Fragment>
+        ))}
+        {strokeEl}
       </svg>
     </div>
   );
 }
 
-function TextFieldBox({ field, value, brandKit, fontSize: layoutFontSize }: FieldBoxProps) {
+/** The gradient defs a shape or icon paints with: linear rotated about the
+ * centre, or radial (gradientCss's two kinds). The gradient's box is the
+ * bounding box of whatever it fills. */
+function GradientDef({
+  id,
+  gradient,
+}: {
+  id: string;
+  gradient: NonNullable<TemplateField["textGradient"]>;
+}) {
+  const stops = gradient.stops.map((s, i) => (
+    <stop key={i} offset={`${Math.round(s.position * 100)}%`} stopColor={s.color} />
+  ));
+  return gradient.kind === "radial" ? (
+    <RadialGradientDef id={id} gradient={gradient}>
+      {stops}
+    </RadialGradientDef>
+  ) : (
+    <linearGradient
+      id={id}
+      gradientTransform={`rotate(${(((gradient.angle - 90) % 360) + 360) % 360}, 0.5, 0.5)`}
+    >
+      {stops}
+    </linearGradient>
+  );
+}
+
+/** Icon: vector artwork fitted inside the box with its aspect ratio kept
+ * (contain, centred), in the field's color. Fill paths are filled, stroke
+ * paths are drawn with the vector's line style; a path's own color wins
+ * (multi-color art such as a logo). A gradient or grain paints a rect over
+ * the whole art and is masked to the paths, so a gradient runs across the
+ * icon rather than restarting in each path; it paints after the paths that
+ * carry their own color. Drop shadows and blur are the filter, as for
+ * shapes; inner shadows don't apply. */
+function IconFieldBox({ field }: { field: TemplateField }) {
+  const uid = useSvgId();
+  const vector = readVector(field.vector);
+  const effects = readEffects(field.effects);
+  const filter = filterCss(effects);
+  const base = { ...contentBaseStyle(field), ...(filter ? { filter } : {}) };
+  if (!vector) return <div style={base} />;
+  const [minX, minY, vw, vh] = vector.viewBox;
+  const sw = vector.stroke?.width ?? 1;
+  const color = field.colorHex ?? DEFAULT_FILL_HEX;
+  const g = field.textGradient?.stops.length ? field.textGradient : undefined;
+  const noise = noiseEffects(effects);
+  const gradId = `sp-icon-grad-${uid}`;
+  const ownMaskId = `sp-icon-mask-${uid}`;
+  const artMaskId = `sp-icon-art-${uid}`;
+  const noiseId = `sp-icon-noise-${uid}`;
+  // Room for lines drawn on the viewBox edge.
+  const pad = sw;
+  const area = { x: minX - pad, y: minY - pad, width: vw + pad * 2, height: vh + pad * 2 };
+  const draw = (p: (typeof vector.paths)[number], i: number, paint: string) =>
+    p.paint === "stroke" ? (
+      <path
+        key={i}
+        d={p.d}
+        fill="none"
+        stroke={paint}
+        strokeWidth={sw}
+        strokeLinecap={vector.stroke?.cap ?? "butt"}
+        strokeLinejoin={vector.stroke?.join ?? "miter"}
+      />
+    ) : (
+      <path key={i} d={p.d} fill={paint} fillRule={p.fillRule ?? "nonzero"} />
+    );
+  const fieldPaths = vector.paths.filter((p) => !p.colorHex);
+  return (
+    <div style={base}>
+      <svg
+        viewBox={`${minX} ${minY} ${vw} ${vh}`}
+        preserveAspectRatio="xMidYMid meet"
+        style={{ width: "100%", height: "100%", display: "block", overflow: "visible" }}
+      >
+        <defs>
+          {g && <GradientDef id={gradId} gradient={g} />}
+          {g && (
+            <mask id={ownMaskId} maskUnits="userSpaceOnUse" {...area}>
+              {fieldPaths.map((p, i) => draw(p, i, "white"))}
+            </mask>
+          )}
+          {noise.length > 0 && (
+            <mask id={artMaskId} maskUnits="userSpaceOnUse" {...area}>
+              {vector.paths.map((p, i) => draw(p, i, "white"))}
+            </mask>
+          )}
+          {noise.map((n, i) => {
+            // The tile is n.size canvas px per cell; user units here are the
+            // viewBox's, scaled by the meet fit.
+            const fit = Math.min(field.width / vw, field.height / vh) || 1;
+            const tile = (NOISE_TILE_CELLS * n.size) / fit;
+            return (
+              <pattern
+                key={i}
+                id={`${noiseId}-${i}`}
+                patternUnits="userSpaceOnUse"
+                width={tile}
+                height={tile}
+              >
+                <image
+                  href={noiseTileDataUrl(n)}
+                  width={tile}
+                  height={tile}
+                  preserveAspectRatio="none"
+                  style={{ imageRendering: "pixelated" }}
+                />
+              </pattern>
+            );
+          })}
+        </defs>
+        {vector.paths.map((p, i) =>
+          p.colorHex ? draw(p, i, p.colorHex) : g ? null : draw(p, i, color),
+        )}
+        {g && <rect {...area} fill={`url(#${gradId})`} mask={`url(#${ownMaskId})`} />}
+        {noise.map((_, i) => (
+          <rect key={i} {...area} fill={`url(#${noiseId}-${i})`} mask={`url(#${artMaskId})`} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/** An SVG radial gradient matching gradientCss's radial output: centred on
+ * `center`, its ellipse `radius` fractions of the box wide and tall. The
+ * gradient's own box is the shape's bounding box, so a unit circle scaled
+ * by the radii about the centre is that ellipse. */
+function RadialGradientDef({
+  id,
+  gradient,
+  children,
+}: {
+  id: string;
+  gradient: NonNullable<TemplateField["textGradient"]>;
+  children: React.ReactNode;
+}) {
+  const { cx, cy, rx, ry } = radialGeometry(gradient);
+  return (
+    <radialGradient
+      id={id}
+      cx={cx}
+      cy={cy}
+      r={1}
+      gradientTransform={`translate(${cx} ${cy}) scale(${rx} ${ry}) translate(${-cx} ${-cy})`}
+    >
+      {children}
+    </radialGradient>
+  );
+}
+
+function TextFieldBox({
+  field,
+  value,
+  brandKit,
+  fontSize: layoutFontSize,
+  text: layoutText,
+}: FieldBoxProps) {
   // Brand rules engine: properties defined by the bound type style win.
   const style = resolveFieldStyle(field, brandKit);
   // Fixed elements ARE the graphic: their content (falling back to the label)
   // always paints at full strength — the dimmed treatment is only for
   // placeholders a member has yet to fill.
-  const text = renderedText(field, value);
+  // The layout pass's string when it ran, so painting and measuring share
+  // one string (member text may keep its last two words together).
+  const text = layoutText ?? renderedText(field, value);
   const atFullStrength = Boolean(value) || Boolean(field.static);
   // The layout pass owns the size when it ran (identical math, plus
   // shrinkToFit for grouped stacks); the inline computation remains for
@@ -541,6 +1026,35 @@ function TextFieldBox({ field, value, brandKit, fontSize: layoutFontSize }: Fiel
         justifyContent: justify,
       }
     : null;
+  // Drop shadows and blur follow the glyphs (and the plate, when there is
+  // one); inner shadows don't apply to text.
+  const effects = readEffects(field.effects);
+  const textFilter = filterCss(effects);
+  const textNoise = noiseLayerCss(noiseEffects(effects));
+  const textColor = resolveColor(style.colorKey, style.colorHex, brandKit);
+  const gradient = style.textGradient?.stops.length ? gradientCss(style.textGradient) : null;
+  // A gradient, grain, or both, painted as backgrounds clipped to the
+  // glyphs; the grain layers over the fill, the fill is the last layer.
+  let glyphFill: React.CSSProperties = {};
+  if (textNoise) {
+    glyphFill = {
+      backgroundImage: `${textNoise.backgroundImage}, ${
+        gradient ?? `linear-gradient(${textColor}, ${textColor})`
+      }`,
+      backgroundSize: `${textNoise.backgroundSize}, 100% 100%`,
+      imageRendering: "pixelated",
+      WebkitBackgroundClip: "text",
+      backgroundClip: "text",
+      color: "transparent",
+    };
+  } else if (gradient) {
+    glyphFill = {
+      backgroundImage: gradient,
+      WebkitBackgroundClip: "text",
+      backgroundClip: "text",
+      color: "transparent",
+    };
+  }
   const content = (
     <p
       style={{
@@ -551,18 +1065,9 @@ function TextFieldBox({ field, value, brandKit, fontSize: layoutFontSize }: Fiel
         fontStyle: style.fontStyle,
         fontStretch: style.fontStretch,
         fontSize,
-        color: resolveColor(style.colorKey, style.colorHex, brandKit),
+        color: textColor,
         opacity: atFullStrength ? 1 : 0.55, // placeholder shows the real styling, dimmed
-        ...(style.textGradient?.stops.length
-          ? {
-              backgroundImage: `linear-gradient(${style.textGradient.angle}deg, ${style.textGradient.stops
-                .map((s) => `${s.color} ${Math.round(s.position * 100)}%`)
-                .join(", ")})`,
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              color: "transparent",
-            }
-          : {}),
+        ...glyphFill,
         textAlign: field.align ?? "left",
         textTransform: style.uppercase ? "uppercase" : undefined,
         letterSpacing: style.letterSpacingPx ? `${style.letterSpacingPx}px` : undefined,
@@ -583,12 +1088,27 @@ function TextFieldBox({ field, value, brandKit, fontSize: layoutFontSize }: Fiel
         display: "flex",
         alignItems,
         justifyContent: justify,
+        ...(textFilter ? { filter: textFilter } : {}),
       }}
     >
       {plateStyle ? <div style={plateStyle}>{content}</div> : content}
     </div>
   );
 }
+
+/** An image field's clipping box when an effects wrapper holds it. It is its
+ * own stacking context so that a cropped image, which is positioned and so
+ * a layer of its own, paints inside the box's layer. Safari before 26 stops
+ * clipping the layers it paints straight from an element whose filter moves
+ * pixels (the wrapper's drop shadow or blur), and drew the crop whole, over
+ * the frame and its corners (WebKit bug 219520). An inner shadow's frame
+ * with no blur is such a layer too; BoxOverlay keeps that one in. */
+const WRAPPED_IMAGE_BOX: React.CSSProperties = {
+  width: "100%",
+  height: "100%",
+  position: "relative",
+  isolation: "isolate",
+};
 
 function ImageFieldBox({ field, value }: { field: TemplateField; value: string | undefined }) {
   // EVERY image the canvas paints has to be a data URL before toPng runs.
@@ -597,12 +1117,13 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
   // so a raw Storage URL here exports as a hole in an otherwise fine
   // graphic, with a success message. Admin artwork arrives as a URL; member
   // uploads are already data URLs and pass straight through.
-  const image = useDataUrl(value || undefined);
+  const previewEdge = useContext(PreviewImageEdge);
+  const image = useDataUrl(value || undefined, previewEdge);
   // The alpha mask rides the same data-URL pipeline as the image itself —
   // html-to-image can no more fetch a remote mask than a remote photo. While
   // the field paints an image, a loading/failed mask gates the export too:
   // exporting the photo unmasked would be the wrong shape, silently.
-  const mask = useDataUrl(field.maskUrl || undefined);
+  const mask = useDataUrl(field.maskUrl || undefined, previewEdge);
   const status = !value
     ? undefined
     : image.failed || (field.maskUrl ? mask.failed : false)
@@ -620,12 +1141,20 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
         maskRepeat: "no-repeat",
       }
     : {};
-  return (
+  // With effects, opacity and flip move to a wrapper outside the clipped,
+  // masked box, so drop shadows and blur (on the wrapper) follow the mask's
+  // shape instead of being cut off by it; inner shadows and noise overlay
+  // the photo inside the mask. Without effects the markup is today's.
+  const effects = readEffects(field.effects);
+  // A crop places the image at its own rect inside the box; the box still
+  // clips it, with its corners and mask.
+  const rect = readImageRect(field.imageRect);
+  const box = (
     <div
       data-image-status={status}
       data-field-label={field.label}
       style={{
-        ...contentBaseStyle(field),
+        ...(effects.length ? WRAPPED_IMAGE_BOX : contentBaseStyle(field)),
         overflow: "hidden",
         borderRadius: cornerRadiusCss(field),
         display: "flex",
@@ -634,13 +1163,19 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
         background: value ? undefined : "rgba(0,0,0,0.06)",
         border: value ? undefined : "1.5px dashed rgba(0,0,0,0.25)",
         ...maskStyle,
+        ...(rect ? { position: "relative" } : {}),
       }}
     >
       {image.dataUrl ? (
         <img
           src={image.dataUrl}
           alt={field.label}
-          style={{ width: "100%", height: "100%", objectFit: field.objectFit ?? "cover" }}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: field.objectFit ?? "cover",
+            ...(rect ? imageRectStyle(rect) : {}),
+          }}
         />
       ) : value ? null : ( // the export gate above will wait or refuse on the marker. // In flight, or gone. Either way there is nothing to paint yet, and
         <span
@@ -653,6 +1188,14 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
           {field.label}
         </span>
       )}
+      {effects.length > 0 && <BoxOverlay effects={effects} radius={field.cornerRadius} />}
+    </div>
+  );
+  if (!effects.length) return box;
+  const imageFilter = filterCss(effects);
+  return (
+    <div style={{ ...contentBaseStyle(field), ...(imageFilter ? { filter: imageFilter } : {}) }}>
+      {box}
     </div>
   );
 }

@@ -2,12 +2,13 @@ import type { TemplateField } from "../types";
 
 /** A field the member must fill before the graphic renders.
  *
- * There is no Required toggle any more: an element is either fixed (the
- * admin owns it, the member never sees it) or it is a form field, and a
- * form field with nothing in it is a hole in the graphic. One carve-out
- * survives because it is not a field at all:
- *
- *  - Shapes are design-only. They never reach the member form.
+ * An element is either fixed (the admin owns it, the member never sees it)
+ * or it is a form field. A form field is required unless the admin marked
+ * it Optional; an empty optional field is left off the graphic instead of
+ * leaving a hole. Shapes and icons are design-only and never reach the member form.
+ * A joined line (templates/joinedLine) is required unless it, or every one
+ * of its entries, is optional; it then asks for each entry not marked
+ * optional.
  *
  * A non-fixed image is required like any other field: the member uploads
  * one before the graphic renders. (The generate edge function still skips
@@ -17,8 +18,19 @@ import type { TemplateField } from "../types";
  * The Deno runtime cannot import from src, so the edge functions carry a
  * byte-identical copy in supabase/functions/_shared/fieldRules.ts. Change
  * both or neither. */
-export function isRequiredField(f: Pick<TemplateField, "static" | "type">): boolean {
+export function isRequiredField(
+  f: Pick<TemplateField, "static" | "type" | "optional" | "entries">,
+): boolean {
   if (f.static) return false;
-  if (f.type === "shape") return false;
+  if (f.type === "shape" || f.type === "icon") return false;
+  if (f.optional) return false;
+  // A joined line whose every entry is optional may be left empty.
+  if (
+    (f.type === "text" || f.type === "multiline") &&
+    f.entries !== undefined &&
+    f.entries.length >= 2 &&
+    f.entries.every((e) => e.optional)
+  )
+    return false;
   return true;
 }

@@ -20,16 +20,21 @@
 //    same rule (missingFields), applied to the values that would be
 //    painted (the turn's photo already in its slot). Exporting past it
 //    would bake the renderer's empty-slot box, or a text field's dimmed
-//    placeholder copy, into the member's graphic.
+//    placeholder copy, into the member's graphic. A joined line whose
+//    entries run past the limit they share waits too, as on the fill page
+//    (lineErrors).
 //  - The order exports run in. One export at a time: each one mounts a
 //    full-size canvas and rasterizes it twice, which is heavy, and two at
 //    once would only slow both. A request for another draft waits its turn;
 //    a request for a draft that is already exporting or waiting is the same
 //    request, not a second one.
 
-import type { FieldValues, TemplateField } from "../types";
+import type { BrandKit, FieldValues, TemplateField } from "../types";
 import { ExportAssetError } from "../render/exportPng";
+import { resolveFieldStyle } from "../brand/resolveStyle";
 import { isRequiredField } from "../templates/fieldRules";
+import { applyVariantToSchema } from "../templates/variants";
+import { filledIn, lineLimitErrors, withEntryFields } from "../templates/entryFields";
 import type { ChatDraft } from "./chat";
 
 /** The failure toast's title, as TemplateFill words it. The hook's `error`
@@ -63,11 +68,51 @@ export function instrumentsUsage(draft: ChatDraft): boolean {
  * gone, which has nothing to export anyway. */
 export function missingFields(draft: ChatDraft, values: FieldValues): TemplateField[] {
   const seen = new Set<string>();
-  return (draft.schema?.fields ?? []).filter((f) => {
-    if (!isRequiredField(f) || values[f.fieldKey] || seen.has(f.fieldKey)) return false;
+  const fields = lookFields(draft);
+  // A joined line is checked entry by entry, each with its own key.
+  return withEntryFields(fields).filter((f) => {
+    if (!isRequiredField(f) || filledIn(fields, values, f) || seen.has(f.fieldKey)) return false;
     seen.add(f.fieldKey);
     return true;
   });
+}
+
+/** The draft's fields in its look: a field the look hides is neither
+ * required nor checked. */
+function lookFields(draft: ChatDraft): TemplateField[] {
+  return draft.schema ? applyVariantToSchema(draft.schema, draft.variantId).fields : [];
+}
+
+/** The draft's joined lines whose entries run past the limit they share,
+ * as errors keyed by the entry that shows each (lineLimitErrors). A line's
+ * limit is the one the fill page enforces: a bound type style's, else the
+ * line's own. */
+export function lineErrors(
+  draft: ChatDraft,
+  values: FieldValues,
+  kit: BrandKit | null,
+): Record<string, string> {
+  return lineLimitErrors(lookFields(draft), values, (f) => resolveFieldStyle(f, kit).maxLength);
+}
+
+/** What a Result card's own Download does with its turn's drafts: export
+ * every one whose template is still there, in order, or, when one of them
+ * has a required field still empty (missingFields over the values it would
+ * be painted with) or a joined line past its limit (lineErrors), open the
+ * editor on that draft and export nothing, as a draft's own Download does. */
+export function turnDownloadPlan(
+  drafts: readonly ChatDraft[],
+  valuesOf: (draft: ChatDraft) => FieldValues,
+  kit: BrandKit | null = null,
+): { kind: "export"; drafts: ChatDraft[] } | { kind: "fill"; draftId: string } {
+  const ready = drafts.filter((d) => d.schema);
+  const blocked = ready.find((d) => {
+    const values = valuesOf(d);
+    return (
+      missingFields(d, values).length > 0 || Object.keys(lineErrors(d, values, kit)).length > 0
+    );
+  });
+  return blocked ? { kind: "fill", draftId: blocked.id } : { kind: "export", drafts: ready };
 }
 
 /** A queued export: a unique id per request (it keys the stage's mount, so

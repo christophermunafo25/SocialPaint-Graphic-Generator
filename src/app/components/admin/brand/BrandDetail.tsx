@@ -1,9 +1,7 @@
 import React from "react";
 import { useBrand } from "@/lib/brand/BrandContext";
 import type { BrandCategory } from "../../../router";
-import { Bone } from "../../Skeleton";
 import { CATEGORY_TITLES } from "./categories";
-import { BrandDetailHeader } from "./BrandDetailHeader";
 import { ColorsDetail } from "./ColorsDetail";
 import { FontsDetail } from "./FontsDetail";
 import { ImagesDetail } from "./ImagesDetail";
@@ -12,6 +10,7 @@ import { LogosDetail } from "./LogosDetail";
 import { TypeStylesDetail } from "./TypeStylesDetail";
 import type { BrandDraft, useBrandBindings } from "./kitPlumbing";
 import type { LogoSurface } from "./kitOps";
+import { Alert, Skeleton } from "../../primitives";
 
 interface BrandDetailProps {
   category: BrandCategory;
@@ -22,22 +21,13 @@ interface BrandDetailProps {
 }
 
 /** One category, edited in place. The draft lives in BrandStudio above, so
- * moving between the overview and any detail page never reloads it. */
+ * moving between the overview and any detail page never reloads it, and
+ * BrandStudio places the page's header in the frame's header row. */
 export function BrandDetail({ category, surface, brand, bindings }: BrandDetailProps) {
   const { loading } = useBrand();
   return (
     <>
-      <BrandDetailHeader title={CATEGORY_TITLES[category]} brand={brand} />
-      {brand.error && (
-        <p
-          className="mb-5 text-sm px-4 py-3"
-          data-radius-card
-          role="alert"
-          style={{ background: "var(--danger-wash)", color: "var(--destructive)" }}
-        >
-          {brand.error}
-        </p>
-      )}
+      {brand.error && <Alert tone="error" title={brand.error} className="sp-bs-error" />}
       {loading ? (
         <DetailSkeleton category={category} />
       ) : (
@@ -58,28 +48,18 @@ export function BrandDetail({ category, surface, brand, bindings }: BrandDetailP
  * when the kit and assets land. One aria-busy label per page. */
 function DetailSkeleton({ category }: { category: BrandCategory }) {
   const label = `Loading ${CATEGORY_TITLES[category]}`;
-  if (category === "colors") {
+  if (category === "colors" || category === "logos" || category === "images") {
     return (
-      <div className="sp-colors-grid" aria-busy="true" aria-label={label}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="sp-card sp-color-card" aria-hidden>
-            <Bone w="100%" h={88} r="var(--radius-media-inner)" />
-            <span className="sp-color-card__row">
-              <Bone w={56} h={13} />
-              <Bone w={44} h={10} />
+      <div className="sp-bs-assets" role="status" aria-busy="true" aria-label={label}>
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="sp-bs-asset" aria-hidden>
+            <Skeleton className="sp-bs-asset__preview" />
+            <span className="sp-bs-asset__meta">
+              <span className="sp-bs-asset__text">
+                <Skeleton width={96} height={10} />
+                <Skeleton width={64} height={8} />
+              </span>
             </span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  if (category === "logos" || category === "images") {
-    return (
-      <div className="sp-logos-grid" aria-busy="true" aria-label={label}>
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="sp-card sp-logo-card" aria-hidden>
-            <Bone w="100%" h={132} r="var(--radius-media-inner)" />
-            <Bone w={96} h={13} />
           </div>
         ))}
       </div>
@@ -87,12 +67,11 @@ function DetailSkeleton({ category }: { category: BrandCategory }) {
   }
   if (category === "import") {
     return (
-      <div className="sp-import-grid" aria-busy="true" aria-label={label}>
+      <div className="sp-bs-import" role="status" aria-busy="true" aria-label={label}>
         {Array.from({ length: 2 }, (_, i) => (
-          <div key={i} className="sp-card sp-import-leg" aria-hidden>
-            <Bone w={140} h={13} />
-            <Bone w="70%" h={11} />
-            <Bone w={160} h={36} r="var(--radius-control)" />
+          <div key={i} className="sp-bs-import__leg" aria-hidden>
+            <Skeleton width={120} height={10} />
+            <Skeleton width={160} height={40} />
           </div>
         ))}
       </div>
@@ -100,19 +79,21 @@ function DetailSkeleton({ category }: { category: BrandCategory }) {
   }
   // Fonts and type styles: the list card with row-shaped bones.
   return (
-    <div className="sp-card sp-list-card" aria-busy="true" aria-label={label}>
-      {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="sp-font-row" aria-hidden>
-          <Bone w={40} h={32} />
-          <span className="sp-font-row__id">
-            <Bone w={120} h={13} />
-            <Bone w={64} h={9} style={{ marginTop: 6 }} />
-          </span>
-          <span className="sp-font-row__specimen">
-            <Bone w="60%" h={14} />
-          </span>
-        </div>
-      ))}
+    <div className="sp-bs-list" role="status" aria-busy="true" aria-label={label}>
+      <div className="sp-bs-list__rows">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="sp-bs-font" aria-hidden>
+            <Skeleton width={48} height={48} radius="sm" />
+            <span className="sp-bs-font__id">
+              <Skeleton width={120} height={10} />
+              <Skeleton width={64} height={8} />
+            </span>
+            <span className="sp-bs-font__specimen">
+              <Skeleton width="60%" height={12} />
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

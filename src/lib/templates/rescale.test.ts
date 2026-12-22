@@ -212,13 +212,20 @@ describe("rescaleTemplate — completeness", () => {
     staticValue: "",
     cornerRadius: { tl: 8, tr: 8, br: 8, bl: 8 },
     opacity: 80,
+    blendMode: "multiply", // a look, not a length
+    constraints: { horizontal: "leftRight", vertical: "top" }, // read by reflow only
     shape: "rect",
     strokeColor: "#445566",
     strokeWidthPx: 4,
+    strokeAlign: "outside", // where the stroke sits, not a length
+    effects: [{ type: "dropShadow", x: 8, y: 8, blur: 32, color: "#0000001A" }],
+    // viewBox units: the art fits the box, so nothing in it is a canvas length
+    vector: { viewBox: [0, 0, 24, 24], paths: [{ d: "M5 12h14" }], stroke: { width: 2 } },
     plateColor: "#082E17",
     platePaddingX: 24,
     platePaddingY: 12,
     maskUrl: "template-backgrounds/c1/masks/1.png", // stretches with the box — nothing to scale
+    imageRect: { x: -0.1, y: 0, width: 1.2, height: 1 }, // box fractions, so it scales with the box
     sourceNodeId: "1:2",
     typeStyleKey: "heading",
     fontFamily: "Inter",
@@ -227,6 +234,7 @@ describe("rescaleTemplate — completeness", () => {
     fontStretch: "normal",
     fontSizePx: 48,
     minFontSizePx: 24,
+    minFontScale: 0.75, // a fraction of the set size, so it never rescales
     colorHex: "#112233",
     textGradient: { angle: 90, stops: [{ position: 0, color: "#000000" }] },
     align: "left",
@@ -240,7 +248,10 @@ describe("rescaleTemplate — completeness", () => {
     aspectRatio: 1.5,
     options: ["a"],
     placeholder: "Type here",
+    entries: [{ key: "title", label: "Title" }], // what the member fills, not a length
+    joiner: ", ",
     required: true,
+    optional: false,
   };
 
   /** The px-length properties that MUST change under a 2× scale. */
@@ -256,6 +267,7 @@ describe("rescaleTemplate — completeness", () => {
     "strokeWidthPx",
     "platePaddingX",
     "platePaddingY",
+    "effects",
   ];
 
   it("scales every geometric property and nothing else", () => {
@@ -286,5 +298,40 @@ describe("rescaleTemplate — completeness", () => {
     expect(f.letterSpacingPx).toBe(2);
     expect(f.cornerRadius).toEqual({ tl: 8, tr: 8, br: 8, bl: 8 });
     expect(f.lineHeight).toBe(1.4);
+  });
+});
+
+describe("rescaleTemplate — effects (brand-system Phase 1)", () => {
+  const shadow = { type: "dropShadow", x: 8, y: 8, blur: 32, color: "#0000001A" } as const;
+  const grain = { type: "noise", color: "#FFFFFF1A", size: 0.5, density: 1 } as const;
+
+  it("scales the canvas effects and every colourway's effects with the base's", () => {
+    const draft = baseDraft({
+      fields: [baseField({ fieldKey: "card", effects: [shadow] })],
+      canvasEffects: [grain],
+      variants: [
+        {
+          id: "dark",
+          name: "Dark",
+          overrides: { card: { effects: [shadow], colorHex: "#FFFFFF" } },
+          canvasEffects: [grain],
+        },
+      ],
+    });
+    const { draft: out } = rescaleTemplate(draft, { width: 2160, height: 2160 });
+    const doubled = { ...shadow, x: 16, y: 16, blur: 64 };
+    expect(out.fields[0].effects).toEqual([doubled]);
+    expect(out.canvasEffects).toEqual([{ ...grain, size: 1 }]);
+    expect(out.variants?.[0].overrides.card).toEqual({ effects: [doubled], colorHex: "#FFFFFF" });
+    expect(out.variants?.[0].canvasEffects).toEqual([{ ...grain, size: 1 }]);
+  });
+
+  it("adds no effects keys to a template that has none", () => {
+    const { draft: out } = rescaleTemplate(baseDraft({ fields: [baseField()] }), {
+      width: 2160,
+      height: 2160,
+    });
+    expect("canvasEffects" in out).toBe(false);
+    expect("effects" in out.fields[0]).toBe(false);
   });
 });

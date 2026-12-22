@@ -37,16 +37,20 @@ const BRAND_CATEGORIES: readonly BrandCategory[] = [
  * SettingsAdmin, which also owns the role gating (Account is the one
  * section members can reach). */
 export type SettingsSection =
-  "workspace" | "team" | "integrations" | "usage" | "sharing" | "account" | "advanced";
+  "workspace" | "people" | "integrations" | "usage" | "sharing" | "account" | "advanced";
 const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   "workspace",
-  "team",
+  "people",
   "integrations",
   "usage",
   "sharing",
   "account",
   "advanced",
 ];
+
+/** The library's sorts beyond the default (Recently edited). */
+export const LIBRARY_SORTS = ["name", "exports"] as const;
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
 
 export type Route =
   | { name: "onboarding" }
@@ -57,9 +61,7 @@ export type Route =
    * the URL lands on the gallery. */
   | { name: "bulk"; templateId: string }
   /** Generate, the chat (docs/design/generate-chat/PROMPT.md §11.1).
-   * `/generate` is a new chat; `templateId` is the "use this one" hint from
-   * a template card, which pins that template's Start from chip, in the URL
-   * so the intent survives a refresh; `threadId` is a saved chat at
+   * `/generate` is a new chat; `threadId` is a saved chat at
    * `/generate/c/<id>`. App keys the page by generatePageKey, so opening
    * another chat starts from fresh state.
    *
@@ -68,12 +70,43 @@ export type Route =
    * still showing it, so it must not remount (generatePageKey). Never in
    * the URL: a reload, back and forward, and every other way to the chat
    * read the address alone, and so mount the saved chat afresh. */
-  | { name: "generate"; templateId?: string; threadId?: string; savedInPlace?: boolean }
+  | { name: "generate"; threadId?: string; savedInPlace?: boolean }
+  /** A template chat (docs/design/template-chat/PROMPT.md §12.1):
+   * `/templates/<templateId>/chat` is a new chat on that template, and
+   * `/templates/<templateId>/chat/<threadId>` a saved one. `edit` and `field`
+   * open that chat's Edit details on a draft, focused on a field.
+   * `savedInPlace` is the Generate route's: the page's own address change
+   * after its first save, never in the URL (templateChatPageKey). */
+  | {
+      name: "templateChat";
+      templateId: string;
+      threadId?: string;
+      edit?: string;
+      field?: string;
+      savedInPlace?: boolean;
+    }
   /** Every saved chat, newest first. The filter bar's state rides in the
    * URL like the Brand templates route's: selecting a chip or typing a
    * query IS a navigation, and an unknown platform reads as no filter. */
   | { name: "generateHistory"; platform?: PlatformId; q?: string }
-  | { name: "adminTemplates" }
+  /** Creator's library (Studio 01). Its filter bar rides in the URL like
+   * the Brand templates route's (patterns.md section 4): `size` a canvas size as "1080x1350", `sort` and
+   * `view` leave the defaults (recent, grid) off the address. */
+  | {
+      name: "adminTemplates";
+      size?: string;
+      status?: "published" | "draft";
+      sort?: LibrarySort;
+      view?: "list";
+    }
+  /** New template, a page (Studio 02, PLAN.md P2). */
+  | { name: "newTemplate" }
+  /** A template's hub (Studio 03, PLAN.md P1): what it is, its sizes and
+   * variations, what members fill and how it is shared. */
+  | { name: "templateHub"; templateId: string }
+  /** A public link's focused page (Studio 06, PLAN.md P3): a new link when
+   * `linkId` is null, otherwise that link's settings. */
+  | { name: "templateLink"; templateId: string; linkId: string | null }
   /** `reflow` ("1080x1920") is the create-a-version handoff: the builder
    * loads the (freshly duplicated) template and reflows it to this size as
    * an unsaved change for review, then strips the param so a refresh after
@@ -86,9 +119,36 @@ export type Route =
   /** Insights. One date range drives every card (D2) and the trend chart's
    * selected tab rides along (D4) — both in the URL so the view is
    * shareable; the defaults (30d, exports) stay out of it. */
-  | { name: "dashboard"; range?: InsightsRange; metric?: InsightsMetric }
-  | { name: "people" }
-  | { name: "settings"; section?: SettingsSection };
+  | {
+      name: "dashboard";
+      range?: InsightsRange;
+      metric?: InsightsMetric;
+      /** Insights' filters (PHASE-8.md §2): a template id, a member's user
+       * id or "public", a platform id. Absent means all. */
+      template?: string;
+      member?: string;
+      platform?: PlatformId;
+    }
+  | { name: "settings"; section?: SettingsSection }
+  /** The old addresses of the phone's Profile and Studio tabs (L13; the
+   * Tab bar left on 2026-12-15). App moves them on to Settings › Account
+   * and Create templates, so a saved link still lands. */
+  | { name: "profile" }
+  | { name: "studio" }
+  /** The primitives sheet and the Figma Interaction states table
+   * (docs/design/new-look/PHASE-2.md). Development builds only: urlToRoute
+   * never returns it when import.meta.env.DEV is false. */
+  | { name: "devUi" }
+  /** The sign-in gate and onboarding without Supabase (PHASE-8B §9 D8):
+   * any view or error from the address, for the screenshot run and
+   * review. Development builds only, like devUi. */
+  | { name: "devAuth"; view?: string; error?: string }
+  | { name: "devOnboarding"; step?: string }
+  /** One fidelity fixture on a bare page (brand-system PHASE-0 Step 2):
+   * the render harness drives it through window.__spFidelity. `variant`
+   * picks a colourway ("dark" on starter fixtures). Development builds
+   * only, like devUi. */
+  | { name: "devRender"; fixture: string; variant?: string };
 
 interface NavigateOptions {
   /** Replace the current history entry instead of pushing a new one. The
@@ -120,11 +180,18 @@ export function routeToUrl(route: Route): string {
       return `/templates/${encodeURIComponent(route.templateId)}`;
     case "bulk":
       return `/templates/${encodeURIComponent(route.templateId)}/bulk`;
+    case "templateChat": {
+      const base = `/templates/${encodeURIComponent(route.templateId)}/chat`;
+      const path = route.threadId ? `${base}/${encodeURIComponent(route.threadId)}` : base;
+      const params = new URLSearchParams();
+      if (route.edit) params.set("edit", route.edit);
+      if (route.edit && route.field) params.set("field", route.field);
+      const qs = params.toString();
+      return qs ? `${path}?${qs}` : path;
+    }
     case "generate":
       if (route.threadId) return `/generate/c/${encodeURIComponent(route.threadId)}`;
-      return route.templateId
-        ? `/generate?template=${encodeURIComponent(route.templateId)}`
-        : "/generate";
+      return "/generate";
     case "generateHistory": {
       const params = new URLSearchParams();
       if (route.platform) params.set("platform", route.platform);
@@ -132,8 +199,23 @@ export function routeToUrl(route: Route): string {
       const qs = params.toString();
       return qs ? `/generate/history?${qs}` : "/generate/history";
     }
-    case "adminTemplates":
-      return "/template-builder";
+    case "adminTemplates": {
+      const params = new URLSearchParams();
+      if (route.size) params.set("size", route.size);
+      if (route.status) params.set("status", route.status);
+      if (route.sort) params.set("sort", route.sort);
+      if (route.view) params.set("view", route.view);
+      const qs = params.toString();
+      return qs ? `/template-builder?${qs}` : "/template-builder";
+    }
+    case "newTemplate":
+      return "/template-builder/start";
+    case "templateHub":
+      return `/template-builder/${encodeURIComponent(route.templateId)}/overview`;
+    case "templateLink":
+      return `/template-builder/${encodeURIComponent(route.templateId)}/links/${
+        route.linkId ? encodeURIComponent(route.linkId) : "new"
+      }`;
     case "builder": {
       const base = route.templateId
         ? `/template-builder/${encodeURIComponent(route.templateId)}`
@@ -151,13 +233,33 @@ export function routeToUrl(route: Route): string {
       const params = new URLSearchParams();
       if (route.range) params.set("range", route.range);
       if (route.metric) params.set("metric", route.metric);
+      if (route.template) params.set("template", route.template);
+      if (route.member) params.set("member", route.member);
+      if (route.platform) params.set("platform", route.platform);
       const qs = params.toString();
       return qs ? `/insights?${qs}` : "/insights";
     }
-    case "people":
-      return "/people";
     case "settings":
       return route.section ? `/settings/${route.section}` : "/settings";
+    case "profile":
+      return "/profile";
+    case "studio":
+      return "/studio";
+    case "devUi":
+      return "/dev/ui";
+    case "devAuth": {
+      const params = new URLSearchParams();
+      if (route.view) params.set("view", route.view);
+      if (route.error) params.set("error", route.error);
+      const qs = params.toString();
+      return qs ? `/dev/auth?${qs}` : "/dev/auth";
+    }
+    case "devOnboarding":
+      return route.step ? `/dev/onboarding?step=${route.step}` : "/dev/onboarding";
+    case "devRender": {
+      const path = `/dev/render/${encodeURIComponent(route.fixture)}`;
+      return route.variant ? `${path}?variant=${encodeURIComponent(route.variant)}` : path;
+    }
   }
 }
 
@@ -172,6 +274,15 @@ export function routeToUrl(route: Route): string {
  * keeps the key it was mounted with. */
 export function generatePageKey(route: Extract<Route, { name: "generate" }>): string {
   return route.threadId && !route.savedInPlace ? `chat:${route.threadId}` : "new";
+}
+
+/** What App keys a template chat's page on: generatePageKey's rule, per
+ * template. Opening another chat starts fresh; the first save's own address
+ * change (savedInPlace) and moving in and out of Edit details (`edit`,
+ * `field`) keep the page mounted. */
+export function templateChatPageKey(route: Extract<Route, { name: "templateChat" }>): string {
+  const chat = route.threadId && !route.savedInPlace ? `chat:${route.threadId}` : "new";
+  return `template:${route.templateId}:${chat}`;
 }
 
 /** The route state a navigation sets: always a fresh object, so going to
@@ -191,13 +302,20 @@ const parsePlatform = (raw: string | null): PlatformId | undefined =>
  * dead end. */
 export function urlToRoute(pathname: string, search: string): Route {
   const params = new URLSearchParams(search);
-  const [head, tail, third] = pathname.split("/").filter(Boolean);
+  const [head, tail, third, fourth] = pathname.split("/").filter(Boolean);
 
   switch (head) {
     case "onboarding":
       return { name: "onboarding" };
     case "templates":
       if (tail && third === "bulk") return { name: "bulk", templateId: decodeURIComponent(tail) };
+      // The template chat is hidden (new brand, PLAN.md judgement calls 1
+      // and 8): every one of its addresses, a saved thread's included, opens
+      // the template's fill page, and the address bar follows (the
+      // canonical replace below). Its route and page stay for the cleanup
+      // phase.
+      if (tail && third === "chat")
+        return { name: "template", templateId: decodeURIComponent(tail) };
       if (tail) return { name: "template", templateId: decodeURIComponent(tail) };
       return {
         name: "portal",
@@ -214,14 +332,37 @@ export function urlToRoute(pathname: string, search: string): Route {
       }
       // A chat's own address. A bare /generate/c (no id) is a new chat.
       if (tail === "c" && third) return { name: "generate", threadId: decodeURIComponent(third) };
-      return { name: "generate", templateId: params.get("template") ?? undefined };
-    case "template-builder":
-      if (!tail) return { name: "adminTemplates" };
+      return { name: "generate" };
+    case "template-builder": {
+      if (!tail) {
+        const rawSort = params.get("sort");
+        const rawSize = params.get("size");
+        const rawStatus = params.get("status");
+        return {
+          name: "adminTemplates",
+          size: rawSize && /^\d+x\d+$/.test(rawSize) ? rawSize : undefined,
+          status: rawStatus === "published" || rawStatus === "draft" ? rawStatus : undefined,
+          sort: (LIBRARY_SORTS as readonly string[]).includes(rawSort ?? "")
+            ? (rawSort as LibrarySort)
+            : undefined,
+          view: params.get("view") === "list" ? "list" : undefined,
+        };
+      }
+      if (tail === "start") return { name: "newTemplate" };
+      if (third === "links" && fourth)
+        return {
+          name: "templateLink",
+          templateId: decodeURIComponent(tail),
+          linkId: fourth === "new" ? null : decodeURIComponent(fourth),
+        };
+      if (third === "overview")
+        return { name: "templateHub", templateId: decodeURIComponent(tail) };
       return {
         name: "builder",
         templateId: tail === "new" ? null : decodeURIComponent(tail),
         reflow: params.get("reflow") ?? undefined,
       };
+    }
     case "brand-studio":
       if (tail && (BRAND_CATEGORIES as readonly string[]).includes(tail)) {
         const category = tail as BrandCategory;
@@ -248,18 +389,91 @@ export function urlToRoute(pathname: string, search: string): Route {
         metric: (INSIGHTS_METRICS as readonly string[]).includes(rawMetric ?? "")
           ? (rawMetric as InsightsMetric)
           : undefined,
+        // Ids are checked against the workspace's own templates and members
+        // on the page; an unknown one reads as "all" there.
+        template: params.get("template") || undefined,
+        member: params.get("member") || undefined,
+        platform: PLATFORMS.some((p) => p.id === params.get("platform"))
+          ? (params.get("platform") as PlatformId)
+          : undefined,
       };
     }
+    // People lives in Settings (new look, Phase 3). The old addresses land
+    // on its section; RouterProvider rewrites the address bar to match.
     case "people":
-      return { name: "people" };
+      return { name: "settings", section: "people" };
     case "settings":
+      if (tail === "team") return { name: "settings", section: "people" };
       if (tail && (SETTINGS_SECTIONS as readonly string[]).includes(tail)) {
         return { name: "settings", section: tail as SettingsSection };
       }
       return { name: "settings" };
+    case "profile":
+      return { name: "profile" };
+    case "studio":
+      return { name: "studio" };
+    case "dev":
+      // Read at call time so a test can stub it; a production build
+      // replaces it with false and drops this branch.
+      if (import.meta.env.DEV && tail === "ui") return { name: "devUi" };
+      if (import.meta.env.DEV && tail === "onboarding") {
+        return { name: "devOnboarding", step: params.get("step") ?? undefined };
+      }
+      if (import.meta.env.DEV && tail === "auth") {
+        return {
+          name: "devAuth",
+          view: params.get("view") ?? undefined,
+          error: params.get("error") ?? undefined,
+        };
+      }
+      if (import.meta.env.DEV && tail === "render" && third) {
+        return {
+          name: "devRender",
+          fixture: decodeURIComponent(third),
+          variant: params.get("variant") ?? undefined,
+        };
+      }
+      return { name: "portal" };
     default:
       return { name: "portal" };
   }
+}
+
+const HISTORY_SAVED_IN_PLACE = { savedInPlace: true } as const;
+
+/** A route read back from a history entry, with the savedInPlace mark the
+ * entry was written with (navigate). Only a chat's own address takes it. */
+export function withHistoryState(route: Route, state: unknown): Route {
+  const marked =
+    typeof state === "object" &&
+    state !== null &&
+    (state as { savedInPlace?: unknown }).savedInPlace === true;
+  if (!marked) return route;
+  if ((route.name === "generate" || route.name === "templateChat") && route.threadId) {
+    return { ...route, savedInPlace: true };
+  }
+  return route;
+}
+
+/** The routes only admins reach. A member who opens one sees the gallery,
+ * with the address left as it is (App.tsx). Settings is not among them: it
+ * gates its own sections (settingsSections.ts). */
+const ADMIN_ONLY: ReadonlySet<Route["name"]> = new Set([
+  "bulk",
+  "adminTemplates",
+  "newTemplate",
+  "templateHub",
+  "templateLink",
+  "builder",
+  "brandStudio",
+  "dashboard",
+  "studio",
+]);
+
+/** The screen a route shows for a role: the route's own, or the gallery for
+ * a member on an admin-only route. */
+export function screenFor(route: Route, role: "admin" | "member"): Route["name"] {
+  return role !== "admin" && ADMIN_ONLY.has(route.name) ? "portal" : route.name;
 }
 
 export function RouterProvider({ children }: { children: React.ReactNode }) {
@@ -269,15 +483,29 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
 
   const navigate = useCallback((next: Route, options?: NavigateOptions) => {
     const url = routeToUrl(next);
+    // savedInPlace never reaches the URL, but it rides in the history entry,
+    // so back and forward within a chat saved in place (Edit details' own
+    // entries) find the page they left and do not remount it.
+    const state = "savedInPlace" in next && next.savedInPlace ? HISTORY_SAVED_IN_PLACE : null;
     if (url !== window.location.pathname + window.location.search) {
-      window.history[options?.replace ? "replaceState" : "pushState"](null, "", url);
+      window.history[options?.replace ? "replaceState" : "pushState"](state, "", url);
+    } else if (state) {
+      window.history.replaceState(state, "", url);
     }
     setRoute(routeState(next));
   }, []);
 
   // Back/forward move the app without writing to history again.
   useEffect(() => {
-    const onPop = () => setRoute(urlToRoute(window.location.pathname, window.location.search));
+    const onPop = () => {
+      const next = urlToRoute(window.location.pathname, window.location.search);
+      // An old address in history (/people) reads as its new one.
+      const canonical = routeToUrl(next);
+      if (window.location.pathname + window.location.search !== canonical) {
+        window.history.replaceState(window.history.state, "", canonical);
+      }
+      setRoute(withHistoryState(next, window.history.state));
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);

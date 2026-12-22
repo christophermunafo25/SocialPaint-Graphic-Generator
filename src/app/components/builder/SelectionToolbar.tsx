@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, Group, Trash2, Ungroup } from "lucide-react";
+import { ArrowUpIcon, GroupIcon, TrashIcon, UngroupIcon } from "@/app/components/icons";
 import type { TemplateField } from "@/lib/types";
 import { AlignControls } from "./AlignControls";
 import { NumericField } from "./InspectorControls";
@@ -31,7 +31,12 @@ function Divider() {
   return (
     <span
       aria-hidden
-      style={{ width: 1, alignSelf: "stretch", background: "var(--border)", margin: "0 2px" }}
+      style={{
+        width: 1,
+        alignSelf: "stretch",
+        background: "var(--border-subtle)",
+        margin: "0 2px",
+      }}
     />
   );
 }
@@ -61,7 +66,7 @@ function ToolbarButton({
       style={{
         width: 26,
         height: 26,
-        color: destructive ? "var(--destructive)" : "var(--text-secondary)",
+        color: destructive ? "var(--feedback-error-text)" : "var(--text-secondary)",
         opacity: disabled ? 0.4 : 1,
         cursor: disabled ? "default" : "pointer",
       }}
@@ -129,7 +134,9 @@ function FillButton({
             height: 14,
             borderRadius: 3,
             border: "1px solid var(--border-strong)",
-            background: hasGradient ? "var(--bg-hover)" : (field.colorHex ?? "var(--bg-hover)"),
+            background: hasGradient
+              ? "var(--surface-sunken)"
+              : (field.colorHex ?? "var(--surface-sunken)"),
           }}
         />
       </button>
@@ -140,10 +147,10 @@ function FillButton({
             top: "calc(100% + 6px)",
             left: 0,
             zIndex: 1,
-            padding: "var(--space-2xs)",
-            background: "var(--bg-surface)",
+            padding: "var(--space-8)",
+            background: "var(--surface-raised)",
             border: "1px solid var(--border-strong)",
-            borderRadius: "var(--radius-control)",
+            borderRadius: "var(--radius-sm)",
             minWidth: 210,
           }}
         >
@@ -190,10 +197,13 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
       role="toolbar"
       aria-label="Selection actions"
       style={{
-        padding: 3,
-        background: "var(--bg-surface)",
-        border: "1px solid var(--border-strong)",
-        borderRadius: "var(--radius-control)",
+        padding: "var(--space-4)",
+        background: "var(--surface-raised)",
+        borderStyle: "solid",
+        borderColor: "var(--border-raised)",
+        borderWidth: "var(--stroke-thin) var(--stroke-hairline)",
+        borderRadius: "var(--radius-md)",
+        boxShadow: "var(--elevation-floating)",
       }}
     >
       {count >= 2 && (
@@ -234,21 +244,21 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
 
       {groupable && (
         <ToolbarButton title="Group selection" onClick={onGroup}>
-          <Group style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+          <GroupIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
         </ToolbarButton>
       )}
       {isGroup && (
         <ToolbarButton title="Ungroup" onClick={onUngroup}>
-          <Ungroup style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+          <UngroupIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
         </ToolbarButton>
       )}
       {!isGroup && (
         <ToolbarButton title="Bring forward" onClick={onBringForward}>
-          <ArrowUp style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+          <ArrowUpIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
         </ToolbarButton>
       )}
       <ToolbarButton title="Delete" onClick={onDelete} destructive>
-        <Trash2 style={{ width: 14, height: 14 }} strokeWidth={1.5} />
+        <TrashIcon style={{ width: 14, height: 14 }} strokeWidth={1.5} />
       </ToolbarButton>
     </div>
   );

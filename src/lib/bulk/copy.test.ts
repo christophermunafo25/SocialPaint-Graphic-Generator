@@ -11,6 +11,16 @@ describe("problemSentence", () => {
     ).toBe("Name is 26 characters and the limit is 20.");
     expect(
       problemSentence({
+        kind: "too_long",
+        fieldKey: "role",
+        label: "Title and Organization",
+        max: 40,
+        actual: 46,
+        together: true,
+      }),
+    ).toBe("Title and Organization are 46 characters together and the limit is 40.");
+    expect(
+      problemSentence({
         kind: "not_an_option",
         fieldKey: "city",
         label: "City",
@@ -49,7 +59,7 @@ describe("problemSentence", () => {
 
 describe("rowStatus", () => {
   it("follows the status with a note, punctuated so the two read as sentences", () => {
-    const note = 'No look called "Purple" on this template, so this row uses Paper.';
+    const note = 'No variation called "Purple" on this template, so this row uses Paper.';
     expect(rowStatus([], [note])).toBe(`Ready. ${note}`);
     expect(rowStatus([{ kind: "missing_required", fieldKey: "n", label: "Name" }], [note])).toBe(
       `Name is empty and the template requires it. ${note}`,

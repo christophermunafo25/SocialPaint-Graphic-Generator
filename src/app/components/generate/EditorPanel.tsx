@@ -1,12 +1,18 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { AlertTriangle } from "lucide-react";
-import type { BrandKit } from "@/lib/types";
+import { createPortal } from "react-dom";
+import type { BrandKit, TemplateField } from "@/lib/types";
 import type { ChatDraft, ChatPhoto } from "@/lib/generate/chat";
-import { draftName, previewValues } from "@/lib/generate/draftView";
+import { captionFor, draftName, previewValues, tooLongFields } from "@/lib/generate/draftView";
+import { lineName, lineOfEntry } from "@/lib/templates/entryFields";
+import { indefiniteArticle } from "@/lib/generate/tryNext";
+import { blockedNote } from "@/lib/generate/editDetails";
+import { createCanvasMeasurer } from "@/lib/render/autoFit";
+import type { Rect } from "@/lib/render/layout";
 import {
   EXPORT_ERROR_TITLE,
   exportErrorMessage,
   instrumentsUsage,
+  lineErrors,
   missingFields,
 } from "@/lib/generate/draftDownload";
 import {
@@ -22,14 +28,13 @@ import {
   type LinkedEntry,
 } from "@/lib/generate/linkedFields";
 import { useBrand } from "@/lib/brand/BrandContext";
+import { TOO_LONG_ERROR, requiredError } from "@/lib/templates/fieldCopy";
+import { DetailField, DetailsPanel } from "../details/DetailsPanel";
+import { Button, Toast } from "../primitives";
 import { ErrorBoundary } from "../ErrorBoundary";
-import { FieldInput } from "../FieldInput";
 import { SchemaRenderer, type SchemaRendererHandle } from "../SchemaRenderer";
-import { ChatButton } from "./ChatButton";
-import { EditorField } from "./EditorField";
-import { CloseButton } from "./IconButton";
-import { useScrollFades } from "./ScrollFade";
-import { SegmentSwitch, type SegmentOption } from "./SegmentSwitch";
+import { TagPlusGlyph } from "./icons";
+import type { SegmentOption } from "../primitives";
 
 /** Save to library, for a freestyle draft and an admin viewer (PROMPT
  * §8.5, §15 item 10). The page owns the store call and its state; the
@@ -46,19 +51,6 @@ export interface EditorSaveToLibrary {
  * the panel's and the page's alike. */
 export const EXPORT_TOAST_MS = 6000;
 
-/** The footer hint (PROMPT §8.5): what an edit reaches, by how many sizes
- * the turn has. Nothing for one. */
-function editsHint(sizes: number): string | null {
-  if (sizes === 2) return "Edits update both sizes.";
-  if (sizes >= 3) return "Edits update every size.";
-  return null;
-}
-
-/** How far the fields list's edge fades reach, in px: the list keeps a
- * field it scrolls to (focus, a Try next chip) clear of them. The CSS's
- * --editor-fields-fade is the same length. */
-const FIELDS_FADE = 32;
-
 /** A control's id from an entry's (unique in the list, stable while the
  * drafts are), under the panel's own prefix so two panels never clash. */
 const controlId = (prefix: string, entry: LinkedEntry) =>
@@ -74,7 +66,7 @@ function focusTarget(control: HTMLElement): HTMLElement | null {
   if (!fileInput && control.getClientRects().length > 0) return control;
   return (
     control
-      .closest(".sp-chat-field")
+      .closest(".ui-field")
       ?.querySelector<HTMLElement>(
         'input:not([type="file"]), textarea, select, button, [tabindex="0"]',
       ) ?? null
@@ -87,7 +79,7 @@ function focusTarget(control: HTMLElement): HTMLElement | null {
  * they are (focus is moved with preventScroll). */
 function reveal(scroller: HTMLElement, el: HTMLElement, inset: number) {
   const box = scroller.getBoundingClientRect();
-  const rect = (el.closest(".sp-chat-field") ?? el).getBoundingClientRect();
+  const rect = (el.closest(".ui-field") ?? el).getBoundingClientRect();
   const top = box.top + inset;
   const bottom = box.bottom - inset;
   if (rect.top < top) scroller.scrollTop -= top - rect.top;
@@ -98,51 +90,25 @@ function reveal(scroller: HTMLElement, el: HTMLElement, inset: number) {
 /** The fields list's ring room: its own padding, the focus ring's reach. */
 const ringRoom = (list: HTMLElement) => parseFloat(getComputedStyle(list).paddingTop) || 0;
 
-/** Whether the fields list is tall enough for its edge fades: both fades,
- * and its tallest field (an upload well, most often) with its ring's reach
- * between them. A shorter list, on a short window, draws no fades, so no
- * focused field is ever veiled by one. */
-function hasFadeRoom(list: HTMLElement): boolean {
-  let tallest = 0;
-  for (const child of Array.from(list.children)) {
-    tallest = Math.max(tallest, (child as HTMLElement).offsetHeight);
-  }
-  // 1px of slack for fractional layout.
-  return list.clientHeight + 1 >= 2 * FIELDS_FADE + tallest + 2 * ringRoom(list);
-}
-
-/** reveal() inside the fields list, clear of its fades, or of its edges
- * when it is too short to draw them. */
+/** reveal() inside the fields list, clear of its edges by the ring's
+ * reach. */
 function revealInList(list: HTMLElement | null, el: HTMLElement) {
-  if (list) reveal(list, el, hasFadeRoom(list) ? FIELDS_FADE : ringRoom(list));
+  if (list) reveal(list, el, ringRoom(list));
 }
 
-/** hasFadeRoom, kept current as the list or any field changes size, or
- * fields come and go. */
-function useFadeRoom(list: HTMLElement | null): boolean {
-  const [room, setRoom] = useState(true);
-  useEffect(() => {
-    if (!list) return;
-    const check = () => setRoom(hasFadeRoom(list));
-    const ro = new ResizeObserver(check);
-    const observe = () => {
-      ro.disconnect();
-      ro.observe(list);
-      for (const child of Array.from(list.children)) ro.observe(child);
-    };
-    const mo = new MutationObserver(() => {
-      observe();
-      check();
-    });
-    observe();
-    mo.observe(list, { childList: true });
-    check();
-    return () => {
-      ro.disconnect();
-      mo.disconnect();
-    };
-  }, [list]);
-  return room;
+/** The member field an entry edits on one draft: a text group's member on
+ * it, or an image slot of it. Undefined when the entry has none there. */
+function fieldKeyOn(entry: LinkedEntry, draftId: string): string | undefined {
+  if (entry.kind === "image") return entry.draftId === draftId ? entry.field.fieldKey : undefined;
+  return entry.members.find((m) => m.draftId === draftId)?.fieldKey;
+}
+
+/** An empty input's placeholder (template-chat PROMPT §11.12): the field's
+ * own, else "Add a location" from its label. */
+function withPlaceholder(field: TemplateField): TemplateField {
+  if (field.placeholder || field.type === "image" || field.type === "select") return field;
+  const label = field.label.trim().toLowerCase();
+  return label ? { ...field, placeholder: `Add ${indefiniteArticle(label)} ${label}` } : field;
 }
 
 /** The focusable elements inside `root`, in tab order, for the sheet's
@@ -157,39 +123,31 @@ function tabbables(root: HTMLElement): HTMLElement[] {
 }
 
 /**
- * The Generate chat's editor (Figma "Generate · Chat", frame 06, "Editor
- * panel"; PROMPT §8.5, §9.5). Opened from a draft card's preview, or by the
- * Try next row's fill chip on one field; it edits every draft of the turn
- * at once and exports the one it shows.
- *
- * A card on the surface recipe, 380 wide, a column 16 apart:
+ * The chats' editor, on the Details panel (new look: Generate · Edit
+ * 13:3312, PHASE-5 §9 D8; the template chat's Edit details 13:8148,
+ * PHASE-4 §9 D4). Opened from a result card, or by a Fill in tag on one
+ * field; it edits every draft of the turn at once and exports the one it
+ * shows. In order:
  *
  *  1. "Edit details" and Close.
- *  2. With two or more drafts, the size switch (SegmentSwitch's editor
- *     look), "Instagram · 4:5", or "Instagram 1" and "Instagram 2" for
- *     drafts of one size (linkedFields' sizeNames), each segment's tooltip
- *     the design's name and size (sizeTitle): which draft the preview shows
- *     and Download PNG exports. Edits reach every draft whichever is
- *     picked.
- *  3. The preview stage, 290 tall on the --gen-well: the picked draft
- *     rendered live by the one renderer (SchemaRenderer), with the turn's
- *     photo in its slot, contained 10 inside the well (the frame's 216 ×
- *     270 for 4:5). Its first layout warning shows under it, as on the fill
- *     page. On a short window the stage gives up a little height (down to
- *     180) so the fields keep room.
- *  4. The fields (linkedFields.ts): one input per linked group (a field the
- *     drafts share is edited once and written to each), then the image
- *     slots the photo does not fill, each FieldInput in the chat look. An
- *     input reads the value of the draft on the stage. The list scrolls
- *     inside the panel when it runs taller than the room, its edges fading
- *     where more lies past them.
- *  5. A spacer, then the footer: the hint when there is more than one size,
- *     Save to library when the page offers it (freestyle, admin), and
- *     Download PNG, which exports the preview's own canvas through
- *     exportPng(), the fill page's path, so it is the same PNG. Like the
- *     fill page's Download it waits for every required field of the draft
- *     on the stage (missingFields): until then it says which ("Fill
- *     required: …", TemplateFill's line) and takes the member to the first.
+ *  2. Generate, with two or more drafts: the size switch, "Instagram · 4:5",
+ *     or "Instagram 1" and "Instagram 2" for drafts of one size
+ *     (linkedFields' sizeNames): which draft the stage shows and Download
+ *     PNG exports. Edits reach every draft whichever is picked.
+ *  3. Generate: the preview stage, 290 tall on a sunken well, the picked
+ *     draft rendered live by the one renderer (SchemaRenderer) with the
+ *     turn's photo in its slot, and its first layout warning under it. The
+ *     template chat renders the draft on the page's large stage instead
+ *     (`stageTarget`), with a Missing marker over each empty field.
+ *  4. The fields (linkedFields.ts) on DetailField: one input per linked
+ *     group, then the image slots the photo does not fill; Missing and Too
+ *     long on each field's error line, Edited on its label row. The
+ *     template chat adds Look and Caption.
+ *  5. The footer: Save to library above it when the page offers it
+ *     (freestyle, admin), then Discard and Download PNG, which exports the
+ *     stage's own canvas through exportPng(), the fill page's path. Until
+ *     every required field of the draft is filled, and nothing is too long,
+ *     Download PNG takes the member to the first field that needs it.
  *
  * Usage is recorded where it always is, inside SchemaRenderer: a published
  * library draft previews with `instrument` on, so opening it here records
@@ -208,7 +166,7 @@ function tabbables(root: HTMLElement): HTMLElement[] {
  * `presentation` "inline" is the frame's: the page lays the panel beside
  * the narrowed chat and it fills the row's height. "sheet" (below 1180px)
  * lays the same panel over the chat on the right, full height, over a
- * --media-overlay scrim that closes it on click; the sheet is modal, so
+ * surface/scrim veil that closes it on click; the sheet is modal, so
  * Tab stays inside it. Both wrap the panel the same way, so crossing
  * 1180px while it is open (a tablet turning) moves it without remounting:
  * the field being typed in keeps focus, and nothing is opened again.
@@ -229,6 +187,12 @@ export function EditorPanel({
   presentation,
   saveToLibrary = null,
   exportError = null,
+  stageTarget = null,
+  looks = null,
+  caption = null,
+  openDrafts = null,
+  onDiscard,
+  canDiscard = false,
 }: {
   /** The turn's drafts. A draft whose template is gone (schema null)
    * cannot be edited or shown, and is left out of the switch and the
@@ -247,11 +211,25 @@ export function EditorPanel({
   presentation: "inline" | "sheet";
   saveToLibrary?: EditorSaveToLibrary | null;
   exportError?: string | null;
+  /** Edit details' stage (template-chat PROMPT §12.7): the page's large
+   * well. The draft is rendered there instead of in the panel, with the
+   * Missing markers over it, and the panel has no preview of its own. */
+  stageTarget?: HTMLElement | null;
+  /** The look switch, for a template with more than one look. */
+  looks?: { options: SegmentOption[]; selectedId: string; onSelect(id: string): void } | null;
+  /** The Caption field: the caption shown, and the member's own. */
+  caption?: { value: string; onChange(next: string): void } | null;
+  /** The drafts as they were when the panel opened: a field that differs
+   * from them says "Edited". */
+  openDrafts?: ChatDraft[] | null;
+  /** Discard puts the fields, the look and the caption back. */
+  onDiscard?(): void;
+  /** Something has changed since the panel opened. */
+  canDiscard?: boolean;
 }) {
   const { kit } = useBrand();
+  const stageMode = stageTarget !== null;
   const prefix = useId();
-  const titleId = useId();
-  const blockedId = useId();
 
   const usable = useMemo(() => drafts.filter((d) => d.schema !== null), [drafts]);
   const selected = usable.find((d) => d.id === selectedDraftId) ?? usable[0] ?? null;
@@ -276,31 +254,60 @@ export function EditorPanel({
   // Download PNG waits for the stage's draft to be complete, as the fill
   // page's does: the entries that fill its gaps, in the panel's order,
   // name them, and the first is where the button takes the member.
+  // A value too long for its line at its floor blocks it too (§9.4),
+  // measured against the draft's look as the stage paints it.
+  const measure = useMemo(() => createCanvasMeasurer(), []);
+  const tooLong = useMemo(
+    () => new Set(selected ? tooLongFields(selected, values, kit, measure) : []),
+    [selected, values, kit, measure],
+  );
+  const missingKeys = useMemo(
+    () => new Set(selected ? missingFields(selected, values).map((f) => f.fieldKey) : []),
+    [selected, values],
+  );
+  // A joined line whose entries run past the limit they share, said on
+  // the entry the fill page says it on.
+  const overLimit = useMemo(
+    () => (selected ? lineErrors(selected, values, kit) : {}),
+    [selected, values, kit],
+  );
   const blocked = useMemo(() => {
     if (!selected) return null;
     const missing = missingFields(selected, values);
-    if (missing.length === 0) return null;
+    if (missing.length === 0 && tooLong.size === 0 && Object.keys(overLimit).length === 0) {
+      return null;
+    }
     const hits = new Set(missing.map((f) => findGroupForField(entries, selected.id, f.fieldKey)));
     const listed = entries.filter((e) => hits.has(e));
     const unlisted = missing
       .filter((f) => !findGroupForField(entries, selected.id, f.fieldKey))
       .map((f) => f.label);
-    return { first: listed[0], labels: [...listed.map((e) => e.label), ...unlisted] };
-  }, [selected, values, entries]);
+    const long = entries.filter((e) => {
+      const key = fieldKeyOn(e, selected.id);
+      return key !== undefined && (tooLong.has(key) || key in overLimit);
+    });
+    // A joined line is shortened as a whole: named by its entries, once.
+    const shorten = new Set(
+      long.map((e) => {
+        const key = fieldKeyOn(e, selected.id);
+        const line = key ? lineOfEntry(selected.schema?.fields ?? [], key) : undefined;
+        return line ? lineName(line) : e.label;
+      }),
+    );
+    return {
+      first: listed[0] ?? long[0],
+      note: blockedNote([...listed.map((e) => e.label), ...unlisted], [...shorten]),
+    };
+  }, [selected, values, entries, tooLong, overLimit]);
 
   // ── Focus ───────────────────────────────────────────────────────────────
   const hostRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
-  const fieldsRef = useRef<HTMLDivElement | null>(null);
+  const fieldsRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const fades = useScrollFades(fieldsRef);
-  // The list mounts with its first field, so it is held as state too.
-  const [fieldsEl, setFieldsEl] = useState<HTMLDivElement | null>(null);
-  const setFields = useCallback((el: HTMLDivElement | null) => {
+  const setFields = useCallback((el: HTMLElement | null) => {
     fieldsRef.current = el;
-    setFieldsEl(el);
   }, []);
-  const fadeRoom = useFadeRoom(fieldsEl);
 
   const focusEntry = useCallback(
     (entry: LinkedEntry | undefined): boolean => {
@@ -329,6 +336,14 @@ export function EditorPanel({
       : undefined;
     if (!focusEntry(asked ?? entries[0])) closeRef.current?.focus({ preventScroll: true });
   }, [focusRequest, entries, focusEntry]);
+
+  /** A Missing marker on the stage: focus its field's input. */
+  const focusField = useCallback(
+    (fieldKey: string) => {
+      if (selected) focusEntry(findGroupForField(entries, selected.id, fieldKey));
+    },
+    [selected, entries, focusEntry],
+  );
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -387,14 +402,12 @@ export function EditorPanel({
   const rendererRef = useRef<SchemaRendererHandle>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
+  // The Toast owns its time (PROMPT.md section 7.2); `at` restarts it for
+  // a repeat of the same failure.
   const [toast, setToast] = useState<{ detail: string; at: number } | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const showError = useCallback((detail: string) => {
-    window.clearTimeout(toastTimer.current);
     setToast({ detail, at: Date.now() });
-    toastTimer.current = window.setTimeout(() => setToast(null), EXPORT_TOAST_MS);
   }, []);
 
   // The page's own export failure, once per message.
@@ -415,127 +428,130 @@ export function EditorPanel({
     }
   };
 
-  const hint = editsHint(usable.length);
+  const stage =
+    shown.length > 0
+      ? shown.map((d) => (
+          <StageGraphic
+            key={d.id}
+            draft={d}
+            photo={photo}
+            kit={kit}
+            visible={d.id === selected?.id}
+            rendererRef={rendererRef}
+            onWarnings={setWarnings}
+            onMarker={stageMode ? focusField : undefined}
+          />
+        ))
+      : drafts[0] && (
+          <p className="sp-chat-editor__gone">{draftName(drafts[0])} is no longer available.</p>
+        );
+
+  // Missing and Too long show on each field's error line, Edited on its
+  // label row (PHASE-4 §9 D4, PHASE-5 §9 D8).
+  const editedOf = (entry: LinkedEntry): boolean => {
+    if (!selected) return false;
+    const key = fieldKeyOn(entry, selected.id);
+    const opened = openDrafts?.find((d) => d.id === selected.id);
+    if (key === undefined || !opened) return false;
+    return (opened.values[key] ?? "") !== (selected.values[key] ?? "");
+  };
+  const errorOf = (entry: LinkedEntry): string | undefined => {
+    if (!selected) return undefined;
+    const key = fieldKeyOn(entry, selected.id);
+    if (key === undefined) return undefined;
+    if (missingKeys.has(key)) {
+      return requiredError({ label: entry.label, type: entry.kind === "image" ? "image" : "text" });
+    }
+    return overLimit[key] ?? (tooLong.has(key) ? TOO_LONG_ERROR : undefined);
+  };
+  const openedCaption = useMemo(() => {
+    const opened = selected && openDrafts?.find((d) => d.id === selected.id);
+    return opened ? captionFor(opened, { templateFallback: false }) : null;
+  }, [selected, openDrafts]);
 
   const panel = (
-    <aside
-      ref={panelRef}
-      className="sp-card sp-chat-editor"
-      data-presentation={presentation}
-      role="complementary"
-      aria-label="Edit details"
-      // Focusable, never a tab stop: a click on the panel's body (the
-      // stage, the header) keeps focus in it, so Escape and the sheet's
-      // Tab trap still work.
-      tabIndex={-1}
-      onKeyDown={onKeyDown}
-    >
-      <div className="sp-chat-editor__header">
-        <h2 id={titleId} className="sp-chat-editor__title">
-          Edit details
-        </h2>
-        <CloseButton ref={closeRef} onClick={onClose} />
-      </div>
-
-      {options.length > 1 && selected && (
-        <SegmentSwitch
-          variant="editor"
-          options={options}
-          selectedId={selected.id}
-          onSelect={onSelectDraft}
-          aria-label="Size"
-        />
-      )}
-
-      <div className="sp-chat-editor__stage">
-        {shown.length > 0
-          ? shown.map((d) => (
-              <StageGraphic
-                key={d.id}
-                draft={d}
-                photo={photo}
-                kit={kit}
-                visible={d.id === selected?.id}
-                rendererRef={rendererRef}
-                onWarnings={setWarnings}
-              />
-            ))
-          : drafts[0] && (
-              <p className="sp-chat-editor__gone">{draftName(drafts[0])} is no longer available.</p>
+    <DetailsPanel
+      title="Edit details"
+      onClose={onClose}
+      closeRef={closeRef}
+      panelRef={panelRef}
+      panelProps={
+        {
+          role: "complementary",
+          "aria-label": "Edit details",
+          // Focusable, never a tab stop: a click on the panel's body (the
+          // stage, the header) keeps focus in it, so Escape and the sheet's
+          // Tab trap still work.
+          tabIndex: -1,
+          onKeyDown,
+          "data-presentation": presentation,
+        } as React.HTMLAttributes<HTMLElement>
+      }
+      className="sp-tchat-details"
+      formRef={setFields as React.Ref<HTMLFormElement>}
+      sizeSwitch={
+        !stageMode && selected
+          ? { options, selectedId: selected.id, onSelect: onSelectDraft }
+          : null
+      }
+      stage={
+        stageMode ? null : (
+          <>
+            <div className="sp-details__stage">{stage}</div>
+            {selected && warnings.length > 0 && (
+              <p role="status" className="t-caption-m sp-details__warning">
+                {warnings[0]}
+              </p>
             )}
-      </div>
-      {selected && warnings.length > 0 && (
-        <p role="status" className="sp-chat-editor__warning">
-          {warnings[0]}
-        </p>
-      )}
-
-      {entries.length > 0 && (
-        <div
-          ref={setFields}
-          className="sp-chat-editor__fields"
-          data-short={!fadeRoom || undefined}
-          data-fade-top={(fadeRoom && fades.top) || undefined}
-          data-fade-bottom={(fadeRoom && fades.bottom) || undefined}
-          // Every focus in the list shows its whole field: the browser
-          // leaves a control that is partly in view where it is, which on
-          // a short list can cut its lower edge (and its focus border).
-          // Focus inside a portaled dialog bubbles here too; it is not the
-          // list's to scroll.
-          onFocus={(e) => {
-            const list = fieldsRef.current;
-            if (list?.contains(e.target)) revealInList(list, e.target);
-          }}
-        >
-          {entries.map((entry) => {
-            const id = controlId(prefix, entry);
-            return (
-              <EditorField
-                key={entry.id}
-                label={entry.label}
-                htmlFor={id}
-                optional={entry.kind === "text" && !entry.required}
-              >
-                <FieldInput
-                  variant="chat"
-                  field={inputField(entry, usable)}
-                  value={groupValue(entry, usable, selected?.id)}
-                  onChange={(next) => onEdit(editsFor(entry, next))}
-                  inputId={id}
-                />
-              </EditorField>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="sp-chat-editor__spacer" aria-hidden />
-
-      <div className="sp-chat-editor__footer">
-        {hint && <p className="sp-chat-editor__hint">{hint}</p>}
-        {saveToLibrary && <SaveToLibrary {...saveToLibrary} />}
-        <ChatButton
-          kind="primary"
-          className="sp-chat-editor__action"
-          aria-disabled={exporting || blocked !== null || !selected || undefined}
-          aria-busy={exporting || undefined}
-          aria-describedby={blocked ? blockedId : undefined}
-          onClick={() => {
-            if (blocked) focusEntry(blocked.first);
-            else if (selected) void download();
-          }}
-        >
-          Download PNG
-        </ChatButton>
-        {blocked && (
-          <p id={blockedId} className="sp-chat-editor__note" role="status" aria-live="polite">
-            Fill required: {blocked.labels.join(", ")}
-          </p>
-        )}
-      </div>
-
-      {toast && <ExportErrorToast key={toast.at} detail={toast.detail} />}
-    </aside>
+          </>
+        )
+      }
+      look={looks}
+      fieldRows={entries.map((entry) => (
+        <DetailField
+          key={entry.id}
+          controlId={controlId(prefix, entry)}
+          field={withPlaceholder(inputField(entry, usable))}
+          value={groupValue(entry, usable, selected?.id)}
+          onChange={(next) => onEdit(editsFor(entry, next))}
+          optional={entry.kind === "text" ? !entry.required : undefined}
+          error={errorOf(entry)}
+          edited={editedOf(entry)}
+        />
+      ))}
+      caption={
+        caption
+          ? {
+              value: caption.value,
+              onChange: caption.onChange,
+              edited: openedCaption !== null && openedCaption !== caption.value,
+              copyInField: true,
+            }
+          : null
+      }
+      footerLead={saveToLibrary ? <SaveToLibrary {...saveToLibrary} /> : undefined}
+      footer={
+        <>
+          {onDiscard && (
+            <Button kind="neutral" size="lg" disabled={!canDiscard} onClick={onDiscard}>
+              Discard
+            </Button>
+          )}
+          <Button
+            kind="primary"
+            size="lg"
+            className="sp-details__grow"
+            aria-busy={exporting || undefined}
+            onClick={() => {
+              if (blocked) focusEntry(blocked.first);
+              else if (selected && !exporting) void download();
+            }}
+          >
+            Download PNG
+          </Button>
+        </>
+      }
+    />
   );
 
   // One wrapper in both presentations, the scrim's slot held by a hole
@@ -549,10 +565,20 @@ export function EditorPanel({
       className={sheet ? "sp-chat-editor-sheet" : "sp-chat-editor-host"}
       role={sheet ? "dialog" : undefined}
       aria-modal={sheet || undefined}
-      aria-labelledby={sheet ? titleId : undefined}
+      aria-label={sheet ? "Edit details" : undefined}
     >
       {sheet && <div className="sp-chat-editor-sheet__scrim" aria-hidden onClick={onClose} />}
       {panel}
+      {stageMode && stageTarget && createPortal(stage, stageTarget)}
+      <div className="sp-fill-toast" aria-live="assertive">
+        <Toast
+          open={toast !== null}
+          message={toast ? `${EXPORT_ERROR_TITLE}. ${toast.detail}` : undefined}
+          messageKey={toast?.at}
+          duration={EXPORT_TOAST_MS}
+          onTimeout={() => setToast(null)}
+        />
+      </div>
     </div>
   );
 }
@@ -570,6 +596,7 @@ function StageGraphic({
   visible,
   rendererRef,
   onWarnings,
+  onMarker,
 }: {
   draft: ChatDraft;
   photo: ChatPhoto | null;
@@ -577,8 +604,38 @@ function StageGraphic({
   visible: boolean;
   rendererRef: React.RefObject<SchemaRendererHandle | null>;
   onWarnings(warnings: string[]): void;
+  /** Edit details' stage: every empty required field gets a Missing
+   * marker, which focuses its field (§11.13). */
+  onMarker?(fieldKey: string): void;
 }) {
   const values = useMemo(() => previewValues(draft, photo), [draft, photo]);
+  const missing = useMemo(
+    () => (onMarker ? missingFields(draft, values) : []),
+    [onMarker, draft, values],
+  );
+  const overlay = useCallback(
+    ({ rects, scale }: { rects: ReadonlyMap<string, Rect>; scale: number }) => {
+      // A joined line's missing entries share its box: one marker, which
+      // leads to the first of them.
+      const marked = new Set<string>();
+      return missing.map((f) => {
+        const id = (draft.schema && lineOfEntry(draft.schema.fields, f.fieldKey)?.id) ?? f.id;
+        if (marked.has(id)) return null;
+        marked.add(id);
+        const rect = rects.get(id);
+        return rect ? (
+          <MissingMarker
+            key={f.id}
+            field={f}
+            rect={rect}
+            scale={scale}
+            onClick={() => onMarker?.(f.fieldKey)}
+          />
+        ) : null;
+      });
+    },
+    [missing, onMarker, draft.schema],
+  );
   const schema = draft.schema;
   if (!schema) return null;
   return (
@@ -589,9 +646,9 @@ function StageGraphic({
       fallback={(retry) => (
         <div className="sp-chat-editor__fallback" hidden={!visible}>
           <p>We couldn't display this template.</p>
-          <ChatButton kind="tertiary" size="small" onClick={retry}>
+          <Button kind="neutral" size="sm" onClick={retry}>
             Try again
-          </ChatButton>
+          </Button>
         </div>
       )}
     >
@@ -612,6 +669,9 @@ function StageGraphic({
             brandKit={kit}
             instrument={instrumentsUsage(draft)}
             onWarnings={visible ? onWarnings : undefined}
+            variantId={draft.variantId}
+            emptyFields="chat"
+            overlay={missing.length > 0 ? overlay : undefined}
           />
         </div>
       </div>
@@ -619,29 +679,70 @@ function StageGraphic({
   );
 }
 
-/** An export that failed, in TemplateFill's error toast: the danger tone,
- * "Couldn't export the graphic", and `detail` under it (an ExportAssetError
- * names the image that did not load; anything else gets the generic line).
- * The panel shows it for Download PNG, and the page for a card download
- * while the panel is closed; the caller takes it down. */
-export function ExportErrorToast({ detail }: { detail: string }) {
+/** A Missing marker on the edit stage (template-chat PROMPT §11.13): the
+ * Missing tag in the marker colours (a dark scrim, a white dashed edge,
+ * white ink), which read on every look. A text field's sits in its reserved
+ * slot, vertically centred and aligned as the field aligns its text; an
+ * image field's rect is outlined, the tag centred in it. It is counter-
+ * scaled so it draws at its 28px on screen whatever the stage's scale, and
+ * turns with the field. It lives in the renderer's overlay, so it never
+ * reaches an export; clicking it focuses the field. */
+function MissingMarker({
+  field,
+  rect,
+  scale,
+  onClick,
+}: {
+  field: TemplateField;
+  rect: Rect;
+  scale: number;
+  onClick(): void;
+}) {
+  const image = field.type === "image";
+  const justify = image
+    ? "center"
+    : field.align === "center"
+      ? "center"
+      : field.align === "right"
+        ? "flex-end"
+        : "flex-start";
+  const origin = justify === "center" ? "center" : justify === "flex-end" ? "right" : "left";
   return (
-    <div className="sp-toast" data-tone="danger" role="alert" aria-live="assertive">
-      <AlertTriangle className="sp-chat-editor__toast-icon" aria-hidden />
-      <span className="sp-chat-editor__toast-text">
-        <span className="sp-chat-editor__toast-title">{EXPORT_ERROR_TITLE}</span>
-        <span className="sp-chat-editor__toast-detail">{detail}</span>
-      </span>
+    <div
+      className="sp-chat-marker"
+      data-kind={image ? "image" : "text"}
+      style={
+        {
+          left: rect.x,
+          top: rect.y,
+          width: rect.width,
+          height: rect.height,
+          justifyContent: justify,
+          transform: field.rotation ? `rotate(${field.rotation}deg)` : undefined,
+          "--marker-edge": `${1 / Math.max(scale, 0.01)}px`,
+        } as React.CSSProperties
+      }
+    >
+      <button
+        type="button"
+        className="sp-chat-marker__tag"
+        aria-label={`Add ${field.label}`}
+        style={{ transform: `scale(${1 / Math.max(scale, 0.01)})`, transformOrigin: origin }}
+        onClick={onClick}
+      >
+        <TagPlusGlyph aria-hidden />
+        <span>{field.label}</span>
+      </button>
     </div>
   );
 }
 
 /** Save to library in the footer (PROMPT §8.5; the one-shot page's copy).
  * Busy keeps the button (and focus on it) but refuses clicks; once saved,
- * the button gives way to "Saved to Brand Templates." and Open in the
+ * the button gives way to "Saved to Home." and Open in the
  * builder, and focus follows to it when it was on Save. A failed save shows
  * its message over the button, which stays to try again. */
-function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibrary) {
+export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibrary) {
   const saveRef = useRef<HTMLButtonElement | null>(null);
   const builderRef = useRef<HTMLButtonElement | null>(null);
   const hadFocus = useRef(false);
@@ -657,17 +758,12 @@ function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibr
   if (state === "saved") {
     return (
       <>
-        <p className="sp-chat-editor__note" role="status">
-          Saved to Brand Templates.
+        <p className="t-caption-m sp-details__note" role="status">
+          Saved to Home.
         </p>
-        <ChatButton
-          ref={builderRef}
-          kind="tertiary"
-          className="sp-chat-editor__action"
-          onClick={onOpenBuilder}
-        >
+        <Button ref={builderRef} kind="neutral" size="lg" onClick={onOpenBuilder}>
           Open in the builder
-        </ChatButton>
+        </Button>
       </>
     );
   }
@@ -676,14 +772,14 @@ function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibr
   return (
     <>
       {state === "error" && error && (
-        <p className="sp-chat-editor__note" role="alert">
+        <p className="t-caption-m sp-details__note" role="alert">
           {error}
         </p>
       )}
-      <ChatButton
+      <Button
         ref={saveRef}
-        kind="tertiary"
-        className="sp-chat-editor__action"
+        kind="neutral"
+        size="lg"
         aria-disabled={busy || undefined}
         aria-busy={busy || undefined}
         onClick={() => {
@@ -693,7 +789,7 @@ function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibr
         }}
       >
         {busy ? "Saving…" : "Save to library"}
-      </ChatButton>
+      </Button>
     </>
   );
 }

@@ -12,6 +12,7 @@ import type {
   TemplateStatus,
 } from "../../types";
 import { BUCKETS, toImageSource } from "../storageRef";
+import { withFontRoles } from "../../brand/fontRoles";
 
 export interface CompanyRow {
   id: string;
@@ -59,9 +60,16 @@ export interface BrandKitRow {
   primary_logo_light_asset_id: string | null;
   allow_style_override: boolean | null;
   allow_off_palette: boolean | null;
+  /** Migration 0052. Optional: a row read before the column exists has no
+   * key. */
+  system?: import("../../types").BrandSystem | null;
 }
 
-export const toBrandKit = (r: BrandKitRow): BrandKit => ({
+/** A kit row as the app reads it, with its font roles in place (PHASE-6 §9
+ * D3: a kit stored before roles gets them as it loads). */
+export const toBrandKit = (r: BrandKitRow): BrandKit => withFontRoles(toBrandKitRow(r));
+
+const toBrandKitRow = (r: BrandKitRow): BrandKit => ({
   id: r.id,
   companyId: r.company_id,
   colors: r.colors ?? [],
@@ -74,6 +82,7 @@ export const toBrandKit = (r: BrandKitRow): BrandKit => ({
   primaryLogoLightAssetId: r.primary_logo_light_asset_id ?? undefined,
   allowStyleOverride: r.allow_style_override ?? false,
   allowOffPalette: r.allow_off_palette ?? true,
+  system: r.system ?? undefined,
 });
 
 export interface BrandAssetRow {
@@ -118,6 +127,21 @@ export interface TemplateFieldRow {
   shape: import("../../types").ShapeKind | null;
   stroke_color: string | null;
   stroke_width_px: number | null;
+  /** Migration 0048. Optional: a row read before the column exists has
+   * neither key. */
+  stroke_align?: import("../../types").StrokeAlign | null;
+  effects?: import("../../types").FieldEffect[] | null;
+  /** Migration 0049 (icon fields). Optional for the same reason. */
+  vector?: import("../../types").FieldVector | null;
+  /** Migration 0050 (image placement). Optional for the same reason. */
+  image_rect?: import("../../types").ImageRect | null;
+  /** Migration 0054 (J44). Optional: a row read before the columns exist
+   * has neither key. */
+  blend_mode?: import("../../types").BlendMode | null;
+  constraints?: import("../../types").FieldConstraints | null;
+  /** Migration 0055 (joined lines). Optional for the same reason. */
+  entries?: import("../../types").FieldEntry[] | null;
+  joiner?: string | null;
   plate_color: string | null;
   plate_padding_x: number | null;
   plate_padding_y: number | null;
@@ -132,6 +156,8 @@ export interface TemplateFieldRow {
   text_gradient: import("../../types").TextGradient | null;
   font_size_px: number | null;
   min_font_size_px: number | null;
+  /** numeric(3,2): Postgres hands it back as a string. */
+  min_font_scale: number | string | null;
   /** Retired live palette binding (prompt 23) — the column survives in the
    * DB, unread and written null, until it has been dead long enough to drop. */
   color_key?: string | null;
@@ -147,6 +173,9 @@ export interface TemplateFieldRow {
   options: string[] | null;
   placeholder: string | null;
   required: boolean;
+  /** Null when the field is required: the flag is written true or null,
+   * never false, so "unset" stays distinguishable. */
+  is_optional: boolean | null;
 }
 
 const opt = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
@@ -178,6 +207,14 @@ export const toTemplateField = (r: TemplateFieldRow): TemplateField => ({
   shape: opt(r.shape),
   strokeColor: opt(r.stroke_color),
   strokeWidthPx: opt(r.stroke_width_px) === undefined ? undefined : Number(r.stroke_width_px),
+  strokeAlign: opt(r.stroke_align),
+  effects: opt(r.effects),
+  vector: opt(r.vector),
+  imageRect: opt(r.image_rect),
+  blendMode: opt(r.blend_mode),
+  constraints: opt(r.constraints),
+  entries: opt(r.entries),
+  joiner: opt(r.joiner),
   plateColor: opt(r.plate_color),
   platePaddingX: opt(r.plate_padding_x) === undefined ? undefined : Number(r.plate_padding_x),
   platePaddingY: opt(r.plate_padding_y) === undefined ? undefined : Number(r.plate_padding_y),
@@ -192,6 +229,7 @@ export const toTemplateField = (r: TemplateFieldRow): TemplateField => ({
   textGradient: opt(r.text_gradient),
   fontSizePx: opt(r.font_size_px) === undefined ? undefined : Number(r.font_size_px),
   minFontSizePx: opt(r.min_font_size_px) === undefined ? undefined : Number(r.min_font_size_px),
+  minFontScale: opt(r.min_font_scale) === undefined ? undefined : Number(r.min_font_scale),
   align: opt(r.align),
   verticalAlign: opt(r.vertical_align),
   uppercase: opt(r.uppercase),
@@ -204,6 +242,7 @@ export const toTemplateField = (r: TemplateFieldRow): TemplateField => ({
   options: opt(r.options),
   placeholder: opt(r.placeholder),
   required: r.required,
+  optional: r.is_optional ? true : undefined,
 });
 
 export const fieldToRow = (
@@ -231,6 +270,16 @@ export const fieldToRow = (
   shape: f.shape ?? null,
   stroke_color: f.strokeColor ?? null,
   stroke_width_px: f.strokeWidthPx ?? null,
+  // Written only when set, so a field without them saves the same columns
+  // it did before migration 0048.
+  ...(f.strokeAlign !== undefined && { stroke_align: f.strokeAlign }),
+  ...(f.effects !== undefined && { effects: f.effects }),
+  ...(f.vector !== undefined && { vector: f.vector }),
+  ...(f.imageRect !== undefined && { image_rect: f.imageRect }),
+  ...(f.blendMode !== undefined && { blend_mode: f.blendMode }),
+  ...(f.constraints !== undefined && { constraints: f.constraints }),
+  ...(f.entries !== undefined && { entries: f.entries }),
+  ...(f.joiner !== undefined && { joiner: f.joiner }),
   plate_color: f.plateColor ?? null,
   plate_padding_x: f.platePaddingX ?? null,
   plate_padding_y: f.platePaddingY ?? null,
@@ -245,6 +294,7 @@ export const fieldToRow = (
   text_gradient: f.textGradient ?? null,
   font_size_px: f.fontSizePx ?? null,
   min_font_size_px: f.minFontSizePx ?? null,
+  min_font_scale: f.minFontScale ?? null,
   align: f.align ?? null,
   vertical_align: f.verticalAlign ?? null,
   uppercase: f.uppercase ?? null,
@@ -257,6 +307,7 @@ export const fieldToRow = (
   options: f.options ?? null,
   placeholder: f.placeholder ?? null,
   required: f.required ?? false,
+  is_optional: f.optional ? true : null,
 });
 
 export interface TemplateRow {
@@ -273,6 +324,8 @@ export interface TemplateRow {
   background_color: string | null;
   background_gradient: import("../../types").TextGradient | null;
   layout_groups: import("../../types").LayoutGroup[] | null;
+  /** Migration 0048; absent on rows read before the column exists. */
+  canvas_effects?: import("../../types").FieldEffect[] | null;
   /** Colourways (migration 0031); null = single-variant. */
   variants?: import("../../types").TemplateVariant[] | null;
   caption_template: string;
@@ -294,6 +347,7 @@ export const toTemplate = (r: TemplateRow): TemplateSchema => ({
   canvasHeight: r.canvas_height,
   backgroundColor: r.background_color ?? undefined,
   backgroundGradient: r.background_gradient ?? undefined,
+  ...(r.canvas_effects != null && { canvasEffects: r.canvas_effects }),
   backgroundUrl: r.background_storage_path
     ? resolveUrl(BUCKETS.templateBackgrounds, r.background_storage_path)
     : "",

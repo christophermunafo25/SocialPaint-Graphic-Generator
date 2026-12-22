@@ -9,7 +9,13 @@
 
 import type { BrandKit, FieldValues, GenerateRepairField, TemplateSchema } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
-import { measureProposal, type ProposalMeasurement } from "./measureProposal";
+import type { LayoutOptions } from "../render/layout";
+import {
+  measureProposal,
+  type FieldMeasurement,
+  type ProposalMeasurement,
+} from "./measureProposal";
+import { joinedEntries, joinerOf } from "../templates/joinedLine";
 
 /** The server round-trip, injected: template-generate's repair path via the
  * GenerateProvider. Returns a rewrite for each requested fieldKey. */
@@ -33,28 +39,67 @@ type MeasurableSchema = Pick<
   "fields" | "layoutGroups" | "canvasWidth" | "canvasHeight"
 >;
 
+/** What to ask the model to rewrite for a field that overflows: the field,
+ * or for a joined line its entries the member did not type, each with a
+ * share of the line's budget in proportion to its length now, once the
+ * joiners and the member's own entries are taken off. A zero budget means
+ * the field alone cannot fix the overflow; 1 is the smallest the server
+ * accepts, and the re-measure is what decides whether the round worked. */
+function repairRequests(
+  schema: MeasurableSchema,
+  values: FieldValues,
+  f: FieldMeasurement,
+  protectedKeys: ReadonlySet<string> | undefined,
+): GenerateRepairField[] {
+  const budget = f.characterBudget ?? 0;
+  const line = schema.fields.find((x) => x.fieldKey === f.fieldKey);
+  const entries = line && joinedEntries(line);
+  if (!line || !entries) {
+    if (protectedKeys?.has(f.fieldKey)) return [];
+    return [{ fieldKey: f.fieldKey, value: f.value, characterBudget: Math.max(1, budget) }];
+  }
+  const filled = entries
+    .map((e) => ({ key: e.key, value: (values[e.key] ?? "").trim() }))
+    .filter((e) => e.value);
+  const free = filled.filter((e) => !protectedKeys?.has(e.key));
+  const length = (list: typeof filled) => list.reduce((n, e) => n + e.value.length, 0);
+  const room =
+    budget - joinerOf(line).length * (filled.length - 1) - (length(filled) - length(free));
+  return free.map((e) => ({
+    fieldKey: e.key,
+    value: e.value,
+    characterBudget: Math.max(1, Math.floor((room * e.value.length) / Math.max(1, length(free)))),
+  }));
+}
+
 export async function repairProposal(
   proposal: { templateId: string; values: FieldValues },
   schema: MeasurableSchema,
   kit: BrandKit | null,
   measure: LineMeasurer,
   repair: RepairFn,
+  opts: {
+    /** What the surface paints with (its empty-field mode and the look's
+     * hidden keys), so the measurement matches the card. */
+    layout?: LayoutOptions;
+    /** Values the member typed (Template chat PROMPT §9.6): measured like
+     * any other, never sent to be rewritten. */
+    protectedKeys?: ReadonlySet<string>;
+  } = {},
 ): Promise<RepairOutcome> {
-  const first = measureProposal(schema, proposal.values, kit, measure);
+  const first = measureProposal(schema, proposal.values, kit, measure, opts.layout);
   if (first.ok) {
     return { values: proposal.values, ok: true, repaired: false, measurement: first };
   }
 
   const requests: GenerateRepairField[] = first.fields
     .filter((f) => f.fit === "overflows")
-    .map((f) => ({
-      fieldKey: f.fieldKey,
-      value: f.value,
-      // A zero budget means this field alone cannot fix the overflow; 1 is
-      // the smallest budget the server accepts, and the re-measure below is
-      // what actually decides whether the round worked.
-      characterBudget: Math.max(1, f.characterBudget ?? 1),
-    }));
+    .flatMap((f) => repairRequests(schema, proposal.values, f, opts.protectedKeys));
+
+  // Only the member's own values overflow: nothing to ask the model for.
+  if (requests.length === 0) {
+    return { values: proposal.values, ok: false, repaired: false, measurement: first };
+  }
 
   let rewrites: FieldValues;
   try {
@@ -72,6 +117,6 @@ export async function repairProposal(
     if (typeof rewrite === "string" && rewrite.trim()) merged[request.fieldKey] = rewrite.trim();
   }
 
-  const second = measureProposal(schema, merged, kit, measure);
+  const second = measureProposal(schema, merged, kit, measure, opts.layout);
   return { values: merged, ok: second.ok, repaired: true, measurement: second };
 }

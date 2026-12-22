@@ -4,6 +4,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useReducer,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -14,7 +15,6 @@ import {
   initialHistory,
   isEmptyHistory,
   loadingCount,
-  loadingShapes,
   pendingRequest,
   showingChats,
 } from "@/lib/generate/historyPaging";
@@ -30,14 +30,14 @@ import { useRouter } from "../../router";
 import { ErrorState } from "../ErrorState";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
-import { GroupChips } from "../templates/GroupChips";
-import { TemplateSearchField } from "../templates/TemplateSearchField";
-import { ChatBreadcrumb } from "./ChatHeader";
-import { ChatButton } from "./ChatButton";
+import { PlusIcon } from "@/app/components/icons";
+import { Button, EmptyState, PageHeader } from "../primitives";
+import { AREA_ICON } from "../areas";
+import { LibrarySearch } from "../templates/LibrarySearch";
+import { PlatformFilter } from "../templates/PlatformFilter";
 import { HistoryCard } from "./HistoryCard";
-import { LegalLinks } from "./LegalLinks";
-import { ScrollFade, useScrollFades } from "./ScrollFade";
-import { NewChatIcon } from "./icons";
+import { useScrollFades } from "../layout/useScrollFades";
+import { ScrollFade } from "./ScrollFade";
 import { requestComposerFocus, takeHistoryFocus } from "./composerFocus";
 import { useThreadPreviews } from "./useThreadPreviews";
 
@@ -73,19 +73,20 @@ const NO_CHATS = "No chats yet";
 const noMatch = (query: string) => (query ? `No chats match “${query}”.` : "That set is empty.");
 
 /**
- * Every chat the member has started (Figma "Generate · Chat", frame 07;
- * PROMPT §8.6), at /generate/history. A full-height column like the
- * thread: the header (the breadcrumb, the "History" title with New chat on
- * its row, and the description), the filter bar, the grid of chats as the
- * only scrolling region, and the legal links at the foot.
+ * Every chat the member has started (new look, 13:3359; PROMPT §8.6), at
+ * /generate/history. A full-height column like the thread: the header (the
+ * breadcrumb, then the "History" title with New chat on its row), the
+ * filter bar, the grid of chats as the only scrolling region, and the legal
+ * links at the foot.
  *
- * The filter bar is the Brand Templates one: the search field ("Search
- * chats", a case-insensitive title search) and the platform chips, one per
- * platform the member's chats use, in PLATFORMS order, after "All chats".
- * The URL is the state, as on Brand Templates: a chip is a navigation, and
+ * The filter bar is the library's: the search, collapsed to its icon until
+ * opened ("Search chats", a case-insensitive title search), and the
+ * platform chips, one per platform the member's chats use, in PLATFORMS
+ * order, after "All chats" (PHASE-5 §9 D11).
+ * The URL is the state, as on Home: a chip is a navigation, and
  * typing settles into the URL in place (replace) so the back button is not
  * buried under keystrokes. A platform the member's chats never use is no
- * filter, as on Brand Templates; the list waits for the chips to know.
+ * filter, as on Home; the list waits for the chips to know.
  *
  * The grid is square HistoryCards, newest first, twelve at a time: a
  * sentinel under the grid, watched inside the scroller with 400px to
@@ -190,7 +191,7 @@ export function GenerateHistoryPage() {
 
   const facets = useMemo<PlatformFacet[]>(() => {
     const ids = inUse ?? (inUseUnknown ? [...listed.ids, ...(platform ? [platform] : [])] : []);
-    // GroupChips draws no counts; the facet's count is the catalogue's.
+    // The chips draw no counts; the facet's count is the catalogue's.
     return PLATFORMS.filter((p) => ids.includes(p.id)).map((p) => ({ platform: p, count: 0 }));
   }, [inUse, inUseUnknown, listed, platform]);
 
@@ -264,12 +265,17 @@ export function GenerateHistoryPage() {
   const [gridRef, columns] = useGridColumns();
 
   // Arriving from a chat's History or View all, whose button unmounted with
-  // the chat page: focus lands on the title, so the next Tab reaches New
-  // chat, the search and the chips in order (§9.10).
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  // the chat page: focus lands on the page's heading, the trail's last
+  // crumb (6023:3648 draws no title under the header row), so the next Tab
+  // reaches the search and the chips in order.
+  const titleId = useId();
   useEffect(() => {
-    if (takeHistoryFocus()) titleRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (!takeHistoryFocus()) return;
+    const title = document.getElementById(titleId);
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }, [titleId]);
 
   // ── Actions ─────────────────────────────────────────────────────────────
   const newChat = useCallback(() => {
@@ -277,8 +283,12 @@ export function GenerateHistoryPage() {
     navigate({ name: "generate" });
   }, [navigate]);
 
-  const openChat = (id: string) => {
-    requestComposerFocus();
+  // Every chat opens at its Generate address. A saved template chat goes on
+  // from there to its template's fill page while the template is published
+  // (SavedChat; PLAN.md judgement call 8), and stays an ordinary chat once
+  // the template has gone.
+  const openChat = (id: string, templateId: string | null) => {
+    if (!templateId) requestComposerFocus();
     navigate({ name: "generate", threadId: id });
   };
 
@@ -307,32 +317,27 @@ export function GenerateHistoryPage() {
   let body: React.ReactNode;
   if (noChats) {
     body = (
-      <div className="sp-emptystate">
-        <p className="sp-emptystate__title">{NO_CHATS}</p>
-        <p className="sp-emptystate__body">
-          Chats you start in Generate show up here, newest first.
-        </p>
-        <div className="sp-emptystate__actions">
-          <ChatButton kind="secondary" size="small" icon={<NewChatIcon />} onClick={newChat}>
+      <EmptyState
+        icon={AREA_ICON.generate}
+        title={NO_CHATS}
+        action={
+          <Button kind="primary" icon={PlusIcon} onClick={newChat}>
             New chat
-          </ChatButton>
-        </div>
-      </div>
+          </Button>
+        }
+      />
     );
   } else if (empty) {
     body = (
-      <div className="sp-emptystate">
-        <p className="sp-emptystate__title">{noMatch(query)}</p>
-        <div className="sp-emptystate__actions">
-          <ChatButton
-            kind="tertiary"
-            size="small"
-            onClick={() => setFilter({ platform: null, q: "" })}
-          >
+      <EmptyState
+        icon={AREA_ICON.generate}
+        title={noMatch(query)}
+        action={
+          <Button kind="neutral" onClick={() => setFilter({ platform: null, q: "" })}>
             Clear
-          </ChatButton>
-        </div>
-      </div>
+          </Button>
+        }
+      />
     );
   } else if (failed && list.items.length === 0) {
     body = (
@@ -356,16 +361,14 @@ export function GenerateHistoryPage() {
                 meta={chatMeta(chat.platforms, chat.updatedAt, now)}
                 preview={preview}
                 aspect={aspect}
-                onOpen={() => openChat(chat.id)}
+                onOpen={() => openChat(chat.id, chat.templateId)}
               />
             );
           })}
           {loading &&
-            loadingShapes(list.items.length, loadingCount(list.items.length, columns)).map(
-              (shape, i) => (
-                <HistoryCard key={`loading-${i}`} state="loading" loadingShape={shape} />
-              ),
-            )}
+            Array.from({ length: loadingCount(list.items.length, columns) }, (_, i) => (
+              <HistoryCard key={`loading-${i}`} state="loading" />
+            ))}
         </div>
         {failed && (
           <ErrorState
@@ -379,32 +382,33 @@ export function GenerateHistoryPage() {
   }
 
   return (
-    <Page layout={{ className: "sp-chat-page", state: "history" }}>
-      <header className="sp-chat-history-head">
-        <ChatBreadcrumb current="History" onRoot={newChat} />
-        <div className="sp-chat-history-head__title">
-          <h1 ref={titleRef} tabIndex={-1} className="sp-page-title">
-            History
-          </h1>
-          <ChatButton kind="secondary" size="small" icon={<NewChatIcon />} onClick={newChat}>
-            New chat
-          </ChatButton>
-        </div>
-        <p className="sp-chat-history-head__desc">
-          Every chat and the posts it made, newest first. Open one to pick up where you left off.
-        </p>
-      </header>
-
+    <Page
+      kind="self"
+      layout={{ className: "sp-chat-page", state: "history" }}
+      // The trail (6023:3648), "Generate" / "History", with New chat
+      // (Neutral) at the row's end. Its last crumb is the page's heading.
+      header={
+        <PageHeader
+          crumbs={[{ label: "Generate", onClick: newChat }, { label: "History" }]}
+          currentId={titleId}
+          actions={
+            <Button kind="neutral" icon={PlusIcon} onClick={newChat}>
+              New chat
+            </Button>
+          }
+        />
+      }
+    >
       {!noChats && (
-        <div className="sp-filterbar">
-          <TemplateSearchField
+        <div className="sp-lib-filterbar">
+          <LibrarySearch
             value={rawQuery}
             onChange={(q) => setFilter({ q }, true)}
+            label="Search chats"
             placeholder="Search chats"
-            ariaLabel="Search chats"
           />
           {facets.length > 0 && (
-            <GroupChips
+            <PlatformFilter
               facets={facets}
               selected={platform ?? null}
               onSelect={(next) => setFilter({ platform: next })}
@@ -434,10 +438,6 @@ export function GenerateHistoryPage() {
         <ScrollFade position="top" visible={fades.top} gutter={fades.gutter} />
         <ScrollFade position="bottom" visible={fades.bottom} gutter={fades.gutter} />
       </div>
-
-      <footer className="sp-chat-footer">
-        <LegalLinks />
-      </footer>
     </Page>
   );
 }

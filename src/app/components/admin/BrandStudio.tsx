@@ -3,10 +3,13 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useUnsavedChangesWarning } from "@/lib/useUnsavedChangesWarning";
 import { type BrandCategory } from "../../router";
 import { Page } from "../layout/Page";
+import { PageHeader, Toast } from "../primitives";
 import { BrandDetail } from "./brand/BrandDetail";
+import { BrandDetailHeader } from "./brand/BrandDetailHeader";
 import { BrandOverview } from "./brand/BrandOverview";
+import { CATEGORY_TITLES } from "./brand/categories";
 import type { LogoSurface } from "./brand/kitOps";
-import { useBrandBindings, useBrandDraft } from "./brand/kitPlumbing";
+import { TOAST_MS, useBrandBindings, useBrandDraft } from "./brand/kitPlumbing";
 
 /** Brand Studio, in two steps: /brand-studio is an overview of category
  * cards, /brand-studio/<category> is that category's detail page, edited
@@ -26,34 +29,40 @@ export function BrandStudio({
   const bindings = useBrandBindings(brand.kit);
 
   // Autosave trails the keystroke; closing the tab inside that window would
-  // drop the last edit.
-  useUnsavedChangesWarning(brand.pending || brand.saving);
+  // drop the last edit, and so would closing it after a save that failed.
+  useUnsavedChangesWarning(brand.pending || brand.saving || brand.saveFailed);
 
   return (
-    <Page>
-      {category ? (
-        <BrandDetail category={category} surface={surface} brand={brand} bindings={bindings} />
-      ) : (
-        <BrandOverview brand={brand} companyId={company?.id} companyName={company?.name} />
-      )}
+    <Page
+      layout={{ className: "sp-bs-page" }}
+      header={
+        category ? (
+          <BrandDetailHeader title={CATEGORY_TITLES[category]} brand={brand} />
+        ) : (
+          <PageHeader title="Brand Studio" />
+        )
+      }
+    >
+      <div className="sp-bs-content">
+        {category ? (
+          <BrandDetail category={category} surface={surface} brand={brand} bindings={bindings} />
+        ) : (
+          <BrandOverview brand={brand} companyId={company?.id} />
+        )}
+      </div>
 
-      {brand.undoOffer && (
-        <div className="sp-toast" role="status" aria-live="polite">
-          <span
-            className="flex-1"
-            style={{ fontSize: "var(--type-label-size)", color: "var(--text-primary)" }}
-          >
-            {brand.undoOffer.message}
-          </span>
-          <button
-            onClick={() => brand.undo(brand.undoOffer?.snapshot)}
-            className="sp-btn sp-btn-ghost"
-            style={{ height: 28, padding: "0 10px", fontSize: "var(--type-caption-size)" }}
-          >
-            Undo
-          </button>
-        </div>
-      )}
+      {/* The toast (13:9850): the Toast primitive, centred on the page. */}
+      <div className="sp-bs-toast-anchor">
+        <Toast
+          open={brand.undoOffer !== null}
+          message={brand.undoOffer?.message}
+          messageKey={brand.undoOffer}
+          actionLabel="Undo"
+          onAction={() => brand.undo(brand.undoOffer?.snapshot)}
+          duration={TOAST_MS}
+          onTimeout={brand.dismissUndo}
+        />
+      </div>
     </Page>
   );
 }

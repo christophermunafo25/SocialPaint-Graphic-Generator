@@ -1,6 +1,7 @@
 import React from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshIcon } from "@/app/components/icons";
 import type { PublicLinkFailure } from "@/lib/publicLink/client";
+import { Button } from "../components/primitives";
 
 /** What a visitor sees when a link doesn't open.
  *
@@ -26,29 +27,28 @@ export function PublicLinkUnavailable({
   return (
     <div
       className="flex flex-col items-center justify-center text-center"
-      style={{ minHeight: "60vh", gap: "var(--space-xs)" }}
+      style={{ minHeight: "60vh", gap: "var(--space-12)" }}
     >
       <div style={{ maxWidth: 440 }}>
-        <h1 className="sp-page-title">{copy.title}</h1>
+        <h1 className="t-title-page" style={{ color: "var(--text-primary)" }}>
+          {copy.title}
+        </h1>
         <p
-          style={{
-            fontSize: "var(--type-label-size)",
-            color: "var(--text-secondary)",
-            marginTop: "var(--space-2xs)",
-          }}
+          className="t-body-m"
+          style={{ color: "var(--text-secondary)", marginTop: "var(--space-8)" }}
         >
           {copy.detail}
         </p>
       </div>
       {copy.retryable && onRetry && (
-        <button
+        <Button
+          kind="primary"
+          icon={RefreshIcon}
           onClick={onRetry}
-          className="sp-btn sp-btn-primary"
-          style={{ marginTop: "var(--space-2xs)" }}
+          style={{ marginTop: "var(--space-8)" }}
         >
-          <RefreshCw style={{ width: 14, height: 14 }} />
           Try again
-        </button>
+        </Button>
       )}
     </div>
   );

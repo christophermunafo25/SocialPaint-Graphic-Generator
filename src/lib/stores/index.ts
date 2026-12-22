@@ -20,6 +20,7 @@ import { SupabasePublicLinkStore } from "./supabase/publicLinkStore";
 import { FigmaImporter } from "./supabase/figmaImporter";
 import { SupabaseGenerateProvider } from "./supabase/generateProvider";
 import { SupabaseGenerateThreadStore } from "./supabase/generateThreadStore";
+import { SupabaseMemberHintStore } from "./supabase/memberHintStore";
 import {
   LocalAccountStore,
   LocalBrandAssetStore,
@@ -28,11 +29,13 @@ import {
   LocalDesignImportProvider,
   LocalGenerateProvider,
   LocalGenerateThreadStore,
+  LocalMemberHintStore,
   LocalPeopleStore,
   LocalPublicLinkStore,
   LocalTemplateStore,
   LocalUsageStore,
 } from "./local/localStores";
+import { withDevStall } from "./local/devStall";
 
 function createStores(): Stores {
   if (isSupabaseConfigured) {
@@ -48,6 +51,7 @@ function createStores(): Stores {
       designImport: new FigmaImporter(),
       generate: new SupabaseGenerateProvider(),
       generateThreads: new SupabaseGenerateThreadStore(),
+      memberHints: new SupabaseMemberHintStore(),
       backend: "supabase",
     };
   }
@@ -64,17 +68,18 @@ function createStores(): Stores {
     );
   }
   return {
-    companies: new LocalCompanyStore(),
-    account: new LocalAccountStore(),
-    templates: new LocalTemplateStore(),
-    brandKits: new LocalBrandKitStore(),
-    brandAssets: new LocalBrandAssetStore(),
-    usage: new LocalUsageStore(),
-    people: new LocalPeopleStore(),
-    publicLinks: new LocalPublicLinkStore(),
-    designImport: new LocalDesignImportProvider(),
-    generate: new LocalGenerateProvider(),
-    generateThreads: new LocalGenerateThreadStore(),
+    companies: withDevStall(new LocalCompanyStore(), "companies"),
+    account: withDevStall(new LocalAccountStore(), "account"),
+    templates: withDevStall(new LocalTemplateStore(), "templates"),
+    brandKits: withDevStall(new LocalBrandKitStore(), "brandKits"),
+    brandAssets: withDevStall(new LocalBrandAssetStore(), "brandAssets"),
+    usage: withDevStall(new LocalUsageStore(), "usage"),
+    people: withDevStall(new LocalPeopleStore(), "people"),
+    publicLinks: withDevStall(new LocalPublicLinkStore(), "publicLinks"),
+    designImport: withDevStall(new LocalDesignImportProvider(), "designImport"),
+    generate: withDevStall(new LocalGenerateProvider(), "generate"),
+    generateThreads: withDevStall(new LocalGenerateThreadStore(), "generateThreads"),
+    memberHints: withDevStall(new LocalMemberHintStore(), "memberHints"),
     backend: "local",
   };
 }

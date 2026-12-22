@@ -1,0 +1,104 @@
+/* ── Link table (Link table row 36:567): one public link per row. Header
+   in Caption/M on text/secondary, 12 below it; rows 12 around, columns 16
+   apart, each row over a border/subtle hairline. Opens and Exports 52 wide
+   and right aligned, Last used 104, Expires 88, the actions one fixed 115
+   on every row so the columns line up. Insights' Public links card uses it
+   now, Settings Sharing from L11. ── */
+.sp-links {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.sp-links th,
+.sp-links td {
+  padding: var(--space-12) 0 var(--space-12) var(--space-16);
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sp-links th {
+  padding-top: 0;
+  color: var(--text-secondary);
+  font-weight: inherit;
+}
+.sp-links th:first-child,
+.sp-links td:first-child {
+  width: 100%;
+  padding-left: var(--space-12);
+  white-space: normal;
+}
+.sp-links th:last-child,
+.sp-links td:last-child {
+  padding-right: var(--space-12);
+}
+.sp-links [data-col="num"] {
+  min-width: 52px; /* as drawn */
+  text-align: right;
+}
+.sp-links [data-col="date"] {
+  min-width: 104px; /* as drawn */
+}
+.sp-links [data-col="expires"] {
+  min-width: 88px; /* as drawn */
+}
+.sp-links [data-col="actions"] {
+  width: 115px; /* as drawn: Copy and its slot, the same on every row */
+  min-width: 115px;
+}
+.sp-links__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+/* The name and its status Badge wrap, the Badge under the name, when the
+   Link column is narrow. */
+.sp-links__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-8);
+}
+.sp-links__meta,
+.sp-links__unknown {
+  color: var(--text-secondary);
+}
+.sp-links__counts,
+.sp-links__narrow {
+  display: none;
+}
+.sp-links__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
+/* Size=Phone (2309:46155): each link stacks as its name and Badge, its
+   template, then its opens and exports, with a Secondary 32 Icon button
+   for Copy; the header, dates and wide Copy go. */
+@media (max-width: 767.98px) {
+  .sp-links thead,
+  .sp-links [data-col="num"],
+  .sp-links [data-col="date"],
+  .sp-links [data-col="expires"],
+  .sp-links__wide {
+    display: none;
+  }
+  .sp-links td:first-child {
+    padding-left: 0;
+  }
+  .sp-links tr:first-child td {
+    border-top: var(--stroke-hairline) solid var(--border-subtle);
+  }
+  .sp-links [data-col="actions"] {
+    width: auto;
+    min-width: 0;
+    padding-right: 0;
+  }
+  .sp-links__counts,
+  .sp-links__narrow {
+    display: inline-flex;
+  }
+}

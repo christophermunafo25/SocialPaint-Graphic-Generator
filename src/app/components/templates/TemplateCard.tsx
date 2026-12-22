@@ -1,50 +1,65 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { metaLine, type CatalogTemplate } from "@/lib/templates/catalog";
-import { platformById } from "@/lib/templates/platforms";
+import type { CatalogTemplate } from "@/lib/templates/catalog";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 
-/** Up to two, per the spec — a third starts competing with the meta line. */
-const MAX_TAGS = 2;
+/** How long each variation shows while the card steps through them. */
+const LOOK_STEP_MS = 1000;
+
+/** The card's size line, as the frames write it: "1080 × 1350", plus
+ * " · 3 variations" when the template has more than one (decision 8: the
+ * interface calls looks variations). While the card steps through its
+ * variations, the showing one's name takes the count's place (CJ,
+ * 2026-11-25). */
+export function cardMeta(template: CatalogTemplate, showing?: string): string {
+  const variations = template.template.variants?.length ?? 0;
+  const size = `${template.width} × ${template.height}`;
+  if (variations <= 1) return size;
+  return `${size} · ${showing ?? `${variations} variations`}`;
+}
 
 /**
- * One card, used by both the shelves and the grid. There is no second card
- * design.
+ * The library's template card (new brand, 2308:4): the preview, then the
+ * name over its size line. Shelves, result grids and the one grid share
+ * it. Nothing is drawn over the template (CJ, 2026-11-25: no go arrow and
+ * no variation tag).
  *
- * The whole card is the control. The circular arrow is `aria-hidden`
- * decoration over that single button rather than a nested control, so a
- * screen reader gets one clearly-named target per card and the keyboard gets
- * one stop.
+ * The whole card is one button that opens the fill page, so a screen
+ * reader hears one named target per card and the keyboard has one stop.
+ * It carries its template's id, so the library can hand focus back to it
+ * when the layout around it changes.
+ *
+ * In the library's one grid, `fit` draws the preview as the Template
+ * Builder list's well: square and sunken, with the template fitted 12 in
+ * at its own ratio, so a grid of mixed shapes keeps even rows.
+ *
+ * A template with several variations shows them off while the pointer (or
+ * focus) rests on the card: the preview steps through every one, one a
+ * second, the size line naming the one showing in place of the count, and
+ * it settles back on the default and the count when attention moves on
+ * (judgement call 4). Under reduced motion it stays on the default.
  */
 export function TemplateCard({
   template,
   frame,
-  showTags = false,
   onOpen,
 }: {
   template: CatalogTemplate;
-  /** The group's frame ratio as a CSS aspect-ratio, e.g. "1200 / 627". Every
-   *  card in a group shares it, which is what keeps a row even. Omit for a
-   *  square frame. */
+  /** The group's frame ratio as a CSS aspect-ratio, e.g. "1200 / 627".
+   *  Every card in a group shares it, which keeps a row even. */
   frame?: string;
-  /** Grid view only — shelves stay calm. */
-  showTags?: boolean;
   onOpen(template: CatalogTemplate): void;
 }) {
-  const { Icon } = platformById(template.platform);
-  const tags = template.useCases.slice(0, MAX_TAGS);
-
-  // A template with several looks shows them off while the pointer (or
-  // focus) rests on the card: the preview steps through every look, one a
-  // second, and settles back on the default when attention moves on. The
-  // swap is a repaint through the one renderer, not an animation, so it is
-  // the same under reduced motion.
   const looks = useMemo(() => template.template.variants ?? [], [template.template.variants]);
   const multiLook = looks.length > 1;
+  const landscape = template.width / template.height >= 1;
+
   const [attended, setAttended] = useState(false);
   const [lookIndex, setLookIndex] = useState<number | null>(null);
   useEffect(() => {
-    if (!attended || !multiLook) {
+    // Under reduced motion the card holds its first variation (RULES.md
+    // section 6).
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (!attended || !multiLook || still) {
       setLookIndex(null);
       return;
     }
@@ -55,7 +70,7 @@ export function TemplateCard({
     setLookIndex((start + 1) % looks.length);
     const id = window.setInterval(
       () => setLookIndex((i) => ((i ?? start) + 1) % looks.length),
-      1000,
+      LOOK_STEP_MS,
     );
     return () => window.clearInterval(id);
   }, [attended, multiLook, looks]);
@@ -64,102 +79,44 @@ export function TemplateCard({
   return (
     <button
       type="button"
-      className="sp-card sp-media-card sp-template-card"
+      className="ui-reset ui-ring sp-tcard"
+      data-template-id={template.id}
       onClick={() => onOpen(template)}
       onMouseEnter={() => setAttended(true)}
       onMouseLeave={() => setAttended(false)}
       onFocus={() => setAttended(true)}
       onBlur={() => setAttended(false)}
       aria-label={`${template.name}, ${template.platformLabel}, ${template.width} by ${template.height}${
-        multiLook ? `, ${looks.length} looks` : ""
+        multiLook ? `, ${looks.length} variations` : ""
       }`}
     >
-      <div
-        className="sp-media-card__preview"
+      <span
+        className="sp-tcard__frame"
         style={frame ? ({ "--frame-ratio": frame } as React.CSSProperties) : undefined}
       >
-        {/* Contain, never crop — except for a 2px overscan the well clips
-            (2026-09-15, at CJ's direction): sub-pixel contain rounding and
-            the renderer's antialiased edge both read as a hairline seam
-            around the artwork, so the plate bleeds 1px past each edge
-            instead of stopping exactly on it. Inside a group the frame
-            already matches the artwork; a letterboxed odd-ratio template
-            keeps its ground on the unpinned axis as before. */}
-        <div
+        {/* Contain, never crop, with a 2px overscan the frame clips:
+            sub-pixel contain rounding reads as a hairline seam around the
+            artwork otherwise. */}
+        <span
           style={{
+            display: "block",
             aspectRatio: `${template.width} / ${template.height}`,
             flexShrink: 0,
-            ...(template.width / template.height >= 1
-              ? { width: "calc(100% + 2px)" }
-              : { height: "calc(100% + 2px)" }),
+            ...(landscape ? { width: "calc(100% + 2px)" } : { height: "calc(100% + 2px)" }),
           }}
         >
           <TemplateThumbnail template={template.template} variantId={shownLook?.id} />
-        </div>
-        {multiLook && (
-          /* Which look is showing, and how many there are — dots, the way a
-             carousel says it, plus the name while one is cycling. */
-          <span
-            aria-hidden
-            className="flex items-center"
-            style={{
-              position: "absolute",
-              left: 8,
-              bottom: 8,
-              gap: 4,
-              padding: "3px 6px",
-              borderRadius: "var(--radius-pill)",
-              background: "rgba(0,0,0,0.55)",
-              color: "#fff",
-              fontSize: 10,
-              lineHeight: 1,
-              pointerEvents: "none",
-            }}
-          >
-            {looks.map((v, i) => {
-              const on = shownLook
-                ? i === lookIndex
-                : Boolean(v.isDefault) || (i === 0 && !looks.some((x) => x.isDefault));
-              return (
-                <span
-                  key={v.id}
-                  style={{
-                    width: 5,
-                    height: 5,
-                    borderRadius: "50%",
-                    background: on ? "#fff" : "rgba(255,255,255,0.45)",
-                  }}
-                />
-              );
-            })}
-            {shownLook && <span style={{ marginLeft: 3 }}>{shownLook.name}</span>}
-          </span>
-        )}
-      </div>
+        </span>
+      </span>
 
-      <div className="sp-template-card__meta">
-        <span className="sp-template-card__text">
-          <span className="sp-template-card__title" title={template.name}>
+      <span className="sp-tcard__meta">
+        <span className="sp-tcard__text">
+          <span className="t-label-m sp-tcard__title" title={template.name}>
             {template.name}
           </span>
-          <span className="sp-template-card__metaline">
-            <Icon className="sp-template-card__platformicon" strokeWidth={1.5} aria-hidden />
-            {metaLine(template)}
-          </span>
-          {showTags && tags.length > 0 && (
-            <span className="sp-template-card__tags">
-              {tags.map((tag) => (
-                <span key={tag} className="sp-tag">
-                  {tag}
-                </span>
-              ))}
-            </span>
-          )}
+          <span className="t-caption-m sp-tcard__size">{cardMeta(template, shownLook?.name)}</span>
         </span>
-        <span className="sp-template-card__go" aria-hidden>
-          <ArrowRight style={{ width: 15, height: 15 }} strokeWidth={1.5} />
-        </span>
-      </div>
+      </span>
     </button>
   );
 }

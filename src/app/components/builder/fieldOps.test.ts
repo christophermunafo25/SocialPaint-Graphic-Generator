@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  imagePosition,
+  withImagePosition,
   PALETTE_ITEMS,
   applyPaintOrder,
   paintOrder,
@@ -13,6 +15,7 @@ import {
   clipboardHasStyle,
   copyStyle,
   fieldFromPalette,
+  fixedPatch,
   isSvgSource,
   logoFieldFromAsset,
   svgIntrinsicSize,
@@ -148,6 +151,14 @@ describe("style clipboard", () => {
     copyStyle(plain);
     const styled = applyClipboardStyle(gradFree);
     expect(styled.textGradient).toBeUndefined();
+  });
+
+  it("carries effects with the look, and clears them when the source has none", () => {
+    const shadow = { type: "dropShadow", x: 0, y: 8, blur: 24, color: "#00000026" } as const;
+    copyStyle({ ...headline, effects: [shadow] });
+    expect(applyClipboardStyle(plain).effects).toEqual([shadow]);
+    copyStyle(plain);
+    expect(applyClipboardStyle({ ...plain, effects: [shadow] }).effects).toBeUndefined();
   });
 
   it("applies only the type-appropriate subset across kinds", () => {
@@ -456,9 +467,156 @@ describe("pill palette tile", () => {
     expect(f.shape).toBeUndefined();
   });
 
+  it("the pill has no shrink floor: a plate hugs its text", () => {
+    const item = PALETTE_ITEMS.find((p) => p.id === "pill")!;
+    const f = fieldFromPalette(item, { x: 540, y: 540 }, [], kit, { width: 1080, height: 1080 });
+    expect(f.minFontScale).toBeUndefined();
+  });
+
   it("falls back to ink when the company has no brand colors yet", () => {
     const item = PALETTE_ITEMS.find((p) => p.id === "pill")!;
     const f = fieldFromPalette(item, { x: 540, y: 540 }, [], null, { width: 1080, height: 1080 });
     expect(f.plateColor).toBe("#111111");
+  });
+});
+
+describe("fieldFromPalette: new text fields", () => {
+  it("copies the face of the style used for Heading, without binding (PHASE-6 §9 D3)", () => {
+    const item = PALETTE_ITEMS.find((p) => p.id === "text")!;
+    const kit = {
+      id: "k1",
+      companyId: "c1",
+      colors: [],
+      guidelines: [],
+      typeStyles: [
+        { key: "a", name: "A", useFor: null, font: { source: "google" as const, family: "Lora" } },
+        {
+          key: "b",
+          name: "B",
+          useFor: "heading" as const,
+          font: { source: "google" as const, family: "Oswald" },
+        },
+      ],
+      headingFont: { source: "google" as const, family: "Montserrat" },
+    };
+    const f = fieldFromPalette(item, { x: 540, y: 540 }, [], kit, { width: 1080, height: 1080 });
+    expect(f.fontFamily).toBe("Oswald");
+    expect(f.typeStyleKey).toBeUndefined();
+  });
+
+  it("lands as Shrink with no floor of its own (the 18px default)", () => {
+    const item = PALETTE_ITEMS.find((p) => p.type === "text" && p.id !== "pill")!;
+    const f = fieldFromPalette(item, { x: 540, y: 540 }, [], null, { width: 1080, height: 1080 });
+    expect(f).toMatchObject({ textSizing: "shrink" });
+    expect(f.minFontScale).toBeUndefined();
+    expect(f.minFontSizePx).toBeUndefined();
+  });
+});
+
+describe("fixedPatch", () => {
+  const base: TemplateField = {
+    id: "f1",
+    label: "Photo",
+    fieldKey: "photo",
+    type: "image",
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+  };
+
+  it("turning Fixed on clears every member-input key", () => {
+    expect(
+      fixedPatch({ ...base, type: "text", optional: true, placeholder: "Hi", maxLength: 9 }, true),
+    ).toEqual({
+      static: true,
+      required: undefined,
+      optional: undefined,
+      placeholder: undefined,
+      maxLength: undefined,
+    });
+  });
+
+  it("making an image editable keeps its designed artwork", () => {
+    const art = "template-backgrounds/c1/photo.png";
+    expect(fixedPatch({ ...base, static: true, staticValue: art }, false)).toEqual({
+      static: undefined,
+      staticValue: art,
+    });
+  });
+
+  it("making text editable keeps its copy as the placeholder when it has none", () => {
+    const text: TemplateField = { ...base, type: "text", static: true, staticValue: "Now hiring" };
+    // No sizing of its own, so it shrinks as member input.
+    expect(fixedPatch(text, false)).toEqual({
+      static: undefined,
+      staticValue: undefined,
+      textSizing: "shrink",
+      placeholder: "Now hiring",
+    });
+    expect(fixedPatch({ ...text, placeholder: "Role", textSizing: "free" }, false)).toEqual({
+      static: undefined,
+      staticValue: undefined,
+    });
+  });
+});
+
+describe("image position", () => {
+  it("reads an absent rect as the plain fit", () => {
+    expect(imagePosition(undefined)).toEqual({ zoom: 100, x: 0, y: 0 });
+  });
+
+  it("zooms about the centre and keeps an imported crop's proportions", () => {
+    const rect = { x: -0.1, y: 0, width: 1.2, height: 0.8 };
+    const next = withImagePosition(rect, { zoom: 240 });
+    expect(next.width).toBeCloseTo(2.4);
+    expect(next.height).toBeCloseTo(1.6);
+    expect(next.x + next.width / 2).toBeCloseTo(rect.x + rect.width / 2);
+    expect(next.y + next.height / 2).toBeCloseTo(rect.y + rect.height / 2);
+  });
+
+  it("never zooms or moves past the span the renderer draws", () => {
+    const tall = { x: 0, y: 0, width: 1, height: 2 };
+    const zoomed = withImagePosition(tall, { zoom: 1000 });
+    expect(Math.max(zoomed.width, zoomed.height)).toBeCloseTo(10);
+    expect(withImagePosition(undefined, { x: -5000 }).x).toBe(-10);
+  });
+
+  it("moves the top-left corner in percent of the box", () => {
+    expect(withImagePosition(undefined, { x: -25, y: 10 })).toEqual({
+      x: -0.25,
+      y: 0.1,
+      width: 1,
+      height: 1,
+    });
+  });
+});
+
+describe("fixedPatch on imported text", () => {
+  const imported = {
+    id: "t",
+    fieldKey: "headline",
+    label: "Headline",
+    type: "text",
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 40,
+    static: true,
+    staticValue: "Launch day",
+    sourceNodeId: "1:2",
+  } as const;
+
+  it("makes imported text shrink once members fill it", () => {
+    expect(fixedPatch(imported, false).textSizing).toBe("shrink");
+  });
+
+  it("still shrinks after a save, which drops the import's node id", () => {
+    expect(fixedPatch({ ...imported, sourceNodeId: undefined }, false).textSizing).toBe("shrink");
+  });
+
+  it("leaves a chosen sizing, and images, as they are", () => {
+    expect(fixedPatch({ ...imported, textSizing: "free" }, false).textSizing).toBeUndefined();
+    expect(fixedPatch({ ...imported, type: "image" }, false).textSizing).toBeUndefined();
   });
 });

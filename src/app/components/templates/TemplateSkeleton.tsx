@@ -1,39 +1,30 @@
 import React from "react";
+import { Skeleton } from "../primitives";
 
-/** Skeleton geometry matches a real card — square frame, title line, meta
- *  line — so the layout doesn't jump when the data lands. A shelf of these
- *  rather than a spinner: the shape of what's coming is itself information. */
-export function SkeletonCard() {
+/** The library's loading state: a shelf of Template cards in their Loading
+ *  state (21:42), a full-width well and two skeleton lines, built from the
+ *  card itself so nothing jumps when the data lands. */
+export function LibraryShelfSkeleton({ cards = 4 }: { cards?: number }) {
   return (
-    <div className="sp-card sp-media-card sp-skeleton-card" aria-hidden>
-      <div className="sp-media-card__preview sp-skeleton__block" />
-      <div className="sp-template-card__meta">
-        <span className="sp-template-card__text">
-          <span className="sp-skeleton__line sp-skeleton__block" style={{ width: "70%" }} />
-          <span
-            className="sp-skeleton__line sp-skeleton__block"
-            style={{ width: "45%", height: 10 }}
-          />
-        </span>
+    <section className="sp-lib-shelf" aria-busy="true" aria-label="Loading templates">
+      <div className="sp-lib-shelf__header">
+        <Skeleton width={240} height={20} />
       </div>
-    </div>
-  );
-}
-
-/** One shelf's worth of loading state. */
-export function TemplateShelfSkeleton({ cards = 4 }: { cards?: number }) {
-  return (
-    <section className="sp-shelf" aria-busy="true" aria-label="Loading templates">
-      {/* The title line only: the count eyebrow it used to stand in for is
-          gone from the real shelf (2026-09-25). */}
-      <div className="sp-shelf__header">
-        <span className="sp-skeleton__line sp-skeleton__block" style={{ width: 160, height: 18 }} />
-      </div>
-      <div className="sp-shelf__rail">
-        <div className="sp-railfade__track sp-shelf__track">
+      <div className="sp-lib-rail">
+        {/* A scrolling box is a tab stop in Chromium; the bones hold
+            nothing to reach. */}
+        <div className="sp-lib-rail__track sp-lib-shelf__track" tabIndex={-1}>
           {Array.from({ length: cards }, (_, i) => (
-            <div key={i} className="sp-shelf__item">
-              <SkeletonCard />
+            <div key={i} className="sp-lib-shelf__item" aria-hidden>
+              <div className="sp-tcard">
+                <div className="sp-tcard__frame sp-tcard__frame--loading" />
+                <span className="sp-tcard__meta">
+                  <span className="sp-tcard__text">
+                    <Skeleton width={128} height={10} />
+                    <Skeleton width={88} height={8} />
+                  </span>
+                </span>
+              </div>
             </div>
           ))}
         </div>

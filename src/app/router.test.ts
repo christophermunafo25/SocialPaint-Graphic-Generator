@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { generatePageKey, routeState, routeToUrl, urlToRoute, type Route } from "./router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  generatePageKey,
+  routeState,
+  routeToUrl,
+  templateChatPageKey,
+  withHistoryState,
+  urlToRoute,
+  type Route,
+} from "./router";
 
 const parse = (url: string): Route => {
   const u = new URL(url, "http://localhost");
@@ -8,24 +16,13 @@ const parse = (url: string): Route => {
 
 describe("Generate routes (PROMPT §11.1)", () => {
   it("reads /generate as a new chat", () => {
-    expect(parse("/generate")).toEqual({ name: "generate", templateId: undefined });
+    expect(parse("/generate")).toEqual({ name: "generate" });
     expect(routeToUrl({ name: "generate" })).toBe("/generate");
-  });
-
-  it("keeps the template hint in the query", () => {
-    expect(parse("/generate?template=t%201")).toEqual({ name: "generate", templateId: "t 1" });
-    expect(routeToUrl({ name: "generate", templateId: "t 1" })).toBe("/generate?template=t%201");
   });
 
   it("reads a saved chat at /generate/c/<id>", () => {
     expect(parse("/generate/c/abc-123")).toEqual({ name: "generate", threadId: "abc-123" });
     expect(routeToUrl({ name: "generate", threadId: "abc-123" })).toBe("/generate/c/abc-123");
-  });
-
-  it("gives a chat's own address priority over a template hint", () => {
-    expect(routeToUrl({ name: "generate", threadId: "abc", templateId: "t" })).toBe(
-      "/generate/c/abc",
-    );
   });
 
   it("reads /generate/c with no id as a new chat", () => {
@@ -65,7 +62,6 @@ describe("Generate routes (PROMPT §11.1)", () => {
 
   it("keys a saved chat's page by its id and every new chat's page as one", () => {
     expect(generatePageKey({ name: "generate" })).toBe("new");
-    expect(generatePageKey({ name: "generate", templateId: "tpl" })).toBe("new");
     expect(generatePageKey({ name: "generate", threadId: "abc" })).toBe("chat:abc");
     // A chat id can never pose as the new-chat key.
     expect(generatePageKey({ name: "generate", threadId: "new" })).toBe("chat:new");
@@ -86,7 +82,6 @@ describe("Generate routes (PROMPT §11.1)", () => {
   it("round-trips every Generate route", () => {
     const routes: Route[] = [
       { name: "generate" },
-      { name: "generate", templateId: "tpl" },
       { name: "generate", threadId: "chat" },
       { name: "generateHistory" },
       { name: "generateHistory", platform: "facebook", q: "sale" },
@@ -107,5 +102,111 @@ describe("routeState", () => {
     expect(first).not.toBe(sidebarGenerate);
     expect(second).not.toBe(first);
     expect(second).toEqual(sidebarGenerate);
+  });
+});
+
+describe("Template chat routes (Template chat PROMPT §12.1)", () => {
+  it("opens the fill page for every template chat address, a saved thread's included", () => {
+    // The template chat is hidden (new brand, PLAN.md judgement calls 1 and 8).
+    for (const url of [
+      "/templates/t-1/chat",
+      "/templates/t-1/chat/c-9",
+      "/templates/t-1/chat/c-9?edit=d-2&field=apply_link",
+      "/templates/t-1/chat?edit=d-2",
+    ]) {
+      const [path, qs = ""] = url.split("?");
+      const route = urlToRoute(path, qs ? `?${qs}` : "");
+      expect(route).toEqual({ name: "template", templateId: "t-1" });
+      expect(routeToUrl(route)).toBe("/templates/t-1");
+    }
+  });
+
+  it("still writes a template chat's own address, for the page kept until cleanup", () => {
+    expect(routeToUrl({ name: "templateChat", templateId: "t-1" })).toBe("/templates/t-1/chat");
+    expect(
+      routeToUrl({
+        name: "templateChat",
+        templateId: "t-1",
+        threadId: "c-9",
+        edit: "d-2",
+        field: "apply_link",
+      }),
+    ).toBe("/templates/t-1/chat/c-9?edit=d-2&field=apply_link");
+    expect(urlToRoute("/templates/t-1", "")).toEqual({ name: "template", templateId: "t-1" });
+    expect(urlToRoute("/templates/t-1/bulk", "")).toEqual({ name: "bulk", templateId: "t-1" });
+  });
+
+  it("keys the page per template and chat, through the first save and Edit details", () => {
+    const key = (r: Parameters<typeof templateChatPageKey>[0]) => templateChatPageKey(r);
+    const fresh = key({ name: "templateChat", templateId: "t-1" });
+    expect(
+      key({ name: "templateChat", templateId: "t-1", threadId: "c", savedInPlace: true }),
+    ).toBe(fresh);
+    expect(key({ name: "templateChat", templateId: "t-1", threadId: "c" })).not.toBe(fresh);
+    expect(key({ name: "templateChat", templateId: "t-1", threadId: "c", edit: "d" })).toBe(
+      key({ name: "templateChat", templateId: "t-1", threadId: "c" }),
+    );
+    expect(key({ name: "templateChat", templateId: "t-2" })).not.toBe(fresh);
+  });
+});
+
+describe("withHistoryState", () => {
+  it("restores savedInPlace on a chat's address from its history entry, and nothing else", () => {
+    const chat = urlToRoute("/generate/c/c-1", "");
+    expect(withHistoryState(chat, { savedInPlace: true })).toMatchObject({ savedInPlace: true });
+    expect(withHistoryState(chat, null)).toBe(chat);
+    const portal = urlToRoute("/templates", "");
+    expect(withHistoryState(portal, { savedInPlace: true })).toBe(portal);
+    const fresh = urlToRoute("/generate", "");
+    expect(withHistoryState(fresh, { savedInPlace: true })).toBe(fresh);
+  });
+});
+
+describe("the dev-only /dev/ui route", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("resolves in a development build and maps back to its address", () => {
+    vi.stubEnv("DEV", true);
+    expect(urlToRoute("/dev/ui", "")).toEqual({ name: "devUi" });
+    expect(routeToUrl({ name: "devUi" })).toBe("/dev/ui");
+  });
+
+  it("falls back to the gallery in a production build", () => {
+    vi.stubEnv("DEV", false);
+    expect(urlToRoute("/dev/ui", "")).toEqual({ name: "portal" });
+  });
+});
+
+describe("the dev-only /dev/render route", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("resolves a fixture and its variant in a development build", () => {
+    vi.stubEnv("DEV", true);
+    expect(urlToRoute("/dev/render/starter-launch-01", "?variant=dark")).toEqual({
+      name: "devRender",
+      fixture: "starter-launch-01",
+      variant: "dark",
+    });
+    expect(urlToRoute("/dev/render/gtm-composer", "")).toEqual({
+      name: "devRender",
+      fixture: "gtm-composer",
+      variant: undefined,
+    });
+    expect(routeToUrl({ name: "devRender", fixture: "starter-launch-01", variant: "dark" })).toBe(
+      "/dev/render/starter-launch-01?variant=dark",
+    );
+    expect(routeToUrl({ name: "devRender", fixture: "gtm-composer" })).toBe(
+      "/dev/render/gtm-composer",
+    );
+  });
+
+  it("needs a fixture name", () => {
+    vi.stubEnv("DEV", true);
+    expect(urlToRoute("/dev/render", "")).toEqual({ name: "portal" });
+  });
+
+  it("falls back to the gallery in a production build", () => {
+    vi.stubEnv("DEV", false);
+    expect(urlToRoute("/dev/render/starter-launch-01", "")).toEqual({ name: "portal" });
   });
 });

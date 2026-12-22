@@ -1,0 +1,397 @@
+/* ── Settings (component library L11: Settings nav 43:2732, Settings card
+   43:3178, the worked screens 2137:2 to 2137:1715) ──
+   The page column, Setting rows, then each section's parts. */
+
+/* The page column: the rail and section, then the toast's anchor at its
+   foot. The app frame places the header and the legal links
+   (layout/Page.tsx). */
+.sp-st-page {
+  display: flex;
+  flex-direction: column;
+}
+.sp-st-page > .sp-shell-settings {
+  flex: 1 0 auto;
+}
+
+/* The section: cards 16 apart (2137:2). */
+.sp-st-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* The local backend's notice: one quiet line where a card's data would be. */
+.sp-st-notice {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* A failed save, over the section's cards. */
+.sp-st-error {
+  margin: 0;
+  color: var(--feedback-error-text);
+}
+
+/* Two fields a row, 16 across and 24 down (6095:1257). */
+.sp-st-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24) var(--space-16);
+}
+@media (max-width: 599.98px) {
+  .sp-st-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Setting row (34:448): the label in Label/M, its control on the right,
+   at least 60 tall with 12 above and below, over a border/subtle hairline
+   that the card's last row drops. */
+.sp-st-setting {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 60px; /* as drawn */
+  padding: var(--space-12) 0;
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.sp-st-setting:last-child {
+  border-bottom: 0;
+}
+.sp-st-setting__label {
+  min-width: 0;
+}
+.sp-st-setting__control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+/* The Email row's control may shrink, so its address wraps in the card. */
+.sp-st-setting__control:has(> .sp-st-signin) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* A notice or a row of fields under Setting rows sits 12 below them. */
+.ui-settings-card[data-layout="rows"] > .sp-st-notice,
+.ui-settings-card[data-layout="rows"] > .ui-skeleton-lines {
+  padding-top: var(--space-12);
+}
+
+/* The toast: centred on the page column, 75 above the window's foot,
+   sticky while the page scrolls (as Brand Studio's). The anchor takes no
+   room. */
+.sp-st-toast-anchor {
+  position: sticky;
+  bottom: calc(75px + var(--dev-banner-h, 0px));
+  z-index: var(--z-sticky);
+  display: flex;
+  justify-content: center;
+  height: 0;
+}
+/* In the app frame (1024 and wider) the frame scrolls, not the window:
+   the anchor rides 32 above the frame's foot, as Brand Studio's. */
+@media (min-width: 1024px) {
+  .sp-st-toast-anchor {
+    bottom: var(--space-32);
+  }
+}
+.sp-st-toast-anchor > .ui-toast {
+  position: absolute;
+  bottom: 0;
+  max-width: min(560px, calc(100vw - 32px));
+}
+
+/* A meta line or a quiet word: 12 Medium on text/secondary. */
+.sp-st-meta {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.sp-st-empty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ── People (Settings card 43:2888) ── */
+/* Invite bar (35:697): the emails, the role (140), Invite; 8 apart. */
+.sp-st-invite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-invite > .ui-input {
+  flex: 1;
+  min-width: 0;
+}
+.sp-st-invite__role {
+  flex: none;
+  width: 140px; /* as drawn */
+}
+/* Member rows (35:654), 16 apart like the card's parts, no rule between. */
+.sp-st-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-st-member {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  color: var(--text-primary);
+}
+.sp-st-member__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+/* The name, then You in Caption/M on text/tertiary, 6 apart. */
+.sp-st-member__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.sp-st-member__you {
+  flex: none;
+  color: var(--text-secondary);
+}
+/* The name and the email each hold one line and end in an ellipsis. */
+.sp-st-member__name > :first-child,
+.sp-st-member__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em; /* the ellipsis needs the line box the trim removes */
+  margin-block: -0.3em;
+}
+.sp-st-member__role {
+  flex: none;
+  width: 140px; /* as drawn */
+}
+/* On a phone the row takes two lines: the person and their menu, then the
+   role under their name, so the name and email keep the width the role
+   took (mobile pass, 2026-11-30). */
+@media (max-width: 479.98px) {
+  .sp-st-member {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .sp-st-member__role {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    width: auto;
+  }
+}
+.sp-st-show-all {
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2);
+  cursor: pointer;
+}
+@media (max-width: 599.98px) {
+  .sp-st-invite {
+    flex-wrap: wrap;
+  }
+  .sp-st-invite > .ui-input {
+    flex-basis: 100%;
+  }
+  .sp-st-invite__role {
+    flex: 1;
+  }
+}
+
+/* ── Integrations (6095:1408) ── */
+/* The title, then its status badge, 8 apart (6095:1410). */
+.sp-st-integration .ui-settings-card__header > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: none;
+}
+.sp-st-wrap {
+  margin: 0;
+  white-space: normal;
+}
+/* Figma connect form (2174:7205): the label 8 over the field and Connect,
+   which share one row centred on the field; the error under that row, so
+   Connect never moves; How to get a token at the row's end, 16 below. */
+/* The Figma connect form (2174:7205): the label row (the label, and How
+   to get a token ending where the field ends), then the field with Connect
+   beside it, centred on it, and the error under the field. */
+.sp-st-token {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-token__head {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.sp-st-token__label {
+  color: var(--text-field-label);
+}
+.sp-st-token__error {
+  grid-column: 1;
+  margin: 0;
+  color: var(--feedback-error-text);
+}
+.sp-st-token__help {
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2);
+}
+@media (hover: hover) {
+  .sp-st-token__help:hover {
+    color: var(--text-primary);
+  }
+}
+
+/* ── Plan and usage (Settings card 43:3059) ── */
+/* The month's four figures, equal columns 16 apart. */
+.sp-st-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-16);
+}
+@media (max-width: 767.98px) {
+  .sp-st-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* AI usage: Label/M, then its three counts in Body/S on text/secondary,
+   24 apart, 16 under a border/subtle rule. */
+.sp-st-ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-8);
+  padding-top: var(--space-16);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.sp-st-ai > h3 {
+  margin: 0;
+}
+.sp-st-ai__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  color: var(--text-secondary);
+}
+.sp-st-ai__counts > div {
+  display: flex;
+  gap: var(--space-6);
+}
+.sp-st-ai__counts dd {
+  margin: 0;
+}
+
+/* ── Sharing (Settings card 43:2972) ── */
+/* "Show revoked and expired" in Caption/M, then its switch, 8 apart. */
+.sp-st-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* A just-regenerated address: the field, then Copy link. */
+.sp-st-fresh {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-fresh > .ui-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Account ── */
+/* Profile's stats two a row, 16 across and 20 down. */
+.sp-st-grid--stats {
+  row-gap: var(--space-20);
+}
+/* The photo at 64, then its buttons 16 after it, 8 apart. */
+.sp-st-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+.sp-st-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-st-photo__file {
+  display: none;
+}
+/* Email: the address, then Change 12 after it. A long address wraps
+   rather than pushing Change out of the card. */
+.sp-st-signin {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.sp-st-signin__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+/* A dialog's form takes no box: its fields and actions are the Modal's
+   parts, 24 apart. */
+.sp-st-dialog-form {
+  display: contents;
+}
+/* Theme: the track as wide as its three segments. */
+.sp-st-appearance {
+  flex: none;
+}
+
+/* ── Advanced: the Danger zone's confirms ── */
+.sp-st-confirm__list {
+  margin: 0;
+  padding-left: var(--space-20);
+  list-style: disc;
+}
+/* A Setting row's label and control stack on a phone when they cannot
+   share the line. */
+@media (max-width: 479.98px) {
+  .sp-st-setting {
+    flex-wrap: wrap;
+  }
+}
+
+/* Sharing's Link table scrolls sideways when the card is narrower than its
+   columns (768 to about 1280 beside the nav). */
+.sp-st-table-scroll {
+  overflow-x: auto;
+}

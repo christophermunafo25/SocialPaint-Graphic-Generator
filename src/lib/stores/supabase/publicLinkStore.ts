@@ -5,17 +5,31 @@ import type {
   TemplateLinkWithToken,
 } from "../../types";
 import type { PublicLinkStore } from "../interfaces";
+import { readPageStyle, readPageText } from "../../publicLink/pageStyle";
 import { isSupabaseConfigured, supabase } from "./client";
 
-/** Public share links. Every call goes through the template-links Edge
- * Function — the client never writes template_links, because the token has
+/** A link as template-links answers with it, its page (migration 0053) read
+ * through the allowlist. A function deployed before 0053 sends no page at
+ * all, which reads as every default. */
+export function toTemplateLink(raw: TemplateLink): TemplateLink {
+  return {
+    ...raw,
+    heading: readPageText(raw.heading, "heading"),
+    message: readPageText(raw.message, "message"),
+    pageStyle: readPageStyle(raw.pageStyle),
+  };
+}
+
+/** Public share links. Every write goes through the template-links Edge
+ * Function: the client never writes template_links, because the token has
  * to be minted and hashed somewhere the browser cannot reach, and because
  * every link action has to land in the audit trail on its way past.
  *
- * There is no getToken(): the plaintext exists only in the response that
- * created it. Losing a link means regenerating it, which is the correct
- * consequence — a token you can look up later is a token sitting in a
- * database waiting to be dumped. */
+ * Since migration 0033 (CJ, 2026-09-15) the plaintext token is stored
+ * beside its hash and admin-readable, so listAll returns it and a link can
+ * be copied again later. The gate still checks only the hash. Links minted
+ * before 0033 have no stored token; New address (regenerate) gives them
+ * one. */
 export class SupabasePublicLinkStore implements PublicLinkStore {
   isAvailable(): boolean {
     return isSupabaseConfigured;
@@ -27,7 +41,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       action: "list",
       templateId,
     });
-    return links;
+    return links.map(toTemplateLink);
   }
 
   async create(
@@ -35,12 +49,13 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
     templateId: string,
     input: TemplateLinkPatch,
   ): Promise<TemplateLinkWithToken> {
-    return this.call<TemplateLinkWithToken>({
+    const result = await this.call<TemplateLinkWithToken>({
       companyId,
       action: "create",
       templateId,
       ...input,
     });
+    return { ...result, link: toTemplateLink(result.link) };
   }
 
   async update(companyId: string, linkId: string, patch: TemplateLinkPatch): Promise<TemplateLink> {
@@ -50,7 +65,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       linkId,
       ...patch,
     });
-    return link;
+    return toTemplateLink(link);
   }
 
   async revoke(companyId: string, linkId: string): Promise<TemplateLink> {
@@ -59,11 +74,16 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       action: "revoke",
       linkId,
     });
-    return link;
+    return toTemplateLink(link);
   }
 
   async regenerate(companyId: string, linkId: string): Promise<TemplateLinkWithToken> {
-    return this.call<TemplateLinkWithToken>({ companyId, action: "regenerate", linkId });
+    const result = await this.call<TemplateLinkWithToken>({
+      companyId,
+      action: "regenerate",
+      linkId,
+    });
+    return { ...result, link: toTemplateLink(result.link) };
   }
 
   /** The Sharing inventory is a READ, so it goes straight to the table under
@@ -75,7 +95,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       .from("template_links")
       .select(
         "id, name, allow_uploads, pinned_variant_id, expires_at, use_cap, use_count, " +
-          "revoked_at, created_at, last_used_at, template_id, templates!inner(name, company_id)",
+          "revoked_at, created_at, last_used_at, template_id, token, templates!inner(name, company_id)",
       )
       .eq("templates.company_id", companyId)
       .order("created_at", { ascending: false });
@@ -93,6 +113,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
         created_at: string;
         last_used_at: string | null;
         template_id: string;
+        token: string | null;
         templates: { name: string } | null;
       }>
     ).map((r) => ({
@@ -108,6 +129,7 @@ export class SupabasePublicLinkStore implements PublicLinkStore {
       lastUsedAt: r.last_used_at,
       templateId: r.template_id,
       templateName: r.templates?.name ?? "(deleted template)",
+      token: r.token ?? null,
     }));
   }
 

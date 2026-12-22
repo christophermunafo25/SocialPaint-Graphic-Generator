@@ -1,0 +1,446 @@
+/* ── Insights (component library Phase L10; screen 2130:9365, Dark
+   2179:27730, phone 2181:28618). The filters, then the Stat row over
+   the Chart card beside Top templates, then Public links. Semantic
+   tokens and .t-* classes only. */
+
+.sp-in-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.sp-in-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+/* While a range change loads, the numbers dim; the filters stay usable.
+   The first load's skeleton screen is busy too, but has no numbers to dim,
+   and its Stat card labels keep their contrast. */
+.sp-in-content[aria-busy="true"]:not([role="status"]) > :not(.sp-in-filters) {
+  opacity: 0.56;
+}
+/* The Stat row over the chart and the ranked list, 16 apart (2300:26223). */
+.sp-in-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.sp-in-muted {
+  color: var(--text-secondary);
+}
+
+/* A card (Card, J49): surface/card at radius/card with Elevation/Card and
+   its edge, border/raised at stroke/thin top and bottom and a hairline at
+   the sides. */
+.sp-in-card,
+.sp-in-stat {
+  box-sizing: border-box;
+  min-width: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  color: var(--text-primary);
+}
+.sp-in-card h2,
+.sp-in-card p,
+.sp-in-stat h2 {
+  margin: 0;
+}
+.sp-in-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+/* ── Insights filters (41:2657): four Selects 160 wide, 8 apart, then
+   Export CSV at the end of the row. Below 600 the Selects fill the width
+   two across and Export CSV takes its own row (D42). ── */
+.sp-in-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sp-in-filter {
+  width: 160px; /* as drawn */
+}
+.sp-in-export {
+  margin-left: auto;
+}
+@media (max-width: 599.98px) {
+  .sp-in-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-in-filters > * {
+    width: auto;
+    min-width: 0;
+  }
+  .sp-in-export {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+}
+
+/* ── Stat row (41:2686): four Stat cards, equal widths, 16 apart; two
+   across below 1024. ── */
+.sp-in-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+@media (max-width: 1023.98px) {
+  .sp-in-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Stat card (34:323): 20 in, 16 between the label, the value and the
+   footer. ── */
+.sp-in-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-20);
+}
+.sp-in-stat__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+}
+.sp-in-stat__dot {
+  flex: none;
+  width: 8px; /* as drawn; no size token is 8 */
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+.sp-in-stat[data-series="green"] .sp-in-stat__dot {
+  background: var(--accent-green);
+}
+.sp-in-stat[data-series="blue"] .sp-in-stat__dot {
+  background: var(--accent-blue);
+}
+.sp-in-stat[data-series="purple"] .sp-in-stat__dot {
+  background: var(--accent-purple);
+}
+/* The footer fills the card and wraps: on a narrow card the comparison
+   drops under the pill, 8 below it. */
+.sp-in-stat__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+}
+.sp-in-stat__footer > * {
+  white-space: nowrap;
+}
+
+/* ── Delta pill (32:265): 20 tall, 4 before the arrow and 6 after the
+   value (6 both sides on Flat), Label/XS. ── */
+.sp-in-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 20px; /* as drawn; no size token is 20 */
+  padding: 0 var(--space-6) 0 var(--space-4);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.sp-in-delta[data-direction="up"] {
+  background: var(--status-positive-surface);
+  color: var(--status-positive-text);
+}
+.sp-in-delta[data-direction="down"] {
+  background: var(--feedback-error-surface);
+  color: var(--feedback-error-text);
+}
+.sp-in-delta[data-direction="flat"] {
+  padding: 0 var(--space-6);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+.sp-in-delta .ui-icon {
+  color: currentColor;
+}
+.sp-in-delta[data-direction="down"] .sp-in-delta__arrow {
+  transform: rotate(180deg);
+}
+
+/* ── The row (2130:9629): the chart, 16, the ranked list at 368; one
+   column below 1200, where the chart's switch and range no longer fit
+   beside a 368 list. ── */
+.sp-in-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px; /* as drawn */
+  gap: var(--space-16);
+  align-items: stretch;
+}
+@media (max-width: 1199.98px) {
+  .sp-in-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Chart card (41:2758): 20 in; the switch (300) and the range, 32, then
+   the plot: 160 between the top gridline and the baseline, the x labels
+   16 under it, the y labels in the 28 at its left. ── */
+.sp-in-trend {
+  --sp-in-series: var(--accent-green);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  padding: var(--space-20);
+}
+.sp-in-trend[data-metric="opens"] {
+  --sp-in-series: var(--accent-blue);
+}
+.sp-in-trend[data-metric="posted"] {
+  --sp-in-series: var(--accent-purple);
+}
+.sp-in-trend__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.sp-in-trend__switch.ui-segmented {
+  flex: none;
+  width: 300px; /* as drawn */
+}
+.sp-in-trend__range {
+  white-space: nowrap;
+}
+.sp-in-trend__readout {
+  display: none;
+}
+.sp-in-chart {
+  position: relative;
+  height: 200px; /* as drawn */
+  border-radius: var(--radius-sm);
+}
+.sp-in-chart:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+.sp-in-chart__plot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 28px; /* as drawn: the y labels' column */
+  height: 160px; /* as drawn */
+  touch-action: pan-y;
+}
+.sp-in-chart__grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--stroke-hairline);
+  background: var(--border-subtle);
+}
+/* Axes in Caption/S on text/secondary, not the drawn text/tertiary, until
+   Q9 is answered. */
+.sp-in-chart__ylabel {
+  position: absolute;
+  left: -28px; /* the plot's inset */
+  transform: translateY(50%);
+  color: var(--text-secondary);
+}
+.sp-in-chart__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sp-in-chart__line {
+  fill: none;
+  stroke: var(--sp-in-series);
+  stroke-width: var(--stroke-focus);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sp-in-chart__stop {
+  stop-color: var(--sp-in-series);
+}
+.sp-in-chart__stop[data-at="top"] {
+  stop-opacity: 0.5;
+}
+.sp-in-chart__stop[data-at="base"] {
+  stop-opacity: 0;
+}
+/* The highlighted day: a border/strong Guide from the top gridline to the
+   baseline and an 8 Marker with a 2 surface/card ring. */
+.sp-in-chart__guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--stroke-hairline);
+  background: var(--border-strong);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.sp-in-chart__marker {
+  position: absolute;
+  width: 8px; /* as drawn */
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--sp-in-series);
+  box-shadow: 0 0 0 var(--stroke-focus) var(--surface-card);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+/* The Tooltip beside its Marker, 8 from the ring (4 + 2 + 8 from the
+   point), level with the point and kept inside the plot; past two thirds
+   of the width it takes the left side. */
+.sp-in-chart__tooltip {
+  position: absolute;
+  z-index: 1;
+  top: clamp(12px, var(--sp-in-y), calc(100% - 12px)); /* half the bubble */
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.sp-in-chart__tooltip[data-side="end"] {
+  left: calc(var(--sp-in-x) + var(--space-4) + var(--stroke-focus) + var(--space-8));
+}
+.sp-in-chart__tooltip[data-side="start"] {
+  right: calc(100% - var(--sp-in-x) + var(--space-4) + var(--stroke-focus) + var(--space-8));
+}
+.sp-in-chart__xlabels {
+  position: absolute;
+  top: 176px; /* the baseline, 16 */
+  left: 28px;
+  right: 0;
+}
+.sp-in-chart__xlabel {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.sp-in-chart__xlabel[data-edge="start"] {
+  transform: none;
+}
+.sp-in-chart__xlabel[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+/* Size=Phone below 768 (2090:2975): 16 in, the switch full width, 32,
+   then the highlighted day read out on one line with the range on its
+   right, 12, then the plot (150 tall, 20 for the y labels). No floating
+   Tooltip. */
+@media (max-width: 767.98px) {
+  .sp-in-trend {
+    padding: var(--space-16);
+  }
+  .sp-in-trend__switch.ui-segmented {
+    width: 100%;
+  }
+  .sp-in-trend__range,
+  .sp-in-chart__tooltip,
+  .sp-in-chart__xlabel[data-minor] {
+    display: none;
+  }
+  .sp-in-trend__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+  .sp-in-trend__readout {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0 var(--space-4); /* 5 as drawn, on the scale */
+  }
+  .sp-in-trend__readout-range {
+    margin-left: auto;
+  }
+  .sp-in-chart {
+    height: 182px; /* as drawn */
+  }
+  .sp-in-chart__plot {
+    left: var(--space-20);
+    height: 150px; /* as drawn */
+  }
+  .sp-in-chart__ylabel {
+    left: calc(-1 * var(--space-20));
+  }
+  .sp-in-chart__xlabels {
+    top: 166px; /* the baseline, 16 */
+    left: var(--space-20);
+  }
+}
+
+/* ── Ranked list card (41:2812): 16 above, 20 at the sides and below; the
+   header, 16, then the rows between border/subtle hairlines, one above the
+   first and one below the last, each 8 above and below, 2 at the sides. ── */
+.sp-in-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-20) var(--space-20);
+}
+.sp-in-list__rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+}
+.sp-in-list__rows > li {
+  border-bottom: var(--stroke-hairline) solid var(--border-subtle);
+}
+.sp-in-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.sp-in-list__row:hover {
+  background: var(--state-hover);
+}
+.sp-in-list__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em; /* the ellipsis needs the line box the trim removes */
+  margin-block: -0.3em;
+}
+.sp-in-list__note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+/* ── Public links card (2307:46095): 16 above, 20 at the sides and below,
+   the header, 16, then the Link table. ── */
+.sp-in-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-20) var(--space-20);
+}
+
+/* The whole-page empty state (D12, 2178:12845): the title and the way in. */
+.sp-in-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-24);
+  text-align: center;
+}

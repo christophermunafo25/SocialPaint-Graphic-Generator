@@ -1,19 +1,16 @@
 import React, { useId } from "react";
 import type { FieldValues, TemplateSchema } from "@/lib/types";
 import type { ChatMeta } from "@/lib/generate/relativeDate";
-import { Bone } from "../Skeleton";
+import { ImageIcon } from "@/app/components/icons";
+import { Skeleton } from "../primitives";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 
-const SUNKEN = "var(--gen-sunken)";
-const RADIUS = "var(--radius-control)";
-
 /** The title and meta lines under a chat's preview, shared by the Recent and
- * History cards (Figma sp-recent-card / sp-history-card, "meta"): 14 Medium
- * over 12 Regular in the secondary ink, both truncating (each card sets its
- * own leading and tracking in CSS). The meta line is "<platforms> · <date>"
- * and only the platforms truncate, so the date always shows. `bones` swaps
- * each line for a pulsing sunken Bone inside the same line box, so a
- * loading card keeps the loaded card's height to the pixel. */
+ * History cards (new brand sp-recent-card / sp-history-card, "meta"):
+ * Label/M over Caption/M in the secondary ink, 6 apart, both truncating.
+ * The meta line is "<platforms> · <date>" and only the platforms truncate,
+ * so the date always shows. `bones` swaps each line for a Skeleton as tall
+ * as its trimmed text, so a loading card keeps the loaded card's height. */
 export function ChatCardMeta({
   title,
   meta,
@@ -29,23 +26,24 @@ export function ChatCardMeta({
 }) {
   if (bones) {
     return (
-      <span className="sp-chat-card-meta" data-bones aria-hidden>
-        <span className="sp-chat-card-meta__title">
-          <Bone tone={SUNKEN} w={128} h={10} r={RADIUS} />
-        </span>
-        <span className="sp-chat-card-meta__line">
-          <Bone tone={SUNKEN} w={84} h={8} r={RADIUS} />
-        </span>
+      <span className="sp-gen-card__meta" data-bones aria-hidden>
+        <Skeleton width={128} height={10} />
+        <Skeleton width={84} height={9} />
       </span>
     );
   }
   return (
-    <span className="sp-chat-card-meta">
-      <span className="sp-chat-card-meta__title">{title}</span>
-      <span className="sp-chat-card-meta__line" id={metaId}>
-        {meta?.platforms && <span className="sp-chat-card-meta__platforms">{meta.platforms}</span>}
+    <span className="sp-gen-card__meta">
+      <span className="t-label-m sp-gen-card__title" title={title}>
+        {title}
+      </span>
+      {/* The line is a flex row, so each part carries the trimmed style. */}
+      <span className="sp-gen-card__line" id={metaId}>
+        {meta?.platforms && (
+          <span className="t-caption-m sp-gen-card__platforms">{meta.platforms}</span>
+        )}
         {meta?.date && (
-          <span className="sp-chat-card-meta__date">
+          <span className="t-caption-m sp-gen-card__date">
             {/* A no-break space: a flex item drops a leading ordinary one. */}
             {meta.platforms ? `\u00a0· ${meta.date}` : meta.date}
           </span>
@@ -55,44 +53,59 @@ export function ChatCardMeta({
   );
 }
 
-/** A chat on the Start state's Recent row (Figma "Generate · Chat",
- * sp-recent-card 329:1044). One button, the surface recipe with an 8px
- * frame: a 104 tall well showing the chat's first draft letterboxed with
- * contain, then the title and meta. The accessible name is "Open <title>"
+/** A Chat card on Generate home's Recent row (36:591, sp-recent-card).
+ * One button on the card recipe with an 8 frame: a 150 tall preview showing
+ * the chat's first draft letterboxed with contain, then the title and meta.
+ * On hover it lifts to Elevation/Card hover at once (J54). The accessible
+ * name is "Open <title>"
  * with the meta as its description; the preview is decoration (a rendered
  * template carries its own text, which would otherwise read as the name).
- * `preview` null leaves the bare well, as the frame draws it. */
+ * `preview` null leaves the bare well while its template loads (`aspect`
+ * set). A chat that made no draft, or whose template is gone, shows the
+ * image glyph in the preview, as its History card does (36:576), so it
+ * never reads as a card that failed to load. */
 export function RecentCard({
   title,
   meta,
   preview,
+  aspect,
   onOpen,
 }: {
   title: string;
   meta: ChatMeta;
-  preview: { schema: TemplateSchema; values: FieldValues } | null;
+  preview: { schema: TemplateSchema; values: FieldValues; variantId?: string } | null;
+  /** Width over height of the draft while `preview` is null. */
+  aspect?: number;
   onOpen(): void;
 }) {
   const metaId = useId();
   return (
     <button
       type="button"
-      className="sp-card sp-chat-recent-card"
+      className="ui-reset ui-ring sp-gen-card sp-gen-card--recent"
       onClick={onOpen}
       aria-label={`Open ${title}`}
       aria-describedby={metaId}
     >
-      <span className="sp-chat-recent-card__well" aria-hidden>
+      <span className="sp-gen-card__well" aria-hidden>
+        {!preview && aspect === undefined && (
+          <ImageIcon size={20} className="ui-icon sp-gen-card__empty" />
+        )}
         {preview && (
           <span
-            className="sp-chat-recent-card__art"
+            className="sp-gen-card__art"
             style={
               {
                 "--fit-ratio": preview.schema.canvasWidth / preview.schema.canvasHeight,
               } as React.CSSProperties
             }
           >
-            <TemplateThumbnail template={preview.schema} values={preview.values} />
+            <TemplateThumbnail
+              template={preview.schema}
+              values={preview.values}
+              variantId={preview.variantId}
+              emptyFields="chat"
+            />
           </span>
         )}
       </span>

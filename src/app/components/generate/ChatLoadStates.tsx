@@ -1,23 +1,18 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
-import { Bone } from "../Skeleton";
-import { AssistantHeader } from "./AssistantHeader";
-import { CaptionCard } from "./CaptionCard";
-import { ChatButton } from "./ChatButton";
-import { ChatHeader } from "./ChatHeader";
-import { Composer } from "./Composer";
-import { DraftCardSkeleton } from "./DraftCardSkeleton";
-import { ChatFootnote, LegalLinks } from "./LegalLinks";
-import { useScrollFades } from "./ScrollFade";
-import { NewChatIcon } from "./icons";
+import { PlusIcon } from "@/app/components/icons";
+import { ChatComposer } from "../chat/ChatComposer";
+import { GenerateHeader } from "../chat/GenerateHeader";
+import { AssistantMessage } from "../chat/Messages";
+import { Button, EmptyState, ResultCardSkeleton, Skeleton } from "../primitives";
+import { AREA_ICON } from "../areas";
 import { takeComposerFocus } from "./composerFocus";
 
 /** The thread's composer placeholder (PROMPT §7.9), here and on the page. */
 export const THREAD_PLACEHOLDER = "Ask for changes or describe a new post";
 
-const SUNKEN = "var(--gen-sunken)";
 const noop = () => {};
 
 /** The actions every state of a saved chat's page keeps in its header. */
@@ -32,51 +27,40 @@ interface ChatPageActions {
  * thread states' own layout stands in, so nothing moves when the chat
  * lands: the header (the breadcrumb is "Generate" until the title is
  * known; History and New chat already work), then a sketch of an exchange
- * in the thread (the member's bubble, the byline, a status line, a draft
- * skeleton and a loading caption card, all in the sunken tone), and the
- * dock with its composer inert. The sketch is decoration; the thread
+ * in the thread (the member's bubble, the mark, a status line and the
+ * Result card's Loading state, all Skeletons), and the dock with its
+ * composer inert. The sketch is decoration; the thread
  * announces itself once as busy.
  */
 export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
-  useFullViewport(true);
-  // The thread's scrollbar gutter, handed back as the real thread does, so
-  // the sketch's column does not jump sideways when the chat replaces it.
-  const threadRef = useRef<HTMLDivElement>(null);
-  const { gutter } = useScrollFades(threadRef);
   return (
-    <Page layout={{ className: "sp-chat-page", state: "thread" }}>
-      <ChatHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />
+    <Page
+      layout={{ className: "sp-chat-page", state: "thread" }}
+      header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
+    >
       <div className="sp-chat-split">
         <div className="sp-chat-split__chat">
           <div className="sp-chat-thread-frame">
             <div
-              ref={threadRef}
               className="sp-chat-thread"
-              style={{ "--thread-scrollbar": `${gutter}px` } as React.CSSProperties}
+              role="status"
               aria-busy="true"
               aria-label="Loading chat"
             >
               <div className="sp-chat-thread__column" aria-hidden>
-                <div className="sp-chat-user">
-                  <Bone tone={SUNKEN} w="min(320px, 70%)" h={46} r="var(--radius-control-lg)" />
+                {/* A one-line bubble: 12 around a line of Body/L. */}
+                <div className="sp-tchat-user">
+                  <Skeleton shape="block" width="min(320px, 70%)" height={36} radius="full" />
                 </div>
-                <div className="sp-chat-turn">
-                  <AssistantHeader />
-                  <div className="sp-chat-loading__status">
-                    <Bone tone={SUNKEN} w="min(360px, 80%)" h={12} r="var(--radius-pill)" />
-                  </div>
-                  <div className="sp-chat-turn__drafts">
-                    <DraftCardSkeleton aspect={4 / 5} />
-                  </div>
-                  <CaptionCard state="loading" />
-                </div>
+                <AssistantMessage message={<Skeleton width={360} />}>
+                  <ResultCardSkeleton />
+                </AssistantMessage>
               </div>
             </div>
           </div>
           <div className="sp-chat-dock">
             <div className="sp-chat-dock__composer">
-              <Composer
-                size="compact"
+              <ChatComposer
                 value=""
                 onChange={noop}
                 photo={null}
@@ -88,7 +72,6 @@ export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
                 disabled
               />
             </div>
-            <ChatFootnote />
           </div>
         </div>
       </div>
@@ -115,8 +98,11 @@ export function ChatUnavailable({
     takeComposerFocus();
   }, []);
   return (
-    <Page layout={{ className: "sp-chat-page", state: "thread" }}>
-      <ChatHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />
+    <Page
+      kind="self"
+      layout={{ className: "sp-chat-page", state: "thread" }}
+      header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
+    >
       <div className="sp-chat-unavailable">
         {failure.reason === "error" ? (
           <ErrorState
@@ -125,22 +111,19 @@ export function ChatUnavailable({
             onRetry={failure.onRetry}
           />
         ) : (
-          <div className="sp-emptystate">
-            <p className="sp-emptystate__title">We couldn't find this chat.</p>
-            <p className="sp-emptystate__body">
-              It may have been deleted, or it was started in another workspace or account.
-            </p>
-            <div className="sp-emptystate__actions">
-              <ChatButton kind="secondary" size="small" icon={<NewChatIcon />} onClick={onNewChat}>
+          <EmptyState
+            icon={AREA_ICON.generate}
+            title="We couldn't find this chat."
+            action={
+              <Button kind="primary" icon={PlusIcon} onClick={onNewChat}>
                 New chat
-              </ChatButton>
-            </div>
-          </div>
+              </Button>
+            }
+          >
+            It may have been deleted, or it was started in another workspace or account.
+          </EmptyState>
         )}
       </div>
-      <footer className="sp-chat-footer">
-        <LegalLinks />
-      </footer>
     </Page>
   );
 }

@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { HexColorPicker } from "react-colorful";
 import { AnimatePresence, motion } from "motion/react";
-import { Pencil } from "lucide-react";
+import { PenIcon } from "@/app/components/icons";
 import type { BrandColor } from "@/lib/types";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useMotionTokens } from "@/lib/motionTokens";
+import { Button, Input, useUiContextAttr } from "./primitives";
 
 interface ColorControlProps {
   value: string | undefined; // #RRGGBB
@@ -59,9 +60,9 @@ const HEX_RE = /^#?([0-9a-fA-F]{6})$/;
  * arrow keys, so a colour can be chosen without a mouse. Everywhere, since
  * every call site is the same swatch-and-hex pair and survives it.
  *
- * The pencil veil is always in the tree and fades on --dur-state — on hover,
- * on keyboard focus, and while the editor is open — so the affordance
- * appears on approach rather than snapping in. */
+ * The pencil veil is always in the tree and fades in on
+ * --motion-duration-fast on hover, on keyboard focus and while the editor
+ * is open, so the affordance appears on approach rather than snapping in. */
 export function ColorControl({
   value,
   onChange,
@@ -81,6 +82,7 @@ export function ColorControl({
   const palette = brandSwatches ? (kit?.colors ?? []) : [];
   const [draft, setDraft] = useState(value ?? "");
   const [open, setOpen] = useState(defaultOpen);
+  const uiContext = useUiContextAttr();
   const openedOn = useRef<string | undefined>(defaultOpen ? value : undefined);
   const m = useMotionTokens();
 
@@ -106,21 +108,16 @@ export function ColorControl({
   const label = ariaLabel ?? "Color";
 
   const hexInput = (
-    <input
-      type="text"
+    <Input
+      density="compact"
       value={draft}
       placeholder="#RRGGBB"
       spellCheck={false}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commitDraft}
       onKeyDown={(e) => e.key === "Enter" && commitDraft()}
-      className="sp-input"
-      style={{
-        width: 88,
-        fontFamily: "var(--font-mono)",
-        fontSize: "var(--type-caption-size)",
-        padding: "5px 8px",
-      }}
+      className="t-caption-m tabular-nums"
+      style={{ width: 88 }}
       aria-label={`${label} hex value`}
     />
   );
@@ -145,7 +142,7 @@ export function ColorControl({
               }}
             >
               <span className="sp-color-swatch__veil" aria-hidden>
-                <Pencil style={{ width: pencil, height: pencil }} />
+                <PenIcon style={{ width: pencil, height: pencil }} />
               </span>
             </button>
           </Popover.Trigger>
@@ -153,6 +150,7 @@ export function ColorControl({
             {open && (
               <Popover.Portal forceMount>
                 <Popover.Content
+                  {...uiContext}
                   forceMount
                   asChild
                   side="bottom"
@@ -195,20 +193,20 @@ export function ColorControl({
         </Popover.Root>
         {hexField && hexInput}
         {onClear && value && (
-          <button
-            type="button"
+          <Button
+            kind="ghost"
+            size="sm"
             onClick={onClear}
-            style={{ fontSize: 11, color: "var(--text-muted)" }}
-            title="Remove color"
+            aria-label={`Clear ${label.charAt(0).toLowerCase()}${label.slice(1)}`}
           >
             Clear
-          </button>
+          </Button>
         )}
       </div>
 
       {palette.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="sp-eyebrow" style={{ fontSize: 9 }}>
+          <span className="t-label-xs" style={{ color: "var(--text-secondary)" }}>
             Brand
           </span>
           {palette.map((c) => {

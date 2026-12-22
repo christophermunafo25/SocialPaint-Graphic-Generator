@@ -6,6 +6,10 @@ import type {
   CompanyPatch,
   CompanyTemplateLink,
   DesignImportResult,
+  GenerateInput,
+  GenerateRepairInput,
+  GenerateRepairResult,
+  GenerateResult,
   GenerateThreadInput,
   GenerateThreadRecord,
   GenerateThreadSummary,
@@ -20,13 +24,18 @@ import type {
   UsageSummaryRow,
 } from "../../types";
 import type {
+  AccountProfile,
   AccountStore,
   BrandAssetStore,
   BrandKitStore,
   CompanyStore,
   DesignImportProvider,
+  GenerateCallOptions,
   GenerateProvider,
   GenerateThreadStore,
+  Member,
+  MemberHintState,
+  MemberHintStore,
   PublicLinkStore,
   TemplateStore,
   UsageStore,
@@ -48,6 +57,7 @@ import { joinCompanyLinks } from "../linkInventory";
 import { monthStartIso, summarizeMonthlyUsage } from "../monthlyUsage";
 import { joinLinkUsage } from "../publicLinkUsage";
 import { fileToDataUrl, mutate, newId, readDb } from "./db";
+import { withFontRoles } from "../../brand/fontRoles";
 
 interface UsageEventRec {
   id: string;
@@ -154,34 +164,10 @@ export class LocalCompanyStore implements CompanyStore {
   async hasAnyCompany(): Promise<boolean> {
     return readDb().companies.length > 0;
   }
-  // Dimension data lives in SIZE_CATALOG (code); the stored rows only record
-  // which catalogue ids this workspace turned off.
-  async listCanvasSizes(companyId?: string): Promise<CanvasSize[]> {
-    if (!companyId) return SIZE_CATALOG;
-    const disabled = this.disabledSizeIds(companyId);
-    const filtered = SIZE_CATALOG.filter((s) => !disabled.has(s.id));
-    return filtered.length > 0 ? filtered : SIZE_CATALOG;
-  }
-  async listCanvasSizeSettings(
-    companyId: string,
-  ): Promise<Array<{ size: CanvasSize; enabled: boolean }>> {
-    const disabled = this.disabledSizeIds(companyId);
-    return SIZE_CATALOG.map((size) => ({ size, enabled: !disabled.has(size.id) }));
-  }
-  async setCanvasSizeEnabled(companyId: string, sizeId: string, enabled: boolean): Promise<void> {
-    mutate((db) => {
-      const rows = db.companyCanvasPresets as CompanyPresetRec[];
-      const i = rows.findIndex((r) => r.companyId === companyId && r.presetId === sizeId);
-      if (i >= 0) rows[i] = { ...rows[i], enabled };
-      else rows.push({ companyId, presetId: sizeId, enabled });
-    });
-  }
-  private disabledSizeIds(companyId: string): Set<string> {
-    return new Set(
-      (readDb().companyCanvasPresets as CompanyPresetRec[])
-        .filter((r) => r.companyId === companyId && !r.enabled)
-        .map((r) => r.presetId),
-    );
+  // Every workspace offers the whole catalogue (new look, Phase 3); the
+  // stored companyCanvasPresets rows are no longer read.
+  async listCanvasSizes(_companyId?: string): Promise<CanvasSize[]> {
+    return SIZE_CATALOG;
   }
 }
 
@@ -246,8 +232,13 @@ export class LocalBrandKitStore implements BrandKitStore {
       (k) => k.companyId === companyId,
     );
     if (!kit) return null;
-    // Kits saved before the rules engine existed lack the new arrays.
-    return { ...kit, typeStyles: kit.typeStyles ?? [], guidelines: kit.guidelines ?? [] };
+    // Kits saved before the rules engine existed lack the new arrays; kits
+    // saved before font roles get them as they load (PHASE-6 §9 D3).
+    return withFontRoles({
+      ...kit,
+      typeStyles: kit.typeStyles ?? [],
+      guidelines: kit.guidelines ?? [],
+    });
   }
   async upsert(companyId: string, kit: Omit<BrandKit, "id" | "companyId">): Promise<BrandKit> {
     return mutate((db) => {
@@ -305,6 +296,26 @@ export class LocalBrandAssetStore implements BrandAssetStore {
       return next;
     });
   }
+  async replace(
+    id: string,
+    file: File,
+    metadata: BrandAsset["metadata"] = {},
+  ): Promise<BrandAsset> {
+    const url = await fileToDataUrl(file);
+    return mutate((db) => {
+      const assets = db.brandAssets as BrandAsset[];
+      const i = assets.findIndex((a) => a.id === id);
+      if (i < 0) throw new Error("Asset not found.");
+      const next: BrandAsset = {
+        ...assets[i],
+        name: file.name,
+        url,
+        metadata: { ...assets[i].metadata, ...metadata },
+      };
+      assets[i] = next;
+      return next;
+    });
+  }
   async remove(id: string): Promise<void> {
     mutate((db) => {
       db.brandAssets = (db.brandAssets as BrandAsset[]).filter((a) => a.id !== id);
@@ -313,6 +324,12 @@ export class LocalBrandAssetStore implements BrandAssetStore {
 }
 
 export class LocalUsageStore implements UsageStore {
+  /** No model calls happen on the localStorage backend, so there is no AI
+   * usage to show and Settings leaves the card out. */
+  async getAiUsage(): Promise<null> {
+    return null;
+  }
+
   async record(
     companyId: string,
     templateId: string,
@@ -325,7 +342,9 @@ export class LocalUsageStore implements UsageStore {
       companyId,
       templateId,
       action,
-      userId: userId ?? null,
+      // As the Supabase trigger does (0044, PHASE-8 §9 D2): a member event
+      // with no user is the signed-in member's, here the one dev user.
+      userId: userId ?? LOCAL_DEV_USER_ID,
       variantId: variantId ?? null,
       actor: "member",
       createdAt: new Date().toISOString(),
@@ -472,6 +491,7 @@ const toThreadSummary = (r: GenerateThreadRec): GenerateThreadSummary => ({
   title: r.title,
   platforms: platformsInOrder(r.platforms),
   preview: r.preview ?? null,
+  templateId: r.templateId ?? null,
   createdAt: r.createdAt,
   updatedAt: r.updatedAt,
 });
@@ -546,19 +566,50 @@ export class LocalGenerateThreadStore implements GenerateThreadStore {
   }
 }
 
-/** Dev mode has no real users, so there is no profile to edit and no row to
- * hold notification preferences — the Account section checks isAvailable()
- * and says so instead of offering controls that cannot persist. */
+interface ProfileRec extends AccountProfile {
+  userId: string;
+}
+
+/** Dev mode has one dev user and no real accounts. Its profile (name, role,
+ * photo) lives in the dev database so Settings, Account and the sidebar can
+ * be seen and edited; email, password and notification preferences need
+ * real accounts, so isAvailable() says false and the section explains. */
 export class LocalAccountStore implements AccountStore {
   private static readonly REASON =
     "Account settings need the Supabase backend with auth enabled — this dev backend has no real accounts.";
   isAvailable(): boolean {
     return false;
   }
-  async getDisplayName(): Promise<null> {
-    return null;
+  async getProfile(userId: string): Promise<AccountProfile> {
+    const rec = (readDb().profiles as ProfileRec[]).find((p) => p.userId === userId);
+    return { name: rec?.name ?? null, jobRole: rec?.jobRole ?? null, avatar: rec?.avatar ?? null };
   }
-  async setDisplayName(): Promise<never> {
+  private patch(userId: string, patch: Partial<AccountProfile>): void {
+    mutate((db) => {
+      const list = db.profiles as ProfileRec[];
+      const rec = list.find((p) => p.userId === userId);
+      if (rec) Object.assign(rec, patch);
+      else list.push({ userId, name: null, jobRole: null, avatar: null, ...patch });
+    });
+  }
+  async setDisplayName(userId: string, name: string): Promise<void> {
+    this.patch(userId, { name: name.trim() || null });
+  }
+  async setJobRole(userId: string, role: string): Promise<void> {
+    this.patch(userId, { jobRole: role });
+  }
+  async setAvatar(userId: string, image: Blob): Promise<string> {
+    const avatar = await fileToDataUrl(image);
+    this.patch(userId, { avatar });
+    return avatar;
+  }
+  async removeAvatar(userId: string): Promise<void> {
+    this.patch(userId, { avatar: null });
+  }
+  async changeEmail(): Promise<never> {
+    throw new Error(LocalAccountStore.REASON);
+  }
+  async changePassword(): Promise<never> {
     throw new Error(LocalAccountStore.REASON);
   }
   async getNotificationPrefs() {
@@ -569,10 +620,14 @@ export class LocalAccountStore implements AccountStore {
   }
 }
 
-/** Dev mode has no real users — People management needs the Supabase backend. */
+/** Dev mode has no real users: People management needs the Supabase
+ * backend. A seeded workspace may list members (read-only), so Insights'
+ * member filter has names in development and in the screenshots. */
 export class LocalPeopleStore {
-  async list(): Promise<never[]> {
-    return [];
+  async list(companyId: string): Promise<Member[]> {
+    return (readDb().members as Array<Member & { companyId: string }>)
+      .filter((m) => m.companyId === companyId)
+      .map(({ userId, email, name, role }) => ({ userId, email, name, role }));
   }
   async invite(): Promise<void> {
     throw new Error("Inviting people requires the Supabase backend with auth enabled.");
@@ -586,7 +641,7 @@ export class LocalPeopleStore {
 }
 
 /** Dev mode has no Edge Functions, so Figma import is unavailable — the
- * Template Builder detects this and shows only the manual PNG path. */
+ * Creator detects this and shows only the manual PNG path. */
 /** Public links need a server: a token has to be minted and hashed where the
  * browser cannot reach, and the read path has to bypass RLS under the
  * service role. Neither exists on the localStorage backend, so this says so
@@ -641,33 +696,68 @@ export class LocalPublicLinkStore implements PublicLinkStore {
   }
 }
 
-/** Generate needs Edge Functions and a model key, neither of which the dev
- * backend has — so it says so, and the surface shows an honest disabled
- * state instead of a button that cannot work (the designImport precedent).
- * It takes no call options: there is no request to abort. */
+/** Generate and the template chat need Edge Functions and a model key,
+ * neither of which the dev backend has. In a development build a stand-in
+ * answers both chats from the workspace's own templates
+ * (templateChatStandIn.ts), so they run end to end locally. The import
+ * sits behind import.meta.env.DEV, so a production bundle has none of it:
+ * it says it is not configured and refuses everything, and the surfaces
+ * explain rather than offering a button that cannot work. */
 export class LocalGenerateProvider implements GenerateProvider {
   isConfigured(): boolean {
-    return false;
+    return import.meta.env.DEV;
   }
-  async generate(): Promise<never> {
+  async generate(
+    companyId: string,
+    input: GenerateInput,
+    opts?: GenerateCallOptions,
+  ): Promise<GenerateResult> {
+    if (import.meta.env.DEV) {
+      const { standInGenerate } = await import("./templateChatStandIn");
+      const store = new LocalTemplateStore();
+      return standInGenerate(
+        companyId,
+        input,
+        { get: (id) => store.get(id), listPublished: (id) => store.listPublished(id) },
+        opts?.signal,
+      );
+    }
     throw new Error(
       "Generate requires the Supabase backend and an Anthropic API key (see .env.example).",
     );
   }
-  async repair(): Promise<never> {
+  async repair(_companyId: string, input: GenerateRepairInput): Promise<GenerateRepairResult> {
+    if (import.meta.env.DEV) {
+      const { standInRepair } = await import("./templateChatStandIn");
+      return standInRepair(input);
+    }
     throw new Error(
       "Generate requires the Supabase backend and an Anthropic API key (see .env.example).",
     );
   }
 }
 
+/** The screenshot run's stand-in for a workspace with Figma and Canva
+ * connected (new brand, Phase 6a): sessionStorage "sp-dev-design-import"
+ * set to "connected" makes the dev backend say so, so New template and the
+ * import dialogs draw what their frames show. The imports themselves still
+ * need the Supabase backend; a dev stall holds one in progress. */
+function devImportConnected(): boolean {
+  if (!import.meta.env.DEV) return false;
+  try {
+    return sessionStorage.getItem("sp-dev-design-import") === "connected";
+  } catch {
+    return false;
+  }
+}
+
 export class LocalDesignImportProvider implements DesignImportProvider {
   readonly providers: import("../../types").DesignSourceKind[] = [];
   isConfigured(): boolean {
-    return false;
+    return devImportConnected();
   }
   async isConnected(): Promise<boolean> {
-    return false;
+    return devImportConnected();
   }
   async connect(): Promise<void> {
     throw new Error("Figma integration requires the Supabase backend (see .env.example).");
@@ -685,7 +775,8 @@ export class LocalDesignImportProvider implements DesignImportProvider {
     throw new Error("Figma integration requires the Supabase backend (see .env.example).");
   }
   async canvaStatus(): Promise<{ enabled: boolean; connected: boolean }> {
-    return { enabled: false, connected: false };
+    const connected = devImportConnected();
+    return { enabled: connected, connected };
   }
   /** Nothing to report: the Integrations section checks isConfigured() first
    * and explains the dev backend instead of rendering these rows. */
@@ -768,5 +859,54 @@ export class LocalDesignImportProvider implements DesignImportProvider {
         editableCount: 2,
       },
     };
+  }
+}
+
+/** First-run hints on the localStorage backend: one key, a map by user id,
+ * with the Supabase store's semantics. Storage that throws (a private
+ * window, a full quota) reads as no hints yet and drops the write. */
+const MEMBER_HINTS_KEY = "sp:member-hints:v1";
+
+function readHints(): Record<string, MemberHintState> {
+  try {
+    const raw = localStorage.getItem(MEMBER_HINTS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, MemberHintState>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeHints(all: Record<string, MemberHintState>): void {
+  try {
+    localStorage.setItem(MEMBER_HINTS_KEY, JSON.stringify(all));
+  } catch {
+    // A hint is a nicety; losing one never breaks the chat.
+  }
+}
+
+export class LocalMemberHintStore implements MemberHintStore {
+  async get(userId: string): Promise<MemberHintState> {
+    const row = readHints()[userId];
+    return {
+      plusOpened: row?.plusOpened === true,
+      templateChatsStarted:
+        typeof row?.templateChatsStarted === "number" ? Math.max(0, row.templateChatsStarted) : 0,
+    };
+  }
+
+  async markPlusOpened(userId: string): Promise<void> {
+    const all = readHints();
+    all[userId] = { ...(await this.get(userId)), plusOpened: true };
+    writeHints(all);
+  }
+
+  async noteTemplateChatStarted(userId: string): Promise<number> {
+    const all = readHints();
+    const current = await this.get(userId);
+    const next = current.templateChatsStarted + 1;
+    all[userId] = { ...current, templateChatsStarted: next };
+    writeHints(all);
+    return next;
   }
 }

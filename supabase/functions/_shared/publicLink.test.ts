@@ -1,12 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   MAX_TOKEN_CHARS,
+  PAGE_LOGO_GONE,
   TOKEN_BYTES,
   clientIp,
   fontAssetFamily,
   hashToken,
   missingDependencies,
   mintToken,
+  pageColumns,
   parseStorageRef,
   refInCompany,
   refWithImpliedBucket,
@@ -347,5 +349,60 @@ describe("missingDependencies", () => {
     await expect(
       missingDependencies([dep("brand-assets", `${CO}/logo/1-logo.png`, "Logo")], CO, failing),
     ).rejects.toThrow("storage unavailable");
+  });
+});
+
+describe("pageColumns", () => {
+  const LOGO = "0b5e8f4c-7d3a-4b8e-9c1f-2a6d7e8f9a0b";
+  const OTHER = "1c6f9a5d-8e4b-4c9f-8d2a-3b7e8f9a0b1c";
+  const logosOf = (ids: string[]) => vi.fn(async (id: string) => ids.includes(id));
+
+  it("writes the columns for exactly the keys the body names", async () => {
+    const lookup = logosOf([]);
+    expect(await pageColumns({ name: "Partners" }, lookup)).toEqual({ columns: {} });
+    expect(await pageColumns({ heading: "  Show   up  ", message: " " }, lookup)).toEqual({
+      columns: { heading: "Show up", message: null },
+    });
+    expect(await pageColumns({ pageStyle: null }, lookup)).toEqual({
+      columns: { page_style: null },
+    });
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("refuses words or a look out of shape, naming the setting", async () => {
+    expect(await pageColumns({ heading: "x".repeat(81) }, logosOf([]))).toEqual({
+      error: "heading must be at most 80 characters.",
+    });
+    expect(await pageColumns({ pageStyle: { pageColor: "red" } }, logosOf([]))).toEqual({
+      error: "pageStyle.pageColor must be a color written as #RRGGBB.",
+    });
+  });
+
+  it("keeps a logo only when it is one of the company's own", async () => {
+    const lookup = logosOf([LOGO]);
+    expect(await pageColumns({ pageStyle: { logo: LOGO, pageColor: "#13233a" } }, lookup)).toEqual({
+      columns: { page_style: { logo: LOGO, pageColor: "#13233A" } },
+    });
+    expect(lookup).toHaveBeenCalledWith(LOGO);
+    expect(await pageColumns({ pageStyle: { logo: OTHER } }, lookup)).toEqual({
+      error: PAGE_LOGO_GONE,
+    });
+  });
+
+  it("asks nothing of the database for the name, nothing, or the primary", async () => {
+    const lookup = logosOf([]);
+    for (const logo of ["name", "none", "primary"]) {
+      expect("columns" in (await pageColumns({ pageStyle: { logo } }, lookup))).toBe(true);
+    }
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("lets a failed lookup throw rather than pass", async () => {
+    const failing = async () => {
+      throw new Error("database unavailable");
+    };
+    await expect(pageColumns({ pageStyle: { logo: LOGO } }, failing)).rejects.toThrow(
+      "database unavailable",
+    );
   });
 });

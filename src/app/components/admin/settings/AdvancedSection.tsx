@@ -1,37 +1,42 @@
 import React, { useState } from "react";
-import { Download } from "lucide-react";
+import { DownloadIcon, TrashIcon } from "@/app/components/icons";
 import type { Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { buildWorkspaceExport } from "@/lib/export/workspaceExport";
 import { toSlug } from "@/lib/companySettings";
-import { ConfirmDialog } from "../../ConfirmDialog";
-import { DevBackendNotice, SettingsCard, TypedConfirmDialog } from "./settingsShared";
+import { Button, SettingsCard, Tooltip } from "../../primitives";
+import { TypedConfirmModal } from "./SettingsConfirm";
+import {
+  TransferOwnershipModal,
+  transferCandidates,
+  useTransferOwnership,
+} from "./TransferOwnership";
+import { SettingRow } from "./settingsShared";
+import { useSettingsToast } from "./settingsToast";
 
-/** The ways out: take your data, hand the keys over, or delete everything. */
+type OnError = (msg: string | null) => void;
+
+/** Settings › Advanced: the Danger zone card (43:3127), last, its title on
+ * feedback/error-text and every action a Button S on the right of its
+ * Setting row: take your data, hand the keys over, or delete everything.
+ * Transfer and delete keep their confirms (PHASE-7 §9 D5). */
 export function AdvancedSection() {
-  const [error, setError] = useState<string | null>(null);
+  const toast = useSettingsToast();
+  const onError: OnError = (msg) => msg && toast(msg);
   return (
-    <div className="space-y-6">
-      {error && (
-        <p
-          role="alert"
-          className="px-4 py-3"
-          data-radius-card
-          style={{ background: "var(--danger-wash)", color: "var(--destructive)" }}
-        >
-          {error}
-        </p>
-      )}
-      <ExportCard onError={setError} />
-      <TransferCard onError={setError} />
-      <DeleteCard onError={setError} />
+    <div className="sp-st-section">
+      <SettingsCard title="Danger zone" tone="danger" layout="rows">
+        <ExportRow onError={onError} />
+        <TransferRow onError={onError} />
+        <DeleteRow onError={onError} />
+      </SettingsCard>
     </div>
   );
 }
 
-function ExportCard({ onError }: { onError(msg: string | null): void }) {
+function ExportRow({ onError }: { onError: OnError }) {
   const { company } = useAuth();
   const [busy, setBusy] = useState(false);
 
@@ -70,104 +75,79 @@ function ExportCard({ onError }: { onError(msg: string | null): void }) {
   };
 
   return (
-    <SettingsCard
-      title="Export workspace data"
-      description="One JSON file: templates with their fields, the brand kit with type styles and guidelines, the member list with roles, and usage events. Backgrounds, fonts, and logos are referenced by their storage paths. The binary files are not in the export."
-    >
-      <button onClick={() => void exportData()} disabled={busy} className="sp-btn sp-btn-primary">
-        <Download style={{ width: 14, height: 14 }} />
-        {busy ? "Assembling…" : "Export as JSON"}
-      </button>
-    </SettingsCard>
+    <SettingRow
+      label="Export workspace data"
+      control={() => (
+        <Button
+          kind="neutral"
+          size="sm"
+          icon={DownloadIcon}
+          disabled={busy}
+          onClick={() => void exportData()}
+        >
+          {busy ? "Assembling…" : "Export as JSON"}
+        </Button>
+      )}
+    />
   );
 }
 
-function TransferCard({ onError }: { onError(msg: string | null): void }) {
-  const { company, user, isDevAuth, refresh } = useAuth();
-  const [targetId, setTargetId] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
+function TransferRow({ onError }: { onError: OnError }) {
+  const { company, user, isDevAuth } = useAuth();
+  const [choosing, setChoosing] = useState(false);
+  const { busy, transfer } = useTransferOwnership(onError);
   const membersState = useAsync<Member[]>(
     () => (company && !isDevAuth ? stores.people.list(company.id) : Promise.resolve([])),
     [company, isDevAuth],
   );
   const members = membersState.status === "ready" ? membersState.data : [];
-  const others = members.filter((m) => m.userId !== user?.id);
-  const target = others.find((m) => m.userId === targetId) ?? null;
+  const others = transferCandidates(members, user?.id);
 
-  const transfer = async () => {
-    setConfirming(false);
-    if (!company || !user || !target) return;
-    setBusy(true);
-    onError(null);
-    try {
-      // Promote first, then demote self — at no instant is the company
-      // without an admin.
-      if (target.role !== "admin") {
-        await stores.people.setRole(company.id, target.userId, "admin");
-      }
-      await stores.people.setRole(company.id, user.id, "member");
-      await refresh();
-    } catch (e) {
-      onError(e instanceof Error ? e.message : "Transfer failed.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  // Transfer waits for someone to hand it to: disabled while you are the
+  // only member (or on the local backend, which has no real accounts), its
+  // Tooltip saying why (Settings card 43:3178).
+  const reason = isDevAuth
+    ? "Transferring ownership needs the Supabase backend"
+    : membersState.status === "error"
+      ? "Your team couldn't be loaded. Reload the page to try again."
+      : membersState.status === "ready" && others.length === 0
+        ? "You are the only member. Invite someone in People first."
+        : null;
+  // With a reason the button stays focusable (aria-disabled) so its
+  // Tooltip can be reached and read.
+  const blocked = reason !== null;
+  const button = (
+    <Button
+      kind="neutral"
+      size="sm"
+      disabled={busy || (!blocked && membersState.status !== "ready")}
+      aria-disabled={blocked || undefined}
+      onClick={() => {
+        if (blocked) return;
+        setChoosing(true);
+      }}
+    >
+      {busy ? "Transferring…" : "Transfer"}
+    </Button>
+  );
 
   return (
-    <SettingsCard
-      title="Transfer ownership"
-      description="Make someone else the admin and step down to member yourself. They are promoted before you are demoted, so the workspace is never without an admin."
-    >
-      <ConfirmDialog
-        open={confirming}
-        tone="primary"
-        title={`Hand admin to ${target?.email ?? ""}?`}
-        description="They become an admin and you become a member. Only they (or another admin) can give admin back to you afterwards."
-        confirmLabel="Transfer"
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => void transfer()}
+    <>
+      <TransferOwnershipModal
+        open={choosing}
+        candidates={others}
+        onClose={() => setChoosing(false)}
+        onConfirm={(target) => void transfer(target)}
       />
-      {isDevAuth ? (
-        <DevBackendNotice>
-          Transferring ownership needs the Supabase backend with auth enabled. This dev backend has
-          no real accounts.
-        </DevBackendNotice>
-      ) : others.length === 0 ? (
-        <p style={{ fontSize: "var(--type-label-size)", color: "var(--text-muted)" }}>
-          There is nobody to transfer to because you are the only member. Invite someone on the
-          People page first.
-        </p>
-      ) : (
-        <div className="flex" style={{ gap: "var(--space-2xs)" }}>
-          <select
-            value={targetId}
-            onChange={(e) => setTargetId(e.target.value)}
-            className="sp-input flex-1"
-            aria-label="Transfer ownership to"
-          >
-            <option value="">Choose a member…</option>
-            {others.map((m) => (
-              <option key={m.userId} value={m.userId}>
-                {m.email} ({m.role})
-              </option>
-            ))}
-          </select>
-          <button
-            onClick={() => setConfirming(true)}
-            disabled={busy || !target}
-            className="sp-btn sp-btn-primary"
-          >
-            {busy ? "Transferring…" : "Transfer"}
-          </button>
-        </div>
-      )}
-    </SettingsCard>
+      <SettingRow
+        label="Transfer ownership"
+        control={() => (reason ? <Tooltip label={reason}>{button}</Tooltip> : button)}
+      />
+    </>
   );
 }
 
-function DeleteCard({ onError }: { onError(msg: string | null): void }) {
+function DeleteRow({ onError }: { onError: OnError }) {
   const { company, signOut, refresh } = useAuth();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -211,17 +191,28 @@ function DeleteCard({ onError }: { onError(msg: string | null): void }) {
   };
 
   return (
-    <SettingsCard
-      title="Delete workspace"
-      description="Permanently removes everything this workspace ever made. There is no recovery."
-    >
-      <TypedConfirmDialog
+    <>
+      <SettingRow
+        label="Delete this workspace"
+        control={() => (
+          <Button
+            kind="destructive"
+            size="sm"
+            icon={TrashIcon}
+            disabled={busy || !company}
+            onClick={() => setConfirming(true)}
+          >
+            Delete workspace
+          </Button>
+        )}
+      />
+      <TypedConfirmModal
         open={confirming}
         title={`Delete ${company?.name ?? "this workspace"}?`}
-        description={
-          <div className="space-y-2">
+        body={
+          <>
             <p>This destroys, permanently and immediately:</p>
-            <ul style={{ paddingLeft: 18, listStyle: "disc" }}>
+            <ul className="sp-st-confirm__list">
               <li>
                 {counts ? counts.templates : "…"} template{counts?.templates === 1 ? "" : "s"} and
                 their fields
@@ -238,7 +229,7 @@ function DeleteCard({ onError }: { onError(msg: string | null): void }) {
               <li>the brand kit and all usage history</li>
             </ul>
             <p>You will be signed out when it completes.</p>
-          </div>
+          </>
         }
         expected={company?.name ?? ""}
         confirmLabel="Delete workspace"
@@ -246,14 +237,6 @@ function DeleteCard({ onError }: { onError(msg: string | null): void }) {
         onCancel={() => setConfirming(false)}
         onConfirm={() => void destroy()}
       />
-      <button
-        onClick={() => setConfirming(true)}
-        disabled={busy || !company}
-        className="sp-btn"
-        style={{ background: "var(--state-danger)", color: "var(--bg-surface)" }}
-      >
-        Delete this workspace
-      </button>
-    </SettingsCard>
+    </>
   );
 }

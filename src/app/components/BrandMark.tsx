@@ -1,31 +1,74 @@
 import React from "react";
-import { useColorScheme } from "@/lib/colorScheme";
-import mark from "@/assets/socialpaint/mark.svg";
-import logoOnLight from "@/assets/socialpaint/logo-on-light.svg";
-import logoOnDark from "@/assets/socialpaint/logo-on-dark.svg";
+import { LOCKUP_MARK, LOCKUP_MARK_SIZE, LOCKUP_VIEWBOX, LOCKUP_WORDMARK } from "./brandArt";
 
-/** The SocialPaint mark — the monogram from the brand refresh (2026-08-17),
- * redrawn in Slime #17FF7E for the 2026-09 palette (a 40×40 cut of the
- * same path the lockups carry). One file for both themes: the mark reads
- * in Slime on light and dark alike, so it does not flip with the colour
- * scheme. Used where the full lockup doesn't fit (collapsed nav, dashboard
- * watermark, the Generate chat's assistant byline, sign-in, onboarding,
- * public footer). */
-export function BrandMark({ width = 28 }: { width?: number }) {
-  return <img src={mark} alt="" aria-hidden style={{ width, height: "auto", display: "block" }} />;
+/** The SocialPaint mark alone (Logo/Mark, Studio 6:3): the lockup's mark in
+ * logo/mark, at the width each placement passes. Generate's assistant
+ * byline, the public link page's footer and the link page editor's preview
+ * place it (D8, the new mark everywhere). Where the ground is the mark's own
+ * green, the page sets --logo-mark to logo/ink (pageLook.ts). */
+export function BrandMark({ width = 20 }: { width?: number }) {
+  return (
+    <svg
+      className="sp-brand-mark"
+      width={width}
+      height={width}
+      viewBox={`0 0 ${LOCKUP_MARK_SIZE} ${LOCKUP_MARK_SIZE}`}
+      aria-hidden
+      focusable="false"
+    >
+      <path className="sp-logo-mark" d={LOCKUP_MARK} />
+    </svg>
+  );
 }
 
-/** The official horizontal lockup (2026-09, 244×44) — Slime mark + wordmark,
- * the wordmark in near-black #0B0B0C on light chrome and white on dark.
- * Rendered by height with width auto, so the aspect ratio lives in the
- * file. Shared by the sidebar and the sign-in page. */
-export function BrandLockup({ height = 16 }: { height?: number }) {
-  const { resolved } = useColorScheme();
+/** The lockup (Logo/Lockup, Studio 6:2): the mark in logo/mark (Slime in both
+ * themes) beside the wordmark in logo/ink (near-black on Light, off-white on
+ * Dark). Sized by height. Shared by the sidebar, the mobile bar, the sign-in
+ * gate and onboarding. */
+export function BrandLockup({
+  height = 16,
+  scheme,
+}: {
+  height?: number;
+  /** A surface that keeps one theme whatever the app's (the Light gate,
+   * PHASE-8B §9 D1) names it; the nested theme recomputes --logo-ink.
+   * Otherwise the lockup follows the theme it sits in. */
+  scheme?: "light" | "dark";
+}) {
+  const { width: w, height: h } = LOCKUP_VIEWBOX;
+  const width = Math.round(((height * w) / h) * 100) / 100;
   return (
-    <img
-      src={resolved === "dark" ? logoOnDark : logoOnLight}
-      alt="SocialPaint"
-      style={{ height, width: "auto", display: "block" }}
-    />
+    <span className="sp-brand-lockup" data-theme={scheme}>
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${w} ${h}`}
+        role="img"
+        aria-label="SocialPaint"
+        focusable="false"
+      >
+        <path className="sp-logo-mark" d={LOCKUP_MARK} />
+        {LOCKUP_WORDMARK.map((d, i) => (
+          <path key={i} className="sp-logo-ink" d={d} />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+/** The lockup's mark alone (the collapsed rail's Logo/Mark, Studio 6:3), the
+ * same path at the size the rail draws it (21.16), in logo/mark. */
+export function BrandLockupMark({ size = LOCKUP_MARK_SIZE }: { size?: number } = {}) {
+  return (
+    <svg
+      className="sp-brand-lockup-mark"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${LOCKUP_MARK_SIZE} ${LOCKUP_MARK_SIZE}`}
+      aria-hidden
+      focusable="false"
+    >
+      <path className="sp-logo-mark" d={LOCKUP_MARK} />
+    </svg>
   );
 }

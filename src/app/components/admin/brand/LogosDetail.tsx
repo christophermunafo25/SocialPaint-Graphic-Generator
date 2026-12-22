@@ -13,16 +13,17 @@ import {
   type LogoSurface,
 } from "./kitOps";
 import type { BrandDraft } from "./kitPlumbing";
+import { Button, Chip, Input, SegmentedControl, Tag } from "../../primitives";
 import { AddSlot } from "./primitives/AddSlot";
-import { EditOverlay } from "./primitives/EditOverlay";
-import { Tag } from "./primitives/Tag";
-import { TagChoice } from "./primitives/TagChoice";
+import { AssetCard } from "./primitives/AssetCard";
 import { useInPlaceEdit, type InPlaceEdit } from "./primitives/useInPlaceEdit";
 
 const SURFACE_LABELS: Record<LogoSurface, string> = { dark: "Dark", light: "Light" };
 
-/** The Logos page: a surface filter in the URL, four columns of proof-plate
- * cards, per-surface primaries (D12), everything edited in place. */
+/** The Logos page (13:10014): a surface filter in the URL, four columns of
+ * Asset cards (35:485) on their proof plates, per-surface
+ * primaries, everything edited in place on the card (13:10150) and
+ * autosaved; Done closes (§9 D2). */
 export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: LogoSurface }) {
   const { company, draft, commit, assets, refresh, setError } = brand;
   const { navigate } = useRouter();
@@ -73,34 +74,23 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
   const setFilter = (next?: LogoSurface) =>
     navigate({ name: "brandStudio", category: "logos", surface: next }, { replace: true });
 
-  const segments: Array<{ label: string; value?: LogoSurface; count: number }> = [
-    { label: "All", value: undefined, count: logos.length },
-    { label: "Dark", value: "dark", count: onSurface("dark").length },
-    { label: "Light", value: "light", count: onSurface("light").length },
+  const segments = [
+    { id: "all", label: `All ${logos.length}` },
+    { id: "dark", label: `Dark ${onSurface("dark").length}` },
+    { id: "light", label: `Light ${onSurface("light").length}` },
   ];
 
   return (
-    <>
-      <div
-        className="sp-segmented sp-logo-toolbar"
-        role="radiogroup"
+    <div className="sp-bs-logos-page">
+      <SegmentedControl
         aria-label="Filter logos by surface"
-      >
-        {segments.map((seg) => (
-          <button
-            key={seg.label}
-            type="button"
-            role="radio"
-            aria-checked={surface === seg.value}
-            className="sp-segmented__option"
-            onClick={() => setFilter(seg.value)}
-          >
-            {seg.label} {seg.count}
-          </button>
-        ))}
-      </div>
+        options={segments}
+        selectedId={surface ?? "all"}
+        onSelect={(id) => setFilter(id === "all" ? undefined : (id as LogoSurface))}
+        className="sp-bs-logos-filter"
+      />
 
-      <div className="sp-logos-grid">
+      <div className="sp-bs-assets" role="region" aria-label="Logos">
         {filtered.map((a) =>
           a.id === edit.editingId ? (
             <LogoEditingCard
@@ -112,28 +102,28 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
               primaryFor={primaryFor}
             />
           ) : (
-            <button
+            <AssetCard
               key={a.id}
-              type="button"
-              className="sp-card sp-logo-card sp-has-overlay"
+              as="button"
+              kind="logo"
               aria-label={`Edit ${a.name}`}
               data-edit-item={a.id}
               onClick={() => edit.start(a.id)}
-            >
-              <LogoPlate asset={a} />
-              <span className="sp-color-card__row">
-                <span className="sp-color-card__name">{a.name}</span>
-              </span>
-              <span className="sp-logo-card__tags">
-                {isPrimary(a) && <Tag>Primary</Tag>}
-                {logoSurfaces(a).map((s) => (
-                  <Tag key={s}>{SURFACE_LABELS[s]}</Tag>
-                ))}
-              </span>
-            </button>
+              preview={<LogoPlate asset={a} />}
+              name={<span className="t-label-m sp-bs-asset__name">{a.name}</span>}
+              detail={
+                <span className="sp-bs-asset__tags">
+                  {logoSurfaces(a).map((s) => (
+                    <Tag key={s}>{SURFACE_LABELS[s]}</Tag>
+                  ))}
+                  {isPrimary(a) && <Tag>Primary</Tag>}
+                </span>
+              }
+            />
           ),
         )}
         <AddSlot
+          variant="tile"
           label="Add logo"
           detail="SVG or PNG"
           accept="image/*"
@@ -141,7 +131,6 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
           onFiles={(files) => {
             for (const f of files) void uploadRef.current(f);
           }}
-          style={{ minHeight: 132, alignSelf: "stretch" }}
         />
       </div>
       {/* The setup strip's "Upload logo" opens the picker straight away. */}
@@ -158,21 +147,21 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
           e.target.value = "";
         }}
       />
-    </>
+    </div>
   );
 }
 
 /** The proof plate: one half per surface the logo shows on, each on its
- * fixed ground. */
+ * fixed ground (plate/light, plate/dark), which never inverts with the
+ * theme. */
 function LogoPlate({ asset }: { asset: BrandAsset }) {
   return (
-    <span className="sp-logo-card__plate">
+    <span className="sp-bs-plate">
       {logoSurfaces(asset).map((s) => (
-        <span key={s} className="sp-logo-card__half" data-plate={s}>
+        <span key={s} className="sp-bs-plate__half" data-plate={s}>
           <SignedImg src={asset.url} alt="" />
         </span>
       ))}
-      <EditOverlay />
     </span>
   );
 }
@@ -187,7 +176,7 @@ interface LogoEditingProps {
 
 function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingProps) {
   const { company, draft, commit, refresh, setError } = brand;
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
   const [name, setName] = useState(asset.name);
   const [note, setNote] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -288,7 +277,9 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
         asset.id,
         logos.filter((l) => l.id !== asset.id),
       );
-      if (Object.keys(patch).length) commit(patch);
+      // Not an undo step: Undo can't bring the file back, so it must not
+      // bring back a primary pointing at it either (PHASE-6 §9 D6).
+      brand.forgetAsset(asset.id, patch);
       await refresh();
       edit.done();
     } catch (e) {
@@ -297,87 +288,91 @@ function LogoEditingCard({ asset, logos, brand, edit, primaryFor }: LogoEditingP
   };
 
   return (
-    <div
+    <AssetCard
       ref={rootRef}
-      className="sp-card sp-logo-editing"
+      kind="logo"
+      role="group"
+      aria-label={`Edit ${asset.name}`}
+      data-editing
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
           edit.cancel();
         }
       }}
+      preview={<LogoPlate asset={asset} />}
     >
-      <LogoPlate asset={asset} />
+      <div className="sp-bs-logo__fields">
+        <Input
+          aria-label="Logo name"
+          value={name}
+          autoFocus
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => void saveName()}
+          onKeyDown={(e) => e.key === "Enter" && finish()}
+        />
 
-      <input
-        className="sp-input sp-input--mini"
-        aria-label="Logo name"
-        value={name}
-        autoFocus
-        onChange={(e) => setName(e.target.value)}
-        onBlur={() => void saveName()}
-        onKeyDown={(e) => e.key === "Enter" && finish()}
-      />
+        <div className="sp-bs-choice-row">
+          <span id={`${asset.id}-show`} className="t-label-s sp-bs-choice-row__label">
+            Show on
+          </span>
+          <div role="group" aria-labelledby={`${asset.id}-show`} className="sp-bs-chips">
+            {(["dark", "light"] as const).map((s) => (
+              <Chip
+                key={s}
+                selected={surfaces.includes(s)}
+                onClick={() => void toggleSurface(s, !surfaces.includes(s))}
+              >
+                {SURFACE_LABELS[s]}
+              </Chip>
+            ))}
+          </div>
+          {note && (
+            <p className="t-caption-m sp-bs-note" role="status">
+              {note}
+            </p>
+          )}
+        </div>
 
-      <span className="sp-eyebrow">Show on</span>
-      <div className="flex flex-wrap" style={{ gap: "var(--space-2xs)" }}>
-        {(["dark", "light"] as const).map((s) => (
-          <TagChoice
-            key={s}
-            role="checkbox"
-            checked={surfaces.includes(s)}
-            onChange={(next) => void toggleSurface(s, next)}
+        <div className="sp-bs-choice-row">
+          <span id={`${asset.id}-primary`} className="t-label-s sp-bs-choice-row__label">
+            Primary
+          </span>
+          <div role="group" aria-labelledby={`${asset.id}-primary`} className="sp-bs-chips">
+            {(["dark", "light"] as const).map((s) => (
+              <Chip
+                key={s}
+                selected={primaryFor(s) === asset.id}
+                disabled={!surfaces.includes(s)}
+                onClick={() => primaryFor(s) !== asset.id && makePrimary(s)}
+              >
+                On {s}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        {blocked && (
+          <p className="t-caption-m sp-bs-error-line" role="alert">
+            {blocked}
+          </p>
+        )}
+
+        <div className="sp-bs-popover__foot">
+          {/* The file goes, and Undo can't bring it back: red (§9 D6). */}
+          <button
+            type="button"
+            className="ui-reset ui-ring t-label-s sp-bs-quiet-action"
+            data-destructive
+            onClick={() => void remove()}
           >
-            {SURFACE_LABELS[s]}
-          </TagChoice>
-        ))}
+            Remove
+          </button>
+          <Button kind="primary" size="sm" onClick={finish}>
+            Done
+          </Button>
+        </div>
       </div>
-      {note && (
-        <p style={{ fontSize: "var(--type-caption-size)", color: "var(--text-muted)" }}>{note}</p>
-      )}
-
-      <span className="sp-eyebrow">Primary</span>
-      <div className="flex flex-wrap" style={{ gap: "var(--space-2xs)" }}>
-        {(["dark", "light"] as const).map((s) => (
-          <TagChoice
-            key={s}
-            role="checkbox"
-            checked={primaryFor(s) === asset.id}
-            disabled={!surfaces.includes(s)}
-            onChange={(next) => next && makePrimary(s)}
-          >
-            On {s}
-          </TagChoice>
-        ))}
-      </div>
-
-      {blocked && (
-        <p
-          role="alert"
-          style={{ fontSize: "var(--type-caption-size)", color: "var(--state-danger)" }}
-        >
-          {blocked}
-        </p>
-      )}
-
-      <div className="flex items-center justify-between" style={{ marginTop: "var(--space-3xs)" }}>
-        <button
-          type="button"
-          className="sp-btn sp-btn-tertiary"
-          style={{ height: 28, padding: "0 10px", fontSize: "var(--type-caption-size)" }}
-          onClick={() => void remove()}
-        >
-          Remove
-        </button>
-        <button
-          type="button"
-          className="sp-btn sp-btn-ghost"
-          style={{ height: 28, padding: "0 10px", fontSize: "var(--type-caption-size)" }}
-          onClick={finish}
-        >
-          Done
-        </button>
-      </div>
-    </div>
+    </AssetCard>
   );
 }

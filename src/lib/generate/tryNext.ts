@@ -26,6 +26,7 @@
 
 import type { TemplateField } from "../types";
 import { platformById, type PlatformId } from "../templates/platforms";
+import { withEntryFields } from "../templates/entryFields";
 import {
   isAssistantTurn,
   isUserTurn,
@@ -153,7 +154,7 @@ function emptyAcrossTurn(field: TemplateField, key: string, drafts: ChatDraft[])
   return drafts.every(
     (d) =>
       !d.schema ||
-      d.schema.fields.every(
+      withEntryFields(d.schema.fields).every(
         (f) =>
           !isMemberText(f) ||
           (f.fieldKey !== field.fieldKey && labelKey(f.label) !== key) ||
@@ -168,7 +169,7 @@ function emptyAcrossTurn(field: TemplateField, key: string, drafts: ChatDraft[])
  * a digit in it). A draft whose template is gone has no fields to offer. */
 function fillFieldAction(drafts: ChatDraft[]): TryNextAction | null {
   for (const draft of drafts) {
-    for (const field of draft.schema?.fields ?? []) {
+    for (const field of withEntryFields(draft.schema?.fields ?? [])) {
       if (!isMemberText(field) || !isEmpty(draft, field.fieldKey)) continue;
       const key = labelKey(field.label);
       if (!key || !emptyAcrossTurn(field, key, drafts)) continue;

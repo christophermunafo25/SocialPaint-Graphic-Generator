@@ -29,8 +29,10 @@ export const VARIANT_OVERRIDE_KEYS = [
   "textGradient",
   "typeStyleKey",
   "opacity",
+  "blendMode",
   "plateColor",
   "strokeColor",
+  "effects",
   "staticValue",
   "hidden",
 ] as const satisfies ReadonlyArray<keyof VariantFieldOverride>;
@@ -51,6 +53,8 @@ type StructuralKey =
   | "flipY"
   | "anchor"
   | "zIndex"
+  // How an element holds its place on a new canvas is geometry (J44).
+  | "constraints"
   | "static"
   | "cornerRadius"
   | "shape"
@@ -58,10 +62,21 @@ type StructuralKey =
   // the starter templates' Dark colourways); the geometry halves — stroke
   // width and plate paddings — stay structural and shared.
   | "strokeWidthPx"
+  // Where the stroke sits is geometry; its color is the variation's.
+  | "strokeAlign"
   | "platePaddingX"
   | "platePaddingY"
   // The mask is the field's SHAPE — as structural as its box.
   | "maskUrl"
+  // An icon's artwork and line weight are the same in every look; its
+  // color is the variation's.
+  | "vector"
+  // A crop is the image's composition, not its colour: shared by every look.
+  | "imageRect"
+  // A joined line's entries are what the member fills: the same form in
+  // every look.
+  | "entries"
+  | "joiner"
   | "sourceNodeId"
   | "fontFamily"
   | "fontWeight"
@@ -69,6 +84,7 @@ type StructuralKey =
   | "fontStretch"
   | "fontSizePx"
   | "minFontSizePx"
+  | "minFontScale"
   | "align"
   | "verticalAlign"
   | "uppercase"
@@ -80,7 +96,8 @@ type StructuralKey =
   | "aspectRatio"
   | "options"
   | "placeholder"
-  | "required";
+  | "required"
+  | "optional";
 
 // Compile-time proof that the override type cannot carry a structural
 // property. If someone adds `x?: number` to VariantFieldOverride, this line
@@ -186,12 +203,22 @@ export function applyVariant(field: TemplateField, variant?: TemplateVariant): T
     next.opacity = over.opacity;
     changed = true;
   }
+  if (over.blendMode !== undefined) {
+    next.blendMode = over.blendMode;
+    changed = true;
+  }
   if (over.plateColor !== undefined) {
     next.plateColor = over.plateColor;
     changed = true;
   }
   if (over.strokeColor !== undefined) {
     next.strokeColor = over.strokeColor;
+    changed = true;
+  }
+  // The whole list, not a merge: a shadow that changes on a dark ground
+  // changes as a unit (approved 2026-10-25).
+  if (over.effects !== undefined) {
+    next.effects = over.effects;
     changed = true;
   }
   if (over.staticValue !== undefined && field.static) {
@@ -220,6 +247,21 @@ export function applyVariantToFields(
     out.push(merged);
   }
   return changed ? out : fields;
+}
+
+const NO_HIDDEN_KEYS: ReadonlySet<string> = new Set();
+
+/** The fieldKeys a look hides. applyVariantToFields drops them before
+ * layout, so the layout pass is told they are gone on purpose (a group
+ * holding one skips it silently instead of warning it no longer exists). */
+export function hiddenFieldKeys(
+  schema: Pick<TemplateSchema, "variants">,
+  variantId?: string | null,
+): ReadonlySet<string> {
+  const overrides = getVariant(schema, variantId)?.overrides;
+  if (!overrides) return NO_HIDDEN_KEYS;
+  const keys = Object.keys(overrides).filter((k) => overrides[k]?.hidden === true);
+  return keys.length ? new Set(keys) : NO_HIDDEN_KEYS;
 }
 
 export interface ResolvedBackground {
@@ -264,17 +306,19 @@ export function applyVariantToSchema(
   if (!variant) return schema;
   const fields = applyVariantToFields(schema.fields, variant);
   const bg = resolveVariantBackground(schema, variant);
+  const canvasEffects = variant.canvasEffects ?? schema.canvasEffects;
   const sameBg =
     bg.color === schema.backgroundColor &&
     bg.gradient === schema.backgroundGradient &&
     bg.url === schema.backgroundUrl;
-  if (fields === schema.fields && sameBg) return schema;
+  if (fields === schema.fields && sameBg && canvasEffects === schema.canvasEffects) return schema;
   return {
     ...schema,
     fields,
     backgroundColor: bg.color,
     backgroundGradient: bg.gradient,
     backgroundUrl: bg.url,
+    ...(canvasEffects !== undefined && { canvasEffects }),
   };
 }
 
@@ -390,6 +434,9 @@ export function cloneVariant(
       ? { backgroundGradient: structuredClone(source.backgroundGradient) }
       : {}),
     ...(source?.backgroundUrl !== undefined ? { backgroundUrl: source.backgroundUrl } : {}),
+    ...(source?.canvasEffects !== undefined
+      ? { canvasEffects: structuredClone(source.canvasEffects) }
+      : {}),
     overrides,
   };
 }
@@ -400,4 +447,18 @@ export function nextVariantName(variants: TemplateVariant[] | undefined): string
   let n = (variants?.length ?? 0) + 1;
   while (taken.has(`variation ${n}`)) n += 1;
   return `Variation ${n}`;
+}
+
+/** The colour a variation shows as its Color dot: its canvas colour, or
+ * its gradient's first stop, falling back to the template's own and then
+ * to a white canvas, which is what an unset background paints. */
+export function variationColor(
+  template: Pick<TemplateSchema, "backgroundColor" | "backgroundGradient">,
+  variant: TemplateVariant,
+): string {
+  const own = variant.backgroundGradient ?? null;
+  if (variant.backgroundColor || own) {
+    return variant.backgroundColor || own?.stops[0]?.color || "white";
+  }
+  return template.backgroundColor || template.backgroundGradient?.stops[0]?.color || "white";
 }

@@ -8,7 +8,8 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
-import { DEFAULT_PALETTE, DEFAULT_TYPE_STYLES } from "@/lib/theme";
+import { DEFAULT_PALETTE } from "@/lib/theme";
+import { typeStylesWithRoles } from "@/lib/brand/fontRoles";
 import { dedupeColorKeys } from "./kitOps";
 
 export type KitShape = Omit<BrandKit, "id" | "companyId">;
@@ -20,7 +21,9 @@ export type KitShape = Omit<BrandKit, "id" | "companyId">;
 export function kitShape(kit: BrandKit | null): KitShape {
   return {
     colors: dedupeColorKeys(kit?.colors ?? DEFAULT_PALETTE),
-    typeStyles: kit?.typeStyles?.length ? kit.typeStyles : DEFAULT_TYPE_STYLES,
+    // With font roles in place (PHASE-6 §9 D3); the defaults stand in for a
+    // kit with no styles, taking its faces.
+    typeStyles: typeStylesWithRoles(kit),
     // Guidelines have no surface anymore but the data is preserved — every
     // save carries them through untouched.
     guidelines: kit?.guidelines ?? [],
@@ -36,6 +39,9 @@ export function kitShape(kit: BrandKit | null): KitShape {
     // write the whole kit, so dropping these here would silently reset them.
     allowStyleOverride: kit?.allowStyleOverride ?? false,
     allowOffPalette: kit?.allowOffPalette ?? true,
+    // The design system rides every save too: dropping it here would reset
+    // the admin's role corrections on the next autosave.
+    ...(kit?.system ? { system: kit.system } : {}),
   };
 }
 
@@ -79,7 +85,9 @@ const COALESCE_MS = 900;
  * network, and a burst of edits costs one round trip. */
 const AUTOSAVE_MS = 600;
 const HISTORY_CAP = 40;
-const TOAST_MS = 5000;
+/** How long the undo toast shows. The Toast owns the timer and waits while
+ * the pointer or focus is on it (ElevenLabs PROMPT.md section 7.2). */
+export const TOAST_MS = 5000;
 
 /** Brand Studio's working copy of the kit. Every edit lands locally at once,
  * persists a beat later, and pushes an undo step — there is no Save button
@@ -94,6 +102,7 @@ export function useBrandDraft() {
   const [history, setHistory] = useState<KitShape[]>([]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [undoOffer, setUndoOffer] = useState<UndoOffer | null>(null);
@@ -112,7 +121,6 @@ export function useBrandDraft() {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const saveTimer = useRef<number | undefined>(undefined);
-  const toastTimer = useRef<number | undefined>(undefined);
   const lastCommit = useRef<{ key: string; at: number; start: KitShape } | null>(null);
 
   const pendingRef = useRef(false);
@@ -124,13 +132,19 @@ export function useBrandDraft() {
     setPending(false);
     setSaving(true);
     setError(null);
+    let stored = false;
     try {
       await stores.brandKits.upsert(company.id, draftRef.current);
-      await refresh(); // re-theme the app + reload fonts immediately
+      stored = true;
       setSavedAt(Date.now());
+      await refresh(); // re-theme the app + reload fonts immediately
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't save. Your last change isn't stored.");
     } finally {
+      // Only a write that didn't land leaves a change unsaved, not a refresh
+      // failing after one. Every write carries the whole draft, so the next
+      // write to land takes the failed change with it.
+      setSaveFailed(!stored);
       setSaving(false);
     }
   }, [company, refresh]);
@@ -148,9 +162,7 @@ export function useBrandDraft() {
   flushRef.current = flush;
 
   const showUndo = useCallback((offer: UndoOffer | null) => {
-    window.clearTimeout(toastTimer.current);
     setUndoOffer(offer);
-    if (offer) toastTimer.current = window.setTimeout(() => setUndoOffer(null), TOAST_MS);
   }, []);
 
   const commit = useCallback(
@@ -196,6 +208,50 @@ export function useBrandDraft() {
     [history, flush, showUndo],
   );
 
+  /** Escape on an in-place edit (PHASE-6 §9 D7 to D9): back to where the
+   * edit began, and the undo steps it recorded go with it, so Undo can't
+   * reapply part of a cancelled edit. `depth` is the stack's length when the
+   * edit began. */
+  const cancelTo = useCallback(
+    (snapshot: KitShape, depth: number) => {
+      setHistory((h) => h.slice(0, depth));
+      setDraft(snapshot);
+      draftRef.current = snapshot;
+      lastCommit.current = null;
+      showUndo(null);
+      void flush();
+    },
+    [flush, showUndo],
+  );
+
+  /** A logo file is gone (PHASE-6 §9 D6): apply the primary handoff without
+   * an undo step, and point every step that named the deleted file as a
+   * primary at the handoff's result instead, so no Undo can restore a
+   * primary pointing at a file that no longer exists. */
+  const forgetAsset = useCallback(
+    (assetId: string, patch: Partial<KitShape>) => {
+      const next = { ...draftRef.current, ...patch };
+      const scrub = (k: KitShape): KitShape => {
+        const out = { ...k };
+        for (const key of [
+          "primaryLogoAssetId",
+          "primaryLogoDarkAssetId",
+          "primaryLogoLightAssetId",
+        ] as const) {
+          if (out[key] === assetId) out[key] = next[key];
+        }
+        return out;
+      };
+      setDraft(next);
+      draftRef.current = next;
+      setHistory((h) => h.map(scrub));
+      setUndoOffer((o) => (o ? { ...o, snapshot: scrub(o.snapshot) } : o));
+      lastCommit.current = null;
+      if (Object.keys(patch).length) schedule();
+    },
+    [schedule],
+  );
+
   // ⌘Z anywhere on the page, except where the browser's own text undo is
   // what the user means. A focused checkbox or swatch has no text undo to
   // defer to, so the shortcut still reaches the kit from there.
@@ -213,7 +269,6 @@ export function useBrandDraft() {
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current);
-      window.clearTimeout(toastTimer.current);
       if (pendingRef.current) void flushRef.current();
     },
     [],
@@ -227,11 +282,19 @@ export function useBrandDraft() {
     draft,
     commit,
     undo,
+    cancelTo,
+    forgetAsset,
+    /** The undo stack's length, which an in-place edit records on start. */
+    historyDepth: history.length,
     canUndo: history.length > 0,
     undoOffer,
     dismissUndo: () => showUndo(null),
     savedAt,
     saving,
+    /** The last write of the kit failed, so the draft holds a change the
+     * kit doesn't. `error` can't say this: uploads, renames and the
+     * clipboard report there too. */
+    saveFailed,
     /** An edit is made but not yet written — the unload guard reads this. */
     pending,
     error,
@@ -248,11 +311,6 @@ export interface BindingUsage {
   fields: number;
   templateNames: string[];
 }
-
-export const usageLabel = (u: BindingUsage | undefined): string =>
-  !u || u.fields === 0
-    ? "Not used yet"
-    : `Used by ${u.fields} field${u.fields === 1 ? "" : "s"} in ${u.templateNames.length} template${u.templateNames.length === 1 ? "" : "s"}`;
 
 /** The blast radius: which fields across which templates bind to each type
  * style. Fields carry no palette binding of their own — a palette color

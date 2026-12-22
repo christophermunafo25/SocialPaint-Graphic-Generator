@@ -11,18 +11,22 @@
 // "Try again" on the thread's last turn replaces that turn in place with a
 // fresh one under a new id, which retires the old id the same way.
 
-import type { FieldValues, GenerateFollowUp, GenerateInput } from "../types";
+import type { FieldValues, GenerateFactKind, GenerateFollowUp, GenerateInput } from "../types";
 import type { PlatformId } from "../templates/platforms";
+import { withEntryFields } from "../templates/entryFields";
 import {
   isAssistantTurn,
   isUserTurn,
   type AssistantTurn,
   type ChatDraft,
+  type ChatDetail,
+  type ChatDocument,
   type ChatPhoto,
   type ChatThread,
   type ChatTurn,
   type UserTurn,
 } from "./chat";
+import { isFactKind, MAX_FACT_VALUE } from "./details";
 import { fallbackTitle } from "./draftView";
 import {
   DONE_FALLBACK,
@@ -42,6 +46,9 @@ import {
 export const MAX_TURNS = 40;
 /** The server's brief cap, which the composer's maxLength mirrors. */
 export const MAX_BRIEF = 1500;
+/** The server's limits on a sent document (template-generate §10.1). */
+export const MAX_DOCUMENT_NAME = 120;
+export const MAX_DOCUMENT_TEXT = 12_000;
 /** The Variations stepper's range and default (PROMPT §7.7, §15 item 4):
  * the server clamps `count` to 1 to 3. */
 export const MIN_VARIATIONS = 1;
@@ -58,11 +65,18 @@ export type ChatAction =
       userTurnId: string;
       text: string;
       photo?: ChatPhoto | null;
+      document?: ChatDocument | null;
+      /** A template chat's detail tags. */
+      details?: ChatDetail[];
+      /** Sent from a template chat's questions. */
+      interview?: { skipped: string[] };
       platformHint?: PlatformId;
       variations: number;
       templateIdHint?: string;
       intent: UserTurn["intent"];
       mode: RunMode;
+      /** Overrides the asking status (a template chat's "Filling in X."). */
+      status?: string;
       at: string;
     }
   /** The model answered: step 2, measuring, one pending slot per proposal. */
@@ -72,7 +86,13 @@ export type ChatAction =
       proposals: ProposalShape[];
       meta: NonNullable<AssistantTurn["meta"]>;
       warnings: string[];
+      /** Overrides the measuring status (a template chat keeps its own). */
+      status?: string;
     }
+  /** The model asked one question instead of building (Template chat
+   * PROMPT §12.6): the turn finishes, done, with the question as its text
+   * and no drafts. */
+  | { type: "questionArrived"; runId: string; question: string; at: string }
   /** Step 3: a repair round is in flight, or the last proposal is being
    * resolved. The step never moves back. */
   | { type: "checking"; runId: string }
@@ -98,17 +118,43 @@ export type ChatAction =
       edits: Array<{ draftId: string; fieldKey: string; value: string }>;
       at: string;
     }
+  /** A draft's look changed (Template chat PROMPT §9.5): instant, never a
+   * model call. */
+  | { type: "lookChanged"; turnId: string; draftId: string; variantId: string; at: string }
+  /** The member wrote the caption themselves (Edit details, §12.7). */
+  | { type: "captionEdited"; turnId: string; draftId: string; caption: string; at: string }
+  /** Discard in Edit details (§12.7): each named draft's values, look,
+   * caption and typed keys go back to `drafts`, as they were when the
+   * panel opened. Everything else about the draft is untouched. */
+  | { type: "draftsRestored"; turnId: string; drafts: ChatDraft[]; at: string }
   /** "Try again" on the thread's last turn: replaces it in place with a
    * fresh step 1 turn whose id is `runId`. Ignored for any other turn or
    * while it runs (the controller re-sends an older turn with "sent"). */
-  | { type: "retry"; turnId: string; runId: string; mode: RunMode; at: string }
+  | {
+      type: "retry";
+      turnId: string;
+      runId: string;
+      mode: RunMode;
+      status?: string;
+      at: string;
+    }
   /** The chat was saved for the first time (Phase 5). */
   | { type: "idAssigned"; id: string }
   /** New chat. */
   | { type: "reset"; at?: string };
 
-export function emptyThread(now: string = new Date().toISOString()): ChatThread {
-  return { id: null, title: NEW_CHAT_TITLE, turns: [], createdAt: now, updatedAt: now };
+export function emptyThread(
+  now: string = new Date().toISOString(),
+  templateId: string | null = null,
+): ChatThread {
+  return {
+    id: null,
+    ...(templateId ? { templateId } : {}),
+    title: NEW_CHAT_TITLE,
+    turns: [],
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
 export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
@@ -130,12 +176,18 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
         user.photo = action.photo;
         user.hadPhoto = { aspect: action.photo.aspect };
       }
+      if (action.document) {
+        user.document = action.document;
+        user.hadDocument = { name: action.document.name, kind: action.document.kind };
+      }
+      if (action.details?.length) user.details = action.details.map((d) => ({ ...d }));
+      if (action.interview) user.interview = { skipped: [...action.interview.skipped] };
       // What the message sends, which is what a follow-up reuses: a pinned
       // template is filled exactly and goes without the platform hint
       // (buildGenerateInput), so a pinned message records no hint either.
       if (action.templateIdHint) user.templateIdHint = action.templateIdHint;
       else if (action.platformHint) user.platformHint = action.platformHint;
-      const assistant = askingTurn(action.runId, user, action.mode, action.at);
+      const assistant = askingTurn(action.runId, user, action.mode, action.at, action.status);
       return { ...state, turns: [...state.turns, user, assistant], updatedAt: action.at };
     }
 
@@ -148,7 +200,7 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
           phase: "measuring",
           step: 2,
           stepLabel: copy.stepLabel,
-          status: copy.status,
+          status: action.status ?? copy.status,
           pendingSlots: action.proposals.length,
           slotCanvases: action.proposals.map((p) => p.canvas),
           meta: action.meta,
@@ -207,6 +259,20 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
         };
       });
 
+    case "questionArrived": {
+      const question = action.question.trim();
+      if (!question) return state;
+      return finish(state, action.runId, action.at, (turn) => ({
+        ...turn,
+        phase: "done",
+        step: 3,
+        status: question,
+        question,
+        drafts: [],
+        pendingSlots: 0,
+      }));
+    }
+
     case "stopped":
       return finish(state, action.runId, action.at, (turn) => ({
         ...turn,
@@ -237,11 +303,48 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
           const values = applyEdits(draft, edits);
           if (values === draft.values) return draft;
           changed = true;
-          return { ...draft, values };
+          // What the member typed is theirs: carried forward, never repaired.
+          const typed = edits.map((e) => e.fieldKey).filter((k) => values[k] !== draft.values[k]);
+          const memberKeys = mergeKeys(draft.memberKeys, typed);
+          return { ...draft, values, ...(memberKeys ? { memberKeys } : {}) };
         });
         return changed ? { ...turn, drafts } : turn;
       });
       return changed ? { ...state, turns, updatedAt: action.at } : state;
+    }
+
+    case "lookChanged":
+      return updateDraft(state, action.turnId, action.draftId, action.at, (draft) =>
+        !draft.schema ||
+        draft.variantId === action.variantId ||
+        !draft.schema.variants?.some((v) => v.id === action.variantId)
+          ? draft
+          : { ...draft, variantId: action.variantId },
+      );
+
+    case "captionEdited":
+      return updateDraft(state, action.turnId, action.draftId, action.at, (draft) =>
+        draft.captionOverride === action.caption
+          ? draft
+          : { ...draft, captionOverride: action.caption },
+      );
+
+    case "draftsRestored": {
+      let next = state;
+      for (const saved of action.drafts) {
+        next = updateDraft(next, action.turnId, saved.id, action.at, (draft) =>
+          sameEdits(draft, saved)
+            ? draft
+            : {
+                ...draft,
+                values: saved.values,
+                variantId: saved.variantId,
+                captionOverride: saved.captionOverride,
+                memberKeys: saved.memberKeys,
+              },
+        );
+      }
+      return next;
     }
 
     case "retry": {
@@ -255,7 +358,7 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
         ...state,
         turns: [
           ...state.turns.slice(0, -1),
-          askingTurn(action.runId, user, action.mode, action.at),
+          askingTurn(action.runId, user, action.mode, action.at, action.status),
         ],
         updatedAt: action.at,
       };
@@ -265,7 +368,8 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
       return state.id === action.id ? state : { ...state, id: action.id };
 
     case "reset":
-      return emptyThread(action.at);
+      // A template chat stays one: New chat starts over on its template.
+      return emptyThread(action.at, state.templateId ?? null);
   }
 }
 
@@ -273,7 +377,13 @@ export function chatReducer(state: ChatThread, action: ChatAction): ChatThread {
 // Transition helpers
 // ---------------------------------------------------------------------------
 
-function askingTurn(id: string, user: UserTurn, mode: RunMode, at: string): AssistantTurn {
+function askingTurn(
+  id: string,
+  user: UserTurn,
+  mode: RunMode,
+  at: string,
+  status?: string,
+): AssistantTurn {
   const copy = askingCopy(mode);
   return {
     id,
@@ -283,7 +393,7 @@ function askingTurn(id: string, user: UserTurn, mode: RunMode, at: string): Assi
     phase: "asking",
     step: 1,
     stepLabel: copy.stepLabel,
-    status: copy.status,
+    status: status ?? copy.status,
     // The skeletons shown while the model call is in flight. Pending slots
     // take over once the proposals are known.
     expected: clampVariations(user.variations),
@@ -346,6 +456,57 @@ function titleIsReplaceable(state: ChatThread): boolean {
   return brief !== null && state.title === fallbackTitle(brief);
 }
 
+/** Applies `fn` to one draft of a finished turn. An unchanged draft, or a
+ * turn or draft that is not there, returns the state itself. */
+function updateDraft(
+  state: ChatThread,
+  turnId: string,
+  draftId: string,
+  at: string,
+  fn: (draft: ChatDraft) => ChatDraft,
+): ChatThread {
+  let changed = false;
+  const turns = state.turns.map((turn) => {
+    if (!isAssistantTurn(turn) || turn.id !== turnId || isRunningTurn(turn)) return turn;
+    const drafts = turn.drafts.map((draft) => {
+      if (draft.id !== draftId) return draft;
+      const next = fn(draft);
+      if (next !== draft) changed = true;
+      return next;
+    });
+    return changed ? { ...turn, drafts } : turn;
+  });
+  return changed ? { ...state, turns, updatedAt: at } : state;
+}
+
+/** Whether two versions of a draft differ in nothing Edit details changes:
+ * its values, look, caption and typed keys. */
+export function sameEdits(a: ChatDraft, b: ChatDraft): boolean {
+  return (
+    a.variantId === b.variantId &&
+    a.captionOverride === b.captionOverride &&
+    JSON.stringify(a.memberKeys ?? []) === JSON.stringify(b.memberKeys ?? []) &&
+    sameValues(a.values, b.values)
+  );
+}
+
+function sameValues(a: FieldValues, b: FieldValues): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) if ((a[k] ?? "") !== (b[k] ?? "")) return false;
+  return true;
+}
+
+/** `keys` added to `existing`, in first-seen order; undefined when there is
+ * nothing in either. */
+export function mergeKeys(
+  existing: readonly string[] | undefined,
+  keys: readonly string[],
+): string[] | undefined {
+  const out = [...(existing ?? [])];
+  for (const k of keys) if (!out.includes(k)) out.push(k);
+  return out.length ? out : undefined;
+}
+
 /** The member's edits to one draft. A draft whose template is gone cannot be
  * edited, and only the template's member fields take a value: a static
  * element's content is the admin's (the subtraction principle). */
@@ -355,7 +516,9 @@ function applyEdits(
 ): FieldValues {
   if (!draft.schema || edits.length === 0) return draft.values;
   const memberKeys = new Set(
-    draft.schema.fields.filter((f) => !f.static && f.type !== "shape").map((f) => f.fieldKey),
+    withEntryFields(draft.schema.fields)
+      .filter((f) => !f.static && f.type !== "shape" && f.type !== "icon")
+      .map((f) => f.fieldKey),
   );
   let values = draft.values;
   for (const { fieldKey, value } of edits) {
@@ -451,10 +614,10 @@ export function clampVariations(n: number | undefined): number {
   return Math.min(MAX_VARIATIONS, Math.max(MIN_VARIATIONS, Math.round(n)));
 }
 
-/** A send's platform and variation count. The compact composer has neither
- * control, so a follow-up reuses the thread's last composer send (`last`,
- * from lastComposerTurn): `undefined` means "not given, reuse", while
- * `null` is an explicit "Any platform". */
+/** A send's platform and variation count. Left alone, a message reuses the
+ * thread's last composer send's (`last`, from lastComposerTurn): `undefined`
+ * means "not given, reuse", while `null` is an explicit "Any platform". The
+ * chat box shows the same result for the next message. */
 export function fillSendGaps(
   input: { platformHint?: PlatformId | null; variations?: number },
   last: UserTurn | null,
@@ -467,22 +630,25 @@ export function fillSendGaps(
   };
 }
 
-/** Which kind of run a send makes (PROMPT §4, §9.3, §9.4):
- *  - freestyle when the library is empty (nothing to fill), and for "Try
- *    another layout";
- *  - library when a Start from chip pins a template, and for a chat's first
- *    message;
- *  - otherwise a follow-up follows the latest finished turn: freestyle
- *    drafts are revised as freestyle, library drafts as library. */
+/** Which kind of run a send makes. Generate makes new posts: every
+ * message composes a new design ("freestyle" on the wire) from the brand and
+ * the team's templates, whether or not a template fits the brief. Filling a
+ * template as it stands belongs to the template chat:
+ *  - library when a template is pinned (the template chat);
+ *  - freestyle for a chat's first message, for "Try another layout", and
+ *    when the library is empty;
+ *  - otherwise a follow-up follows the latest finished turn, so a chat saved
+ *    while Generate still filled templates keeps revising its fills; with no
+ *    finished turn to follow, it composes. */
 export function pickMode(
   prior: readonly ChatTurn[],
   send: { intent: UserTurn["intent"]; templateIdHint?: string },
   libraryEmpty: boolean,
 ): RunMode {
-  if (libraryEmpty || send.intent === "freestyle") return "freestyle";
-  if (send.templateIdHint || send.intent === "brief") return "library";
+  if (send.templateIdHint) return "library";
+  if (libraryEmpty || send.intent === "freestyle" || send.intent === "brief") return "freestyle";
   const done = latestDoneTurn(prior);
-  return done && turnMode(done) === "freestyle" ? "freestyle" : "library";
+  return done && turnMode(done) === "library" ? "library" : "freestyle";
 }
 
 /** Everything the member has asked of the chat so far, as one brief: the
@@ -550,7 +716,7 @@ export function followUpFrom(prior: readonly ChatTurn[]): GenerateFollowUp | und
  * order or field type to go by, so every non-data-URL value rides as is. */
 function textValues(draft: ChatDraft): Array<{ fieldKey: string; value: string }> {
   const keys = draft.schema
-    ? draft.schema.fields
+    ? withEntryFields(draft.schema.fields)
         .filter(
           (f) => !f.static && (f.type === "text" || f.type === "multiline" || f.type === "select"),
         )
@@ -567,19 +733,44 @@ function textValues(draft: ChatDraft): Array<{ fieldKey: string; value: string }
   return out;
 }
 
+/** Designs a follow-up carries per draft at most (template-generate,
+ * parseCurrentDesigns). */
+const CURRENT_DESIGNS_MAX = 3;
+const CURRENT_DESIGN_FIELDS_MAX = 40;
+
+/** A new design's follow-up context: the latest finished turn's designs, each
+ * with the member's current text values (never a data URL, so a photo never
+ * leaves the browser), so "make the date Friday" revises them in place.
+ * Undefined when that turn has no designs. */
+export function currentDesignsFrom(
+  prior: readonly ChatTurn[],
+): GenerateInput["currentDesigns"] | undefined {
+  const done = latestDoneTurn(prior);
+  const designs = (done?.drafts ?? [])
+    .filter(
+      (d) => d.proposal.design && d.proposal.design.fields.length <= CURRENT_DESIGN_FIELDS_MAX,
+    )
+    .slice(0, CURRENT_DESIGNS_MAX)
+    .map((d) => ({ design: d.proposal.design!, values: textValues(d) }));
+  return designs.length > 0 ? designs : undefined;
+}
+
 /** The generate request for a message, built as the page this chat replaces
  * built it (brief, hints, count, mode, and only the photo's flag and
  * aspect), plus the follow-up context (PROMPT §9.2, §9.3):
  *  - a chat's first message sends its text as the brief;
  *  - a library follow-up sends the new text as the brief with `followUp`;
  *  - a freestyle follow-up folds the brief so far (briefSoFar) into
- *    `brief` instead, with no `followUp` (the server revises library
- *    drafts only).
+ *    `brief` instead, with the latest finished turn's designs as
+ *    `currentDesigns` (currentDesignsFrom) and no `followUp`.
  * `prior` is the thread before this message. */
 export function buildGenerateInput(
   prior: readonly ChatTurn[],
   user: UserTurn,
   mode: RunMode,
+  /** A template chat (Template chat PROMPT §12.3): its details travel as
+   * `details`, and its first message may be answered with one question. */
+  templateChat = false,
 ): GenerateInput {
   const previous = briefSoFar(prior);
   const followUp = user.intent !== "brief" && previous !== null;
@@ -598,6 +789,43 @@ export function buildGenerateInput(
     input.imageAspect = Math.min(10, Math.max(0.1, user.photo.aspect));
   }
   if (followUp && mode === "library") input.followUp = followUpFrom(prior);
+  // A new design's follow-up carries its drafts, so a message revises them
+  // (or re-flows them for "Make a Facebook version") instead of starting over.
+  if (followUp && mode === "freestyle") {
+    const designs = currentDesignsFrom(prior);
+    if (designs) input.currentDesigns = designs;
+  }
+  // Detail tags travel structured, never folded into the text, and are
+  // applied verbatim (template-generate §10.1). Only a template chat has
+  // them, and they need its pinned template.
+  if (templateChat && user.templateIdHint && user.details?.length) {
+    input.details = user.details.map((d) => ({ fieldKey: d.fieldKey, value: d.value }));
+  }
+  // Generate's details (new look, Phase 5) are not tied to a template:
+  // they travel as facts, one per kind, for the model to place.
+  if (!templateChat && user.details?.length) {
+    const byKind = new Map<GenerateFactKind, string>();
+    for (const d of user.details) {
+      const value = d.value.trim().slice(0, MAX_FACT_VALUE);
+      if (isFactKind(d.fieldKey) && value) byKind.set(d.fieldKey, value);
+    }
+    if (byKind.size > 0) input.facts = [...byKind].map(([kind, value]) => ({ kind, value }));
+  }
+  // One question, on a first message with nothing structured to build from
+  // (§12.6). A follow-up (the answer) can never ask again.
+  if (templateChat && user.templateIdHint && !followUp && !user.details?.length && !user.document) {
+    input.allowQuestion = true;
+  }
+  // The document's text goes with its own message only (PROMPT §12.3): a
+  // follow-up carries the drafts its facts already landed in.
+  if (user.document) {
+    input.documents = [
+      {
+        name: user.document.name.slice(0, MAX_DOCUMENT_NAME) || "Document",
+        text: user.document.text.slice(0, MAX_DOCUMENT_TEXT),
+      },
+    ];
+  }
   return input;
 }
 

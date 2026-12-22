@@ -2,12 +2,12 @@ import type {
   BrandAsset,
   BrandKit,
   FontAssetMetadata,
-  FontRef,
   TemplateField,
   TemplateSchema,
 } from "../types";
 import { resolveFieldStyle } from "../brand/resolveStyle";
 import {
+  GOOGLE_OPTICAL_SIZE,
   STRETCH_PERCENT,
   familyStyles,
   nearestStyle,
@@ -17,6 +17,7 @@ import {
 } from "./fontCatalog";
 import { canvasFontShorthand } from "./autoFit";
 import { resolveImageUrl } from "@/lib/stores/supabase/signedUrls";
+import { styleFaces } from "../brand/fontRoles";
 
 /** Curated Google Fonts list offered in Brand Studio / onboarding. */
 export const GOOGLE_FONTS = [
@@ -55,6 +56,11 @@ export const GOOGLE_FONTS = [
 /** family → the style keys already requested from css2. Per-style, not per
  * family: a family loaded for Regular must still be able to fetch Bold later. */
 const loadedGoogleStyles = new Map<string, Set<string>>();
+/** family → settles once every css2 stylesheet injected for it has loaded
+ * (or failed). document.fonts.load resolves EMPTY while a family's
+ * @font-face rules are still in flight, so anything that waits on a face
+ * has to wait on its stylesheet first. */
+const googleStylesheets = new Map<string, Promise<void>>();
 const registeredCustomAssets = new Set<string>();
 /** family → assetId → @font-face css (data-URL src). Keyed per ASSET, not per
  * family: a brand that uploads Regular and Bold of the same family used to
@@ -89,11 +95,25 @@ const faceShorthand = (family: string, style: FontStyle, sizePx = 16): string =>
  * css2 is strict in three ways, each a 400 rather than a fallback: axes must
  * be named in alphabetical order, every tuple must carry a value for every
  * named axis, and the tuples must be sorted ascending. Width goes out as the
- * percentage the API expects even though the app stores keywords. */
-export function googleAxisQuery(styles: FontStyle[]): string {
+ * percentage the API expects even though the app stores keywords.
+ *
+ * `opticalSize` is the family's optical size range (GOOGLE_OPTICAL_SIZE).
+ * It goes out as the whole range, `opsz,wght@6..72,500`, so the browser
+ * picks the cut from the font size, as Figma does. */
+export function googleAxisQuery(
+  styles: FontStyle[],
+  opticalSize?: readonly [min: number, max: number],
+): string {
   const useItal = styles.some((s) => s.italic);
   const useWdth = styles.some((s) => s.stretch !== "normal");
-  const axes = [...(useItal ? ["ital"] : []), ...(useWdth ? ["wdth"] : []), "wght"];
+  const axes = [
+    ...(useItal ? ["ital"] : []),
+    ...(opticalSize ? ["opsz"] : []),
+    ...(useWdth ? ["wdth"] : []),
+    "wght",
+  ];
+  // The numbers a tuple sorts by. The optical size is the same range in
+  // every tuple, so it takes no part in the order.
   const tuples = styles.map((s) => [
     ...(useItal ? [s.italic ? 1 : 0] : []),
     ...(useWdth ? [STRETCH_PERCENT[s.stretch]] : []),
@@ -104,7 +124,14 @@ export function googleAxisQuery(styles: FontStyle[]): string {
     for (let i = 0; i < x.length; i += 1) if (x[i] !== y[i]) return x[i] - y[i];
     return 0;
   });
-  return `${axes.join(",")}@${sorted.join(";")}`;
+  const range = opticalSize ? `${opticalSize[0]}..${opticalSize[1]}` : undefined;
+  const written = sorted.map((t) => {
+    if (!range) return t;
+    const parts = t.split(",");
+    parts.splice(useItal ? 1 : 0, 0, range);
+    return parts.join(",");
+  });
+  return `${axes.join(",")}@${written.join(";")}`;
 }
 
 /** Map requested faces onto ones the family actually has.
@@ -161,10 +188,50 @@ export function loadGoogleFonts(request: string[] | FontUsage): void {
     link.rel = "stylesheet";
     link.href =
       "https://fonts.googleapis.com/css2?family=" +
-      `${familyParam(family)}:${googleAxisQuery(fresh)}` +
+      `${familyParam(family)}:${googleAxisQuery(fresh, GOOGLE_OPTICAL_SIZE[family])}` +
       "&display=swap";
+    const sheet = new Promise<void>((resolve) => {
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+    });
+    const prior = googleStylesheets.get(family);
+    googleStylesheets.set(
+      family,
+      prior ? Promise.all([prior, sheet]).then(() => undefined) : sheet,
+    );
     document.head.appendChild(link);
   }
+}
+
+/** Settles once every face in `usage` has loaded (or definitively failed):
+ * first the family's injected css2 stylesheets, then a document.fonts.load
+ * per face. This is the moment text measured with these faces stops
+ * changing. It never rejects. */
+export async function fontUsageLoaded(usage: FontUsage): Promise<void> {
+  await Promise.all([...usage.keys()].map((family) => googleStylesheets.get(family)));
+  await Promise.all(
+    [...usage].flatMap(([family, styles]) =>
+      styles.map((style) =>
+        document.fonts.load(faceShorthand(family, style)).catch(() => undefined),
+      ),
+    ),
+  );
+}
+
+/** Whether a family has a face loaded in this document right now, for a
+ * caller that cannot wait for one. `document.fonts.check` alone also says
+ * yes for a family nothing declares (there is nothing left to load), so
+ * this asks for a declared face that has finished loading. A system font
+ * therefore answers no. */
+export function familyLoadedNow(family: string | undefined): boolean {
+  if (!family || typeof document === "undefined" || !document.fonts) return false;
+  const bare = (name: string) => name.replace(/^["']|["']$/g, "").toLowerCase();
+  const want = bare(family);
+  let loaded = false;
+  document.fonts.forEach((face) => {
+    if (face.status === "loaded" && bare(face.family) === want) loaded = true;
+  });
+  return loaded;
 }
 
 /** The @font-face blocks one uploaded asset registers.
@@ -261,7 +328,8 @@ export async function registerCustomFont(asset: BrandAsset): Promise<void> {
  * and embeds nothing at export. Registration was previously session-local to
  * the upload — after a reload, only heading/body customs came back. */
 export async function loadBrandFonts(kit: BrandKit, fontAssets: BrandAsset[]): Promise<void> {
-  const refs = [kit.headingFont, kit.bodyFont].filter((r): r is FontRef => Boolean(r));
+  // The faces the type styles use (PHASE-6 §9 D3).
+  const refs = styleFaces(kit);
   loadGoogleFonts(refs.filter((r) => r.source === "google").map((r) => r.family));
   await Promise.all(fontAssets.map((asset) => registerCustomFont(asset)));
 }
@@ -295,13 +363,7 @@ export async function ensureSchemaFontsLoaded(
   schema: TemplateSchema,
   kit?: BrandKit | null,
 ): Promise<void> {
-  await Promise.all(
-    [...schemaFontUsage(schema, kit)].flatMap(([family, styles]) =>
-      styles.map((style) =>
-        document.fonts.load(faceShorthand(family, style)).catch(() => undefined),
-      ),
-    ),
-  );
+  await fontUsageLoaded(schemaFontUsage(schema, kit));
   await document.fonts.ready;
 }
 
@@ -326,7 +388,7 @@ async function buildGoogleEmbedCss(family: string, styles: FontStyle[]): Promise
   try {
     const cssUrl =
       "https://fonts.googleapis.com/css2?family=" +
-      `${familyParam(family)}:${googleAxisQuery(usable)}` +
+      `${familyParam(family)}:${googleAxisQuery(usable, GOOGLE_OPTICAL_SIZE[family])}` +
       "&display=swap";
     const res = await fetch(cssUrl);
     if (!res.ok) throw new Error(`css2 ${res.status}`);
