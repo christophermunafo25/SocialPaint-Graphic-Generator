@@ -284,6 +284,23 @@ const ROUTES = [
     },
   ],
   [
+    "builder-import-figma-importing",
+    "/template-builder/new",
+    {
+      widths: DESKTOP,
+      devImport: "connected",
+      stall: { "designImport.importFromUrl": "hang" },
+      act: async (page) => {
+        await page
+          .getByLabel("Figma frame link")
+          .fill("https://www.figma.com/design/acme/Brand?node-id=1-2");
+        await page.getByRole("button", { name: "Import", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Import", exact: true }).click();
+        await page.getByRole("progressbar", { name: "Import progress" }).waitFor();
+      },
+    },
+  ],
+  [
     "builder-import-canva",
     "/template-builder/new",
     {

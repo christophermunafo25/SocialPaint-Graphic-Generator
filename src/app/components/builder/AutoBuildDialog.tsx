@@ -15,6 +15,7 @@ import {
   TextArea,
   Upload,
 } from "../primitives";
+import { ImportProgress, useImportProgress } from "./ImportProgress";
 import { notConnectedLine } from "./NotConnected";
 import { focusLost, useStillOpen } from "./useStillOpen";
 
@@ -120,6 +121,8 @@ export function AutoBuildDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const stage = useBuildStage(busy);
+  // A Figma link is the import itself, so it shows the import's own steps.
+  const progress = useImportProgress(busy && tab === "figma");
   const stillOpen = useStillOpen();
   const fileInput = useRef<HTMLInputElement>(null);
   const firstControl = useRef<HTMLInputElement>(null);
@@ -226,7 +229,10 @@ export function AutoBuildDialog({
         company.id,
         source,
         hint.trim() || undefined,
+        tab === "figma" ? progress.report : undefined,
       );
+      if (!stillOpen.current) return;
+      if (tab === "figma") await progress.finish();
       if (!stillOpen.current) return;
       await onBuilt(result);
     } catch (e) {
@@ -253,7 +259,9 @@ export function AutoBuildDialog({
         firstControl.current.focus();
       }}
     >
-      {busy ? (
+      {busy && tab === "figma" ? (
+        <ImportProgress view={progress.view} onCancel={onClose} />
+      ) : busy ? (
         <BuildProgress stage={stage} onCancel={onClose} />
       ) : (
         <form

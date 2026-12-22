@@ -4,6 +4,7 @@ import type { DesignImportResult } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Button, Field, Input, Modal, ModalActions } from "../primitives";
+import { ImportProgress, useImportProgress } from "./ImportProgress";
 import { NotConnected } from "./NotConnected";
 import { useStillOpen } from "./useStillOpen";
 
@@ -18,7 +19,8 @@ interface FigmaImportDialogProps {
 }
 
 /** Import from Figma (329:3710): a 520 dialog with the frame link, then
- * Cancel and Import. The frame lands as the template's background with
+ * Cancel and Import. While it imports, the loader takes the form's place:
+ * the frame, its steps and how far along they are. The frame lands as the template's background with
  * every layer as a field. All Figma traffic goes through the Edge
  * Functions, so no token reaches the browser. Cancel while it imports
  * abandons the result. */
@@ -35,6 +37,7 @@ export function FigmaImportDialog({
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const stillOpen = useStillOpen();
+  const progress = useImportProgress(busy);
 
   // A failure puts the error under the link and the focus on it, so the
   // error is read with it.
@@ -59,7 +62,13 @@ export function FigmaImportDialog({
     setBusy(true);
     setError(null);
     try {
-      const result = await stores.designImport.importFromUrl(company.id, url.trim());
+      const result = await stores.designImport.importFromUrl(
+        company.id,
+        url.trim(),
+        progress.report,
+      );
+      if (!stillOpen.current) return;
+      await progress.finish();
       if (!stillOpen.current) return;
       await onImported(result);
     } catch (e) {
@@ -85,6 +94,8 @@ export function FigmaImportDialog({
     >
       {connected === false ? (
         <NotConnected service="Figma" onClose={onClose} />
+      ) : busy ? (
+        <ImportProgress view={progress.view} onCancel={onClose} />
       ) : (
         <form
           className="sp-tb-dialog__form"
@@ -102,9 +113,6 @@ export function FigmaImportDialog({
               placeholder="figma.com/design/…"
               autoComplete="off"
               spellCheck={false}
-              // Read-only, not disabled, while it imports: a disabled field
-              // drops the focus it holds.
-              readOnly={busy}
             />
           </Field>
           {/* The error is read out when it appears, wherever the focus is
@@ -116,15 +124,8 @@ export function FigmaImportDialog({
             <Button kind="neutral" onClick={onClose}>
               Cancel
             </Button>
-            <Button
-              kind="primary"
-              type="submit"
-              disabled={!busy && (connected === null || !url.trim())}
-              // Busy, it keeps its focus and does nothing (runImport waits).
-              aria-disabled={busy || undefined}
-              aria-busy={busy || undefined}
-            >
-              {busy ? "Importing…" : "Import"}
+            <Button kind="primary" type="submit" disabled={connected === null || !url.trim()}>
+              Import
             </Button>
           </ModalActions>
         </form>

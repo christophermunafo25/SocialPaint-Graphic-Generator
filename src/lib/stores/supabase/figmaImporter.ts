@@ -5,7 +5,46 @@ import type {
   LayerRenderResult,
 } from "../../types";
 import type { DesignImportProvider, StyleImportResult } from "../interfaces";
+import { readImportMessages, type ImportProgressEvent } from "../../figma/importEvents";
 import { isSupabaseConfigured, supabase } from "./client";
+
+type OnProgress = (event: ImportProgressEvent) => void;
+
+/** functions.invoke, for a function that can report as it runs. With
+ * `onProgress` the call asks for the stream, whose end reads exactly like a
+ * plain answer: data, or an error carrying the response it would have been.
+ * A function deployed before the stream answers in JSON, as it always did. */
+async function invokeImport(
+  name: string,
+  body: Record<string, unknown>,
+  onProgress?: OnProgress,
+): Promise<{ data: unknown; error: Error | null }> {
+  if (!onProgress) return supabase().functions.invoke(name, { body });
+  const answer = await supabase().functions.invoke(name, { body: { ...body, progress: true } });
+  if (answer.error || !(answer.data instanceof Response)) return answer;
+
+  let settled: { data: unknown; error: Error | null } | null = null;
+  try {
+    if (answer.data.body) {
+      await readImportMessages(answer.data.body, (message) => {
+        if (message.event === "progress") onProgress(message.data);
+        else if (message.event === "result") settled = { data: message.data, error: null };
+        else {
+          const { status, error } = message.data;
+          settled = {
+            data: null,
+            error: Object.assign(new Error(error), {
+              context: new Response(JSON.stringify({ error }), { status }),
+            }),
+          };
+        }
+      });
+    }
+  } catch (e) {
+    if (!settled) return { data: null, error: e instanceof Error ? e : new Error(String(e)) };
+  }
+  return settled ?? { data: null, error: new Error("The import stopped before it finished.") };
+}
 
 /** A function answers a refusal with `{ error }` and a 4xx or 5xx, which
  * functions.invoke surfaces as a transport error whose body the caller
@@ -65,10 +104,13 @@ export class FigmaImporter implements DesignImportProvider {
     mode: "template" | "elements",
     shaped: (data: unknown) => data is T,
     failure: string,
+    onProgress?: OnProgress,
   ): Promise<T> {
-    const first = await supabase().functions.invoke("template-autobuild", {
-      body: { companyId, source: { kind: "figma", url }, mode },
-    });
+    const first = await invokeImport(
+      "template-autobuild",
+      { companyId, source: { kind: "figma", url }, mode },
+      onProgress,
+    );
     if (!first.error && shaped(first.data)) return first.data;
     if (first.error) {
       const status = (first.error as { context?: Response }).context?.status;
@@ -78,14 +120,20 @@ export class FigmaImporter implements DesignImportProvider {
         );
       }
     }
-    const { data, error } = await supabase().functions.invoke("figma-import", {
-      body: { companyId, url, mode },
-    });
+    const { data, error } = await invokeImport(
+      "figma-import",
+      { companyId, url, mode },
+      onProgress,
+    );
     if (error) throw new Error((await readErrorMessage(error)) ?? `${failure}: ${error.message}`);
     return data as T;
   }
 
-  async importFromUrl(companyId: string, url: string): Promise<DesignImportResult> {
+  async importFromUrl(
+    companyId: string,
+    url: string,
+    onProgress?: OnProgress,
+  ): Promise<DesignImportResult> {
     return this.figmaImport(
       companyId,
       url,
@@ -93,6 +141,7 @@ export class FigmaImporter implements DesignImportProvider {
       (d): d is DesignImportResult =>
         Array.isArray((d as DesignImportResult | null)?.suggestedFields),
       "Figma import failed",
+      onProgress,
     );
   }
 
@@ -122,10 +171,13 @@ export class FigmaImporter implements DesignImportProvider {
     companyId: string,
     source: DesignSource,
     hint?: string,
+    onProgress?: OnProgress,
   ): Promise<AutoBuildResult | DesignImportResult> {
-    const { data, error } = await supabase().functions.invoke("template-autobuild", {
-      body: { companyId, source, hint },
-    });
+    const { data, error } = await invokeImport(
+      "template-autobuild",
+      { companyId, source, hint },
+      onProgress,
+    );
     if (error) {
       throw new Error((await readErrorMessage(error)) ?? `Auto-build failed: ${error.message}`);
     }
