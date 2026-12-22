@@ -220,7 +220,13 @@ export interface DesignImportProvider {
     companyId: string,
     credential: { kind: "oauth-code" | "pat"; value: string },
   ): Promise<void>;
-  importFromUrl(companyId: string, url: string): Promise<DesignImportResult>;
+  /** `onProgress` hears each step as the backend reaches it. A backend that
+   * doesn't report yet never calls it. */
+  importFromUrl(
+    companyId: string,
+    url: string,
+    onProgress?: (event: import("../figma/importEvents").ImportProgressEvent) => void,
+  ): Promise<DesignImportResult>;
   /** A single Figma layer (pasted as a link) as live elements — no
    * background replacement, no canvas change. */
   importElementsFromUrl(
@@ -244,11 +250,13 @@ export interface DesignImportProvider {
    * fields with Fixed marks, labels, guardrails, brand bindings, metadata,
    * and a caption. The client applies it to the draft; nothing is written
    * server-side. A Figma source answers with the import itself, model pass
-   * included: the same result importFromUrl gives. */
+   * included: the same result importFromUrl gives, and the same
+   * `onProgress` steps. */
   autoBuild(
     companyId: string,
     source: import("../types").DesignSource,
     hint?: string,
+    onProgress?: (event: import("../figma/importEvents").ImportProgressEvent) => void,
   ): Promise<import("../types").AutoBuildResult | DesignImportResult>;
   /** Canva connection lifecycle (flagged server-side; enabled=false hides the
    * tab). The PKCE state and verifier never reach the browser — start returns

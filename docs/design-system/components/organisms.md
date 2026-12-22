@@ -169,7 +169,7 @@ Bring a Figma frame or a Canva design in as a template.
 
 **Properties.** Source Figma | Canva x State Ready | Importing | Error | Not connected.
 
-**States and look.** Importing shows a Progress bar; Error says the frame or design didn't import, with Try again.
+**States and look.** Importing a Figma link swaps the form for a loader: the frame's name, a Progress bar filled accent/warm to feedback/warning and its percentage, then the four steps marked done, current or waiting, with counts and times. Importing a Canva link shows Progress steps. Error says the frame or design didn't import, with Try again.
 
 **Accessibility.** role=dialog with aria-modal and aria-labelledby the title. Focus moves in on open, is trapped, and returns to the trigger on close. Escape closes.
 
@@ -177,7 +177,7 @@ Bring a Figma frame or a Canva design in as a template.
 
 **Built from.** [Field](molecules.md#field), [Button](atoms.md#button), [Progress bar](atoms.md#progress-bar)
 
-**Code notes.** CanvaImportDialog for Source Canva.
+**Code notes.** CanvaImportDialog for Source Canva. ImportProgress draws the loader from the steps the import reports (src/lib/figma/importEvents.ts); Auto build shows it for a Figma link too.
 
 <a id="auto-build-dialog"></a>
 
@@ -205,7 +205,7 @@ Build a first draft of a template from a description and the brand.
 
 **Built from.** [Text area](atoms.md#text-area), [Button](atoms.md#button)
 
-**Code notes.** BuildProgress draws the steps.
+**Code notes.** BuildProgress draws the steps for a Canva link or an image; a Figma link shows the Import dialog's ImportProgress.
 
 <a id="background-reflow-dialog"></a>
 

@@ -6,6 +6,7 @@ vi.mock("./client", () => ({
   supabase: () => ({ functions: { invoke } }),
 }));
 
+import { encodeImportMessage, type ImportMessage } from "../../figma/importEvents";
 import { FigmaImporter } from "./figmaImporter";
 
 const URL = "https://www.figma.com/design/abc/File?node-id=1-2";
@@ -115,5 +116,59 @@ describe("FigmaImporter: one pipeline, and a fallback that never needs the model
       new FigmaImporter().autoBuild(COMPANY, { kind: "figma", url: URL }),
     ).rejects.toThrow("Auto-build is not configured.");
     expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  /** What functions.invoke hands back for a stream: the response itself. */
+  const stream = (...messages: ImportMessage[]) => ({
+    data: new Response(messages.map(encodeImportMessage).join("")),
+    error: null,
+  });
+
+  it("reports each step of a streamed import, then its result", async () => {
+    const step = { step: "images", frameName: "Hiring", done: 1, total: 3 } as const;
+    invoke.mockResolvedValueOnce(
+      stream({ event: "progress", data: step }, { event: "result", data: IMPORT }),
+    );
+    const onProgress = vi.fn();
+    await expect(new FigmaImporter().importFromUrl(COMPANY, URL, onProgress)).resolves.toEqual(
+      IMPORT,
+    );
+    expect(onProgress.mock.calls).toEqual([[step]]);
+    expect(invoke).toHaveBeenCalledWith("template-autobuild", {
+      body: {
+        companyId: COMPANY,
+        source: { kind: "figma", url: URL },
+        mode: "template",
+        progress: true,
+      },
+    });
+  });
+
+  it("treats a streamed refusal as final, and a streamed failure as a fallback", async () => {
+    invoke.mockResolvedValueOnce(
+      stream({ event: "error", data: { status: 400, error: "Figma is not connected." } }),
+    );
+    await expect(new FigmaImporter().importFromUrl(COMPANY, URL, vi.fn())).rejects.toThrow(
+      "Figma is not connected.",
+    );
+    expect(invoke).toHaveBeenCalledTimes(1);
+
+    for (const first of [
+      stream({ event: "error", data: { status: 500, error: "Something went wrong." } }),
+      // Cut off before the result.
+      stream({ event: "progress", data: { step: "frame" } }),
+    ]) {
+      invoke.mockReset();
+      invoke.mockResolvedValueOnce(first).mockResolvedValueOnce({ data: IMPORT, error: null });
+      await expect(new FigmaImporter().importFromUrl(COMPANY, URL, vi.fn())).resolves.toEqual(
+        IMPORT,
+      );
+      expect(invoke).toHaveBeenCalledTimes(2);
+    }
+  });
+
+  it("takes plain JSON from a function that can't report yet", async () => {
+    invoke.mockResolvedValueOnce({ data: IMPORT, error: null });
+    await expect(new FigmaImporter().importFromUrl(COMPANY, URL, vi.fn())).resolves.toEqual(IMPORT);
   });
 });

@@ -455,6 +455,165 @@
   width: 100%;
 }
 
+/* A Figma import's loader, after the reference CJ gave (2026-12-22): a well
+   in the dialog, the frame's name beside its bar and percentage, then the
+   steps, each behind a round mark. */
+.sp-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border: var(--stroke-hairline) solid var(--border-raised);
+  border-radius: var(--radius-xl);
+  background: var(--surface-shell);
+}
+.sp-import__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.sp-import__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-tile);
+  background: var(--surface-soft);
+  color: var(--icon-active);
+}
+/* One line, its clip box widened past the descenders. */
+.sp-import__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin-block: -0.3em;
+  padding-block: 0.3em;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-import__bar {
+  flex: 0 1 128px;
+  min-width: 64px;
+}
+/* The fill warms from red to amber as it goes, and light runs along it so a
+   long step still reads as work. */
+.sp-import__bar .ui-progress-bar__fill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(to right, var(--accent-warm), var(--feedback-warning));
+  transition: width var(--motion-duration-slow) var(--motion-easing-standard);
+}
+.sp-import__bar:not([data-finished]) .ui-progress-bar__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--gray-0) 60%, transparent),
+    transparent
+  );
+  animation: sp-import-sheen var(--motion-duration-pulse) var(--motion-easing-standard) infinite;
+}
+@keyframes sp-import-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.sp-import__percent {
+  flex: none;
+  min-width: 5ch;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.sp-import__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-import__step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--text-secondary);
+}
+.sp-import__step[data-state="now"] {
+  color: var(--text-primary);
+}
+.sp-import__mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--icon-default);
+}
+.sp-import__mark::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-soft);
+}
+.sp-import__step[data-state="now"] .sp-import__mark {
+  color: var(--icon-active);
+}
+.sp-import__glyph {
+  position: relative;
+}
+/* The step in hand: a quarter ring turning around its mark. */
+.sp-import__ring {
+  position: absolute;
+  inset: 0;
+  stroke: var(--accent-warm);
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  animation: ui-spin calc(var(--motion-duration-pulse) * 0.6) linear infinite;
+}
+/* A finished step's check arrives in its mark. */
+.sp-import__step[data-state="done"] .sp-import__glyph {
+  animation: sp-import-check var(--motion-duration-base) var(--motion-easing-enter);
+}
+@keyframes sp-import-check {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+.sp-import__label {
+  flex: 1;
+  min-width: 0;
+}
+.sp-import__meta {
+  flex: none;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.sp-import__time {
+  min-width: 4ch;
+  text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-import__bar .ui-progress-bar__fill::after {
+    display: none;
+  }
+  .sp-import__ring {
+    animation: none;
+  }
+}
+
 /* ── Choose a size (329:2970): 1040 wide. The categories, 200, and the
    sizes, 24 apart; over the covers the platform chips and the round
    search, 16 above them. It holds one height, three rows of covers (the

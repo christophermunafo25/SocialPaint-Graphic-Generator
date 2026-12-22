@@ -31,6 +31,7 @@ import type { CapTrim, FieldIntent } from "./frameIntent.ts";
 import type { ImportedLayoutGroup } from "./autoLayout.ts";
 import { applyKitLogos } from "./importIntent.ts";
 import type { ParseReport } from "./recipe.ts";
+import type { ReportProgress } from "./importStream.ts";
 
 export type ImportMode = "template" | "elements";
 
@@ -123,8 +124,11 @@ export async function runFigmaImport(opts: {
   mode: ImportMode;
   /** Also fetch a scale 1 render for the model. */
   modelImage?: boolean;
+  /** Told each step as it starts, and each image as it lands. */
+  report?: ReportProgress;
 }): Promise<FigmaImportRun> {
-  const { db, companyId, url, mode } = opts;
+  const { db, companyId, url, mode, report } = opts;
+  report?.({ step: "frame" });
   const parsed = parseFigmaUrl(url);
   if (!parsed) {
     throw new HttpError(
@@ -170,6 +174,12 @@ export async function runFigmaImport(opts: {
   // 3. Image elements carry their designed artwork, and custom-shape masks
   //    their alpha: resolve fills first, then render what is left in one
   //    batched pass each, and re-host everything.
+  const imageCount =
+    fields.filter((f) => f.type === "image").length + fields.filter((f) => f.maskNodeId).length;
+  let landed = 0;
+  const reportImages = () =>
+    report?.({ step: "images", frameName: root.name, done: landed, total: imageCount });
+  reportImages();
   const fillRefs = fillRefsOf(fields);
   const fills = fillRefs.length ? await fetchFillMap(parsed.fileKey, token) : {};
   const renders = await renderNodes(parsed.fileKey, renderIdsOf(fields, fills), token);
@@ -180,14 +190,18 @@ export async function runFigmaImport(opts: {
   await landImageAssets(
     fields,
     { fills, renders, masks },
-    (source, kind) =>
-      rehost(
+    async (source, kind) => {
+      const hosted = await rehost(
         db,
         source,
         kind === "mask"
           ? `${companyId}/masks/${stamp}-${maskIndex++}.png`
           : `${companyId}/elements/${stamp}-${assetIndex++}.png`,
-      ),
+      );
+      landed++;
+      reportImages();
+      return hosted;
+    },
     details,
   );
 
@@ -314,6 +328,7 @@ export async function runFigmaImport(opts: {
 
   // 4b. Template mode: render the whole frame to PNG and re-host it as the
   //     template background.
+  report?.({ step: "background", frameName: root.name });
   const render = await renderUrl(parsed.fileKey, parsed.nodeId, 2, token);
   if (!render.url) {
     throw new HttpError(
