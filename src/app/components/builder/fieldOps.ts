@@ -15,7 +15,7 @@ import type {
 } from "@/lib/types";
 import { newId } from "@/lib/stores/local/db";
 import { suggestFieldKey } from "@/lib/caption";
-import { joinedEntries, joinerOf } from "@/lib/templates/joinedLine";
+import { joinedEntries, joinedPlaceholder, joinerOf } from "@/lib/templates/joinedLine";
 import { roleFace } from "@/lib/brand/fontRoles";
 import { iconTitle } from "@/lib/icons/lucide";
 import { MAX_SPAN } from "@/lib/render/imageRect";
@@ -738,12 +738,21 @@ export function textFieldFromPaste(
  * switch and the builder's bulk toggle share, so a field comes out the same
  * whichever way the admin flipped it.
  *
+ * Text has one copy, and the switch carries all of it across, so the canvas
+ * shows the same words either way: a member field's placeholder becomes the
+ * fixed content, and the fixed content becomes the placeholder. A fixed
+ * field with no content paints its label, so dropping the copy here would
+ * put the field's name on the graphic. A joined line's copy is its entries'
+ * placeholders, joined as the canvas paints them; it comes back as one value,
+ * since a fixed field gives up its entries.
+ *
  * On: the member-input keys go (requiredness, optional, placeholder, max
  * chars). Off: the designed content survives as the member-facing preview.
- * Images keep their artwork (the renderer falls back to it); text keeps its
- * copy as the placeholder when it has none. */
+ * Images keep their artwork (the renderer falls back to it). */
 export function fixedPatch(field: TemplateField, fixed: boolean): Partial<TemplateField> {
+  const isText = field.type === "text" || field.type === "multiline";
   if (fixed) {
+    const copy = isText ? joinedPlaceholder(field) || field.placeholder : undefined;
     return {
       static: true,
       required: undefined,
@@ -752,9 +761,9 @@ export function fixedPatch(field: TemplateField, fixed: boolean): Partial<Templa
       maxLength: undefined,
       entries: undefined,
       joiner: undefined,
+      ...(copy ? { staticValue: copy } : {}),
     };
   }
-  const isText = field.type === "text" || field.type === "multiline";
   return {
     static: undefined,
     staticValue: field.type === "image" ? field.staticValue : undefined,
@@ -764,9 +773,7 @@ export function fixedPatch(field: TemplateField, fixed: boolean): Partial<Templa
     // drew. Keyed on the sizing, not the import's node id, which a save
     // doesn't keep.
     ...(isText && !field.textSizing ? { textSizing: "shrink" as const } : {}),
-    ...(field.type !== "image" && !field.placeholder && field.staticValue
-      ? { placeholder: field.staticValue.slice(0, 80) }
-      : {}),
+    ...(isText && field.staticValue ? { placeholder: field.staticValue } : {}),
   };
 }
 
