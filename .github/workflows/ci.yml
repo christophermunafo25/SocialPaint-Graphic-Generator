@@ -1,6 +1,8 @@
-# CI gate: typecheck, lint, format, tests, Deno edge-function check, build.
-# Every step must pass; branch protection (documented in docs/CI.md) makes
-# these checks required before merge to main.
+# CI gate, in two jobs that run side by side. `verify`: typecheck, lint,
+# format, tests, Deno edge-function check, build. `verify-sql`: every
+# migration applied to a real Postgres, then the tenant-isolation checks.
+# Every step must pass; branch protection (documented in docs/CI.md) is what
+# makes a check required before merge to main.
 name: CI
 
 on:
@@ -65,3 +67,40 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ci-placeholder.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ci_placeholder' }}
         run: npm run build
+
+  # The checks in supabase/verify: every migration applied to an empty
+  # database, then policies, grants and cascades tried as the roles a browser
+  # gets. They need a database, so they are not part of `npm run verify`.
+  sql:
+    name: verify-sql
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        # Production's major version (supabase/.temp/postgres-version). When
+        # production moves to a new one, move this with it.
+        image: postgres:17
+        env:
+          # Not a secret: the database is empty and goes with the job.
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        # Asked over TCP on purpose. On first start the image runs a
+        # temporary server that only listens on its socket, then restarts, so
+        # a check over the socket can say ready too soon.
+        options: >-
+          --health-cmd "pg_isready -h localhost -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+
+      # psql, createdb and dropdb come with the runner image.
+      - name: SQL suite (migrations, policies, grants, cascades)
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: ./supabase/verify/run.sh
