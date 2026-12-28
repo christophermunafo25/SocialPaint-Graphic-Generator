@@ -6,8 +6,9 @@
 # things that would be a security incident if they stopped being true: that a
 # public link reaches exactly one template, that every refusal is
 # indistinguishable, that no client role can read or write the link tables,
-# that the use cap is claimed atomically, and that nothing is orphaned by any
-# deletion.
+# that the use cap is claimed atomically, that a company's people, templates,
+# brand and files are closed to every other company, and that nothing is
+# orphaned by any deletion.
 #
 # It needs a Postgres 14+ on the PATH and nothing else — no Docker, no
 # Supabase CLI. The auth and storage schemas are stubbed in 00_shim.sql; the
@@ -93,7 +94,15 @@ fi
 sed -E 's/^psql:[^:]+:[0-9]+: NOTICE:  //' /tmp/verify-template-chat.out \
   | grep -vE '^(DO|CREATE FUNCTION|SET|RESET|INSERT|UPDATE|DELETE|BEGIN|ROLLBACK).*$'
 
-for check in "80_usage_attribution.sql:Usage attribution" "85_onboarding.sql:Onboarding answers" "90_billing.sql:Billing" "95_profile.sql:Profile"; do
+for check in \
+  "22_people.sql:People" \
+  "24_templates.sql:Template" \
+  "26_brand.sql:Brand" \
+  "28_files.sql:File" \
+  "80_usage_attribution.sql:Usage attribution" \
+  "85_onboarding.sql:Onboarding answers" \
+  "90_billing.sql:Billing" \
+  "95_profile.sql:Profile"; do
   file="${check%%:*}"
   label="${check#*:}"
   echo "==> $label checks"

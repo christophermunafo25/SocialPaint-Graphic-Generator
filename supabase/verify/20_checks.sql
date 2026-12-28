@@ -13,6 +13,31 @@ begin
   raise notice 'pass  %', label;
 end $$;
 
+-- True when a policy or a grant turns the statement down. It runs as whoever
+-- is signed in at that point.
+create or replace function is_refused(statement text) returns boolean
+  language plpgsql as $$
+begin
+  execute statement;
+  return false;
+exception when insufficient_privilege then
+  return true;
+end $$;
+
+-- How many rows a write reached. A policy that hides a row from an update or
+-- a delete raises nothing: the row is passed over, and this count is the only
+-- sign of it. A write refused outright reached none.
+create or replace function rows_reached(statement text) returns bigint
+  language plpgsql as $$
+declare n bigint;
+begin
+  execute statement;
+  get diagnostics n = row_count;
+  return n;
+exception when insufficient_privilege then
+  return 0;
+end $$;
+
 create or replace function lookup(tok text, consume boolean default true) returns jsonb
   language sql as $$ select public_link_lookup(encode(sha256(tok::bytea), 'hex'), consume) $$;
 
@@ -165,6 +190,24 @@ begin
     not has_function_privilege('anon', 'consume_rate_limit(text, int, int)', 'execute'));
   perform assert_that('the service role can execute the gate',
     has_function_privilege('service_role', 'public_link_lookup(text, boolean)', 'execute'));
+end $$;
+
+-- Something for anon to be kept from: a count of 0 says nothing about a policy
+-- while the table is empty. The two audit rows are on links deleted further
+-- down, one with its link and one with its company, so those cascades have a
+-- row to remove.
+do $$
+begin
+  insert into brand_kits (company_id) values ('c0000000-0000-4000-8000-00000000000a');
+  insert into usage_events (company_id, template_id, action) values
+    ('c0000000-0000-4000-8000-00000000000a', '11111111-0000-4000-8000-00000000000a', 'open');
+  insert into template_link_events (link_id, company_id, action) values
+    ('1a000000-0000-4000-8000-000000000004', 'c0000000-0000-4000-8000-00000000000a', 'created'),
+    ('1d000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-00000000000a', 'created');
+  perform assert_that('there is a brand kit, a usage event and a link history to keep from anon',
+    (select count(*) from brand_kits) = 1
+    and (select count(*) from usage_events) = 1
+    and (select count(*) from template_link_events) = 2);
 end $$;
 
 -- Anonymous: no JWT at all. Two shapes of denial, and both count.
