@@ -3,7 +3,8 @@
 -- not); member_hints is strictly self-scoped; ai_usage_events is readable by
 -- a company's admins only, never writable by any client, and a row with no
 -- company is seen by nobody but the operator. Against the real policies,
--- applied from the real migrations. assert_that comes from 20_checks.sql.
+-- applied from the real migrations. assert_that, is_refused and rows_reached
+-- come from 20_checks.sql.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -197,6 +198,10 @@ begin
   perform assert_that('nor writes a row in someone else''s name', refused);
 
   perform assert_that('their own count starts at 1', note_template_chat_started() = 1);
+  -- To the admin, who has no row, so a duplicate key is never what stops it.
+  perform assert_that('no one can make their hints someone else''s',
+    is_refused($q$
+      update member_hints set user_id = 'aa700000-0000-4000-8000-00000000000a'$q$));
 end $$;
 reset role;
 reset request.jwt.claim.sub;
@@ -210,6 +215,18 @@ begin
 end $$;
 reset role;
 reset request.jwt.claim.sub;
+
+set role anon;
+do $$
+begin
+  perform assert_that('anon reads no hints', (select count(*) from member_hints) = 0);
+  perform assert_that('anon adds no hints',
+    is_refused($q$
+      insert into member_hints (user_id) values ('aa700000-0000-4000-8000-00000000000a')$q$));
+  perform assert_that('anon changes no hints',
+    rows_reached('update member_hints set template_chats_started = 0') = 0);
+end $$;
+reset role;
 
 do $$
 begin

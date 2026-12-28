@@ -92,6 +92,8 @@ begin
   perform assert_that('and not their admin''s',
     not exists (select 1 from storage.objects
                  where bucket_id = 'avatars' and name like 'aa950000-0000-4000-8000-00000000000a/%'));
+  perform assert_that('a member can''t move their photo to another bucket',
+    is_refused($q$update storage.objects set bucket_id = 'brand-assets'$q$));
 end $$;
 
 set request.jwt.claim.sub = 'aa950000-0000-4000-8000-00000000000a';
