@@ -9,6 +9,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import type Stripe from "npm:stripe@23.0.0";
+import { isConnectedApp } from "../_shared/connectedApp.ts";
 import { serviceClient } from "../_shared/figma.ts";
 import {
   GENERIC_ERROR,
@@ -82,7 +83,7 @@ async function signedInUser(req: Request): Promise<{ id: string; email: string }
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
   const { data, error } = await client.auth.getUser();
-  if (error || !data.user?.email) return null;
+  if (error || !data.user?.email || isConnectedApp(req)) return null;
   return { id: data.user.id, email: data.user.email };
 }
 
