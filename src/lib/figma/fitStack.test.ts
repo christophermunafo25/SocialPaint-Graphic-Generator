@@ -91,6 +91,18 @@ describe("fitStacks", () => {
     expect(frame("g1")).toMatchObject({ y: 90, height: 136 });
   });
 
+  it("does the same across it", () => {
+    const padding = { top: 8, right: 0, bottom: 8, left: 0 };
+    const row = stack({ children: ["a", "b"], direction: "horizontal", hugCross: true, padding });
+    const { groups, moved, frame } = fit([{ group: row, frame: at(100, 100, 320, 56) }], {
+      a: at(100, 98, 150, 60),
+      b: at(270, 98, 150, 60),
+    });
+    expect(moved).toBe(0);
+    expect(groups[0].padding).toEqual(padding);
+    expect(frame("g1")).toMatchObject({ y: 90, height: 76 });
+  });
+
   describe("a frame of a fixed length", () => {
     const fixed = (over: Partial<LayoutGroup>) =>
       stack({ children: ["a", "b"], crossSize: 300, mainSize: 400, ...over });
@@ -144,6 +156,21 @@ describe("fitStacks", () => {
       expect(groups[0]).toMatchObject({ y: 94, mainSize: 406, padding: { top: 0, bottom: 40 } });
     });
 
+    it("is never shorter than nothing", () => {
+      // Drawn with no height, its content hanging half a pixel off a whole one.
+      for (const [anchor, top] of [
+        ["start", 230.5],
+        ["end", -169.5],
+      ] as const) {
+        const { groups, moved } = fit(
+          [{ group: fixed({ mainSize: 0, anchor }), frame: at(100, 100, 300, 0) }],
+          { a: at(100, top, 300, 60), b: at(100, top + 80, 300, 60) },
+        );
+        expect(moved).toBeLessThanOrEqual(0.5);
+        expect(groups[0].mainSize).toBe(0);
+      }
+    });
+
     it("stays where Figma drew it when what it holds is under half a pixel off", () => {
       const { groups, moved } = fit([{ group: fixed({ anchor: "center" }), frame }], {
         a: at(100, 230.3, 300, 60),
@@ -183,6 +210,60 @@ describe("fitStacks", () => {
       });
       expect(moved).toBeLessThanOrEqual(0.5);
       expect(groups[0]).toMatchObject({ gap: 12, lineGap: 2, mainSize: 400, wrap: true });
+    });
+
+    it("starts a line where a child ends before the one above it does", () => {
+      // 300 wide, then 100 wide, both centered: the second starts further
+      // along and still sits below.
+      const { groups, moved } = fit(
+        [{ group: lines({ children: ["a", "b"], anchor: "center" }), frame }],
+        { a: at(150, 100, 300, 50), b: at(250, 162, 100, 50) },
+      );
+      expect(moved).toBe(0);
+      expect(groups[0]).toMatchObject({ gap: 12, lineGap: 12, mainSize: 400 });
+    });
+
+    it("starts a line where a child is back at the edge its line is held at", () => {
+      // Further along at both ends, by less than a stack could place it.
+      const { groups, moved } = fit([{ group: lines({ children: ["a", "b"] }), frame }], {
+        a: at(100, 100, 180, 50),
+        b: at(100.4, 162, 250, 50),
+      });
+      expect(moved).toBeLessThanOrEqual(0.5);
+      expect(groups[0]).toMatchObject({ gap: 12, lineGap: 12 });
+    });
+
+    it("reads the space between two lines that are not as thick", () => {
+      // The first paints 60 tall where Figma's is 50, the second its own 40.
+      const { groups, moved } = fit(
+        [{ group: lines({ children: ["a", "b"] }), frame: { ...frame, line: 50 } }],
+        { a: at(100, 95, 300, 60), b: at(100, 162, 200, 40) },
+      );
+      expect(moved).toBe(0);
+      expect(groups[0].lineGap).toBe(7);
+    });
+
+    describe("drawn on one line", () => {
+      const onOne = (over: Partial<LayoutGroup>, drawn: FrameToFit["frame"], height = 60) => {
+        const { groups, moved } = fit(
+          [{ group: lines({ children: ["a", "b"], ...over }), frame: drawn }],
+          { a: at(100, 95, 150, height), b: at(262, 95, 150, height) },
+        );
+        expect(moved).toBe(0);
+        return groups[0].lineGap;
+      };
+
+      it("takes what that line paints past Figma's off the gap to the next", () => {
+        // It paints 60 tall where Figma's is 50, in a frame that hugs it and
+        // in one with room for more.
+        expect(onOne({}, { ...at(100, 100, 400, 50), line: 50 })).toBe(2);
+        expect(onOne({ hugCross: undefined }, { ...at(100, 100, 400, 200), line: 50 })).toBe(2);
+      });
+
+      it("keeps Figma's gap where the two are as thick", () => {
+        expect(onOne({}, { ...at(100, 95, 400, 60), line: 60 })).toBe(12);
+        expect(onOne({}, { ...at(100, 95, 400, 60), line: 60 }, 60.4)).toBe(12);
+      });
     });
 
     it("widens for a line that paints longer than the frame", () => {
@@ -252,6 +333,23 @@ describe("fitStacks", () => {
       expect(moved).toBe(0);
       expect(groups[0]).toMatchObject({ mainSize: 440, padding: row.padding });
       expect(groups[1]).toMatchObject({ crossSize: 480, fill: ["group:row"] });
+    });
+
+    it("widens the stack it is in to hold it", () => {
+      // 210 + 12 + 190 is 412, in a row that wraps at 400.
+      const wide = { ...row, wrap: true, lineGap: 8, mainSize: 400, padding: undefined };
+      const { groups, moved } = fit(
+        [
+          { group: wide, frame: at(100, 180, 400, 50) },
+          {
+            group: { ...column, crossSize: 400, padding: undefined },
+            frame: at(100, 100, 400, 130),
+          },
+        ],
+        { a: at(100, 100, 200, 60), b: at(100, 180, 210, 50), c: at(322, 180, 190, 50) },
+      );
+      expect(moved).toBe(0);
+      expect([groups[0].mainSize, groups[1].crossSize]).toEqual([412, 412]);
     });
 
     it("takes the inside its parent ends up with, its own content where it was", () => {

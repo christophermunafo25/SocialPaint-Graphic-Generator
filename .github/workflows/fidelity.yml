@@ -13,8 +13,14 @@ on:
       - src/lib/types.ts
       - src/lib/figma/**
       - src/lib/templates/**
+      - supabase/functions/_shared/autoLayout.ts
       - supabase/functions/_shared/extract.ts
       - supabase/functions/_shared/figmaLayers.ts
+      - supabase/functions/_shared/figmaVector.ts
+      - supabase/functions/_shared/frameIntent.ts
+      - supabase/functions/_shared/importFrame.ts
+      - supabase/functions/_shared/joinedLine.ts
+      - supabase/functions/_shared/joinedLineImport.ts
       - scripts/fidelity/**
       - test/fidelity/**
       - .github/workflows/fidelity.yml

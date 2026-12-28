@@ -293,12 +293,17 @@ export function settleImportedGroups(
     if (unmeasurable(tree)) return;
     const free = new Set(tree.flatMap((s) => s.freeIds));
     const trial = current.map((f) => (free.has(f.id) ? { ...f, textSizing: "free" as const } : f));
+    const fitted = fittedTree(tree);
+    // A row drawn on one line holds still whatever its line gap is, so the
+    // gap comes from the fit in Figma's own numbers too.
+    const figmas = syncFills(
+      tree.map(({ group: g }, i) => (g.wrap && fitted ? { ...g, lineGap: fitted[i].lineGap } : g)),
+    );
     // The first reading that holds still, or failing that the first that
     // does it with its frame off the canvas: the builder flags such a stack,
     // and every check reads its text as too long.
     let settled: LayoutGroup[] | undefined;
-    for (const read of [() => syncFills(tree.map((s) => s.group)), fittedTree, derivedTree]) {
-      const groups = read(tree);
+    for (const groups of [figmas, fitted, derivedTree(tree)]) {
       if (!groups) continue;
       const { shift, overflows } = tryOut(tree, groups, trial);
       if (asksBeforeStacking(shift)) continue;

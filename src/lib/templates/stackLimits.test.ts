@@ -500,9 +500,13 @@ describe("limitsRaisedByStack", () => {
       const full = Object.fromEntries(
         settled.fields.map((f) => [f.fieldKey, limitSample(f, f.maxLength!)]),
       );
+      // With the rest at their limits, and with the rest as designed.
+      const tooLong = [full, {}].flatMap((values) =>
+        limitOverflows(settled, values, null, measure).map((o) => o.fieldId),
+      );
       return {
         limits: settled.fields.map((f) => f.maxLength),
-        tooLong: limitOverflows(settled, full, null, measure).map((o) => o.fieldId),
+        tooLong: [...new Set(tooLong)],
       };
     };
 
@@ -528,6 +532,47 @@ describe("limitsRaisedByStack", () => {
       const fields = landed([type, place]);
       const tight: LayoutGroup = { ...row, mainSize: 500, clip: true };
       expect(read(fields, tight, true)).toEqual({ limits: [9, 14], tooLong: [] });
+    });
+
+    it("leaves room for copy that is longer than its own limit", () => {
+      // Free lines in the boxes Figma drew them in. A limit backs off a tenth
+      // from the box, so it lands shorter than the design's own copy.
+      const line = (over: Partial<TemplateField>) =>
+        pill({
+          plateColor: undefined,
+          platePaddingX: undefined,
+          platePaddingY: undefined,
+          textSizing: "free",
+          align: "left",
+          height: 40,
+          ...over,
+        });
+      const fields = landed([
+        line({ fieldKey: "change", placeholder: "+12", width: 48 }),
+        line({
+          fieldKey: "since",
+          placeholder: "compared with the previous 30 days",
+          x: 183,
+          width: 544,
+        }),
+      ]);
+      expect(fields.map((f) => f.maxLength)).toEqual([3, 31]);
+      const stack: LayoutGroup = {
+        ...row,
+        y: 107,
+        crossSize: 40,
+        mainSize: 652,
+        clip: true,
+        children: ["change", "since"],
+      };
+      // Beside all 34 characters 652 has room for six, less a tenth. Beside
+      // 31 it would look like nine.
+      expect(read(fields, stack, true)).toEqual({ limits: [5, 31], tooLong: [] });
+      // A limit somebody chose can be shorter still.
+      const chosen = [fields[0], { ...fields[1], maxLength: 5 }];
+      expect(read(chosen, stack, true)).toEqual({ limits: [5, 5], tooLong: [] });
+      // The editor reads limits as they are, and Publish names the one cut.
+      expect(read(fields, stack, false)).toEqual({ limits: [8, 31], tooLong: ["change"] });
     });
 
     it("measures each pill of a column on its own", () => {

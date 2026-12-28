@@ -294,6 +294,43 @@ describe("settleImportedGroups", () => {
       ]);
     });
 
+    it("corrects a line gap that nothing at rest shows, in Figma's own numbers too", () => {
+      // On one line, centered in a frame that hugs it: 60 tall where Figma's
+      // is 50, and still exactly where Figma put it.
+      const oneLine = proposal({
+        gap: 12,
+        align: "center",
+        y: 100,
+        crossSize: 50,
+        wrap: true,
+        lineGap: 12,
+        mainSize: 400,
+        hugCross: true,
+        frame: { x: 0, y: 100, width: 400, height: 50, line: 50 },
+      });
+      const out = settle(
+        [box({ id: "a", y: 95, height: 60 }), box({ id: "b", x: 112, y: 95, height: 60 })],
+        [oneLine],
+      );
+      expect(out.groups).toEqual([{ ...settingsOf(oneLine), lineGap: 2, children: ["a", "b"] }]);
+    });
+
+    it("lands a stack that fills another at that one's own length", () => {
+      const inner = proposal({
+        id: "in",
+        mainSize: 299.6,
+        children: [{ nodeId: "n-a" }, { nodeId: "n-b" }],
+      });
+      const outer = proposal({
+        id: "out",
+        direction: "vertical",
+        crossSize: 300,
+        children: [{ groupId: "in", fill: true }, { nodeId: "n-c" }],
+      });
+      const row = [box({ id: "a" }), box({ id: "b", x: 110 }), box({ id: "c", y: 50 })];
+      expect(settle(row, [inner, outer]).groups[0]).toMatchObject({ id: "in", mainSize: 300 });
+    });
+
     it("comes in as a plain stack from a function that sends no frame", () => {
       const tall = [a, b].map((f) => ({ ...f, y: f.y - 6, height: f.height + 12 }));
       const out = settle(tall, [{ ...framed, frame: undefined }]);
@@ -514,7 +551,7 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     const members = (out.fields as TemplateField[]).map((f) => ({
       ...f,
       static: undefined,
-      placeholder: f.staticValue,
+      placeholder: f.staticValue ?? f.placeholder,
       staticValue: undefined,
     }));
     const landed = prepared(members, out.groups);
@@ -579,6 +616,42 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     expect(["3:1", "3:2", "3:3", "3:4"].map((n) => longer(n)[1])).toEqual([40, 110, 180, 250]);
     const { groupRects } = computeLayout(schema, {}, null, measure);
     expect(groupRects.get(outer.id)).toMatchObject({ x: 20, y: 20, width: 540, height: 220 });
+  });
+
+  it("puts a second line where Figma would, in a design drawn with one", () => {
+    // A name over a role, in text trimmed to its capitals: 23 tall in Figma,
+    // 40 here.
+    const trimmed = (id: string, name: string, x: number, y: number) => {
+      const node = text(id, FULL, x, y, 122, 23, "WIDTH_AND_HEIGHT");
+      return { ...node, name, style: { ...node.style, leadingTrim: "CAP_HEIGHT" } };
+    };
+    const names = row(
+      "2:1",
+      [
+        trimmed("3:1", "first-name · text · edit=member", 40, 40),
+        trimmed("3:2", "last-name · text · edit=member", 174, 40),
+      ],
+      [40, 40, 500, 23],
+      { layoutWrap: "WRAP", counterAxisSpacing: 16, layoutSizingHorizontal: "FILL" },
+    );
+    const role = trimmed("3:3", "role · text · edit=member", 40, 88);
+    const { groups, issues, place } = land(
+      row("4:1", [names, role], [40, 40, 500, 71], {
+        layoutMode: "VERTICAL",
+        counterAxisAlignItems: "MIN",
+        itemSpacing: 25,
+        layoutSizingHorizontal: "FIXED",
+      }),
+    );
+    expect(issues).toEqual([]);
+    expect(groups.map((g) => g.lineGap)).toEqual([-1, undefined]);
+    const rest = place();
+    const longer = place({ "3:1": "Part time contractor", "3:2": "Anywhere in the States" });
+    // Figma's line and its gap are 23 and 16: everything after the first
+    // line goes down by that.
+    expect(longer("3:1")[1]).toBe(rest("3:1")[1]);
+    expect(longer("3:2")[1] - rest("3:2")[1]).toBe(39);
+    expect(longer("3:3")[1] - rest("3:3")[1]).toBe(39);
   });
 
   it("holds the limits of what a frame clips to what it shows", () => {

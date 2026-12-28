@@ -44,10 +44,10 @@ Each stays open until CJ marks it, here or at a gate. A phase that needs an open
 **D4 widened, 2026-12-28.** The Auto layout panel gave stacks Figma's own settings, so CJ was asked whether imports should carry wrap, padding and clip into them too, and answered "Build it". A frame that wraps now imports as a stack, and a nested stack may have padding and a length of its own. Every imported stack keeps its frame's settings: wrap and the space between lines, a fixed length, hug across, padding, clip content, and fill for a nested stack. Still fixed positions: space between, a frame that paints, a child that fills along the stack, anything rotated, and a child that imports as more than one element or as none. The mapping and how it lands are in `PANEL.md` ("What the importer carries"). Its author's calls, CJ's to reverse:
 
 - A stack lands in the first of three readings that moves nothing: Figma's numbers as they are, Figma's settings with the numbers fitted to what paints, or the plain stack Phase 2 made. Among those, one that stays on the canvas wins over one that leaves it.
-- Fitting changes numbers, never what a side does. A side that hugs keeps Figma's padding, and its edges follow what it holds. A fixed side keeps its edges, and its padding gives way first. Anything within half a pixel keeps Figma's number.
+- Fitting changes numbers, never what a side does. A side that hugs keeps Figma's padding, and its edges follow what it holds. A fixed side keeps its edges, and its padding gives way first. Anything within half a pixel keeps Figma's number. The line gap of a row drawn on one line is fitted as well, though only longer copy will show it.
 - A frame that wraps keeps Figma's layer order, since position alone would mix its lines up.
 - An import may bring down a limit it has just measured, where a frame that clips would cut the text off or the stack would leave the canvas, and never under the design's own copy. Making a stack in the editor still only raises limits.
-- Minimum and maximum sizes, and lines spread to fill a frame, are left out. Stacks have no such settings.
+- Minimum and maximum sizes, and lines spread to fill a frame, are left out. Stacks have no such settings. A nested stack that a minimum or maximum holds off its frame's length keeps the length it was drawn at.
 
 ## Phases
 

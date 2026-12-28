@@ -1,0 +1,15 @@
+{
+  "name": "auto-layout-person-wrap-import",
+  "kind": "import",
+  "source": {
+    "fileKey": "g9zVEfmcW6jSa1hjRtbo1f",
+    "nodeId": "318:6721"
+  },
+  "figmaNode": "/test/fidelity/fixtures/auto-layout-person-wrap-import/figma-node.json",
+  "assets": {},
+  "goldenFrom": "auto-layout-person-long",
+  "values": {
+    "first_name": "Evangeline",
+    "last_name": "Wolstenholme-Barrington"
+  }
+}

@@ -56,9 +56,10 @@ export interface ImportedLayoutGroup {
   padding?: { top: number; right: number; bottom: number; left: number };
   clip?: boolean;
   children: ImportedGroupChild[];
-  /** Where Figma drew the frame, which a length that hugs doesn't say: the
-   * browser fits the settings inside it. Never stored. */
-  frame?: Box;
+  /** Where Figma drew the frame, which a length that hugs doesn't say, and
+   * how thick the lines of one that wraps are: the browser fits the settings
+   * to it. Never stored. */
+  frame?: Box & { line?: number };
   /** The Figma frame it came from. */
   sourceNodeId: string;
 }
@@ -195,6 +196,16 @@ export function proposeStacks(
         "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
       );
 
+    const padding = {
+      top: px(n.paddingTop ?? 0),
+      right: px(n.paddingRight ?? 0),
+      bottom: px(n.paddingBottom ?? 0),
+      left: px(n.paddingLeft ?? 0),
+    };
+    const across = (b: Box) => (vertical ? b.width : b.height);
+    // The length across it that a child can fill.
+    const inside =
+      across(box) - (vertical ? padding.left + padding.right : padding.top + padding.bottom);
     const placed: Array<{ child: ImportedGroupChild; box: Box }> = [];
     for (const c of kids) {
       const name = `"${c.name}"`;
@@ -210,16 +221,17 @@ export function proposeStacks(
       const nested = stackOf.get(c.id);
       if (nested) {
         const b = relBox(c);
-        const across = vertical ? c.layoutSizingHorizontal : c.layoutSizingVertical;
-        // A frame that hugs across has no length to fill, and in one that
-        // wraps Figma fills the line, which has no number here. The child
-        // keeps the length it was drawn at.
-        const fill = across === "FILL" && !hugCross && !wrap;
-        if (b)
-          placed.push({
-            child: fill ? { groupId: nested.id, fill } : { groupId: nested.id },
-            box: b,
-          });
+        if (!b) continue;
+        const sizing = vertical ? c.layoutSizingHorizontal : c.layoutSizingVertical;
+        // A frame that hugs across has no length to fill, in one that wraps
+        // Figma fills the line, which has no number here, and a minimum or
+        // maximum size can hold the child off the frame's length. It keeps
+        // the length it was drawn at.
+        const fill = sizing === "FILL" && !hugCross && !wrap && Math.abs(across(b) - inside) < 1;
+        placed.push({
+          child: fill ? { groupId: nested.id, fill } : { groupId: nested.id },
+          box: b,
+        });
         continue;
       }
       const total = subtreeCount.get(c.id) ?? 0;
@@ -267,12 +279,7 @@ export function proposeStacks(
     const length = vertical ? box.height : box.width;
     const main =
       anchor === "start" ? start : anchor === "end" ? start + length : start + length / 2;
-    const padding = {
-      top: px(n.paddingTop ?? 0),
-      right: px(n.paddingRight ?? 0),
-      bottom: px(n.paddingBottom ?? 0),
-      left: px(n.paddingLeft ?? 0),
-    };
+    const line = Math.max(...kids.flatMap((c) => relBox(c) ?? []).map(across));
 
     if (n.counterAxisAlignItems === "BASELINE") {
       warnings.push({
@@ -293,13 +300,20 @@ export function proposeStacks(
       x: px(vertical ? box.x : main),
       y: px(vertical ? main : box.y),
       crossSize: px(vertical ? box.width : box.height),
-      ...(wrap ? { wrap, lineGap: px(n.counterAxisSpacing ?? 0) } : {}),
+      // Figma keeps the line gap equal to the gap until it has its own.
+      ...(wrap ? { wrap, lineGap: px(n.counterAxisSpacing ?? n.itemSpacing ?? 0) } : {}),
       ...(fixedMain ? { mainSize: px(length) } : {}),
       ...(hugCross ? { hugCross } : {}),
       ...(Object.values(padding).some((v) => v > 0) ? { padding } : {}),
       ...(n.clipsContent ? { clip: true } : {}),
       children: placed.map((p) => p.child),
-      frame: { x: px(box.x), y: px(box.y), width: px(box.width), height: px(box.height) },
+      frame: {
+        x: px(box.x),
+        y: px(box.y),
+        width: px(box.width),
+        height: px(box.height),
+        ...(wrap ? { line: px(line) } : {}),
+      },
       sourceNodeId: n.id,
     };
     stackOf.set(n.id, group);

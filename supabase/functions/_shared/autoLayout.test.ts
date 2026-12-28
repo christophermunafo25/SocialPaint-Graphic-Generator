@@ -248,21 +248,21 @@ describe("auto layout imports as stacks (D4)", () => {
     const out = stacksOf(
       pillRow({
         paddingTop: 10,
-        paddingRight: 10,
+        paddingRight: 12,
         paddingBottom: 6,
-        paddingLeft: 10,
+        paddingLeft: 8,
         counterAxisAlignItems: "BASELINE",
-        ...at(113, 97, 514, 70),
+        ...at(115, 97, 514, 70),
       }),
     );
     expect(out.groups[0]).toMatchObject({
       align: "start",
-      x: 113,
+      x: 115,
       y: 97,
       crossSize: 70,
       hugCross: true,
-      padding: { top: 10, right: 10, bottom: 6, left: 10 },
-      frame: { x: 113, y: 97, width: 514, height: 70 },
+      padding: { top: 10, right: 12, bottom: 6, left: 8 },
+      frame: { x: 115, y: 97, width: 514, height: 70 },
     });
     expect(issuesOf(out)).toEqual([
       "this auto layout aligns to the baseline, which imports as top.",
@@ -368,8 +368,10 @@ describe("a frame's own settings (D4, 2026-12-28)", () => {
     ]);
   });
 
-  it("reads a line gap Figma leaves out as none", () => {
-    expect(settings(wrapping({ counterAxisSpacing: undefined })).lineGap).toBe(0);
+  it("reads a line gap Figma leaves out as the gap along the line", () => {
+    const { lineGap } = settings(wrapping({ counterAxisSpacing: undefined, itemSpacing: 9 }));
+    expect(lineGap).toBe(9);
+    expect(settings(wrapping({ counterAxisSpacing: 0, itemSpacing: 9 })).lineGap).toBe(0);
   });
 
   it("never wraps a frame that hugs along it", () => {
@@ -413,13 +415,21 @@ describe("a frame's own settings (D4, 2026-12-28)", () => {
     expect(lines.ref).toEqual({ groupId: lines.inside.id });
   });
 
-  it("says where Figma drew the frame", () => {
-    expect(stacksOf(wrapping()).groups[0].frame).toEqual({
-      x: 123,
-      y: 107,
-      width: 360,
-      height: 120,
-    });
+  it("keeps it too where a maximum width holds it short of the frame", () => {
+    const capped = nestedIn(column(at(123, 40, 900, 106)));
+    expect(capped.ref).toEqual({ groupId: capped.inside.id });
+    expect(capped.inside).toMatchObject({ mainSize: 600 });
+    // The frame's padding is no part of the length it fills.
+    const padded = nestedIn(
+      column({ ...at(103, 40, 640, 106), paddingLeft: 20, paddingRight: 20 }),
+    );
+    expect(padded.ref).toEqual({ groupId: padded.inside.id, fill: true });
+  });
+
+  it("says where Figma drew the frame, and how thick the lines of one that wraps are", () => {
+    const drawn = { x: 123, y: 107, width: 360, height: 120 };
+    expect(stacksOf(wrapping()).groups[0].frame).toEqual({ ...drawn, line: 54 });
+    expect(stacksOf(pillRow()).groups[0].frame).toEqual({ ...drawn, width: 494, height: 54 });
   });
 });
 

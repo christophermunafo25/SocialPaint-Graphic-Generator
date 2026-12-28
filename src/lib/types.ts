@@ -1374,10 +1374,11 @@ export interface ImportedLayoutGroup extends Omit<
 > {
   mode: "stack";
   children: ImportedGroupChild[];
-  /** Where Figma drew the frame, which a length that hugs doesn't say: the
-   * landing fits the settings inside it. Never stored. Absent from a
-   * function deployed before the settings came over. */
-  frame?: { x: number; y: number; width: number; height: number };
+  /** Where Figma drew the frame, which a length that hugs doesn't say, and
+   * how thick the lines of one that wraps are: the landing fits the settings
+   * to it. Never stored. Absent from a function deployed before the settings
+   * came over. */
+  frame?: { x: number; y: number; width: number; height: number; line?: number };
   /** The Figma frame it came from. */
   sourceNodeId: string;
 }

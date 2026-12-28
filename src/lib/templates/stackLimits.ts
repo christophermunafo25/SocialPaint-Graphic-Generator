@@ -128,6 +128,12 @@ export function limitsRaisedByStack(
   }
   if (!candidates.length) return [];
 
+  /** A field's copy at `length`. The design's own copy can be longer than a
+   * limit measured with a margin, and a member may leave it as it is, so the
+   * import measures no text shorter than that. */
+  const sampleAt = (f: TemplateField, length: number) =>
+    limitSample(f, opts.lower ? Math.max(length, ownCopy(f).length) : length);
+
   // Everything else members type into this stack sits at its own limit
   // while the pills are measured.
   const held: FieldValues = {};
@@ -136,7 +142,7 @@ export function limitsRaisedByStack(
     if (f.static || measured.has(f.id)) continue;
     if (f.type !== "text" && f.type !== "multiline") continue;
     const limit = resolveFieldStyle(f, kit).maxLength;
-    if (limit && limit > 0) Object.assign(held, withLineText(f, {}, limitSample(f, limit)));
+    if (limit && limit > 0) Object.assign(held, withLineText(f, {}, sampleAt(f, limit)));
   }
 
   /** The pills at the longest length of their own copy that fits them all at
@@ -151,7 +157,7 @@ export function limitsRaisedByStack(
     const lengthAt = (c: Candidate, length: number) =>
       Math.max(least(c), Math.min(length, most(c)));
     const fitsAt = (length: number) => {
-      const sample = (c: Candidate) => limitSample(c.field, lengthAt(c, length));
+      const sample = (c: Candidate) => sampleAt(c.field, lengthAt(c, length));
       let values = held;
       for (const c of pills) values = withLineText(c.field, values, sample(c));
       return fits(values, sample);

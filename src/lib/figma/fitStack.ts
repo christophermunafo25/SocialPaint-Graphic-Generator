@@ -21,10 +21,11 @@ import { parseGroupChildRef } from "../types";
 import { axisOffset, axisPadOf, type Rect } from "../render/layout";
 import { holdStill, paddingPatch, syncFills, withPatch } from "../templates/stackSizing";
 
-/** A stack to fit: its settings as Figma has them, and the frame it drew. */
+/** A stack to fit: its settings as Figma has them, and the frame it drew,
+ * with the thickness of its lines where it wraps. */
 export interface FrameToFit {
   group: LayoutGroup;
-  frame: Rect;
+  frame: Rect & { line?: number };
 }
 
 /** A stretch of one axis. */
@@ -87,16 +88,16 @@ function linesOf(spans: Span[], wraps: boolean): number[][] {
 
 /** Gives what a fixed frame holds `need` px more of it on one side (less,
  * when negative): the padding gives it in whole pixels, down to none, and
- * the edge moves for the rest. */
+ * the edge moves for the rest, never past the one across from it. */
 function reach(f: Fit, side: "lo" | "hi", need: number): void {
   if (side === "lo") {
     const take = Math.min(f.padLo, Math.round(need));
     f.padLo -= take;
-    f.lo -= need - take;
+    f.lo = Math.min(f.lo - (need - take), f.hi);
   } else {
     const take = Math.min(f.padHi, Math.round(need));
     f.padHi -= take;
-    f.hi += need - take;
+    f.hi = Math.max(f.hi + need - take, f.lo);
   }
 }
 
@@ -223,11 +224,15 @@ export function fitStacks(
       .filter((line) => line.length);
     const align = loose.length ? alignmentOf(loose, g.align) : g.align;
     const boxes = loose.map((line) => lineBox(line, align));
-    const lineGap = spacing(
-      boxes.slice(1).map((b, i) => b.lo - boxes[i].hi),
-      g.lineGap ?? g.gap,
-      boxes.length - 1,
-    );
+    const figmaGap = g.lineGap ?? g.gap;
+    // With one line there is no space to read yet. The next line belongs
+    // where Figma would put it, so what this one paints past Figma's comes
+    // off the gap.
+    const lineSpaces =
+      boxes.length === 1 && frame.line !== undefined
+        ? [figmaGap + frame.line - lengthOf(boxes[0])]
+        : boxes.slice(1).map((b, i) => b.lo - boxes[i].hi);
+    const lineGap = spacing(lineSpaces, figmaGap, Math.max(1, boxes.length - 1));
     const cross = { ...crossFigma };
     if (boxes.length) {
       const block = heldAt(

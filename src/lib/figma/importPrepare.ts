@@ -110,6 +110,25 @@ export function correctCapTrim(
   });
 }
 
+/** The `max` keys the import couldn't hold to, each with the number that
+ * landed. */
+function loweredKeys(fields: TemplateField[], limits: ImportIntentReport["limits"]): ImportIssue[] {
+  const declared = new Map(limits.map((l) => [l.fieldId, l]));
+  return fields.flatMap((field) => {
+    const { max, lines } = declared.get(field.id) ?? {};
+    if (max === undefined || field.static || (field.maxLength ?? max) >= max) return [];
+    const where = lines !== undefined ? `${lines} line${lines === 1 ? "" : "s"} here` : "here";
+    return [
+      {
+        layer: field.label,
+        nodeId: field.sourceNodeId ?? "",
+        issue: `max=${max} doesn't fit ${where}; ${field.maxLength} does.`,
+        severity: "info" as const,
+      },
+    ];
+  });
+}
+
 /** Give every member text field its measured character limit.
  *
  * The limit is the most of the designer's own copy that fits the box at the
@@ -153,7 +172,6 @@ export function measureLimits(
   };
   const declaredById = new Map(opts.limits.map((l) => [l.fieldId, l]));
   const missing = new Set(opts.missingFonts ?? []);
-  const issues: ImportIssue[] = [];
   const out = fields.map((field) => {
     if (!isText(field) || field.static) return field;
     const declared = declaredById.get(field.id);
@@ -170,21 +188,9 @@ export function measureLimits(
       budget = boxLimit(field, style, opts.kit, opts.measure, opts, declared?.lines);
     }
     if (budget < 1) return field;
-    if (declared?.max === undefined) return { ...field, maxLength: budget };
-    if (declared.max <= budget) return { ...field, maxLength: declared.max };
-    const where =
-      declared.lines !== undefined
-        ? `${declared.lines} line${declared.lines === 1 ? "" : "s"} here`
-        : "here";
-    issues.push({
-      layer: field.label,
-      nodeId: field.sourceNodeId ?? "",
-      issue: `max=${declared.max} doesn't fit ${where}; ${budget} does.`,
-      severity: "info",
-    });
-    return { ...field, maxLength: budget };
+    return { ...field, maxLength: Math.min(budget, declared?.max ?? budget) };
   });
-  return { fields: out, issues };
+  return { fields: out, issues: loweredKeys(out, opts.limits) };
 }
 
 /** The colours an import carries that the kit will repaint, said once. Only
@@ -258,22 +264,21 @@ export function prepareImport(
     ...canvas,
     missingFonts: opts.missingFonts,
   });
+  const limits = opts.intent?.limits ?? [];
   const measured = measureLimits(settled.fields, {
-    limits: opts.intent?.limits ?? [],
+    limits,
     kit: opts.kit,
     measure: opts.measure,
     ...canvas,
     missingFonts: opts.missingFonts,
     context: opts.context,
   });
-  const stacked = limitsInStacks(measured.fields, settled.groups, {
-    ...opts,
-    limits: opts.intent?.limits ?? [],
-  });
+  const stacked = limitsInStacks(measured.fields, settled.groups, { ...opts, limits });
   const palette = offPaletteIssue(stacked, opts.kit, opts.layer);
   return {
     fields: stacked,
-    issues: [...settled.issues, ...measured.issues, ...(palette ? [palette] : [])],
+    // A stack can hold less than a layer had room for alone, or more.
+    issues: [...settled.issues, ...loweredKeys(stacked, limits), ...(palette ? [palette] : [])],
     groups: settled.groups,
   };
 }
