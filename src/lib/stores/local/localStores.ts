@@ -95,6 +95,7 @@ const normalizeCompany = (c: Partial<Company> & Company): Company => ({
   ...c,
   timezone: c.timezone ?? browserTimeZone(),
   linkDefaults: c.linkDefaults ?? { allowUploads: true, expiryDays: null, useCap: null },
+  connectedAppsEnabled: c.connectedAppsEnabled ?? false,
 });
 
 interface CompanyPresetRec {

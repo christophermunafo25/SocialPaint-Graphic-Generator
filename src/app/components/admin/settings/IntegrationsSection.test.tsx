@@ -1,7 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthState } from "@/lib/auth/AuthContext";
 import type { Company, IntegrationConnectionInfo } from "@/lib/types";
 import { IntegrationsSection } from "./IntegrationsSection";
@@ -14,7 +14,8 @@ const designImport = vi.hoisted(() => ({
   connect: vi.fn(async () => undefined),
   canvaConnectStart: vi.fn(),
 }));
-vi.mock("@/lib/stores", () => ({ stores: { designImport } }));
+const companies = vi.hoisted(() => ({ update: vi.fn() }));
+vi.mock("@/lib/stores", () => ({ stores: { designImport, companies } }));
 
 const FIGMA: IntegrationConnectionInfo = {
   provider: "figma",
@@ -41,7 +42,87 @@ function renderSection(rows: IntegrationConnectionInfo[]) {
   );
 }
 
+/** The section over a company that changes when `refresh` runs, as the auth
+ * provider's does: it reloads whatever the last save stored. */
+function SectionOverCompany({ start }: { start: boolean | undefined }) {
+  const [company, setCompany] = React.useState({
+    id: "c1",
+    name: "Acme",
+    connectedAppsEnabled: start,
+  } as Company);
+  const refresh = async () => {
+    const [last] = companies.update.mock.results.slice(-1);
+    setCompany((await last.value) as Company);
+  };
+  return (
+    <AuthContext.Provider value={{ company, refresh } as unknown as AuthState}>
+      <SettingsToastProvider>
+        <IntegrationsSection />
+      </SettingsToastProvider>
+    </AuthContext.Provider>
+  );
+}
+
+describe("Claude's switch (0057)", () => {
+  const theSwitch = () =>
+    screen.getByRole<HTMLInputElement>("switch", { name: "Let people connect Claude" });
+  beforeEach(() => {
+    designImport.isConfigured.mockReturnValue(true);
+    companies.update.mockReset();
+    companies.update.mockImplementation(async (id: string, patch: object) => ({
+      id,
+      name: "Acme",
+      ...patch,
+    }));
+  });
+
+  it.each([
+    [undefined, false],
+    [false, false],
+    [true, true],
+  ])("shows the company's value: %s", (start, on) => {
+    render(<SectionOverCompany start={start} />);
+    expect(theSwitch().checked).toBe(on);
+  });
+
+  it("saves the new value, both ways, with nothing to confirm", async () => {
+    render(<SectionOverCompany start={false} />);
+    await userEvent.click(theSwitch());
+    expect(companies.update).toHaveBeenLastCalledWith("c1", { connectedAppsEnabled: true });
+    await waitFor(() => expect(theSwitch().checked).toBe(true));
+    await userEvent.click(theSwitch());
+    expect(companies.update).toHaveBeenLastCalledWith("c1", { connectedAppsEnabled: false });
+    await waitFor(() => expect(theSwitch().checked).toBe(false));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("stays put when a save fails, and says so", async () => {
+    companies.update.mockRejectedValue(new Error("The network dropped."));
+    render(<SectionOverCompany start={false} />);
+    await userEvent.click(theSwitch());
+    expect(await screen.findByText("The network dropped.")).toBeTruthy();
+    expect(theSwitch().checked).toBe(false);
+    expect(theSwitch().disabled).toBe(false);
+  });
+
+  it("comes first, and shows on the dev backend too", async () => {
+    renderSection([FIGMA, CANVA]);
+    await screen.findByRole("heading", { name: /Figma/ });
+    expect(screen.getAllByRole("heading")[0].textContent).toBe("Claude");
+    cleanup();
+    designImport.isConfigured.mockReturnValue(false);
+    renderSection([]);
+    const notice = screen.getByText(/Integrations need the Supabase backend/);
+    const card = screen.getByRole("heading", { name: "Claude" });
+    expect(card.compareDocumentPosition(notice)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
 describe("IntegrationsSection (PHASE-7 §9 D5, D9)", () => {
+  beforeEach(() => {
+    designImport.isConfigured.mockReturnValue(true);
+  });
+
   it("draws each provider's state, as the frame does", async () => {
     renderSection([FIGMA, CANVA]);
     const figma = (await screen.findByRole("heading", { name: /Figma/ })).closest("section")!;
