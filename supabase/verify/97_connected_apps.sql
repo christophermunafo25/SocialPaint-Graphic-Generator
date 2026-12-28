@@ -132,8 +132,32 @@ begin
       update connected_app_grants set user_id = 'aa970000-0000-4000-8000-00000000000b'$q$));
 end $$;
 
+-- Two turns them off while One, the admin's other company, keeps them on.
+update companies set connected_apps_enabled = false
+  where id = 'ca970000-0000-4000-8000-000000000002';
+do $$
+begin
+  perform assert_that('you can''t approve an app for your company that has them off',
+    is_refused($q$
+      insert into connected_app_grants (user_id, client_id, company_id) values
+        ('aa970000-0000-4000-8000-00000000000a', 'another-app', 'ca970000-0000-4000-8000-000000000002')$q$));
+  perform assert_that('or move a connection there',
+    is_refused($q$
+      update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000002'$q$));
+end $$;
+update companies set connected_apps_enabled = true
+  where id = 'ca970000-0000-4000-8000-000000000002';
+
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000b';
 reset request.jwt.claims;
+-- The admin's is the only one so far and the member has none, so a duplicate
+-- key is never what stops this.
+do $$
+begin
+  perform assert_that('you can''t take over someone else''s connection',
+    rows_reached($q$
+      update connected_app_grants set user_id = 'aa970000-0000-4000-8000-00000000000b'$q$) = 0);
+end $$;
 insert into connected_app_grants (user_id, client_id, company_id) values
   ('aa970000-0000-4000-8000-00000000000b', 'claude', 'ca970000-0000-4000-8000-000000000001');
 do $$
