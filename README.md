@@ -103,7 +103,7 @@ src/app/components/           App shell, portal, SchemaRenderer
 src/app/components/builder/   Admin template builder (wizard + canvas editor)
 supabase/migrations/          Schema, RLS, storage policies
 supabase/functions/           Edge Functions (Deno): Figma, invites, public links
-supabase/verify/              Tenant-isolation checks for public links (needs only psql)
+supabase/verify/              Tenant-isolation and policy checks (needs a running Postgres)
 ```
 
 Full details:
@@ -119,7 +119,7 @@ Full details:
 | `npm run dev`              | Start the Vite dev server (set `PORT` to pick a port)                           |
 | `npm run build`            | Production build                                                                |
 | `npm run verify`           | Typecheck (app + Deno), lint, format check, unit tests                          |
-| `./supabase/verify/run.sh` | Tenant-isolation and lifecycle checks for public links, against a real Postgres |
+| `./supabase/verify/run.sh` | Tenant-isolation, policy and lifecycle checks on a real Postgres (CI runs them) |
 
 ## Origins
 
