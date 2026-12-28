@@ -107,6 +107,15 @@ end $$;
 reset role;
 reset request.jwt.claim.sub;
 
+-- While the row is still there: over an empty table, a count of 0 says
+-- nothing about the policy.
+set role anon;
+do $$
+begin
+  perform assert_that('anon reads no billing row', (select count(*) from billing_accounts) = 0);
+end $$;
+reset role;
+
 delete from billing_accounts where id = 'ab900000-0000-4000-8000-00000000000a';
 do $$
 begin

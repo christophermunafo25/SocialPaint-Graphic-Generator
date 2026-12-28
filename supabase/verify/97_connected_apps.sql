@@ -119,6 +119,19 @@ begin
 end $$;
 update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000001';
 
+-- With no filter, the update policy alone decides (22_people.sql says why).
+-- The member has no connection yet, so a duplicate key is never what stops
+-- the hand-over.
+do $$
+begin
+  perform assert_that('you can''t move a connection to a company you aren''t in',
+    is_refused($q$
+      update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000003'$q$));
+  perform assert_that('you can''t hand a connection to someone else',
+    is_refused($q$
+      update connected_app_grants set user_id = 'aa970000-0000-4000-8000-00000000000b'$q$));
+end $$;
+
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000b';
 reset request.jwt.claims;
 insert into connected_app_grants (user_id, client_id, company_id) values
@@ -369,3 +382,25 @@ end $$;
 reset role;
 reset request.jwt.claim.sub;
 reset request.jwt.claims;
+
+\echo ''
+\echo '=== CONNECTED APPS: ANON ==='
+
+-- Both connections are still in the table: removing the member cut theirs off
+-- without deleting it.
+set role anon;
+do $$
+begin
+  perform assert_that('anon reads no connections',
+    (select count(*) from connected_app_grants) = 0);
+  perform assert_that('anon approves no app',
+    is_refused($q$
+      insert into connected_app_grants (user_id, client_id, company_id) values
+        ('aa970000-0000-4000-8000-00000000000a', 'planted', 'ca970000-0000-4000-8000-000000000001')$q$));
+  perform assert_that('anon changes no connection',
+    rows_reached($q$
+      update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000002'$q$) = 0);
+  perform assert_that('anon removes no connection',
+    rows_reached('delete from connected_app_grants') = 0);
+end $$;
+reset role;

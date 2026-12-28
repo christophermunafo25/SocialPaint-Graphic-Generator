@@ -140,6 +140,23 @@ end $$;
 reset role;
 reset request.jwt.claim.sub;
 
+-- The writes carry no filter, for the reason 22_people.sql gives.
+set role anon;
+do $$
+begin
+  perform assert_that('anon reads no canvas preset opt-outs',
+    (select count(*) from company_canvas_presets) = 0);
+  perform assert_that('anon adds no canvas preset opt-out',
+    is_refused($q$
+      insert into company_canvas_presets (company_id, preset_id, enabled) values
+        ('ca100000-0000-4000-8000-00000000000a', 'ig-square-1080x1080', false)$q$));
+  perform assert_that('anon changes no canvas preset opt-out',
+    rows_reached('update company_canvas_presets set enabled = true') = 0);
+  perform assert_that('anon deletes no canvas preset opt-out',
+    rows_reached('delete from company_canvas_presets') = 0);
+end $$;
+reset role;
+
 \echo ''
 \echo '=== NOTIFICATION PREFS: SELF-SCOPED ==='
 
