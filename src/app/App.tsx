@@ -4,6 +4,7 @@ import { SupabaseAuthProvider } from "@/lib/auth/SupabaseAuthProvider";
 import { ProfileProvider } from "@/lib/account/ProfileContext";
 import { stores } from "@/lib/stores";
 import { AuthPage } from "./components/auth/AuthPage";
+import { ConnectAppPage } from "./components/auth/ConnectAppPage";
 import { useRecovering } from "@/lib/auth/recovery";
 import { BrandProvider, useBrand } from "@/lib/brand/BrandContext";
 import { ColorSchemeProvider } from "@/lib/colorScheme";
@@ -19,6 +20,7 @@ import { AppShell } from "./components/AppShell";
 import { Page } from "./components/layout/Page";
 import { DevBackendBanner } from "./components/DevBackendBanner";
 import { ErrorState } from "./components/ErrorState";
+import { LoadingPage } from "./components/LoadingPage";
 import { Toast } from "./components/primitives";
 import { Portal } from "./components/Portal";
 import { TemplateUsePage } from "./components/TemplateUsePage";
@@ -55,6 +57,10 @@ const DevOnboardingPage = import.meta.env.DEV
 /** The sign-in gate without Supabase (/dev/auth, PHASE-8B §9 D8). */
 const DevAuthPage = import.meta.env.DEV
   ? React.lazy(() => import("./dev/DevAuthPage").then((m) => ({ default: m.DevAuthPage })))
+  : null;
+/** The approval page without Supabase (/dev/connect, migration 0057). */
+const DevConnectPage = import.meta.env.DEV
+  ? React.lazy(() => import("./dev/DevConnectPage").then((m) => ({ default: m.DevConnectPage })))
   : null;
 /** One fidelity fixture on a bare page (/dev/render/:fixture, brand-system
  * PHASE-0). The fixtures load through this chunk alone, so a production
@@ -198,6 +204,14 @@ function Screen() {
     );
   }
 
+  if (route.name === "devConnect" && DevConnectPage) {
+    return (
+      <React.Suspense fallback={null}>
+        <DevConnectPage view={route.view} app={route.app} error={route.error} />
+      </React.Suspense>
+    );
+  }
+
   if (route.name === "devRender" && DevRenderPage) {
     return (
       <React.Suspense fallback={null}>
@@ -206,18 +220,7 @@ function Screen() {
     );
   }
 
-  if (loading) {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--surface-page)" }}
-      >
-        <p className="t-body-m" style={{ color: "var(--text-secondary)" }}>
-          Loading…
-        </p>
-      </div>
-    );
-  }
+  if (loading) return <LoadingPage />;
 
   // A failed identity/membership load is an ERROR — never treat it as
   // "signed out" or "no company" (both would point the user at the wrong fix).
@@ -263,6 +266,19 @@ function Screen() {
   // No company for this identity (or "Create company") → onboarding.
   if (!company || route.name === "onboarding") {
     return <Onboarding inApp={!!company} />;
+  }
+
+  // An app asking to connect. After the gates, so a signed-out person signs
+  // in at this same address and lands here, and outside the shell: it is one
+  // question, not a page of the app.
+  if (route.name === "connectApp") {
+    return (
+      <ConnectAppPage
+        key={route.authorizationId}
+        authorizationId={route.authorizationId}
+        company={company}
+      />
+    );
   }
 
   // A member on an admin-only route sees the gallery, with the address left

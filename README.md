@@ -55,12 +55,12 @@ Open the printed localhost URL and the first-run wizard walks you through creati
 
    ```bash
    supabase secrets set ALLOWED_ORIGINS="https://www.socialpaint.ai,https://socialpaint.ai,http://localhost:*"
-   supabase functions deploy figma-status figma-connect figma-import figma-layers figma-styles invite-member template-links canva-auth integration-status template-autobuild template-generate brand-from-website
+   supabase functions deploy figma-status figma-connect figma-import figma-layers figma-styles invite-member template-links canva-auth integration-status template-autobuild template-generate brand-from-website mcp
    ```
 
    The three model-backed functions (`template-generate`, `template-autobuild`, `brand-from-website`) need `supabase secrets set ANTHROPIC_API_KEY=...` (and optionally `ANTHROPIC_MODEL`). They read `template_fields.is_optional` and write `ai_usage_events`, so apply migration `0040` before deploying them, and deploy them before the app.
 
-   The two public-link functions are the only ones that accept a caller with no JWT, which `supabase/config.toml` records per function — do not add a global `verify_jwt = false`. Deploying them reads that file, so no extra flag is needed:
+   The two public-link functions, `billing-webhook` and `mcp` accept a caller with no JWT, which `supabase/config.toml` records per function — do not add a global `verify_jwt = false`. Deploying them reads that file, so no extra flag is needed:
 
    ```bash
    supabase secrets set PUBLIC_LINK_IP_PEPPER="$(openssl rand -hex 32)"
@@ -103,7 +103,7 @@ src/app/components/           App shell, portal, SchemaRenderer
 src/app/components/builder/   Admin template builder (wizard + canvas editor)
 supabase/migrations/          Schema, RLS, storage policies
 supabase/functions/           Edge Functions (Deno): Figma, invites, public links
-supabase/verify/              Tenant-isolation checks for public links (needs only psql)
+supabase/verify/              Tenant-isolation and policy checks (needs a running Postgres)
 ```
 
 Full details:
@@ -119,7 +119,7 @@ Full details:
 | `npm run dev`              | Start the Vite dev server (set `PORT` to pick a port)                           |
 | `npm run build`            | Production build                                                                |
 | `npm run verify`           | Typecheck (app + Deno), lint, format check, unit tests                          |
-| `./supabase/verify/run.sh` | Tenant-isolation and lifecycle checks for public links, against a real Postgres |
+| `./supabase/verify/run.sh` | Tenant-isolation, policy and lifecycle checks on a real Postgres (CI runs them) |
 
 ## Origins
 

@@ -62,6 +62,9 @@ export class SupabaseCompanyStore implements CompanyStore {
         platforms: p.platforms,
       };
     }
+    if (patch.connectedAppsEnabled !== undefined) {
+      row.connected_apps_enabled = patch.connectedAppsEnabled;
+    }
     const { data, error } = await supabase()
       .from("companies")
       .update(row)

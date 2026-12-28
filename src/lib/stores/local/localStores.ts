@@ -29,6 +29,7 @@ import type {
   BrandAssetStore,
   BrandKitStore,
   CompanyStore,
+  ConnectedAppStore,
   DesignImportProvider,
   GenerateCallOptions,
   GenerateProvider,
@@ -95,6 +96,7 @@ const normalizeCompany = (c: Partial<Company> & Company): Company => ({
   ...c,
   timezone: c.timezone ?? browserTimeZone(),
   linkDefaults: c.linkDefaults ?? { allowUploads: true, expiryDays: null, useCap: null },
+  connectedAppsEnabled: c.connectedAppsEnabled ?? false,
 });
 
 interface CompanyPresetRec {
@@ -908,5 +910,19 @@ export class LocalMemberHintStore implements MemberHintStore {
     all[userId] = { ...current, templateChatsStarted: next };
     writeHints(all);
     return next;
+  }
+}
+
+/** Connecting an app needs an OAuth server, which this backend has none of. */
+export class LocalConnectedAppStore implements ConnectedAppStore {
+  private static readonly REASON = "Connecting Claude needs the Supabase backend.";
+  async request(): Promise<never> {
+    throw new Error(LocalConnectedAppStore.REASON);
+  }
+  async approve(): Promise<never> {
+    throw new Error(LocalConnectedAppStore.REASON);
+  }
+  async decline(): Promise<never> {
+    throw new Error(LocalConnectedAppStore.REASON);
   }
 }

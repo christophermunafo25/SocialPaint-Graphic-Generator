@@ -7,7 +7,7 @@ import { ErrorState } from "../../ErrorState";
 import { Badge, Button, SettingsCard, SkeletonLines } from "../../primitives";
 import { FigmaConnectForm } from "./FigmaConnectForm";
 import { ConfirmModal } from "./SettingsConfirm";
-import { DevBackendNotice } from "./settingsShared";
+import { DevBackendNotice, SwitchRow } from "./settingsShared";
 import { useSettingsToast } from "./settingsToast";
 import { markCanvaConnectStarted } from "@/lib/canvaReturn";
 
@@ -19,8 +19,40 @@ const PROVIDER_LABELS: Record<IntegrationConnectionInfo["provider"], string> = {
 const shortDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-/** Settings › Integrations (13:15051): one card per provider, its status
- * pill, who connected it and when, then Connect, or Reconnect and
+/** Whether this company's people may connect Claude to its brand (0057). No
+ * confirm: turning it back on restores every connection. */
+function ClaudeCard() {
+  const { company, refresh } = useAuth();
+  const toast = useSettingsToast();
+  const [busy, setBusy] = useState(false);
+
+  const save = async (connectedAppsEnabled: boolean) => {
+    if (!company) return;
+    setBusy(true);
+    try {
+      await stores.companies.update(company.id, { connectedAppsEnabled });
+      await refresh();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not save that change.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <SettingsCard title="Claude" layout="rows">
+      <SwitchRow
+        label="Let people connect Claude"
+        checked={company?.connectedAppsEnabled ?? false}
+        disabled={busy}
+        onChange={(next) => void save(next)}
+      />
+    </SettingsCard>
+  );
+}
+
+/** Settings › Integrations (13:15051): Claude's switch, then one card per
+ * provider, its status pill, who connected it and when, then Connect, or Reconnect and
  * Disconnect. Disconnect keeps its confirm, where the red lives (PHASE-7
  * §9 D5, D9). Before Disconnect existed, a departed admin's token kept
  * working forever. */
@@ -35,15 +67,17 @@ export function IntegrationsSection() {
   const [connecting, setConnecting] = useState<IntegrationConnectionInfo["provider"] | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // By id: Claude's switch reloads the company, and the cards under it stay.
   const state = useAsync<IntegrationConnectionInfo[]>(
     () =>
       company && configured ? stores.designImport.connectionInfo(company.id) : Promise.resolve([]),
-    [company, configured, version],
+    [company?.id, configured, version],
   );
 
   if (!configured) {
     return (
       <div className="sp-st-section">
+        <ClaudeCard />
         <DevBackendNotice>
           Integrations need the Supabase backend. This dev backend has no Edge Functions to hold a
           token.
@@ -90,6 +124,8 @@ export function IntegrationsSection() {
         onCancel={() => setDisconnecting(null)}
         onConfirm={confirmDisconnect}
       />
+
+      <ClaudeCard />
 
       {state.status === "loading" ? (
         <SkeletonLines lines={3} label="Loading integrations" />

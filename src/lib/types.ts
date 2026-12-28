@@ -25,6 +25,9 @@ export interface Company {
    * (typed or pulled from the site) and Settings → Workspace; read by
    * starter template seeding for the footer URL fields. */
   website?: string;
+  /** Whether this company's people may connect an outside app, such as
+   * Claude, to its brand (migration 0057). Off until an admin turns it on. */
+  connectedAppsEnabled?: boolean;
 }
 
 export interface CompanyLinkDefaults {
@@ -44,6 +47,7 @@ export interface CompanyPatch {
   website?: string;
   /** Onboarding's answers about the workspace (migration 0045). */
   profile?: CompanyProfile;
+  connectedAppsEnabled?: boolean;
 }
 
 /** What onboarding asks about a workspace (PHASE-8B §9 D11). Stored for

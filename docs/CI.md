@@ -1,6 +1,8 @@
 # CI and branch protection
 
-Every pull request and every push to `main` runs `.github/workflows/ci.yml`:
+Every pull request and every push to `main` runs the two jobs in
+`.github/workflows/ci.yml`, side by side. `verify-sql` has its own section
+below. `verify` runs these steps:
 install with a frozen lockfile, the token check (`tokens.css` matches the
 Figma export and no stylesheet redeclares a token), app typecheck (`tsc`),
 edge-function typecheck (`deno check`), lint, format check, tests (two Vitest
@@ -14,6 +16,44 @@ npm run verify
 ```
 
 Requires Node 26 and Deno 2.x (`brew install deno`).
+
+## SQL suite (the `verify-sql` job)
+
+`verify-sql` runs `supabase/verify/run.sh` against an empty Postgres. The
+script applies every migration in order, over stand-ins for Supabase's auth
+and storage schemas, and seeds a few companies. Then it reads and writes as
+the roles a browser gets and checks what comes back: who can see whose rows,
+who may write them, the grants, the cascades, and the use cap on public
+links. It stops at the first migration that does not apply or check that does
+not hold, and the job fails with the reason in the last lines of its log.
+
+A green job means every check in `supabase/verify/` held, not that every
+policy has one. A migration that adds or changes a policy needs its own check
+there, one that signs in as someone from another company and is refused. A new
+file also has to be named in `run.sh`, which does not find files by itself.
+Storage signing, the deployed Edge Functions and the browser export are
+outside its reach, as the top of `run.sh` says.
+
+It runs on Postgres 17 because production does: `supabase link` recorded
+17.6 in `supabase/.temp/postgres-version`. When production moves to a new
+major version, change the image in `ci.yml` to match.
+
+It is not part of `npm run verify`, which needs no database. Run it by hand
+before a pull request that touches `supabase/migrations/` or
+`supabase/verify/`:
+
+```bash
+./supabase/verify/run.sh
+```
+
+It needs a running Postgres 14 or later, with `psql`, `createdb` and `dropdb`
+on the PATH, and reads the usual `PGHOST`, `PGPORT`, `PGUSER` and
+`PGPASSWORD`. It drops and rebuilds a database of its own,
+`socialpaint_verify`, and takes a few seconds.
+
+It is not a required check today; add **`verify-sql`** to the ruleset below if
+it should gate merges. It reports on every pull request, so requiring it never
+leaves one waiting.
 
 ## Render fidelity (separate workflow)
 
@@ -91,6 +131,7 @@ the current mechanism; classic branch protection works the same way):
 5. Enable **Require status checks to pass**.
    - Add check: **`verify`** (the job name in `ci.yml`; it appears in the
      picker after the workflow's first run on GitHub).
+   - Add **`verify-sql`** the same way if the SQL suite should gate merges too.
    - Enable **Require branches to be up to date before merging** so stale
      branches re-run CI against current `main`.
 6. Enable **Block force pushes**. Leave **Restrict deletions** on (default).
@@ -104,4 +145,5 @@ create a branch and open a PR rather than pushing to `main`.
 
 The required check is matched by job name. If the `ci` job's `name: verify` in
 `ci.yml` ever changes, update the ruleset's required check to match or merges
-will block on a check that never reports.
+will block on a check that never reports. The same goes for the `sql` job's
+`name: verify-sql` once it is required.

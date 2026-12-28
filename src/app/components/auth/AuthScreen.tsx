@@ -206,6 +206,6 @@ export function AuthScreen({
 }
 
 /** The busy spinner in the button's icon slot (D10). */
-function SpinningLoader(props: React.ComponentProps<typeof LoaderIcon>) {
+export function SpinningLoader(props: React.ComponentProps<typeof LoaderIcon>) {
   return <LoaderIcon {...props} className={`${props.className ?? ""} sp-auth-spin`} />;
 }

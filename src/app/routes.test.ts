@@ -41,6 +41,8 @@ const TABLE: Array<[url: string, admin: string, member: string]> = [
   ["/brand-studio", "brandStudio", "portal"],
   ["/brand-studio/colors", "brandStudio", "portal"],
   ["/onboarding", "onboarding", "onboarding"],
+  // An app asking to connect asks whoever is signed in.
+  ["/oauth/consent?authorization_id=abc123", "connectApp", "connectApp"],
   ["/settings", "settings/workspace", "settings/account"],
   ["/settings/workspace", "settings/workspace", "settings/account"],
   ["/settings/people", "settings/people", "settings/account"],
