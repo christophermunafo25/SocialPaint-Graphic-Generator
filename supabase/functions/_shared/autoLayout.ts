@@ -1,13 +1,15 @@
 // Figma auto layout as stacks (auto layout program, Phase 2).
 //
 // An auto layout frame already says which layers travel together, in which
-// direction, with what gap and which way they grow. This module reads that
-// from the tree the walk just imported and proposes a stack for every frame
-// D4 lets through (docs/design/auto-layout/PROMPT.md). It proposes; it
-// never measures. The server has no fonts, and a stack places its children
-// by their measured extents, so the browser settles each proposal and keeps
-// it only when nothing moves (src/lib/figma/importGroups.ts). A client
-// that ignores the proposals lands the fields exactly as before.
+// direction, with what gap and which way they grow, and how its own frame
+// behaves: padding, wrapping, Fixed, Hug or Fill on each side, and clipping.
+// This module reads that from the tree the walk just imported and proposes a
+// stack for every frame D4 lets through (docs/design/auto-layout/PROMPT.md).
+// It proposes in Figma's own numbers; it never measures. The server has no
+// fonts, and a stack places its children by their measured extents, so the
+// browser settles each proposal and keeps it only when nothing moves
+// (src/lib/figma/importGroups.ts). A client that ignores the proposals lands
+// the fields exactly as before.
 //
 // Pure: the tree and the walk's fields in, proposals and issues out. The
 // fields are not changed here. D3 (auto width and auto height text in a
@@ -26,10 +28,16 @@ export type ImportedGroupChild =
        * the stack is kept. */
       textSizing?: "free";
     }
-  | { groupId: string };
+  | {
+      groupId: string;
+      /** Fill container across this stack: its length there follows this
+       * stack's. */
+      fill?: true;
+    };
 
 /** A stack an import proposes, in LayoutGroup's terms with its children by
- * Figma node. Mirrors ImportedLayoutGroup in src/lib/types.ts. */
+ * Figma node. Its x, y and crossSize describe the whole frame, padding
+ * included. Mirrors ImportedLayoutGroup in src/lib/types.ts. */
 export interface ImportedLayoutGroup {
   id: string;
   name: string;
@@ -41,9 +49,25 @@ export interface ImportedLayoutGroup {
   x: number;
   y: number;
   crossSize: number;
+  wrap?: boolean;
+  lineGap?: number;
+  mainSize?: number;
+  hugCross?: boolean;
+  padding?: { top: number; right: number; bottom: number; left: number };
+  clip?: boolean;
   children: ImportedGroupChild[];
+  /** Where Figma drew the frame, which a length that hugs doesn't say: the
+   * browser fits the settings inside it. Never stored. */
+  frame?: Box;
   /** The Figma frame it came from. */
   sourceNodeId: string;
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 const STACKABLE = new Set(["FRAME", "COMPONENT", "INSTANCE"]);
@@ -66,9 +90,6 @@ export const paints = (n: FigmaNode): boolean =>
   ) ||
   ((n.strokes ?? []).some((s) => s.visible !== false) && (n.strokeWeight ?? 1) > 0) ||
   (n.effects ?? []).some((e) => e.visible !== false);
-
-const padded = (n: FigmaNode): boolean =>
-  !!(n.paddingLeft || n.paddingRight || n.paddingTop || n.paddingBottom);
 
 /** Whether a node hugs its content along one axis. */
 function hugs(n: FigmaNode, axis: "horizontal" | "vertical"): boolean {
@@ -112,13 +133,6 @@ function hugAnchor(
   if (c === "CENTER") return "center";
   if (c === "RIGHT" || c === "BOTTOM") return "end";
   return "start";
-}
-
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 
 /** The stacks the frame's auto layout proposes, innermost first, and the
@@ -170,13 +184,16 @@ export function proposeStacks(
     if (!box) return;
 
     const direction = n.layoutMode === "HORIZONTAL" ? "horizontal" : "vertical";
+    const vertical = direction === "vertical";
+    const fixedMain = !hugs(n, direction);
+    const hugCross = hugs(n, vertical ? "horizontal" : "vertical");
+    // A stack wraps at a fixed length.
+    const wrap = n.layoutWrap === "WRAP" && fixedMain;
     const failures: string[] = [];
     if (paints(n))
       failures.push(
         "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
       );
-    if (n.layoutWrap === "WRAP")
-      failures.push("this auto layout wraps, so its layers keep fixed positions.");
 
     const placed: Array<{ child: ImportedGroupChild; box: Box }> = [];
     for (const c of kids) {
@@ -192,14 +209,17 @@ export function proposeStacks(
       }
       const nested = stackOf.get(c.id);
       if (nested) {
-        if (padded(c) || !hugs(c, direction)) {
-          failures.push(
-            `${name} has padding or a fixed size, so this auto layout keeps fixed positions.`,
-          );
-          continue;
-        }
         const b = relBox(c);
-        if (b) placed.push({ child: { groupId: nested.id }, box: b });
+        const across = vertical ? c.layoutSizingHorizontal : c.layoutSizingVertical;
+        // A frame that hugs across has no length to fill, and in one that
+        // wraps Figma fills the line, which has no number here. The child
+        // keeps the length it was drawn at.
+        const fill = across === "FILL" && !hugCross && !wrap;
+        if (b)
+          placed.push({
+            child: fill ? { groupId: nested.id, fill } : { groupId: nested.id },
+            box: b,
+          });
         continue;
       }
       const total = subtreeCount.get(c.id) ?? 0;
@@ -236,19 +256,23 @@ export function proposeStacks(
       return;
     }
 
-    const vertical = direction === "vertical";
-    const lead = (b: Box) => (vertical ? b.y : b.x);
-    const trail = (b: Box) => (vertical ? b.y + b.height : b.x + b.width);
-    placed.sort((a, b) => lead(a.box) - lead(b.box));
-    const fixedMain = !hugs(n, direction);
+    // Lines run in Figma's own order, which position along the stack alone
+    // would mix up.
+    if (!wrap) {
+      const lead = (b: Box) => (vertical ? b.y : b.x);
+      placed.sort((a, b) => lead(a.box) - lead(b.box));
+    }
     const anchor = fixedMain ? fromMin(n.primaryAxisAlignItems) : hugAnchor(n, parent, direction);
-    const first = lead(placed[0].box);
-    const last = trail(placed[placed.length - 1].box);
-    const main = anchor === "start" ? first : anchor === "end" ? last : (first + last) / 2;
-    const crossStart = vertical ? box.x + (n.paddingLeft ?? 0) : box.y + (n.paddingTop ?? 0);
-    const crossSize = vertical
-      ? box.width - (n.paddingLeft ?? 0) - (n.paddingRight ?? 0)
-      : box.height - (n.paddingTop ?? 0) - (n.paddingBottom ?? 0);
+    const start = vertical ? box.y : box.x;
+    const length = vertical ? box.height : box.width;
+    const main =
+      anchor === "start" ? start : anchor === "end" ? start + length : start + length / 2;
+    const padding = {
+      top: px(n.paddingTop ?? 0),
+      right: px(n.paddingRight ?? 0),
+      bottom: px(n.paddingBottom ?? 0),
+      left: px(n.paddingLeft ?? 0),
+    };
 
     if (n.counterAxisAlignItems === "BASELINE") {
       warnings.push({
@@ -266,10 +290,16 @@ export function proposeStacks(
       gap: px(n.itemSpacing ?? 0),
       anchor,
       align: fromMin(n.counterAxisAlignItems),
-      x: px(vertical ? crossStart : main),
-      y: px(vertical ? main : crossStart),
-      crossSize: px(Math.max(0, crossSize)),
+      x: px(vertical ? box.x : main),
+      y: px(vertical ? main : box.y),
+      crossSize: px(vertical ? box.width : box.height),
+      ...(wrap ? { wrap, lineGap: px(n.counterAxisSpacing ?? 0) } : {}),
+      ...(fixedMain ? { mainSize: px(length) } : {}),
+      ...(hugCross ? { hugCross } : {}),
+      ...(Object.values(padding).some((v) => v > 0) ? { padding } : {}),
+      ...(n.clipsContent ? { clip: true } : {}),
       children: placed.map((p) => p.child),
+      frame: { x: px(box.x), y: px(box.y), width: px(box.width), height: px(box.height) },
       sourceNodeId: n.id,
     };
     stackOf.set(n.id, group);

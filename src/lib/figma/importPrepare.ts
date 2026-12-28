@@ -266,7 +266,7 @@ export function prepareImport(
     missingFonts: opts.missingFonts,
     context: opts.context,
   });
-  const stacked = raiseStackLimits(measured.fields, settled.groups, {
+  const stacked = limitsInStacks(measured.fields, settled.groups, {
     ...opts,
     limits: opts.intent?.limits ?? [],
   });
@@ -278,10 +278,12 @@ export function prepareImport(
   };
 }
 
-/** The limits the kept stacks lift, innermost first: the pills and Free
- * lines of one stack measured together in it, each capped at its layer's
- * own `max`, the way a stack made in the editor lifts them. */
-function raiseStackLimits(
+/** The limits as the kept stacks hold them, innermost first: the pills and
+ * Free lines of one stack measured together in it, each capped at its
+ * layer's own `max`, the way a stack made in the editor lifts them. The
+ * stacks around it are in place while they are measured, since one that
+ * clips, or sits near the canvas's edge, has a say in how far they grow. */
+function limitsInStacks(
   fields: TemplateField[],
   groups: LayoutGroup[],
   opts: {
@@ -312,11 +314,11 @@ function raiseStackLimits(
     });
     const raised = limitsRaisedByStack(
       scene(placed),
-      scene([...placed, stack]),
+      scene(groups),
       stack,
       opts.kit,
       opts.measure,
-      { ceilings, canMeasure },
+      { ceilings, canMeasure, lower: true },
     );
     current = withRaisedLimits(current, raised);
     placed.push(stack);
