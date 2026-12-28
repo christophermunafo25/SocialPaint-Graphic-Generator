@@ -7,7 +7,7 @@
 --
 -- 30_settings.sql and 40_canva.sql seed their own tenants; this file does
 -- the same so it does not depend on which earlier file cleaned up after
--- itself. assert_that comes from 20_checks.sql.
+-- itself. assert_that and rows_reached come from 20_checks.sql.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -309,6 +309,34 @@ begin
 end $$;
 reset role;
 reset request.jwt.claim.sub;
+
+-- Then they join another company. While they were in none, a policy that let
+-- in anyone with a company would have kept them out as well. They have one
+-- chat in each, so a count of 1 is the new one. Rolled back, so the rows the
+-- later sections count are left as they were.
+begin;
+insert into memberships (user_id, company_id, role) values
+  ('aa300000-0000-4000-8000-00000000000b', 'cb300000-0000-4000-8000-00000000000b', 'member');
+set local role authenticated;
+set local request.jwt.claim.sub = 'aa300000-0000-4000-8000-00000000000b';
+insert into generate_threads (id, company_id, title) values
+  ('9e300000-0000-4000-8000-0000000000b2', 'cb300000-0000-4000-8000-00000000000b',
+   'First week');
+do $$
+begin
+  perform assert_that('someone who left for another company reads only their chat there',
+    (select array_agg(id) from generate_threads)
+      = array['9e300000-0000-4000-8000-0000000000b2'::uuid]);
+  -- Taking the old chat along is the one change to it that WITH CHECK would
+  -- accept: it refuses a chat that stays in the company they left.
+  perform assert_that('someone who left for another company changes only their chat there',
+    rows_reached($q$
+      update generate_threads set company_id = 'cb300000-0000-4000-8000-00000000000b'$q$) = 1);
+  perform assert_that('someone who left for another company deletes only their chat there',
+    rows_reached('delete from generate_threads') = 1);
+end $$;
+rollback;
+
 insert into memberships (user_id, company_id, role) values
   ('aa300000-0000-4000-8000-00000000000b', 'ca300000-0000-4000-8000-00000000000a', 'member');
 set role authenticated;
@@ -336,6 +364,7 @@ begin
   exception when insufficient_privilege then refused := true;
   end;
   perform assert_that('anon cannot insert a chat', refused);
+  perform assert_that('anon deletes no chat', rows_reached('delete from generate_threads') = 0);
 end $$;
 reset role;
 
