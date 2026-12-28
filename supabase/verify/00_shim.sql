@@ -51,16 +51,23 @@ create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets(id),
   name text not null,
-  owner uuid
+  owner uuid,
+  -- One object per name in a bucket, as on Supabase. An upload with upsert
+  -- overwrites through it (insert ... on conflict do update).
+  unique (bucket_id, name)
 );
+-- Supabase's definition: the folders of a path, every segment except the last
+-- (the file name). So an object at a bucket's root has no first folder, and
+-- a policy that reads (storage.foldername(name))[1] gets null for it.
 create function storage.foldername(name text) returns text[]
   language sql immutable as $$
-    select string_to_array(name, '/')
+    select (string_to_array(name, '/'))[1 : array_length(string_to_array(name, '/'), 1) - 1]
   $$;
 -- Supabase ships storage.objects with row level security on, and the client
--- roles reach it through these grants; the policies decide the rest.
+-- roles reach it through these grants; the policies decide the rest. The
+-- service role holds the same grants and bypasses the policies.
 alter table storage.objects enable row level security;
-grant select, insert, update, delete on storage.objects to anon, authenticated;
+grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
 
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
 -- Mirrors the default privileges a real Supabase project applies to tables

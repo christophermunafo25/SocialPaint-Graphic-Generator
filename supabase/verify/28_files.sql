@@ -1,10 +1,11 @@
--- Stored files (0006, 0025, 0056). Every bucket shares one table,
+-- Stored files (0006, 0025, 0039, 0056). Every bucket shares one table,
 -- storage.objects, and the first folder in a file's name says whose it is: a
 -- company's in brand-assets and template-backgrounds, a person's in avatars.
--- A company's files are read by its own people and deleted by its admins, and
--- nothing from outside is written among them. A photo is replaced by the
--- person it belongs to. 95_profile.sql has the rest of the photo rules.
--- Against the real policies, applied from the real migrations.
+-- A company's files are read by its own people, and only its admins add,
+-- replace and delete them. A photo is replaced by the person it belongs to.
+-- 55_storage_writes.sql has the rest of the rules for writing a company's
+-- files, and 95_profile.sql the rest of the photo rules. Against the real
+-- policies, applied from the real migrations.
 --
 -- The policies for one command add up, so the people below are chosen to have
 -- one reason each for what they reach: the admins and the member have no photo
@@ -138,6 +139,24 @@ begin
     is_refused($q$
       update storage.objects
          set name = 'ca280000-0000-4000-8000-00000000000a/planted.png'$q$));
+end $$;
+
+\echo ''
+\echo '=== FILES: A MEMBER ADDS AND REPLACES NONE ==='
+
+set request.jwt.claim.sub = 'aa280000-0000-4000-8000-00000000000b';
+do $$
+begin
+  perform assert_that('a member can''t add a brand file to their company',
+    is_refused($q$
+      insert into storage.objects (bucket_id, name) values
+        ('brand-assets', 'ca280000-0000-4000-8000-00000000000a/planted.png')$q$));
+  perform assert_that('a member can''t add a template background to their company',
+    is_refused($q$
+      insert into storage.objects (bucket_id, name) values
+        ('template-backgrounds', 'ca280000-0000-4000-8000-00000000000a/planted.png')$q$));
+  perform assert_that('a member replaces none of their company''s files and no colleague''s photo',
+    rows_reached('update storage.objects set owner = null') = 0);
 end $$;
 
 \echo ''
