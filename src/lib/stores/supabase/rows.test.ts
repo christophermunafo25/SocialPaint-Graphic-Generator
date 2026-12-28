@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { TemplateField } from "../../types";
 import {
+  COMPANY_COLUMNS,
   fieldToRow,
+  toCompany,
   toTemplate,
   toTemplateField,
+  type CompanyRow,
   type TemplateFieldRow,
   type TemplateRow,
 } from "./rows";
@@ -218,5 +221,30 @@ describe("template row mapping (migration 0048)", () => {
   it("adds no canvasEffects key for a null or missing column", () => {
     expect("canvasEffects" in toTemplate(row)).toBe(false);
     expect("canvasEffects" in toTemplate({ ...row, canvas_effects: null })).toBe(false);
+  });
+});
+
+describe("company row mapping (migration 0057)", () => {
+  const row: CompanyRow = {
+    id: "c1",
+    name: "Acme",
+    slug: "acme",
+    created_at: "",
+    timezone: "UTC",
+    link_default_allow_uploads: true,
+    link_default_expiry_days: null,
+    link_default_use_cap: null,
+    website: null,
+  };
+
+  it("reads whether connected apps are allowed, and off when the column is missing", () => {
+    expect(toCompany({ ...row, connected_apps_enabled: true }).connectedAppsEnabled).toBe(true);
+    expect(toCompany({ ...row, connected_apps_enabled: false }).connectedAppsEnabled).toBe(false);
+    expect(toCompany({ ...row, connected_apps_enabled: null }).connectedAppsEnabled).toBe(false);
+    expect(toCompany(row).connectedAppsEnabled).toBe(false);
+  });
+
+  it("is a column every company read asks for", () => {
+    expect(COMPANY_COLUMNS.split(", ")).toContain("connected_apps_enabled");
   });
 });

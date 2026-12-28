@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  CONNECT_APP_PATH,
   generatePageKey,
   routeState,
   routeToUrl,
@@ -159,6 +161,65 @@ describe("withHistoryState", () => {
     expect(withHistoryState(portal, { savedInPlace: true })).toBe(portal);
     const fresh = urlToRoute("/generate", "");
     expect(withHistoryState(fresh, { savedInPlace: true })).toBe(fresh);
+  });
+});
+
+describe("the approval page's address (0057)", () => {
+  it("keeps its id, so the router's rewrite changes nothing", () => {
+    const url = "/oauth/consent?authorization_id=aBcD-1234_efgh";
+    expect(parse(url)).toEqual({ name: "connectApp", authorizationId: "aBcD-1234_efgh" });
+    expect(routeToUrl(parse(url))).toBe(url);
+  });
+
+  it("drops anything else on the address", () => {
+    expect(routeToUrl(parse("/oauth/consent?authorization_id=abc&next=https://example.com"))).toBe(
+      "/oauth/consent?authorization_id=abc",
+    );
+  });
+
+  it("is still the approval page with no id, which reads as expired there", () => {
+    expect(parse("/oauth/consent")).toEqual({ name: "connectApp", authorizationId: "" });
+  });
+
+  it("answers at that address alone, the one other sites are kept from framing", () => {
+    const { headers } = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    expect(headers).toEqual([
+      {
+        source: CONNECT_APP_PATH,
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+    ]);
+    for (const other of ["/oauth/consent/", "//oauth/consent", "/oauth//consent", "/oauth"]) {
+      expect(urlToRoute(other, "?authorization_id=abc")).toEqual({ name: "portal" });
+    }
+    expect(urlToRoute("/oauth/consent/x", "?authorization_id=abc")).toEqual({ name: "portal" });
+  });
+});
+
+describe("the dev-only /dev/connect route", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("resolves a state in a development build and maps back to its address", () => {
+    vi.stubEnv("DEV", true);
+    const url = "/dev/connect?view=offAdmin&app=local";
+    expect(parse(url)).toEqual({
+      name: "devConnect",
+      view: "offAdmin",
+      app: "local",
+      error: undefined,
+    });
+    expect(routeToUrl(parse(url))).toBe(url);
+    expect(routeToUrl({ name: "devConnect" })).toBe("/dev/connect");
+  });
+
+  it("falls back to the gallery in a production build", () => {
+    vi.stubEnv("DEV", false);
+    expect(urlToRoute("/dev/connect", "?view=ready")).toEqual({ name: "portal" });
   });
 });
 

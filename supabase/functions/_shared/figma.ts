@@ -3,6 +3,7 @@
 // browser client never talks to Figma directly.
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { CONNECTED_APP_REFUSED, isConnectedApp } from "./connectedApp.ts";
 import { HttpError } from "./http.ts";
 
 // URL parsers live in validate.ts (pure, vitest-covered); re-exported here so
@@ -31,6 +32,7 @@ export async function requireRole(
   );
   const { data: userData, error: userErr } = await userClient.auth.getUser();
   if (userErr || !userData.user) return { error: "Not signed in.", status: 401 };
+  if (isConnectedApp(req)) return { error: CONNECTED_APP_REFUSED, status: 403 };
   const { data: membership } = await serviceClient()
     .from("memberships")
     .select("role")

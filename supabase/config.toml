@@ -1,6 +1,6 @@
 # Edge Function deployment settings.
 #
-# This file exists for exactly one reason: three functions must accept a
+# This file exists for exactly one reason: four functions must accept a
 # caller with no JWT. Everything else in supabase/functions authenticates from the
 # caller's token and keeps the CLI's default `verify_jwt = true`, which is why
 # there was no config.toml before this feature.
@@ -24,4 +24,11 @@ verify_jwt = false
 # STRIPE_WEBHOOK_SECRET, is the authentication. See the header comment in
 # supabase/functions/billing-webhook/index.ts.
 [functions.billing-webhook]
+verify_jwt = false
+
+# The MCP server for connected apps, such as Claude. A connection's first
+# request has no token: the 401 that answers it says where to sign in. The
+# function checks every token itself. See the header comment in
+# supabase/functions/mcp/index.ts.
+[functions.mcp]
 verify_jwt = false

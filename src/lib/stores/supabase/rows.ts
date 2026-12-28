@@ -24,6 +24,9 @@ export interface CompanyRow {
   link_default_expiry_days: number | null;
   link_default_use_cap: number | null;
   website: string | null;
+  /** Migration 0057. Optional: a row read before the column exists has no
+   * key. */
+  connected_apps_enabled?: boolean | null;
 }
 
 /** Columns every Company read must select — the auth provider's membership
@@ -31,7 +34,7 @@ export interface CompanyRow {
  * its settings. */
 export const COMPANY_COLUMNS =
   "id, name, slug, created_at, timezone, link_default_allow_uploads, " +
-  "link_default_expiry_days, link_default_use_cap, website";
+  "link_default_expiry_days, link_default_use_cap, website, connected_apps_enabled";
 
 export const toCompany = (r: CompanyRow): Company => ({
   id: r.id,
@@ -45,6 +48,7 @@ export const toCompany = (r: CompanyRow): Company => ({
     useCap: r.link_default_use_cap ?? null,
   },
   website: r.website ?? undefined,
+  connectedAppsEnabled: r.connected_apps_enabled ?? false,
 });
 
 export interface BrandKitRow {

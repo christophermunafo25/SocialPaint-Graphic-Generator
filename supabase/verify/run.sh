@@ -102,7 +102,8 @@ for check in \
   "80_usage_attribution.sql:Usage attribution" \
   "85_onboarding.sql:Onboarding answers" \
   "90_billing.sql:Billing" \
-  "95_profile.sql:Profile"; do
+  "95_profile.sql:Profile" \
+  "97_connected_apps.sql:Connected apps"; do
   file="${check%%:*}"
   label="${check#*:}"
   echo "==> $label checks"

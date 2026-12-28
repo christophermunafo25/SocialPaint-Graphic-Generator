@@ -33,6 +33,12 @@ create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
 
+-- auth.jwt() is every claim, and null when there is no token. A test becomes
+-- a connected app (0057) by putting a client_id in them.
+create function auth.jwt() returns jsonb language sql stable as $$
+  select nullif(current_setting('request.jwt.claims', true), '')::jsonb
+$$;
+
 create schema storage;
 create table storage.buckets (
   id text primary key,

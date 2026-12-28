@@ -135,6 +135,10 @@ export type Route =
    * and Create templates, so a saved link still lands. */
   | { name: "profile" }
   | { name: "studio" }
+  /** An outside app asking to connect (migration 0057): where Supabase's
+   * OAuth server sends the person to approve it. Everyone reaches it, and it
+   * answers at CONNECT_APP_PATH alone. */
+  | { name: "connectApp"; authorizationId: string }
   /** The primitives sheet and the Figma Interaction states table
    * (docs/design/new-look/PHASE-2.md). Development builds only: urlToRoute
    * never returns it when import.meta.env.DEV is false. */
@@ -143,12 +147,21 @@ export type Route =
    * any view or error from the address, for the screenshot run and
    * review. Development builds only, like devUi. */
   | { name: "devAuth"; view?: string; error?: string }
+  /** The approval page without Supabase: any state from the address, and
+   * `app=local` for one asked for by an app on this computer. Development
+   * builds only, like devUi. */
+  | { name: "devConnect"; view?: string; app?: string; error?: string }
   | { name: "devOnboarding"; step?: string }
   /** One fidelity fixture on a bare page (brand-system PHASE-0 Step 2):
    * the render harness drives it through window.__spFidelity. `variant`
    * picks a colourway ("dark" on starter fixtures). Development builds
    * only, like devUi. */
   | { name: "devRender"; fixture: string; variant?: string };
+
+/** The approval page's address, exactly. vercel.json keeps other sites from
+ * framing this address, so a page at any other spelling of it (a trailing
+ * slash, a doubled one) could be framed. */
+export const CONNECT_APP_PATH = "/oauth/consent";
 
 interface NavigateOptions {
   /** Replace the current history entry instead of pushing a new one. The
@@ -245,6 +258,10 @@ export function routeToUrl(route: Route): string {
       return "/profile";
     case "studio":
       return "/studio";
+    case "connectApp": {
+      const id = encodeURIComponent(route.authorizationId);
+      return `${CONNECT_APP_PATH}?authorization_id=${id}`;
+    }
     case "devUi":
       return "/dev/ui";
     case "devAuth": {
@@ -253,6 +270,14 @@ export function routeToUrl(route: Route): string {
       if (route.error) params.set("error", route.error);
       const qs = params.toString();
       return qs ? `/dev/auth?${qs}` : "/dev/auth";
+    }
+    case "devConnect": {
+      const params = new URLSearchParams();
+      if (route.view) params.set("view", route.view);
+      if (route.app) params.set("app", route.app);
+      if (route.error) params.set("error", route.error);
+      const qs = params.toString();
+      return qs ? `/dev/connect?${qs}` : "/dev/connect";
     }
     case "devOnboarding":
       return route.step ? `/dev/onboarding?step=${route.step}` : "/dev/onboarding";
@@ -302,6 +327,9 @@ const parsePlatform = (raw: string | null): PlatformId | undefined =>
  * dead end. */
 export function urlToRoute(pathname: string, search: string): Route {
   const params = new URLSearchParams(search);
+  if (pathname === CONNECT_APP_PATH) {
+    return { name: "connectApp", authorizationId: params.get("authorization_id") ?? "" };
+  }
   const [head, tail, third, fourth] = pathname.split("/").filter(Boolean);
 
   switch (head) {
@@ -423,6 +451,14 @@ export function urlToRoute(pathname: string, search: string): Route {
         return {
           name: "devAuth",
           view: params.get("view") ?? undefined,
+          error: params.get("error") ?? undefined,
+        };
+      }
+      if (import.meta.env.DEV && tail === "connect") {
+        return {
+          name: "devConnect",
+          view: params.get("view") ?? undefined,
+          app: params.get("app") ?? undefined,
           error: params.get("error") ?? undefined,
         };
       }

@@ -20,6 +20,7 @@ import {
   jsonResponder,
   logError,
 } from "../_shared/http.ts";
+import { CONNECTED_APP_REFUSED, isConnectedApp } from "../_shared/connectedApp.ts";
 import { parseBody, requireString } from "../_shared/validate.ts";
 import { serviceClient } from "../_shared/figma.ts";
 import { recordModelUsage, type AnthropicUsage, type UsageKind } from "../_shared/usage.ts";
@@ -360,6 +361,7 @@ Deno.serve(async (req) => {
     );
     const { data: userData, error: userErr } = await userClient.auth.getUser();
     if (userErr || !userData.user) return json({ error: "Not signed in." }, 401);
+    if (isConnectedApp(req)) return json({ error: CONNECTED_APP_REFUSED }, 403);
     if (!checkRateLimit(userData.user.id)) {
       return json({ error: "Too many tries. Wait a few minutes and try again." }, 429);
     }

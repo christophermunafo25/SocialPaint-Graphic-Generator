@@ -144,6 +144,17 @@ const ROUTES = [
   ["auth-reset-sent", "/dev/auth?view=resetSent"],
   ["auth-check-email", "/dev/auth?view=checkEmail"],
   ["auth-new-password", "/dev/auth?view=setPassword"],
+  // The page that approves an outside app, without Supabase (0057).
+  ["connect-ready", "/dev/connect?view=ready"],
+  ["connect-ready-local", "/dev/connect?view=ready&app=local"],
+  ["connect-off-admin", "/dev/connect?view=offAdmin"],
+  ["connect-off-member", "/dev/connect?view=offMember"],
+  ["connect-refused", "/dev/connect?view=refused"],
+  ["connect-expired", "/dev/connect?view=expired"],
+  [
+    "connect-error",
+    `/dev/connect?error=${encodeURIComponent("That didn’t go through. Try again, or start again from Claude.")}`,
+  ],
   ["template-builder", "/template-builder"],
   ["template-builder-list", "/template-builder?view=list"],
   ["new-template", "/template-builder/start"],
