@@ -127,6 +127,8 @@
 .sp-auth-title {
   margin: 0;
   text-align: center;
+  text-wrap: balance; /* a title that names a workspace can take two lines */
+  overflow-wrap: anywhere; /* and that name, or a host, can be one long word */
 }
 .sp-auth-form {
   display: flex;
@@ -182,6 +184,11 @@ a.sp-auth-strong {
 .sp-auth-message {
   margin: 0;
   color: var(--text-secondary);
+  text-align: center;
+}
+.sp-auth-failure {
+  margin: 0;
+  color: var(--feedback-error-text);
   text-align: center;
 }
 .sp-auth-spin {

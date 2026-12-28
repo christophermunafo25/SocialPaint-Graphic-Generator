@@ -21,11 +21,13 @@ import { FigmaImporter } from "./supabase/figmaImporter";
 import { SupabaseGenerateProvider } from "./supabase/generateProvider";
 import { SupabaseGenerateThreadStore } from "./supabase/generateThreadStore";
 import { SupabaseMemberHintStore } from "./supabase/memberHintStore";
+import { SupabaseConnectedAppStore } from "./supabase/connectedAppStore";
 import {
   LocalAccountStore,
   LocalBrandAssetStore,
   LocalBrandKitStore,
   LocalCompanyStore,
+  LocalConnectedAppStore,
   LocalDesignImportProvider,
   LocalGenerateProvider,
   LocalGenerateThreadStore,
@@ -52,6 +54,7 @@ function createStores(): Stores {
       generate: new SupabaseGenerateProvider(),
       generateThreads: new SupabaseGenerateThreadStore(),
       memberHints: new SupabaseMemberHintStore(),
+      connectedApps: new SupabaseConnectedAppStore(),
       backend: "supabase",
     };
   }
@@ -80,6 +83,7 @@ function createStores(): Stores {
     generate: withDevStall(new LocalGenerateProvider(), "generate"),
     generateThreads: withDevStall(new LocalGenerateThreadStore(), "generateThreads"),
     memberHints: withDevStall(new LocalMemberHintStore(), "memberHints"),
+    connectedApps: withDevStall(new LocalConnectedAppStore(), "connectedApps"),
     backend: "local",
   };
 }
