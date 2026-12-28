@@ -1,10 +1,7 @@
 {
   "name": "auto-layout-person",
   "kind": "figma",
-  "source": {
-    "fileKey": "g9zVEfmcW6jSa1hjRtbo1f",
-    "nodeId": "318:6721"
-  },
+  "source": { "fileKey": "g9zVEfmcW6jSa1hjRtbo1f", "nodeId": "318:6721" },
   "goldenFrom": "joined-line-import",
   "values": {
     "first_name": "First Name",
@@ -200,5 +197,7 @@
     "The frame's Person column alone, built as the Auto layout panel builds it: a vertical stack 936 wide holding two wrapping rows that Fill it. The golden is joined-line-import's, Figma's render of the column (318:6820) on the ground's colour; the logo, the photo and the ground stay out of this public repo.",
     "Vertical trim: Figma trims these text layers to cap height (leadingTrim CAP_HEIGHT), which no field property expresses. Each pill is its full line box instead (56 for the name, 52 for the role), set so every baseline lands where Figma's does, and the gaps are Figma's less the difference: 25 between the rows is 6.6, the name's line gap of 16 is -1 and the role's line gap of 10 is -13.",
     "Text widths: Figma sizes an auto width layer to its advances plus the letter spacing between its letters, rounded up to a whole pixel, and a pill measures its advances with letter spacing after every letter. Each pill is up to 1.5px narrower than Figma's layer, and a centered line moves by half the difference."
-  ]
+  ],
+  "baseline": { "chromium": 2.57, "firefox": 2.58, "webkit": 2.79, "webkit18": 2.79 },
+  "blurBaseline": { "chromium": 0.38, "firefox": 0.43, "webkit": 1.35, "webkit18": 1.35 }
 }

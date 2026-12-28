@@ -46,21 +46,8 @@
         "static": true,
         "zIndex": 2,
         "rotation": 15,
-        "cornerRadius": {
-          "tl": 12,
-          "tr": 12,
-          "br": 12,
-          "bl": 12
-        },
-        "effects": [
-          {
-            "type": "dropShadow",
-            "x": 0,
-            "y": 16,
-            "blur": 32,
-            "color": "#00000059"
-          }
-        ]
+        "cornerRadius": { "tl": 12, "tr": 12, "br": 12, "bl": 12 },
+        "effects": [{ "type": "dropShadow", "x": 0, "y": 16, "blur": 32, "color": "#00000059" }]
       },
       {
         "id": "f-a_2",
@@ -76,12 +63,7 @@
         "static": true,
         "zIndex": 2,
         "rotation": -8,
-        "cornerRadius": {
-          "tl": 12,
-          "tr": 12,
-          "br": 12,
-          "bl": 12
-        }
+        "cornerRadius": { "tl": 12, "tr": 12, "br": 12, "bl": 12 }
       },
       {
         "id": "f-a_3",
@@ -96,12 +78,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 12,
-          "tr": 12,
-          "br": 12,
-          "bl": 12
-        }
+        "cornerRadius": { "tl": 12, "tr": 12, "br": 12, "bl": 12 }
       },
       {
         "id": "f-frame_b",
@@ -131,15 +108,7 @@
         "static": true,
         "zIndex": 2,
         "rotation": 20,
-        "effects": [
-          {
-            "type": "dropShadow",
-            "x": 0,
-            "y": 16,
-            "blur": 32,
-            "color": "#00000059"
-          }
-        ]
+        "effects": [{ "type": "dropShadow", "x": 0, "y": 16, "blur": 32, "color": "#00000059" }]
       },
       {
         "id": "f-b_2",
@@ -155,12 +124,7 @@
         "static": true,
         "zIndex": 2,
         "rotation": 45,
-        "cornerRadius": {
-          "tl": 16,
-          "tr": 16,
-          "br": 16,
-          "bl": 16
-        }
+        "cornerRadius": { "tl": 16, "tr": 16, "br": 16, "bl": 16 }
       },
       {
         "id": "f-frame_c",
@@ -204,21 +168,8 @@
         "static": true,
         "zIndex": 2,
         "rotation": 10,
-        "cornerRadius": {
-          "tl": 10,
-          "tr": 10,
-          "br": 10,
-          "bl": 10
-        },
-        "effects": [
-          {
-            "type": "dropShadow",
-            "x": 0,
-            "y": 16,
-            "blur": 32,
-            "color": "#00000059"
-          }
-        ]
+        "cornerRadius": { "tl": 10, "tr": 10, "br": 10, "bl": 10 },
+        "effects": [{ "type": "dropShadow", "x": 0, "y": 16, "blur": 32, "color": "#00000059" }]
       },
       {
         "id": "f-c_2",
@@ -234,12 +185,7 @@
         "static": true,
         "zIndex": 2,
         "rotation": -6,
-        "cornerRadius": {
-          "tl": 10,
-          "tr": 10,
-          "br": 10,
-          "bl": 10
-        }
+        "cornerRadius": { "tl": 10, "tr": 10, "br": 10, "bl": 10 }
       },
       {
         "id": "f-c_3",
@@ -254,12 +200,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 10,
-          "tr": 10,
-          "br": 10,
-          "bl": 10
-        }
+        "cornerRadius": { "tl": 10, "tr": 10, "br": 10, "bl": 10 }
       },
       {
         "id": "f-c_4",
@@ -275,12 +216,7 @@
         "static": true,
         "zIndex": 2,
         "rotation": 3,
-        "cornerRadius": {
-          "tl": 10,
-          "tr": 10,
-          "br": 10,
-          "bl": 10
-        }
+        "cornerRadius": { "tl": 10, "tr": 10, "br": 10, "bl": 10 }
       },
       {
         "id": "f-frame_d",
@@ -309,12 +245,7 @@
         "width": 260,
         "height": 180,
         "rotation": -8,
-        "cornerRadius": {
-          "tl": 12,
-          "tr": 12,
-          "br": 12,
-          "bl": 12
-        },
+        "cornerRadius": { "tl": 12, "tr": 12, "br": 12, "bl": 12 },
         "zIndex": 2
       },
       {
@@ -331,21 +262,9 @@
         "static": true,
         "zIndex": 2,
         "rotation": 6,
-        "cornerRadius": {
-          "tl": 16,
-          "tr": 16,
-          "br": 16,
-          "bl": 16
-        },
+        "cornerRadius": { "tl": 16, "tr": 16, "br": 16, "bl": 16 },
         "effects": [
-          {
-            "type": "innerShadow",
-            "x": 0,
-            "y": 6,
-            "blur": 16,
-            "spread": 2,
-            "color": "#00000080"
-          }
+          { "type": "innerShadow", "x": 0, "y": 6, "blur": 16, "spread": 2, "color": "#00000080" }
         ]
       },
       {
@@ -376,18 +295,8 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 12,
-          "tr": 12,
-          "br": 12,
-          "bl": 12
-        },
-        "effects": [
-          {
-            "type": "layerBlur",
-            "radius": 10
-          }
-        ]
+        "cornerRadius": { "tl": 12, "tr": 12, "br": 12, "bl": 12 },
+        "effects": [{ "type": "layerBlur", "radius": 10 }]
       }
     ],
     "layoutGroups": [
@@ -403,12 +312,7 @@
         "crossSize": 240,
         "direction": "horizontal",
         "mainSize": 600,
-        "padding": {
-          "top": 24,
-          "right": 24,
-          "bottom": 24,
-          "left": 24
-        },
+        "padding": { "top": 24, "right": 24, "bottom": 24, "left": 24 },
         "clip": true,
         "children": ["a_1", "a_2", "a_3"]
       },
@@ -424,12 +328,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 20,
-          "right": 20,
-          "bottom": 20,
-          "left": 20
-        },
+        "padding": { "top": 20, "right": 20, "bottom": 20, "left": 20 },
         "clip": true,
         "children": ["b_1", "b_2"]
       },
@@ -445,12 +344,7 @@
         "crossSize": 1000,
         "direction": "vertical",
         "mainSize": 360,
-        "padding": {
-          "top": 20,
-          "right": 20,
-          "bottom": 20,
-          "left": 20
-        },
+        "padding": { "top": 20, "right": 20, "bottom": 20, "left": 20 },
         "clip": true,
         "children": ["group:clip-c-row", "c_4"]
       },
@@ -466,12 +360,7 @@
         "crossSize": 180,
         "direction": "horizontal",
         "mainSize": 440,
-        "padding": {
-          "top": 16,
-          "right": 16,
-          "bottom": 16,
-          "left": 16
-        },
+        "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 },
         "clip": true,
         "children": ["c_1", "c_2", "c_3"]
       },
@@ -487,12 +376,7 @@
         "crossSize": 200,
         "direction": "horizontal",
         "mainSize": 1000,
-        "padding": {
-          "top": 20,
-          "right": 20,
-          "bottom": 20,
-          "left": 20
-        },
+        "padding": { "top": 20, "right": 20, "bottom": 20, "left": 20 },
         "clip": true,
         "children": ["d_1", "d_2", "d_3", "d_4"]
       }
@@ -500,5 +384,7 @@
   },
   "unsupported": [
     "A stack frame paints nothing, so a shape under each one shows the frame its children clip to. A rotated child and its shadow clip with the rest, as in Figma. At the bottom a clipping row sits inside a clipping column, so its children clip to both frames, and a rotated bar wider than the column clips at the column's edges. The last row cuts a rotated photo, a shape with an inner shadow, a see-through ellipse at 60 opacity and a blurred shape that runs past the frame's end, so the older WebKit engine shows whether each still clips."
-  ]
+  ],
+  "baseline": { "chromium": 0, "firefox": 0.94, "webkit": 0.82, "webkit18": 0.88 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.03, "webkit": 0, "webkit18": 0 }
 }

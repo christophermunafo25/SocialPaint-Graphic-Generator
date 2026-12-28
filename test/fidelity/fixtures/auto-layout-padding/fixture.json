@@ -59,12 +59,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_start_start",
@@ -88,12 +83,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -109,12 +99,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_start_center",
@@ -157,12 +142,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_start_center",
@@ -186,12 +166,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -207,12 +182,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_start_end",
@@ -255,12 +225,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_start_end",
@@ -284,12 +249,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -305,12 +265,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_center_start",
@@ -353,12 +308,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_center_start",
@@ -382,12 +332,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -403,12 +348,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_center_center",
@@ -451,12 +391,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_center_center",
@@ -480,12 +415,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -501,12 +431,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_center_end",
@@ -549,12 +474,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_center_end",
@@ -578,12 +498,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -599,12 +514,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_end_start",
@@ -647,12 +557,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_end_start",
@@ -676,12 +581,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -697,12 +597,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_end_center",
@@ -745,12 +640,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_end_center",
@@ -774,12 +664,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -795,12 +680,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-frame_end_end",
@@ -843,12 +723,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-label_end_end",
@@ -872,12 +747,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -893,12 +763,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       }
     ],
     "layoutGroups": [
@@ -914,12 +779,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_start_start", "label_start_start", "small_start_start"]
       },
       {
@@ -934,12 +794,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_start_center", "label_start_center", "small_start_center"]
       },
       {
@@ -954,12 +809,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_start_end", "label_start_end", "small_start_end"]
       },
       {
@@ -974,12 +824,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_center_start", "label_center_start", "small_center_start"]
       },
       {
@@ -994,12 +839,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_center_center", "label_center_center", "small_center_center"]
       },
       {
@@ -1014,12 +854,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_center_end", "label_center_end", "small_center_end"]
       },
       {
@@ -1034,12 +869,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_end_start", "label_end_start", "small_end_start"]
       },
       {
@@ -1054,12 +884,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_end_center", "label_end_center", "small_end_center"]
       },
       {
@@ -1074,17 +899,14 @@
         "crossSize": 300,
         "direction": "vertical",
         "mainSize": 300,
-        "padding": {
-          "top": 24,
-          "right": 16,
-          "bottom": 40,
-          "left": 32
-        },
+        "padding": { "top": 24, "right": 16, "bottom": 40, "left": 32 },
         "children": ["wide_end_end", "label_end_end", "small_end_end"]
       }
     ]
   },
   "unsupported": [
     "A stack frame paints nothing, so a shape under each one shows its frame (300 by 300) and a lighter one its padded box (top 24, right 16, bottom 40, left 32). Rows hold the content at the top, center and bottom of the fixed length, columns at the left, center and right."
-  ]
+  ],
+  "baseline": { "chromium": 0, "firefox": 0.46, "webkit": 0.5, "webkit18": 0.38 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.59, "webkit": 0.38, "webkit18": 0.13 }
 }

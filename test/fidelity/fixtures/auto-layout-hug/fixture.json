@@ -59,12 +59,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-vb_0",
@@ -79,12 +74,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-vc_0",
@@ -99,12 +89,7 @@
         "colorHex": "#D9A441",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hbox_0",
@@ -133,12 +118,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hb_0",
@@ -153,12 +133,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hc_0",
@@ -182,12 +157,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -231,12 +201,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-vb_1",
@@ -251,12 +216,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-vc_1",
@@ -271,12 +231,7 @@
         "colorHex": "#D9A441",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hbox_1",
@@ -305,12 +260,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hb_1",
@@ -325,12 +275,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hc_1",
@@ -354,12 +299,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -403,12 +343,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-vb_2",
@@ -423,12 +358,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-vc_2",
@@ -443,12 +373,7 @@
         "colorHex": "#D9A441",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hbox_2",
@@ -477,12 +402,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hb_2",
@@ -497,12 +417,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-hc_2",
@@ -526,12 +441,7 @@
         "plateColor": "#2F6F5E",
         "platePaddingX": 14,
         "platePaddingY": 8,
-        "cornerRadius": {
-          "tl": 100,
-          "tr": 100,
-          "br": 100,
-          "bl": 100
-        },
+        "cornerRadius": { "tl": 100, "tr": 100, "br": 100, "bl": 100 },
         "zIndex": 2
       },
       {
@@ -547,12 +457,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-n_b",
@@ -567,12 +472,7 @@
         "colorHex": "#C8553D",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-n_c",
@@ -587,12 +487,7 @@
         "colorHex": "#D9A441",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 6,
-          "tr": 6,
-          "br": 6,
-          "bl": 6
-        }
+        "cornerRadius": { "tl": 6, "tr": 6, "br": 6, "bl": 6 }
       },
       {
         "id": "f-w_0",
@@ -607,12 +502,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 4,
-          "tr": 4,
-          "br": 4,
-          "bl": 4
-        }
+        "cornerRadius": { "tl": 4, "tr": 4, "br": 4, "bl": 4 }
       },
       {
         "id": "f-w_1",
@@ -627,12 +517,7 @@
         "colorHex": "#2F6F5E",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 4,
-          "tr": 4,
-          "br": 4,
-          "bl": 4
-        }
+        "cornerRadius": { "tl": 4, "tr": 4, "br": 4, "bl": 4 }
       },
       {
         "id": "f-w_2",
@@ -647,12 +532,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 4,
-          "tr": 4,
-          "br": 4,
-          "bl": 4
-        }
+        "cornerRadius": { "tl": 4, "tr": 4, "br": 4, "bl": 4 }
       },
       {
         "id": "f-w_3",
@@ -667,12 +547,7 @@
         "colorHex": "#2F6F5E",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 4,
-          "tr": 4,
-          "br": 4,
-          "bl": 4
-        }
+        "cornerRadius": { "tl": 4, "tr": 4, "br": 4, "bl": 4 }
       },
       {
         "id": "f-w_4",
@@ -687,12 +562,7 @@
         "colorHex": "#1F3A5F",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 4,
-          "tr": 4,
-          "br": 4,
-          "bl": 4
-        }
+        "cornerRadius": { "tl": 4, "tr": 4, "br": 4, "bl": 4 }
       },
       {
         "id": "f-w_5",
@@ -707,12 +577,7 @@
         "colorHex": "#2F6F5E",
         "static": true,
         "zIndex": 2,
-        "cornerRadius": {
-          "tl": 4,
-          "tr": 4,
-          "br": 4,
-          "bl": 4
-        }
+        "cornerRadius": { "tl": 4, "tr": 4, "br": 4, "bl": 4 }
       }
     ],
     "layoutGroups": [
@@ -728,12 +593,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "hugCross": true,
-        "padding": {
-          "top": 16,
-          "right": 20,
-          "bottom": 16,
-          "left": 20
-        },
+        "padding": { "top": 16, "right": 20, "bottom": 16, "left": 20 },
         "children": ["va_0", "vb_0", "vc_0"]
       },
       {
@@ -748,12 +608,7 @@
         "crossSize": 200,
         "direction": "horizontal",
         "hugCross": true,
-        "padding": {
-          "top": 20,
-          "right": 16,
-          "bottom": 20,
-          "left": 16
-        },
+        "padding": { "top": 20, "right": 16, "bottom": 20, "left": 16 },
         "children": ["ha_0", "hb_0", "hc_0"]
       },
       {
@@ -768,12 +623,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "hugCross": true,
-        "padding": {
-          "top": 16,
-          "right": 20,
-          "bottom": 16,
-          "left": 20
-        },
+        "padding": { "top": 16, "right": 20, "bottom": 16, "left": 20 },
         "children": ["va_1", "vb_1", "vc_1"]
       },
       {
@@ -788,12 +638,7 @@
         "crossSize": 200,
         "direction": "horizontal",
         "hugCross": true,
-        "padding": {
-          "top": 20,
-          "right": 16,
-          "bottom": 20,
-          "left": 16
-        },
+        "padding": { "top": 20, "right": 16, "bottom": 20, "left": 16 },
         "children": ["ha_1", "hb_1", "hc_1"]
       },
       {
@@ -808,12 +653,7 @@
         "crossSize": 300,
         "direction": "vertical",
         "hugCross": true,
-        "padding": {
-          "top": 16,
-          "right": 20,
-          "bottom": 16,
-          "left": 20
-        },
+        "padding": { "top": 16, "right": 20, "bottom": 16, "left": 20 },
         "children": ["va_2", "vb_2", "vc_2"]
       },
       {
@@ -828,12 +668,7 @@
         "crossSize": 200,
         "direction": "horizontal",
         "hugCross": true,
-        "padding": {
-          "top": 20,
-          "right": 16,
-          "bottom": 20,
-          "left": 16
-        },
+        "padding": { "top": 20, "right": 16, "bottom": 20, "left": 16 },
         "children": ["ha_2", "hb_2", "hc_2"]
       },
       {
@@ -861,12 +696,7 @@
         "crossSize": 120,
         "direction": "horizontal",
         "hugCross": true,
-        "padding": {
-          "top": 12,
-          "right": 12,
-          "bottom": 12,
-          "left": 12
-        },
+        "padding": { "top": 12, "right": 12, "bottom": 12, "left": 12 },
         "children": ["n_a", "n_b", "n_c"]
       },
       {
@@ -890,5 +720,7 @@
   },
   "unsupported": [
     "A stack frame paints nothing. In the top row a dark shape is the 300-wide box each stack keeps (crossSize) and a lighter one the frame that hugs its widest child plus padding, at the box's left, center and right. In the second row the shape is the 200-tall box. The bottom holds a row that hugs across inside a vertical stack, and a wrapping row that hugs its lines."
-  ]
+  ],
+  "baseline": { "chromium": 0, "firefox": 0.22, "webkit": 0.24, "webkit18": 0.21 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.21, "webkit": 0.14, "webkit18": 0.05 }
 }

@@ -1,10 +1,7 @@
 {
   "name": "auto-layout-person-long",
   "kind": "figma",
-  "source": {
-    "fileKey": "g9zVEfmcW6jSa1hjRtbo1f",
-    "nodeId": "381:7930"
-  },
+  "source": { "fileKey": "g9zVEfmcW6jSa1hjRtbo1f", "nodeId": "381:7930" },
   "values": {
     "first_name": "Evangeline",
     "last_name": "Wolstenholme-Barrington",
@@ -199,5 +196,7 @@
     "The same template as auto-layout-person with a name that runs past one line. Its golden is Figma's render of the Person column (381:7965) of a copy of the frame with the longer name, laid on the ground's colour at its render offset, 72 across and 50 down. As in Figma, the column holds its top and grows down, and each line stays centered.",
     "Vertical trim: Figma trims these text layers to cap height (leadingTrim CAP_HEIGHT), which no field property expresses. Each pill is its full line box instead (56 for the name, 52 for the role), set so every baseline lands where Figma's does, and the gaps are Figma's less the difference: 25 between the rows is 6.6, the name's line gap of 16 is -1 and the role's line gap of 10 is -13.",
     "Text widths: Figma sizes an auto width layer to its advances plus the letter spacing between its letters, rounded up to a whole pixel, and a pill measures its advances with letter spacing after every letter. Each pill is up to 1.5px narrower than Figma's layer, and a centered line moves by half the difference."
-  ]
+  ],
+  "baseline": { "chromium": 3.08, "firefox": 3.27, "webkit": 3.75, "webkit18": 3.75 },
+  "blurBaseline": { "chromium": 2, "firefox": 2.74, "webkit": 4.97, "webkit18": 4.97 }
 }
