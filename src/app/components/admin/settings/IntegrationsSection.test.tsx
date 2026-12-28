@@ -105,6 +105,20 @@ describe("Claude's switch (0057)", () => {
     expect(theSwitch().disabled).toBe(false);
   });
 
+  it("leaves the cards under it alone, a token being typed included", async () => {
+    designImport.connectionInfo.mockClear();
+    designImport.connectionInfo.mockResolvedValue([FIGMA, CANVA]);
+    render(<SectionOverCompany start={false} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Reconnect" }));
+    const token = screen.getByLabelText<HTMLInputElement>("Personal access token");
+    await userEvent.type(token, "half-typed");
+    await userEvent.click(theSwitch());
+    await waitFor(() => expect(theSwitch().checked).toBe(true));
+    expect(screen.getByLabelText("Personal access token")).toBe(token);
+    expect(token.value).toBe("half-typed");
+    expect(designImport.connectionInfo).toHaveBeenCalledTimes(1);
+  });
+
   it("comes first, and shows on the dev backend too", async () => {
     renderSection([FIGMA, CANVA]);
     await screen.findByRole("heading", { name: /Figma/ });

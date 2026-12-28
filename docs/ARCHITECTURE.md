@@ -179,8 +179,11 @@ pass-through policies and activated production RLS:
 - **Edge Functions**: every authenticated function calls
   `requireRole(req, companyId, …)` — callers must be a member (status,
   generate) or admin (connect/import/styles/invite/links) of the company
-  they name. The two public-link functions are the exceptions and are
-  described below, as `mcp` is under Connected apps.
+  they name. `brand-from-website` (no company exists yet) and `billing`
+  check the person themselves. The two public-link functions,
+  `billing-webhook` and `mcp` take requests without a token, for the reasons
+  `supabase/config.toml` gives; the public-link functions and `mcp` are
+  described below.
 
 Dashboard checklist (Authentication → URL Configuration): set the Site URL to
 the production domain and add `http://localhost:5199` + the Vercel URL to
@@ -201,16 +204,21 @@ templates) and changes nothing, even when the person is an admin.
   true for it; and restrictive policies cover the rows and files a person
   owns whatever the company. It is all checked on every request, so turning
   the switch off (Settings, Integrations) or removing the person cuts the
-  app off at once. A new policy has to go through one of those functions, or
-  ask `is_connected_app()` itself: `src/lib/connectedApps/policies.test.ts`
-  fails otherwise.
+  app off from the company at once.
+- **What a change must keep.** A new policy has to go through one of those
+  functions, or ask `is_connected_app()` itself.
+  `src/lib/connectedApps/policies.test.ts` is a first check, not proof: it
+  looks for a policy that names none of them, and can't see one that names
+  one and lets a person's own rows in beside it. A security definer SQL
+  function that writes has to ask `is_connected_app()`, as
+  `create_company_with_admin` does. A custom access token hook, if one is
+  ever added, has to keep `client_id`.
 - **Server functions refuse one.** They act with the service role, which the
-  rule above doesn't reach. `requireRole` refuses for most of them, and
-  `billing` and `brand-from-website`, which check the person themselves,
-  call `isConnectedApp` (`_shared/connectedApp.ts`). A new function that
-  calls `auth.getUser()` has to as well, because `getUser` accepts these
-  tokens. A security definer SQL function that writes has to ask
-  `is_connected_app()`, as `create_company_with_admin` does.
+  rule above doesn't reach, and `auth.getUser()` accepts an app's token.
+  `requireRole` refuses it for most of them; `billing` and
+  `brand-from-website` call `isConnectedApp` (`_shared/connectedApp.ts`)
+  themselves. `_shared/connectedAppGuards.test.ts` fails when a function
+  does neither.
 - **`mcp` is the one function made for them.** One address serves every
   company, and its two tools, `get_brand` and `list_templates`, only read.
   It has no service-role client, on purpose: every read runs as the
@@ -220,7 +228,10 @@ templates) and changes nothing, even when the person is an admin.
   register under any name, so `src/lib/connectedApps/host.ts` goes by the
   address the answer is sent to: Claude's own hosts, or an app on this
   computer, and nothing else. `vercel.json` keeps other sites from framing
-  the page.
+  the page. Supabase remembers an approval, so the same registration asking
+  again goes straight through and keeps its company. Claude registers anew
+  on every fresh connection, so disconnecting and connecting again is how
+  someone moves it to another workspace.
 
 Dashboard checklist for connected apps. The OAuth Server comes last: once it
 is on, any app can ask a customer for access, so 0057, every function and the

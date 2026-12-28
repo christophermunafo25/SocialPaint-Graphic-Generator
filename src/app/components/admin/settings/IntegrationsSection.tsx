@@ -67,10 +67,11 @@ export function IntegrationsSection() {
   const [connecting, setConnecting] = useState<IntegrationConnectionInfo["provider"] | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // By id: Claude's switch reloads the company, and the cards under it stay.
   const state = useAsync<IntegrationConnectionInfo[]>(
     () =>
       company && configured ? stores.designImport.connectionInfo(company.id) : Promise.resolve([]),
-    [company, configured, version],
+    [company?.id, configured, version],
   );
 
   if (!configured) {
