@@ -180,11 +180,62 @@ pass-through policies and activated production RLS:
   `requireRole(req, companyId, …)` — callers must be a member (status,
   generate) or admin (connect/import/styles/invite/links) of the company
   they name. The two public-link functions are the exceptions and are
-  described below.
+  described below, as `mcp` is under Connected apps.
 
 Dashboard checklist (Authentication → URL Configuration): set the Site URL to
 the production domain and add `http://localhost:5199` + the Vercel URL to
 additional redirect URLs so confirmation/invite/reset links land correctly.
+
+### Connected apps (0057)
+
+A connected app is an outside app, such as Claude, that a person signs in to
+with their SocialPaint account through Supabase's OAuth server. It reads one
+company the way a member does (its brand, its files and its published
+templates) and changes nothing, even when the person is an admin.
+
+- **The rule lives in the database.** An app's token carries a `client_id`
+  claim and otherwise has the person's full rights. So
+  `current_company_ids()` gives it only the company in
+  `connected_app_grants` (one per person and app), and only while that
+  company's `connected_apps_enabled` is on; `is_company_admin()` is never
+  true for it; and restrictive policies cover the rows and files a person
+  owns whatever the company. It is all checked on every request, so turning
+  the switch off (Settings, Integrations) or removing the person cuts the
+  app off at once. A new policy has to go through one of those functions, or
+  ask `is_connected_app()` itself: `src/lib/connectedApps/policies.test.ts`
+  fails otherwise.
+- **Server functions refuse one.** They act with the service role, which the
+  rule above doesn't reach. `requireRole` refuses for most of them, and
+  `billing` and `brand-from-website`, which check the person themselves,
+  call `isConnectedApp` (`_shared/connectedApp.ts`). A new function that
+  calls `auth.getUser()` has to as well, because `getUser` accepts these
+  tokens. A security definer SQL function that writes has to ask
+  `is_connected_app()`, as `create_company_with_admin` does.
+- **`mcp` is the one function made for them.** One address serves every
+  company, and its two tools, `get_brand` and `list_templates`, only read.
+  It has no service-role client, on purpose: every read runs as the
+  signed-in person, under the rule above.
+- **Only a person can approve one**, on `/oauth/consent`
+  (`auth/ConnectAppPage.tsx`), for the workspace they have open. Any app can
+  register under any name, so `src/lib/connectedApps/host.ts` goes by the
+  address the answer is sent to: Claude's own hosts, or an app on this
+  computer, and nothing else. `vercel.json` keeps other sites from framing
+  the page.
+
+Dashboard checklist for connected apps. The OAuth Server comes last: once it
+is on, any app can ask a customer for access, so 0057, every function and the
+app with the approval page have to be live first.
+
+1. Authentication → URL Configuration: the Site URL is the app's address.
+   Supabase adds the authorization path to it.
+2. The project has a publishable key, and its current signing key is ES256.
+   `mcp` checks each token against the project's public keys.
+3. Auth is v2.198.0 or later: `GET /auth/v1/health` with the publishable key
+   as `apikey` gives the version. Before that release Supabase's own account
+   endpoints took an app's token, so an app could have changed the person's
+   password or approved another app.
+4. Authentication → OAuth Server: turn it on, set the authorization path to
+   `/oauth/consent`, and allow dynamic client registration.
 
 ## Public template links
 
@@ -503,8 +554,8 @@ behind. The person's name goes to `users.name` and their role to
 
 The in-app "Create company" path runs the same flow from Your team. The
 flow's side effects sit behind `OnboardingServices`, so `/dev/onboarding`
-(and `/dev/auth` for the gate) render every step without a backend for the
-screenshot run.
+(and `/dev/auth` for the gate, `/dev/connect` for approving a connected app)
+render every step without a backend for the screenshot run.
 
 Everything set in onboarding is editable later in Brand Studio.
 
