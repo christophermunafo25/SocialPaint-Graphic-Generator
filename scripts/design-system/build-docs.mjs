@@ -59,7 +59,7 @@ function entry(c, file) {
   const lines = [`<a id="${anchor(c.name)}"></a>`, "", `### ${c.name}`, ""];
   const meta = [
     `**${c.status}**`,
-    c.figma.node ? `Figma \`${c.figma.node}\`` : "Figma: Atoms page, Logo frame",
+    c.figma.node ? `Figma \`${c.figma.node}\`` : (c.figma.note ?? "Figma: Atoms page, Logo frame"),
     c.code.component === "—"
       ? "Code: none yet"
       : `Code \`${c.code.component}\`${c.code.file ? ` in \`${c.code.file}\`` : ""}`,

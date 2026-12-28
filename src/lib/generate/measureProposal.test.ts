@@ -197,6 +197,67 @@ describe("grouped fields", () => {
   });
 });
 
+describe("stacks from the auto layout panel", () => {
+  // Nine words wrap to three 40px lines (120px) in a 400px column.
+  const story = () => mkField({ fieldKey: "story", type: "multiline", height: 400 });
+  const column = (over: Partial<LayoutGroup> = {}) =>
+    mkGroup({ children: ["story"], mainSize: 100, ...over });
+
+  it("calls copy a stack cuts off too long, with a budget that fits its frame", () => {
+    const value = words(9);
+    const out = measureProposal(
+      schema([story()], [column({ clip: true })]),
+      { story: value },
+      null,
+      measure,
+    );
+    expect(out.fields[0].fit).toBe("overflows");
+    expect(out.fields[0].characterBudget).toBeGreaterThan(0);
+    expect(out.fields[0].characterBudget).toBeLessThan(value.length);
+  });
+
+  it("lets the same copy run past a frame that does not clip, while it stays on the canvas", () => {
+    const out = measureProposal(schema([story()], [column()]), { story: words(9) }, null, measure);
+    expect(out.fields[0].fit).toBe("fits");
+  });
+
+  it("lets a clipping row crop a photo beside copy that fits", () => {
+    const photo = mkField({ fieldKey: "photo", type: "image", width: 400, height: 500 });
+    const row = mkGroup({
+      direction: "horizontal",
+      align: "center",
+      y: 400,
+      crossSize: 200,
+      children: ["photo", "headline"],
+      clip: true,
+    });
+    const fields = [photo, mkField({ fieldKey: "headline" })];
+    const out = measureProposal(schema(fields, [row]), { headline: "Hi" }, null, measure);
+    expect(out.ok).toBe(true);
+    expect(out.fields[0]).toMatchObject({ fieldKey: "headline", fit: "fits" });
+  });
+
+  it("counts fixed text the copy pushes further out, not what the design cuts", () => {
+    // Fixed text 400 wide after the headline, in a 300 frame: as designed,
+    // after the 100 wide placeholder "Field", the frame cuts 224 of it.
+    const deco = mkField({ fieldKey: "deco", static: true, staticValue: "x".repeat(20) });
+    const row = mkGroup({
+      direction: "horizontal",
+      children: ["headline", "deco"],
+      mainSize: 300,
+      clip: true,
+    });
+    const fields = [mkField({ fieldKey: "headline" }), deco];
+    const at = (headline: string) =>
+      measureProposal(schema(fields, [row]), { headline }, null, measure).fields[0];
+    expect(at("Hi").fit).toBe("fits");
+    const pushed = at("Hello there");
+    expect(pushed.fit).toBe("overflows");
+    expect(pushed.characterBudget).toBeGreaterThan(0);
+    expect(pushed.characterBudget).toBeLessThan("Hello there".length);
+  });
+});
+
 describe("coverage boundaries", () => {
   it("measures only filled, member-editable text fields", () => {
     const out = measureProposal(

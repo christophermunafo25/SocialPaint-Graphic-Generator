@@ -153,6 +153,32 @@ describe("reflowTemplate — layout groups", () => {
     expect(out.fields[0].height).toBe(160);
   });
 
+  it("scales padding, the line gap and a fixed length by the uniform factor", () => {
+    const d = draft({
+      fields: [field()],
+      layoutGroups: [
+        group({
+          mainSize: 300,
+          wrap: true,
+          lineGap: 9,
+          padding: { top: 6, right: 12, bottom: 6, left: 12 },
+        }),
+      ],
+    });
+    const { draft: out } = reflowTemplate(d, { width: 2160, height: 1920 }); // u = 16/9
+    const g = out.layoutGroups![0];
+    const u = 16 / 9;
+    expect(g.mainSize).toBe(Math.round(300 * u));
+    expect(g.lineGap).toBe(Math.round(9 * u));
+    expect(g.padding).toEqual({
+      top: Math.round(6 * u),
+      right: Math.round(12 * u),
+      bottom: Math.round(6 * u),
+      left: Math.round(12 * u),
+    });
+    expect(g.wrap).toBe(true);
+  });
+
   it("reflows free-group children individually, like ungrouped fields", () => {
     const d = draft({
       fields: [field({ x: 720, y: 900 })],

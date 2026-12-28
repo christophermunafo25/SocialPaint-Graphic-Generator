@@ -133,6 +133,23 @@ describe("limitsRaisedByStack", () => {
     ]);
   });
 
+  it("holds the pills of a row that clips to its own width", () => {
+    const fields = landed([fullTime, where]);
+    const before = { fields, ...CANVAS };
+    // Fixed at 600 and clipping: two plates of n letters (16 each), their
+    // 130 of padding and the 12 between them fit while n is 14, and the
+    // limit backs off a tenth from there.
+    const clipped: LayoutGroup = { ...row, mainSize: 600, clip: true };
+    const raised = limitsRaisedByStack(
+      before,
+      { ...before, layoutGroups: [clipped] },
+      clipped,
+      null,
+      measure,
+    );
+    expect(raised).toEqual([{ fieldId: "type", label: "Type", from: 9, to: 12 }]);
+  });
+
   it("leaves room for what else members type into the row", () => {
     // A note beside the pill, with a limit somebody chose: the pill's new
     // limit is measured with the note at its own.

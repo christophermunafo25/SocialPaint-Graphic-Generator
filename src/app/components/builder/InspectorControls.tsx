@@ -155,6 +155,8 @@ export function SegmentedIconGroup<T extends string>({
     label?: string;
     title?: string;
     active?: boolean;
+    /** This option alone can't be picked. */
+    disabled?: boolean;
   }>;
   value?: T | null;
   ariaLabel: string;
@@ -177,7 +179,7 @@ export function SegmentedIconGroup<T extends string>({
   }
   return (
     <div className="sp-insp-icons" role="group" aria-label={ariaLabel}>
-      {options.map(({ key, Icon, label, title, active }) => {
+      {options.map(({ key, Icon, label, title, active, disabled: off }) => {
         const on = active ?? (value != null ? value === key : undefined);
         const name = title ?? label ?? key;
         return (
@@ -188,7 +190,7 @@ export function SegmentedIconGroup<T extends string>({
             icon={Icon ?? (() => null)}
             label={name}
             title={name}
-            disabled={disabled}
+            disabled={disabled || off}
             aria-pressed={on}
             selected={Boolean(on)}
             onClick={() => onSelect(key)}

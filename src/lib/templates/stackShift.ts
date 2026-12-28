@@ -123,11 +123,13 @@ function inferDirection(extents: Rect[]): LayoutGroup["direction"] {
  * stack would place. */
 export function deriveStackProps(
   members: Array<{ ref: string; ext: MemberExtents }>,
+  /** Flow's choice, where the panel names one; otherwise inferred. */
+  forced?: LayoutGroup["direction"],
 ): Pick<
   LayoutGroup,
   "direction" | "gap" | "anchor" | "align" | "x" | "y" | "crossSize" | "children"
 > {
-  const direction = inferDirection(members.map((m) => m.ext.h));
+  const direction = forced ?? inferDirection(members.map((m) => m.ext.h));
   const vertical = direction === "vertical";
   const picked = members.map((m) => ({ ref: m.ref, extent: vertical ? m.ext.v : m.ext.h }));
   const mainPos = (e: Rect) => (vertical ? e.y : e.x);
@@ -244,12 +246,12 @@ export function conversionShift(
 export const STACK_ASK_PX = 2;
 
 /** Whether a move that far is one the builder asks about before it makes
- * it. Shift A and the Auto layout switch both ask through this. */
+ * it. Shift A and Flow in the Auto layout panel both ask through this. */
 export const asksBeforeStacking = (shiftPx: number): boolean => shiftPx > STACK_ASK_PX;
 
 /** How far making a selection a stack would move what it holds: the same
- * exact simulation the Auto layout switch runs for a plain group, for a
- * stack that is not in the template yet. Like that switch it lays the
+ * exact simulation Flow in the Auto layout panel runs for a plain group, for a
+ * stack that is not in the template yet. Like Flow, it lays the
  * template out at rest, with no member values, which is what the extents a
  * stack is derived from are measured on. */
 export function newStackShift(

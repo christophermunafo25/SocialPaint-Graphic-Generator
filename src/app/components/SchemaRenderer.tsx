@@ -48,6 +48,7 @@ import {
 } from "@/lib/render/effects";
 import { NOISE_TILE_CELLS, noiseLayerCss, noiseTileDataUrl } from "@/lib/render/noise";
 import { readVector } from "@/lib/render/vector";
+import { clipPathFor } from "@/lib/render/clip";
 import { imageRectStyle, readImageRect } from "@/lib/render/imageRect";
 import type { CornerRadius, FieldEffect } from "@/lib/types";
 
@@ -353,6 +354,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
                   brandKit={brandKit}
                   templateId={schema.id}
                   rect={layout.fieldRects.get(field.id)}
+                  clip={layout.clipRects.get(field.id)}
                   fontSize={layout.fontSizes.get(field.id)}
                   text={layout.texts.get(field.id)}
                 />
@@ -396,7 +398,7 @@ function resolveColor(
   return colorHex ?? DEFAULT_FILL_HEX;
 }
 
-function boxStyle(field: TemplateField, rect?: Rect): React.CSSProperties {
+function boxStyle(field: TemplateField, rect?: Rect, clip?: Rect): React.CSSProperties {
   // Positioning ONLY — appearance (including opacity) lives on the content,
   // so the builder can host content inside its own screen-space boxes.
   //
@@ -423,6 +425,9 @@ function boxStyle(field: TemplateField, rect?: Rect): React.CSSProperties {
     // nothing. Here it mixes with everything below it on the canvas, which
     // isolates itself so nothing outside the graphic joins in.
     mixBlendMode: blendModeCss(field.blendMode),
+    // Clip content: a stack that clips keeps this box's painting, shadows
+    // and all, inside its frame.
+    clipPath: rect && clip ? clipPathFor(rect, clip, field.rotation ?? 0) : undefined,
   };
 }
 
@@ -503,6 +508,9 @@ interface FieldBoxProps {
   /** Display rect from the layout pass (top-left space). Absent → the
    * field's authored geometry, exactly as before the pass existed. */
   rect?: Rect;
+  /** The frame a clipping stack keeps this field inside, from the layout
+   * pass (top-left space). Absent → the field paints whole. */
+  clip?: Rect;
   /** Text size from the layout pass (reflects shrinkToFit). Absent → the
    * field computes its own, renderer-identical. */
   fontSize?: number;
@@ -522,12 +530,13 @@ export function FieldBox({
   value,
   brandKit,
   rect,
+  clip,
   fontSize,
   text,
   templateId,
 }: FieldBoxProps & { templateId?: string }) {
   return (
-    <div style={boxStyle(field, rect)}>
+    <div style={boxStyle(field, rect, clip)}>
       <ErrorBoundary
         level="field"
         context={{ fieldId: field.id, fieldType: field.type, templateId }}

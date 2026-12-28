@@ -524,6 +524,31 @@ export function duplicateFields(
   });
 }
 
+/** True when a key lands on a focused control (a button, a link, a radio
+ * and the like), whose Enter is its own. */
+export function isControlTarget(e: KeyboardEvent): boolean {
+  return e.target instanceof Element && Boolean(e.target.closest(CONTROL_SELECTOR));
+}
+const CONTROL_SELECTOR = [
+  "button",
+  "a[href]",
+  "summary",
+  ...[
+    "button",
+    "link",
+    "radio",
+    "checkbox",
+    "switch",
+    "tab",
+    "menuitem",
+    "option",
+    "slider",
+    "spinbutton",
+    "combobox",
+    "treeitem",
+  ].map((role) => `[role="${role}"]`),
+].join(", ");
+
 /** True when a keyboard event originates from a typing context — shortcuts
  * must never fire while the admin is typing in an input. */
 export function isTypingTarget(e: KeyboardEvent): boolean {

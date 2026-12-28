@@ -253,6 +253,43 @@ describe("ungroup", () => {
     const after = layoutOf(fields, groups);
     expect(after.fieldRects.get(b.id)!.y).toBe(layout.fieldRects.get(b.id)!.y);
   });
+
+  it("hands a nested group's children to the group around it, in its place", () => {
+    const a = mkField({ fieldKey: "a", placeholder: "aa" });
+    const b = mkField({ fieldKey: "b", placeholder: "bb" });
+    const c = mkField({ fieldKey: "c", placeholder: "cc" });
+    const row: LayoutGroup = {
+      id: "row",
+      name: "Row",
+      direction: "horizontal",
+      gap: 8,
+      anchor: "start",
+      align: "start",
+      x: 0,
+      y: 0,
+      crossSize: 60,
+      children: ["a", "b"],
+    };
+    const outer: LayoutGroup = {
+      id: "outer",
+      name: "Outer",
+      direction: "vertical",
+      gap: 24,
+      anchor: "start",
+      align: "start",
+      x: 200,
+      y: 300,
+      crossSize: 400,
+      children: ["group:row", "c"],
+      fill: ["group:row"],
+    };
+    const layout = layoutOf([a, b, c], [row, outer]);
+    const { fields, groups } = ungroup(row, [a, b, c], [row, outer], layout);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].children).toEqual(["a", "b", "c"]);
+    expect(groups[0].fill).toBeUndefined();
+    expect(fields.find((f) => f.fieldKey === "a")).toMatchObject({ x: 200, y: 300 });
+  });
 });
 
 describe("reference maintenance", () => {
@@ -280,6 +317,28 @@ describe("reference maintenance", () => {
   it("follows fieldKey renames", () => {
     const out = renameKeyInGroups([base], "a", "headline")!;
     expect(out[0].children).toEqual(["headline", "b"]);
+  });
+
+  it("drops refs to groups already removed, and Fill follows the children", () => {
+    const parent: LayoutGroup = {
+      ...base,
+      id: "p",
+      children: ["group:g1", "group:gone", "c"],
+      fill: ["group:g1", "group:gone"],
+    };
+    const out = stripFieldsFromGroups([base, parent], [])!;
+    const p = out.find((g) => g.id === "p")!;
+    expect(p.children).toEqual(["group:g1", "c"]);
+    expect(p.fill).toEqual(["group:g1"]);
+    const emptied = stripFieldsFromGroups([base, parent], ["a", "b"])!;
+    const p2 = emptied.find((g) => g.id === "p")!;
+    expect(p2.children).toEqual(["c"]);
+    expect(p2).not.toHaveProperty("fill");
+  });
+
+  it("follows a fieldKey rename into Fill", () => {
+    const out = renameKeyInGroups([{ ...base, fill: ["a"] }], "a", "headline")!;
+    expect(out[0].fill).toEqual(["headline"]);
   });
 
   it("expands group selections to member fields and nested group ids", () => {
@@ -609,7 +668,7 @@ describe("adding auto layout to a selection", () => {
       expect(shapes.shift).toBeCloseTo(0, 6);
     });
 
-    it("is measured the same way by the Auto layout switch", () => {
+    it("is measured the same way by Flow in the Auto layout panel", () => {
       const fields = [line("a", 100), line("b", 520, { rotation: 90 }), line("c", 940)];
       const free = deriveFreeGroup({
         fields,

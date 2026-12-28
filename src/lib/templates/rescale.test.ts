@@ -181,6 +181,34 @@ describe("rescaleTemplate — layout groups", () => {
     expect(hz.children).toEqual(["group:g1"]);
   });
 
+  it("scales padding, the line gap and a fixed length, and keeps Fill exact", () => {
+    // 1080×1080 → 1620×1080: sx = 1.5, sy = 1.
+    const draft = baseDraft({
+      fields: [baseField()],
+      layoutGroups: [
+        group({ id: "c", direction: "horizontal", mainSize: 303, wrap: true, lineGap: 7 }),
+        group({
+          id: "p",
+          crossSize: 333,
+          padding: { top: 10, right: 15, bottom: 10, left: 15 },
+          children: ["group:c"],
+          fill: ["group:c"],
+        }),
+      ],
+    });
+    const { draft: out } = rescaleTemplate(draft, { width: 1620, height: 1080 });
+    const [c, p] = out.layoutGroups!;
+    expect(p.padding).toEqual({ top: 10, right: 23, bottom: 10, left: 23 });
+    expect(p.crossSize).toBe(500);
+    expect(p).not.toHaveProperty("mainSize");
+    expect(p).not.toHaveProperty("lineGap");
+    // Horizontal: lines stack down (sy = 1).
+    expect(c.lineGap).toBe(7);
+    // 303 × 1.5 rounds to 455, but Fill holds it to the parent's inner width.
+    expect(c.mainSize).toBe(500 - 23 - 23);
+    expect(c).not.toHaveProperty("padding");
+  });
+
   it("leaves a draft with no groups without a layoutGroups key", () => {
     const { draft: out } = rescaleTemplate(baseDraft({ fields: [baseField()] }), {
       width: 1440,

@@ -48,6 +48,8 @@ Each stays open until CJ marks it, here or at a gate. A phase that needs an open
 | 1 | Auto layout that works | D1, D2 | CJ's two pills grouped with ⇧A paint exactly where they did, a longer first value pushes the second with the 12px gap held on every surface, the template chat, Edit details and bulk fill accept it, and CJ approved both new fixtures |
 | 2 | Figma auto layout imports as stacks | Phase 1, D3, D4 | An auto layout row imported from Figma lands as a stack that paints where Figma put it and reflows on longer copy, and every frame D4 leaves out imports exactly as today with its reason |
 
+The Auto layout panel (2026-12-17) builds on both: Figma's Auto layout section for stacks, Figma's selection on the canvas, and a block that holds its place as the copy grows. Its keys, CJ's approvals and the calls it made are in `PANEL.md`.
+
 ---
 
 ## Phase 1: Auto layout that works
@@ -293,7 +295,7 @@ with `DesignImportResult.suggestedGroups?: ImportedLayoutGroup[]`, `ElementImpor
 
 ## Not in this work
 
-- Stack padding, wrap, fill container and space between as live properties. `LayoutGroup` is frozen, and each would be its own decision.
+- Stack padding, wrap, fill container and space between as live properties. `LayoutGroup` is frozen, and each would be its own decision. Padding, wrap and fill container came later, with the Auto layout panel, once CJ approved the keys on 2026-12-17 (`PANEL.md`); space between is still out.
 - A background that grows with its stack (a filled auto layout frame). Paint order is the hard part, and it needs its own design.
 - Figma groups that aren't auto layout importing as plain groups.
 - Keeping a growing stack clear of elements outside it. A stack's budget is the canvas edge.

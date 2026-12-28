@@ -148,6 +148,23 @@ A role is the job an icon does, and its name is the same in code (`ChevronDownIc
 | `group` | Local `group` | `Group` |
 | `ungroup` | Local `ungroup` | `Ungroup` |
 
+### Auto layout
+
+The Auto layout panel in the group inspector (2026-12-17, `docs/design/auto-layout/PANEL.md`). Flow reuses `group` (Freeform), `rows` (Vertical) and `columns` (Horizontal), the glyphs the inspector header already draws for a group and its two kinds of stack, and the alignment grid draws the `align-*` glyphs of its stack's direction. None of these replaces a Lucide import.
+
+| Role | Solar Linear | Used for |
+|---|---|---|
+| `wrap` | `reply-2` | Wrap, beside Flow |
+| `gap-vertical` | `paragraph-spacing` | Gap in a vertical stack, and between the lines of a horizontal one |
+| `gap-horizontal` | Local `gap-horizontal` | Gap in a horizontal stack, and between the columns of a vertical one |
+| `padding-horizontal` | `align-horizontal-spacing` | Horizontal padding |
+| `padding-vertical` | `align-vertical-spacing` | Vertical padding |
+| `padding-sides` | `full-screen-square` | Padding on each side |
+| `padding-top` | Local `padding-top` | Top padding |
+| `padding-right` | Local `padding-right` | Right padding |
+| `padding-bottom` | Local `padding-bottom` | Bottom padding |
+| `padding-left` | Local `padding-left` | Left padding |
+
 ### Categories
 
 | Role | Solar Linear | Replaces |
@@ -166,7 +183,7 @@ A role is the job an icon does, and its name is the same in code (`ChevronDownIc
 
 ## 4. Local glyphs
 
-Solar has no glyph for these five, so `local.tsx` draws them on the Solar grid: a 24 viewBox, 1.5 stroke, round caps and joins, no fill, `currentColor`, with the same 2 unit margin Solar keeps around its outlines. Each is a path, never rotated primitives. Check them beside their Solar neighbours at 16 and 18 before the pull request.
+Solar has no glyph for these ten, so `local.tsx` draws them on the Solar grid: a 24 viewBox, 1.5 stroke, round caps and joins, no fill, `currentColor`, with the same 2 unit margin Solar keeps around its outlines. Each is a path, never rotated primitives. Check them beside their Solar neighbours at 16 and 18 before the pull request.
 
 | Role | Draw | Sits beside |
 |---|---|---|
@@ -175,6 +192,8 @@ Solar has no glyph for these five, so `local.tsx` draws them on the Solar grid: 
 | `corner-radius` | A rounded corner: a quarter arc of radius 8 from the top edge to the left edge, with short straight runs | The radius field in the inspector |
 | `group` | Two overlapping rounded squares inside a dashed rounded frame | `ungroup` in the selection toolbar and layer menus |
 | `ungroup` | The same two rounded squares without the frame, pulled apart by 2 | `group` |
+| `gap-horizontal` | `paragraph-spacing` laid on its side as paths of its own: two upright bars 18 apart with a double arrow between them | `gap-vertical` in the Auto layout panel |
+| `padding-top`, `padding-right`, `padding-bottom`, `padding-left` | The box of `padding-vertical` (top and bottom) or `padding-horizontal` (left and right) with only the bar on that side | `padding-horizontal`, `padding-vertical` and `padding-sides` |
 
 ## 5. In Figma
 

@@ -49,7 +49,11 @@ export interface Rect {
 }
 
 export interface GroupRect extends Rect {
-  /** Any edge outside the canvas — the builder warns, nothing clips. */
+  /** Something it holds can paint outside the canvas: an edge of the frame,
+   * except that along a fixed main length only the content counts, since
+   * the frame paints nothing; and, for a stack with a fixed main length or
+   * wrap that doesn't clip, its children's edges too, since those can leave
+   * the frame. The builder warns, and measuring calls its copy too long. */
   overflows: boolean;
 }
 
@@ -59,6 +63,11 @@ export interface LayoutResult {
   /** Computed group frames by group id — builder chrome and warnings ONLY.
    * Never rendered in the member preview or the export. */
   groupRects: Map<string, GroupRect>;
+  /** The box a field paints inside, by field id, for a field in a stack
+   * that clips its content: every clipping frame around it, intersected, in
+   * top-left canvas space. A field in no clipping stack has no entry and
+   * paints whole. */
+  clipRects: Map<string, Rect>;
   /** The font size every text-ish field renders at, by field id. For
    * ungrouped fields this is exactly what the renderer computed before this
    * feature existed; grouped children also reflect shrinkToFit. */
@@ -448,10 +457,166 @@ const warnOnce = (ctx: Ctx, message: string): void => {
   ctx.result.warnings.push(message);
 };
 
-/** A resolved stack child. Extents are in the PARENT group's axes. */
+/** A resolved stack child. Extents are in the PARENT group's axes; a nested
+ * stack's are its frame's. */
 type StackChild =
   | { kind: "field"; field: TemplateField; main: number; cross: number }
-  | { kind: "group"; group: LayoutGroup; main: number; cross: number; nestedMain: number };
+  | { kind: "group"; group: LayoutGroup; main: number; cross: number };
+
+/** A stack's padding in its own axes: main runs along `direction`. */
+export interface AxisPad {
+  mainStart: number;
+  mainEnd: number;
+  crossStart: number;
+  crossEnd: number;
+}
+
+const NO_PAD: AxisPad = { mainStart: 0, mainEnd: 0, crossStart: 0, crossEnd: 0 };
+
+/** A side's padding as stored, kept to a finite length of zero or more. */
+const padPx = (v: number | undefined): number =>
+  Number.isFinite(v) && (v as number) > 0 ? (v as number) : 0;
+
+export function axisPadOf(group: LayoutGroup): AxisPad {
+  const p = group.padding;
+  if (!p) return NO_PAD;
+  return group.direction === "vertical"
+    ? {
+        mainStart: padPx(p.top),
+        mainEnd: padPx(p.bottom),
+        crossStart: padPx(p.left),
+        crossEnd: padPx(p.right),
+      }
+    : {
+        mainStart: padPx(p.left),
+        mainEnd: padPx(p.right),
+        crossStart: padPx(p.top),
+        crossEnd: padPx(p.bottom),
+      };
+}
+
+/** A stack's fixed main length (Fixed in the panel), or undefined while the
+ * main axis hugs. */
+export function fixedMainOf(group: LayoutGroup): number | undefined {
+  return Number.isFinite(group.mainSize) ? group.mainSize : undefined;
+}
+
+/** The space between a stack's lines: only a wrapping stack has more than
+ * one. */
+export const lineGapOf = (group: LayoutGroup): number =>
+  group.wrap ? (group.lineGap ?? group.gap) : 0;
+
+/** Where something `size` long starts inside a box `box` long, held at a
+ * point: the start edge, the center or the end edge. */
+export const axisOffset = (point: LayoutGroup["anchor"], box: number, size: number): number =>
+  point === "center" ? (box - size) / 2 : point === "end" ? box - size : 0;
+
+/** A run of stack children along the main axis. */
+interface StackLine {
+  children: StackChild[];
+  /** Children plus the gaps between them. */
+  main: number;
+  /** The thickest child. */
+  cross: number;
+}
+
+/** How far a line may run past the wrap length before the next child moves
+ * to a new line. Measured text is fractional, and a frame fixed at exactly
+ * the length it hugged must not wrap its own content. */
+const WRAP_SLACK = 0.5;
+
+/** The line each child of a stack runs on (0, 1, ...), from the children's
+ * lengths along it: one line, unless it wraps and has a fixed main length
+ * for the lines to fill. A child longer than the length still gets a line
+ * of its own. The builder reads the same breaks to re-slot a dragged child. */
+export function stackLineIndexes(group: LayoutGroup, mains: readonly number[]): number[] {
+  const fixed = fixedMainOf(group);
+  if (!group.wrap || fixed === undefined) return mains.map(() => 0);
+  const pad = axisPadOf(group);
+  const limit = fixed - pad.mainStart - pad.mainEnd;
+  const out: number[] = [];
+  let line = -1;
+  let run = 0;
+  for (const main of mains) {
+    if (line >= 0 && run + group.gap + main <= limit + WRAP_SLACK) {
+      run += group.gap + main;
+    } else {
+      line += 1;
+      run = main;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/** A stack's children in lines (stackLineIndexes). */
+function stackLines(group: LayoutGroup, children: StackChild[]): StackLine[] {
+  const at = stackLineIndexes(
+    group,
+    children.map((c) => c.main),
+  );
+  const runs: StackChild[][] = [];
+  children.forEach((c, i) => (runs[at[i]] ??= []).push(c));
+  return runs.map((line) => ({
+    children: line,
+    main: line.reduce((sum, c) => sum + c.main, 0) + group.gap * Math.max(0, line.length - 1),
+    cross: line.reduce((max, c) => Math.max(max, c.cross), 0),
+  }));
+}
+
+/** A stack's frame and content extents, in its own axes. */
+export interface StackFrame {
+  lines: StackLine[];
+  pad: AxisPad;
+  /** The longest line. */
+  contentMain: number;
+  /** The lines and the gaps between them. */
+  contentCross: number;
+  /** The fixed main length, or the content plus padding when it hugs. */
+  frameMain: number;
+  /** The content plus padding when it hugs across, or crossSize. */
+  frameCross: number;
+}
+
+function frameOf(group: LayoutGroup, children: StackChild[]): StackFrame {
+  const pad = axisPadOf(group);
+  const lines = stackLines(group, children);
+  const contentMain = lines.length ? Math.max(...lines.map((l) => l.main)) : 0;
+  const contentCross =
+    lines.reduce((sum, l) => sum + l.cross, 0) + lineGapOf(group) * Math.max(0, lines.length - 1);
+  return {
+    lines,
+    pad,
+    contentMain,
+    contentCross,
+    frameMain: fixedMainOf(group) ?? contentMain + pad.mainStart + pad.mainEnd,
+    frameCross: group.hugCross ? contentCross + pad.crossStart + pad.crossEnd : group.crossSize,
+  };
+}
+
+const intersectRects = (a: Rect | null, b: Rect): Rect => {
+  if (!a) return b;
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(a.x + a.width, b.x + b.width) - x),
+    height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y),
+  };
+};
+
+const unionRects = (a: Rect | null, b: Rect): Rect => {
+  if (!a) return { ...b };
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(a.x + a.width, b.x + b.width) - x,
+    height: Math.max(a.y + a.height, b.y + b.height) - y,
+  };
+};
 
 /** Resolve and size a group's children. Sizing pass only — claims nothing
  * permanent; `claim` is set by the placement pass so duplicate membership
@@ -487,16 +652,18 @@ function sizedChildren(
         continue;
       }
       // Nested extents map into the parent's axes: same direction → its
-      // computed main size runs along ours; orthogonal → its authored
-      // crossSize does, and its computed size becomes our cross extent.
-      const nestedMain = contentMainSize(ctx, nested, new Set(ancestors).add(group.id));
+      // frame's main length runs along ours; orthogonal → its frame's cross
+      // length does, and its main length becomes our cross extent.
+      const nestedFrame = frameOf(
+        nested,
+        sizedChildren(ctx, nested, new Set(ancestors).add(group.id), false),
+      );
       const sameAxis = nested.direction === group.direction;
       out.push({
         kind: "group",
         group: nested,
-        nestedMain,
-        main: sameAxis ? nestedMain : nested.crossSize,
-        cross: sameAxis ? nested.crossSize : nestedMain,
+        main: sameAxis ? nestedFrame.frameMain : nestedFrame.frameCross,
+        cross: sameAxis ? nestedFrame.frameCross : nestedFrame.frameMain,
       });
       continue;
     }
@@ -572,78 +739,99 @@ function sizedChildren(
   return out;
 }
 
-/** Content main-axis size (in the group's OWN axes): children plus gaps. */
+/** Content main-axis size (in the group's OWN axes): the longest line, which
+ * without wrap is every child plus the gaps. */
 function contentMainSize(ctx: Ctx, group: LayoutGroup, ancestors: Set<string>): number {
-  const children = sizedChildren(ctx, group, ancestors, false);
   // A child of an orthogonal nested group contributes its extent along the
   // NESTED group's main axis — which sizedChildren already mapped into ours,
   // so summing `main` is correct in every combination.
-  return (
-    children.reduce((sum, c) => sum + c.main, 0) + group.gap * Math.max(0, children.length - 1)
-  );
+  return frameOf(group, sizedChildren(ctx, group, ancestors, false)).contentMain;
 }
 
-/** Place a group whose slot TOP-LEFT (absolute x/y) is fixed — the parent
- * owns the slot for nested groups; a top-level group derives it from its own
- * anchor first. Writes rects for every descendant. */
+/** Place a stack whose frame TOP-LEFT (absolute x/y) is fixed — the parent
+ * owns the slot for nested stacks; a top-level stack derives it from its own
+ * anchor first. Records the frame and writes rects for every descendant.
+ * `clip` is the box the stacks around this one clip to, if any. */
 function placeGroup(
   ctx: Ctx,
   group: LayoutGroup,
   absX: number,
   absY: number,
   ancestors: Set<string>,
+  clip: Rect | null,
 ): void {
   const vertical = group.direction === "vertical";
   const children = sizedChildren(ctx, group, ancestors, true);
   const nextAncestors = new Set(ancestors).add(group.id);
-
-  let cursor = vertical ? absY : absX;
-  for (const c of children) {
-    const crossOffset =
-      group.align === "center"
-        ? (group.crossSize - c.cross) / 2
-        : group.align === "end"
-          ? group.crossSize - c.cross
-          : 0;
-    const crossPos = (vertical ? absX : absY) + crossOffset;
-    const childX = vertical ? crossPos : cursor;
-    const childY = vertical ? cursor : crossPos;
-    if (c.kind === "group") {
-      placeGroup(ctx, c.group, childX, childY, nextAncestors);
-      recordGroupRect(ctx, c.group, childX, childY, c.nestedMain);
-    } else {
-      ctx.result.fieldRects.set(c.field.id, {
-        x: childX,
-        y: childY,
-        width: vertical ? c.cross : c.main,
-        height: vertical ? c.main : c.cross,
-      });
-    }
-    cursor += c.main + group.gap;
-  }
-}
-
-function recordGroupRect(
-  ctx: Ctx,
-  group: LayoutGroup,
-  absX: number,
-  absY: number,
-  mainSize: number,
-): void {
-  const vertical = group.direction === "vertical";
-  const rect: Rect = {
+  const frame = frameOf(group, children);
+  const { pad } = frame;
+  const frameRect: Rect = {
     x: absX,
     y: absY,
-    width: vertical ? group.crossSize : mainSize,
-    height: vertical ? mainSize : group.crossSize,
+    width: vertical ? frame.frameCross : frame.frameMain,
+    height: vertical ? frame.frameMain : frame.frameCross,
   };
+  const innerClip = group.clip ? intersectRects(clip, frameRect) : clip;
+
+  const innerMain = frame.frameMain - pad.mainStart - pad.mainEnd;
+  const innerCross = frame.frameCross - pad.crossStart - pad.crossEnd;
+  const wrapped = Boolean(group.wrap);
+  // Without wrap the one line spans the inner box across, and each child
+  // aligns in that. Wrapped lines are as thick as their thickest child: a
+  // child aligns in its line, and the block of lines aligns in the box.
+  let lineStart =
+    (vertical ? absX : absY) +
+    pad.crossStart +
+    (wrapped ? axisOffset(group.align, innerCross, frame.contentCross) : 0);
+  let content: Rect | null = null;
+  for (const line of frame.lines) {
+    const lineBox = wrapped ? line.cross : innerCross;
+    let cursor =
+      (vertical ? absY : absX) + pad.mainStart + axisOffset(group.anchor, innerMain, line.main);
+    for (const c of line.children) {
+      const crossPos = lineStart + axisOffset(group.align, lineBox, c.cross);
+      const rect: Rect = {
+        x: vertical ? crossPos : cursor,
+        y: vertical ? cursor : crossPos,
+        width: vertical ? c.cross : c.main,
+        height: vertical ? c.main : c.cross,
+      };
+      if (c.kind === "group") {
+        placeGroup(ctx, c.group, rect.x, rect.y, nextAncestors, innerClip);
+      } else {
+        ctx.result.fieldRects.set(c.field.id, rect);
+        if (innerClip) ctx.result.clipRects.set(c.field.id, innerClip);
+      }
+      content = unionRects(content, rect);
+      cursor += c.main + group.gap;
+    }
+    lineStart += line.cross + lineGapOf(group);
+  }
+  recordGroupRect(ctx, group, frameRect, content);
+}
+
+function recordGroupRect(ctx: Ctx, group: LayoutGroup, rect: Rect, content: Rect | null): void {
+  const outside = (r: Rect) =>
+    r.x < 0 || r.y < 0 || r.x + r.width > ctx.canvasWidth || r.y + r.height > ctx.canvasHeight;
+  const fixedMain = fixedMainOf(group) !== undefined;
+  // A fixed main length is a frame, and a frame paints nothing, so along
+  // the stack only what paints counts: the content, cut by the frame when
+  // it clips. Across, the frame counts as it always has, since it is the
+  // column the children align in.
+  const painted = content && group.clip ? intersectRects(content, rect) : content;
+  const box =
+    !fixedMain || !painted
+      ? rect
+      : group.direction === "vertical"
+        ? { ...rect, y: painted.y, height: painted.height }
+        : { ...rect, x: painted.x, width: painted.width };
+  // A hugging frame holds its content. A fixed main length, or lines
+  // wrapping past a fixed cross length, can let the children out, and
+  // unless the frame clips them they paint there.
+  const contentCounts = !group.clip && (fixedMain || Boolean(group.wrap));
   ctx.result.groupRects.set(group.id, {
     ...rect,
-    overflows:
-      rect.x < 0 ||
-      rect.y < 0 ||
-      rect.x + rect.width > ctx.canvasWidth ||
-      rect.y + rect.height > ctx.canvasHeight,
+    overflows: outside(box) || (contentCounts && content !== null && outside(content)),
   });
 }
 
@@ -655,19 +843,30 @@ function placeTopLevel(ctx: Ctx, group: LayoutGroup, ancestors: Set<string> = ne
   const vertical = group.direction === "vertical";
   const anchorPos = vertical ? group.y : group.x;
 
-  if (group.shrinkToFit) applyShrink(ctx, group, anchorPos, vertical);
+  if (group.shrinkToFit && !group.wrap) applyShrink(ctx, group, anchorPos, vertical);
 
-  const contentMain = contentMainSize(ctx, group, ancestors);
+  const frame = frameOf(group, sizedChildren(ctx, group, ancestors, false));
   const mainStart =
     group.anchor === "center"
-      ? anchorPos - contentMain / 2
+      ? anchorPos - frame.frameMain / 2
       : group.anchor === "end"
-        ? anchorPos - contentMain
+        ? anchorPos - frame.frameMain
         : anchorPos;
-  const absX = vertical ? group.x : mainStart;
-  const absY = vertical ? mainStart : group.y;
-  placeGroup(ctx, group, absX, absY, ancestors);
-  recordGroupRect(ctx, group, absX, absY, contentMain);
+  // A frame that hugs across sits at the align point of the crossSize box,
+  // so its children land where they would in the box and nothing moves when
+  // Hug turns on or off.
+  const crossBase = vertical ? group.x : group.y;
+  const crossStart = group.hugCross
+    ? crossBase + axisOffset(group.align, group.crossSize, frame.frameCross)
+    : crossBase;
+  placeGroup(
+    ctx,
+    group,
+    vertical ? crossStart : mainStart,
+    vertical ? mainStart : crossStart,
+    ancestors,
+    null,
+  );
 }
 
 /** Place a FREE (plain) group: children keep whatever rect they already have
@@ -745,12 +944,18 @@ function placeFreeGroup(ctx: Ctx, group: LayoutGroup, ancestors: Set<string>): v
  * text; sizes are monotonically decreasing and floored, so it terminates. */
 function applyShrink(ctx: Ctx, group: LayoutGroup, anchorPos: number, vertical: boolean): void {
   const canvasMain = vertical ? ctx.canvasHeight : ctx.canvasWidth;
-  const available =
+  const span =
     group.anchor === "start"
       ? canvasMain - anchorPos
       : group.anchor === "end"
         ? anchorPos
         : 2 * Math.min(anchorPos, canvasMain - anchorPos);
+  // A fixed frame shorter than the span is the room instead, and the
+  // content sits inside the padding either way.
+  const fixed = fixedMainOf(group);
+  const pad = axisPadOf(group);
+  const available =
+    (fixed === undefined ? span : Math.min(span, fixed)) - pad.mainStart - pad.mainEnd;
   if (available <= 0) return;
 
   // Fixed-box children contribute constant extents — scaling their font
@@ -823,6 +1028,7 @@ export function computeLayout(
     groupRects: new Map(),
     fontSizes: new Map(),
     texts: new Map(),
+    clipRects: new Map(),
     warnings: [],
   };
   const hidden = new Set(opts.hiddenKeys);
