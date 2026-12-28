@@ -79,18 +79,12 @@ export interface TemplateRows {
     canvas_width: number;
     canvas_height: number;
     autobuild_meta: { source?: string } | null;
-  }>;
-  fields: Array<{
-    template_id: string;
-    label: string;
-    type: string;
-    is_static: boolean | null;
-    sort_order: number;
+    template_fields: Array<{ label: string; is_static: boolean | null; sort_order: number }>;
   }>;
   appUrl: string;
 }
 
-export function describeTemplates({ templates, fields, appUrl }: TemplateRows) {
+export function describeTemplates({ templates, appUrl }: TemplateRows) {
   return templates.map((t) =>
     compact({
       id: t.id,
@@ -99,8 +93,8 @@ export function describeTemplates({ templates, fields, appUrl }: TemplateRows) {
       size: `${t.canvas_width}x${t.canvas_height}`,
       // The six that come with every workspace say nothing about the brand.
       madeBy: t.autobuild_meta?.source === "starter" ? "SocialPaint starter" : "this company",
-      fill: fields
-        .filter((f) => f.template_id === t.id && !f.is_static)
+      fill: t.template_fields
+        .filter((f) => !f.is_static)
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((f) => f.label),
       link: appUrl && `${appUrl}/templates/${t.id}`,

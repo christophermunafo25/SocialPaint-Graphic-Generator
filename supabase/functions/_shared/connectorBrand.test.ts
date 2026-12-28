@@ -49,9 +49,7 @@ describe("describeBrand", () => {
 
 describe("describeTemplates", () => {
   const field = (label: string, sort_order: number, is_static: boolean | null = null) => ({
-    template_id: "t1",
     label,
-    type: "text",
     is_static,
     sort_order,
   });
@@ -62,12 +60,12 @@ describe("describeTemplates", () => {
     canvas_width: 1080,
     canvas_height: 1920,
     autobuild_meta: { source: "starter" },
+    template_fields: [field("Date", 2), field("Backdrop", 0, true), field("Headline", 1)],
   };
 
   it("lists what a person fills in, in form order, and marks our starters", () => {
     const [t] = describeTemplates({
       templates: [template],
-      fields: [field("Date", 2), field("Backdrop", 0, true), field("Headline", 1)],
       appUrl: "https://app.test",
     });
     expect(t).toEqual({
@@ -83,8 +81,7 @@ describe("describeTemplates", () => {
 
   it("leaves the link out when the app's address isn't set", () => {
     const [t] = describeTemplates({
-      templates: [{ ...template, autobuild_meta: null }],
-      fields: [],
+      templates: [{ ...template, autobuild_meta: null, template_fields: [] }],
       appUrl: "",
     });
     expect(t).not.toHaveProperty("link");

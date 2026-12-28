@@ -81,10 +81,14 @@ export default {
                   .eq("company_id", c.id)
                   .eq("is_active", true)
                   .limit(1),
+                // Logos before photos (the enum's order), so a big photo library
+                // can't crowd one out.
                 supabase
                   .from("brand_assets")
                   .select("id, kind, name")
                   .eq("company_id", c.id)
+                  .neq("kind", "font")
+                  .order("kind", { ascending: true })
                   .order("created_at", { ascending: true })
                   .limit(200),
               ]);
@@ -111,30 +115,26 @@ export default {
             async () => {
               const c = await company();
               if (!c) return asProblem(NOT_ALLOWED);
+              // Fields come nested, and only the ones people fill in. Supabase
+              // stops at 1,000 rows without saying so, and nested rows count
+              // per template, not across all 60.
               const templates = rowsOf<TemplateRows["templates"]>(
                 await supabase
                   .from("templates")
-                  .select("id, name, category, canvas_width, canvas_height, autobuild_meta")
+                  .select(
+                    "id, name, category, canvas_width, canvas_height, autobuild_meta, " +
+                      "template_fields(label, is_static, sort_order)",
+                  )
                   .eq("company_id", c.id)
                   .eq("status", "published")
+                  .not("template_fields.is_static", "is", true)
                   .order("updated_at", { ascending: false })
                   .limit(60),
               );
-              const fields = templates.length
-                ? rowsOf<TemplateRows["fields"]>(
-                    await supabase
-                      .from("template_fields")
-                      .select("template_id, label, type, is_static, sort_order")
-                      .in(
-                        "template_id",
-                        templates.map((t) => t.id),
-                      ),
-                  )
-                : [];
               const appUrl = Deno.env.get("APP_URL") ?? "";
               return asText({
                 company: c.name,
-                templates: describeTemplates({ templates, fields, appUrl }),
+                templates: describeTemplates({ templates, appUrl }),
               });
             },
           );
