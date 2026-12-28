@@ -241,10 +241,10 @@ app with the approval page have to be live first.
    Supabase adds the authorization path to it.
 2. The project has a publishable key, and its current signing key is ES256.
    `mcp` checks each token against the project's public keys.
-3. Auth is v2.198.0 or later: `GET /auth/v1/health` with the publishable key
-   as `apikey` gives the version. Before that release Supabase's own account
-   endpoints took an app's token, so an app could have changed the person's
-   password or approved another app.
+3. Auth is v2.198.0 or later: Settings → General → Service versions shows it,
+   and Upgrade project brings it up along with Postgres, with some downtime.
+   Before that release Supabase's own account endpoints took an app's token,
+   so an app could have changed the person's password or approved another app.
 4. Authentication → OAuth Server: turn it on, set the authorization path to
    `/oauth/consent`, and allow dynamic client registration.
 
