@@ -99,6 +99,7 @@ for check in \
   "24_templates.sql:Template" \
   "26_brand.sql:Brand" \
   "28_files.sql:File" \
+  "55_storage_writes.sql:Storage write" \
   "80_usage_attribution.sql:Usage attribution" \
   "85_onboarding.sql:Onboarding answers" \
   "90_billing.sql:Billing" \

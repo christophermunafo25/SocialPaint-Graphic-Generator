@@ -174,7 +174,9 @@ pass-through policies and activated production RLS:
   People page: invite, change role, remove.
 - **RLS**: members read their companies' brand data + published templates;
   admins write; usage events are insert-only for members, readable by admins;
-  Storage writes are tenant-scoped by the `{company_id}/` path prefix;
+  files in `brand-assets` and `template-backgrounds` are scoped by the
+  `{company_id}/` path prefix: the company's members read them, its admins
+  write them (0039), and Edge Functions write with the service role;
   `integration_connections` has no client policies at all.
 - **Edge Functions**: every authenticated function calls
   `requireRole(req, companyId, …)` — callers must be a member (status,
