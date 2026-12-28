@@ -756,7 +756,7 @@ of one stack share its room, so they are measured together, with
 everything else members type into the stack at its own limit: all of them
 at their limits at once still fit, which matters because the fill page has
 no guard but the limit. A limit that is anything else was chosen and
-stays, no limit is lowered, a pill whose face is not loaded is not
+stays, the editor lowers none, a pill whose face is not loaded is not
 measured, and a stack that shrinks its text to fit is left alone. A layer's
 `max` key the import had to lower reads like a measured limit once it has
 landed; the editor remembers those for the session and never raises such a
@@ -768,21 +768,25 @@ A Figma import keeps the stacks its auto layout already says
 (auto layout, Phase 2). `proposeStacks` in
 `supabase/functions/_shared/autoLayout.ts` runs inside `importFrame`, so
 `figma-import` and `template-autobuild` both send them: an unpainted auto
-layout frame that doesn't wrap, isn't space between (import intent keeps
-those as fixed positions with growth anchors), has no child that fills it,
-and whose two or more in-flow children each land as exactly one field from
-their whole subtree, or as a nested stack without padding that hugs along
-its direction, is proposed as a `stack` with Figma's direction, gap, cross
-alignment and anchor (alignment for a fixed-size frame, the parent's
-alignment or the constraint for a hugging one), children by Figma node id.
-The server has no fonts, so the browser settles each proposal
-(`src/lib/figma/importGroups.ts`, from `prepareImport`): Figma's geometry
-first, then the geometry the painted extents give, kept only when nothing
-moves past `STACK_ASK_PX` (`src/lib/templates/stackShift.ts`, the check
-Shift A asks with); otherwise the layers keep their fixed positions and an
-info line says so. Auto width and auto height text in a kept stack lands
-Free (D3), and the stack's pills and Free lines get limits measured
-together in it, capped at each layer's `max`. Fields and stacks land in one
+layout frame that isn't space between (import intent keeps those as fixed
+positions with growth anchors), has no child that fills it along its
+direction, and whose two or more in-flow children each land as exactly one
+field from their whole subtree, or as a nested stack, is proposed as a
+`stack` with Figma's direction, gap, cross alignment, anchor (alignment for
+a fixed-size frame, the parent's alignment or the constraint for a hugging
+one) and frame settings (wrap, line gap, fixed length, hug across, padding,
+clip, a nested stack's fill), children by Figma node id. The server has no
+fonts, so the browser settles each proposal (`src/lib/figma/importGroups.ts`,
+from `prepareImport`): Figma's numbers first, then the same settings fitted
+to the painted extents (`src/lib/figma/fitStack.ts`), then a plain stack
+around them, kept only when nothing moves past `STACK_ASK_PX`
+(`src/lib/templates/stackShift.ts`, the check Shift A asks with); otherwise
+the layers keep their fixed positions and an info line says so. Auto width
+and auto height text in a kept stack lands Free (D3), and the stack's pills
+and Free lines get limits measured together in it, with the stacks around it
+in place, capped at each layer's `max`. Here a limit can come down as well,
+where a frame that clips would cut the text off or the stack would leave the
+canvas, never under the design's own copy. Fields and stacks land in one
 draft change; a function that sends no stacks lands exactly as before.
 A library proposal that overflows gets one repair round (`repairProposal`:
 the overflowing fields go back with character budgets derived from that

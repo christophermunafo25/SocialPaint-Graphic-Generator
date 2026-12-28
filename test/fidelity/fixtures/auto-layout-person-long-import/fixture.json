@@ -1,0 +1,9 @@
+{
+  "name": "auto-layout-person-long-import",
+  "kind": "import",
+  "source": { "fileKey": "g9zVEfmcW6jSa1hjRtbo1f", "nodeId": "381:7930" },
+  "figmaNode": "/test/fidelity/fixtures/auto-layout-person-long-import/figma-node.json",
+  "assets": {},
+  "goldenFrom": "auto-layout-person-long",
+  "values": { "first_name": "Evangeline", "last_name": "Wolstenholme-Barrington" }
+}

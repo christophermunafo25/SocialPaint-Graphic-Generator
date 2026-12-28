@@ -47,7 +47,7 @@ All optional, all on stacks (`mode` "stack" or absent). Plain groups ignore them
 - `clip`: children paint only inside the frame (Clip content).
 - `fill`: children, named as in `children`, whose length across this stack follows its inner width or height (Fill). Fill is held by the parent because `TemplateField` is frozen. Authoring only: the builder writes the lengths onto the children (`syncFills`), and the renderer never reads the list.
 
-`ImportedLayoutGroup` leaves `fill` out, since a proposal names its children by Figma node and `fill` names them by field key.
+`ImportedLayoutGroup` leaves `fill` out, since a proposal names its children by Figma node and `fill` names them by field key. A proposal marks the child instead, and the landing writes the list.
 
 ## How a stack lays out
 
@@ -119,7 +119,7 @@ Something a stack places never moves on its own: the arrow keys and align skip i
 - Resize handles on the canvas for a stack frame: the panel sets its size
 - A fill or a stroke on the stack frame
 - Tab and Shift+Tab for siblings
-- The Figma importer (`src/lib/figma/`, `supabase/functions/_shared/`), which another session owns. See below.
+- The Figma importer (`src/lib/figma/`, `supabase/functions/_shared/`), which another session owned. Built on 2026-12-28, see below.
 
 ## Fixtures
 
@@ -129,8 +129,37 @@ Something a stack places never moves on its own: the arrow keys and align skip i
 
 Figma trims CJ's text layers to cap height, and a field has no such trim, so a pill is its full line box. The Person fixtures keep every baseline where Figma's is by taking the difference out of the gaps: Figma's 25 between the rows is 6.6, the name's line gap of 16 is -1 and the role's of 10 is -13. The importer also re-places cap-trimmed text from the face's own metrics. Someone typing Figma's numbers into the panel by hand gets more room between the lines than Figma shows.
 
-Baselines are recorded only on CJ's word. CJ approved these six on 2026-12-28.
+Baselines are recorded only on CJ's word. CJ approved these six on 2026-12-28. Two more import that same copy (see "What the importer carries").
 
-## For the importer
+## What the importer carries
 
-Once this lands, the importer can carry `layoutWrap` to `wrap`, `counterAxisSpacing` to `lineGap`, a fixed primary size to `mainSize`, an auto counter size to `hugCross`, padding to `padding` (the `padded()` check in `_shared/autoLayout.ts` could then relax), `clipsContent` to `clip`, and FILL children to the parent's `fill`. `importGroups.ts` spreads each proposal, so keys the server starts sending pass through.
+Built on 2026-12-28, on CJ's "Build it". `proposeStacks` (`supabase/functions/_shared/autoLayout.ts`) reads the settings, and the browser lands them.
+
+| In Figma                                      | On the stack                                                                                       |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Wrap, on a frame with a fixed length          | `wrap`, with the space between lines as `lineGap`. Figma leaves zero out, so absent reads as 0     |
+| Fixed or Fill along the frame's own direction | `mainSize`                                                                                         |
+| Hug across it                                 | `hugCross`                                                                                         |
+| Padding                                       | `padding`                                                                                          |
+| Clip content                                  | `clip`                                                                                             |
+| Fill across, on a nested stack                | the parent's `fill`, unless the parent hugs across or wraps: then the child keeps its drawn length |
+
+A frame that wraps and hugs has one line, so it comes in as a plain row.
+
+**Landing.** Figma's numbers describe the boxes Figma drew, and text trimmed to its cap height paints taller here. So `settleImportedGroups` (`src/lib/figma/importGroups.ts`) tries three readings of each stack, with the stacks inside it, and keeps the first in which no corner of a layer moves more than `STACK_ASK_PX`:
+
+1. Figma's settings and numbers, as they are.
+2. Figma's settings, with the numbers fitted to what paints (`src/lib/figma/fitStack.ts`). The gaps close by what the text paints past its box. A side that hugs keeps its padding, and its edges follow. A fixed side keeps its edges and takes the difference from its padding, moving an edge only once that is spent, so a frame that clips cuts no more than it did in Figma.
+3. A plain stack around the painted boxes, with none of the seven keys. Phase 2 made every imported stack that way.
+
+A reading that leaves the canvas waits for one that doesn't. When none holds still the layers keep their fixed positions, with the same info line as before. Functions that don't send the frame's box skip the second reading.
+
+**Limits.** The pills and Free lines of an imported stack are measured in it with the stacks around it in place, so a frame that clips has its say (`limitsInStacks` in `src/lib/figma/importPrepare.ts`). Where the measured limits don't all fit at once and text would be cut off or leave the canvas, the import brings them down, never under the design's own copy. Making a stack in the editor still only raises them.
+
+**Fixtures.** `auto-layout-person-long-import` imports the long-name copy of "I'm speaking" and compares with Figma's render of it. `auto-layout-person-reflow-import` imports the same copy, fills in the short name and compares with Figma's render of the short design, so the wrap, the gaps and the centering have to work, not only hold still. On the code before this change the second differed from Figma in 8.3% of its pixels in every engine. It is 2.5 to 2.8% now.
+
+**Where it still differs from Figma:**
+
+- A pill with an outline imports as a shape with its text on top, which is two elements, so a row of outlined pills keeps fixed positions. A plate draws no outline.
+- Text trimmed to its cap height in some layers of a stack and not in others leaves gaps no single number describes. Such a stack keeps fixed positions too.
+- The alignment says which point holds still as a stack grows ("How a stack lays out"), where Figma holds the top left corner. So a wrapping row that centers its pills, in no other stack, takes a new line half above and half below.
