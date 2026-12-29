@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { BrandKit, LayoutGroup, TemplateField } from "@/lib/types";
 import { groupChildRef, isFreeGroup, parseGroupChildRef } from "@/lib/types";
 import { useDataUrl } from "@/lib/render/useDataUrl";
@@ -21,12 +22,7 @@ import {
   FieldBoxContent,
 } from "../SchemaRenderer";
 import { clipPathFor } from "@/lib/render/clip";
-import {
-  innerShadowFrames,
-  noiseEffects,
-  paintsBeyondBox,
-  readEffects,
-} from "@/lib/render/effects";
+import { innerShadowFrames, noiseEffects, readEffects } from "@/lib/render/effects";
 import { noiseLayerCss } from "@/lib/render/noise";
 import type { FieldEffect } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "../ErrorBoundary";
@@ -541,7 +537,9 @@ function InlineTextEditor({
   };
 
   return (
-    <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+    // Never clipped to the box, as the renderer never clips text: letters
+    // hang past a tight line, and a long line runs past its end.
+    <div style={{ position: "absolute", inset: 0 }}>
       <div
         style={{
           width: field.width,
@@ -1087,6 +1085,24 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     vp.addEventListener("wheel", onWheel, { passive: false });
     return () => vp.removeEventListener("wheel", onWheel);
   }, [zoomTo, commitView]);
+
+  /** While a line is typed past the edge of a zoomed-in view, the browser
+   * scrolls the viewport to keep the caret in sight. Taken as a pan, in the
+   * same frame, so `view` stays the only thing that places the artboard. It
+   * stops at the artboard's own edge, where the line is cut: Safari goes on
+   * scrolling by where that edge was before the pan. */
+  const panByScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const vp = e.currentTarget;
+    if (editingId === null || (!vp.scrollLeft && !vp.scrollTop)) return;
+    const v = viewRef.current;
+    const beyondX = Math.max(0, v.x + canvasWidth * v.scale - vp.clientWidth);
+    const beyondY = Math.max(0, v.y + canvasHeight * v.scale - vp.clientHeight);
+    const x = v.x - Math.min(vp.scrollLeft, beyondX);
+    const y = v.y - Math.min(vp.scrollTop, beyondY);
+    flushSync(() => commitView({ scale: v.scale, x, y }));
+    vp.scrollLeft = 0;
+    vp.scrollTop = 0;
+  };
 
   // Space-hold arms the pan. Never while typing, and never while a control
   // has focus — space is that control's own activation key.
@@ -2215,11 +2231,15 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
           e.preventDefault();
           onContextMenu({ x: e.clientX, y: e.clientY }, null, toCanvas(e));
         }}
+        onScroll={panByScroll}
       >
+        {/* Clip, not hidden: what runs off the artboard is cut at its edge, as
+            the export cuts it, and a caret past that edge can't scroll the
+            layers out of place. */}
         <div
           ref={containerRef}
           data-overlay-root
-          className="absolute select-none touch-none overflow-hidden"
+          className="absolute select-none touch-none overflow-clip"
           style={{
             left: 0,
             top: 0,
@@ -2691,11 +2711,11 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                       style={{
                         position: "absolute",
                         inset: 0,
-                        // Clipped to its box, unless its shadow, glow, blur or
-                        // stroke paints beyond it, as it does in the export.
-                        overflow: paintsBeyondBox((appearanceOf ?? same)(v)) ? "visible" : "hidden",
-                        // And to the frame of a stack that clips its content,
-                        // as the export clips it.
+                        // Never clipped to its box here: each element type
+                        // clips what it clips in the export, inside
+                        // FieldContent, and text clips nothing. Only the frame
+                        // of a stack that clips its content cuts it, as the
+                        // export does.
                         clipPath: clipBox
                           ? clipPathFor(box, clipBox, v.rotation ?? 0, scale)
                           : undefined,
