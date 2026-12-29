@@ -50,6 +50,7 @@ import {
   type FieldStroke,
 } from "@/lib/render/effects";
 import { NOISE_TILE_CELLS, noiseLayerCss, noiseTileDataUrl } from "@/lib/render/noise";
+import { roundedBoxPath } from "@/lib/render/roundedBox";
 import { readVector } from "@/lib/render/vector";
 import { clipPathFor } from "@/lib/render/clip";
 import { imageRectStyle, readImageRect } from "@/lib/render/imageRect";
@@ -493,14 +494,11 @@ export function cornerRadiusCss(field: TemplateField, scale = 1): string | undef
  * over-large radius the browser clamps to half the plate's height, so the
  * plate stays a true pill as the text grows. Any AUTHORED value wins,
  * all-zero included (a square plate) — which is why this does not reuse
- * cornerRadiusCss's all-zero → undefined collapse. `grow` is how far past
- * the plate's edge the corners are drawn, as an outline's are: they round
- * with the plate's, and a square corner stays square. */
-export function plateRadiusCss(field: TemplateField, scale = 1, grow = 0): string {
+ * cornerRadiusCss's all-zero → undefined collapse. */
+export function plateRadiusCss(field: TemplateField, scale = 1): string {
   const r = field.cornerRadius;
-  if (!r) return `${9999 * Math.max(1, scale)}px`;
-  const corner = (v: number) => `${(v > 0 ? Math.max(0, v + grow) : v) * scale}px`;
-  return `${corner(r.tl)} ${corner(r.tr)} ${corner(r.br)} ${corner(r.bl)}`;
+  if (!r) return "9999px";
+  return `${r.tl * scale}px ${r.tr * scale}px ${r.br * scale}px ${r.bl * scale}px`;
 }
 
 // The plate padding defaults live with the layout pass (the box HUGS text
@@ -523,6 +521,11 @@ interface FieldBoxProps {
   /** The string the layout pass measured (member text may keep its last two
    * words together). Absent → renderedText, as the host has no pass. */
   text?: string;
+  /** The box's painted size, which a hugging pill's outline is drawn at.
+   * Absent → the field's authored size. FieldBox reads it from `rect`; the
+   * builder memoizes the content, so it passes numbers. */
+  boxWidth?: number;
+  boxHeight?: number;
 }
 
 /** Positioning wrapper (boxStyle) around the field's visual content. The
@@ -555,6 +558,8 @@ export function FieldBox({
           brandKit={brandKit}
           fontSize={fontSize}
           text={text}
+          boxWidth={rect?.width}
+          boxHeight={rect?.height}
         />
       </ErrorBoundary>
     </div>
@@ -571,6 +576,8 @@ export function FieldBoxContent({
   brandKit,
   fontSize,
   text,
+  boxWidth,
+  boxHeight,
 }: FieldBoxProps) {
   // Every colour the field paints held to the palette when the brand forbids
   // off-palette colour; the field itself otherwise.
@@ -596,6 +603,8 @@ export function FieldBoxContent({
       brandKit={brandKit}
       fontSize={fontSize}
       text={text}
+      boxWidth={boxWidth}
+      boxHeight={boxHeight}
     />
   );
 }
@@ -977,66 +986,53 @@ function RadialGradientDef({
   );
 }
 
-/** How many times its size an outlined plate is laid out at. */
-const OUTLINED_PLATE_SCALE = 8;
-
 /** A pill's fill and outline, painted under its text.
  *
- * Browsers round a border or an outline down to whole pixels, so a 1.5px
- * line would export as 1px. This layer is laid out at eight times its size
- * and scaled back, which keeps eighths. It holds the fill too: a pill's text
- * sets its width, so its box rarely sits on whole pixels, and a fill the
- * browser placed by itself would show past the outline. The layer has whole
- * pixels of room around the outline, because Safari trims what a see-through
- * or blended element paints to that layer's box, rounded.
+ * Browsers round a border down to whole pixels, so a 1.5px line would export
+ * as 1px: the outline is a ring of two paths instead. The fill is drawn with
+ * it, because a pill's text sets its width, so its box rarely sits on whole
+ * pixels, and a fill the browser placed by itself would show past the ring.
+ * The layer has more than the outline's room around it, in whole pixels,
+ * because Safari trims what a see-through or blended element paints to that
+ * layer's box, rounded.
  *
- * Two soft edges that meet let the ground through, so none do. The fill ends
- * under the middle of a solid line, whichever side of the edge that is on. A
- * see-through one shows the fill under it, so the fill keeps its own edge,
- * and an inside line is that box's border.
+ * Two soft edges that meet let the ground through, so the fill ends under the
+ * middle of a solid line, whichever side of the edge that is on. A see-through
+ * line shows the fill under it, so there the fill keeps the plate's own edge.
  *
  * The outline takes no room: the plate's box and its paddings are the same
  * with it, and center and outside paint past the box. */
-function OutlinedPlate({ field, outline }: { field: TemplateField; outline: FieldStroke }) {
-  const k = OUTLINED_PLATE_SCALE;
-  const width = Math.round(outline.width * k) / k;
-  const reach = strokeReach({ ...outline, width });
-  const room = Math.ceil(reach);
+function OutlinedPlate({
+  field,
+  outline,
+  width,
+  height,
+}: {
+  field: TemplateField;
+  outline: FieldStroke;
+  width: number;
+  height: number;
+}) {
+  const reach = strokeReach(outline);
+  const room = Math.ceil(reach) + 1;
+  const edge = (past: number) =>
+    roundedBoxPath({ x: room, y: room, width, height }, field.cornerRadius, past);
   const solid = parseHex(outline.color)?.a === 1;
-  const oneBox = outline.align === "inside" && !solid;
-  const size = `calc(${k * 100}% + ${2 * room * k}px)`;
-  const box = (past: number): React.CSSProperties => ({
-    position: "absolute",
-    inset: (room - past) * k,
-    borderRadius: plateRadiusCss(field, k, past),
-  });
-  const line: React.CSSProperties = {
-    boxSizing: "border-box",
-    border: `${width * k}px solid ${outline.color}`,
-  };
   return (
-    <div
+    <svg
       style={{
         position: "absolute",
-        left: 0,
-        top: 0,
+        left: -room,
+        top: -room,
+        width: width + 2 * room,
+        height: height + 2 * room,
         // Under the text, inside the plate's own stacking context.
         zIndex: -1,
-        width: size,
-        height: size,
-        transform: `scale(${1 / k}) translate(${-room * k}px, ${-room * k}px)`,
-        transformOrigin: "0 0",
       }}
     >
-      <div
-        style={{
-          ...box(solid ? reach - width / 2 : 0),
-          background: field.plateColor,
-          ...(oneBox ? line : {}),
-        }}
-      />
-      {!oneBox && <div style={{ ...box(reach), ...line }} />}
-    </div>
+      <path d={edge(solid ? reach - outline.width / 2 : 0)} fill={field.plateColor} />
+      <path d={edge(reach) + edge(reach - outline.width)} fill={outline.color} fillRule="evenodd" />
+    </svg>
   );
 }
 
@@ -1046,6 +1042,8 @@ function TextFieldBox({
   brandKit,
   fontSize: layoutFontSize,
   text: layoutText,
+  boxWidth,
+  boxHeight,
 }: FieldBoxProps) {
   // Brand rules engine: properties defined by the bound type style win.
   const style = resolveFieldStyle(field, brandKit);
@@ -1172,7 +1170,14 @@ function TextFieldBox({
     >
       {plateStyle ? (
         <div style={plateStyle}>
-          {outline && <OutlinedPlate field={field} outline={outline} />}
+          {outline && (
+            <OutlinedPlate
+              field={field}
+              outline={outline}
+              width={boxWidth ?? field.width}
+              height={boxHeight ?? field.height}
+            />
+          )}
           {content}
         </div>
       ) : (

@@ -2758,6 +2758,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                             // FieldBoxContent falls back to the same fitText
                             // the pass uses, so live and committed agree.
                             fontSize={hasOverride ? undefined : layout.fontSizes.get(f.id)}
+                            boxWidth={box.width}
+                            boxHeight={box.height}
                           />
                         </ErrorBoundary>
                       </div>

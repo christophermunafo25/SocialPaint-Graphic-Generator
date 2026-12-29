@@ -170,6 +170,20 @@ describe("what the builder's canvas cuts", () => {
   });
 });
 
+describe("a pill's outline on the builder's canvas", () => {
+  it("is the export's, at the size the words give the pill", () => {
+    const pill = { ...TIGHT, plateColor: DEFAULT_FILL_HEX, strokeColor: DEFAULT_FILL_HEX };
+    const { element, layout } = canvas([pill]);
+    const rect = layout.fieldRects.get("el")!;
+    expect(rect.width).not.toBe(pill.width);
+    const { container } = render(
+      <FieldBox field={pill} value={undefined} brandKit={null} rect={rect} />,
+    );
+    const drawn = element("el").querySelector("[data-field-content] svg")!;
+    expect(drawn.outerHTML).toBe(container.querySelector("svg")!.outerHTML);
+  });
+});
+
 describe("editing a text in place", () => {
   const size = (width: number, height: number) => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
