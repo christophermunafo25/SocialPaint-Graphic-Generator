@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TemplateField } from "@/lib/types";
+import type { BrandKit, TemplateField } from "@/lib/types";
 import { stubWebfonts } from "@/test/webfonts";
 import { useFontMeasurer } from "./useFontMeasurer";
 
@@ -29,8 +29,8 @@ afterEach(() => {
 /** The hook over a schema with these fields, past the document's own
  * fonts.ready. */
 async function measuring(fields: TemplateField[], brandLoading = false) {
-  const first = { schema: { fields }, brandLoading };
-  const hook = renderHook((p: typeof first) => useFontMeasurer(p.schema, null, p.brandLoading), {
+  const first = { schema: { fields }, kit: null as BrandKit | null, brandLoading };
+  const hook = renderHook((p: typeof first) => useFontMeasurer(p.schema, p.kit, p.brandLoading), {
     initialProps: first,
   });
   await act(async () => {});
@@ -42,7 +42,9 @@ async function measuring(fields: TemplateField[], brandLoading = false) {
     remeasure: () => act(() => hook.result.current.remeasure()),
     measurer: () => hook.result.current.measurer,
     edit: (next: TemplateField[]) => show({ schema: { fields: next } }),
+    kitArrives: (kit: BrandKit) => show({ kit }),
     brandLoaded: () => show({ brandLoading: false }),
+    unmount: hook.unmount,
   };
 }
 
@@ -89,6 +91,31 @@ describe("useFontMeasurer", () => {
     const before = measurer();
     await webfonts.land(now.fontFamily!);
     expect(measurer()).not.toBe(before);
+  });
+
+  it("waits for the font a type style brings in with the brand kit", async () => {
+    const { measurer, kitArrives } = await measuring([
+      { ...text(""), fontFamily: undefined, typeStyleKey: "heading" },
+    ]);
+    await kitArrives({
+      id: "k1",
+      companyId: "c1",
+      colors: [],
+      guidelines: [],
+      typeStyles: [
+        { key: "heading", name: "Heading", font: { family: "Hookface Nine", source: "google" } },
+      ],
+    });
+    const before = measurer();
+    await webfonts.land("Hookface Nine");
+    expect(measurer()).not.toBe(before);
+  });
+
+  it("stops listening when it unmounts", async () => {
+    const { unmount } = await measuring([text("Hookface Ten")]);
+    expect(webfonts.listeners()).toBe(1);
+    unmount();
+    expect(webfonts.listeners()).toBe(0);
   });
 
   it("measures again on demand", async () => {

@@ -7,12 +7,12 @@ import { fieldsFontUsage, fontUsageLoaded, loadGoogleFonts } from "./fonts";
  * again. Layout measures real glyphs, and until a face lands the browser
  * measures the fallback's, so every moment one can have landed hands back a
  * new measurer: key the layout on it. The renderer and the builder share
- * this, so a stack gets the same boxes in both.
+ * this rule.
  *
- * `brandLoading` says the brand is still adding its uploaded fonts to the
- * page. WebKit fires no `loadingdone`, so there a face added after the
- * first ask lands unheard, and the faces are asked for again once this
- * turns false.
+ * `brandLoading`, for a caller that can open before the brand has added its
+ * uploaded fonts to the page, says it is still doing so. WebKit fires no
+ * `loadingdone`, so there a face added after the first ask lands unheard,
+ * and the faces are asked for again once this turns false.
  *
  * `remeasure` hands back a new one on demand, for a caller that has waited
  * for the faces itself. */

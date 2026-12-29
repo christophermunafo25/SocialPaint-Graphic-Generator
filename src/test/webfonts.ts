@@ -4,7 +4,8 @@ import { vi } from "vitest";
 /** Web fonts that land when the test says so. `document.fonts.ready` has
  * already resolved, as the document's own fonts have by the time a template
  * opens, and the css2 stylesheets the app asks for are held here instead of
- * fetched. Undo it with `vi.restoreAllMocks()`.
+ * fetched. `vi.restoreAllMocks()` lets stylesheets into the page again;
+ * `document.fonts` stays the stand-in until the next stub.
  *
  * fonts.ts remembers what it has asked for, so each test needs a family of
  * its own. */
@@ -16,6 +17,8 @@ export function stubWebfonts() {
     forEach: () => {},
   });
   Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+  const listen = vi.spyOn(fonts, "addEventListener");
+  const unlisten = vi.spyOn(fonts, "removeEventListener");
 
   const sheets: HTMLLinkElement[] = [];
   const append = document.head.appendChild.bind(document.head);
@@ -41,5 +44,7 @@ export function stubWebfonts() {
         fonts.dispatchEvent(new Event("loadingdone"));
       });
     },
+    /** How many listeners the page has on its fonts now. */
+    listeners: () => listen.mock.calls.length - unlisten.mock.calls.length,
   };
 }
