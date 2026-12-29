@@ -154,12 +154,11 @@ export function transformPath(d: string, m: Matrix): string | null {
   return out.join("");
 }
 
-/** The corners of a layer's outline, in the layer's own space. Null when the
- * outline isn't one closed run of straight lines: a rounded corner draws a
- * curve. */
+/** The corners of a polygon's or a star's outline, in the layer's own space.
+ * Null when its sides aren't all straight: a rounded corner draws a curve. */
 export function cornersOf(node: FigmaNode): Array<{ x: number; y: number }> | null {
-  const [outline, ...rest] = node.fillGeometry ?? [];
-  const path = outline?.path && !rest.length ? transformPath(outline.path, IDENTITY) : null;
+  const outline = node.fillGeometry?.[0]?.path;
+  const path = outline ? transformPath(outline, IDENTITY) : null;
   if (!path || !/^M[^MCQZ]+Z$/.test(path)) return null;
   const corners = path
     .slice(1, -1)

@@ -320,6 +320,10 @@ describe("a pasted layer no element can hold", () => {
       }),
     ],
     [
+      "a panel that holds nothing but a ring",
+      layer("FRAME", "Panel", [0, 0, 200, 150], { fills: [NAVY, FADE], children: [ring()] }),
+    ],
+    [
       "a component with a shadow of its own",
       layer("COMPONENT", "Badge", [0, 0, 100, 100], {
         effects: [SHADOW],
