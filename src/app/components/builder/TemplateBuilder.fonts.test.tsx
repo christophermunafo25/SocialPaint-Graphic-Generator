@@ -29,6 +29,7 @@ let webfonts: ReturnType<typeof stubWebfonts>;
 beforeEach(() => {
   landed = false;
   brand.loading = false;
+  stores.templates.update.mockReset();
   webfonts = stubWebfonts();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     font: "",
@@ -177,5 +178,23 @@ describe("a stack in the builder, opened before its font is in", () => {
     expect(saved.layoutGroups ?? []).toEqual([]);
     const { title, company } = laidOut(REAL);
     expect(saved.fields).toMatchObject([title, company]);
+  });
+
+  it("saves nothing when a size field is left untouched after that", async () => {
+    const { layer } = await openBuilder("Builderface Five");
+    fireEvent.click(layer("Role"));
+    const width = screen.getByRole<HTMLInputElement>("textbox", { name: "Width" });
+    act(() => width.focus());
+    const before = width.value;
+    landed = true;
+    await webfonts.land("Builderface Five");
+
+    vi.useFakeTimers();
+    act(() => width.blur());
+    expect(width.value).not.toBe(before);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    expect(stores.templates.update).not.toHaveBeenCalled();
   });
 });
