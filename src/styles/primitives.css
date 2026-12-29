@@ -886,6 +886,52 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   right: var(--space-8);
   transform: translateY(-50%);
 }
+/* Large (the public link page, D48): a drop zone, 3:2 and up to 320 tall,
+   its tile, prompt and formats centred. Filled it keeps its box, so
+   nothing under it moves: the photo whole and centred, over a row with
+   its name, Replace and the remove button, 12 in. */
+.ui-upload[data-size="lg"] {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  min-height: 0;
+  max-height: 320px;
+  padding: var(--space-12);
+  text-align: center;
+}
+.ui-upload[data-size="lg"] .ui-upload__text {
+  flex: none;
+  gap: var(--space-8);
+  max-width: 100%;
+}
+.ui-upload[data-size="lg"][data-value="filled"] {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding-right: calc(var(--size-control-sm) + var(--space-8) + var(--space-12));
+  text-align: left;
+}
+.ui-upload[data-size="lg"][data-value="filled"] .ui-upload__text {
+  flex: 1;
+  justify-content: center;
+  height: var(--size-control-sm);
+}
+.ui-upload[data-size="lg"] .ui-upload__thumb {
+  position: absolute;
+  inset: var(--space-12) var(--space-12) calc(2 * var(--space-12) + var(--size-control-sm));
+  width: auto;
+  max-width: calc(100% - 2 * var(--space-12));
+  height: auto;
+  max-height: calc(100% - 3 * var(--space-12) - var(--size-control-sm));
+  margin: auto;
+}
+.ui-upload-field[data-size="lg"] .ui-upload-field__remove {
+  top: auto;
+  right: var(--space-12);
+  bottom: var(--space-12);
+  transform: none;
+}
 
 /* ── Select (6:515): outlined, on select/fill under a select/border hairline
    (transparent in Dark, so only the edge shows, D30), at the Input's

@@ -12,9 +12,11 @@ export function labelInSentence(label: string): string {
 
 /** The photo field's placeholder, written like the inputs' placeholders:
  * Add plus the label with its article ("Add a photo", "Add an image",
- * "Add a headshot"). */
+ * "Add a headshot"). A label that says whose it is needs none ("Add your
+ * logo"). */
 export function addPhotoPlaceholder(label: string): string {
   const noun = labelInSentence(label);
+  if (/^(?:your|our|my|the|an?)\s/i.test(noun)) return `Add ${noun}`;
   const article = /^[aeiou]/i.test(noun) ? "an" : "a";
   return `Add ${article} ${noun}`;
 }

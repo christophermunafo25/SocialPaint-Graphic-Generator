@@ -46,7 +46,11 @@ vi.mock("./DevicePreview", () => ({
     <div data-testid="preview">{children}</div>
   ),
 }));
-vi.mock("../TemplateFill", () => ({ TemplateFill: () => <div data-testid="form" /> }));
+vi.mock("../TemplateFill", () => ({
+  TemplateFill: ({ narrow }: { narrow?: boolean }) => (
+    <div data-testid="form" data-narrow={String(narrow)} />
+  ),
+}));
 
 const { TemplateLinkPage } = await import("./TemplateLinkPage");
 
@@ -136,6 +140,14 @@ describe("TemplateLinkPage", () => {
       }),
     );
     expect(await screen.findByText("Saved")).toBeTruthy();
+  });
+
+  it("lays the visitor's page out for the device it is previewed on, not for this window", async () => {
+    render(<TemplateLinkPage templateId="t1" linkId={null} />);
+    const form = await screen.findByTestId("form");
+    expect(form.getAttribute("data-narrow")).toBe("true");
+    await userEvent.click(screen.getByRole("radio", { name: "Desktop" }));
+    expect(screen.getByTestId("form").getAttribute("data-narrow")).toBe("false");
   });
 
   it("refuses an open limit that is not a whole number", async () => {

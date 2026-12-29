@@ -54,6 +54,10 @@ interface TemplateFillProps {
   variant?: "member" | "public";
   /** The public page's head: whose page it is and its heading. */
   head?: PublicHead;
+  /** Whether the form is laid out for a phone or a tablet, its buttons in
+   * the Action bar. The window's width says so, except where the form is
+   * drawn in a frame of its own (the link editor's Device preview). */
+  narrow?: boolean;
 }
 
 type ToastKind = "downloaded" | "shared" | "error" | "linkedin" | "popup-blocked";
@@ -76,7 +80,7 @@ const TOAST_COPY: Record<ToastKind, string> = {
  * a file exists, Download again and Post to LinkedIn take its place.
  *
  * The public link page draws the same state in its own layout
- * (PublicFillView: the fill panel beside the graphic in a post), so a fix
+ * (PublicFillView: the form beside the graphic and its caption), so a fix
  * in one is a fix in both, and the PNG a stranger exports from a link is
  * byte-identical to the one a member exports from the library.
  * Fillers change field CONTENT only; every guardrail the admin locked
@@ -93,13 +97,15 @@ export function TemplateFill({
   footer,
   variant: place = "member",
   head,
+  narrow: framed,
 }: TemplateFillProps) {
   /** Variations (looks in the schema). The chosen one changes nothing about
    * the VALUES: they are keyed by fieldKey, which every variation shares,
    * so switching keeps every entry. */
   const multiLook = hasVariants(template);
   /** Below 1024 Download is the Action bar's (Phone/Fill, 2054:544). */
-  const narrow = useNarrowViewport();
+  const windowNarrow = useNarrowViewport();
+  const narrow = framed ?? windowNarrow;
   const [variantId, setVariantId] = useState<string | null>(null);
   const look = getVariant(template, variantId);
   /** The schema as the chosen variation renders it: the form reads from
@@ -187,8 +193,8 @@ export function TemplateFill({
    * graphic; shortening the entry is the fix. */
   const [layoutWarnings, setLayoutWarnings] = useState<string[]>([]);
 
-  // The download button is replaced once a file exists: keep the
-  // person's place by handing focus on to it.
+  // Safari leaves a clicked button without focus: once a file exists,
+  // keep the person's place by handing it to Download again.
   useEffect(() => {
     if (!downloaded) return;
     const active = document.activeElement;
@@ -255,35 +261,35 @@ export function TemplateFill({
   // each missing field's error and takes the person to the first. Only
   // while a file is being made is it aria-disabled; it keeps its place in
   // the tab order then, and a press does nothing.
-  const actions = downloaded ? (
-    <>
-      <Button
-        ref={downloadRef}
-        kind="neutral"
-        size="lg"
-        onClick={() => void handleDownload()}
-        aria-disabled={exporting || undefined}
-        aria-busy={exporting || undefined}
-      >
-        {exporting ? "Generating…" : "Download again"}
-      </Button>
-      <Button kind="primary" size="lg" className="sp-details__grow" onClick={handlePostToLinkedIn}>
-        Post to LinkedIn
-      </Button>
-    </>
-  ) : (
+  const downloadButton = (
     <Button
       ref={downloadRef}
-      kind="primary"
+      kind={downloaded ? "neutral" : "primary"}
       size="lg"
-      icon={DownloadIcon}
-      className="sp-details__grow"
+      icon={downloaded ? undefined : DownloadIcon}
+      className={downloaded ? undefined : "sp-details__grow"}
       onClick={() => void handleDownload()}
       aria-disabled={exporting || undefined}
       aria-busy={exporting || undefined}
     >
-      {exporting ? "Generating…" : "Download"}
+      {exporting ? "Generating…" : downloaded ? "Download again" : "Download"}
     </Button>
+  );
+  const postButton = (
+    <Button
+      kind={downloaded ? "primary" : "neutral"}
+      size="lg"
+      className="sp-details__grow"
+      onClick={handlePostToLinkedIn}
+    >
+      Post to LinkedIn
+    </Button>
+  );
+  const actions = (
+    <>
+      {downloadButton}
+      {downloaded && postButton}
+    </>
   );
 
   const toastRegion = (
@@ -313,7 +319,7 @@ export function TemplateFill({
           lookId={multiLook ? (look?.id ?? null) : null}
           onSelectLook={setVariantId}
           formFields={formFields}
-          lineFields={memberFields}
+          memberFields={memberFields}
           onValueChange={setValue}
           maxLengthFor={maxLengthFor}
           errors={errors}
@@ -323,7 +329,13 @@ export function TemplateFill({
           onWarnings={setLayoutWarnings}
           layoutWarning={layoutWarnings[0] ?? null}
           footerLead={footer}
-          actions={actions}
+          narrow={narrow}
+          // Post to LinkedIn sits with the caption it carries. A template
+          // with no caption has no such card, so the form's foot takes it
+          // once a file exists.
+          formActions={template.captionTemplate ? downloadButton : actions}
+          captionActions={postButton}
+          barActions={actions}
         />
       </>
     );

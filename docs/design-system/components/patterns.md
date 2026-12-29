@@ -2,7 +2,7 @@
 
 # Patterns
 
-Organisms composed for one product area, with the route each one serves. 74 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
+Organisms composed for one product area, with the route each one serves. 75 components. Read `../components.md` first for the rules every component follows; each entry below adds only what is specific to it.
 
 | Component | Group | Status | Code |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Fill layout](#fill-layout) | Home | Spec | `TemplateUsePage` |
 | [Bulk fill drop zone](#bulk-fill-drop-zone) | Home | Spec | `BulkFillPage` |
 | [Bulk export card](#bulk-export-card) | Home | Spec | `BulkFillPage` |
-| [Post preview](#post-preview) | Home | Spec | `PublicFillView` |
+| [Public link page](#public-link-page) | Home | Spec | `PublicFillView` |
 | [Insights filters](#insights-filters) | Insights | Spec | `FilterMenu` |
 | [Stat row](#stat-row) | Insights | Spec | `Dashboard` |
 | [Chart card](#chart-card) | Insights | Spec | `TrendCard` |
@@ -77,6 +77,7 @@ Organisms composed for one product area, with the route each one serves. 74 comp
 | [Brand elements panel](#brand-elements-panel) | Create templates | Roadmap | None yet |
 | [Test samples panel](#test-samples-panel) | Create templates | Roadmap | None yet |
 | [Test issue panel](#test-issue-panel) | Create templates | Roadmap | None yet |
+| [Post preview](#post-preview) | Home | Roadmap | None yet |
 | [Phone/Profile](#phone-profile) | Mobile | Roadmap | None yet |
 | [Phone/Studio](#phone-studio) | Mobile | Roadmap | None yet |
 | [Coverage card](#coverage-card) | Brand Studio | Exploration | None yet |
@@ -847,13 +848,13 @@ The visitor's page, as it will look, at device size beside the link's settings.
 
 **Properties.** Device Phone | Desktop.
 
-**States and look.** The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Desktop shows the post at its own width (Post preview); Phone shows the phone public link. Content uses the tenant logo, colors and fonts.
+**States and look.** The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Each window holds the Public link page as it is laid out at that width. Content uses the tenant logo, colors and fonts.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
 **Tokens.** surface/stage, surface/page, border/raised, radius/xl, space/64, space/40, space/24.
 
-**Built from.** [Segmented control](molecules.md#segmented-control), [Post preview](#post-preview), [Phone/Fill](#phone-fill), [Fill panel](#fill-panel)
+**Built from.** [Segmented control](molecules.md#segmented-control), [Public link page](#public-link-page)
 
 **Code notes.** TemplateLinkPage.
 
@@ -1282,13 +1283,13 @@ The member fill panel on a template page.
 **Use**
 
 - Variation and size first, then fields in Form order, then the caption with Copy on its label row, then Download.
-- Download is the last item in the panel (J64): a Primary Button filling the panel's width, 24 under the caption, in the form's flow with no glass. The saved line sits 8 over it when shown. The public link page uses the same panel.
+- Download is the last item in the panel (J64): a Primary Button filling the panel's width, 24 under the caption, in the form's flow with no glass. The saved line sits 8 over it when shown.
 
 **Avoid**
 
 - Helper text; placeholders come from the template.
 
-**Properties.** Show saved (boolean, off): Saved on this device over Download after a public link download.
+**Properties.** Show saved (boolean, off): Saved on this device over Download. The member page keeps no draft, so it draws none; the Public link page draws the same line at the foot of its form.
 
 **States and look.** One card: surface/card with Elevation/Card at radius/card, 20 padding all round, 24 between items, with no title drawn. Variation is a row of 24 Color dots, numbered Variation 1, Variation 2 (D27), over a Divider. Switching size or variation keeps everything typed.
 
@@ -1371,11 +1372,44 @@ The last step of Bulk fill: graphics rendering one row at a time, then what came
 
 **Code notes.** The running and done steps.
 
+<a id="public-link-page"></a>
+
+### Public link page
+
+**Spec** · Figma: not drawn, code and docs only (D48) · Code `PublicFillView` in `src/app/public/PublicFillView.tsx` · Route `/l/:token`
+
+The page a public link opens: a visitor fills the template, downloads the graphic and posts it, with no account.
+
+**Use**
+
+- From 1024, two columns 672 and 450 wide and 40 apart, centred. Left, 32 apart: the workspace's logo or name, the link's heading over one line on what to do, How it works, then the form on one Card with Download across its foot. Right, held 32 from the window's top while the form scrolls: Live preview with the size it downloads at, the graphic, then the caption's Card with Copy caption on its title row and Post to LinkedIn under a Divider.
+- How it works lists only the steps this link has: the photo, the details, Download, Post to LinkedIn, tagging the workspace, attaching the file.
+- Neighbouring short answers (text and dropdowns) sit two across, and so do neighbouring photos; an odd one leads at full width, as a name does over a job title and a company. A paragraph takes the row. A joined line's entries stay together.
+- A template with no caption has no caption Card, and Post to LinkedIn joins Download once a file exists.
+- Under 1024, one column in the same order, with Download, then Download again and Post to LinkedIn, in the Action bar.
+
+**Avoid**
+
+- An explanation anywhere else. How it works and the line under the heading are the one exception to principle 5 (D48).
+- A well or a mock post around the graphic.
+
+**Properties.** No properties: the steps, the variations, the fields and the caption come from the template and the link.
+
+**States and look.** Loading is the page's shape in Skeletons; a link that no longer opens is an Error state on its own. A step is a card at 16 padding: its icon on a 36 surface/soft tile across from its number, then its title and one sentence. Three sit across (two under 768), four sit two and two, and the last two of five share their row. The graphic keeps its own aspect at radius/xl under a border/raised hairline with Elevation/Card, as wide as the column unless the caption's Card would leave the window, and never under 296 tall. The caption shows six lines, three in a window up to 760 tall, and scrolls; under 1024 it grows with its text. Post to LinkedIn is Secondary until a file exists, then Primary while Download turns into a Secondary Download again.
+
+**Accessibility.** One h1, then an h2 for How it works, Live preview and Caption, each naming its region; the form sits in a region named Details. The steps are an ordered list. An error sits under its field and the first field with one takes focus. Download again keeps the focus Download had.
+
+**Tokens.** surface/shell, surface/card, surface/soft, border/raised, border/subtle, Elevation/Card, radius/card, radius/xl, radius/tile, Title/Display, Title/Group, Title/Card, Label/M, Body/L, Body/S, space/40, space/32, space/24, space/16, space/12.
+
+**Built from.** [Section heading](molecules.md#section-heading), [Card](organisms.md#card), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Text area](atoms.md#text-area), [Button](atoms.md#button), [Divider](atoms.md#divider), [Action bar](molecules.md#action-bar), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+
+**Code notes.** TemplateFill (variant="public") holds the state and passes the buttons in. howItWorks.ts and fieldSpans.ts in src/lib/publicLink write the steps and pair the fields.
+
 <a id="post-preview"></a>
 
 ### Post preview
 
-**Spec** · Figma `2212:7197` · Code `PublicFillView` in `src/app/public/PublicFillView.tsx` · Route `/l/:token`
+**Roadmap** · Figma `2212:7197` · Code: none yet · Route `/l/:token`
 
 The post as the visitor's network will see it, on the public link page's stage.
 
@@ -1396,7 +1430,7 @@ The post as the visitor's network will see it, on the public link page's stage.
 
 **Tokens.** surface/raised, border/strong, surface/soft, radius/lg, Label/M, Caption/M, Body/M, space/16, space/12, space/6.
 
-**Code notes.** The sp-pub__post article.
+**Code notes.** Not in code since D48 (2026-12-29): the Public link page shows the graphic on its own, with its caption on a Card under it.
 
 ## Insights
 
@@ -1538,9 +1572,9 @@ Filling a template on a phone, signed in or from a public link.
 
 **Use**
 
-- The graphic in a surface/stage well, then Variation as 24 Color dots 20 apart, Size as a Touch Select, then every field as a Touch Field and the Caption box.
+- Member: the graphic in a surface/stage well, then Variation as 24 Color dots 20 apart, Size as a Touch Select, then every field as a Touch Field and the Caption box. Phone header Pushed with More (Bulk fill, Public link) in a Sheet.
+- Public link: the Public link page's one column (D48), its heading and How it works first, then the form, the live preview and the caption, with the workspace's logo or name instead of Back.
 - Download stays fixed in the Action bar; the page pads its bottom so no field sits under it.
-- Member: Phone header Pushed with More (Bulk fill, Public link) in a Sheet. Public link: the workspace mark and name instead of Back.
 
 **Avoid**
 

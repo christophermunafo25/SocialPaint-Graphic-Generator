@@ -62,7 +62,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Composer template Select | The Generate composer carries a template or size Select | Not built: Generate makes new designs from the brief, so nothing backs the choice and a control that does nothing is not allowed | Proposed (CJ) |
 | Chat card Generating | State Generating shows progress in the preview | Not built: the chat list carries no running state, so a card cannot know a chat is still generating | Proposed |
 | `shadow/composer-near`, `shadow/composer-far` | Gone with `Elevation/Composer` | Still in Figma and the tokens, unread; `operating-model.md` section 9 lists them for deletion | Figma (CJ) |
-| Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` is the Details panel's footer lead, 8 over Download in the panel's column (`.sp-details__footer`), on the public link page and its admin preview (the member fill page keeps no draft, so it draws none); below 1024 it rides in the Action bar beside Download, as L13 built it | Closed (L12) |
+| Fill panel saved line | Show saved puts Saved on this device over Download | `SavedStatus` sits 8 over Download at the foot of the public link page's form, there and in its admin preview (the member fill page keeps no draft, so it draws none); below 1024 it stays with the form while Download is in the Action bar | Closed (L12) |
 | Blend mode and Constraints (J44) | Blend mode and Constraints pop-ups backed by `TemplateField.blendMode` and `TemplateField.constraints`, with `blendMode` on variant overrides | Built (migration 0054): Blend is a Select of the six in the Layer section and a variation's own section, and Constraints are two Selects beside the pinned-edge widget in Position. Both are inline Inspector rows rather than pop-ups, and the Figma importer does not read either yet | CJ |
 | Text sizing | Shrink, Wrap and Grow (D29) | Grows, Shrinks and Fills: `textSizing` is `free`, `shrink` or `fill`, so there is no Wrap to offer and Fills has no drawn place | CJ |
 | Snap guides Spacing | Spacing shows the gap to a neighbour in a Caption/S pill | Align guides only; `canvasGesture` snaps to edges and centres and measures no gaps | Proposed |
@@ -90,8 +90,9 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Overlays are solid since D45 (CJ, 2026-12-14): `surface/raised`, `--elevation-overlay` and the `border/raised` edge, which every editor dialog and pop-up carries since L8, and the Sheet since L13 | Figma (D45) |
 | Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | Built in L13; since D46 (2026-12-15) the code has no Tab bar, Profile or Studio tab: the Phone header's menu opens the Sidebar's nav as a drawer | Open (D46, the library still draws the Tab bar) |
 | Touch controls | Touch density at 44 with values at 16, Button L | Built in L13 below 1024 or on a coarse pointer | Closed (L13) |
-| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Built in L13; the public link keeps its #262 layout with the Action bar added | Closed (L13) |
+| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Built in L13; the public link page is one column with the Action bar (D48) | Closed (L13) |
 | Phone editor | Quick edit | `QuickEdit` below 1024 | Closed (L13) |
+| Public link page | The `/l/:token` screens and the Device preview draw the Fill panel beside a Post preview; Upload field has one size | The layout of the Louisville AI Week speaker generator (D48): How it works, the form on a Card, the live preview and the caption's Card. Upload field gains Large | Figma (D48) |
 
 ## 5. Checks
 
