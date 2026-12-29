@@ -307,6 +307,73 @@ describe("shrink respects BOTH axes", () => {
   });
 });
 
+describe("Shrink keeps the set size in a box that is under a pixel short", () => {
+  // Most boxes are whole pixels and a line rarely is one, so a text can miss
+  // the box it was drawn in by a fraction. That fraction used to cost it a
+  // whole size.
+  const fit = (over: Partial<Parameters<typeof fitTextWith>[1]>, text: string) =>
+    fitTextWith(
+      measure,
+      {
+        multiline: false,
+        width: 600,
+        height: 192,
+        fontSizePx: 48,
+        lineHeight: 1,
+        textSizing: "shrink",
+        ...over,
+      },
+      text,
+    );
+  const atSetSize = (fontSizePx: number) => ({ fontSizePx, overflows: false });
+
+  it("when the line is a fraction taller than the box", () => {
+    // 44 at a line height of 1.3 is a 57.2px line.
+    expect(fit({ fontSizePx: 44, lineHeight: 1.3, height: 57 }, "Talk")).toEqual(atSetSize(44));
+    // 56 at 1.05 is 58.8 on paper and 58.800000000000004 in the machine.
+    expect(fit({ fontSizePx: 56, lineHeight: 1.05, height: 58.8 }, "Name")).toEqual(atSetSize(56));
+  });
+
+  it("when the line is a fraction wider than the box", () => {
+    expect(fit({ width: 599.5 }, "a".repeat(25))).toEqual(atSetSize(48)); // 600px of glyphs
+  });
+
+  it("when a multiline block is a fraction taller than the box", () => {
+    // Two lines of 76 at 0.94 are 142.88px.
+    const block = { multiline: true, fontSizePx: 76, lineHeight: 0.94, height: 142 };
+    expect(fit(block, "one\ntwo")).toEqual(atSetSize(76));
+  });
+
+  it("in the layout every surface reads its sizes from", () => {
+    const f = mkField({ fieldKey: "s", textSizing: "shrink", height: 57 });
+    const r = layout([{ ...f, fontSizePx: 44, lineHeight: 1.3 }], { s: "Talk" });
+    expect(r.fontSizes.get(f.id)).toBe(44);
+    expect(r.fieldRects.get(f.id)!.height).toBe(57); // the box stays as drawn
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("and gives it up from a whole pixel over, on either axis", () => {
+    expect(fit({ height: 47 }, "Talk").fontSizePx).toBe(47);
+    expect(fit({ width: 599 }, "a".repeat(25)).fontSizePx).toBe(47);
+    expect(fit({ multiline: true, height: 95 }, "one\ntwo").fontSizePx).toBe(47);
+  });
+
+  it("and gives it up for a word any wider than a multiline box, which would break", () => {
+    expect(fit({ multiline: true, width: 599.5 }, "a".repeat(25)).fontSizePx).toBe(47);
+  });
+
+  it("while every smaller size still has to fit whole", () => {
+    // 30 characters fit 600px at exactly 40.
+    expect(fit({ width: 600 }, "a".repeat(30)).fontSizePx).toBe(40);
+    expect(fit({ width: 599.5 }, "a".repeat(30)).fontSizePx).toBe(39);
+    expect(fit({ height: 39.5 }, "Talk").fontSizePx).toBe(39);
+  });
+
+  it("while Fill, which has no set size to keep, still has to fit whole", () => {
+    expect(fit({ textSizing: "fill", height: 199.5 }, "Hi").fontSizePx).toBe(199);
+  });
+});
+
 describe("fill sizes text to the box", () => {
   const base = { multiline: false, lineHeight: 1, textSizing: "fill" as const };
 
