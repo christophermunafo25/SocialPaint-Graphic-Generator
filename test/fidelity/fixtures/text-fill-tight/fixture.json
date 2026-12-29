@@ -201,5 +201,7 @@
         }
       }
     ]
-  }
+  },
+  "baseline": { "chromium": 0, "firefox": 3.02, "webkit": 4.05, "webkit18": 3.34 },
+  "blurBaseline": { "chromium": 0, "firefox": 5.37, "webkit": 8.35, "webkit18": 3.92 }
 }
