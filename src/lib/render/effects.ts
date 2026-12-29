@@ -218,18 +218,6 @@ export function scaleEffects(raw: unknown, u: number): FieldEffect[] {
   });
 }
 
-/** True when a field paints beyond its own box: a drop shadow or glow, a
- * layer blur's spill, or a center or outside stroke. The builder's edit
- * canvas clips every other field to its box. */
-export function paintsBeyondBox(field: StrokedField & Pick<TemplateField, "effects">): boolean {
-  if (readEffects(field.effects).some((e) => e.type === "dropShadow" || e.type === "layerBlur")) {
-    return true;
-  }
-  if (field.type === "icon") return true;
-  const stroke = fieldStroke(field);
-  return stroke !== null && strokeReach(stroke) > 0;
-}
-
 /** What spills past a field's box: a drop shadow, a glow, a stroke or a
  * blur. */
 export type Spill = "shadow" | "glow" | "stroke" | "blur";
