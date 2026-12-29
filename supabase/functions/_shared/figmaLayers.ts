@@ -27,8 +27,9 @@ import {
   cornerRadiusOf,
   isRasterLeaf,
   liftDescends,
-  linesOf,
   pillContainer,
+  shapeContainerFill,
+  textLines,
   transformOf,
   type ImportWarning,
   type TextLines,
@@ -85,15 +86,19 @@ export interface LayerNode {
   fillGeometry?: Array<{ path?: string; windingRule?: string }>;
   hasFillGeometry?: boolean;
   /** What pillContainer reads of how a box and its text size themselves:
-   * the text layer's resizing and its lines, and the box's auto layout. */
-  style?: { textAutoResize?: string };
-  /** Text only, on pruned trees: the copy and the line height they are
-   * counted from stay behind. */
+   * how the text layer resizes and trims, its lines, and the box's auto
+   * layout. */
+  style?: { textAutoResize?: string; leadingTrim?: string };
+  /** Text only. Pruned trees keep the lines, and the copy they are counted
+   * from stays behind. */
+  characters?: string;
   lines?: TextLines;
   layoutMode?: string;
   primaryAxisSizingMode?: string;
   counterAxisSizingMode?: string;
   layoutSizingHorizontal?: string;
+  paddingLeft?: number;
+  paddingRight?: number;
   children?: LayerNode[];
 }
 
@@ -465,9 +470,11 @@ export function decomposeFrame(
     warnings: [],
     passedExcluded: [],
   };
+  const lifted = ctx.excluded.has(root.id);
   // A pasted pill is one field: its fill, its outline and its text.
-  if (ctx.excluded.has(root.id) && pillContainer(root)) return { units: [], warnings: [] };
-  ctx.units.push(...fillUnits(root, ctx));
+  if (lifted && pillContainer(root)) return { units: [], warnings: [] };
+  // Any other pasted box took its backdrop with it when it became an element.
+  if (!lifted || !shapeContainerFill(root)) ctx.units.push(...fillUnits(root, ctx));
   descendChildren(root, ctx, undefined);
   return { units: ctx.units, warnings: ctx.warnings };
 }
@@ -501,12 +508,17 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.effects) out.effects = node.effects;
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
-  if (node.style) out.style = { textAutoResize: node.style.textAutoResize };
-  if (node.type === "TEXT") out.lines = node.lines ?? linesOf(node);
+  if (node.style) {
+    const { textAutoResize, leadingTrim } = node.style;
+    out.style = { textAutoResize, leadingTrim };
+  }
+  if (node.type === "TEXT") out.lines = textLines(node);
   if (node.layoutMode) out.layoutMode = node.layoutMode;
   if (node.primaryAxisSizingMode) out.primaryAxisSizingMode = node.primaryAxisSizingMode;
   if (node.counterAxisSizingMode) out.counterAxisSizingMode = node.counterAxisSizingMode;
   if (node.layoutSizingHorizontal) out.layoutSizingHorizontal = node.layoutSizingHorizontal;
+  if (node.paddingLeft) out.paddingLeft = node.paddingLeft;
+  if (node.paddingRight) out.paddingRight = node.paddingRight;
   if (node.children) out.children = node.children.map(pruneTree);
   return out;
 }

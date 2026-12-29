@@ -990,6 +990,23 @@ describe("boxed text through both passes", () => {
     }
   });
 
+  it("agrees on a text that doesn't say how its lines stand, which stays in its pill", () => {
+    const style = { ...stretched.style, textAutoResize: "WIDTH_AND_HEIGHT", lineHeightPx: 0 };
+    const trimmed = { ...stretched.style, lineHeightPx: 0, leadingTrim: "CAP_HEIGHT" };
+    const untold: FigmaNode = {
+      ...root,
+      children: [
+        boxed("3:1", 0, plain, { style }),
+        boxed("3:2", 210, plain, { style: trimmed }),
+        boxed("3:3", 420, plain, { ...stretched, characters: undefined }),
+      ],
+    };
+    const boxes = ["3:1", "3:2", "3:3"];
+    expect(importFrame(untold).fields.map((f) => f.sourceNodeId)).toEqual(boxes);
+    const tree = JSON.parse(JSON.stringify(pruneTree(untold as LayerNode))) as LayerNode;
+    expect(decomposeFrame(tree, boxes).units.map((u) => u.name)).toEqual(["Post"]);
+  });
+
   it("still paints an import from when every filled box was a pill once", () => {
     const uncounted = ({ lines: _, ...n }: LayerNode): LayerNode => ({
       ...n,
@@ -1004,6 +1021,24 @@ describe("boxed text through both passes", () => {
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
     expect(stretch.children![0].lines).toEqual({ count: 1, height: 30 });
     expect(sent.children![2].children![0].lines).toEqual({ count: 2, height: 60 });
+    expect(sent.children![3].children![0].style).toEqual({
+      textAutoResize: "WIDTH_AND_HEIGHT",
+      leadingTrim: "CAP_HEIGHT",
+    });
+    const roomy = boxed(
+      "4:1",
+      0,
+      { paddingLeft: 28, paddingRight: 20 },
+      {
+        ...lines,
+        style: { ...stretched.style, paragraphSpacing: 12 },
+      },
+    );
+    expect(pruneTree(roomy as LayerNode)).toMatchObject({
+      paddingLeft: 28,
+      paddingRight: 20,
+      children: [{ lines: { spaced: true } }],
+    });
     // Counted once: what is kept can't be counted again.
     expect(pruneTree(sent)).toEqual(sent);
     expect(pill).toMatchObject({ layoutMode: "HORIZONTAL", layoutSizingHorizontal: "HUG" });
@@ -1027,6 +1062,12 @@ describe("boxed text through both passes", () => {
     ["a fill alone", { strokes: [] }],
   ])("lands a pasted pill with %s as one element", (_, look) => {
     expect(paste(boxed("1:1", 0, look))).toEqual([["1:1"], []]);
+  });
+
+  it("lands a pasted box a plate would resize as a shape and its text, each once", () => {
+    expect(paste(boxed("1:1", 0, plain, stretched))).toEqual([["1:1", "1:1t"], []]);
+    // With its line too, which the shape draws.
+    expect(paste(boxed("1:1", 0, setWidth, stretched))).toEqual([["1:1", "1:1t"], []]);
   });
 
   it("paints the line of a pasted box that isn't a pill beside its text", () => {

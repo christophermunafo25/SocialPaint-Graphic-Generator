@@ -1036,18 +1036,43 @@ describe("container and vector object extraction", () => {
   });
 
   it("splits a filled box a plate would draw at another size, each part where it was drawn", () => {
+    // The layer is 244 wide, whatever its words are.
+    const stretched = { absoluteBoundingBox: { ...words, x: words.x - 33, width: 244 } };
     const resized: Record<string, FigmaNode> = {
-      "a label stretched to the box's width": holding({}, {}, { textAutoResize: "HEIGHT" }),
-      "a label of a fixed size": holding({}, {}, { textAutoResize: undefined }),
-      "a label cut off at its layer's edge": holding({}, {}, { textAutoResize: "TRUNCATE" }),
+      "a label stretched to the box's width": holding({}, stretched, { textAutoResize: "HEIGHT" }),
+      "a label of a fixed size": holding({}, stretched, { textAutoResize: undefined }),
+      "a label cut off at its layer's edge": holding({}, stretched, { textAutoResize: "TRUNCATE" }),
       "a label at the left of a wide button": holding({ width: 600 }),
       "a label wider than its box": holding({ x: words.x + 39, width: 100 }),
       "a number taller than its badge": holding({ y: words.y + 5, height: 20 }),
-      "lines set to one side": holding({ width: 600, height: 104 }, twoLines),
+      "a label at the left of a box held at its least width": {
+        ...holding({ x: words.x - 24 }),
+        layoutSizingHorizontal: "HUG",
+        paddingLeft: 24,
+        paddingRight: 24,
+      },
+      "lines the gap on their left would break again": holding(
+        { x: words.x - 58, height: 104 },
+        twoLines,
+      ),
+      "lines in a layer narrower than the gaps leave them": holding(
+        { width: 600, height: 104 },
+        twoLines,
+        { textAutoResize: "HEIGHT" },
+      ),
       "lines in a layer taller than they are": holding(
         { height: 164 },
         { ...twoLines, absoluteBoundingBox: { ...words, height: 120 } },
         { textAutoResize: undefined },
+      ),
+      "a second line set smaller than the first": holding(
+        { height: 92 },
+        { ...twoLines, absoluteBoundingBox: { ...words, height: 48 } },
+      ),
+      "paragraphs with room between them": holding(
+        { height: 120 },
+        { ...twoLines, absoluteBoundingBox: { ...words, height: 76 } },
+        { textAutoResize: "HEIGHT", paragraphSpacing: 16 },
       ),
     };
     for (const [what, node] of Object.entries(resized)) {
@@ -1080,7 +1105,7 @@ describe("container and vector object extraction", () => {
     expect(trimmed(28)).toEqual(["text"]);
   });
 
-  it("splits a filled box from a label turned on its side, which keeps its turn", () => {
+  it("splits a filled box from a label turned inside it, which keeps its turn", () => {
     const side: Partial<FigmaNode> = {
       relativeTransform: [
         [0, 1, 0],
@@ -1097,9 +1122,21 @@ describe("container and vector object extraction", () => {
       expect(out[0]).toMatchObject(sameBox(box));
       expect(out[1]).toMatchObject({ rotation: -90, width: 178, height: 30 });
     }
+    // Upside down, it takes the room it would upright.
+    const over: Partial<FigmaNode> = {
+      relativeTransform: [
+        [-1, 0, 0],
+        [0, -1, 0],
+      ],
+      size: { x: 178, y: 30 },
+    };
+    const { out } = run(holding({}, over));
+    expect(out.map((f) => f.type)).toEqual(["shape", "text"]);
+    expect(out[1]).toMatchObject({ rotation: 180, width: 178, height: 30 });
   });
 
-  it("keeps a filled box one pill where a plate draws it as Figma did", () => {
+  it("keeps a filled box one pill where a plate comes out at its size", () => {
+    // filledBoxLanding.test.ts lays these out and measures them.
     const whole: Record<string, FigmaNode> = {
       "a button of a set width, its label in the middle": filled,
       "a box as wide as the row it is in": { ...filled, layoutSizingHorizontal: "FILL" },
@@ -1108,33 +1145,35 @@ describe("container and vector object extraction", () => {
         layoutMode: undefined,
         layoutSizingHorizontal: undefined,
       },
-      "a label at the top of a tall one": holding({ height: 200 }),
       "a badge as tall as its number": holding({ y: words.y, height: 30 }),
       "lines that wrap in the middle": holding({ height: 104 }, twoLines, {
         textAutoResize: "HEIGHT",
       }),
       "lines broken by hand": holding({ height: 104 }, twoLines),
+      // The size is right in these two, and the plate puts the words in the
+      // middle, as it always has.
+      "a label at the top of a tall box": holding({ height: 200 }),
+      "lines broken by hand at the left of a wide one": holding(
+        { width: 600, height: 104 },
+        twoLines,
+      ),
     };
     for (const [what, node] of Object.entries(whole)) {
       const { out } = run(node);
       expect(out, what).toHaveLength(1);
-      const { platePaddingX, platePaddingY, ...pill } = out[0];
-      expect(pill, what).toMatchObject({
+      expect(out[0], what).toMatchObject({
         plateColor: "#FFFFFF14",
         ...sameBox(node.absoluteBoundingBox!),
       });
-      // What the renderer hugs: the words, their lines, and the padding.
-      const text = node.children![0].absoluteBoundingBox!;
-      const drawn = node.absoluteBoundingBox!;
-      expect(Math.abs(text.width + 2 * platePaddingX! - drawn.width), what).toBeLessThanOrEqual(2);
-      expect(Math.abs(text.height + 2 * platePaddingY! - drawn.height), what).toBeLessThanOrEqual(
-        2,
-      );
     }
   });
 
   it("leaves a filled pill that hugs its words whole, uneven padding and all", () => {
-    const uneven = holding({ x: words.x - 58, width: 178 + 58 + 54 });
+    const uneven: FigmaNode = {
+      ...holding({ x: words.x - 58, width: 178 + 58 + 54 }),
+      paddingLeft: 58,
+      paddingRight: 54,
+    };
     expect(run(uneven).out).toHaveLength(2);
     const { out } = run({ ...uneven, layoutSizingHorizontal: "HUG" });
     expect(out).toHaveLength(1);

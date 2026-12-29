@@ -183,13 +183,29 @@ function applyDeclared(field: SuggestedField, d: DeclaredIntent): string[] {
 
 /** Labels from roles. A role used once reads as itself ("Headline"); a role
  * used several times is numbered in reading order, top to bottom then left
- * to right ("Item 1" to "Item 4"). */
-function labelByRole(fields: SuggestedField[], declaredById: Map<string, DeclaredIntent>): void {
+ * to right ("Item 1" to "Item 4"). A keyed pill has its role on the box and
+ * on the text in it. When the two land apart, the role names the text, the
+ * part a member fills in, and the box is its plate ("Call to action plate"). */
+function labelByRole(
+  fields: SuggestedField[],
+  declaredById: Map<string, DeclaredIntent>,
+  byId: Map<string, Indexed>,
+): void {
+  const byNode = new Map(fields.map((f) => [f.sourceNodeId, f]));
+  const plates: Array<[box: SuggestedField, text: SuggestedField]> = [];
   const groups = new Map<string, SuggestedField[]>();
   for (const f of fields) {
     const d = declaredById.get(f.id);
     if (!d) continue;
     const label = roleLabel(d.role);
+    const node = byId.get(f.sourceNodeId)?.node;
+    const kids = node && f.type === "shape" ? visibleKids(node) : [];
+    const text = kids.length === 1 && kids[0].type === "TEXT" ? byNode.get(kids[0].id) : undefined;
+    const inner = text && declaredById.get(text.id);
+    if (text && inner && roleLabel(inner.role) === label) {
+      plates.push([f, text]);
+      continue;
+    }
     groups.set(label, [...(groups.get(label) ?? []), f]);
   }
   for (const [label, group] of groups) {
@@ -203,6 +219,7 @@ function labelByRole(fields: SuggestedField[], declaredById: Map<string, Declare
         f.label = `${label} ${i + 1}`;
       });
   }
+  for (const [box, text] of plates) box.label = `${text.label} plate`;
   // Keys follow the labels, unique across the frame. The keys of unkeyed
   // fields stand as the walk made them, and so do a joined line's entry
   // keys, which share the namespace.
@@ -375,7 +392,7 @@ export function applyFrameIntent(
       ...(ignored.length ? { ignored } : {}),
     });
   }
-  labelByRole(fields, declaredById);
+  labelByRole(fields, declaredById, byId);
   const bands = applyLayoutIntent(fields, byId);
 
   // Unrotated, unplated text on a cap-trimmed layer: the boxes the walk

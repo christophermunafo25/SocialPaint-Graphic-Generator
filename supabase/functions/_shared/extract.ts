@@ -81,6 +81,8 @@ export interface FigmaNode {
     letterSpacing?: number;
     lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
+    /** The room Figma leaves between two paragraphs. */
+    paragraphSpacing?: number;
     /** "WIDTH_AND_HEIGHT" (auto width), "HEIGHT" (auto height), "NONE" or
      * absent (fixed size), "TRUNCATE" (fixed, read as fixed). */
     textAutoResize?: string;
@@ -443,9 +445,11 @@ export function isRasterLeaf(node: {
 export interface TextLines {
   count: number;
   height: number;
+  /** Figma leaves room between these paragraphs, which a text field can't. */
+  spaced?: boolean;
 }
 
-export function linesOf(node: PredicateNode): TextLines {
+function linesOf(node: PredicateNode): TextLines {
   const style = node.style ?? {};
   const fontSize = style.fontSize ?? 16;
   const lineHeightPx =
@@ -468,6 +472,17 @@ export function linesOf(node: PredicateNode): TextLines {
   return { count, height: count * lineHeightPx };
 }
 
+/** A text's lines, as a pruned tree kept them or counted from the layer.
+ * Undefined when nothing says how many there are: a tree pruned before it
+ * kept them, or a line height of 0. */
+export function textLines(text: PredicateNode): TextLines | undefined {
+  if (text.lines || text.characters === undefined) return text.lines;
+  const lines = linesOf(text);
+  if (!Number.isFinite(lines.height)) return undefined;
+  const spaced = (text.style?.paragraphSpacing ?? 0) > 0 && text.characters.includes("\n");
+  return spaced ? { ...lines, spaced } : lines;
+}
+
 /** Structural node shape the shared walk/decompose predicates read —
  * satisfied by FigmaNode, figmaLayers' LayerNode, and pruned trees alike. */
 export interface PredicateNode {
@@ -488,9 +503,9 @@ export interface PredicateNode {
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
   relativeTransform?: number[][];
   size?: { x: number; y: number };
-  /** Text only: the copy, and how the layer resizes and sets its lines, as
-   * FigmaNode has them. Pruned trees carry `textAutoResize` alone, and
-   * `lines` in place of the rest. */
+  /** Text only: the copy, and how the layer resizes, trims and sets its
+   * lines, as FigmaNode has them. Pruned trees keep the first two of the
+   * style, and `lines` in place of the rest. */
   characters?: string;
   style?: {
     textAutoResize?: string;
@@ -498,13 +513,17 @@ export interface PredicateNode {
     lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
     leadingTrim?: string;
+    paragraphSpacing?: number;
   };
   lines?: TextLines;
-  /** Auto layout: how wide the box sizes itself (hugsWidth). */
+  /** Auto layout: how wide the box sizes itself (hugsWidth), and the room it
+   * leaves beside what it holds. */
   layoutMode?: string;
   primaryAxisSizingMode?: string;
   counterAxisSizingMode?: string;
   layoutSizingHorizontal?: string;
+  paddingLeft?: number;
+  paddingRight?: number;
   children?: PredicateNode[];
 }
 
@@ -631,30 +650,52 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
   );
 }
 
-/** True when a plate would draw this filled box at the size Figma did. A
- * plate pads its words the same on both sides and never cuts them, one line
- * sets its width, and several keep the box's. So a box that hugs its words is
- * a pill, and one of a set size is a pill while the words sit in its middle
- * and fit inside it. A text layer longer or taller than its words isn't a
- * plate's text, because the plate would close up the room it leaves free, and
- * neither is one turned inside its box. */
+/** A plate's padding on each side, from the gap on the left of its words. One
+ * line sets the plate's width. Several wrap inside it, so what rounding takes
+ * from them would send the longest to a new line. */
+const plateInset = (gap: number, oneLine: boolean): number =>
+  Math.max(0, oneLine ? Math.round(gap) : Math.floor(gap * 100) / 100);
+
+/** Whether a filled box is a pill: it hugs its words, or a plate comes out at
+ * the size Figma drew it. The plate is worked out here the way the walk pads
+ * it and the renderer draws it. One line is as wide as its words with the gap
+ * on their left on both sides. Several lines keep the box's width, and have
+ * to break inside those gaps where they broke in Figma. Either way the plate
+ * is as tall as its lines and the room their layer leaves in the box. */
 function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   // Text that lands on its own takes neither its box's turn nor its opacity,
   // so a turned box and a faded one stay whole at whatever size.
   if (transformOf(node).rotation !== undefined || (node.opacity ?? 1) < 1) return true;
-  // A tree pruned before `lines` came with an import that made every filled
-  // box a pill.
-  const lines = text.lines ?? (text.characters === undefined ? undefined : linesOf(text));
+  // Nothing says how its lines stand, as in an import from when every filled
+  // box was a pill.
+  const lines = textLines(text);
   if (!lines) return true;
+  // A plate can't turn its words, so turned ones land on their own.
   if (transformOf(text).rotation !== undefined) return false;
-  const resizes = text.style?.textAutoResize;
-  if (resizes !== "WIDTH_AND_HEIGHT" && !(resizes === "HEIGHT" && lines.count > 1)) return false;
-  if (hugsWidth(node)) return true;
   const box = node.absoluteBoundingBox;
   const inner = text.absoluteBoundingBox;
   if (!box || !inner) return false;
-  const offX = box.x + box.width / 2 - (inner.x + inner.width / 2);
-  return Math.abs(offX) <= 1 && inner.width <= box.width + 2 && lines.height <= box.height + 2;
+  const near = (a: number, b: number) => Math.abs(a - b) <= 2;
+  const oneLine = lines.count === 1;
+  // A layer says how long its line is only when it hugs it, and how many
+  // lines it holds only when it is as tall as they are. Without that, a box
+  // and a text are the ones sure to land right.
+  const { textAutoResize, leadingTrim } = text.style ?? {};
+  const hugged = textAutoResize === "WIDTH_AND_HEIGHT";
+  if (!hugged && (oneLine || textAutoResize !== "HEIGHT")) return false;
+  // One held wider or narrower than its words by a limit doesn't hug them.
+  const padding = (node.paddingLeft ?? 0) + (node.paddingRight ?? 0);
+  if (hugsWidth(node) && near(box.width, inner.width + padding)) return true;
+  if (lines.spaced) return false;
+  // The walk grows a trimmed layer back to its whole lines.
+  const layerHeight = leadingTrim === "CAP_HEIGHT" ? lines.height : inner.height;
+  if (!near(lines.height + Math.max(0, box.height - layerHeight), box.height)) return false;
+  const inset = plateInset(inner.x - box.x, oneLine);
+  if (oneLine) return near(inner.width + 2 * inset, box.width);
+  // The room the plate has for lines beyond their layer's. With less they
+  // break again, and with more, lines that wrapped by themselves can join up.
+  const spare = box.width - 2 * inset - inner.width;
+  return spare > -0.01 && (hugged || spare <= 2);
 }
 
 /** A pill: a container whose backdrop is one SOLID fill, an outline, or
@@ -682,8 +723,8 @@ export function pillContainer(node: PredicateNode): boolean {
   if (kids.length !== 1 || kids[0].type !== "TEXT" || !kids[0].absoluteBoundingBox) return false;
   // A stroked box is a form field, a button of a set width or a border round
   // a headline as often as a pill, so it fuses only when a plate would keep
-  // its size whatever is typed. A filled one fuses when a plate would draw it
-  // as designed.
+  // its size whatever is typed. A filled one fuses when a plate keeps the
+  // size it was drawn at.
   const stroked = (node.strokes ?? []).some((s) => s.visible !== false);
   return stroked ? plateFits(node, kids[0]) : plateKeepsSize(node, kids[0]);
 }
@@ -1358,12 +1399,7 @@ export function walk(
           ? toHexAlpha(plate.color, plate.opacity ?? 1)
           : `${toHex(outline!.color!)}00`,
         ...(outline ? strokePropsOf(node, warn) : {}),
-        // One line sets the plate's width. Several wrap inside it, so what
-        // rounding takes from them would send the longest to a new line.
-        platePaddingX: Math.max(
-          0,
-          t.type === "multiline" ? Math.floor(inset * 100) / 100 : Math.round(inset),
-        ),
+        platePaddingX: plateInset(inset, t.type === "text"),
         // The plate hugs whole line boxes, so its padding is what is left
         // of the container around them: a cap-trimmed text box is shorter
         // than the lines the renderer paints, and padding measured from it

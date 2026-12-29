@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FigmaNode } from "./extract.ts";
-import { bandRoomOf, growthAnchorOf } from "./frameIntent.ts";
+import { bandRoomOf, growthAnchorOf, indexTree } from "./frameIntent.ts";
 import { importFrame } from "./importFrame.ts";
 import { portraitWithPlate, UNKEYED_NAMES } from "./intentFixtures.ts";
 
@@ -99,6 +99,42 @@ describe("keys mapped onto the import", () => {
       edit: "member",
       max: 24,
     });
+  });
+
+  it("names a pill that lands as a box and a text by its text, which members fill in", () => {
+    // As wide as the plate, its label still at the left.
+    const wide = (names = {}) => {
+      const root = portraitWithPlate({ names });
+      const pill = indexTree(root).get("40:2")!.node;
+      pill.layoutSizingHorizontal = "FILL";
+      pill.absoluteBoundingBox!.width = 814;
+      return importFrame(root).fields.filter((f) => ["40:2", "40:3"].includes(f.sourceNodeId));
+    };
+    const [box, text] = wide();
+    expect(box).toMatchObject({
+      type: "shape",
+      label: "Call to action plate",
+      fieldKey: "call_to_action_plate",
+      static: true,
+    });
+    expect(text).toMatchObject({ label: "Call to action", fieldKey: "call_to_action" });
+    expect(text.static).toBeUndefined();
+    expect(text.maxLength).toBe(24);
+    // Numbered by its text among the others of its role.
+    expect(wide({ headline: "cta · text · edit=member" }).map((f) => f.label)).toEqual([
+      "Call to action 2 plate",
+      "Call to action 2",
+    ]);
+    // Two roles that read the same are one name, as they are elsewhere.
+    expect(wide({ pillText: "cta-text · text · edit=member" }).map((f) => f.label)).toEqual([
+      "Call to action plate",
+      "Call to action",
+    ]);
+    // A box with a role of its own keeps it.
+    expect(wide({ pill: "card · plate · edit=fixed" }).map((f) => f.label)).toEqual([
+      "Card",
+      "Call to action",
+    ]);
   });
 
   it("keeps fixed layers fixed and records what a logo asks for", () => {
