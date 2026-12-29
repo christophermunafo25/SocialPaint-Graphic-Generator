@@ -1047,6 +1047,7 @@ describe("container and vector object extraction", () => {
       "a label cut off at its layer's edge": holding({}, stretched, { textAutoResize: "TRUNCATE" }),
       "a label at the left of a wide button": holding({ width: 600 }),
       "a label wider than its box": holding({ x: words.x + 39, width: 100 }),
+      "lines wider than their box": holding({ x: words.x + 39, width: 100, height: 104 }, twoLines),
       "a number taller than its badge": holding({ y: words.y + 5, height: 20 }),
       "a label at the left of a box held at its least width": {
         ...holding({ x: words.x - 24 }),
