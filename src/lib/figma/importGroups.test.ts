@@ -590,6 +590,31 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     ]);
   });
 
+  it("lands outlined pills as single elements, which wrap the same way", () => {
+    const white = { r: 1, g: 1, b: 1, a: 1 };
+    const outlined = wrapping();
+    for (const p of outlined.children!) {
+      p.fills = [{ type: "SOLID", color: white, opacity: 0.08 }];
+      p.strokes = [{ type: "SOLID", color: white, opacity: 0.16 }];
+      p.strokeWeight = 1.5;
+      p.strokeAlign = "INSIDE";
+    }
+    const lined = land(outlined);
+    const filled = land(wrapping());
+    expect(lined.issues).toEqual([]);
+    expect(lined.fields.map((f) => [f.type, f.plateColor, f.strokeColor, f.strokeWidthPx])).toEqual(
+      Array(3).fill(["text", "#FFFFFF14", "#FFFFFF29", 1.5]),
+    );
+    expect(lined.groups).toHaveLength(1);
+    expect(lined.groups[0]).toMatchObject({ wrap: true, mainSize: 500, gap: 12, lineGap: 16 });
+    // The outline takes no room, so every pill sits where a filled one does,
+    // as drawn and after one outgrows its line.
+    for (const copy of [{}, { "3:1": "Part time contractor" }]) {
+      const nodes = ["3:1", "3:2", "3:3"];
+      expect(nodes.map(lined.place(copy))).toEqual(nodes.map(filled.place(copy)));
+    }
+  });
+
   it("nests it in a padded column, which grows with every line it takes", () => {
     const below = text("3:4", FULL, 40, 180, 122, 40, "WIDTH_AND_HEIGHT");
     const card = row(
