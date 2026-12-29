@@ -445,13 +445,18 @@ export interface PredicateNode {
   effects?: Array<{ type: string; visible?: boolean }>;
   fillGeometry?: unknown[];
   hasFillGeometry?: boolean;
-  strokes?: Array<{ type: string; visible?: boolean }>;
+  strokes?: FigmaPaint[];
+  strokeWeight?: number;
   /** Per-side stroke weights, when the sides differ. */
   individualStrokeWeights?: { top: number; right: number; bottom: number; left: number };
   fills?: FigmaPaint[];
   cornerRadius?: number;
   rectangleCornerRadii?: number[];
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
+  relativeTransform?: number[][];
+  /** Text only: how the layer resizes, as FigmaNode has it. Pruned trees
+   * carry this one key of the style. */
+  style?: { textAutoResize?: string };
   children?: PredicateNode[];
 }
 
@@ -499,16 +504,18 @@ export const uniformStroke = (node: {
   return !w || (w.top === w.right && w.right === w.bottom && w.bottom === w.left);
 };
 
+/** A container whose own backdrop can lift off the background's render. */
+const isBackdropHolder = (node: PredicateNode): boolean =>
+  (node.type === "FRAME" || node.type === "COMPONENT" || node.type === "INSTANCE") &&
+  !isRasterLeaf(node);
+
 /** The single representable fill of a container (FRAME/COMPONENT/INSTANCE)
  * whose own backdrop can lift as a SHAPE field — a pill, a card, a color
  * block — while its children keep lifting as their own fields. Undefined
  * when the container's paint needs more than a shape field can carry
  * (strokes, effects, multiple fills, image fills). */
 export function shapeContainerFill(node: PredicateNode): FigmaPaint | undefined {
-  if (node.type !== "FRAME" && node.type !== "COMPONENT" && node.type !== "INSTANCE") {
-    return undefined;
-  }
-  if (isRasterLeaf(node)) return undefined;
+  if (!isBackdropHolder(node)) return undefined;
   // One solid stroke rides as the shape's stroke and carried effects as its
   // effects (brand-system Phase 4); anything richer keeps the exact render.
   const strokes = (node.strokes ?? []).filter((s) => s.visible !== false);
@@ -528,24 +535,66 @@ export function shapeContainerFill(node: PredicateNode): FigmaPaint | undefined 
   return undefined;
 }
 
-/** A pill: a container whose backdrop is one SOLID fill, whose radius is
- * uniform, and whose ONLY visible child is a single boxed TEXT node. The
- * walk fuses it into ONE plated text field — and liftDescends answers false
- * for it, because the text lives inside that field, not on the background.
- * The two MUST agree, or the text paints twice. Anything richer (two
- * children, icon + text, a gradient backdrop, per-corner radii) keeps the
+/** The outline a container draws: its one solid stroke, the same weight on
+ * every side. Undefined when it draws none (no width or no opacity), and
+ * when the stroke is more than one border can carry. */
+function outlineOf(node: PredicateNode): FigmaPaint | undefined {
+  const strokes = (node.strokes ?? []).filter((s) => s.visible !== false);
+  const stroke = strokes.length === 1 && strokes[0].type === "SOLID" ? strokes[0] : undefined;
+  if (!stroke?.color || !uniformStroke(node)) return undefined;
+  const paints = (node.strokeWeight ?? 1) > 0 && (stroke.opacity ?? 1) * (stroke.color.a ?? 1) > 0;
+  return paints ? stroke : undefined;
+}
+
+/** True when a plate would draw this box as it stands. A plate hugs its text
+ * and keeps it in the middle, so the text has to sit there, and its layer
+ * has to be as wide as its words: a stretched layer fills a box wider than
+ * they are, which the boxes alone can't show. A layer turned inside its box,
+ * or with an effect of its own, isn't a plate's text either. A tree pruned
+ * before it kept `style` can't say how its text sizes, and counts as
+ * hugging. */
+function plateFits(node: PredicateNode, text: PredicateNode): boolean {
+  if (text.style && text.style.textAutoResize !== "WIDTH_AND_HEIGHT") return false;
+  if (transformOf(text).rotation !== undefined) return false;
+  if ((text.effects ?? []).some((e) => e.visible !== false)) return false;
+  const box = node.absoluteBoundingBox;
+  const inner = text.absoluteBoundingBox;
+  if (!box || !inner) return false;
+  const offX = box.x + box.width / 2 - (inner.x + inner.width / 2);
+  const offY = box.y + box.height / 2 - (inner.y + inner.height / 2);
+  return (
+    Math.max(Math.abs(offX), Math.abs(offY)) <= 1 &&
+    inner.width <= box.width + 1 &&
+    inner.height <= box.height + 1
+  );
+}
+
+/** A pill: a container whose backdrop is one SOLID fill, an outline, or
+ * both, whose radius is uniform, and whose ONLY visible child is a single
+ * boxed TEXT node. The walk fuses it into ONE plated text field — and
+ * liftDescends answers false for it, because the text lives inside that
+ * field, not on the background. The two MUST agree, or the text paints
+ * twice. Anything richer (two children, icon + text, a gradient backdrop,
+ * per-corner radii, a stroke that isn't one even solid line) keeps the
  * shape-plus-text split. */
 export function pillContainer(node: PredicateNode): boolean {
-  // A plate has no stroke or effects of its own: a container with either
-  // keeps the shape-plus-text split, so they survive.
-  if ((node.strokes ?? []).some((s) => s.visible !== false)) return false;
+  // A plate has no effects of its own: a container with one keeps the
+  // shape-plus-text split, so the effect survives.
   if ((node.effects ?? []).some((e) => e.visible !== false)) return false;
-  const fill = shapeContainerFill(node);
-  if (!(fill?.type === "SOLID" && fill.color)) return false;
+  const filled = (node.fills ?? []).some((f) => f.visible !== false);
+  if (filled) {
+    if (shapeContainerFill(node)?.type !== "SOLID") return false;
+  } else if (!isBackdropHolder(node) || !outlineOf(node)) {
+    return false;
+  }
   const r = cornerRadiusOf(node);
   if (r && !(r.tl === r.tr && r.tr === r.br && r.br === r.bl)) return false;
   const kids = (node.children ?? []).filter((c) => c.visible !== false);
-  return kids.length === 1 && kids[0].type === "TEXT" && Boolean(kids[0].absoluteBoundingBox);
+  if (kids.length !== 1 || kids[0].type !== "TEXT" || !kids[0].absoluteBoundingBox) return false;
+  // A stroked box is a form field as often as a pill, so it fuses only when
+  // the plate keeps its size.
+  const stroked = (node.strokes ?? []).some((s) => s.visible !== false);
+  return !stroked || plateFits(node, kids[0]);
 }
 
 /** Any visible image fill anywhere under this node — a photo about to
@@ -739,6 +788,46 @@ const visibleFills = (node: FigmaNode): FigmaPaint[] =>
 function foldedOpacity(node: FigmaNode, fill?: FigmaPaint): number | undefined {
   const v = (node.opacity ?? 1) * (fill?.opacity ?? 1) * (fill?.color?.a ?? 1);
   return v < 1 ? Math.round(v * 100) : undefined;
+}
+
+/** The opacities of a pill, each where it was drawn: the container's own is
+ * the element's, and the text layer's stays in the ink, because on the
+ * element it would fade the plate as well. Ink that isn't one solid color
+ * has no alpha to keep it in, so there the two fold together. */
+function pillOpacity(
+  node: FigmaNode,
+  text: FigmaNode,
+  field: SuggestedField,
+): Pick<SuggestedField, "colorHex" | "opacity"> {
+  const ink = visibleFills(text)[0];
+  if (ink?.type === "SOLID" && ink.color) {
+    return {
+      colorHex: toHexAlpha(ink.color, (text.opacity ?? 1) * (ink.opacity ?? 1)),
+      opacity: opacityOf(node),
+    };
+  }
+  return {
+    colorHex: field.colorHex,
+    opacity: opacityOf({ ...node, opacity: (node.opacity ?? 1) * (text.opacity ?? 1) }),
+  };
+}
+
+/** A layer inside a turned container, with the box it has before the turn:
+ * its true size round the same middle. absoluteBoundingBox is the box of the
+ * turned layer. */
+function straightened(node: FigmaNode): FigmaNode {
+  const box = node.absoluteBoundingBox;
+  if (!box || !node.size) return node;
+  const { x: width, y: height } = node.size;
+  return {
+    ...node,
+    absoluteBoundingBox: {
+      x: box.x + (box.width - width) / 2,
+      y: box.y + (box.height - height) / 2,
+      width,
+      height,
+    },
+  };
 }
 
 /** Which shape primitive a node maps to, or undefined when the renderer has
@@ -1155,26 +1244,23 @@ export function walk(
   // card, a color block. The backdrop lifts as a SHAPE field (recolorable,
   // movable) and the children keep lifting as their own fields on top.
   const containerFill = !imageFill && place ? shapeContainerFill(node) : undefined;
-  // A pill — solid rounded container holding exactly one text — is ONE
-  // object to a designer, so it fuses into ONE plated text field: the text
-  // branch's own output wearing the container's box, fill (as the plate),
-  // radius, and insets (as the paddings). liftDescends answers false for
-  // this pattern, so the background never paints the text a second time.
-  if (place && containerFill && pillContainer(node)) {
+  // A pill — a filled or outlined container holding exactly one text — is
+  // ONE object to a designer, so it fuses into ONE plated text field: the
+  // text branch's own output wearing the container's box, fill (as the
+  // plate), outline, radius, and insets (as the paddings). liftDescends
+  // answers false for this pattern, so the background never paints the text
+  // a second time.
+  if (place && pillContainer(node)) {
     const child = (node.children ?? []).filter((c) => c.visible !== false)[0];
+    const turned = place.rotation !== undefined;
     const inner: SuggestedField[] = [];
-    walk(child, frame, inner, warnings, taken, seenIds);
+    walk(turned ? straightened(child) : child, frame, inner, warnings, taken, seenIds);
     const t = inner[0];
     if (t && (t.type === "text" || t.type === "multiline")) {
       const box = node.absoluteBoundingBox!;
       const childBox = child.absoluteBoundingBox!;
-      if (
-        (containerFill.color!.a ?? 1) < 1 ||
-        (containerFill.opacity ?? 1) < 1 ||
-        (node.opacity ?? 1) < 1
-      ) {
-        warn("a translucent pill background imported fully opaque.", "info");
-      }
+      const plate = visibleFills(node)[0];
+      const outline = outlineOf(node);
       out.push({
         ...t,
         label: node.name,
@@ -1186,11 +1272,23 @@ export function walk(
         rotation: place.rotation,
         anchor: place.anchor,
         // The plate shrink-wraps the text and the box places the plate: the
-        // container's own centering is what these reproduce.
-        align: "center",
+        // container's own centering is what these reproduce. Lines in an
+        // outlined box keep the side they sit on.
+        align: outline && t.type === "multiline" ? t.align : "center",
         verticalAlign: undefined,
-        plateColor: toHex(containerFill.color!),
-        platePaddingX: Math.max(0, Math.round(childBox.x - box.x)),
+        ...pillOpacity(node, child, t),
+        // An outline with no fill sits on a plate that paints nothing: the
+        // plate is what makes the text a pill.
+        plateColor: plate?.color
+          ? toHexAlpha(plate.color, plate.opacity ?? 1)
+          : `${toHex(outline!.color!)}00`,
+        ...(outline ? strokePropsOf(node, warn) : {}),
+        // A turned pill's bounding boxes aren't its own, so its insets come
+        // from the true sizes.
+        platePaddingX: Math.max(
+          0,
+          Math.round(turned ? (place.width - t.width) / 2 : childBox.x - box.x),
+        ),
         // The plate hugs whole line boxes, so its padding is what is left
         // of the container around them: a cap-trimmed text box is shorter
         // than the lines the renderer paints, and padding measured from it

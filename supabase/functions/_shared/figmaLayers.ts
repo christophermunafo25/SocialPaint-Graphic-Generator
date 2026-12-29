@@ -81,6 +81,8 @@ export interface LayerNode {
   /** Vector fill paths (geometry=paths); pruned trees carry presence only. */
   fillGeometry?: Array<{ path?: string; windingRule?: string }>;
   hasFillGeometry?: boolean;
+  /** Text: how the layer resizes. pillContainer reads it. */
+  style?: { textAutoResize?: string };
   children?: LayerNode[];
 }
 
@@ -460,7 +462,8 @@ export function decomposeFrame(
 /** Strip a fetched node tree down to what decomposition reads, so the tree
  * can ride along in the import response (one Figma fetch, one tree, shared
  * by both walks) without shipping megabytes of vector path data. Geometry
- * presence survives as `hasFillGeometry` — isRasterLeaf needs it. */
+ * presence survives as `hasFillGeometry` — isRasterLeaf needs it — and a
+ * text layer keeps how it resizes, which pillContainer needs. */
 export function pruneTree(node: LayerNode): LayerNode {
   const out: LayerNode = {
     id: node.id,
@@ -485,6 +488,7 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.effects) out.effects = node.effects;
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
+  if (node.style) out.style = { textAutoResize: node.style.textAutoResize };
   if (node.children) out.children = node.children.map(pruneTree);
   return out;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { decomposeFrame, warningStrings, type LayerNode } from "./figmaLayers.ts";
+import { walk, type FigmaNode, type SuggestedField } from "./extract.ts";
+import { decomposeFrame, pruneTree, warningStrings, type LayerNode } from "./figmaLayers.ts";
 
 // Fixture modeled on the "AI Event Speaker" carousel frame: a cropped
 // image-fill background, a glass info panel, a white card under a photo, a
@@ -841,5 +842,91 @@ describe("a lifted stroked, shadowed container (brand-system Phase 4)", () => {
     const { units } = decomposeFrame(root, ["2:1", "2:2"]);
     expect(units.some((u) => u.name === "Card")).toBe(false);
     expect(units.map((u) => u.name)).toEqual(["Rule"]);
+  });
+});
+
+describe("outlined boxes through both passes", () => {
+  // One frame, imported and then painted: whatever the field walk keeps for
+  // itself, the background must leave out, and nothing else.
+  const white = { r: 1, g: 1, b: 1 };
+  const line = { type: "SOLID", opacity: 0.16, color: white };
+  const boxed = (
+    id: string,
+    x: number,
+    extra: Partial<FigmaNode> = {},
+    labelExtra: Partial<FigmaNode> = {},
+  ): FigmaNode => ({
+    id,
+    name: `Box ${id}`,
+    type: "FRAME",
+    cornerRadius: 999,
+    absoluteBoundingBox: { x, y: 100, width: 200, height: 70 },
+    fills: [{ type: "SOLID", opacity: 0.08, color: white }],
+    strokes: [line],
+    strokeWeight: 1.5,
+    strokeAlign: "INSIDE",
+    children: [
+      {
+        id: `${id}t`,
+        name: "Label",
+        type: "TEXT",
+        characters: "Design",
+        absoluteBoundingBox: { x: x + 28, y: 120, width: 144, height: 30 },
+        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
+        fills: [{ type: "SOLID", color: white }],
+        ...labelExtra,
+      },
+    ],
+    ...extra,
+  });
+  const stretched = { style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "HEIGHT" } };
+  const root: FigmaNode = {
+    id: "0:1",
+    name: "Post",
+    type: "FRAME",
+    absoluteBoundingBox: { x: 0, y: 0, width: 1080, height: 1080 },
+    fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }],
+    children: [
+      boxed("1:1", 0),
+      boxed("1:2", 210, { fills: [] }),
+      boxed("1:3", 420, {}, stretched),
+      boxed("1:4", 630, { fills: [] }, stretched),
+    ],
+  };
+  const fields: SuggestedField[] = [];
+  for (const child of root.children!) {
+    walk(child, root.absoluteBoundingBox!, fields, [], new Set(), new Set());
+  }
+  const lifted = fields.map((f) => f.sourceNodeId);
+
+  it("lifts a pill whole, and a box a plate would resize as a shape and its text", () => {
+    expect(lifted).toEqual(["1:1", "1:2", "1:3", "1:3t", "1:4t"]);
+  });
+
+  it("paints only the outline the walk left behind, from any tree", () => {
+    const full = decomposeFrame(root as LayerNode, lifted).units;
+    // As the browser gets it and sends it back.
+    const pruned = JSON.parse(JSON.stringify(pruneTree(root as LayerNode))) as LayerNode;
+    expect(decomposeFrame(pruned, lifted).units).toEqual(full);
+    // The frame's own black, then the one box with no fill to lift.
+    expect(full.map((u) => [u.kind, u.name])).toEqual([
+      ["solid", "Post"],
+      ["stroke", "Box 1:4"],
+    ]);
+  });
+
+  it("never paints a pill's text, even from a tree pruned without its sizing", () => {
+    const bare = (n: LayerNode): LayerNode => ({
+      ...n,
+      style: undefined,
+      children: n.children?.map(bare),
+    });
+    const { units } = decomposeFrame(bare(pruneTree(root as LayerNode)), lifted);
+    expect(units.filter((u) => u.kind === "node")).toEqual([]);
+  });
+
+  it("keeps how a text layer resizes, and nothing else of its style", () => {
+    const pruned = pruneTree(root as LayerNode);
+    expect(pruned.children![2].children![0].style).toEqual({ textAutoResize: "HEIGHT" });
   });
 });
