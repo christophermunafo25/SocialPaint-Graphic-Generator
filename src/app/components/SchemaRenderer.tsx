@@ -46,7 +46,7 @@ import {
   strokeReach,
   type FieldStroke,
 } from "@/lib/render/effects";
-import { NOISE_TILE_CELLS, noiseLayerCss, noiseTileDataUrl } from "@/lib/render/noise";
+import { drawnTile, noiseLayerCss } from "@/lib/render/noise";
 import { roundedBoxPath } from "@/lib/render/roundedBox";
 import { readVector } from "@/lib/render/vector";
 import { clipPathFor } from "@/lib/render/clip";
@@ -780,19 +780,19 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
             </mask>
           )}
           {noise.map((n, i) => {
-            const tile = NOISE_TILE_CELLS * n.size;
+            const { url, side } = drawnTile(n);
             return (
               <pattern
                 key={i}
                 id={`${noiseId}-${i}`}
                 patternUnits="userSpaceOnUse"
-                width={tile}
-                height={tile}
+                width={side}
+                height={side}
               >
                 <image
-                  href={noiseTileDataUrl(n)}
-                  width={tile}
-                  height={tile}
+                  href={url}
+                  width={side}
+                  height={side}
                   preserveAspectRatio="none"
                   style={{ imageRendering: "pixelated" }}
                 />
@@ -899,22 +899,23 @@ function IconFieldBox({ field }: { field: TemplateField }) {
             </mask>
           )}
           {noise.map((n, i) => {
-            // The tile is n.size canvas px per cell; user units here are the
+            // The tile's side is in canvas px; user units here are the
             // viewBox's, scaled by the meet fit.
             const fit = Math.min(field.width / vw, field.height / vh) || 1;
-            const tile = (NOISE_TILE_CELLS * n.size) / fit;
+            const tile = drawnTile(n);
+            const side = tile.side / fit;
             return (
               <pattern
                 key={i}
                 id={`${noiseId}-${i}`}
                 patternUnits="userSpaceOnUse"
-                width={tile}
-                height={tile}
+                width={side}
+                height={side}
               >
                 <image
-                  href={noiseTileDataUrl(n)}
-                  width={tile}
-                  height={tile}
+                  href={tile.url}
+                  width={side}
+                  height={side}
                   preserveAspectRatio="none"
                   style={{ imageRendering: "pixelated" }}
                 />

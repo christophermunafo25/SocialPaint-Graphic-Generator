@@ -10,7 +10,7 @@
     "tags": [],
     "status": "published",
     "canvasWidth": 872,
-    "canvasHeight": 544,
+    "canvasHeight": 648,
     "backgroundColor": "#8FA3BF",
     "backgroundUrl": "",
     "canvasEffects": [
@@ -251,6 +251,60 @@
             "type": "noise",
             "color": "#FFFFFF99",
             "size": 3,
+            "density": 1,
+            "seed": 3
+          }
+        ]
+      },
+      {
+        "id": "gw-ellipse",
+        "fieldKey": "ellipse",
+        "label": "ellipse, 0.5 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 11,
+        "x": 24,
+        "y": 544,
+        "width": 400,
+        "height": 80,
+        "shape": "ellipse",
+        "colorHex": "#2F5DA8",
+        "effects": [
+          {
+            "type": "noise",
+            "color": "#FFFFFF99",
+            "size": 0.5,
+            "density": 1,
+            "seed": 3
+          }
+        ]
+      },
+      {
+        "id": "gw-icon",
+        "fieldKey": "icon",
+        "label": "icon, 0.5 px grain",
+        "type": "icon",
+        "static": true,
+        "zIndex": 12,
+        "x": 448,
+        "y": 544,
+        "width": 400,
+        "height": 80,
+        "colorHex": "#2F5DA8",
+        "vector": {
+          "viewBox": [0, 0, 200, 40],
+          "paths": [
+            {
+              "d": "M20 0h160a20 20 0 0 1 0 40H20a20 20 0 0 1 0-40z",
+              "paint": "fill"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "type": "noise",
+            "color": "#FFFFFF99",
+            "size": 0.5,
             "density": 1,
             "seed": 3
           }
