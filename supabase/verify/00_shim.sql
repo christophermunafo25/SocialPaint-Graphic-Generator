@@ -39,6 +39,20 @@ create function auth.jwt() returns jsonb language sql stable as $$
   select nullif(current_setting('request.jwt.claims', true), '')::jsonb
 $$;
 
+-- Supabase's OAuth server keeps an app's request to connect here until its
+-- code is used, and no client role may read it. `resource` is the address the
+-- app was given (0058). Only the columns the migrations read.
+create type auth.oauth_authorization_status as enum ('pending', 'approved', 'denied', 'expired');
+create table auth.oauth_authorizations (
+  id uuid primary key default gen_random_uuid(),
+  authorization_id text not null unique,
+  client_id uuid not null,
+  user_id uuid references auth.users(id) on delete cascade,
+  resource text,
+  status auth.oauth_authorization_status not null default 'pending',
+  expires_at timestamptz not null default now() + interval '10 minutes'
+);
+
 create schema storage;
 create table storage.buckets (
   id text primary key,
@@ -70,8 +84,11 @@ alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
 
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
--- Mirrors the default privileges a real Supabase project applies to tables
--- created by `postgres` — without them the column-grant tightening in 0026
--- would have nothing to tighten and the check would pass vacuously.
+-- Mirrors the default privileges a real Supabase project applies to tables and
+-- functions created by `postgres` — without them the column-grant tightening
+-- in 0026, and every "revoke ... from anon" on a function, would have nothing
+-- to tighten and the checks would pass vacuously.
 alter default privileges in schema public
   grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant execute on functions to anon, authenticated, service_role;

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConnectedAppRequest } from "../interfaces";
 import { LocalConnectedAppStore } from "../local/localStores";
 import { SupabaseConnectedAppStore } from "./connectedAppStore";
 import { supabase } from "./client";
 
 // The approval page's calls against stand-ins for Supabase's OAuth server
 // and PostgREST: the real supabase-js client with a fetch that records each
-// request and answers from the test. What the grant's policies allow is
-// proved against Postgres in supabase/verify/97_connected_apps.sql.
+// request and answers from the test. Which company a request is for, and who
+// may approve it, is proved against Postgres in
+// supabase/verify/97_connected_apps.sql.
 
 interface Sent {
   method: string;
@@ -46,17 +46,19 @@ vi.mock("./client", async () => {
 
 const ID = "aBcD1234efgh5678";
 const USER = "aa970000-0000-4000-8000-00000000000a";
-const CLIENT = "c1a0de00-0000-4000-8000-000000000001";
+const COMPANY = "ca970000-0000-4000-8000-000000000001";
 const BACK = "https://claude.ai/api/mcp/auth_callback";
-const REQUEST: ConnectedAppRequest = {
-  authorizationId: ID,
-  clientId: CLIENT,
-  redirectUri: BACK,
-  userId: USER,
-};
+const WHICH = "POST /rest/v1/rpc/connected_app_request_company";
+const OPEN = `GET /auth/v1/oauth/authorizations/${ID}`;
 
 const store = new SupabaseConnectedAppStore();
 const calls = () => h.requests.map((r) => `${r.method} ${r.url.pathname}${r.url.search}`);
+/** The database names a company for the request, then the OAuth server
+ * answers `details` for it. */
+const named = (rows: unknown, details: Answer = { status: 500 }) => {
+  h.answer = ({ url }) =>
+    url.pathname.endsWith("/connected_app_request_company") ? { status: 200, body: rows } : details;
+};
 
 beforeEach(async () => {
   h.answer = ({ url }) => ({
@@ -72,53 +74,74 @@ beforeEach(async () => {
 });
 
 describe("SupabaseConnectedAppStore.request", () => {
-  it("reads who is asking, and leaves out the name the app gave itself", async () => {
-    h.answer = () => ({
+  it("reads the company and who is asking, and leaves out the name the app gave itself", async () => {
+    named([{ company_id: COMPANY }], {
       status: 200,
       body: {
         authorization_id: ID,
         redirect_uri: BACK,
-        client: { id: CLIENT, name: "Totally Claude", uri: "", logo_uri: "" },
+        client: { id: "client-1", name: "Totally Claude", uri: "", logo_uri: "" },
         user: { id: USER, email: "a@example.com" },
         scope: "openid",
       },
     });
-    expect(await store.request(ID)).toEqual(REQUEST);
-    expect(calls()).toEqual([`GET /auth/v1/oauth/authorizations/${ID}`]);
+    expect(await store.request(ID)).toEqual({ redirectUri: BACK, companyId: COMPANY });
+    expect(calls()).toEqual([WHICH, OPEN]);
+    expect(h.requests[0].body).toEqual({ p_authorization_id: ID });
   });
 
   it("has only an address for a request this person already approved", async () => {
-    h.answer = () => ({ status: 200, body: { redirect_url: `${BACK}?code=1` } });
+    named([{ company_id: COMPANY }], { status: 200, body: { redirect_url: `${BACK}?code=1` } });
     expect(await store.request(ID)).toEqual({ redirectUrl: `${BACK}?code=1` });
   });
 
+  // Opening a request can approve it, so these never reach the OAuth server.
+  it("is null, unopened, when it names no company of theirs", async () => {
+    named([{ company_id: null }]);
+    expect(await store.request(ID)).toBeNull();
+    expect(calls()).toEqual([WHICH]);
+  });
+
+  it("rejects, unopened, when there is no such request for them", async () => {
+    named([]);
+    await expect(store.request(ID)).rejects.toThrow("That request isn't open.");
+    expect(calls()).toEqual([WHICH]);
+  });
+
+  it("rejects, unopened, when the database can't say which company", async () => {
+    h.answer = () => ({ status: 500, body: { code: "XX000", message: "down" } });
+    await expect(store.request(ID)).rejects.toMatchObject({ code: "XX000" });
+    expect(calls()).toEqual([WHICH]);
+  });
+
   it("rejects when Supabase no longer holds it", async () => {
-    h.answer = () => ({ status: 404, body: { msg: "authorization not found" } });
+    named([{ company_id: COMPANY }], { status: 404, body: { msg: "authorization not found" } });
     await expect(store.request(ID)).rejects.toThrow("authorization not found");
   });
 });
 
 describe("SupabaseConnectedAppStore.approve", () => {
   const consent = `POST /auth/v1/oauth/authorizations/${ID}/consent`;
-  const grant = "POST /rest/v1/connected_app_grants?on_conflict=user_id%2Cclient_id";
+  const connection = "POST /rest/v1/rpc/approve_connected_app";
 
-  it("stores the company, then approves", async () => {
+  it("stores the connection, then approves", async () => {
     h.answer = ({ url }) =>
       url.pathname.endsWith("/consent")
         ? { status: 200, body: { redirect_url: `${BACK}?code=2` } }
-        : { status: 201 };
-    expect(await store.approve(REQUEST, "c1")).toBe(`${BACK}?code=2`);
-    expect(calls()).toEqual([grant, consent]);
+        : { status: 204 };
+    expect(await store.approve(ID)).toBe(`${BACK}?code=2`);
+    expect(calls()).toEqual([connection, consent]);
+    // The request says which app and which company, so nothing else is sent.
     expect(h.requests.map((r) => r.body)).toEqual([
-      { user_id: USER, client_id: CLIENT, company_id: "c1" },
+      { p_authorization_id: ID },
       { action: "approve" },
     ]);
   });
 
-  it("approves nothing when the company can't be stored", async () => {
-    h.answer = () => ({ status: 403, body: { code: "42501", message: "row-level security" } });
-    await expect(store.approve(REQUEST, "c1")).rejects.toMatchObject({ code: "42501" });
-    expect(calls()).toEqual([grant]);
+  it("approves nothing when the database refuses the connection", async () => {
+    h.answer = () => ({ status: 403, body: { code: "42501", message: "can't be approved" } });
+    await expect(store.approve(ID)).rejects.toMatchObject({ code: "42501" });
+    expect(calls()).toEqual([connection]);
   });
 });
 
@@ -138,7 +161,7 @@ describe("an id that isn't one", () => {
     async (id) => {
       await expect(store.request(id)).rejects.toThrow();
       await expect(store.decline(id)).rejects.toThrow();
-      await expect(store.approve({ ...REQUEST, authorizationId: id }, "c1")).rejects.toThrow();
+      await expect(store.approve(id)).rejects.toThrow();
       expect(calls()).toEqual([]);
     },
   );
