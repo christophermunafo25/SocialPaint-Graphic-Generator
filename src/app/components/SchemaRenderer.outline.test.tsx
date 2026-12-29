@@ -133,9 +133,9 @@ describe("an outlined pill", () => {
   // stroke lies half on each side of the plate's edge: a line on one side of
   // it is twice as wide, and let through on that side alone.
   it.each<[TemplateField["strokeAlign"], number, number, number[][], number]>([
-    ["inside", 1.5, 3, [PLATE_BOX], 1],
+    ["inside", 2, 4, [PLATE_BOX], 1],
     ["center", 3, 3, [], 3],
-    ["outside", 1.5, 3, [[-3, -3, 203, 63], PLATE_BOX], 3],
+    ["outside", 2, 4, [[-3, -3, 203, 63], PLATE_BOX], 3],
   ])("puts a see-through %s line of %d px on its side of the edge", (...row) => {
     const [strokeAlign, strokeWidthPx, stroke, clipAt, room] = row;
     const drawn = edges({ strokeColor: LINE, strokeWidthPx, strokeAlign });
@@ -247,29 +247,71 @@ describe("a rect shape outlined in whole pixels", () => {
 });
 
 describe("a rect shape whose outline has a fraction of a pixel", () => {
-  it.each<[TemplateField["strokeAlign"], number, number[][], number]>([
-    ["inside", 3, [PLATE_BOX], 1],
-    ["center", 1.5, [], 2],
-    ["outside", 3, [[-3, -3, 203, 63], PLATE_BOX], 3],
-  ])("draws a 1.5px %s line as a pill does", (strokeAlign, stroke, clipAt, room) => {
+  // Safari rounds a clip that is one plain rectangle to whole pixels, and a
+  // 1.5px line inside a box 100.5px wide came out 2px wide on one side.
+  it.each<[TemplateField["strokeAlign"], number[][], number]>([
+    ["inside", [PLATE_BOX, [1.5, 1.5, 198.5, 58.5]], 1],
+    [
+      "center",
+      [
+        [-0.75, -0.75, 200.75, 60.75],
+        [0.75, 0.75, 199.25, 59.25],
+      ],
+      2,
+    ],
+    ["outside", [[-1.5, -1.5, 201.5, 61.5], PLATE_BOX], 3],
+  ])("draws a %s line between two edges of a square box, unclipped", (...row) => {
+    const [strokeAlign, lineAt, room] = row;
     const drawn = edges({ strokeAlign }, rect);
-    expect(drawn.stroke).toBe(stroke);
-    expect(drawn.lineAt).toEqual([PLATE_BOX]);
-    expect(drawn.clipAt).toEqual(clipAt);
+    expect(drawn.lineAt).toEqual(lineAt);
+    expect(drawn.line.getAttribute("fill-rule")).toBe("evenodd");
+    expect(drawn.line.getAttribute("fill")).toBe(LINE);
+    expect(drawn.clip).toBeNull();
     expect(drawn.fillAt).toEqual([PLATE_BOX]);
-    expect(drawn.room).toBe(room);
     expect(drawn.fill.getAttribute("fill")).toBe(PLATE);
+    expect(drawn.room).toBe(room);
     const shape = draw(rect({ strokeAlign })).firstElementChild as HTMLElement;
     expect([shape.style.border, shape.style.outline, shape.style.background]).toEqual(["", "", ""]);
   });
 
-  // Rounded with the box, a 1.5px line inside a box 100.5px wide was 2px wide
-  // on one side in Safari.
-  it("never clips its line to one plain rectangle, which browsers round", () => {
-    const pieces = (cornerRadius: TemplateField["cornerRadius"]) =>
-      drawing(rect({ cornerRadius })).clip!.getAttribute("d")!.match(/M/g)!.length;
-    expect(pieces({ tl: 0, tr: 0, br: 0, bl: 0 })).toBe(2);
-    expect(pieces({ tl: 0, tr: 8, br: 0, bl: 0 })).toBe(1);
+  it("draws the line of a box with a round corner as a pill's", () => {
+    const cornerRadius = { tl: 0, tr: 0, br: 20, bl: 0 };
+    const { line, clip } = drawing(rect({ strokeAlign: "outside", cornerRadius }));
+    const edge = roundedBoxPath({ x: 3, y: 3, width: 200, height: 60 }, cornerRadius);
+    expect(line.getAttribute("d")).toBe(edge);
+    expect(line.getAttribute("stroke")).toBe(LINE);
+    expect(line.getAttribute("stroke-width")).toBe("3");
+    expect(clip!.getAttribute("d")).toBe(`M0 0H206V66H0Z${edge}`);
+  });
+
+  it("gives a square pill's fraction the same line", () => {
+    const over = { strokeColor: LINE, strokeWidthPx: 1.5 };
+    expect(edges(over).line.outerHTML).toBe(edges(over, rect).line.outerHTML);
+  });
+
+  it("keeps its opacity and its flips", () => {
+    const { opacity, transform } = (
+      draw(rect({ opacity: 50, flipX: true })).firstElementChild as HTMLElement
+    ).style;
+    expect([opacity, transform]).toEqual(["0.5", "scale(-1, 1)"]);
+  });
+
+  it("names its clip and its gradient for itself alone", () => {
+    const stops = [
+      { position: 0, color: "#17FF7E" },
+      { position: 1, color: "#082A23" },
+    ];
+    const cornerRadius = { tl: 8, tr: 8, br: 8, bl: 8 };
+    const field = rect({ cornerRadius, textGradient: { angle: 90, stops } });
+    const { container } = render(
+      <>
+        <FieldBoxContent field={field} value={undefined} brandKit={null} />
+        <FieldBoxContent field={field} value={undefined} brandKit={null} />
+      </>,
+    );
+    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
   });
 
   it("has square corners when it has none of its own, where a pill is round", () => {
@@ -298,8 +340,24 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
     };
     const linear = paint({ angle: 90, stops });
     expect(["x1", "x2"].map((end) => Number(linear(end)))).toEqual([3, 203]);
-    const radial = paint({ angle: 0, stops, kind: "radial", center: { x: 1, y: 0 } });
-    expect(radial("gradientTransform")).toBe("translate(203 3) scale(100 30)");
+    const radial = paint({
+      angle: 0,
+      stops,
+      kind: "radial",
+      center: { x: 1, y: 0 },
+      radius: { x: 0.8, y: 0.6 },
+    });
+    expect(radial("gradientTransform")).toBe("translate(203 3) scale(160 36)");
+  });
+
+  it("fades a gradient as CSS does", () => {
+    const stops = [
+      { position: 0, color: "#FF8800" },
+      { position: 1, color: "#00000000" },
+    ];
+    const { svg } = drawing(rect({ textGradient: { angle: 90, stops } }));
+    const middle = svg.querySelector('stop[offset="50%"]')!;
+    expect(middle.getAttribute("stop-color")).toBe("rgba(255, 136, 0, 0.5)");
   });
 
   // Beside a border the overlay starts inside it, and a CSS outline is painted
@@ -313,6 +371,7 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
       rect({
         strokeWidthPx: 2.5,
         strokeAlign,
+        cornerRadius: { tl: 20, tr: 0, br: 20, bl: 8 },
         effects: [
           { type: "innerShadow", x: 0, y: 6, blur: 16, color: SOLID },
           { type: "dropShadow", x: 0, y: 8, blur: 24, color: SOLID },
@@ -323,12 +382,13 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
       el.tagName.toLowerCase() === "svg"
         ? [...el.children]
             .filter((part) => part.tagName === "path")
-            .map((path) => (path.getAttribute("stroke") ? "line" : "fill"))
+            .map((path) => (path.outerHTML.includes(LINE) ? "line" : "fill"))
         : "overlay",
     );
     expect(painted).toEqual(order);
     const overlay = [...shape.children].find((el) => el.tagName === "DIV") as HTMLElement;
     expect(overlay.style.inset).toBe(inset);
+    expect(overlay.style.borderRadius).toBe("20px 0px 20px 8px");
     expect(shape.style.filter).toContain("drop-shadow(");
   });
 

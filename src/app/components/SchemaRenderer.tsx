@@ -1006,8 +1006,9 @@ function RadialGradientDef({
 }
 
 /** A gradient laid over `box` in an SVG's own px, as gradientCss lays it over
- * an element. GradientDef's box is the outline of the path it fills, which
- * for an outlined box is not the box: the fill ends under its line. */
+ * an element that size with no border. GradientDef's box is the outline of the
+ * path it fills, which for an outlined box is not the box: the fill ends under
+ * its line. */
 function BoxGradientDef({ id, gradient, box }: { id: string; gradient: TextGradient; box: Rect }) {
   const stops = svgStops(gradient).map((s, i) => (
     <stop key={i} offset={`${s.offset}%`} stopColor={s.color} />
@@ -1040,13 +1041,17 @@ function BoxGradientDef({ id, gradient, box }: { id: string; gradient: TextGradi
  * Browsers round a border down to whole pixels, so a 1.5px line would export
  * as 1px: the outline is a stroke along the box's edge instead. A stroke
  * lies half on each side of its path, so inside and outside draw it twice as
- * wide and clip it to their own side. The fill is drawn with it, because the
- * box rarely sits on whole pixels (a pill's text sets its width, an import
- * keeps Figma's fractions), and a fill the browser placed by itself would
- * show past the line.
- * The layer has more than the outline's room around it, in whole pixels,
- * because Safari trims what a see-through or blended element paints to that
- * layer's box, rounded.
+ * wide and clip it to their own side. Safari rounds a clip that is one plain
+ * rectangle to whole pixels, and the line with it, so with four square corners
+ * a line that has a fraction is the ring between two edges of the box, and
+ * needs no clip. One of whole pixels keeps the stroke, and the pixels, it had.
+ *
+ * The fill is drawn with the outline, because the box rarely sits on whole
+ * pixels (a pill's text sets its width, an import keeps Figma's fractions),
+ * and a fill the browser placed by itself would show past the line. The layer
+ * has more than the outline's room around it, in whole pixels, because Safari
+ * trims what a see-through or blended element paints to that layer's box,
+ * rounded.
  *
  * Two soft edges that meet let the ground through, so the fill ends under the
  * middle of a solid line, whichever side of the edge that is on. A see-through
@@ -1083,18 +1088,10 @@ function OutlinedBox({
   const box = { x: room, y: room, width, height };
   const edge = (past = 0) => roundedBoxPath(box, radius, past);
   const solid = parseHex(outline.color)?.a === 1;
+  const ring =
+    !Number.isInteger(outline.width) && radius && !Object.values(radius).some((r) => r > 0);
   const oneSide = outline.align !== "center";
-  // Where a one-sided line is let through: the box, or all of the layer but
-  // the box. A browser rounds a clip that is one plain rectangle to whole
-  // pixels, and the line with it, so a square box's has a second piece, of no
-  // area.
-  const own = edge();
-  const through =
-    outline.align === "outside"
-      ? `M0 0H${layer.width}V${layer.height}H0Z${own}`
-      : own.includes("C")
-        ? own
-        : `${own}M0 0H1Z`;
+  const beyond = outline.align === "outside" ? `M0 0H${layer.width}V${layer.height}H0Z` : "";
   const style: React.CSSProperties = {
     position: "absolute",
     left: -room,
@@ -1102,9 +1099,9 @@ function OutlinedBox({
     ...layer,
     zIndex,
   };
-  const clip = oneSide && (
+  const clip = oneSide && !ring && (
     <clipPath id={clipId}>
-      <path d={through} clipRule="evenodd" />
+      <path d={beyond + edge()} clipRule="evenodd" />
     </clipPath>
   );
   const filled = (
@@ -1116,9 +1113,11 @@ function OutlinedBox({
       />
     </>
   );
-  const line = (
+  const line = ring ? (
+    <path d={edge(reach) + edge(reach - outline.width)} fill={outline.color} fillRule="evenodd" />
+  ) : (
     <path
-      d={own}
+      d={edge()}
       fill="none"
       stroke={outline.color}
       strokeWidth={oneSide ? 2 * outline.width : outline.width}

@@ -89,6 +89,25 @@ describe("svgStops", () => {
     expect(steps[steps.length - 1]).toEqual({ offset: 60, color: "rgba(255, 136, 0, 0)" });
   });
 
+  it("fades in from a clear color as CSS does", () => {
+    const steps = between("#00000000", "#FF8800");
+    expect(steps[1]).toEqual({ offset: 20, color: "rgba(255, 136, 0, 0)" });
+    expect(steps).toContainEqual({ offset: 40, color: "rgba(255, 136, 0, 0.5)" });
+  });
+
+  it("holds a stop that lies behind the one before it to that one, as CSS does", () => {
+    const steps = svgStops({
+      stops: [
+        { position: 0, color: "#17FF7E" },
+        { position: 0.8, color: "#FF8800" },
+        { position: 0.5, color: "#FF880000" },
+        { position: 1, color: "#FFFFFF" },
+      ],
+    });
+    expect(steps.slice(0, 4).map((s) => s.offset)).toEqual([0, 80, 80, 80]);
+    expect(steps).toContainEqual({ offset: 90, color: "rgba(255, 255, 255, 0.5)" });
+  });
+
   it("weighs both colors where neither is clear", () => {
     // Halfway from white at 100% to black at 50%: 0.75 opaque, and the white
     // has two thirds of the weight.
@@ -96,6 +115,21 @@ describe("svgStops", () => {
       offset: 40,
       color: "rgba(170, 170, 170, 0.75)",
     });
+  });
+
+  it("stays within 4 levels of CSS's mix between its steps", () => {
+    // White fading to an all but clear black strays the most. Over black, what
+    // paints is the color's level times its opacity: in CSS a straight line.
+    const steps = between("#FFFFFF", "rgba(0, 0, 0, 0.004)")
+      .slice(1)
+      .map(({ color }) => color.match(/[\d.]+/g)!.map(Number))
+      .map(([level, , , alpha]) => ({ level, alpha }));
+    const off = steps.slice(1).map((next, i) => {
+      const middle = (key: "level" | "alpha") => (steps[i][key] + next[key]) / 2;
+      const css = 255 * (1 - (i + 0.5) / (steps.length - 1));
+      return Math.abs(middle("level") * middle("alpha") - css);
+    });
+    expect(Math.max(...off)).toBeLessThan(4);
   });
 });
 

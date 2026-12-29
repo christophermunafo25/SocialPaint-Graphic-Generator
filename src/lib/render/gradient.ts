@@ -45,10 +45,10 @@ export function linearGeometry(
 /** A stop's color: #RRGGBB(AA), or the rgba() an import writes for a
  * see-through one. */
 function stopColor(color: string): RGBA | null {
-  const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(color);
+  const m = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(color);
   if (!m) return parseHex(color);
-  const [r, g, b, a = 1] = m.slice(1).map((v) => (v === undefined ? undefined : Number(v)));
-  return { r: r!, g: g!, b: b!, a };
+  const [r, g, b, a] = m.slice(1).map(Number);
+  return { r, g, b, a };
 }
 
 /** Steps between two stops that follow CSS's mix (svgStops). Sixteen stay
@@ -63,14 +63,18 @@ const MIX_STEPS = 16;
  * way. Where color and opacity change together, stops in between follow
  * CSS. */
 export function svgStops(g: Pick<TextGradient, "stops">): Array<{ offset: number; color: string }> {
-  const offset = (s: { position: number }) => Math.round(s.position * 100);
-  return g.stops.flatMap((to, i) => {
-    const from = g.stops[i - 1];
+  // A stop behind the one it follows paints at that one, in CSS too. The
+  // gradient editor sends them so while a stop is dragged past the next.
+  let reached = -Infinity;
+  const stops = g.stops.map(({ position, color }) => {
+    reached = Math.max(reached, Math.round(position * 100));
+    return { offset: reached, color };
+  });
+  return stops.flatMap((to, i) => {
+    const from = stops[i - 1];
     const a = from ? stopColor(from.color) : null;
     const b = stopColor(to.color);
-    if (!a || !b || a.a === b.a || (a.r === b.r && a.g === b.g && a.b === b.b)) {
-      return [{ offset: offset(to), color: to.color }];
-    }
+    if (!a || !b || a.a === b.a || (a.r === b.r && a.g === b.g && a.b === b.b)) return [to];
     return Array.from({ length: MIX_STEPS + 1 }, (_, step) => {
       const t = step / MIX_STEPS;
       const alpha = a.a + (b.a - a.a) * t;
@@ -78,7 +82,7 @@ export function svgStops(g: Pick<TextGradient, "stops">): Array<{ offset: number
       const share = alpha > 0 ? (b.a * t) / alpha : 1 - t;
       const mixed = (["r", "g", "b"] as const).map((c) => Math.round(a[c] + (b[c] - a[c]) * share));
       return {
-        offset: offset(from) + (offset(to) - offset(from)) * t,
+        offset: from.offset + (to.offset - from.offset) * t,
         color: `rgba(${mixed.join(", ")}, ${Math.round(alpha * 1000) / 1000})`,
       };
     });

@@ -71,11 +71,11 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 
 ## `outlined-shapes` holds a line's fraction of a pixel
 
-Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are SVG strokes instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.68 to 2.86 changed on the four engines, against 0.00 to 0.56 (2026-12-29).
+Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are drawn as SVG instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.7 to 2.9 changed on the four engines, against 0.6 at most (2026-12-29).
 
 A rect outlined in whole pixels keeps its CSS line. `builder-roundtrip`, `effects-matrix`, `feature-highlight-depth` and `gtm-composer-depth` hold those.
 
-One fault is too small for either fixture to fail on. A browser rounds a clip path that is one plain rectangle to whole pixels, and WebKit then painted a 1.5px line inside a square box between 1.16 and 2.00px wide on one side, by the fraction in the box's size. `OutlinedBox` gives that clip a second piece, of no area, which `SchemaRenderer.outline.test.tsx` holds.
+One fault is too small for either fixture to fail on. WebKit rounds a clip path that is one plain rectangle to whole pixels, so a stroke clipped to a square box painted a 1.5px line between 1 and 2px wide on one side, by the fraction in the box's size. `OutlinedBox` draws a square box's line, when it has a fraction, as the ring between two of its edges, with no clip, which `SchemaRenderer.outline.test.tsx` holds.
 
 ## Firefox's one changed setting
 
