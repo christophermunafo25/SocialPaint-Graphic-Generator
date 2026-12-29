@@ -4,5 +4,7 @@
   "source": { "fileKey": "g9zVEfmcW6jSa1hjRtbo1f", "nodeId": "381:7930" },
   "figmaNode": "/test/fidelity/fixtures/auto-layout-person-long-import/figma-node.json",
   "assets": {},
-  "values": { "first_name": "First Name", "last_name": "Last Name" }
+  "values": { "first_name": "First Name", "last_name": "Last Name" },
+  "baseline": { "chromium": 2.49, "firefox": 2.55, "webkit": 2.76, "webkit18": 2.71 },
+  "blurBaseline": { "chromium": 1.31, "firefox": 1.66, "webkit": 2.56, "webkit18": 2.31 }
 }
