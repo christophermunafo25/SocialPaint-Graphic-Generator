@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateField, TemplateVariant, VariantFieldOverride } from "@/lib/types";
 import { applyVariant } from "@/lib/templates/variants";
 import { FieldInspector } from "./FieldInspector";
@@ -107,22 +107,26 @@ describe("a pill's outline", () => {
     expect(screen.getByRole("textbox", { name: "Stroke width" })).toHaveProperty("value", "2");
   });
 
-  it("starts in a gradient's first color", async () => {
-    const { patches } = setup(
-      pill({
-        colorHex: undefined,
-        textGradient: {
-          angle: 90,
-          stops: [
-            { position: 0, color: "#3D7BFF80" },
-            { position: 1, color: "#0B0C0E" },
-          ],
-        },
-      }),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Add stroke" }));
-    expect(patches[0].strokeColor).toBe("#3D7BFF");
-  });
+  // An imported stop is rgba() where it is see-through.
+  it.each(["#3D7BFF", "#3D7BFF80", "rgba(61, 123, 255, 0.5)"])(
+    "starts in a gradient's first color, written %s",
+    async (color) => {
+      const { patches } = setup(
+        pill({
+          colorHex: undefined,
+          textGradient: {
+            angle: 90,
+            stops: [
+              { position: 0, color },
+              { position: 1, color: "#0B0C0E" },
+            ],
+          },
+        }),
+      );
+      await userEvent.click(screen.getByRole("button", { name: "Add stroke" }));
+      expect(patches[0].strokeColor).toBe("#3D7BFF");
+    },
+  );
 
   it("shows and takes a width with decimals", async () => {
     const { patches } = setup(pill({ strokeColor: "#FFFFFF29", strokeWidthPx: 1.5 }));
@@ -172,6 +176,73 @@ describe("a plate's opacity", () => {
     fireEvent.change(hex, { target: { value: "3D7BFF" } });
     fireEvent.blur(hex);
     expect(now.field.plateColor).toBe("#3D7BFF14");
+  });
+});
+
+describe("a color picked from the swatches", () => {
+  const sky = () => screen.getByRole("button", { name: "Use brand color Sky" });
+  const glow = (color: string) =>
+    shape({ effects: [{ type: "dropShadow", x: 0, y: 0, blur: 32, color }] });
+  const openGlow = async () => {
+    await userEvent.click(screen.getByRole("button", { name: /^Glow/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit glow color" }));
+  };
+  const recent = { list: "" };
+  beforeEach(() => {
+    recent.list = "[]";
+    vi.stubGlobal("localStorage", {
+      getItem: () => recent.list,
+      setItem: (_: string, list: string) => void (recent.list = list),
+    });
+  });
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it("keeps a plate and its outline as see-through as they were", async () => {
+    const { patches } = setup(pill({ strokeColor: "#FFFFFF29", strokeWidthPx: 1.5 }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit plate color" }));
+    await userEvent.click(sky());
+    await userEvent.click(screen.getByRole("button", { name: "Edit plate color" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit stroke color" }));
+    await userEvent.click(sky());
+    expect(patches).toEqual([{ plateColor: "#3D7BFF14" }, { strokeColor: "#3D7BFF29" }]);
+  });
+
+  it("keeps an effect's opacity, the color it already has included", async () => {
+    const { patches, now } = setup(glow("#3D7BFF99"));
+    await openGlow();
+    expect(sky().getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(sky());
+    expect(now.field.effects).toEqual(glow("#3D7BFF99").effects);
+    await userEvent.click(screen.getByRole("button", { name: "Use brand color Ink" }));
+    expect(patches[patches.length - 1]).toEqual({ effects: glow("#0B0C0E99").effects });
+  });
+
+  it("changes the color alone when it is a recent one", async () => {
+    recent.list = '["#FF8800CC"]';
+    const { patches } = setup(pill());
+    await userEvent.click(screen.getByRole("button", { name: "Edit plate color" }));
+    await userEvent.click(screen.getByRole("button", { name: "Use recent color #FF8800CC" }));
+    expect(patches).toEqual([{ plateColor: "#FF880014" }]);
+  });
+
+  it.each([
+    ["nothing for a brand color, however see-through", "#3D7BFF99", []],
+    ["any other as a color alone", "#FF880099", ["#FF8800"]],
+  ])("leaves in Recent %s", async (_, color, list) => {
+    setup(glow(color));
+    await openGlow();
+    await userEvent.keyboard("{Escape}");
+    expect(JSON.parse(recent.list)).toEqual(list);
+  });
+
+  it("still replaces an element's own fill whole, its opacity included", async () => {
+    const { patches } = setup(shape({ colorHex: "#FF880099" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit fill" }));
+    await userEvent.keyboard("{Escape}");
+    expect(JSON.parse(recent.list)).toEqual(["#FF880099"]);
+    await userEvent.click(screen.getByRole("button", { name: "Edit fill" }));
+    await userEvent.click(sky());
+    expect(patches).toEqual([{ colorHex: "#3D7BFF", textGradient: undefined }]);
   });
 });
 

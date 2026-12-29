@@ -60,12 +60,6 @@ export function ColorRow({
   const [open, setOpen] = useState(false);
   const swatchRef = useRef<HTMLButtonElement>(null);
   const write = (nextHex: string, nextPct = pct) => onChange(joinColor(nextHex, nextPct));
-  /** The picker's sliders send the opacity with the color, and send no alpha
-   * at 100%. A brand color is a color alone: the row keeps its opacity. */
-  const pick = (next: string) => {
-    const picked = splitColor(next);
-    write(picked.hex, next.length > 7 || picked.hex === hex ? picked.alpha : pct);
-  };
   return (
     <PropertyRow label={label} full={!label}>
       <HexRow
@@ -102,8 +96,11 @@ export function ColorRow({
           companyId={companyId}
           locked={false}
           solidOnly
+          keepOpacity
           onChange={(patch) => {
-            if (patch.colorHex) pick(patch.colorHex);
+            if (!patch.colorHex) return;
+            const next = splitColor(patch.colorHex);
+            write(next.hex, next.alpha);
           }}
           onClose={() => setOpen(false)}
         />

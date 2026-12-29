@@ -21,6 +21,7 @@ import {
   endInspectorGesture,
   inspectorLabelStyle,
 } from "./InspectorControls";
+import { keepAlpha } from "./inspectorValues";
 
 // ---------------------------------------------------------------------------
 // Fill picker — Figma's fill structure (swatch row → popover with tabs, fill
@@ -191,6 +192,10 @@ interface FillPickerProps {
    * color (a text plate, a stroke). The caller hands a proxy field whose
    * colorHex is that color and maps {colorHex} back on change. */
   solidOnly?: boolean;
+  /** The opacity is a setting of its own, as a plate's or an effect's is: a
+   * brand or recent swatch changes the color and leaves the opacity, and
+   * Recent keeps the color alone. */
+  keepOpacity?: boolean;
   onChange(patch: Partial<TemplateField>): void;
   onClose(): void;
 }
@@ -202,6 +207,7 @@ export function FillPicker({
   companyId,
   locked,
   solidOnly,
+  keepOpacity,
   onChange,
   onClose,
 }: FillPickerProps) {
@@ -257,6 +263,11 @@ export function FillPicker({
     [mode, gradient, stopIndex, onChange],
   );
 
+  /** What picking a swatch writes, and the solid color the swatches know the
+   * fill by. */
+  const picked = (hex: string) => (keepOpacity ? keepAlpha(hex.slice(0, 7), targetHex) : hex);
+  const swatchHex = fill?.type === "solid" ? (keepOpacity ? fill.hex.slice(0, 7) : fill.hex) : null;
+
   const commitHsv = (next: HSV, nextAlpha = alpha) => {
     setHsv(next);
     setAlpha(nextAlpha);
@@ -267,12 +278,10 @@ export function FillPicker({
   // Brand-palette hexes are skipped — they already live in the brand grid,
   // so echoing them under Recent would just duplicate the swatch.
   const close = useCallback(() => {
-    const f = getFill(field);
-    const isBrandHex =
-      f?.type === "solid" && (kit?.colors ?? []).some((c) => c.hex.toUpperCase() === f.hex);
-    if (f?.type === "solid" && !isBrandHex) pushRecentColor(companyId, f.hex);
+    const isBrandHex = (kit?.colors ?? []).some((c) => c.hex.toUpperCase() === swatchHex);
+    if (swatchHex && !isBrandHex) pushRecentColor(companyId, swatchHex);
     onClose();
-  }, [field, kit, companyId, onClose]);
+  }, [swatchHex, kit, companyId, onClose]);
 
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
@@ -688,13 +697,14 @@ export function FillPicker({
                   title={c.name}
                   ariaLabel={`Use brand color ${c.name}`}
                   disabled={locked}
-                  selected={fill?.type === "solid" && fill.hex === c.hex.toUpperCase()}
+                  selected={swatchHex === c.hex.toUpperCase()}
                   onClick={() => {
+                    const hex = picked(c.hex.toUpperCase());
                     if (mode === "gradient" && gradient) {
-                      applyHex(c.hex.toUpperCase());
+                      applyHex(hex);
                     } else {
                       lastEmit.current = null;
-                      onChange({ colorHex: c.hex.toUpperCase(), textGradient: undefined });
+                      onChange({ colorHex: hex, textGradient: undefined });
                     }
                   }}
                 />
@@ -725,7 +735,7 @@ export function FillPicker({
                     title={hex}
                     ariaLabel={`Use recent color ${hex}`}
                     disabled={locked}
-                    onClick={() => applyHex(hex)}
+                    onClick={() => applyHex(picked(hex))}
                   />
                 ))}
               </div>

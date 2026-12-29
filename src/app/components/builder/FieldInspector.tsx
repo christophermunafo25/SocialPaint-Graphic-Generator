@@ -59,6 +59,7 @@ import {
   type FontStyle,
 } from "@/lib/render/fontCatalog";
 import { suggestFieldKey } from "@/lib/caption";
+import { parseRgba } from "@/lib/figma/overlayFields";
 import { useSignedUrl } from "@/lib/render/useSignedUrl";
 import {
   getTypeStyle,
@@ -507,10 +508,10 @@ export function FieldInspector(props: FieldInspectorProps) {
    * any plate the text reads on. */
   const inkHex = () => {
     const drawn = resolveFieldStyle(field, kit);
-    return (
-      drawn.textGradient?.stops[0]?.color.slice(0, 7) ??
-      resolveColor(drawn.colorKey, drawn.colorHex, kit)
-    );
+    // An imported stop is rgba() when it is see-through.
+    const stop = drawn.textGradient?.stops[0]?.color;
+    if (stop) return parseHex(stop) ? stop.slice(0, 7) : parseRgba(stop).hex;
+    return resolveColor(drawn.colorKey, drawn.colorHex, kit);
   };
   const r = field.cornerRadius;
   const radiusUniform = !r || (r.tl === r.tr && r.tr === r.br && r.br === r.bl);
@@ -1817,6 +1818,7 @@ export function FieldInspector(props: FieldInspectorProps) {
           companyId={company?.id}
           locked={false}
           solidOnly
+          keepOpacity
           onChange={(patch) => {
             if (patch.colorHex) onChange({ strokeColor: patch.colorHex });
           }}
@@ -1834,6 +1836,7 @@ export function FieldInspector(props: FieldInspectorProps) {
           companyId={company?.id}
           locked={false}
           solidOnly
+          keepOpacity
           onChange={(patch) => {
             if (patch.colorHex) onChange({ plateColor: patch.colorHex });
           }}

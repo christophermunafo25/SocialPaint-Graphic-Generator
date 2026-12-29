@@ -5,6 +5,7 @@
 // blur and noise paint over it, and stacks still space by the box.
 
 import type React from "react";
+import { parseHex } from "../color";
 import type { CornerRadius, FieldEffect, StrokeAlign, TemplateField } from "../types";
 
 type Shadow = Extract<FieldEffect, { type: "dropShadow" | "innerShadow" }>;
@@ -225,8 +226,9 @@ export type Spill = "shadow" | "glow" | "stroke" | "blur";
 /** The first thing a field paints beyond the canvas edge, or null. Only a
  * field whose own box sits inside the canvas is judged: one that already
  * bleeds off the edge is cropped on purpose. A shadow reaches its blur
- * radius past its offset box; a stroke its outer width; a blur its
- * radius. Rotation isn't modelled. */
+ * radius past its offset box; a stroke its outer width, and nothing at 0%,
+ * which is how a look hides one; a blur its radius. Rotation isn't
+ * modelled. */
 export function cutOffAtCanvas(
   field: StrokedField & Pick<TemplateField, "effects">,
   box: { x: number; y: number; width: number; height: number },
@@ -255,7 +257,7 @@ export function cutOffAtCanvas(
     }
   }
   const stroke = fieldStroke(field);
-  const w = stroke ? strokeReach(stroke) : 0;
+  const w = stroke && parseHex(stroke.color)?.a !== 0 ? strokeReach(stroke) : 0;
   if (w > 0 && crosses(box.x - w, box.y - w, box.x + box.width + w, box.y + box.height + w))
     return "stroke";
   return null;

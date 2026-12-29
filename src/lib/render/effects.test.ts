@@ -309,6 +309,24 @@ describe("cutOffAtCanvas", () => {
     expect(cutOffAtCanvas({ ...pill, strokeWidthPx: 2 }, flush, canvas)).toBeNull();
   });
 
+  it("says nothing of an outline a look hides", () => {
+    const flush = { x: 0, y: 200, width: 400, height: 60 };
+    const outlined = (strokeColor: string) =>
+      cutOffAtCanvas(
+        {
+          type: "text",
+          plateColor: "#FFFFFF14",
+          strokeColor,
+          strokeWidthPx: 2,
+          strokeAlign: "outside",
+        },
+        flush,
+        canvas,
+      );
+    expect(outlined("#00000000")).toBeNull();
+    expect(outlined("#00000001")).toBe("stroke");
+  });
+
   it("names a blur that spills past the edge", () => {
     const flush = { x: 0, y: 200, width: 400, height: 300 };
     expect(
