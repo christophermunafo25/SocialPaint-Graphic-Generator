@@ -790,6 +790,366 @@ describe("container and vector object extraction", () => {
     expect(out[1]).toMatchObject({ type: "text", staticValue: "MySQL" });
   });
 
+  // An outlined pill as Figma sends one: a frame that hugs its auto width
+  // label, a faint fill, and a faint line inside the edge.
+  const outlined: FigmaNode = {
+    ...pillFrame,
+    id: "7:20",
+    layoutMode: "HORIZONTAL",
+    layoutSizingHorizontal: "HUG",
+    layoutSizingVertical: "HUG",
+    fills: [{ type: "SOLID", opacity: 0.08, color: { r: 1, g: 1, b: 1 } }],
+    strokes: [{ type: "SOLID", opacity: 0.16, color: { r: 1, g: 1, b: 1 } }],
+    strokeWeight: 1.5,
+    strokeAlign: "INSIDE",
+    absoluteBoundingBox: { x: 229, y: 1158, width: 292, height: 74 },
+    children: [
+      {
+        ...pillFrame.children![0],
+        id: "7:21",
+        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
+      },
+    ],
+  };
+  const label = outlined.children![0];
+
+  it("fuses an outlined pill into ONE plated field, fill and line as drawn", () => {
+    const { out, warnings } = run(outlined);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({
+      type: "text",
+      sourceNodeId: "7:20",
+      x: 129,
+      y: 958,
+      width: 292,
+      height: 74,
+      plateColor: "#FFFFFF14",
+      platePaddingX: 57,
+      platePaddingY: 22,
+      strokeColor: "#FFFFFF29",
+      strokeWidthPx: 1.5,
+      colorHex: "#9CFF4A",
+      staticValue: "Typescript",
+    });
+    // Inside is what absent means.
+    expect(out[0].strokeAlign).toBeUndefined();
+    expect(out[0].opacity).toBeUndefined();
+    expect(warnings).toEqual([]);
+  });
+
+  it("keeps where the line sits, and says a dashed one came in solid", () => {
+    for (const [drawn, stored] of [
+      ["CENTER", "center"],
+      ["OUTSIDE", "outside"],
+    ]) {
+      expect(run({ ...outlined, strokeAlign: drawn }).out[0].strokeAlign).toBe(stored);
+    }
+    const { out, strings } = run({ ...outlined, strokeDashes: [4, 4] });
+    expect(out).toHaveLength(1);
+    expect(strings.join(" ")).toContain("dashed border approximated as solid");
+  });
+
+  it("fuses an outline with no fill onto a plate that paints nothing", () => {
+    const { out } = run({ ...outlined, fills: [] });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({
+      sourceNodeId: "7:20",
+      plateColor: "#FFFFFF00",
+      strokeColor: "#FFFFFF29",
+    });
+  });
+
+  it("reads a line nobody can see as no outline", () => {
+    const unseen: Array<Partial<FigmaNode>> = [
+      { strokeWeight: 0 },
+      { strokes: [{ type: "SOLID", opacity: 0, color: { r: 1, g: 1, b: 1 } }] },
+      { strokes: [{ type: "SOLID", visible: false, color: { r: 1, g: 1, b: 1 } }] },
+    ];
+    for (const line of unseen) {
+      const pill = run({ ...outlined, ...line }).out;
+      expect(pill).toHaveLength(1);
+      expect(pill[0].plateColor).toBe("#FFFFFF14");
+      expect(pill[0].strokeColor).toBeUndefined();
+      expect(pill[0].strokeWidthPx).toBeUndefined();
+      // Nothing drawn at all: a frame round plain text, not a pill.
+      const bare = run({ ...outlined, ...line, fills: [] }).out;
+      expect(bare).toHaveLength(1);
+      expect(bare[0]).toMatchObject({ type: "text", sourceNodeId: "7:21" });
+      expect(bare[0].plateColor).toBeUndefined();
+    }
+  });
+
+  it("keeps each opacity where it was drawn", () => {
+    const { out, warnings } = run({
+      ...outlined,
+      opacity: 0.5,
+      children: [
+        {
+          ...label,
+          opacity: 0.8,
+          fills: [{ type: "SOLID", opacity: 0.5, color: { r: 0.61, g: 1, b: 0.29 } }],
+        },
+      ],
+    });
+    expect(out[0]).toMatchObject({
+      // The frame's own, over everything in it.
+      opacity: 50,
+      // The label's: 80% of 50%, on the ink alone.
+      colorHex: "#9CFF4A66",
+      plateColor: "#FFFFFF14",
+      strokeColor: "#FFFFFF29",
+    });
+    expect(warnings).toEqual([]);
+    // A filled pill without an outline reads the same way.
+    const plain = run({ ...outlined, strokes: [], opacity: 0.5 }).out[0];
+    expect(plain).toMatchObject({ opacity: 50, plateColor: "#FFFFFF14", colorHex: "#9CFF4A" });
+    expect(plain.strokeColor).toBeUndefined();
+  });
+
+  it("folds a gradient label's opacity into the pill's, having no ink to keep it in", () => {
+    const { out } = run({
+      ...outlined,
+      opacity: 0.5,
+      children: [
+        {
+          ...label,
+          opacity: 0.8,
+          fills: [
+            {
+              type: "GRADIENT_LINEAR",
+              gradientStops: [
+                { position: 0, color: { r: 1, g: 0, b: 0 } },
+                { position: 1, color: { r: 0, g: 0, b: 1 } },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(out).toHaveLength(1);
+    expect(out[0].textGradient?.stops).toHaveLength(2);
+    expect(out[0].opacity).toBe(40);
+  });
+
+  it("keeps the split for an outlined box a hugging plate would resize", () => {
+    const box = outlined.absoluteBoundingBox!;
+    const inner = label.absoluteBoundingBox!;
+    const style = label.style!;
+    const resized: Record<string, FigmaNode> = {
+      "text at the left of a wide field": {
+        ...outlined,
+        absoluteBoundingBox: { ...box, width: 600 },
+      },
+      "text at the top of a tall one": {
+        ...outlined,
+        absoluteBoundingBox: { ...box, height: 200 },
+      },
+      "a label stretched to the box's width": {
+        ...outlined,
+        children: [{ ...label, style: { ...style, textAutoResize: "HEIGHT" } }],
+      },
+      "a label of a fixed size": {
+        ...outlined,
+        children: [{ ...label, style: { ...style, textAutoResize: undefined } }],
+      },
+      "a label bigger than its box": {
+        ...outlined,
+        children: [
+          {
+            ...label,
+            absoluteBoundingBox: { ...inner, x: inner.x - 100, width: inner.width + 200 },
+          },
+        ],
+      },
+      "a button of a set width, its label in the middle": {
+        ...outlined,
+        layoutSizingHorizontal: "FIXED",
+      },
+      "a box as wide as the row it is in": { ...outlined, layoutSizingHorizontal: "FILL" },
+      "a set width, as Figma says it on its own axis": {
+        ...outlined,
+        layoutSizingHorizontal: undefined,
+        primaryAxisSizingMode: "FIXED",
+      },
+      "the same for a column": {
+        ...outlined,
+        layoutMode: "VERTICAL",
+        layoutSizingHorizontal: undefined,
+        counterAxisSizingMode: "FIXED",
+      },
+      "a label that doesn't say how it sizes": {
+        ...outlined,
+        children: [{ ...label, style: undefined }],
+      },
+      "a box with no auto layout": {
+        ...outlined,
+        layoutMode: undefined,
+        layoutSizingHorizontal: undefined,
+      },
+    };
+    for (const [what, node] of Object.entries(resized)) {
+      const { out } = run(node);
+      expect(out, what).toHaveLength(2);
+      expect(out[0], what).toMatchObject({ type: "shape", strokeWidthPx: 1.5 });
+      expect(out[1].plateColor, what).toBeUndefined();
+      // The same box without its line fuses, as it always has.
+      expect(run({ ...node, strokes: [] }).out, what).toHaveLength(1);
+    }
+  });
+
+  it("fuses a pill that hugs its words, whatever sets its height", () => {
+    const hugging: Array<Partial<FigmaNode>> = [
+      // Taller than its label: the padding above and below takes it up.
+      {
+        layoutSizingVertical: "FIXED",
+        absoluteBoundingBox: { x: 229, y: 1128, width: 292, height: 134 },
+      },
+      { layoutSizingHorizontal: undefined, primaryAxisSizingMode: "AUTO" },
+      { layoutMode: "VERTICAL", layoutSizingHorizontal: undefined },
+    ];
+    expect(hugging.map((as) => run({ ...outlined, ...as }).out.length)).toEqual([1, 1, 1]);
+    expect(run({ ...outlined, ...hugging[0] }).out[0]).toMatchObject({
+      height: 134,
+      platePaddingX: 57,
+      platePaddingY: 52,
+    });
+  });
+
+  it("leaves a border round a headline alone, however well it is centered", () => {
+    // A plate would shrink it to the words. With no fill to lift, the border
+    // stays in the background and only the headline is an element.
+    const border: FigmaNode = {
+      ...outlined,
+      fills: [],
+      layoutMode: "VERTICAL",
+      layoutSizingHorizontal: "FIXED",
+      layoutSizingVertical: "FIXED",
+      absoluteBoundingBox: { x: 140, y: 240, width: 1000, height: 1000 },
+      children: [{ ...label, absoluteBoundingBox: { x: 551, y: 725, width: 178, height: 30 } }],
+    };
+    const { out } = run(border);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ type: "text", sourceNodeId: "7:21", width: 178 });
+    expect(out[0].plateColor).toBeUndefined();
+  });
+
+  it("keeps the split when the label has a turn or an effect of its own", () => {
+    const own: Array<Partial<FigmaNode>> = [
+      { relativeTransform: DEG8 },
+      {
+        effects: [
+          { type: "DROP_SHADOW", color: { r: 0, g: 0, b: 0, a: 0.5 }, offset: { x: 0, y: 2 } },
+        ],
+      },
+    ];
+    for (const extra of own) {
+      const { out } = run({ ...outlined, children: [{ ...label, ...extra }] });
+      expect(out.map((f) => f.type)).toEqual(["shape", "text"]);
+    }
+  });
+
+  it("keeps the split for a stroke a plate can't draw", () => {
+    const line = outlined.strokes![0];
+    const rich: Array<Partial<FigmaNode>> = [
+      { strokes: [line, line] },
+      {
+        strokes: [
+          {
+            type: "GRADIENT_LINEAR",
+            gradientStops: [{ position: 0, color: { r: 1, g: 1, b: 1 } }],
+          },
+        ],
+      },
+      { individualStrokeWeights: { top: 0, right: 0, bottom: 1.5, left: 0 } },
+      { effects: [{ type: "DROP_SHADOW", color: { r: 0, g: 0, b: 0, a: 0.5 } }] },
+    ];
+    for (const extra of rich) {
+      for (const fills of [outlined.fills!, []]) {
+        const { out } = run({ ...outlined, ...extra, fills });
+        expect(out.some((f) => f.plateColor)).toBe(false);
+        expect(out.at(-1)).toMatchObject({ type: "text", sourceNodeId: "7:21" });
+      }
+    }
+  });
+
+  it("leaves lines in a pill the width they were drawn at", () => {
+    const [pad, words] = [28.746, 178];
+    const at = { x: 229, y: 1158, width: words + 2 * pad, height: 104 };
+    const node: FigmaNode = {
+      ...outlined,
+      absoluteBoundingBox: at,
+      children: [
+        {
+          ...label,
+          characters: "Type\nscript",
+          absoluteBoundingBox: { x: at.x + pad, y: 1180, width: words, height: 60 },
+        },
+      ],
+    };
+    for (const strokes of [outlined.strokes, []]) {
+      const { width, platePaddingX } = run({ ...node, strokes }).out[0];
+      expect(platePaddingX).toBeCloseTo(pad, 1);
+      expect(width - 2 * platePaddingX!).toBeGreaterThanOrEqual(words);
+    }
+  });
+
+  it("keeps the side that lines in an outlined box sit on", () => {
+    const lines = (align: string): FigmaNode => ({
+      ...outlined,
+      absoluteBoundingBox: { x: 229, y: 1158, width: 292, height: 104 },
+      children: [
+        {
+          ...label,
+          characters: "Type\nscript",
+          absoluteBoundingBox: { x: 286, y: 1180, width: 178, height: 60 },
+          style: { ...label.style, textAlignHorizontal: align },
+        },
+      ],
+    });
+    for (const [drawn, stored] of [
+      ["LEFT", "left"],
+      ["CENTER", "center"],
+      ["RIGHT", "right"],
+    ]) {
+      const { out } = run(lines(drawn));
+      expect(out).toHaveLength(1);
+      expect(out[0]).toMatchObject({ type: "multiline", align: stored, platePaddingY: 22 });
+    }
+  });
+
+  it("measures a turned pill's padding along the pill, not its bounding box", () => {
+    const turn = (deg: number) => {
+      const r = (deg * Math.PI) / 180;
+      const box = (w: number, h: number) => {
+        const width = Math.abs(w * Math.cos(r)) + Math.abs(h * Math.sin(r));
+        const height = Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r));
+        return { x: 600 - width / 2, y: 800 - height / 2, width, height };
+      };
+      return run({
+        ...outlined,
+        relativeTransform: [
+          [Math.cos(r), -Math.sin(r), 0],
+          [Math.sin(r), Math.cos(r), 0],
+        ],
+        size: { x: 292, y: 74 },
+        absoluteBoundingBox: box(292, 74),
+        children: [{ ...label, size: { x: 178, y: 30 }, absoluteBoundingBox: box(178, 30) }],
+      }).out;
+    };
+    for (const deg of [8, -30, 90]) {
+      const out = turn(deg);
+      expect(out).toHaveLength(1);
+      expect(out[0]).toMatchObject({
+        type: "text",
+        rotation: deg,
+        width: 292,
+        height: 74,
+        platePaddingX: 57,
+        platePaddingY: 22,
+      });
+    }
+  });
+
   it("lifts an all-vector group as a single image object", () => {
     // The SocialPaint logo: a group of two vectors (mark + wordmark). One
     // movable object, not pixels frozen into the plate.

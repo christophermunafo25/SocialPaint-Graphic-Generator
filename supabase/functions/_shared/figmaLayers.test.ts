@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { decomposeFrame, warningStrings, type LayerNode } from "./figmaLayers.ts";
+import { walk, type FigmaNode, type SuggestedField } from "./extract.ts";
+import { decomposeFrame, pruneTree, warningStrings, type LayerNode } from "./figmaLayers.ts";
+import { claimedIdsOf, importFrame } from "./importFrame.ts";
 
 // Fixture modeled on the "AI Event Speaker" carousel frame: a cropped
 // image-fill background, a glass info panel, a white card under a photo, a
@@ -841,5 +843,129 @@ describe("a lifted stroked, shadowed container (brand-system Phase 4)", () => {
     const { units } = decomposeFrame(root, ["2:1", "2:2"]);
     expect(units.some((u) => u.name === "Card")).toBe(false);
     expect(units.map((u) => u.name)).toEqual(["Rule"]);
+  });
+});
+
+describe("outlined boxes through both passes", () => {
+  // One frame, imported and then painted: whatever the field walk keeps for
+  // itself, the background must leave out, and nothing else.
+  const white = { r: 1, g: 1, b: 1 };
+  const line = { type: "SOLID", opacity: 0.16, color: white };
+  const boxed = (
+    id: string,
+    x: number,
+    extra: Partial<FigmaNode> = {},
+    labelExtra: Partial<FigmaNode> = {},
+  ): FigmaNode => ({
+    id,
+    name: `Box ${id}`,
+    type: "FRAME",
+    cornerRadius: 999,
+    layoutMode: "HORIZONTAL",
+    layoutSizingHorizontal: "HUG",
+    absoluteBoundingBox: { x, y: 100, width: 200, height: 70 },
+    fills: [{ type: "SOLID", opacity: 0.08, color: white }],
+    strokes: [line],
+    strokeWeight: 1.5,
+    strokeAlign: "INSIDE",
+    children: [
+      {
+        id: `${id}t`,
+        name: "Label",
+        type: "TEXT",
+        characters: "Design",
+        absoluteBoundingBox: { x: x + 28, y: 120, width: 144, height: 30 },
+        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
+        fills: [{ type: "SOLID", color: white }],
+        ...labelExtra,
+      },
+    ],
+    ...extra,
+  });
+  const stretched = { style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "HEIGHT" } };
+  const setWidth: Partial<FigmaNode> = { layoutSizingHorizontal: "FIXED" };
+  const root: FigmaNode = {
+    id: "0:1",
+    name: "Post",
+    type: "FRAME",
+    absoluteBoundingBox: { x: 0, y: 0, width: 1080, height: 1080 },
+    fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }],
+    children: [
+      boxed("1:1", 0),
+      boxed("1:2", 210, { fills: [] }),
+      boxed("1:3", 420, {}, stretched),
+      boxed("1:4", 630, { ...setWidth, fills: [] }),
+    ],
+  };
+  const fields: SuggestedField[] = [];
+  for (const child of root.children!) {
+    walk(child, root.absoluteBoundingBox!, fields, [], new Set(), new Set());
+  }
+  const lifted = fields.map((f) => f.sourceNodeId);
+
+  it("lifts a pill whole, and a box a plate would resize as a shape and its text", () => {
+    expect(lifted).toEqual(["1:1", "1:2", "1:3", "1:3t", "1:4t"]);
+  });
+
+  it("paints only the outline the walk left behind, from any tree", () => {
+    const full = decomposeFrame(root as LayerNode, lifted).units;
+    // As the browser gets it and sends it back.
+    const pruned = JSON.parse(JSON.stringify(pruneTree(root as LayerNode))) as LayerNode;
+    expect(decomposeFrame(pruned, lifted).units).toEqual(full);
+    // The frame's own black, then the one box with no fill to lift.
+    expect(full.map((u) => [u.kind, u.name])).toEqual([
+      ["solid", "Post"],
+      ["stroke", "Box 1:4"],
+    ]);
+  });
+
+  it("still paints an import from before outlined pills once", () => {
+    // Every box was a shape and its text then, or just its text, and the
+    // tree that came with them says nothing of how either sizes.
+    const before = ["1:1", "1:1t", "1:2t", "1:3", "1:3t", "1:4t"];
+    const bare = ({ layoutMode, layoutSizingHorizontal, ...n }: LayerNode): LayerNode => ({
+      ...n,
+      style: undefined,
+      children: n.children?.map(bare),
+    });
+    const { units } = decomposeFrame(bare(pruneTree(root as LayerNode)), before);
+    expect(units.map((u) => [u.kind, u.name])).toEqual([
+      ["solid", "Post"],
+      ["stroke", "Box 1:2"],
+      ["stroke", "Box 1:4"],
+    ]);
+  });
+
+  it("keeps how a box and its text size themselves, and nothing else of the style", () => {
+    const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
+    expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
+    expect(pill).toMatchObject({ layoutMode: "HORIZONTAL", layoutSizingHorizontal: "HUG" });
+    expect(set.layoutSizingHorizontal).toBe("FIXED");
+    // As Figma says it without the newer key.
+    const axes = { primaryAxisSizingMode: "FIXED", counterAxisSizingMode: "AUTO" };
+    expect(pruneTree({ ...pill, ...axes })).toMatchObject(axes);
+  });
+
+  // A pasted layer is walked and painted from the layer itself, with no
+  // frame round it.
+  const paste = (layer: FigmaNode) => {
+    const { fields, lines } = importFrame(layer, "elements");
+    const { units } = decomposeFrame(layer as LayerNode, claimedIdsOf(fields, lines));
+    return [fields.map((f) => f.sourceNodeId), units.map((u) => [u.kind, u.name])];
+  };
+
+  it.each([
+    ["a fill and a line", {}],
+    ["a line alone", { fills: [] }],
+    ["a fill alone", { strokes: [] }],
+  ])("lands a pasted pill with %s as one element", (_, look) => {
+    expect(paste(boxed("1:1", 0, look))).toEqual([["1:1"], []]);
+  });
+
+  it("paints the line of a pasted box that isn't a pill beside its text", () => {
+    expect(paste(boxed("1:4", 0, { ...setWidth, fills: [] }))).toEqual([
+      ["1:4t"],
+      [["stroke", "Box 1:4"]],
+    ]);
   });
 });

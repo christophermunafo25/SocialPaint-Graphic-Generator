@@ -1829,6 +1829,185 @@ describe("the answer a compose request keeps", () => {
   });
 });
 
+describe("pills with an outline and a see-through plate", () => {
+  const TOPICS: Row & { id: string } = {
+    id: "tpl-topics",
+    name: "Topics",
+    description: "What a talk covers",
+    category: "Event",
+    tags: ["talk"],
+    canvas_width: 1080,
+    canvas_height: 1350,
+    background_color: "#111D1B",
+    background_storage_path: null,
+    caption_template: "",
+  };
+  const topic = row({
+    field_key: "topic",
+    label: "Topic",
+    type: "text",
+    x: 80,
+    y: 300,
+    width: 320,
+    height: 72,
+    font_size_px: 30,
+    color_hex: "#FFFFFF",
+    plate_color: "#FFFFFF14",
+    plate_padding_x: 28,
+    plate_padding_y: 14,
+    stroke_color: "#FFFFFF29",
+    stroke_width_px: "1.5",
+  });
+  const level = row({
+    field_key: "level",
+    label: "Level",
+    type: "text",
+    x: 80,
+    y: 420,
+    width: 320,
+    height: 72,
+    font_size_px: 30,
+    color_hex: "#2BFFA3",
+    plate_color: "#2BFFA300",
+    plate_padding_x: 20,
+    plate_padding_y: 10,
+    stroke_color: "#2BFFA3",
+    stroke_width_px: 3,
+    stroke_align: "outside",
+    corner_radius: { tl: 8, tr: 8, br: 8, bl: 8 },
+  });
+  const pills = refFromStored("T4", TOPICS, [topic, level], new Set())!;
+  const onlyPills = (kit: KitRowLike = KIT, over = {}) =>
+    contextFor({
+      brand: buildBrand({ kit, assets: ASSETS, refs: [pills] }),
+      published: [pills],
+      ...over,
+    });
+  /** One design of these elements and a rule, on the pills' own dark ground. */
+  const design = (ctx: ComposeContext, elements: Row[], over: Row = {}) => {
+    const rule = { key: "rule", type: "shape", color: "slime", box: [80, 560, 400, 8] };
+    const proposal = goodDesign({ elements: [...elements, rule], caption: "", ...over });
+    const out = validateCompose({ proposals: [proposal] }, ctx, 1);
+    expect(out.errors).toEqual([]);
+    return { fields: out.designs[0].fields, notes: out.notes };
+  };
+  const reuse = (over: Row = {}): Row => ({
+    key: "topic",
+    type: "text",
+    from: "R1.1",
+    value: "Topic one",
+    box: [80, 600, 320, 72],
+    ...over,
+  });
+
+  it("reads both as stored, and an outline only where one paints", () => {
+    expect(fieldFromStored(topic)).toMatchObject({
+      plateColor: "#ffffff14",
+      strokeColor: "#ffffff29",
+      strokeWidthPx: 1.5,
+    });
+    expect(fieldFromStored({ ...topic, stroke_width_px: null })?.strokeWidthPx).toBe(1);
+    const bare = fieldFromStored({ ...topic, plate_color: null, stroke_align: "center" })!;
+    expect(Object.keys(bare).filter((k) => /^(plateColor|stroke)/.test(k))).toEqual([]);
+  });
+
+  it("tells the model the opacity and the outline", () => {
+    const text = composeUserText(onlyPills(), { brief: "A talk", count: 1 });
+    expect(text).toContain("plate house_1 8% pad 28x14 fully round stroke house_1 16% 1.5px");
+    expect(text).toContain("plate slime 0% pad 20x10 radius 8 stroke slime 3px outside");
+    expect(text).toContain("1 pill; 1 squared plate; 2 outlined plates");
+    // Neither plate covers its ground, so neither is one of the accents.
+    expect(text).not.toContain("Accents on panels");
+    expect(text).not.toContain("outlined shape");
+  });
+
+  it("offers a pill's colors without their opacity, and none that paints nothing", () => {
+    const ref = refFromStored(
+      "T4",
+      TOPICS,
+      [topic, { ...level, plate_color: "#AABBCC00" }],
+      new Set(),
+    )!;
+    const house = buildBrand({ kit: KIT, assets: ASSETS, refs: [ref] }).colors.filter(
+      (c) => c.source === "house",
+    );
+    expect(house.map((c) => [c.hex, c.usage])).toEqual([["#ffffff", "text 1x, plate 1x"]]);
+  });
+
+  it("keeps both when a design reuses a pill, the lengths scaled to its canvas", () => {
+    const ctx = onlyPills(KIT, { canvas: { width: 1080, height: 1920 } });
+    const s = canvasScale({ width: 1080, height: 1350 }, { width: 1080, height: 1920 });
+    const out = design(ctx, [
+      reuse(),
+      reuse({ key: "level", from: "R1.2", box: [80, 800, 320, 72] }),
+    ]);
+    expect(fieldOf(out.fields, "topic")).toMatchObject({
+      colorHex: "#ffffff",
+      plateColor: "#ffffff14",
+      strokeColor: "#ffffff29",
+      strokeWidthPx: Math.round(15 * s) / 10,
+    });
+    expect(fieldOf(out.fields, "level")).toMatchObject({
+      plateColor: "#2bffa300",
+      strokeColor: "#2bffa3",
+      strokeAlign: "outside",
+    });
+    expect(out.notes).toEqual([]);
+  });
+
+  it("never scales an outline under 1px", () => {
+    const ctx = onlyPills(KIT, { canvas: { width: 540, height: 675 } });
+    const out = design(ctx, [reuse({ box: [60, 300, 200, 40] })]);
+    expect(fieldOf(out.fields, "topic").strokeWidthPx).toBe(1);
+  });
+
+  it("keeps the opacity when the model names the same color, and paints another solid", () => {
+    const plate = (color: string) =>
+      fieldOf(design(onlyPills(), [reuse({ plate: { color } })]).fields, "topic");
+    expect(plate("house_1")).toMatchObject({ plateColor: "#ffffff14", strokeColor: "#ffffff29" });
+    expect(plate("slime").plateColor).toBe("#2bffa3");
+  });
+
+  it("keeps the opacity in the nearest palette color", () => {
+    const strict = onlyPills({ ...KIT, allow_off_palette: false });
+    expect(fieldOf(design(strict, [reuse()]).fields, "topic")).toMatchObject({
+      plateColor: "#e6fff114",
+      strokeColor: "#e6fff129",
+    });
+  });
+
+  it("judges the text on what shows through the plate", () => {
+    const on = (color: string) => {
+      const out = design(onlyPills(), [reuse()], { background: { color } });
+      return { topic: fieldOf(out.fields, "topic"), notes: out.notes };
+    };
+    // White reads on a faint white plate over the dark ground, though never
+    // on a solid one.
+    expect(on("midnight")).toMatchObject({ topic: { colorHex: "#ffffff" }, notes: [] });
+    const light = on("mint");
+    expect(light.topic.plateColor).toBe("#ffffff14");
+    expect(contrastRatio(light.topic.colorHex!, "#e6fff1")).toBeGreaterThanOrEqual(4.5);
+    expect(light.notes).toHaveLength(1);
+  });
+
+  it("paints the plate solid where a photo would show through it", () => {
+    const onPhoto = (plate: string) => {
+      const ref = refFromStored("T4", TOPICS, [{ ...topic, plate_color: plate }], new Set())!;
+      const ctx = onlyPills(KIT, { published: [ref], hasPhoto: true });
+      const photo = { key: "photo", type: "image", label: "Photo", box: [0, 0, 1080, 1350] };
+      const out = design(ctx, [photo, reuse()]);
+      return { plate: fieldOf(out.fields, "topic").plateColor, notes: out.notes };
+    };
+    const faint = onPhoto("#111D1B40");
+    expect(faint.plate).toBe("#111d1b");
+    expect(faint.notes).toEqual([
+      'Design 1: the plate behind "Topic" is solid so it reads on the photo.',
+    ]);
+    // Half strength or more carries the text, as a scrim does.
+    expect(onPhoto("#111D1BB3")).toEqual({ plate: "#111d1bb3", notes: [] });
+  });
+});
+
 describe("a logo drawn as vector art in the team's templates", () => {
   const GTM: Row & { id: string } = {
     id: "tpl-gtm",

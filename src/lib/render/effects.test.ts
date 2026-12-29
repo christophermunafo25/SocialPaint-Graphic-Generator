@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FieldEffect } from "../types";
 import {
+  fieldStroke,
   filterCss,
   innerShadowFrames,
   cutOffAtCanvas,
@@ -8,6 +9,7 @@ import {
   readEffects,
   readStrokeAlign,
   scaleEffects,
+  strokeReach,
 } from "./effects";
 
 const drop: FieldEffect = { type: "dropShadow", x: 8, y: 8, blur: 32, color: "#0000001A" };
@@ -57,6 +59,40 @@ describe("readStrokeAlign", () => {
     expect(readStrokeAlign("sideways")).toBe("inside");
     expect(readStrokeAlign("outside")).toBe("outside");
     expect(readStrokeAlign("center")).toBe("center");
+  });
+});
+
+describe("fieldStroke", () => {
+  const line = { strokeColor: "#00000029", strokeWidthPx: 1.5, strokeAlign: "center" as const };
+  const stroke = { color: "#00000029", width: 1.5, align: "center" };
+
+  it("reads a shape's stroke, and the outline of a plate behind text", () => {
+    expect(fieldStroke({ type: "shape", ...line })).toEqual(stroke);
+    for (const type of ["text", "multiline", "select"] as const) {
+      expect(fieldStroke({ type, plateColor: "#FFFFFF14", ...line })).toEqual(stroke);
+    }
+  });
+
+  it("is inside at 1px when only the color is set, and never thinner than 1px", () => {
+    const bare = { type: "shape" as const, strokeColor: "#000000" };
+    expect(fieldStroke(bare)).toEqual({ color: "#000000", width: 1, align: "inside" });
+    expect(fieldStroke({ ...bare, strokeWidthPx: 0.5 })!.width).toBe(1);
+  });
+
+  it("is null without a color, and on anything with no edge to draw on", () => {
+    expect(fieldStroke({ type: "shape", strokeWidthPx: 4 })).toBeNull();
+    expect(fieldStroke({ type: "text", ...line })).toBeNull();
+    // A plate left behind by a change of type paints nothing either.
+    expect(fieldStroke({ type: "image", plateColor: "#FFFFFF", ...line })).toBeNull();
+    expect(fieldStroke({ type: "icon", plateColor: "#FFFFFF", ...line })).toBeNull();
+  });
+});
+
+describe("strokeReach", () => {
+  it("is what a stroke paints past the edge: nothing, half of it, or all of it", () => {
+    expect(strokeReach({ width: 3, align: "inside" })).toBe(0);
+    expect(strokeReach({ width: 3, align: "center" })).toBe(1.5);
+    expect(strokeReach({ width: 3, align: "outside" })).toBe(3);
   });
 });
 
@@ -262,6 +298,33 @@ describe("cutOffAtCanvas", () => {
     expect(
       cutOffAtCanvas({ ...card, strokeColor: "#000000", strokeWidthPx: 8 }, flush, canvas),
     ).toBeNull();
+  });
+
+  it("names a pill's outline that crosses the edge", () => {
+    const flush = { x: 0, y: 200, width: 400, height: 60 };
+    const pill = { type: "text" as const, plateColor: "#FFFFFF14", strokeColor: "#000000" };
+    expect(
+      cutOffAtCanvas({ ...pill, strokeWidthPx: 2, strokeAlign: "center" }, flush, canvas),
+    ).toBe("stroke");
+    expect(cutOffAtCanvas({ ...pill, strokeWidthPx: 2 }, flush, canvas)).toBeNull();
+  });
+
+  it("says nothing of an outline a look hides", () => {
+    const flush = { x: 0, y: 200, width: 400, height: 60 };
+    const outlined = (strokeColor: string) =>
+      cutOffAtCanvas(
+        {
+          type: "text",
+          plateColor: "#FFFFFF14",
+          strokeColor,
+          strokeWidthPx: 2,
+          strokeAlign: "outside",
+        },
+        flush,
+        canvas,
+      );
+    expect(outlined("#00000000")).toBeNull();
+    expect(outlined("#00000001")).toBe("stroke");
   });
 
   it("names a blur that spills past the edge", () => {

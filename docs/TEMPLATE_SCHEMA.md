@@ -92,14 +92,21 @@ defines the property):
 
 Shape, plate and mask (migrations 0034 to 0036):
 
-- `strokeColor` + `strokeWidthPx` — a shape's outline (`#RRGGBB`, px, at
-  least 1 when a color is set).
+- `strokeColor` + `strokeWidthPx` — an outline: a shape's, or the one on the
+  plate behind a text field. `#RRGGBB` or `#RRGGBBAA`, the last two digits its
+  opacity; px, at least 1, and 1 when only the color is set. On text it needs
+  a `plateColor` and paints nothing without one, so taking the plate away
+  takes the outline with it. It follows the plate's corners, and it takes no
+  room: the box, the text in it and the gaps of a stack are the same with an
+  outline and without.
 - `strokeAlign` — where that outline sits (migration 0048): `inside`
   (default, the painted size never exceeds the box), `center` or `outside`
   (painted beyond the box without moving it, the radius growing with it).
 - `plateColor` + `platePaddingX` / `platePaddingY` — text fields only: a
   plate behind the text, sized to the rendered text plus padding and sharing
-  the field's `cornerRadius` (unset radius renders a pill).
+  the field's `cornerRadius` (unset radius renders a pill). `#RRGGBB` or
+  `#RRGGBBAA`: `#FFFFFF14` is a faint white plate, and an opacity of `00`
+  paints no fill and leaves the outline. Absent, the text has no plate.
 - `maskUrl` — image fields only: an alpha mask image stretched over the
   field's box.
 - `imageRect` — image fields only (brand-system Phase 4, migration 0050):
@@ -130,7 +137,7 @@ Blend mode and constraints (component library J44, migration 0054):
   everything uniformly, where every constraint gives the same answer.
   Not yet read from Figma imports.
 
-Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. Anything else keeps a Figma render.
+Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where an outlined box also has to hug its width as a plate does (`pillContainer` in `supabase/functions/_shared/extract.ts`); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. Anything else keeps a Figma render.
 
 Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It decides what an imported field starts as, from the frame itself:
 
@@ -391,7 +398,10 @@ set; `backgroundUrl`), and `overrides: Record<fieldKey, VariantFieldOverride>`.
 `staticValue` (fixed elements only), `hidden`. A variation may also replace
 the canvas's `canvasEffects`. Everything else on a field — position, size,
 rotation, z, font, size, tracking, alignment, guardrails, type, identity,
-layout groups — is shared and cannot diverge. `src/lib/templates/variants.ts`
+layout groups — is shared and cannot diverge. `plateColor` and `strokeColor`
+carry their own opacity, so a variation can fade a pill's plate or outline, or
+drop the outline at 0%. An outline's width and position are shared, and a
+variation can't put one on a pill whose template has none. `src/lib/templates/variants.ts`
 proves that at compile time and ignores any other key found in stored JSON.
 If two looks need different geometry, that is a different template.
 

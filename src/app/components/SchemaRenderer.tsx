@@ -19,6 +19,7 @@ import {
   PLATE_PADDING_X_DEFAULT,
   PLATE_PADDING_Y_DEFAULT,
   computeLayout,
+  platePad,
   renderedText,
   type Rect,
 } from "@/lib/render/layout";
@@ -34,15 +35,19 @@ import { applyVariantToSchema, getVariant, hiddenFieldKeys } from "@/lib/templat
 import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emptyFields";
 import { memberValue } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
+import { parseHex } from "@/lib/color";
 import { gradientCss, radialGeometry } from "@/lib/render/gradient";
 import {
+  fieldStroke,
   filterCss,
   innerShadowFrames,
   noiseEffects,
   readEffects,
-  readStrokeAlign,
+  strokeReach,
+  type FieldStroke,
 } from "@/lib/render/effects";
 import { NOISE_TILE_CELLS, noiseLayerCss, noiseTileDataUrl } from "@/lib/render/noise";
+import { roundedBoxPath } from "@/lib/render/roundedBox";
 import { readVector } from "@/lib/render/vector";
 import { clipPathFor } from "@/lib/render/clip";
 import { imageRectStyle, readImageRect } from "@/lib/render/imageRect";
@@ -347,7 +352,7 @@ export const DEFAULT_FILL_HEX = "#111111";
 
 /** Text color: a bound type style's palette key (the one live brand
  * channel) resolves against the kit; otherwise the field's own hex. */
-function resolveColor(
+export function resolveColor(
   colorKey: string | undefined,
   colorHex: string | undefined,
   brandKit: BrandKit | null,
@@ -478,6 +483,11 @@ interface FieldBoxProps {
   /** The string the layout pass measured (member text may keep its last two
    * words together). Absent → renderedText, as the host has no pass. */
   text?: string;
+  /** The box's painted size, which a hugging pill's outline is drawn at.
+   * Absent → the field's authored size. FieldBox reads it from `rect`; the
+   * builder memoizes the content, so it passes numbers. */
+  boxWidth?: number;
+  boxHeight?: number;
 }
 
 /** Positioning wrapper (boxStyle) around the field's visual content. The
@@ -510,6 +520,8 @@ export function FieldBox({
           brandKit={brandKit}
           fontSize={fontSize}
           text={text}
+          boxWidth={rect?.width}
+          boxHeight={rect?.height}
         />
       </ErrorBoundary>
     </div>
@@ -526,6 +538,8 @@ export function FieldBoxContent({
   brandKit,
   fontSize,
   text,
+  boxWidth,
+  boxHeight,
 }: FieldBoxProps) {
   // Every colour the field paints held to the palette when the brand forbids
   // off-palette colour; the field itself otherwise.
@@ -551,6 +565,8 @@ export function FieldBoxContent({
       brandKit={brandKit}
       fontSize={fontSize}
       text={text}
+      boxWidth={boxWidth}
+      boxHeight={boxHeight}
     />
   );
 }
@@ -625,9 +641,7 @@ const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
 function ShapeFieldBox({ field }: { field: TemplateField }) {
   const uid = useSvgId();
   const kind = field.shape ?? "rect";
-  const stroke = field.strokeColor;
-  const strokeW = stroke ? Math.max(1, field.strokeWidthPx ?? 1) : 0;
-  const align = readStrokeAlign(field.strokeAlign);
+  const { color: stroke, width: strokeW = 0, align = "inside" } = fieldStroke(field) ?? {};
   const effects = readEffects(field.effects);
   // Palette shapes always carry a colorHex; only a stroke-only import leaves
   // it unset, and there the outline IS the artwork — no default grey fill.
@@ -934,12 +948,80 @@ function RadialGradientDef({
   );
 }
 
+/** A pill's fill and outline, painted under its text.
+ *
+ * Browsers round a border down to whole pixels, so a 1.5px line would export
+ * as 1px: the outline is a stroke along the plate's edge instead. A stroke
+ * lies half on each side of its path, so inside and outside draw it twice as
+ * wide and clip it to their own side. The fill is drawn with it, because a
+ * pill's text sets its width, so its box rarely sits on whole pixels, and a
+ * fill the browser placed by itself would show past the line.
+ * The layer has more than the outline's room around it, in whole pixels,
+ * because Safari trims what a see-through or blended element paints to that
+ * layer's box, rounded.
+ *
+ * Two soft edges that meet let the ground through, so the fill ends under the
+ * middle of a solid line, whichever side of the edge that is on. A see-through
+ * line shows the fill under it, so there the fill keeps the plate's own edge.
+ *
+ * The outline takes no room: the plate's box and its paddings are the same
+ * with it, and center and outside paint past the box. */
+function OutlinedPlate({
+  field,
+  outline,
+  width,
+  height,
+}: {
+  field: TemplateField;
+  outline: FieldStroke;
+  width: number;
+  height: number;
+}) {
+  const clipId = `sp-plate-clip-${useSvgId()}`;
+  const reach = strokeReach(outline);
+  const room = Math.ceil(reach) + 1;
+  const layer = { width: width + 2 * room, height: height + 2 * room };
+  const edge = (past = 0) =>
+    roundedBoxPath({ x: room, y: room, width, height }, field.cornerRadius, past);
+  const solid = parseHex(outline.color)?.a === 1;
+  const oneSide = outline.align !== "center";
+  const beyond = outline.align === "outside" ? `M0 0H${layer.width}V${layer.height}H0Z` : "";
+  return (
+    <svg
+      style={{
+        position: "absolute",
+        left: -room,
+        top: -room,
+        ...layer,
+        // Under the text, inside the plate's own stacking context.
+        zIndex: -1,
+      }}
+    >
+      {oneSide && (
+        <clipPath id={clipId}>
+          <path d={beyond + edge()} clipRule="evenodd" />
+        </clipPath>
+      )}
+      <path d={edge(solid ? reach - outline.width / 2 : 0)} fill={field.plateColor} />
+      <path
+        d={edge()}
+        fill="none"
+        stroke={outline.color}
+        strokeWidth={oneSide ? 2 * outline.width : outline.width}
+        clipPath={oneSide ? `url(#${clipId})` : undefined}
+      />
+    </svg>
+  );
+}
+
 function TextFieldBox({
   field,
   value,
   brandKit,
   fontSize: layoutFontSize,
   text: layoutText,
+  boxWidth,
+  boxHeight,
 }: FieldBoxProps) {
   // Brand rules engine: properties defined by the bound type style win.
   const style = resolveFieldStyle(field, brandKit);
@@ -981,10 +1063,13 @@ function TextFieldBox({
   // paddings), so the plate fills the box exactly — it can never overflow,
   // and growing the padding grows the box. The text sits inside the plate's
   // padding, placed by the same align/verticalAlign flex the bare box uses.
+  // With an outline the plate paints nothing itself: OutlinedPlate does.
+  const outline = fieldStroke(field);
   const plateStyle: React.CSSProperties | null = field.plateColor
     ? {
-        background: field.plateColor,
-        borderRadius: plateRadiusCss(field),
+        ...(outline
+          ? { position: "relative", isolation: "isolate" }
+          : { background: field.plateColor, borderRadius: plateRadiusCss(field) }),
         padding: `${field.platePaddingY ?? PLATE_PADDING_Y_DEFAULT}px ${
           field.platePaddingX ?? PLATE_PADDING_X_DEFAULT
         }px`,
@@ -996,8 +1081,8 @@ function TextFieldBox({
         justifyContent: justify,
       }
     : null;
-  // Drop shadows and blur follow the glyphs (and the plate, when there is
-  // one); inner shadows don't apply to text.
+  // Drop shadows and blur follow the glyphs (and the plate with its outline,
+  // when there is one); inner shadows don't apply to text.
   const effects = readEffects(field.effects);
   const textFilter = filterCss(effects);
   const textNoise = noiseLayerCss(noiseEffects(effects));
@@ -1061,7 +1146,22 @@ function TextFieldBox({
         ...(textFilter ? { filter: textFilter } : {}),
       }}
     >
-      {plateStyle ? <div style={plateStyle}>{content}</div> : content}
+      {plateStyle ? (
+        <div style={plateStyle}>
+          {outline && (
+            <OutlinedPlate
+              field={field}
+              outline={outline}
+              // A plate is never smaller than its paddings, whatever its box.
+              width={Math.max(boxWidth ?? field.width, platePad(field).x)}
+              height={Math.max(boxHeight ?? field.height, platePad(field).y)}
+            />
+          )}
+          {content}
+        </div>
+      ) : (
+        content
+      )}
     </div>
   );
 }

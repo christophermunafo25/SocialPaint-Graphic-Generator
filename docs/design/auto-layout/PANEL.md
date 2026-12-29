@@ -126,10 +126,11 @@ Something a stack places never moves on its own: the arrow keys and align skip i
 - `auto-layout-person` (figma kind): the Person column of the "I'm speaking" frame, built as the panel builds it: a vertical stack 936 wide holding two wrapping rows that Fill it. It compares with `joined-line-import`'s golden, Figma's render of the column on the ground's colour, since the logo and the photo stay out of the public repo.
 - `auto-layout-person-long`: the same template with the name "Evangeline Wolstenholme-Barrington", which runs past one line. Its golden comes from a copy of the frame with that name beside the section in CJ's file (`381:7930`, P7). As in Figma, the column holds its top and grows down, and each line stays centered.
 - Synthetic, golden blessed from Chromium: `auto-layout-padding` (padding with a fixed main length in all nine alignments), `auto-layout-hug` (Hug across, nested and wrapping), `auto-layout-wrap` (wrap in both directions with a line gap, from the start, the center and the end) and `auto-layout-clip` (clip content with rotated children and shadows, one clipping stack inside another, and a row that cuts a rotated photo, a shape with an inner shadow, a see-through shape and a blur).
+- `outlined-pills` (synthetic too): a pill's outline in its three positions, at 1.5 and 5 px, solid, faint and with no fill, on round, square and mixed corners, turned, flipped and under a shadow and a blur, with two wrapping stacks of outlined pills. In the export a browser draws a border at whole pixels only, which this fixture would show.
 
 Figma trims CJ's text layers to cap height, and a field has no such trim, so a pill is its full line box. The Person fixtures keep every baseline where Figma's is by taking the difference out of the gaps: Figma's 25 between the rows is 6.6, the name's line gap of 16 is -1 and the role's of 10 is -13. The importer also re-places cap-trimmed text from the face's own metrics. Someone typing Figma's numbers into the panel by hand gets more room between the lines than Figma shows.
 
-Baselines are recorded only on CJ's word. CJ approved these six on 2026-12-28. Three more import the same column (see "What the importer carries").
+Baselines are recorded only on CJ's word. CJ approved the first six on 2026-12-28, and `outlined-pills` with its golden on 2026-12-29. Three more import the same column (see "What the importer carries").
 
 ## What the importer carries
 
@@ -158,8 +159,10 @@ A reading that leaves the canvas waits for one that doesn't. When none holds sti
 
 **Fixtures.** `auto-layout-person-long-import` imports the long-name copy of "I'm speaking" and compares with Figma's render of it. `auto-layout-person-reflow-import` imports the same copy, fills in the short name and compares with Figma's render of the short design, so the wrap, the gaps and the centering have to work, not only hold still. On the code before this change the second differed from Figma in 8.3% of its pixels in every engine. It is 2.5 to 2.8% now. `auto-layout-person-wrap-import` goes the other way, as a member would: it imports the short design, whose name row has one line, fills in the long name and compares with Figma's render of the long design. It is the only fixture that sees the line gap of a row drawn on one line. It differed in 10.3% of its pixels before, and draws the same picture as the first fixture now (3.6 to 4.4%, which is how far that first fixture is from Figma).
 
+**Outlined pills.** Since 2026-12-29 a plate draws an outline and has an opacity (`docs/TEMPLATE_SCHEMA.md`), so an outlined pill imports as one element and a row of them as a stack, wrapping ones included. It used to be a shape with its text on top, which is two elements, and the row kept fixed positions.
+
 **Where it still differs from Figma:**
 
-- A pill with an outline imports as a shape with its text on top, which is two elements, so a row of outlined pills keeps fixed positions. A plate draws no outline.
+- An outlined pill is one element only where a plate around its text draws the same box: it hugs its width, its line is even and in one color, and its label hugs its words, sits in the middle and has no turn or effect of its own. Any other, such as a form field, a button of a set width or a border around a headline, comes in as it did before, with its text as its own element, and a row that holds one keeps fixed positions.
 - Text trimmed to its cap height in some layers of a stack and not in others leaves gaps no single number describes. Such a stack keeps fixed positions too, unless one number happens to hold it still as drawn. Then longer copy lands a little off where Figma would put it.
 - The alignment says which point holds still as a stack grows ("How a stack lays out"), where Figma holds the top left corner. So a wrapping row that centers its pills, in no other stack, takes a new line half above and half below.

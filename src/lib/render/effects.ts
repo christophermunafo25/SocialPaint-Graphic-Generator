@@ -5,6 +5,7 @@
 // blur and noise paint over it, and stacks still space by the box.
 
 import type React from "react";
+import { parseHex } from "../color";
 import type { CornerRadius, FieldEffect, StrokeAlign, TemplateField } from "../types";
 
 type Shadow = Extract<FieldEffect, { type: "dropShadow" | "innerShadow" }>;
@@ -71,6 +72,36 @@ export function readEffects(raw: unknown): FieldEffect[] {
 export function readStrokeAlign(raw: unknown): StrokeAlign {
   return raw === "center" || raw === "outside" ? raw : "inside";
 }
+
+type StrokedField = Pick<
+  TemplateField,
+  "type" | "plateColor" | "strokeColor" | "strokeWidthPx" | "strokeAlign"
+>;
+
+export interface FieldStroke {
+  color: string;
+  width: number;
+  align: StrokeAlign;
+}
+
+/** A field's outline as the renderer draws it, or null when it has none: a
+ * shape's stroke, or the outline of the plate behind a text field. Text
+ * without a plate has no edge to draw on, so a stroke left on it paints
+ * nothing. A width under 1 paints at 1. */
+export function fieldStroke(field: StrokedField): FieldStroke | null {
+  if (!field.strokeColor) return null;
+  const isText = field.type === "text" || field.type === "multiline" || field.type === "select";
+  if (field.type !== "shape" && !(isText && field.plateColor)) return null;
+  return {
+    color: field.strokeColor,
+    width: Math.max(1, field.strokeWidthPx ?? 1),
+    align: readStrokeAlign(field.strokeAlign),
+  };
+}
+
+/** How far a stroke paints past the box's edge. */
+export const strokeReach = (stroke: Pick<FieldStroke, "width" | "align">): number =>
+  stroke.align === "inside" ? 0 : stroke.align === "center" ? stroke.width / 2 : stroke.width;
 
 const px = (v: number) => `${Math.round(v * 100) / 100}px`;
 
@@ -195,10 +226,11 @@ export type Spill = "shadow" | "glow" | "stroke" | "blur";
 /** The first thing a field paints beyond the canvas edge, or null. Only a
  * field whose own box sits inside the canvas is judged: one that already
  * bleeds off the edge is cropped on purpose. A shadow reaches its blur
- * radius past its offset box; a stroke its outer width; a blur its
- * radius. Rotation isn't modelled. */
+ * radius past its offset box; a stroke its outer width, and nothing at 0%,
+ * which is how a look hides one; a blur its radius. Rotation isn't
+ * modelled. */
 export function cutOffAtCanvas(
-  field: Pick<TemplateField, "effects" | "strokeColor" | "strokeAlign" | "strokeWidthPx" | "type">,
+  field: StrokedField & Pick<TemplateField, "effects">,
   box: { x: number; y: number; width: number; height: number },
   canvas: { width: number; height: number },
 ): Spill | null {
@@ -224,11 +256,9 @@ export function cutOffAtCanvas(
         return "blur";
     }
   }
-  const align = readStrokeAlign(field.strokeAlign);
-  if (field.type === "shape" && field.strokeColor && align !== "inside") {
-    const w = Math.max(1, field.strokeWidthPx ?? 1) * (align === "center" ? 0.5 : 1);
-    if (crosses(box.x - w, box.y - w, box.x + box.width + w, box.y + box.height + w))
-      return "stroke";
-  }
+  const stroke = fieldStroke(field);
+  const w = stroke && parseHex(stroke.color)?.a !== 0 ? strokeReach(stroke) : 0;
+  if (w > 0 && crosses(box.x - w, box.y - w, box.x + box.width + w, box.y + box.height + w))
+    return "stroke";
   return null;
 }

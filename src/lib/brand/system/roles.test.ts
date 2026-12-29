@@ -149,4 +149,26 @@ describe("paletteUsage", () => {
       text: { inkOnLight: 1 },
     });
   });
+
+  it("reads a mostly see-through plate as the ground behind it", () => {
+    const on = (plateColor: string) =>
+      paletteUsage(
+        [template([field({ type: "text", colorHex: "#F6F7F9", plateColor })], "#2F3B4C")],
+        SAMPLE.colors,
+      );
+    // Light text on a faint plate sits on the dark ground.
+    expect(on("#E7EAEF14")).toEqual({ primary: { deep: 1 }, background: { inkOnDark: 1 } });
+    expect(on("#C9A22700")).toEqual({ primary: { deep: 1 }, background: { inkOnDark: 1 } });
+    // From half strength it is a surface of its own.
+    expect(on("#C9A22780")).toEqual(on("#C9A227"));
+    expect(on("#C9A227").accent).toEqual({ accent: 1 });
+  });
+
+  it("counts chromatic text on a see-through plate as emphasis", () => {
+    const usage = paletteUsage(
+      [template([field({ type: "text", colorHex: "#C9A227", plateColor: "#C9A22714" })])],
+      SAMPLE.colors,
+    );
+    expect(usage.accent).toEqual({ emphasis: 1 });
+  });
 });

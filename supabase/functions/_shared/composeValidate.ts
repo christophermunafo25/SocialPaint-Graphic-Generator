@@ -154,7 +154,10 @@ function copyLook(src: ComposedField, s: number): Partial<ComposedField> {
   keep("blendMode", src.blendMode);
   keep("shape", src.shape);
   keep("strokeColor", src.strokeColor);
-  keep("strokeWidthPx", scaled(src.strokeWidthPx));
+  keep(
+    "strokeWidthPx",
+    src.strokeWidthPx === undefined ? undefined : Math.max(1, round1(src.strokeWidthPx * s)),
+  );
   keep("strokeAlign", src.strokeAlign);
   keep(
     "effects",
@@ -220,6 +223,9 @@ const TEXT_LOOK: Array<keyof ComposedField> = [
   "plateColor",
   "platePaddingX",
   "platePaddingY",
+  "strokeColor",
+  "strokeWidthPx",
+  "strokeAlign",
 ];
 const SHAPE_LOOK: Array<keyof ComposedField> = [
   "shape",
@@ -435,6 +441,14 @@ function canvasGround(design: {
   return design.backgroundColor ?? "#ffffff";
 }
 
+/** A fill at some opacity over the ground below it. Over a photo, a scrim at
+ * half strength or more carries the text, judged against a photo's middle
+ * tone; fainter, the photo shows through. */
+function fillOver(hex: string, opacity: number, under: Ground): Ground {
+  if (under.kind === "solid") return { kind: "solid", hex: mixHex(hex, under.hex, opacity) };
+  return opacity >= 0.5 ? { kind: "solid", hex: mixHex(hex, "#808080", opacity) } : under;
+}
+
 function groundUnder(
   box: Box,
   below: ComposedField[],
@@ -445,18 +459,15 @@ function groundUnder(
     if (coverage(boxOf(f), box) < 0.5) continue;
     if (f.type === "image") return { kind: "photo" };
     let hex: string | undefined;
+    let opacity = (f.opacity ?? 100) / 100;
     if (f.type === "shape") hex = fillOf(f);
-    else if ((f.type === "text" || f.type === "multiline") && f.plateColor) hex = f.plateColor;
-    if (!hex) continue;
-    const opacity = (f.opacity ?? 100) / 100;
-    if (opacity >= 0.95) return { kind: "solid", hex };
-    const under = groundUnder(box, below.slice(0, j), canvas);
-    if (under.kind === "photo") {
-      // A scrim: at half strength or more it carries the text, judged
-      // against a photo's middle tone; fainter, the photo shows through.
-      return opacity >= 0.5 ? { kind: "solid", hex: mixHex(hex, "#808080", opacity) } : under;
+    else if ((f.type === "text" || f.type === "multiline") && f.plateColor) {
+      hex = normalizeHex(f.plateColor);
+      opacity *= alphaOf(f.plateColor);
     }
-    return { kind: "solid", hex: mixHex(hex, under.hex, opacity) };
+    if (!hex) continue;
+    if (opacity >= 0.95) return { kind: "solid", hex };
+    return fillOver(hex, opacity, groundUnder(box, below.slice(0, j), canvas));
   }
   return { kind: "solid", hex: canvasGround(canvas) };
 }
@@ -503,17 +514,26 @@ function nearestHex(hex: string, palette: string[]): string {
   return best;
 }
 
+/** nearestHex for a color that can be see-through, its opacity kept. */
+function nearestPaint(color: string, palette: string[]): string {
+  const a = alphaOf(color);
+  const hex = nearestHex(color, palette);
+  return a < 1 ? withAlpha(hex, a) : hex;
+}
+
+/** A color key names a color and no opacity, so a copied color the model
+ * names again keeps the opacity it was copied with. */
+const namedAgain = (copied: string | undefined, hex: string): string =>
+  copied && normalizeHex(copied) === hex ? copied : hex;
+
 function snapEffect(fx: EffectLike, palette: string[]): EffectLike {
-  if (fx.type === "layerBlur") return fx;
-  const a = alphaOf(fx.color);
-  const hex = nearestHex(fx.color, palette);
-  return { ...fx, color: a < 1 ? withAlpha(hex, a) : hex };
+  return fx.type === "layerBlur" ? fx : { ...fx, color: nearestPaint(fx.color, palette) };
 }
 
 function snapFieldColors(f: ComposedField, palette: string[]): void {
   if (f.colorHex) f.colorHex = nearestHex(f.colorHex, palette);
-  if (f.plateColor) f.plateColor = nearestHex(f.plateColor, palette);
-  if (f.strokeColor) f.strokeColor = nearestHex(f.strokeColor, palette);
+  if (f.plateColor) f.plateColor = nearestPaint(f.plateColor, palette);
+  if (f.strokeColor) f.strokeColor = nearestPaint(f.strokeColor, palette);
   if (f.textGradient) {
     f.textGradient.stops = f.textGradient.stops.map((st) => ({
       ...st,
@@ -795,7 +815,7 @@ export function validateCompose(
           const hex =
             typeof plate.color === "string" ? look.colorByKey.get(plate.color) : undefined;
           if (hex) {
-            field.plateColor = hex;
+            field.plateColor = namedAgain(field.plateColor, hex);
             field.platePaddingX = round1(clamp(numOf(plate.padX) ?? 24 * sCanvas, 0, 96 * sCanvas));
             field.platePaddingY = round1(clamp(numOf(plate.padY) ?? 12 * sCanvas, 0, 64 * sCanvas));
           } else note(`the plate color "${String(plate.color)}" is not a brand color`);
@@ -846,7 +866,7 @@ export function validateCompose(
           const st = e.stroke as Row;
           const hex = typeof st.color === "string" ? look.colorByKey.get(st.color) : undefined;
           if (hex) {
-            field.strokeColor = hex;
+            field.strokeColor = namedAgain(field.strokeColor, hex);
             field.strokeWidthPx = round1(clamp(numOf(st.width) ?? 2 * sCanvas, 1, 24 * sCanvas));
             const align = oneOf(st.align, ["inside", "center", "outside"] as const);
             if (align && align !== "inside") field.strokeAlign = align;
@@ -1006,9 +1026,18 @@ export function validateCompose(
     const textFields = fields.filter((f) => f.type === "text" || f.type === "multiline");
     for (const f of textFields) {
       const below = fields.slice(0, fields.indexOf(f));
-      const ground: Ground = f.plateColor
-        ? { kind: "solid", hex: f.plateColor }
-        : groundUnder(boxOf(f), below, canvasFill);
+      let ground = groundUnder(boxOf(f), below, canvasFill);
+      if (f.plateColor) {
+        const plate = normalizeHex(f.plateColor)!;
+        ground = fillOver(plate, alphaOf(f.plateColor), ground);
+        if (ground.kind === "photo") {
+          // A see-through plate lets the photo into the text, so here it
+          // turns solid.
+          f.plateColor = plate;
+          ground = { kind: "solid", hex: plate };
+          notes.push(`${label}: the plate behind "${f.label}" is solid so it reads on the photo.`);
+        }
+      }
       if (ground.kind === "photo") {
         designErrors.push(
           `${label}: text "${f.label}" sits straight on a photo. Put a plate behind it, or a panel between the photo and the text.`,

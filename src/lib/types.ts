@@ -401,12 +401,14 @@ export interface TemplateField {
    * textGradient (same fill pipeline as text); rects also honor
    * cornerRadius. Shapes are always static — never member-editable. */
   shape?: ShapeKind;
-  /** Shape fields only: outline drawn inside the box (inner stroke, so the
-   * painted size never exceeds width × height). */
-  strokeColor?: string; // #RRGGBB
-  strokeWidthPx?: number; // >= 1 when strokeColor is set
-  /** Shape fields only: where the stroke sits. Absent = inside, today's
-   * stroke. Center and outside paint beyond the box without moving it. */
+  /** Shape fields, and the plate behind a text field: an outline on the
+   * element's edge. On text it needs a plateColor and paints nothing without
+   * one. Absent: no outline. It takes no room: the box, the text inside it
+   * and a stack's spacing are the same with it. */
+  strokeColor?: string; // #RRGGBB or #RRGGBBAA
+  strokeWidthPx?: number; // px, at least 1. Absent with a strokeColor: 1
+  /** Where the outline sits. Absent = inside. Center and outside paint
+   * beyond the box without moving it. */
   strokeAlign?: StrokeAlign;
   /** Depth effects, painted in list order (Figma's order). Absent = none. */
   effects?: FieldEffect[];
@@ -417,8 +419,10 @@ export interface TemplateField {
   /** Text fields only: a plate painted behind the text, sized to the text's
    * rendered box plus padding, sharing the field's cornerRadius. Full radius
    * makes a pill. The plate is part of the field: one element to select,
-   * move, and expose to members. */
-  plateColor?: string; // #RRGGBB
+   * move, and expose to members. Its opacity is the color's last two digits:
+   * #RRGGBB is solid, #RRGGBB14 is 8%, and #RRGGBB00 paints no fill and
+   * leaves the outline (strokeColor) alone. Absent: no plate, so no pill. */
+  plateColor?: string; // #RRGGBB or #RRGGBBAA
   platePaddingX?: number; // px, canvas space
   platePaddingY?: number; // px
   /** Image fields only: an alpha mask stretched over the box — the field's
@@ -620,11 +624,13 @@ export interface VariantFieldOverride {
   /** Blend mode in this variation (J44). Absent: the field's own. A
    * variation cannot set Normal over a base mode; it clears its override. */
   blendMode?: BlendMode;
-  /** Text plate fill, replacing the field's plateColor in this variation
-   * (the plate's geometry — paddings, radius — stays shared). */
+  /** Text plate fill, its opacity included, replacing the field's plateColor
+   * in this variation (the plate's geometry — paddings, radius — stays
+   * shared). */
   plateColor?: string;
-  /** Shape stroke color, replacing the field's strokeColor in this
-   * variation (the stroke width stays shared). */
+  /** The outline's color, its opacity included, replacing the field's
+   * strokeColor in this variation: a shape's stroke, or the outline of a
+   * text plate (the width and position stay shared). */
   strokeColor?: string;
   /** The field's effects in this variation, replacing its whole list (a
    * shadow that has to change on a dark ground, say). */

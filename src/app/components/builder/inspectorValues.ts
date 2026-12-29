@@ -29,6 +29,12 @@ export function parseHexInput(raw: string): string | null {
   return m ? `#${m[1].toUpperCase()}${m[2] ? m[2].toUpperCase() : ""}` : null;
 }
 
+/** #RRGGBBFF as #RRGGBB: a solid colour carries no alpha byte, so it still
+ * reads as the brand colour it came from. */
+export function dropFullAlpha(hex: string): string {
+  return /^#[0-9a-f]{6}ff$/i.test(hex) ? hex.slice(0, 7) : hex;
+}
+
 /** A six-digit hex typed over an eight-digit colour keeps its alpha: the
  * row shows the colour, and the opacity beside it owns the alpha. */
 export function keepAlpha(typed: string, current: string): string {
