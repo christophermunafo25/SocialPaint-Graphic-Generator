@@ -457,6 +457,11 @@ export interface PredicateNode {
   /** Text only: how the layer resizes, as FigmaNode has it. Pruned trees
    * carry this one key of the style. */
   style?: { textAutoResize?: string };
+  /** Auto layout: how wide the box sizes itself (hugsWidth). */
+  layoutMode?: string;
+  primaryAxisSizingMode?: string;
+  counterAxisSizingMode?: string;
+  layoutSizingHorizontal?: string;
   children?: PredicateNode[];
 }
 
@@ -546,15 +551,29 @@ function outlineOf(node: PredicateNode): FigmaPaint | undefined {
   return paints ? stroke : undefined;
 }
 
-/** True when a plate would draw this box as it stands. A plate hugs its text
- * and keeps it in the middle, so the text has to sit there, and its layer
- * has to be as wide as its words: a stretched layer fills a box wider than
- * they are, which the boxes alone can't show. A layer turned inside its box,
- * or with an effect of its own, isn't a plate's text either. A tree pruned
- * before it kept `style` can't say how its text sizes, and counts as
- * hugging. */
+/** Whether a frame is as wide as its content: a hug-width row or column. */
+export const hugsWidth = (
+  node: Pick<
+    PredicateNode,
+    "layoutMode" | "layoutSizingHorizontal" | "primaryAxisSizingMode" | "counterAxisSizingMode"
+  >,
+): boolean =>
+  node.layoutSizingHorizontal
+    ? node.layoutSizingHorizontal === "HUG"
+    : node.layoutMode === "HORIZONTAL"
+      ? node.primaryAxisSizingMode !== "FIXED"
+      : node.layoutMode === "VERTICAL" && node.counterAxisSizingMode !== "FIXED";
+
+/** True when a plate would draw this box as it stands and size it as Figma
+ * does. A plate is as wide as its words, whatever a member types, so the box
+ * has to hug its width, and the text layer has to be as wide as its words
+ * too: a stretched one fills a box wider than they are, which the boxes
+ * alone can't show. (Its height is its one line's, so how the box sizes that
+ * way doesn't matter.) A plate also keeps its text in the middle. A layer
+ * turned inside its box, or with an effect of its own, isn't a plate's text
+ * either. */
 function plateFits(node: PredicateNode, text: PredicateNode): boolean {
-  if (text.style && text.style.textAutoResize !== "WIDTH_AND_HEIGHT") return false;
+  if (!hugsWidth(node) || text.style?.textAutoResize !== "WIDTH_AND_HEIGHT") return false;
   if (transformOf(text).rotation !== undefined) return false;
   if ((text.effects ?? []).some((e) => e.visible !== false)) return false;
   const box = node.absoluteBoundingBox;
@@ -591,8 +610,9 @@ export function pillContainer(node: PredicateNode): boolean {
   if (r && !(r.tl === r.tr && r.tr === r.br && r.br === r.bl)) return false;
   const kids = (node.children ?? []).filter((c) => c.visible !== false);
   if (kids.length !== 1 || kids[0].type !== "TEXT" || !kids[0].absoluteBoundingBox) return false;
-  // A stroked box is a form field as often as a pill, so it fuses only when
-  // the plate keeps its size.
+  // A stroked box is a form field, a button of a set width or a border round
+  // a headline as often as a pill, so it fuses only when a plate would keep
+  // its size.
   const stroked = (node.strokes ?? []).some((s) => s.visible !== false);
   return !stroked || plateFits(node, kids[0]);
 }

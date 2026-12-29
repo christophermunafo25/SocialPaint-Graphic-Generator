@@ -27,6 +27,7 @@ import {
   cornerRadiusOf,
   isRasterLeaf,
   liftDescends,
+  pillContainer,
   transformOf,
   type ImportWarning,
 } from "./extract.ts";
@@ -81,8 +82,13 @@ export interface LayerNode {
   /** Vector fill paths (geometry=paths); pruned trees carry presence only. */
   fillGeometry?: Array<{ path?: string; windingRule?: string }>;
   hasFillGeometry?: boolean;
-  /** Text: how the layer resizes. pillContainer reads it. */
+  /** What pillContainer reads of how a box and its text size themselves:
+   * the text layer's resizing, and the box's auto layout. */
   style?: { textAutoResize?: string };
+  layoutMode?: string;
+  primaryAxisSizingMode?: string;
+  counterAxisSizingMode?: string;
+  layoutSizingHorizontal?: string;
   children?: LayerNode[];
 }
 
@@ -454,6 +460,8 @@ export function decomposeFrame(
     warnings: [],
     passedExcluded: [],
   };
+  // A pasted pill is one field: its fill, its outline and its text.
+  if (ctx.excluded.has(root.id) && pillContainer(root)) return { units: [], warnings: [] };
   ctx.units.push(...fillUnits(root, ctx));
   descendChildren(root, ctx, undefined);
   return { units: ctx.units, warnings: ctx.warnings };
@@ -462,8 +470,8 @@ export function decomposeFrame(
 /** Strip a fetched node tree down to what decomposition reads, so the tree
  * can ride along in the import response (one Figma fetch, one tree, shared
  * by both walks) without shipping megabytes of vector path data. Geometry
- * presence survives as `hasFillGeometry` — isRasterLeaf needs it — and a
- * text layer keeps how it resizes, which pillContainer needs. */
+ * presence survives as `hasFillGeometry` — isRasterLeaf needs it — and so
+ * does how a box and its text size themselves, which pillContainer needs. */
 export function pruneTree(node: LayerNode): LayerNode {
   const out: LayerNode = {
     id: node.id,
@@ -489,6 +497,10 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
   if (node.style) out.style = { textAutoResize: node.style.textAutoResize };
+  if (node.layoutMode) out.layoutMode = node.layoutMode;
+  if (node.primaryAxisSizingMode) out.primaryAxisSizingMode = node.primaryAxisSizingMode;
+  if (node.counterAxisSizingMode) out.counterAxisSizingMode = node.counterAxisSizingMode;
+  if (node.layoutSizingHorizontal) out.layoutSizingHorizontal = node.layoutSizingHorizontal;
   if (node.children) out.children = node.children.map(pruneTree);
   return out;
 }

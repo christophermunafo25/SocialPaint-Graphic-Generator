@@ -4,7 +4,13 @@
 // anything. Pure, and run inside importFrame, so the offline replay and both
 // Figma functions read a frame the same way.
 
-import { slug, type FigmaNode, type ImportWarning, type SuggestedField } from "./extract.ts";
+import {
+  hugsWidth,
+  slug,
+  type FigmaNode,
+  type ImportWarning,
+  type SuggestedField,
+} from "./extract.ts";
 import {
   declaredIntentOf,
   parseLayerName,
@@ -220,14 +226,6 @@ function labelByRole(fields: SuggestedField[], declaredById: Map<string, Declare
 /** Children an auto layout parent actually lays out. */
 const flowKids = (node: FigmaNode): FigmaNode[] =>
   visibleKids(node).filter((c) => c.layoutPositioning !== "ABSOLUTE");
-
-/** Whether a frame is as wide as its content: a hug-width row or column. */
-export const hugsWidth = (node: FigmaNode): boolean =>
-  node.layoutSizingHorizontal
-    ? node.layoutSizingHorizontal === "HUG"
-    : node.layoutMode === "HORIZONTAL"
-      ? node.primaryAxisSizingMode !== "FIXED"
-      : node.layoutMode === "VERTICAL" && node.counterAxisSizingMode !== "FIXED";
 
 /** The edge a hug-width child holds while its content grows, from the auto
  * layout parent that places it. Undefined when the parent has no auto

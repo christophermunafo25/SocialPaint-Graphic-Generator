@@ -15,8 +15,8 @@
 
 import { paints } from "./autoLayout.ts";
 import { MAX_ENTRY_LABEL, MAX_JOINER, reslug } from "./autobuildValidate.ts";
-import { slug, transformOf, type FigmaNode, type SuggestedField } from "./extract.ts";
-import { growthAnchorOf, hugsWidth } from "./frameIntent.ts";
+import { hugsWidth, slug, transformOf, type FigmaNode, type SuggestedField } from "./extract.ts";
+import { growthAnchorOf } from "./frameIntent.ts";
 import { DEFAULT_JOINER, type JoinedEntry } from "./joinedLine.ts";
 import { parseLayerName, roleLabel } from "./recipe.ts";
 

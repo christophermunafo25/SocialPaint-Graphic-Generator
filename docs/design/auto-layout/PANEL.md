@@ -163,6 +163,6 @@ A reading that leaves the canvas waits for one that doesn't. When none holds sti
 
 **Where it still differs from Figma:**
 
-- An outlined pill is one element only where a plate around its text draws the same box: one even line in one color, and a label that hugs its words, sits in the middle and has no turn or effect of its own. Any other stays a shape with its text on top, and a row that holds one keeps fixed positions.
+- An outlined pill is one element only where a plate around its text draws the same box: it hugs its width, its line is even and in one color, and its label hugs its words, sits in the middle and has no turn or effect of its own. Any other, such as a form field, a button of a set width or a border around a headline, comes in as it did before, with its text as its own element, and a row that holds one keeps fixed positions.
 - Text trimmed to its cap height in some layers of a stack and not in others leaves gaps no single number describes. Such a stack keeps fixed positions too, unless one number happens to hold it still as drawn. Then longer copy lands a little off where Figma would put it.
 - The alignment says which point holds still as a stack grows ("How a stack lays out"), where Figma holds the top left corner. So a wrapping row that centers its pills, in no other stack, takes a new line half above and half below.

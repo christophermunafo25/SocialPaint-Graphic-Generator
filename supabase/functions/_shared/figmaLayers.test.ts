@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { walk, type FigmaNode, type SuggestedField } from "./extract.ts";
 import { decomposeFrame, pruneTree, warningStrings, type LayerNode } from "./figmaLayers.ts";
+import { claimedIdsOf, importFrame } from "./importFrame.ts";
 
 // Fixture modeled on the "AI Event Speaker" carousel frame: a cropped
 // image-fill background, a glass info panel, a white card under a photo, a
@@ -860,6 +861,8 @@ describe("outlined boxes through both passes", () => {
     name: `Box ${id}`,
     type: "FRAME",
     cornerRadius: 999,
+    layoutMode: "HORIZONTAL",
+    layoutSizingHorizontal: "HUG",
     absoluteBoundingBox: { x, y: 100, width: 200, height: 70 },
     fills: [{ type: "SOLID", opacity: 0.08, color: white }],
     strokes: [line],
@@ -880,6 +883,7 @@ describe("outlined boxes through both passes", () => {
     ...extra,
   });
   const stretched = { style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "HEIGHT" } };
+  const setWidth: Partial<FigmaNode> = { layoutSizingHorizontal: "FIXED" };
   const root: FigmaNode = {
     id: "0:1",
     name: "Post",
@@ -890,7 +894,7 @@ describe("outlined boxes through both passes", () => {
       boxed("1:1", 0),
       boxed("1:2", 210, { fills: [] }),
       boxed("1:3", 420, {}, stretched),
-      boxed("1:4", 630, { fills: [] }, stretched),
+      boxed("1:4", 630, { ...setWidth, fills: [] }),
     ],
   };
   const fields: SuggestedField[] = [];
@@ -915,18 +919,53 @@ describe("outlined boxes through both passes", () => {
     ]);
   });
 
-  it("never paints a pill's text, even from a tree pruned without its sizing", () => {
-    const bare = (n: LayerNode): LayerNode => ({
+  it("still paints an import from before outlined pills once", () => {
+    // Every box was a shape and its text then, or just its text, and the
+    // tree that came with them says nothing of how either sizes.
+    const before = ["1:1", "1:1t", "1:2t", "1:3", "1:3t", "1:4t"];
+    const bare = ({ layoutMode, layoutSizingHorizontal, ...n }: LayerNode): LayerNode => ({
       ...n,
       style: undefined,
       children: n.children?.map(bare),
     });
-    const { units } = decomposeFrame(bare(pruneTree(root as LayerNode)), lifted);
-    expect(units.filter((u) => u.kind === "node")).toEqual([]);
+    const { units } = decomposeFrame(bare(pruneTree(root as LayerNode)), before);
+    expect(units.map((u) => [u.kind, u.name])).toEqual([
+      ["solid", "Post"],
+      ["stroke", "Box 1:2"],
+      ["stroke", "Box 1:4"],
+    ]);
   });
 
-  it("keeps how a text layer resizes, and nothing else of its style", () => {
-    const pruned = pruneTree(root as LayerNode);
-    expect(pruned.children![2].children![0].style).toEqual({ textAutoResize: "HEIGHT" });
+  it("keeps how a box and its text size themselves, and nothing else of the style", () => {
+    const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
+    expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
+    expect(pill).toMatchObject({ layoutMode: "HORIZONTAL", layoutSizingHorizontal: "HUG" });
+    expect(set.layoutSizingHorizontal).toBe("FIXED");
+    // As Figma says it without the newer key.
+    const axes = { primaryAxisSizingMode: "FIXED", counterAxisSizingMode: "AUTO" };
+    expect(pruneTree({ ...pill, ...axes })).toMatchObject(axes);
+  });
+
+  // A pasted layer is walked and painted from the layer itself, with no
+  // frame round it.
+  const paste = (layer: FigmaNode) => {
+    const { fields, lines } = importFrame(layer, "elements");
+    const { units } = decomposeFrame(layer as LayerNode, claimedIdsOf(fields, lines));
+    return [fields.map((f) => f.sourceNodeId), units.map((u) => [u.kind, u.name])];
+  };
+
+  it.each([
+    ["a fill and a line", {}],
+    ["a line alone", { fills: [] }],
+    ["a fill alone", { strokes: [] }],
+  ])("lands a pasted pill with %s as one element", (_, look) => {
+    expect(paste(boxed("1:1", 0, look))).toEqual([["1:1"], []]);
+  });
+
+  it("paints the line of a pasted box that isn't a pill beside its text", () => {
+    expect(paste(boxed("1:4", 0, { ...setWidth, fills: [] }))).toEqual([
+      ["1:4t"],
+      [["stroke", "Box 1:4"]],
+    ]);
   });
 });

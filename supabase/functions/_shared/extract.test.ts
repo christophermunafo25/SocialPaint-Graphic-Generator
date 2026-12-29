@@ -790,11 +790,14 @@ describe("container and vector object extraction", () => {
     expect(out[1]).toMatchObject({ type: "text", staticValue: "MySQL" });
   });
 
-  // An outlined pill as Figma sends one: a faint fill, a faint line inside
-  // the edge, and an auto width label in the middle.
+  // An outlined pill as Figma sends one: a frame that hugs its auto width
+  // label, a faint fill, and a faint line inside the edge.
   const outlined: FigmaNode = {
     ...pillFrame,
     id: "7:20",
+    layoutMode: "HORIZONTAL",
+    layoutSizingHorizontal: "HUG",
+    layoutSizingVertical: "HUG",
     fills: [{ type: "SOLID", opacity: 0.08, color: { r: 1, g: 1, b: 1 } }],
     strokes: [{ type: "SOLID", opacity: 0.16, color: { r: 1, g: 1, b: 1 } }],
     strokeWeight: 1.5,
@@ -958,6 +961,31 @@ describe("container and vector object extraction", () => {
           },
         ],
       },
+      "a button of a set width, its label in the middle": {
+        ...outlined,
+        layoutSizingHorizontal: "FIXED",
+      },
+      "a box as wide as the row it is in": { ...outlined, layoutSizingHorizontal: "FILL" },
+      "a set width, as Figma says it on its own axis": {
+        ...outlined,
+        layoutSizingHorizontal: undefined,
+        primaryAxisSizingMode: "FIXED",
+      },
+      "the same for a column": {
+        ...outlined,
+        layoutMode: "VERTICAL",
+        layoutSizingHorizontal: undefined,
+        counterAxisSizingMode: "FIXED",
+      },
+      "a label that doesn't say how it sizes": {
+        ...outlined,
+        children: [{ ...label, style: undefined }],
+      },
+      "a box with no auto layout": {
+        ...outlined,
+        layoutMode: undefined,
+        layoutSizingHorizontal: undefined,
+      },
     };
     for (const [what, node] of Object.entries(resized)) {
       const { out } = run(node);
@@ -967,6 +995,42 @@ describe("container and vector object extraction", () => {
       // The same box without its line fuses, as it always has.
       expect(run({ ...node, strokes: [] }).out, what).toHaveLength(1);
     }
+  });
+
+  it("fuses a pill that hugs its words, whatever sets its height", () => {
+    const hugging: Array<Partial<FigmaNode>> = [
+      // Taller than its label: the padding above and below takes it up.
+      {
+        layoutSizingVertical: "FIXED",
+        absoluteBoundingBox: { x: 229, y: 1128, width: 292, height: 134 },
+      },
+      { layoutSizingHorizontal: undefined, primaryAxisSizingMode: "AUTO" },
+      { layoutMode: "VERTICAL", layoutSizingHorizontal: undefined },
+    ];
+    expect(hugging.map((as) => run({ ...outlined, ...as }).out.length)).toEqual([1, 1, 1]);
+    expect(run({ ...outlined, ...hugging[0] }).out[0]).toMatchObject({
+      height: 134,
+      platePaddingX: 57,
+      platePaddingY: 52,
+    });
+  });
+
+  it("leaves a border round a headline alone, however well it is centered", () => {
+    // A plate would shrink it to the words. With no fill to lift, the border
+    // stays in the background and only the headline is an element.
+    const border: FigmaNode = {
+      ...outlined,
+      fills: [],
+      layoutMode: "VERTICAL",
+      layoutSizingHorizontal: "FIXED",
+      layoutSizingVertical: "FIXED",
+      absoluteBoundingBox: { x: 140, y: 240, width: 1000, height: 1000 },
+      children: [{ ...label, absoluteBoundingBox: { x: 551, y: 725, width: 178, height: 30 } }],
+    };
+    const { out } = run(border);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ type: "text", sourceNodeId: "7:21", width: 178 });
+    expect(out[0].plateColor).toBeUndefined();
   });
 
   it("keeps the split when the label has a turn or an effect of its own", () => {

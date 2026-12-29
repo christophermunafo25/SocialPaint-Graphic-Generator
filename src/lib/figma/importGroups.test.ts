@@ -594,6 +594,8 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     const white = { r: 1, g: 1, b: 1, a: 1 };
     const outlined = wrapping();
     for (const p of outlined.children!) {
+      p.layoutMode = "HORIZONTAL";
+      p.layoutSizingHorizontal = "HUG";
       p.fills = [{ type: "SOLID", color: white, opacity: 0.08 }];
       p.strokes = [{ type: "SOLID", color: white, opacity: 0.16 }];
       p.strokeWeight = 1.5;
