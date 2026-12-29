@@ -1,8 +1,8 @@
 // One Figma import, shared by figma-import and template-autobuild (import
 // intent, Phase 1): fetch the tree, walk it with its keys and its layout,
-// land the artwork, then render the background (a template) or decompose
-// what the walk left over (pasted elements). Whatever asks the model, or
-// doesn't, starts from this result, so both routes land the same thing.
+// land the artwork, then render the background (a template) or what the walk
+// left over (pasted elements). Whatever asks the model, or doesn't, starts
+// from this result, so both routes land the same thing.
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
@@ -18,15 +18,8 @@ import {
 } from "./figma.ts";
 import { HttpError, logError } from "./http.ts";
 import type { FigmaNode, ImportWarning, ImportedEffect, SuggestedField } from "./extract.ts";
-import {
-  claimedIdsOf,
-  fillRefsOf,
-  importFrame,
-  landImageAssets,
-  maskIdsOf,
-  renderIdsOf,
-} from "./importFrame.ts";
-import { decomposeFrame, pruneTree, type LayerNode, type Unit } from "./figmaLayers.ts";
+import { fillRefsOf, importFrame, landImageAssets, maskIdsOf, renderIdsOf } from "./importFrame.ts";
+import { pruneTree, type LayerNode, type Unit } from "./figmaLayers.ts";
 import type { CapTrim, FieldIntent, TextBoxes } from "./frameIntent.ts";
 import type { ImportedLayoutGroup } from "./autoLayout.ts";
 import { applyKitLogos } from "./importIntent.ts";
@@ -167,7 +160,7 @@ export async function runFigmaImport(opts: {
     capTrim,
     boxes,
     groups,
-    lines,
+    leftover,
   } = importFrame(root, mode);
 
   // 3. Image elements carry their designed artwork, and custom-shape masks
@@ -218,17 +211,16 @@ export async function runFigmaImport(opts: {
     sourceUrl: url,
   };
 
-  if (mode === "elements") {
+  if (leftover) {
     // 4a. Everything the walk didn't claim becomes paintable units in exact
     //     paint order: there is no background to bake them into.
-    const decomposed = decomposeFrame(root as LayerNode, claimedIdsOf(fields, lines));
-    details.push(...decomposed.warnings);
+    details.push(...leftover.warnings);
 
     // There is no background plate in elements mode: every unit becomes a
     // static field, and fields can represent neither outlines nor clip
     // rects. Drop what can't land, and say so per layer.
     const units: Unit[] = [];
-    for (const u of decomposed.units) {
+    for (const u of leftover.units) {
       if (u.kind === "stroke") {
         // A uniform solid stroke unit lands as a stroked shape field
         // client-side (overlayFields' unitField); anything else still

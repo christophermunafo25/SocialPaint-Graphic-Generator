@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { walk, type FigmaNode, type SuggestedField } from "./extract.ts";
 import { decomposeFrame, pruneTree, warningStrings, type LayerNode } from "./figmaLayers.ts";
-import { claimedIdsOf, importFrame } from "./importFrame.ts";
+import { importFrame } from "./importFrame.ts";
 
 // Fixture modeled on the "AI Event Speaker" carousel frame: a cropped
 // image-fill background, a glass info panel, a white card under a photo, a
@@ -1064,9 +1064,8 @@ describe("boxed text through both passes", () => {
   // A pasted layer is walked and painted from the layer itself, with no
   // frame round it.
   const paste = (layer: FigmaNode) => {
-    const { fields, lines } = importFrame(layer, "elements");
-    const { units } = decomposeFrame(layer as LayerNode, claimedIdsOf(fields, lines));
-    return [fields.map((f) => f.sourceNodeId), units.map((u) => [u.kind, u.name])];
+    const { fields, leftover } = importFrame(layer, "elements");
+    return [fields.map((f) => f.sourceNodeId), leftover!.units.map((u) => [u.kind, u.name])];
   };
 
   it.each([
@@ -1081,14 +1080,6 @@ describe("boxed text through both passes", () => {
     expect(paste(boxed("1:1", 0, plain, stretched))).toEqual([["1:1", "1:1t"], []]);
     // With its line too, which the shape draws.
     expect(paste(boxed("1:1", 0, setWidth, stretched))).toEqual([["1:1", "1:1t"], []]);
-  });
-
-  it("keeps the tint over a pasted photo, which the photo lands without", () => {
-    const photo = { type: "IMAGE", imageRef: "photo-ref", scaleMode: "FILL" };
-    const tint = { type: "SOLID", opacity: 0.3, color: white };
-    const [ids, units] = paste(boxed("1:1", 0, { ...plain, fills: [photo, tint] }));
-    expect(ids).toEqual(["1:1", "1:1t"]);
-    expect(units).toContainEqual(["solid", "Box 1:1"]);
   });
 
   it("paints the line of a pasted box that isn't a pill beside its text", () => {

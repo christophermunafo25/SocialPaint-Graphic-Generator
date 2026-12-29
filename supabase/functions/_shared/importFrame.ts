@@ -11,6 +11,7 @@ import {
   type ImportWarning,
   type SuggestedField,
 } from "./extract.ts";
+import { decomposeFrame, type LayerNode } from "./figmaLayers.ts";
 import { applyFrameIntent, type CapTrim, type FieldIntent, type TextBoxes } from "./frameIntent.ts";
 import { proposeStacks, type ImportedLayoutGroup } from "./autoLayout.ts";
 import { logError } from "./http.ts";
@@ -49,6 +50,9 @@ export interface FrameImport {
   /** Rows of text read as joined lines, one field each, with the layers
    * each paints. */
   lines: ImportedLine[];
+  /** Elements mode: what no element paints, in paint order. Worked out here
+   * because landing the artwork strips which fill a photo's element is. */
+  leftover?: ReturnType<typeof decomposeFrame>;
 }
 
 /** Fields from the tree, coordinates relative to the node's own box.
@@ -156,6 +160,15 @@ export function importFrame(
     boxes,
     groups,
     lines,
+    ...(mode === "elements"
+      ? {
+          leftover: decomposeFrame(
+            root as LayerNode,
+            claimedIdsOf(fields, lines),
+            fields.find((f) => f.sourceNodeId === root.id)?.fillImageRef,
+          ),
+        }
+      : {}),
   };
 }
 
@@ -176,9 +189,7 @@ export const renderIdsOf = (
 
 /** Every layer a pasted layer's fields paint themselves, which its
  * decomposition into pieces leaves out: each field's own layer, and every
- * layer under a joined line's row. Claiming the pasted root leaves out what it
- * holds only when it is a pill, so a pasted row's layers are claimed one by
- * one. */
+ * layer under a joined line's row. */
 export const claimedIdsOf = (fields: SuggestedField[], lines: ImportedLine[]): string[] => [
   ...fields.map((f) => f.sourceNodeId),
   ...lines.flatMap((l) => l.nodeIds),
