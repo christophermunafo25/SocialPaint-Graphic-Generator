@@ -700,7 +700,7 @@ describe("container and vector object extraction", () => {
         type: "TEXT",
         characters: "Typescript",
         absoluteBoundingBox: { x: 286, y: 1180, width: 178, height: 30 },
-        style: { fontSize: 24 },
+        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
         fills: [{ type: "SOLID", color: { r: 0.61, g: 1, b: 0.29 } }],
       },
     ],
@@ -803,13 +803,7 @@ describe("container and vector object extraction", () => {
     strokeWeight: 1.5,
     strokeAlign: "INSIDE",
     absoluteBoundingBox: { x: 229, y: 1158, width: 292, height: 74 },
-    children: [
-      {
-        ...pillFrame.children![0],
-        id: "7:21",
-        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
-      },
-    ],
+    children: [{ ...pillFrame.children![0], id: "7:21" }],
   };
   const label = outlined.children![0];
 
@@ -992,8 +986,6 @@ describe("container and vector object extraction", () => {
       expect(out, what).toHaveLength(2);
       expect(out[0], what).toMatchObject({ type: "shape", strokeWidthPx: 1.5 });
       expect(out[1].plateColor, what).toBeUndefined();
-      // The same box without its line fuses, as it always has.
-      expect(run({ ...node, strokes: [] }).out, what).toHaveLength(1);
     }
   });
 
@@ -1013,6 +1005,159 @@ describe("container and vector object extraction", () => {
       platePaddingX: 57,
       platePaddingY: 52,
     });
+  });
+
+  // The same box with a fill and no line, drawn at a size of its own.
+  const filled: FigmaNode = {
+    ...outlined,
+    strokes: [],
+    layoutSizingHorizontal: "FIXED",
+    layoutSizingVertical: "FIXED",
+  };
+  const words = label.absoluteBoundingBox!;
+  const holding = (
+    box: Partial<typeof words>,
+    text: Partial<FigmaNode> = {},
+    style: FigmaNode["style"] = {},
+  ): FigmaNode => ({
+    ...filled,
+    absoluteBoundingBox: { ...filled.absoluteBoundingBox!, ...box },
+    children: [{ ...label, ...text, style: { ...label.style, ...style } }],
+  });
+  const twoLines = {
+    characters: "Type\nscript",
+    absoluteBoundingBox: { ...words, height: 60 },
+  };
+  const sameBox = (at: typeof words) => ({
+    x: at.x - 100,
+    y: at.y - 200,
+    width: at.width,
+    height: at.height,
+  });
+
+  it("splits a filled box a plate would draw at another size, each part where it was drawn", () => {
+    const resized: Record<string, FigmaNode> = {
+      "a label stretched to the box's width": holding({}, {}, { textAutoResize: "HEIGHT" }),
+      "a label of a fixed size": holding({}, {}, { textAutoResize: undefined }),
+      "a label cut off at its layer's edge": holding({}, {}, { textAutoResize: "TRUNCATE" }),
+      "a label at the left of a wide button": holding({ width: 600 }),
+      "a label wider than its box": holding({ x: words.x + 39, width: 100 }),
+      "a number taller than its badge": holding({ y: words.y + 5, height: 20 }),
+      "lines set to one side": holding({ width: 600, height: 104 }, twoLines),
+      "lines in a layer taller than they are": holding(
+        { height: 164 },
+        { ...twoLines, absoluteBoundingBox: { ...words, height: 120 } },
+        { textAutoResize: undefined },
+      ),
+    };
+    for (const [what, node] of Object.entries(resized)) {
+      const { out } = run(node);
+      expect(out, what).toHaveLength(2);
+      expect(out[0], what).toMatchObject({
+        type: "shape",
+        sourceNodeId: "7:20",
+        ...sameBox(node.absoluteBoundingBox!),
+      });
+      expect(out[1], what).toMatchObject({
+        sourceNodeId: "7:21",
+        ...sameBox(node.children![0].absoluteBoundingBox!),
+      });
+      expect(out[1].plateColor, what).toBeUndefined();
+    }
+  });
+
+  it("counts the whole line of a trimmed label, which a plate would make room for", () => {
+    // 17 tall in Figma, trimmed to its capitals; its line is 30.
+    const trimmed = (height: number) =>
+      run(
+        holding(
+          { y: words.y + 8.5 - height / 2, height },
+          { absoluteBoundingBox: { ...words, height: 17 } },
+          { leadingTrim: "CAP_HEIGHT" },
+        ),
+      ).out.map((f) => f.type);
+    expect(trimmed(24)).toEqual(["shape", "text"]);
+    expect(trimmed(28)).toEqual(["text"]);
+  });
+
+  it("splits a filled box from a label turned on its side, which keeps its turn", () => {
+    const side: Partial<FigmaNode> = {
+      relativeTransform: [
+        [0, 1, 0],
+        [-1, 0, 0],
+      ],
+      size: { x: 178, y: 30 },
+      absoluteBoundingBox: { x: 242, y: 1200, width: 30, height: 178 },
+    };
+    const box = { x: 229, y: 1158, width: 56, height: 262 };
+    // However the box sizes: a plate can't turn what it holds.
+    for (const layoutSizingHorizontal of ["FIXED", "HUG"]) {
+      const { out } = run({ ...holding(box, side), layoutSizingHorizontal });
+      expect(out.map((f) => f.type)).toEqual(["shape", "text"]);
+      expect(out[0]).toMatchObject(sameBox(box));
+      expect(out[1]).toMatchObject({ rotation: -90, width: 178, height: 30 });
+    }
+  });
+
+  it("keeps a filled box one pill where a plate draws it as Figma did", () => {
+    const whole: Record<string, FigmaNode> = {
+      "a button of a set width, its label in the middle": filled,
+      "a box as wide as the row it is in": { ...filled, layoutSizingHorizontal: "FILL" },
+      "a box with no auto layout": {
+        ...filled,
+        layoutMode: undefined,
+        layoutSizingHorizontal: undefined,
+      },
+      "a label at the top of a tall one": holding({ height: 200 }),
+      "a badge as tall as its number": holding({ y: words.y, height: 30 }),
+      "lines that wrap in the middle": holding({ height: 104 }, twoLines, {
+        textAutoResize: "HEIGHT",
+      }),
+      "lines broken by hand": holding({ height: 104 }, twoLines),
+    };
+    for (const [what, node] of Object.entries(whole)) {
+      const { out } = run(node);
+      expect(out, what).toHaveLength(1);
+      const { platePaddingX, platePaddingY, ...pill } = out[0];
+      expect(pill, what).toMatchObject({
+        plateColor: "#FFFFFF14",
+        ...sameBox(node.absoluteBoundingBox!),
+      });
+      // What the renderer hugs: the words, their lines, and the padding.
+      const text = node.children![0].absoluteBoundingBox!;
+      const drawn = node.absoluteBoundingBox!;
+      expect(Math.abs(text.width + 2 * platePaddingX! - drawn.width), what).toBeLessThanOrEqual(2);
+      expect(Math.abs(text.height + 2 * platePaddingY! - drawn.height), what).toBeLessThanOrEqual(
+        2,
+      );
+    }
+  });
+
+  it("leaves a filled pill that hugs its words whole, uneven padding and all", () => {
+    const uneven = holding({ x: words.x - 58, width: 178 + 58 + 54 });
+    expect(run(uneven).out).toHaveLength(2);
+    const { out } = run({ ...uneven, layoutSizingHorizontal: "HUG" });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ width: 290, platePaddingX: 58 });
+  });
+
+  it("leaves a turned box whole: its text would land upright beside it", () => {
+    const { out } = run({
+      ...holding({ x: 220, y: 1120, width: 306, height: 150 }, {}, { textAutoResize: "HEIGHT" }),
+      relativeTransform: DEG8,
+      size: { x: 292, y: 74 },
+    });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ plateColor: "#FFFFFF14", width: 292, height: 74 });
+    expect(out[0].rotation).toBeDefined();
+  });
+
+  it("leaves a faded box whole: its text would land at full strength", () => {
+    const stretched = holding({}, {}, { textAutoResize: "HEIGHT" });
+    expect(run(stretched).out).toHaveLength(2);
+    const { out } = run({ ...stretched, opacity: 0.5 });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ plateColor: "#FFFFFF14", opacity: 50 });
   });
 
   it("leaves a border round a headline alone, however well it is centered", () => {

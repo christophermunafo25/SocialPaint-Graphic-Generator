@@ -437,11 +437,43 @@ export function isRasterLeaf(node: {
   return false;
 }
 
+/** How many lines a text layer holds, and how tall they stand as the
+ * renderer draws them: in whole line boxes, even where Figma trims the layer
+ * to its capitals. */
+export interface TextLines {
+  count: number;
+  height: number;
+}
+
+export function linesOf(node: PredicateNode): TextLines {
+  const style = node.style ?? {};
+  const fontSize = style.fontSize ?? 16;
+  const lineHeightPx =
+    style.lineHeightPx ??
+    (style.lineHeightPercentFontSize
+      ? (style.lineHeightPercentFontSize / 100) * fontSize
+      : fontSize * 1.2);
+  // Rotated nodes: the bounding box is the axis-aligned one and lies about
+  // the height, so the true unrotated size counts there.
+  const { rotation, size } = transformOf(node);
+  const contentHeight =
+    rotation !== undefined && size ? size.y : (node.absoluteBoundingBox?.height ?? 0);
+  // A cap-trimmed box is (lines - 1) line heights plus one cap height.
+  const count = Math.max(
+    1,
+    style.leadingTrim === "CAP_HEIGHT"
+      ? Math.floor(contentHeight / lineHeightPx) + 1
+      : Math.round(contentHeight / lineHeightPx),
+  );
+  return { count, height: count * lineHeightPx };
+}
+
 /** Structural node shape the shared walk/decompose predicates read —
  * satisfied by FigmaNode, figmaLayers' LayerNode, and pruned trees alike. */
 export interface PredicateNode {
   type: string;
   visible?: boolean;
+  opacity?: number;
   isMask?: boolean;
   effects?: Array<{ type: string; visible?: boolean }>;
   fillGeometry?: unknown[];
@@ -455,9 +487,19 @@ export interface PredicateNode {
   rectangleCornerRadii?: number[];
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
   relativeTransform?: number[][];
-  /** Text only: how the layer resizes, as FigmaNode has it. Pruned trees
-   * carry this one key of the style. */
-  style?: { textAutoResize?: string };
+  size?: { x: number; y: number };
+  /** Text only: the copy, and how the layer resizes and sets its lines, as
+   * FigmaNode has them. Pruned trees carry `textAutoResize` alone, and
+   * `lines` in place of the rest. */
+  characters?: string;
+  style?: {
+    textAutoResize?: string;
+    fontSize?: number;
+    lineHeightPx?: number;
+    lineHeightPercentFontSize?: number;
+    leadingTrim?: string;
+  };
+  lines?: TextLines;
   /** Auto layout: how wide the box sizes itself (hugsWidth). */
   layoutMode?: string;
   primaryAxisSizingMode?: string;
@@ -565,14 +607,14 @@ export const hugsWidth = (
       ? node.primaryAxisSizingMode !== "FIXED"
       : node.layoutMode === "VERTICAL" && node.counterAxisSizingMode !== "FIXED";
 
-/** True when a plate would draw this box as it stands and size it as Figma
- * does. One line of text sets its plate's width, whatever a member types, so
- * the box has to hug its width, and the text layer has to be as wide as its
- * words too: a stretched one fills a box wider than they are, which the boxes
- * alone can't show. A height the box was given doesn't matter: the paddings
- * above and below hold it. A plate also keeps its text in the middle. A layer
- * turned inside its box, or with an effect of its own, isn't a plate's text
- * either. */
+/** True when a plate would draw this outlined box as it stands and size it as
+ * Figma does. One line of text sets its plate's width, whatever a member
+ * types, so the box has to hug its width, and the text layer has to be as
+ * wide as its words too: a stretched one fills a box wider than they are,
+ * which the boxes alone can't show. A height the box was given doesn't
+ * matter: the paddings above and below hold it. A plate also keeps its text
+ * in the middle. A layer turned inside its box, or with an effect of its own,
+ * isn't a plate's text either. */
 function plateFits(node: PredicateNode, text: PredicateNode): boolean {
   if (!hugsWidth(node) || text.style?.textAutoResize !== "WIDTH_AND_HEIGHT") return false;
   if (transformOf(text).rotation !== undefined) return false;
@@ -589,6 +631,32 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
   );
 }
 
+/** True when a plate would draw this filled box at the size Figma did. A
+ * plate pads its words the same on both sides and never cuts them, one line
+ * sets its width, and several keep the box's. So a box that hugs its words is
+ * a pill, and one of a set size is a pill while the words sit in its middle
+ * and fit inside it. A text layer longer or taller than its words isn't a
+ * plate's text, because the plate would close up the room it leaves free, and
+ * neither is one turned inside its box. */
+function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
+  // Text that lands on its own takes neither its box's turn nor its opacity,
+  // so a turned box and a faded one stay whole at whatever size.
+  if (transformOf(node).rotation !== undefined || (node.opacity ?? 1) < 1) return true;
+  // A tree pruned before `lines` came with an import that made every filled
+  // box a pill.
+  const lines = text.lines ?? (text.characters === undefined ? undefined : linesOf(text));
+  if (!lines) return true;
+  if (transformOf(text).rotation !== undefined) return false;
+  const resizes = text.style?.textAutoResize;
+  if (resizes !== "WIDTH_AND_HEIGHT" && !(resizes === "HEIGHT" && lines.count > 1)) return false;
+  if (hugsWidth(node)) return true;
+  const box = node.absoluteBoundingBox;
+  const inner = text.absoluteBoundingBox;
+  if (!box || !inner) return false;
+  const offX = box.x + box.width / 2 - (inner.x + inner.width / 2);
+  return Math.abs(offX) <= 1 && inner.width <= box.width + 2 && lines.height <= box.height + 2;
+}
+
 /** A pill: a container whose backdrop is one SOLID fill, an outline, or
  * both, whose radius is uniform, and whose ONLY visible child is a single
  * boxed TEXT node. The walk fuses it into ONE plated text field — and
@@ -596,7 +664,8 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
  * field, not on the background. The two MUST agree, or the text paints
  * twice. Anything richer (two children, icon + text, a gradient backdrop,
  * per-corner radii, a stroke that isn't one even solid line) keeps the
- * shape-plus-text split. */
+ * shape-plus-text split, and so does a box a plate would draw at another
+ * size. */
 export function pillContainer(node: PredicateNode): boolean {
   // A plate has no effects of its own: a container with one keeps the
   // shape-plus-text split, so the effect survives.
@@ -613,9 +682,10 @@ export function pillContainer(node: PredicateNode): boolean {
   if (kids.length !== 1 || kids[0].type !== "TEXT" || !kids[0].absoluteBoundingBox) return false;
   // A stroked box is a form field, a button of a set width or a border round
   // a headline as often as a pill, so it fuses only when a plate would keep
-  // its size.
+  // its size whatever is typed. A filled one fuses when a plate would draw it
+  // as designed.
   const stroked = (node.strokes ?? []).some((s) => s.visible !== false);
-  return !stroked || plateFits(node, kids[0]);
+  return stroked ? plateFits(node, kids[0]) : plateKeepsSize(node, kids[0]);
 }
 
 /** Any visible image fill anywhere under this node — a photo about to
@@ -990,36 +1060,17 @@ export function walk(
 
   if (place && node.type === "TEXT") {
     const style = node.style ?? {};
-    const box = node.absoluteBoundingBox!;
-    const fontSize = style.fontSize ?? 16;
-    const lineHeightPx =
-      style.lineHeightPx ??
-      (style.lineHeightPercentFontSize
-        ? (style.lineHeightPercentFontSize / 100) * fontSize
-        : fontSize * 1.2);
-    // Rotated nodes: box is the axis-aligned bounding box and lies about height.
-    // Use the true unrotated size from transformOf (already computed in placementOf's
-    // path) when rotation is present.
-    const contentHeight = place.rotation !== undefined && node.size ? node.size.y : box.height;
-    const capTrimmed = style.leadingTrim === "CAP_HEIGHT";
-    // A cap-trimmed box is (lines - 1) line heights plus one cap height.
-    const lineCount = Math.max(
-      1,
-      capTrimmed
-        ? Math.floor(contentHeight / lineHeightPx) + 1
-        : Math.round(contentHeight / lineHeightPx),
-    );
+    const lines = linesOf(node);
     // The renderer places whole line boxes, so a cap-trimmed box grows back
     // to its lines: the trim is split evenly above the cap and below the
     // baseline (exact for faces whose ascent above the cap height equals
     // their descent, close for the rest). Rotated text keeps its box.
-    if (capTrimmed && place.rotation === undefined) {
-      const full = lineCount * lineHeightPx;
-      const trim = Math.max(0, full - place.height);
+    if (style.leadingTrim === "CAP_HEIGHT" && place.rotation === undefined) {
+      const trim = Math.max(0, lines.height - place.height);
       place.y = px(place.y - trim / 2);
-      place.height = px(full);
+      place.height = px(lines.height);
     }
-    const isMultiline = (node.characters ?? "").includes("\n") || lineCount >= 2;
+    const isMultiline = (node.characters ?? "").includes("\n") || lines.count >= 2;
     const fill = visibleFills(node)[0];
     let colorHex: string | undefined;
     let textGradient: SuggestedField["textGradient"];

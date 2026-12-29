@@ -846,7 +846,7 @@ describe("a lifted stroked, shadowed container (brand-system Phase 4)", () => {
   });
 });
 
-describe("outlined boxes through both passes", () => {
+describe("boxed text through both passes", () => {
   // One frame, imported and then painted: whatever the field walk keeps for
   // itself, the background must leave out, and nothing else.
   const white = { r: 1, g: 1, b: 1 };
@@ -936,9 +936,76 @@ describe("outlined boxes through both passes", () => {
     ]);
   });
 
+  // Boxes with a fill and no line, at a size of their own: one pill where a
+  // plate draws them as Figma did, a shape and its text where it wouldn't.
+  const plain = { ...setWidth, strokes: [] };
+  const lines = { characters: "Design\nteam" };
+  const badge = { absoluteBoundingBox: { x: 630, y: 108, width: 200, height: 24 } };
+  const filledRoot: FigmaNode = {
+    ...root,
+    children: [
+      boxed("2:1", 0, plain),
+      boxed("2:2", 210, plain, stretched),
+      boxed("2:3", 420, plain, {
+        ...stretched,
+        ...lines,
+        absoluteBoundingBox: { x: 448, y: 105, width: 144, height: 60 },
+      }),
+      // Trimmed to its capitals, its line is taller than the box.
+      boxed(
+        "2:4",
+        630,
+        { ...plain, ...badge },
+        {
+          absoluteBoundingBox: { x: 658, y: 111.5, width: 144, height: 17 },
+          style: {
+            fontSize: 24,
+            lineHeightPx: 30,
+            leadingTrim: "CAP_HEIGHT",
+            textAutoResize: "WIDTH_AND_HEIGHT",
+          },
+        },
+      ),
+      // Whole, whatever its size: a plate fades with its text.
+      boxed("2:5", 840, { ...plain, opacity: 0.5 }, stretched),
+    ],
+  };
+  const sent = JSON.parse(JSON.stringify(pruneTree(filledRoot as LayerNode))) as LayerNode;
+
+  it("agrees with the walk on which filled boxes are pills, from any tree", () => {
+    const ids = importFrame(filledRoot).fields.map((f) => f.sourceNodeId);
+    expect(ids).toEqual(["2:1", "2:2", "2:2t", "2:3", "2:4", "2:4t", "2:5"]);
+    // Text in a face the workspace doesn't have stays with the background,
+    // which paints it over the box it came out of. A pill's is inside it.
+    const boxes = ids.filter((id) => !id.endsWith("t"));
+    for (const tree of [filledRoot as LayerNode, sent]) {
+      expect(decomposeFrame(tree, ids).units.map((u) => u.name)).toEqual(["Post"]);
+      expect(
+        decomposeFrame(tree, boxes).units.map((u) => [u.kind, u.nodeId, u.afterExcluded]),
+      ).toEqual([
+        ["solid", undefined, undefined],
+        ["node", "2:2t", 2],
+        ["node", "2:4t", 4],
+      ]);
+    }
+  });
+
+  it("still paints an import from when every filled box was a pill once", () => {
+    const uncounted = ({ lines: _, ...n }: LayerNode): LayerNode => ({
+      ...n,
+      children: n.children?.map(uncounted),
+    });
+    const before = ["2:1", "2:2", "2:3", "2:4", "2:5"];
+    expect(decomposeFrame(uncounted(sent), before).units.map((u) => u.name)).toEqual(["Post"]);
+  });
+
   it("keeps how a box and its text size themselves, and nothing else of the style", () => {
     const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
+    expect(stretch.children![0].lines).toEqual({ count: 1, height: 30 });
+    expect(sent.children![2].children![0].lines).toEqual({ count: 2, height: 60 });
+    // Counted once: what is kept can't be counted again.
+    expect(pruneTree(sent)).toEqual(sent);
     expect(pill).toMatchObject({ layoutMode: "HORIZONTAL", layoutSizingHorizontal: "HUG" });
     expect(set.layoutSizingHorizontal).toBe("FIXED");
     // As Figma says it without the newer key.

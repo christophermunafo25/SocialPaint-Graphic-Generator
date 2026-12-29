@@ -84,6 +84,7 @@ export function portraitWithPlate(opts: PortraitOptions = {}): FigmaNode {
           fontSize: 30,
           textAlignHorizontal: "LEFT",
           textAlignVertical: "TOP",
+          textAutoResize: "WIDTH_AND_HEIGHT",
           leadingTrim: "CAP_HEIGHT",
           letterSpacing: 0,
           lineHeightPx: 39,
