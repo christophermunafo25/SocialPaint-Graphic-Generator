@@ -192,8 +192,9 @@ px. A malformed entry is skipped at render time (`src/lib/render/effects.ts`).
   each `size` px. Seeded, so every export of a template paints the same
   grain. On rect shapes, images, text and the canvas, a size under 0.5
   paints as 0.5: resizing a template down can store one too fine to draw.
-  There too, text aside, Safari's export still smooths grain over 3 px where
-  the element is more than 128 grains wide or tall (`src/lib/render/noise.ts`).
+  On a rect shape, an image or the canvas that is more than 128 grains wide
+  or tall, Safari's export still smooths grain over 3 px
+  (`src/lib/render/noise.ts`).
 
 On an image the shadow and the blur are a filter on a wrapper around the box
 that clips the photo, so they follow the mask's shape. That box is its own

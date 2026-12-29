@@ -104,7 +104,7 @@ const MAX_EXACT_PX = 350;
  * about where it always has. Coarser, it holds fewer, and across a large
  * flat area the repeat starts to show at 4 px and is plain at 8. That grain
  * keeps the plain tile, which Safari's export still smooths where the area
- * is wider than the tile. */
+ * is wider or taller than the tile. */
 const MAX_EXACT_GRAIN = 3;
 
 /** The coarsest on text, whose letters show too little of a tile for its

@@ -227,7 +227,7 @@ const canvas = (canvasEffects: FieldEffect[]): TemplateSchema => ({
 // happened to grain on anything wider than its tile. happy-dom paints
 // nothing, so these hold the markup; the `grain-wide` fidelity fixture holds
 // the picture.
-describe("grain painted from a tile stored at the size it's drawn", () => {
+describe("the tile grain is painted from", () => {
   it.each<[string, (effects: FieldEffect[]) => React.ReactElement]>([
     [
       "the canvas",
@@ -243,10 +243,12 @@ describe("grain painted from a tile stored at the size it's drawn", () => {
       "a photo",
       (effects) => <FieldBoxContent field={photo({ effects })} value={PHOTO} brandKit={null} />,
     ],
-  ])("is on %s", (_name, graphic) => {
-    for (const [size, px] of [
-      [0.5, "64px"],
-      [2, "256px"],
+  ])("is stored at the size it's drawn up to 3px a grain, on %s", (_name, graphic) => {
+    for (const [size, stored, drawn] of [
+      [0.5, 64, 64],
+      [2, 256, 256],
+      // Stored as drawn, this one would repeat in plain sight.
+      [8, 128, 1024],
     ] as const) {
       const effects: FieldEffect[] = [{ type: "noise", color: DEFAULT_FILL_HEX, size, density: 1 }];
       const { container } = render(graphic(effects));
@@ -256,7 +258,7 @@ describe("grain painted from a tile stored at the size it's drawn", () => {
       expect(tiles).toHaveLength(1);
       const [{ backgroundImage, backgroundSize }] = tiles;
       const png = Buffer.from(backgroundImage.slice(backgroundImage.indexOf(",") + 1), "base64");
-      expect([`${png.readUInt32BE(16)}px`, backgroundSize]).toEqual([px, px]);
+      expect([png.readUInt32BE(16), backgroundSize]).toEqual([stored, `${drawn}px`]);
     }
   });
 });

@@ -171,6 +171,12 @@ describe("the tile noiseLayerCss paints", () => {
     },
   );
 
+  it("is its own for each size, even two that come to as many px", () => {
+    const [fine, coarse] = [2.72, 3].map((size) => noiseLayerCss([{ ...spec, size }])!);
+    expect(fine.backgroundSize).toBe(coarse.backgroundSize);
+    expect(fine.backgroundImage).not.toBe(coarse.backgroundImage);
+  });
+
   // A template of 1080 x 1920 resized to 728 x 90 stores its 1 px as 0.05.
   it.each([0.49, 0.05, 0.001])(
     "doesn't shrink to a few px that repeat, at %d px a grain",
@@ -183,7 +189,7 @@ describe("the tile noiseLayerCss paints", () => {
     { size: 3.1, onText: false },
     { size: 17, onText: true },
   ])(
-    "is the plain one at $size px a grain, where an exact one would hold too few (on text: $onText)",
+    "is the plain one over the limit, at $size px a grain (on text: $onText)",
     ({ size, onText }) => {
       const css = noiseLayerCss([{ ...spec, size }], { onText })!;
       expect(css.backgroundImage).toBe(`url("${noiseTileDataUrl(spec)}")`);

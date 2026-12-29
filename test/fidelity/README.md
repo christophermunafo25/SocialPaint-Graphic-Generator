@@ -98,9 +98,11 @@ Changed share against the golden, measured on 2026-12-29:
 | at the size it is drawn (as it is) | 0.00     | 0.00    | 0.00   | 0.00       |
 | one px a grain, scaled             | 13.31    | 13.20   | 75.21  | 75.21      |
 
-No other fixture shows the fault. Their grain on boxes and photos fits in one tile or is 1px, where nothing is scaled. `gtm-composer-depth` and `gtm-composer-import` have fine grain on the canvas, but Figma's own grain is in their golden, and soft grain is closer to that than crisp grain of another pattern. Smoothed, WebKit scored 6.18 and 2.80 on them. Crisp, it scores 11.17 and 7.98, beside 11.28 and 8.84 in Chromium.
+Chromium and Firefox scale a tile without smoothing it. Their 13% is the 0.05px row, now drawn at 0.5px, and the last 52px of the 3px row, whose tile now repeats after 348px instead of 384.
 
-The fixture leaves out the two kinds that WebKit still softens. Grain over 3px on anything wider than 128 grains keeps the scaled tile, because one small enough for the export's first draw would repeat in plain sight. Grain on a box turned at an angle comes out a little soft from the exact tile too.
+No other fixture shows the fault outside text. Most hold grain where nothing is both scaled and repeated: on a box or a photo that fits in one tile, or at 1px on the canvas. `gtm-composer-depth` and `gtm-composer-import` have 0.5px grain on the canvas, but their golden holds Figma's own grain, which is fainter than ours, so smoothed grain scored closer to it. WebKit read 6.18 and 2.80 on them then. It reads 11.17 and 7.98 now, beside 11.28 and 8.84 in Chromium.
+
+The fixture leaves out the two kinds that WebKit still softens. Grain over 3px on anything wider or taller than 128 grains keeps the scaled tile, because one small enough for the export's first draw would repeat in plain sight. Grain on a box turned at an angle comes out a little soft from the exact tile too.
 
 ## Firefox's one changed setting
 
@@ -119,8 +121,10 @@ Three WebKit baselines were recorded with the attribute in place (approved by CJ
 | Fixture                    | With it (changed / blurred) | Without it   |
 | -------------------------- | --------------------------- | ------------ |
 | `crop-matrix`              | 2.01 / 0.00                 | 11.58 / 0.09 |
-| `gtm-composer-import`      | 2.80 / 0.53                 | 6.19 / 0.54  |
+| `gtm-composer-import`      | 7.98 / 0.54                 | 11.17 / 0.55 |
 | `feature-highlight-import` | 5.04 / 10.74                | 6.04 / 10.74 |
+
+The `gtm-composer-import` row was measured again on 2026-12-29, when WebKit's grain became crisp. Before that it read 2.80 / 0.53 with the attribute and 6.19 / 0.54 without it.
 
 When all three read the right-hand numbers, the attribute no longer reaches the snapshot. Either the export stopped setting it, or the edited snapshot failed to load and the export fell back to the one html-to-image made, which it logs as an error.
 
