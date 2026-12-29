@@ -4,8 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { at, pill, text } from "../../../supabase/functions/_shared/autoLayoutFixtures.ts";
 import type { FigmaNode } from "../../../supabase/functions/_shared/extract.ts";
-import { decomposeFrame, type LayerNode } from "../../../supabase/functions/_shared/figmaLayers.ts";
-import { claimedIdsOf, importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
+import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
 import { speakingPerson } from "../../../supabase/functions/_shared/joinedLineFixtures.ts";
 import type { FigmaLayerUnit, TemplateField } from "../types";
 import { assembleElementFields } from "./overlayFields";
@@ -50,6 +49,12 @@ const mark = (name: string, x: number): FigmaNode =>
     fillGeometry: [{ path: "M0 0L40 0L40 40L0 40Z", windingRule: "NONZERO" }],
   });
 
+/** A round mask and the photo under it. */
+const portrait = (): FigmaNode[] => [
+  layer("ELLIPSE", "Mask", [0, 0, 100, 100], { isMask: true, fills: [RED] }),
+  layer("RECTANGLE", "Photo", [-20, -20, 140, 140], { fills: [PHOTO] }),
+];
+
 /** A frame as Figma makes one: it clips what it holds. */
 const card = (children: FigmaNode[], props: Partial<FigmaNode> = {}): FigmaNode =>
   layer("FRAME", "Card", [0, 0, 400, 300], {
@@ -66,9 +71,8 @@ const role = (props: Partial<FigmaNode> = {}): FigmaNode => ({
 });
 
 const importOf = (pasted: FigmaNode) => {
-  const { fields, lines } = importFrame(pasted, "elements");
-  const { units } = decomposeFrame(pasted as LayerNode, claimedIdsOf(fields, lines));
-  return { fields, units };
+  const { fields, leftover } = importFrame(pasted, "elements");
+  return { fields, units: leftover!.units, said: leftover!.warnings.map((w) => w.issue) };
 };
 
 /** The elements a pasted layer lands as, bottom to top. */
@@ -107,12 +111,7 @@ describe("a layer pasted from Figma", () => {
     ["a photo", layer("RECTANGLE", "Photo", [0, 0, 200, 200], { fills: [PHOTO] }), ["image Photo"]],
     [
       "a masked photo",
-      layer("GROUP", "Portrait", [0, 0, 100, 100], {
-        children: [
-          layer("ELLIPSE", "Mask", [0, 0, 100, 100], { isMask: true, fills: [RED] }),
-          layer("RECTANGLE", "Photo", [-20, -20, 140, 140], { fills: [PHOTO] }),
-        ],
-      }),
+      layer("GROUP", "Portrait", [0, 0, 100, 100], { children: portrait() }),
       ["image Portrait"],
     ],
     ["an icon", mark("Icon", 0), ["icon Icon"]],
@@ -133,6 +132,11 @@ describe("a layer pasted from Figma", () => {
       ["image Card", "text Title"],
     ],
     ["a joined line's row", role(), ["text Role"]],
+    [
+      "a joined line's row with a photo nobody sees",
+      role({ type: "INSTANCE", fills: [{ ...PHOTO, opacity: 0 }] }),
+      ["text Role"],
+    ],
     [
       "a joined line's row with a fill",
       role({ fills: [NAVY] }),
@@ -162,10 +166,30 @@ describe("a layer pasted from Figma", () => {
     ]);
   });
 
+  it("keeps two pieces in order past the card's edge", () => {
+    const blob = (name: string, box: Box) => layer("ELLIPSE", name, box, { fills: [ANGULAR] });
+    const landed = land(
+      card(
+        [
+          words("Title", 20, 20),
+          blob("Over the edge", [340, 100, 120, 120]),
+          blob("Outside", [410, 130, 60, 60]),
+        ],
+        { clipsContent: false },
+      ),
+    );
+    expect(names(landed)).toEqual([
+      "shape Card",
+      "image Over the edge",
+      "image Outside",
+      "text Title",
+    ]);
+  });
+
   it("keeps what a photo's element doesn't carry, under and over it as Figma paints it", () => {
     const landed = land(
       card([words("Title", 20, 20)], {
-        fills: [NAVY, PHOTO, solid(0, 0, 0, 0.4)],
+        fills: [{ ...PHOTO, visible: false }, NAVY, PHOTO, solid(0, 0, 0, 0.4)],
         strokes: [RED],
         strokeWeight: 8,
         strokeAlign: "OUTSIDE",
@@ -177,6 +201,34 @@ describe("a layer pasted from Figma", () => {
     expect(landed[2]).toMatchObject({ type: "shape", colorHex: "#000000", opacity: 40 });
     expect(landed[3]).toMatchObject({ type: "shape", strokeColor: "#FF0000", strokeWidthPx: 8 });
     expect(landed[4]).toMatchObject({ type: "text", label: "Title" });
+  });
+
+  it("keeps the frame around a photo that is cut to a mask", () => {
+    const landed = land(
+      card(portrait(), { strokes: [RED], strokeWeight: 8, strokeAlign: "OUTSIDE" }),
+    );
+    expect(landed).toHaveLength(3);
+    expect(landed[0]).toMatchObject({ type: "shape", colorHex: "#000066", width: 400 });
+    expect(landed[1]).toMatchObject({ type: "shape", strokeColor: "#FF0000", strokeWidthPx: 8 });
+    expect(landed[2]).toMatchObject({ type: "image", label: "Card", width: 100 });
+  });
+
+  it("keeps what a photo holds when its element is the photo alone", () => {
+    // The walk stays out of a frame that holds a mask, and a shadow makes the
+    // photo's element its bare image.
+    const shadow = { type: "DROP_SHADOW", radius: 8, color: { r: 0, g: 0, b: 0, a: 0.5 } };
+    const landed = land(
+      card([...portrait(), words("Title", 20, 20)], { fills: [PHOTO], effects: [shadow] }),
+    );
+    expect(names(landed)).toEqual(["image Card", "image Photo", "image Title"]);
+  });
+
+  it("says so when a photo lands cropped, and not when Figma drew it", () => {
+    const fit = { fills: [{ ...PHOTO, scaleMode: "FIT" }] };
+    expect(importOf(card([words("Title", 20, 20)], fit)).said).toEqual([
+      "image fill uses FIT — approximated as cover.",
+    ]);
+    expect(importOf(layer("RECTANGLE", "Photo", [0, 0, 200, 200], fit)).said).toEqual([]);
   });
 
   it("says nothing of a clip for a piece inside the card", () => {
