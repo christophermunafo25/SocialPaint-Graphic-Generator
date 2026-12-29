@@ -119,6 +119,7 @@ Measured on 18.6 and not handled:
 - A flipped field's drop shadow falls on the side it would without the flip.
 - A field with opacity under 100 and a drop shadow is darker inside its box.
 - The lower lines of a multiline paragraph sit about a pixel off.
+- A turned field's drop shadow falls where it would without the turn, and is cut off where the turned one would have ended (measured 2026-12-29). The flipped field's above is cut the same way. The cut shows as a straight edge on a half turn or a flip once the offset is about half the blur, and on a quarter turn once the two are about equal. `auto-layout-clip` holds three turned fields, at 10 to 20 degrees, so its `webkit18` row shows the wrong side and not the cut.
 
 ### webkit18, a WebKit from before the change
 
