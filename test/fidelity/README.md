@@ -73,7 +73,7 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 
 A gradient or grain on text is a background clipped to the letters, and a browser paints a background only inside its element's box. On a tight line, tails and accents reach past that box, so `TextFieldBox` (`src/app/components/SchemaRenderer.tsx`) gives the paragraph padding for them and takes it back with an equal margin. The fixture holds that and two things that go wrong only in WebKit's export, never on screen:
 
-- WebKit smooths a grain tile it has to both scale and repeat, and with the padding every tile repeats. So the tile for text is stored at the size it is drawn (`exact` in `src/lib/render/noise.ts`). On text turned at an angle WebKit still softens the grain a little.
+- WebKit smooths a grain tile it has to both scale and repeat, and with the padding every tile repeats. So the tile is stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). On text turned at an angle WebKit still softens the grain a little.
 - WebKit 26 gives a `background-origin` that several layers share to the first of them only, which moves the gradient under the grain. So each layer names its own.
 
 Changed share against the golden, measured on 2026-12-29:
@@ -86,6 +86,21 @@ Changed share against the golden, measured on 2026-12-29:
 | an origin each layer | 0.00     | 3.02    | 6.77   | 3.34       |
 
 Its colors sit close to the ground on purpose. On white, the letters' edges alone put 14 to 19% of the picture over the blurred share's threshold outside Chromium.
+
+## `grain-wide` holds grain wider than its tile
+
+Grain is one small tile, repeated. WebKit smooths a tile it has to both scale and repeat, and only in the export, so people saw crisp grain and downloaded soft grain. The tile is therefore stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). The fixture holds boxes and photos 400px wide with grain of 0.05, 0.5, 1, 2 and 3px, under 0.5px grain on the canvas. A small copy of a large template can store 0.05px.
+
+Changed share against the golden, measured on 2026-12-29:
+
+| Tile                               | Chromium | Firefox | WebKit | `webkit18` |
+| ---------------------------------- | -------- | ------- | ------ | ---------- |
+| at the size it is drawn (as it is) | 0.00     | 0.00    | 0.00   | 0.00       |
+| one px a grain, scaled             | 13.31    | 13.20   | 75.21  | 75.21      |
+
+No other fixture shows the fault. Their grain on boxes and photos fits in one tile or is 1px, where nothing is scaled. `gtm-composer-depth` and `gtm-composer-import` have fine grain on the canvas, but Figma's own grain is in their golden, and soft grain is closer to that than crisp grain of another pattern. Smoothed, WebKit scored 6.18 and 2.80 on them. Crisp, it scores 11.17 and 7.98, beside 11.28 and 8.84 in Chromium.
+
+The fixture leaves out the two kinds that WebKit still softens. Grain over 3px on anything wider than 128 grains keeps the scaled tile, because one small enough for the export's first draw would repeat in plain sight. Grain on a box turned at an angle comes out a little soft from the exact tile too.
 
 ## Firefox's one changed setting
 
