@@ -155,8 +155,8 @@ describe("CJ's speaking frame", () => {
     const pieces = (claimed: string[]) =>
       decomposeFrame(pasted as unknown as LayerNode, claimed).units;
     expect(pieces(claimedIdsOf(fields, lines))).toEqual([]);
-    // The line's own layer alone would leave its parts to be drawn twice.
-    expect(pieces(fields.map((f) => f.sourceNodeId)).length).toBeGreaterThan(0);
+    // The row's own claim is enough: its parts are all inside its one field.
+    expect(pieces(fields.map((f) => f.sourceNodeId))).toEqual([]);
   });
 });
 
