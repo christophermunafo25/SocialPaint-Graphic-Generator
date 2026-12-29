@@ -269,6 +269,13 @@ describe("a pasted layer no element can hold", () => {
     layer("FRAME", "Panel", [0, 0, 200, 200], { fills: [NAVY, FADE], children, ...props });
   const GLASS = { type: "BACKGROUND_BLUR", radius: 20 };
   const MULTIPLY = { blendMode: "MULTIPLY" };
+  const GRAY = { ...PHOTO, filters: { exposure: 0, saturation: -1 } };
+  const ON_ITS_SIDE = { ...PHOTO, rotation: 90 };
+  const FIRST_ON_TOP = { layoutMode: "HORIZONTAL", itemReverseZIndex: true };
+  const TWO_RINGS = [
+    { ...ring(20, 50), name: "First" },
+    { ...ring(80, 50), name: "Second" },
+  ];
 
   it.each<[string, FigmaNode]>([
     ["a circle with only a border", ring()],
@@ -331,6 +338,14 @@ describe("a pasted layer no element can hold", () => {
       "an instance with a photo that is fitted in it",
       layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [{ ...PHOTO, scaleMode: "FIT" }] }),
     ],
+    [
+      "an instance with a photo made gray",
+      layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [GRAY] }),
+    ],
+    [
+      "an instance with a photo on its side",
+      layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [ON_ITS_SIDE] }),
+    ],
     ["a group cut to a mask", group([circle("Mask", { isMask: true, fills: [RED] }), ring()])],
     ["a faded group", group([ring()], { opacity: 0.5 })],
     [
@@ -347,8 +362,15 @@ describe("a pasted layer no element can hold", () => {
       group([group([circle("Dot", { fills: [NAVY, { ...RED, ...MULTIPLY }] })]), ring(100)]),
     ],
     [
-      "a panel with a ring in its rounded corner",
-      panel([ring(10, 10)], { clipsContent: true, cornerRadius: 40 }),
+      "a group with a blended shadow",
+      group([{ ...ring(), effects: [{ ...SHADOW, ...MULTIPLY }] }]),
+    ],
+    [
+      "a panel whose rounded corner cuts into a tile",
+      panel([layer("RECTANGLE", "Tile", [5, 5, 100, 100], { fills: [NAVY, RED] })], {
+        clipsContent: true,
+        cornerRadius: 40,
+      }),
     ],
     [
       "a panel with a ring under its border on the left",
@@ -370,8 +392,12 @@ describe("a pasted layer no element can hold", () => {
       }),
     ],
     [
-      "a turned panel that clips",
-      panel([ring(50, 50)], {
+      "a panel with a ring under a border that is all inside it",
+      panel([ring(12, 50)], { strokes: [RED], strokeWeight: 8, strokeAlign: "INSIDE" }),
+    ],
+    [
+      "a turned panel that cuts into a dot",
+      panel([layer("ELLIPSE", "Dot", [20, 20, 160, 160], { fills: [NAVY, RED] })], {
         clipsContent: true,
         size: { x: 141.42, y: 141.42 },
         relativeTransform: [
@@ -440,6 +466,26 @@ describe("a pasted layer no element can hold", () => {
       ["shape Panel", "shape Panel", "shape Panel", "image Ring"],
     ],
     [
+      "a panel with a ring clear of the border on its edge",
+      panel([ring(12, 50)], { strokes: [RED], strokeWeight: 8 }),
+      ["shape Panel", "shape Panel", "shape Panel", "image Ring"],
+    ],
+    [
+      "a panel with a ring right inside the border around it",
+      panel([ring(8, 50)], { strokes: [RED], strokeWeight: 8, strokeAlign: "OUTSIDE" }),
+      ["shape Panel", "shape Panel", "shape Panel", "image Ring"],
+    ],
+    [
+      "a row with two rings in it",
+      panel(TWO_RINGS, { layoutMode: "HORIZONTAL" }),
+      ["shape Panel", "shape Panel", "image First", "image Second"],
+    ],
+    [
+      "a row that stacks its first ring on top",
+      panel(TWO_RINGS, FIRST_ON_TOP),
+      ["shape Panel", "shape Panel", "image Second", "image First"],
+    ],
+    [
       "an outlined frame with a ring in it",
       panel([ring(50, 50)], { fills: [], strokes: [RED], strokeWeight: 8 }),
       ["shape Panel", "image Ring"],
@@ -470,8 +516,9 @@ describe("a pasted layer no element can hold", () => {
   });
 
   it("keeps an instance's own photo, with its corners", () => {
+    const plain = { ...PHOTO, rotation: 0, filters: { exposure: 0 } };
     const [photo] = land(
-      layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [PHOTO], cornerRadius: 50 }),
+      layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [plain], cornerRadius: 50 }),
     );
     const cornerRadius = { tl: 50, tr: 50, br: 50, bl: 50 };
     expect(photo).toMatchObject({ staticValue: "imageref:photo", cornerRadius });

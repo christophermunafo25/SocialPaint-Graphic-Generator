@@ -52,6 +52,9 @@ export interface Paint {
   /** 2×3 affine (rows [a, c, tx] / [b, d, ty]) mapping the layer's unit
    * square onto normalized image coordinates — present on cropped fills. */
   imageTransform?: number[][];
+  /** How far a photo is turned in its box, and Figma's changes to its colors. */
+  rotation?: number;
+  filters?: Record<string, number>;
   blendMode?: string;
 }
 
@@ -81,7 +84,7 @@ export interface LayerNode {
   strokeAlign?: string;
   strokeDashes?: number[];
   individualStrokeWeights?: { top: number; right: number; bottom: number; left: number };
-  effects?: Array<{ type: string; visible?: boolean }>;
+  effects?: Array<{ type: string; visible?: boolean; blendMode?: string }>;
   isMask?: boolean;
   /** Vector fill paths (geometry=paths); pruned trees carry presence only. */
   fillGeometry?: Array<{ path?: string; windingRule?: string }>;
@@ -90,6 +93,8 @@ export interface LayerNode {
    * the text layer's resizing, and the box's auto layout. */
   style?: { textAutoResize?: string };
   layoutMode?: string;
+  /** The first layer paints on top of the next, not under it. */
+  itemReverseZIndex?: boolean;
   primaryAxisSizingMode?: string;
   counterAxisSizingMode?: string;
   layoutSizingHorizontal?: string;
@@ -528,8 +533,9 @@ function paintsAnything(node: LayerNode): boolean {
 
 /** Whether a layer, or one inside it, blends with what is under it. */
 const blends = (node: LayerNode): boolean =>
-  ![node, ...visible(node.fills), ...visible(node.strokes)].every(plainBlend) ||
-  (node.children ?? []).some(blends);
+  ![node, ...visible(node.fills), ...visible(node.strokes), ...visible(node.effects)].every(
+    plainBlend,
+  ) || (node.children ?? []).some(blends);
 
 const BOX_TYPES = new Set([
   "RECTANGLE",
@@ -541,6 +547,11 @@ const BOX_TYPES = new Set([
   "INSTANCE",
 ]);
 const BOX_FILLS = new Set(["SOLID", "GRADIENT_LINEAR", "GRADIENT_RADIAL"]);
+const isPlainPhoto = (f: Paint): boolean =>
+  f.type === "IMAGE" &&
+  f.scaleMode === "FILL" &&
+  !f.rotation &&
+  !Object.values(f.filters ?? {}).some(Boolean);
 
 /** Whether the boxes fillUnits makes look like what a layer paints itself: a
  * rectangle, with fills and a border an element can have. Frosted glass
@@ -551,7 +562,7 @@ function paintsAsBoxes(node: LayerNode): boolean {
   return (
     BOX_TYPES.has(node.type) &&
     visible(node.effects).every((e) => e.type === "BACKGROUND_BLUR") &&
-    fills.every((f) => BOX_FILLS.has(f.type) || (f.type === "IMAGE" && f.scaleMode === "FILL")) &&
+    fills.every((f) => BOX_FILLS.has(f.type) || isPlainPhoto(f)) &&
     strokes.every((s) => s.type === "SOLID") &&
     (!strokes.length || (uniformStroke(node) && !node.strokeDashes?.length)) &&
     [...fills, ...strokes].every(plainBlend) &&
@@ -572,8 +583,9 @@ function comesApart(node: LayerNode, inside: LayerNode[]): boolean {
   if (!node.clipsContent && !border) return true;
   if (transformOf(node).rotation !== undefined) return false;
   // How far in a layer has to stay to be clear of the border and the corners.
+  const within = node.strokeAlign === "INSIDE" ? 1 : node.strokeAlign === "OUTSIDE" ? 0 : 0.5;
   const radius = Math.max(0, ...Object.values(cornerRadiusOf(node) ?? {}));
-  const rim = border + radius * (1 - Math.SQRT1_2) - 0.5;
+  const rim = border * within + radius * (1 - Math.SQRT1_2) - 0.5;
   const box = node.absoluteBoundingBox!;
   return inside.every((c) => {
     const b = c.absoluteRenderBounds ?? c.absoluteBoundingBox!;
@@ -600,6 +612,7 @@ export function decomposeUnclaimed(root: LayerNode): {
   const inside = (root.children ?? []).filter(
     (c) => c.absoluteRenderBounds !== null && paintsAnything(c),
   );
+  if (root.itemReverseZIndex) inside.reverse();
   if (paintsAsBoxes(root) && comesApart(root, inside)) {
     const strokes = borderWeight(root) > 0 ? root.strokes : [];
     const own = { ...root, strokes, children: inside };
