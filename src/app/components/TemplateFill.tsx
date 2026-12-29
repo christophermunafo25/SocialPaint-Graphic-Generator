@@ -16,7 +16,7 @@ import { ErrorState } from "./ErrorState";
 import { SchemaRenderer, type SchemaRendererHandle } from "./SchemaRenderer";
 import { ExportAssetError, type ExportOutcome } from "@/lib/render/exportPng";
 import { celebrate } from "@/lib/celebrate";
-import { openLinkedInComposer } from "@/lib/share/linkedin";
+import { openLinkedInComposer, postedMessage } from "@/lib/share/linkedin";
 import { DownloadIcon } from "@/app/components/icons";
 import { DetailsPanel } from "./details/DetailsPanel";
 import { ActionBar } from "./mobile/ActionBar";
@@ -62,15 +62,12 @@ interface TemplateFillProps {
 
 type ToastKind = "downloaded" | "shared" | "error" | "linkedin" | "popup-blocked";
 
-/** Today's export messages, on the Toast primitive. */
-const TOAST_COPY: Record<ToastKind, string> = {
+/** Today's export messages, on the Toast primitive. A hand-off to LinkedIn
+ * writes its own (`postedMessage`). */
+const TOAST_COPY = {
   downloaded: "Graphic downloaded. It's in your downloads folder, ready to post.",
   shared: "Graphic shared. Sent through your device's share sheet.",
   error: "Couldn't export the graphic. Try again. If it keeps failing, re-upload the photo.",
-  linkedin:
-    "LinkedIn is open in a new tab. Your caption is copied too, in case it didn't carry across. Attach the graphic from your downloads.",
-  "popup-blocked":
-    "Your browser blocked the new tab. Your caption is copied. Open LinkedIn and paste it into a new post.",
 };
 
 /** THE fill surface (new brand, 2322:918; decision 9): the graphic on its
@@ -185,8 +182,8 @@ export function TemplateFill({
   const [downloaded, setDownloaded] = useState(false);
   // n tells a repeat of the same message from the last one, so the Toast
   // restarts its time (PROMPT.md section 7.2).
-  const [toast, setToast] = useState<{ kind: ToastKind; detail?: string; n: number } | null>(null);
-  const lastToast = useRef<{ kind: ToastKind; detail?: string } | null>(null);
+  const [toast, setToast] = useState<{ kind: ToastKind; message: string; n: number } | null>(null);
+  const lastToast = useRef<{ kind: ToastKind } | null>(null);
   const rendererRef = useRef<SchemaRendererHandle>(null);
   const downloadRef = useRef<HTMLButtonElement>(null);
   /** Text at its minimum size that still doesn't fit: said under the
@@ -201,8 +198,8 @@ export function TemplateFill({
     if (!active || active === document.body || !active.isConnected) downloadRef.current?.focus();
   }, [downloaded]);
 
-  const showToast = (kind: ToastKind, detail?: string) => {
-    setToast((prev) => ({ kind, detail, n: (prev?.n ?? 0) + 1 }));
+  const showToast = (kind: ToastKind, message: string) => {
+    setToast((prev) => ({ kind, message, n: (prev?.n ?? 0) + 1 }));
   };
   // The kind of the toast showing or leaving, so its region and its time
   // hold while it eases out.
@@ -230,7 +227,7 @@ export function TemplateFill({
       if (outcome !== "canceled") {
         celebrate(downloadRef.current);
         setDownloaded(true);
-        showToast(outcome);
+        showToast(outcome, TOAST_COPY[outcome]);
         onExported?.(outcome, look?.id);
       }
     } catch (e) {
@@ -239,7 +236,9 @@ export function TemplateFill({
       // image is missing, which the generic line cannot.
       showToast(
         "error",
-        e instanceof ExportAssetError ? `Couldn't export the graphic. ${e.message}` : undefined,
+        e instanceof ExportAssetError
+          ? `Couldn't export the graphic. ${e.message}`
+          : TOAST_COPY.error,
       );
     } finally {
       setExporting(false);
@@ -249,11 +248,15 @@ export function TemplateFill({
   /** Hand the caption to LinkedIn's composer. The graphic does NOT go with
    * it (LinkedIn takes no image from a URL), so the person attaches the
    * file they downloaded; the toast says so. */
-  const handlePostToLinkedIn = () => {
+  const handlePostToLinkedIn = async () => {
     if (sendToMissing()) return;
-    const opened = openLinkedInComposer(shownCaption);
+    const handoff = openLinkedInComposer(shownCaption);
     onShared?.();
-    showToast(opened ? "linkedin" : "popup-blocked");
+    const { opened, copied } = await handoff;
+    showToast(
+      opened ? "linkedin" : "popup-blocked",
+      postedMessage({ opened, copied, caption: shownCaption, downloaded }),
+    );
   };
 
   // Download always draws as the page's enabled primary (CJ,
@@ -280,7 +283,7 @@ export function TemplateFill({
       kind={downloaded ? "primary" : "neutral"}
       size="lg"
       className="sp-details__grow"
-      onClick={handlePostToLinkedIn}
+      onClick={() => void handlePostToLinkedIn()}
     >
       Post to LinkedIn
     </Button>
@@ -296,7 +299,7 @@ export function TemplateFill({
     <div className="sp-fill-toast" aria-live={toastKind === "error" ? "assertive" : "polite"}>
       <Toast
         open={toast !== null}
-        message={toast ? (toast.detail ?? TOAST_COPY[toast.kind]) : undefined}
+        message={toast?.message}
         messageKey={toast?.n}
         duration={toastKind === "error" || toastKind === "popup-blocked" ? 6000 : 4000}
         onTimeout={() => setToast(null)}

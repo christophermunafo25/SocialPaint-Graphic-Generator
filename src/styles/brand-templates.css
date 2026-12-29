@@ -876,6 +876,9 @@
   bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
   z-index: var(--z-sticky);
   transform: translateX(-50%);
+  /* Its own width: at left 50% it would otherwise be held to the half of
+     the window on its right. */
+  width: max-content;
   max-width: min(560px, calc(100vw - var(--space-32)));
 }
 /* The public link's status line by Download PNG (premium polish D19, CJ,

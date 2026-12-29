@@ -32,21 +32,63 @@ export function linkedInComposerUrl(caption: string): string {
   return `${COMPOSER}?${params.toString()}`;
 }
 
-/** Open the composer and put the caption on the clipboard in one gesture.
+/** What became of a hand-off. */
+export interface PostHandoff {
+  /** The composer is open in a new tab. False when the browser blocked it. */
+  opened: boolean;
+  /** The caption is on the clipboard. */
+  copied: boolean;
+}
+
+/** Put the caption on the clipboard and open the composer, in one click.
  *
- * Order matters: `window.open` runs FIRST and synchronously, because a popup
- * blocker only honours a window opened in the same task as the click. The
- * clipboard write is fired after and never awaited — it is the safety net,
- * not the point, and a browser that refuses it must not cost the person
- * their tab.
+ * Both have to happen in the click's own task, and in this order. A browser
+ * lets a click open one tab, and opening it uses the click up: Firefox and
+ * Safari's current engine then refuse the copy. Nothing is awaited until the
+ * tab is asked for, and a refused copy never costs the person their tab.
  *
- * Returns false when the window was blocked, so the caller can say something
- * useful instead of appearing to do nothing.
+ * The tab is asked for without `noopener`, because with it window.open
+ * answers null whether or not the tab opened. Its opener is cut right after
+ * instead, before LinkedIn's page can load.
  */
-export function openLinkedInComposer(caption: string): boolean {
-  const opened = window.open(linkedInComposerUrl(caption), "_blank", "noopener,noreferrer");
-  if (caption.trim()) {
-    void navigator.clipboard?.writeText(caption).catch(() => undefined);
+export async function openLinkedInComposer(caption: string): Promise<PostHandoff> {
+  const copying = caption.trim()
+    ? navigator.clipboard?.writeText(caption).then(
+        () => true,
+        () => false,
+      )
+    : undefined;
+  const tab = window.open(linkedInComposerUrl(caption), "_blank");
+  if (tab) tab.opener = null;
+  return { opened: tab !== null, copied: (await copying) ?? false };
+}
+
+/** What the page says after a hand-off: what happened, then what is left
+ * for the person to do. LinkedIn takes no file from here, so that always
+ * ends in attaching the graphic. */
+export function postedMessage({
+  opened,
+  copied,
+  caption,
+  downloaded,
+}: PostHandoff & {
+  caption: string;
+  /** They have the file already. */
+  downloaded: boolean;
+}): string {
+  if (!opened) {
+    const next = copied
+      ? "Your caption is copied. Open LinkedIn and paste it into a new post."
+      : caption.trim()
+        ? "Copy your caption, then open LinkedIn and paste it into a new post."
+        : "Open LinkedIn and start a new post.";
+    return `Your browser blocked the new tab. ${next}`;
   }
-  return opened !== null;
+  return [
+    "LinkedIn is open in a new tab.",
+    ...(copied ? ["Your caption is copied too, in case it didn't carry across."] : []),
+    downloaded
+      ? "Attach the graphic from your downloads."
+      : "Download your graphic, then attach it to your post.",
+  ].join(" ");
 }
