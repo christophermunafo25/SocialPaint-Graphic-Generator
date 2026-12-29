@@ -10,7 +10,14 @@ import React, {
   useState,
   useContext,
 } from "react";
-import type { BlendMode, BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
+import type {
+  BlendMode,
+  BrandKit,
+  FieldValues,
+  TemplateField,
+  TemplateSchema,
+  TextGradient,
+} from "@/lib/types";
 import { BLEND_MODES } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "./ErrorBoundary";
 import { useDataUrl } from "@/lib/render/useDataUrl";
@@ -36,7 +43,7 @@ import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emp
 import { memberValue } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
 import { parseHex } from "@/lib/color";
-import { gradientCss, radialGeometry } from "@/lib/render/gradient";
+import { gradientCss, linearGeometry, radialGeometry, svgStops } from "@/lib/render/gradient";
 import {
   fieldStroke,
   filterCss,
@@ -483,9 +490,9 @@ interface FieldBoxProps {
   /** The string the layout pass measured (member text may keep its last two
    * words together). Absent → renderedText, as the host has no pass. */
   text?: string;
-  /** The box's painted size, which a hugging pill's outline is drawn at.
-   * Absent → the field's authored size. FieldBox reads it from `rect`; the
-   * builder memoizes the content, so it passes numbers. */
+  /** The box's painted size, which a hugging pill's outline and a rect
+   * shape's are drawn at. Absent → the field's authored size. FieldBox reads
+   * it from `rect`; the builder memoizes the content, so it passes numbers. */
   boxWidth?: number;
   boxHeight?: number;
 }
@@ -547,7 +554,7 @@ export function FieldBoxContent({
   // Static elements carry their own fixed content — member values never apply.
   const effective = field.static ? field.staticValue : value;
   if (field.type === "shape") {
-    return <ShapeFieldBox field={field} />;
+    return <ShapeFieldBox field={field} boxWidth={boxWidth} boxHeight={boxHeight} />;
   }
   if (field.type === "icon") {
     return <IconFieldBox field={field} />;
@@ -591,7 +598,16 @@ const overlayBase: React.CSSProperties = {
  * photo). An overlay that holds such a frame is its own stacking context,
  * so the frame paints inside this layer, which clips. A blurred frame is
  * clipped when its own filter is applied and needs nothing. */
-function BoxOverlay({ effects, radius }: { effects: FieldEffect[]; radius?: CornerRadius }) {
+function BoxOverlay({
+  effects,
+  radius,
+  inset = 0,
+}: {
+  effects: FieldEffect[];
+  radius?: CornerRadius;
+  /** How far inside the box it starts, on every side. */
+  inset?: number;
+}) {
   const frames = innerShadowFrames(effects, radius);
   const noise = noiseLayerCss(noiseEffects(effects));
   if (!frames.length && !noise) return null;
@@ -601,6 +617,7 @@ function BoxOverlay({ effects, radius }: { effects: FieldEffect[]; radius?: Corn
     <div
       style={{
         ...overlayBase,
+        inset,
         overflow: "hidden",
         ...(holdsPlainFrame ? { isolation: "isolate" } : {}),
         borderRadius: r,
@@ -634,14 +651,21 @@ const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
  * Strokes sit where strokeAlign says, inside by default (the painted size
  * never exceeds the box). Rects: inside is a border-box border; center and
  * outside are an outline offset to straddle or hug the edge, which grows
- * the corner radius outward exactly as those strokes do. SVG shapes: inside
+ * the corner radius outward exactly as those strokes do. Browsers round both
+ * down to whole pixels, so a width with a fraction is OutlinedBox's to draw,
+ * and whole ones keep the pixels they have. SVG shapes: inside
  * doubles the stroke and clips it to the shape; center draws it unclipped;
  * outside doubles it and masks the shape's interior away. Center and
  * outside paint beyond the box without moving it. */
-function ShapeFieldBox({ field }: { field: TemplateField }) {
+function ShapeFieldBox({
+  field,
+  boxWidth = field.width,
+  boxHeight = field.height,
+}: Pick<FieldBoxProps, "field" | "boxWidth" | "boxHeight">) {
   const uid = useSvgId();
   const kind = field.shape ?? "rect";
-  const { color: stroke, width: strokeW = 0, align = "inside" } = fieldStroke(field) ?? {};
+  const outline = fieldStroke(field);
+  const { color: stroke, width: strokeW = 0, align = "inside" } = outline ?? {};
   const effects = readEffects(field.effects);
   // Palette shapes always carry a colorHex; only a stroke-only import leaves
   // it unset, and there the outline IS the artwork — no default grey fill.
@@ -649,6 +673,42 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
   const g = field.textGradient?.stops.length ? field.textGradient : undefined;
 
   if (kind === "rect") {
+    // Drop shadows and blur are the filter; inner shadows and noise
+    // overlay the fill inside its corners.
+    const rectFilter = filterCss(effects);
+    if (outline && !Number.isInteger(outline.width)) {
+      const inside = align === "inside";
+      // They start where they do beside a border or a CSS outline: past a line
+      // inside the box, else at the box's edge, over a center line's near half.
+      const overlay = effects.length > 0 && (
+        <BoxOverlay
+          effects={effects}
+          radius={field.cornerRadius}
+          inset={inside ? Math.floor(strokeW) : 0}
+        />
+      );
+      return (
+        <div
+          style={{
+            ...contentBaseStyle(field),
+            position: "relative",
+            ...(rectFilter ? { filter: rectFilter } : {}),
+          }}
+        >
+          <OutlinedBox
+            fill={g ?? solid}
+            outline={outline}
+            // No corners are square ones here, where a plate's are a pill's.
+            radius={field.cornerRadius ?? { tl: 0, tr: 0, br: 0, bl: 0 }}
+            width={boxWidth}
+            height={boxHeight}
+          >
+            {inside && overlay}
+          </OutlinedBox>
+          {!inside && overlay}
+        </div>
+      );
+    }
     // Center and outside strokes are one outline, offset so it straddles or
     // hugs the edge; it follows the corner radius outward and paints in a
     // single pass, so there is no seam between two halves.
@@ -661,10 +721,7 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
         outlineOffset: align === "center" ? `${-strokeW / 2}px` : "0px",
       };
     }
-    // Drop shadows and blur are the filter; inner shadows and noise
-    // overlay the fill inside its corners.
     const radius = cornerRadiusCss(field);
-    const rectFilter = filterCss(effects);
     return (
       <div
         style={{
@@ -948,69 +1005,144 @@ function RadialGradientDef({
   );
 }
 
-/** A pill's fill and outline, painted under its text.
+/** A gradient laid over `box` in an SVG's own px, as gradientCss lays it over
+ * an element. GradientDef's box is the outline of the path it fills, which
+ * for an outlined box is not the box: the fill ends under its line. */
+function BoxGradientDef({ id, gradient, box }: { id: string; gradient: TextGradient; box: Rect }) {
+  const stops = svgStops(gradient).map((s, i) => (
+    <stop key={i} offset={`${s.offset}%`} stopColor={s.color} />
+  ));
+  if (gradient.kind !== "radial") {
+    return (
+      <linearGradient id={id} gradientUnits="userSpaceOnUse" {...linearGeometry(gradient, box)}>
+        {stops}
+      </linearGradient>
+    );
+  }
+  const { cx, cy, rx, ry } = radialGeometry(gradient);
+  return (
+    <radialGradient
+      id={id}
+      gradientUnits="userSpaceOnUse"
+      cx={0}
+      cy={0}
+      r={1}
+      gradientTransform={`translate(${box.x + cx * box.width} ${box.y + cy * box.height}) scale(${rx * box.width} ${ry * box.height})`}
+    >
+      {stops}
+    </radialGradient>
+  );
+}
+
+/** A box's fill and its outline: a pill's, painted under its text, and a rect
+ * shape's whose outline has a fraction of a pixel.
  *
  * Browsers round a border down to whole pixels, so a 1.5px line would export
- * as 1px: the outline is a stroke along the plate's edge instead. A stroke
+ * as 1px: the outline is a stroke along the box's edge instead. A stroke
  * lies half on each side of its path, so inside and outside draw it twice as
- * wide and clip it to their own side. The fill is drawn with it, because a
- * pill's text sets its width, so its box rarely sits on whole pixels, and a
- * fill the browser placed by itself would show past the line.
+ * wide and clip it to their own side. The fill is drawn with it, because the
+ * box rarely sits on whole pixels (a pill's text sets its width, an import
+ * keeps Figma's fractions), and a fill the browser placed by itself would
+ * show past the line.
  * The layer has more than the outline's room around it, in whole pixels,
  * because Safari trims what a see-through or blended element paints to that
  * layer's box, rounded.
  *
  * Two soft edges that meet let the ground through, so the fill ends under the
  * middle of a solid line, whichever side of the edge that is on. A see-through
- * line shows the fill under it, so there the fill keeps the plate's own edge.
+ * line shows the fill under it, so there the fill keeps the box's own edge.
  *
- * The outline takes no room: the plate's box and its paddings are the same
- * with it, and center and outside paint past the box. */
-function OutlinedPlate({
-  field,
+ * The outline takes no room: the box, and a pill's paddings, are the same
+ * with it, and center and outside paint past the box.
+ *
+ * Children paint over the fill and under the line. */
+function OutlinedBox({
+  fill,
   outline,
+  radius,
   width,
   height,
+  zIndex,
+  children,
 }: {
-  field: TemplateField;
+  fill: string | TextGradient;
   outline: FieldStroke;
+  /** Absent is a pill, as roundedBoxPath has it. */
+  radius: CornerRadius | undefined;
   width: number;
   height: number;
+  zIndex?: number;
+  children?: React.ReactNode;
 }) {
-  const clipId = `sp-plate-clip-${useSvgId()}`;
+  const uid = useSvgId();
+  const clipId = `sp-box-clip-${uid}`;
+  const gradId = `sp-box-grad-${uid}`;
   const reach = strokeReach(outline);
   const room = Math.ceil(reach) + 1;
   const layer = { width: width + 2 * room, height: height + 2 * room };
-  const edge = (past = 0) =>
-    roundedBoxPath({ x: room, y: room, width, height }, field.cornerRadius, past);
+  const box = { x: room, y: room, width, height };
+  const edge = (past = 0) => roundedBoxPath(box, radius, past);
   const solid = parseHex(outline.color)?.a === 1;
   const oneSide = outline.align !== "center";
-  const beyond = outline.align === "outside" ? `M0 0H${layer.width}V${layer.height}H0Z` : "";
-  return (
-    <svg
-      style={{
-        position: "absolute",
-        left: -room,
-        top: -room,
-        ...layer,
-        // Under the text, inside the plate's own stacking context.
-        zIndex: -1,
-      }}
-    >
-      {oneSide && (
-        <clipPath id={clipId}>
-          <path d={beyond + edge()} clipRule="evenodd" />
-        </clipPath>
-      )}
-      <path d={edge(solid ? reach - outline.width / 2 : 0)} fill={field.plateColor} />
+  // Where a one-sided line is let through: the box, or all of the layer but
+  // the box. A browser rounds a clip that is one plain rectangle to whole
+  // pixels, and the line with it, so a square box's has a second piece, of no
+  // area.
+  const own = edge();
+  const through =
+    outline.align === "outside"
+      ? `M0 0H${layer.width}V${layer.height}H0Z${own}`
+      : own.includes("C")
+        ? own
+        : `${own}M0 0H1Z`;
+  const style: React.CSSProperties = {
+    position: "absolute",
+    left: -room,
+    top: -room,
+    ...layer,
+    zIndex,
+  };
+  const clip = oneSide && (
+    <clipPath id={clipId}>
+      <path d={through} clipRule="evenodd" />
+    </clipPath>
+  );
+  const filled = (
+    <>
+      {typeof fill !== "string" && <BoxGradientDef id={gradId} gradient={fill} box={box} />}
       <path
-        d={edge()}
-        fill="none"
-        stroke={outline.color}
-        strokeWidth={oneSide ? 2 * outline.width : outline.width}
-        clipPath={oneSide ? `url(#${clipId})` : undefined}
+        d={edge(solid ? reach - outline.width / 2 : 0)}
+        fill={typeof fill === "string" ? fill : `url(#${gradId})`}
       />
-    </svg>
+    </>
+  );
+  const line = (
+    <path
+      d={own}
+      fill="none"
+      stroke={outline.color}
+      strokeWidth={oneSide ? 2 * outline.width : outline.width}
+      clipPath={oneSide ? `url(#${clipId})` : undefined}
+    />
+  );
+  if (!children) {
+    return (
+      <svg style={style}>
+        {clip}
+        {filled}
+        {line}
+      </svg>
+    );
+  }
+  return (
+    <>
+      <svg style={style}>{filled}</svg>
+      {children}
+      <svg style={style}>
+        {clip}
+        {line}
+      </svg>
+    </>
   );
 }
 
@@ -1063,7 +1195,7 @@ function TextFieldBox({
   // paddings), so the plate fills the box exactly — it can never overflow,
   // and growing the padding grows the box. The text sits inside the plate's
   // padding, placed by the same align/verticalAlign flex the bare box uses.
-  // With an outline the plate paints nothing itself: OutlinedPlate does.
+  // With an outline the plate paints nothing itself: OutlinedBox does.
   const outline = fieldStroke(field);
   const plateStyle: React.CSSProperties | null = field.plateColor
     ? {
@@ -1148,13 +1280,16 @@ function TextFieldBox({
     >
       {plateStyle ? (
         <div style={plateStyle}>
-          {outline && (
-            <OutlinedPlate
-              field={field}
+          {outline && field.plateColor && (
+            <OutlinedBox
+              fill={field.plateColor}
               outline={outline}
+              radius={field.cornerRadius}
               // A plate is never smaller than its paddings, whatever its box.
               width={Math.max(boxWidth ?? field.width, platePad(field).x)}
               height={Math.max(boxHeight ?? field.height, platePad(field).y)}
+              // Under the text, inside the plate's own stacking context.
+              zIndex={-1}
             />
           )}
           {content}

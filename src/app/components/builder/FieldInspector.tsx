@@ -1547,9 +1547,7 @@ export function FieldInspector(props: FieldInspectorProps) {
                   bare
                   suffix="px"
                   ariaLabel="Stroke width"
-                  // A pill's outline paints fractions of a pixel. A shape's
-                  // stroke is drawn in whole ones.
-                  precision={isPill ? 2 : 0}
+                  precision={2}
                   min={1}
                   value={field.strokeWidthPx ?? 1}
                   onCommit={(v) =>
