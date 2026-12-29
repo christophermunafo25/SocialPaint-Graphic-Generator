@@ -1106,6 +1106,30 @@ describe("container and vector object extraction", () => {
         { maxWidth: words.width },
         { maxLines: 1 },
       ),
+      // Its words can be shorter than that.
+      "a line in a layer at its least width": holding({}, { minWidth: words.width }),
+      // Two lines tall with one in it, and four lines with two showing.
+      "a line in a layer at its least height": holding(
+        { height: 104 },
+        { absoluteBoundingBox: { ...words, height: 60 }, minHeight: 60 },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "lines cut off at their layer's greatest height": holding(
+        { height: 104 },
+        { ...wrapped, maxHeight: 60 },
+        { textAutoResize: "HEIGHT" },
+      ),
+      // Three of them, with half a line between two, are as tall as four.
+      "a list with room between its lines": holding(
+        { height: 164 },
+        {
+          characters: "Type\nscript\nface",
+          lineTypes: ["UNORDERED", "UNORDERED", "UNORDERED"],
+          absoluteBoundingBox: { ...words, height: 120 },
+        },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "an indented line": holding({}, {}, { paragraphIndent: 20 }),
       "lines broken inside a paragraph": holding(
         { height: 104 },
         { ...twoLines, characters: "Type\u{2028}script" },
@@ -1123,6 +1147,7 @@ describe("container and vector object extraction", () => {
         { characterStyleOverrides: [0, 0, 0, 2, 2] },
       ),
       "small capitals": holding({}, {}, { textCase: "SMALL_CAPS" }),
+      "small capitals for every letter": holding({}, {}, { textCase: "SMALL_CAPS_FORCED" }),
     };
     for (const [what, node] of Object.entries(resized)) {
       const { out } = run(node);
@@ -1138,6 +1163,21 @@ describe("container and vector object extraction", () => {
       });
       expect(out[1].plateColor, what).toBeUndefined();
     }
+  });
+
+  it.each([
+    { fontFamily: "Lora" },
+    { fontSize: 12 },
+    { fontWeight: 800 },
+    { italic: true },
+    { letterSpacing: 3 },
+    { lineHeightPx: 60 },
+    { paragraphIndent: 20 },
+    { paragraphSpacing: 30 },
+    { textCase: "UPPER" },
+  ])("splits a filled box whose words change on the way to %o", (change) => {
+    const words = { characterStyleOverrides: [0, 0, 0, 2, 2], styleOverrideTable: { 2: change } };
+    expect(run(holding({}, words)).out.map((f) => f.type)).toEqual(["shape", "text"]);
   });
 
   it("counts the whole line of a trimmed label, which a plate would make room for", () => {
@@ -1242,6 +1282,16 @@ describe("container and vector object extraction", () => {
         maxLines: 3,
       }),
       "a line that grows with its words, whatever its limit": holding({}, {}, { maxLines: 1 }),
+      "a line with room to grow before it is cut off": holding(
+        {},
+        { minWidth: 20, maxWidth: 880, minHeight: 20, maxHeight: 60, lineTypes: ["NONE"] },
+        { maxLines: 1 },
+      ),
+      "lines that wrap at their layer's least width": holding(
+        { height: 104 },
+        { ...wrapped, minWidth: words.width },
+        { textAutoResize: "HEIGHT" },
+      ),
       "words in another color, and a style no letter has": holding(
         {},
         {

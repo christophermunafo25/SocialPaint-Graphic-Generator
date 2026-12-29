@@ -25,7 +25,15 @@ export interface FigmaPaint {
   blendMode?: string;
 }
 
-export interface FigmaNode {
+/** The limits a layer inside auto layout keeps to. */
+interface SizeLimits {
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
+}
+
+export interface FigmaNode extends SizeLimits {
   id: string;
   name: string;
   type: string;
@@ -62,8 +70,9 @@ export interface FigmaNode {
   characterStyleOverrides?: number[];
   /** What each run in that table changes. */
   styleOverrideTable?: Record<string, RunStyle>;
-  /** The widest a layer grows before its words wrap. */
-  maxWidth?: number;
+  /** "ORDERED" or "UNORDERED" for each line that is a list item, "NONE" for
+   * the others. */
+  lineTypes?: string[];
   strokes?: FigmaPaint[];
   strokeWeight?: number;
   strokeAlign?: string;
@@ -85,8 +94,10 @@ export interface FigmaNode {
     letterSpacing?: number;
     lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
-    /** The room Figma leaves between two paragraphs. */
+    /** The room Figma leaves between two paragraphs, and before the first
+     * word of each. */
     paragraphSpacing?: number;
+    paragraphIndent?: number;
     /** How many lines it shows before it cuts the rest off. */
     maxLines?: number;
     /** "WIDTH_AND_HEIGHT" (auto width), "HEIGHT" (auto height), "NONE" or
@@ -508,6 +519,9 @@ const RUN_METRICS = [
   "fontWeight",
   "italic",
   "letterSpacing",
+  "lineHeightPx",
+  "paragraphIndent",
+  "paragraphSpacing",
   "textCase",
 ] as const;
 
@@ -517,22 +531,31 @@ type RunStyle = Pick<NonNullable<FigmaNode["style"]>, (typeof RUN_METRICS)[numbe
  * so the size of the layer says nothing of the size of its plate. */
 function linesDiffer(text: PredicateNode, count: number, breaks: number): boolean {
   const style = text.style ?? {};
-  // A field sets its copy in one style, without small capitals, and breaks a
-  // line only where it runs out of room or a paragraph ends.
+  // A field sets its copy in one style, without small capitals, bullets or
+  // indents, and breaks a line only where it runs out of room or a paragraph
+  // ends.
   const mixed = [...new Set(text.characterStyleOverrides)].some((id) => {
     const run = text.styleOverrideTable?.[id];
     if (!run) return id !== 0;
     return RUN_METRICS.some((key) => run[key] !== undefined && run[key] !== style[key]);
   });
   if (mixed || style.textCase?.startsWith("SMALL_CAPS")) return true;
+  if (style.paragraphIndent || text.lineTypes?.some((type) => type !== "NONE")) return true;
   if (text.characters?.includes("\u{2028}")) return true;
   if (breaks > 1 && (style.paragraphSpacing ?? 0) > 0) return true;
-  // A layer that hugs its words wraps only at a maximum width. One of any
-  // other height than its lines take was given that height.
-  const wraps = style.textAutoResize !== "WIDTH_AND_HEIGHT" || text.maxWidth !== undefined;
+  // A layer at its smallest can be larger than its words, and one at its
+  // tallest may have cut some off.
+  const { width = 0, height = 0 } = text.absoluteBoundingBox ?? {};
+  const at = (side: number, limit?: number) => limit !== undefined && Math.abs(side - limit) < 1;
+  const hugs = style.textAutoResize === "WIDTH_AND_HEIGHT";
+  if (hugs && at(width, text.minWidth)) return true;
+  if (at(height, text.minHeight) || at(height, text.maxHeight)) return true;
+  // A layer that hugs its words wraps, and cuts them off, only at its widest.
+  // One of any other height than its lines take was given that height.
+  const wraps = !hugs || at(width, text.maxWidth);
   if (wraps ? count < breaks : count !== breaks) return true;
   // At its limit, it may have cut lines off.
-  return wraps && style.maxLines !== undefined && count >= style.maxLines;
+  return wraps && count >= (style.maxLines ?? Infinity);
 }
 
 /** A text's lines, as a pruned tree kept them or counted from the layer.
@@ -549,7 +572,7 @@ export function textLines(text: PredicateNode): TextLines | undefined {
 
 /** Structural node shape the shared walk/decompose predicates read —
  * satisfied by FigmaNode, figmaLayers' LayerNode, and pruned trees alike. */
-export interface PredicateNode {
+export interface PredicateNode extends SizeLimits {
   type: string;
   visible?: boolean;
   opacity?: number;
@@ -573,14 +596,12 @@ export interface PredicateNode {
   characters?: string;
   characterStyleOverrides?: number[];
   styleOverrideTable?: Record<string, RunStyle>;
-  maxWidth?: number;
+  lineTypes?: string[];
   style?: RunStyle & {
     textAutoResize?: string;
     maxLines?: number;
-    lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
     leadingTrim?: string;
-    paragraphSpacing?: number;
   };
   lines?: TextLines;
   /** Auto layout: how wide the box sizes itself (hugsWidth), and the room it

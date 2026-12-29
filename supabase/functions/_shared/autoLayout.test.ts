@@ -214,6 +214,10 @@ describe("auto layout imports as stacks (D4)", () => {
     expect(said([row("2:1", three, across, shadow)])).toEqual([
       "Row 2:1: this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
     ]);
+    // Boxes with an outline are two things in the way, as they were.
+    const line = { type: "SOLID", color: { r: 0, g: 0, b: 0, a: 1 } };
+    const outlined = three.map((box) => ({ ...box, strokes: [line], strokeWeight: 2 }));
+    expect(said([row("2:1", outlined, across)])).toEqual([]);
     // Rows that lost theirs hold back the column they are in.
     const column = { layoutMode: "VERTICAL" };
     const rows = (props = {}) =>

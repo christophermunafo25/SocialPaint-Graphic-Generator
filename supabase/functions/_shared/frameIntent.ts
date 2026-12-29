@@ -47,7 +47,8 @@ export interface CapTrim {
   band?: "down" | "up";
 }
 
-/** The boxes of texts that landed apart from them, by the text's field id. */
+/** The filled boxes that landed apart from their texts, by the text's field
+ * id. */
 export type TextBoxes = ReadonlyMap<string, SuggestedField>;
 
 export interface FrameIntent {
@@ -200,9 +201,9 @@ function textBoxes(fields: SuggestedField[], byId: Map<string, Indexed>): TextBo
   return boxes;
 }
 
-/** Top to bottom, then left to right. A text that landed apart from its box
- * reads from the box's corner, as a pill does: in a row of both, the words
- * alone sit lower than the pills beside them. */
+/** Top to bottom, then left to right. A text that landed apart from its
+ * filled box reads from the box's corner, as a pill does: in a row of both,
+ * the words alone sit lower than the pills beside them. */
 export const inReadingOrder =
   (boxes: TextBoxes) =>
   (a: SuggestedField, b: SuggestedField): number => {
