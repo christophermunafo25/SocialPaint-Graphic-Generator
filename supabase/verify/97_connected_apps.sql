@@ -1,8 +1,8 @@
--- Connected apps (0057): a token with a client_id claim reads the one company
--- its person approved it for, while that company allows it, and writes
+-- Connected apps (0057, 0058): a token with a client_id claim reads the one
+-- company its person approved it for, while that company allows it, and writes
 -- nothing, even when the person is an admin. The person's own session, which
--- has no such claim, keeps everything it had. Only that session can approve,
--- move or remove a connection.
+-- has no such claim, keeps everything it had. Only that session can approve a
+-- connection, and only for the company at the address the app asked with.
 
 \set ON_ERROR_STOP on
 \set QUIET on
@@ -54,27 +54,92 @@ insert into usage_events (company_id, template_id, action, user_id)
   select company_id, id, 'open', 'aa970000-0000-4000-8000-00000000000a'
     from templates where name = 'published of apps-one';
 
--- request.jwt.claims stays empty for a person's own session. With a client_id
+-- request.jwt.claims is what Supabase Auth puts in a token. With a client_id
 -- in it, the same person is an app they connected.
+\set person '{"iss": "https://apps.test/auth/v1"}'
+\set claude '{"iss": "https://apps.test/auth/v1", "client_id": "c1a0de00-0000-4000-8000-000000000001"}'
+\set another_app '{"iss": "https://apps.test/auth/v1", "client_id": "c1a0de00-0000-4000-8000-000000000002"}'
+
+-- What Supabase's OAuth server holds: one row per request, all from Claude,
+-- with the address it was given. It ties a request to the first person who
+-- opens it.
+insert into auth.oauth_authorizations (authorization_id, client_id, user_id, resource, status, expires_at)
+  select v.id, 'c1a0de00-0000-4000-8000-000000000001', v.who::uuid,
+         v.server || c.connector_code || v.tail, v.status::auth.oauth_authorization_status,
+         now() + v.lasts::interval
+    from (values
+      ('one',       'apps-one',   'https://apps.test/functions/v1/mcp/',  '',  null, 'pending',  '10 minutes'),
+      ('one again', 'apps-one',   'https://apps.test/functions/v1/mcp/',  '/', 'aa970000-0000-4000-8000-00000000000a', 'pending', '10 minutes'),
+      ('two',       'apps-two',   'https://apps.test/functions/v1/mcp/',  '',  null, 'pending',  '10 minutes'),
+      ('three',     'apps-three', 'https://apps.test/functions/v1/mcp/',  '',  null, 'pending',  '10 minutes'),
+      ('elsewhere', 'apps-one',   'https://other.test/functions/v1/mcp/', '',  null, 'pending',  '10 minutes'),
+      ('longer',    'apps-one',   'https://apps.test/functions/v1/mcp/',  '/x', null, 'pending', '10 minutes'),
+      ('answered',  'apps-one',   'https://apps.test/functions/v1/mcp/',  '',  'aa970000-0000-4000-8000-00000000000a', 'approved', '10 minutes'),
+      ('run out',   'apps-one',   'https://apps.test/functions/v1/mcp/',  '',  null, 'pending',  '-1 second'),
+      ('member''s', 'apps-one',   'https://apps.test/functions/v1/mcp/',  '',  'aa970000-0000-4000-8000-00000000000b', 'pending', '10 minutes')
+    ) v(id, slug, server, tail, who, status, lasts)
+    join companies c on c.slug = v.slug;
+insert into auth.oauth_authorizations (authorization_id, client_id, resource) values
+  ('no code',    'c1a0de00-0000-4000-8000-000000000001', 'https://apps.test/functions/v1/mcp'),
+  ('no address', 'c1a0de00-0000-4000-8000-000000000001', null);
+
+-- What the approval page is told: the company by its slug, 'none' when the
+-- request names none of this person's, or null when it isn't open to them.
+create function asked_for(id text) returns text language sql as $$
+  select coalesce(c.slug, 'none')
+    from connected_app_request_company(id) r left join companies c on c.id = r.company_id
+$$;
+-- The connections of whoever asks, as company slugs.
+create function connected_to() returns text[] language sql as $$
+  select array_agg(c.slug order by c.slug)
+    from connected_app_grants g join companies c on c.id = g.company_id
+$$;
+
+\echo ''
+\echo '=== CONNECTED APPS: ONE ADDRESS EACH ==='
+
+do $$
+begin
+  perform assert_that('every company has an address of its own',
+    (select count(distinct connector_code) = count(*) from companies));
+  begin
+    update companies set connector_code =
+      (select connector_code from companies where slug = 'apps-two') where slug = 'apps-one';
+    raise exception 'FAIL: two companies share an address';
+  exception when unique_violation then
+    raise notice 'pass  and no two can share one';
+  end;
+end $$;
+
+set role authenticated;
+set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
+set request.jwt.claims = :'person';
+
+do $$
+begin
+  perform assert_that('a request is for the company at its address, whichever of yours that is',
+    asked_for('one') = 'apps-one' and asked_for('two') = 'apps-two');
+  perform assert_that('with a slash after it too, and once you have opened it',
+    asked_for('one again') = 'apps-one');
+  perform assert_that('for none of yours when it names a company you aren''t in',
+    asked_for('three') = 'none');
+  perform assert_that('or an address that isn''t a company''s here',
+    asked_for('elsewhere') = 'none' and asked_for('longer') = 'none'
+    and asked_for('no code') = 'none' and asked_for('no address') = 'none');
+  perform assert_that('and there is nothing to approve once it''s answered, run out or someone else''s',
+    asked_for('answered') is null and asked_for('run out') is null
+    and asked_for('member''s') is null and asked_for('unknown') is null);
+end $$;
 
 \echo ''
 \echo '=== CONNECTED APPS: APPROVING ==='
 
-set role authenticated;
-set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
-reset request.jwt.claims;
-
 do $$
-declare refused boolean := false;
 begin
   perform assert_that('a company starts with connected apps off',
     (select bool_and(not connected_apps_enabled) from companies));
-  begin
-    insert into connected_app_grants (user_id, client_id, company_id) values
-      ('aa970000-0000-4000-8000-00000000000a', 'claude', 'ca970000-0000-4000-8000-000000000001');
-  exception when insufficient_privilege then refused := true;
-  end;
-  perform assert_that('nobody can approve an app while the company has them off', refused);
+  perform assert_that('nobody can approve an app while the company has them off',
+    is_refused($q$select approve_connected_app('one')$q$));
 end $$;
 
 -- One and Two are the admin's to turn on. Three is already on.
@@ -85,51 +150,30 @@ update companies set connected_apps_enabled = true
 set role authenticated;
 
 do $$
-declare
-  elsewhere boolean := false;
-  for_another boolean := false;
+declare r text;
 begin
-  begin
-    insert into connected_app_grants (user_id, client_id, company_id) values
-      ('aa970000-0000-4000-8000-00000000000a', 'claude', 'ca970000-0000-4000-8000-000000000003');
-  exception when insufficient_privilege then elsewhere := true;
-  end;
-  perform assert_that('you can''t approve an app for a company you aren''t in', elsewhere);
-  begin
-    insert into connected_app_grants (user_id, client_id, company_id) values
-      ('aa970000-0000-4000-8000-00000000000b', 'claude', 'ca970000-0000-4000-8000-000000000001');
-  exception when insufficient_privilege then for_another := true;
-  end;
-  perform assert_that('or in someone else''s name', for_another);
+  foreach r in array array['three', 'elsewhere', 'longer', 'no code', 'no address',
+                           'answered', 'run out', 'member''s', 'unknown'] loop
+    perform assert_that(format('approving is refused for the request: %s', r),
+      is_refused(format('select approve_connected_app(%L)', r)));
+  end loop;
+  perform assert_that('and none of them left a connection', connected_to() is null);
 end $$;
-
--- What the approval page writes: the first time, then again from Two.
-insert into connected_app_grants (user_id, client_id, company_id) values
-  ('aa970000-0000-4000-8000-00000000000a', 'claude', 'ca970000-0000-4000-8000-000000000001')
-  on conflict (user_id, client_id) do update set company_id = excluded.company_id;
-insert into connected_app_grants (user_id, client_id, company_id) values
-  ('aa970000-0000-4000-8000-00000000000a', 'claude', 'ca970000-0000-4000-8000-000000000002')
-  on conflict (user_id, client_id) do update set company_id = excluded.company_id;
 
 do $$
 begin
-  perform assert_that('approving again from another company moves the connection there',
-    (select array_agg(company_id) = array['ca970000-0000-4000-8000-000000000002'::uuid]
-       from connected_app_grants));
+  perform approve_connected_app('one');
+  perform assert_that('approving connects you, that app and that company',
+    (select array_agg((user_id, client_id, company_id)::text)
+       = array['(aa970000-0000-4000-8000-00000000000a,c1a0de00-0000-4000-8000-000000000001,'
+               || 'ca970000-0000-4000-8000-000000000001)'] from connected_app_grants));
 end $$;
-update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000001';
-
--- With no filter, the update policy alone decides (22_people.sql says why).
--- The member has no connection yet, so a duplicate key is never what stops
--- the hand-over.
 do $$
 begin
-  perform assert_that('you can''t move a connection to a company you aren''t in',
-    is_refused($q$
-      update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000003'$q$));
-  perform assert_that('you can''t hand a connection to someone else',
-    is_refused($q$
-      update connected_app_grants set user_id = 'aa970000-0000-4000-8000-00000000000b'$q$));
+  perform approve_connected_app('two');
+  perform assert_that('approving the same app for your other company moves it there',
+    connected_to() = array['apps-two']);
+  perform approve_connected_app('one again');
 end $$;
 
 -- Two turns them off while One, the admin's other company, keeps them on.
@@ -138,33 +182,40 @@ update companies set connected_apps_enabled = false
 do $$
 begin
   perform assert_that('you can''t approve an app for your company that has them off',
-    is_refused($q$
-      insert into connected_app_grants (user_id, client_id, company_id) values
-        ('aa970000-0000-4000-8000-00000000000a', 'another-app', 'ca970000-0000-4000-8000-000000000002')$q$));
-  perform assert_that('or move a connection there',
-    is_refused($q$
-      update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000002'$q$));
+    is_refused($q$select approve_connected_app('two')$q$) and connected_to() = array['apps-one']);
 end $$;
 update companies set connected_apps_enabled = true
   where id = 'ca970000-0000-4000-8000-000000000002';
 
-set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000b';
-reset request.jwt.claims;
--- The admin's is the only one so far and the member has none, so a duplicate
--- key is never what stops this.
+-- Nothing but an approval makes or changes one. With no filter, a policy
+-- alone would decide this update (22_people.sql says why).
 do $$
 begin
-  perform assert_that('you can''t take over someone else''s connection',
+  perform assert_that('a connection is never written by hand, not even your own to your own company',
+    is_refused($q$
+      insert into connected_app_grants (user_id, client_id, company_id) values
+        ('aa970000-0000-4000-8000-00000000000a', 'by-hand', 'ca970000-0000-4000-8000-000000000001')$q$));
+  perform assert_that('or moved by hand',
     rows_reached($q$
-      update connected_app_grants set user_id = 'aa970000-0000-4000-8000-00000000000b'$q$) = 0);
+      update connected_app_grants set company_id = 'ca970000-0000-4000-8000-000000000002'$q$) = 0);
 end $$;
-insert into connected_app_grants (user_id, client_id, company_id) values
-  ('aa970000-0000-4000-8000-00000000000b', 'claude', 'ca970000-0000-4000-8000-000000000001');
+
+-- The app the admin just connected, asking on its own behalf.
+set request.jwt.claims = :'claude';
 do $$
 begin
+  perform assert_that('an app can''t look at a request, or approve one',
+    asked_for('two') is null and is_refused($q$select approve_connected_app('two')$q$));
+end $$;
+
+set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000b';
+set request.jwt.claims = :'person';
+do $$
+begin
+  perform approve_connected_app('member''s');
   perform assert_that('a member approves for themselves, and sees no one else''s connections',
     (select array_agg(user_id) = array['aa970000-0000-4000-8000-00000000000b'::uuid]
-       from connected_app_grants));
+       from connected_app_grants) and connected_to() = array['apps-one']);
 end $$;
 reset role;
 
@@ -173,7 +224,7 @@ reset role;
 
 set role authenticated;
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
-set request.jwt.claims = '{"client_id": "claude"}';
+set request.jwt.claims = :'claude';
 
 do $$
 begin
@@ -294,6 +345,7 @@ reset request.jwt.claims;
 do $$
 declare
   allowed text[] := writes_allowed();
+  -- All but making or moving a connection, which only an approval does (0058).
   before text[] := array[
     'avatars delete', 'avatars insert', 'avatars update',
     'brand files delete', 'brand files insert', 'brand files update',
@@ -301,7 +353,7 @@ declare
     'brand_kits delete', 'brand_kits insert', 'brand_kits update',
     'companies update',
     'company_canvas_presets delete', 'company_canvas_presets insert', 'company_canvas_presets update',
-    'connected_app_grants delete', 'connected_app_grants insert', 'connected_app_grants update',
+    'connected_app_grants delete',
     'generate_threads delete', 'generate_threads insert', 'generate_threads update',
     'member_hints insert', 'member_hints update',
     'memberships delete', 'memberships insert', 'memberships update',
@@ -319,7 +371,7 @@ begin
 end $$;
 
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
-set request.jwt.claims = '{"client_id": "claude"}';
+set request.jwt.claims = :'claude';
 do $$
 declare
   allowed text[] := writes_allowed();
@@ -332,7 +384,8 @@ begin
     $q$create_company_with_admin('Planted', 'planted')$q$,
     $q$workspace_plan('ca970000-0000-4000-8000-000000000001')$q$,
     'note_template_chat_started()',
-    'mark_plus_opened()'
+    'mark_plus_opened()',
+    $q$approve_connected_app('two')$q$
   ] loop
     begin
       execute 'select * from ' || f;
@@ -349,7 +402,7 @@ reset role;
 
 set role authenticated;
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
-set request.jwt.claims = '{"client_id": "another-app"}';
+set request.jwt.claims = :'another_app';
 do $$
 begin
   perform assert_that('an app the person never approved reads nothing',
@@ -361,7 +414,7 @@ reset request.jwt.claims;
 update companies set connected_apps_enabled = false
   where id = 'ca970000-0000-4000-8000-000000000001';
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
-set request.jwt.claims = '{"client_id": "claude"}';
+set request.jwt.claims = :'claude';
 do $$
 begin
   perform assert_that('turning the setting off cuts a connection at once',
@@ -377,7 +430,7 @@ reset request.jwt.claims;
 update companies set connected_apps_enabled = true
   where id = 'ca970000-0000-4000-8000-000000000001';
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
-set request.jwt.claims = '{"client_id": "claude"}';
+set request.jwt.claims = :'claude';
 do $$
 begin
   perform assert_that('turning it back on restores it, with nothing to approve again',
@@ -386,7 +439,7 @@ end $$;
 
 -- The admin removes the member, whose app was reading a moment before.
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000b';
-set request.jwt.claims = '{"client_id": "claude"}';
+set request.jwt.claims = :'claude';
 do $$
 begin
   perform assert_that('a member''s app reads the same company',
@@ -396,7 +449,7 @@ set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000a';
 reset request.jwt.claims;
 delete from memberships where user_id = 'aa970000-0000-4000-8000-00000000000b';
 set request.jwt.claim.sub = 'aa970000-0000-4000-8000-00000000000b';
-set request.jwt.claims = '{"client_id": "claude"}';
+set request.jwt.claims = :'claude';
 do $$
 begin
   perform assert_that('and nothing once its person is removed',
@@ -417,8 +470,10 @@ do $$
 begin
   perform assert_that('anon reads no connections',
     (select count(*) from connected_app_grants) = 0);
-  perform assert_that('anon approves no app',
-    is_refused($q$
+  perform assert_that('anon looks at no request, and approves no app',
+    not has_function_privilege('connected_app_request_company(text)', 'execute')
+    and not has_function_privilege('approve_connected_app(text)', 'execute')
+    and is_refused($q$
       insert into connected_app_grants (user_id, client_id, company_id) values
         ('aa970000-0000-4000-8000-00000000000a', 'planted', 'ca970000-0000-4000-8000-000000000001')$q$));
   perform assert_that('anon changes no connection',

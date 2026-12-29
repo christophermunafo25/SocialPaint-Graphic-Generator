@@ -197,7 +197,7 @@ Dashboard checklist (Authentication → URL Configuration): set the Site URL to
 the production domain and add `http://localhost:5199` + the Vercel URL to
 additional redirect URLs so confirmation/invite/reset links land correctly.
 
-### Connected apps (0057)
+### Connected apps (0057, 0058)
 
 A connected app is an outside app, such as Claude, that a person signs in to
 with their SocialPaint account through Supabase's OAuth server. It reads one
@@ -227,23 +227,39 @@ templates) and changes nothing, even when the person is an admin.
   `brand-from-website` call `isConnectedApp` (`_shared/connectedApp.ts`)
   themselves. `_shared/connectedAppGuards.test.ts` fails when a function
   does neither.
-- **`mcp` is the one function made for them.** One address serves every
-  company, and its two tools, `get_brand` and `list_templates`, only read.
-  It has no service-role client, on purpose: every read runs as the
-  signed-in person, under the rule above.
+- **Every company has its own address**, `/functions/v1/mcp/` and its
+  `connector_code`, which an admin copies from Settings, Integrations. The
+  address says which company; it opens nothing by itself.
+  `src/lib/connectedApps/connectorAddress.ts` puts it together for the app,
+  its copy in `_shared/` does for `mcp`, and 0058 does in SQL. They start
+  from `VITE_SUPABASE_URL`, `SUPABASE_PUBLIC_URL` (or `SUPABASE_URL`) and the
+  issuer in the person's token, so a custom domain has to reach all three.
+- **`mcp` is the one function made for them.** It reads the company at the
+  address it is called on and answers 404 anywhere else. Its two tools,
+  `get_brand` and `list_templates`, only read. It has no service-role
+  client, on purpose: every read runs as the signed-in person, under the
+  rule above.
 - **Only a person can approve one**, on `/oauth/consent`
-  (`auth/ConnectAppPage.tsx`), for the workspace they have open. Any app can
-  register under any name, so `src/lib/connectedApps/host.ts` goes by the
-  address the answer is sent to: Claude's own hosts, or an app on this
-  computer, and nothing else. `vercel.json` keeps other sites from framing
-  the page. Supabase remembers an approval, so the same registration asking
-  again goes straight through and keeps its company. Claude registers anew
-  on every fresh connection, so disconnecting and connecting again is how
-  someone moves it to another workspace.
+  (`auth/ConnectAppPage.tsx`), and for the company at the address the app
+  asked with, whichever workspace they have open. The page asks
+  `connected_app_request_company` which company that is before it opens the
+  request, because Supabase ties a request to whoever opens it and lets an
+  app they approved before straight through. `approve_connected_app` takes
+  the app and the company from the request itself, and nothing else writes
+  `connected_app_grants`.
+- **Who is asking.** Any app can register under any name, so
+  `src/lib/connectedApps/host.ts` goes by the address the answer is sent to:
+  Claude's own hosts, or an app on this computer, and nothing else.
+  `vercel.json` keeps other sites from framing the page.
+- **Another company is another connection.** Someone adds that company's
+  address to Claude, which registers anew for each one, and both stay.
+  Supabase remembers an approval, so an app that asks again under the same
+  registration goes straight through and keeps the company it had: at another
+  company's address it reads nothing.
 
 Dashboard checklist for connected apps. The OAuth Server comes last: once it
-is on, any app can ask a customer for access, so 0057, every function and the
-app with the approval page have to be live first.
+is on, any app can ask a customer for access, so 0057, 0058, every function
+and the app with the approval page have to be live first.
 
 1. Authentication → URL Configuration: the Site URL is the app's address.
    Supabase adds the authorization path to it.

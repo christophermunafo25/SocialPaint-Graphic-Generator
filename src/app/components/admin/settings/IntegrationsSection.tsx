@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { IntegrationConnectionInfo } from "@/lib/types";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ErrorState } from "../../ErrorState";
-import { Badge, Button, SettingsCard, SkeletonLines } from "../../primitives";
+import { Badge, Button, Field, Input, SettingsCard, SkeletonLines } from "../../primitives";
 import { FigmaConnectForm } from "./FigmaConnectForm";
 import { ConfirmModal } from "./SettingsConfirm";
 import { DevBackendNotice, SwitchRow } from "./settingsShared";
@@ -19,8 +19,9 @@ const PROVIDER_LABELS: Record<IntegrationConnectionInfo["provider"], string> = {
 const shortDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-/** Whether this company's people may connect Claude to its brand (0057). No
- * confirm: turning it back on restores every connection. */
+/** Whether this company's people may connect Claude to its brand (0057) and,
+ * while they may, the address they add to Claude (0058). No confirm: turning
+ * it back on restores every connection. */
 function ClaudeCard() {
   const { company, refresh } = useAuth();
   const toast = useSettingsToast();
@@ -39,6 +40,8 @@ function ClaudeCard() {
     }
   };
 
+  const address = company?.connectedAppsEnabled ? company.connectorAddress : undefined;
+
   return (
     <SettingsCard title="Claude" layout="rows">
       <SwitchRow
@@ -47,11 +50,47 @@ function ClaudeCard() {
         disabled={busy}
         onChange={(next) => void save(next)}
       />
+      {address && <ConnectorAddress key={address} address={address} />}
     </SettingsCard>
   );
 }
 
-/** Settings › Integrations (13:15051): Claude's switch, then one card per
+function ConnectorAddress({ address }: { address: string }) {
+  const toast = useSettingsToast();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      toast("Couldn't copy the address.");
+      return;
+    }
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <Field
+      label="Connector address"
+      action={{ label: copied ? "Copied" : "Copy", onClick: () => void copy() }}
+    >
+      <Input
+        readOnly
+        value={address}
+        title={address}
+        className="sp-st-address"
+        // On the click: Safari drops a selection made as the field takes focus.
+        onClick={(e) => e.currentTarget.select()}
+      />
+    </Field>
+  );
+}
+
+/** Settings › Integrations (13:15051): Claude's card, then one card per
  * provider, its status pill, who connected it and when, then Connect, or Reconnect and
  * Disconnect. Disconnect keeps its confirm, where the red lives (PHASE-7
  * §9 D5, D9). Before Disconnect existed, a departed admin's token kept

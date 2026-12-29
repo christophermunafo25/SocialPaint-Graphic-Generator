@@ -5,10 +5,14 @@ import { fileURLToPath } from "node:url";
  *  test ran before the new look. `dom` runs component tests (`*.test.tsx`)
  *  in happy-dom, for the primitives in src/app/components/primitives. The
  *  `@` alias mirrors tsconfig so test files import exactly as app code
- *  does; both projects inherit it. */
+ *  does, and the `npm:` one lets a test run an Edge Function's own file, which
+ *  names its packages as Deno does; both projects inherit them. */
 export default defineConfig({
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: [
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      { find: /^npm:(@?[^@]+)@.*$/, replacement: "$1" },
+    ],
   },
   test: {
     projects: [

@@ -4,7 +4,6 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { askingApp } from "@/lib/connectedApps/host";
 import { captureError } from "@/lib/monitoring";
 import { stores } from "@/lib/stores";
-import type { Company } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 import { LoadingPage } from "../LoadingPage";
 import { ConnectAppScreen, type ConnectButton, type ConnectView } from "./ConnectAppScreen";
@@ -18,16 +17,11 @@ function leaveFor(address: string): void {
 }
 
 /** The approval page's controller (migration 0057): Supabase sends a person
- * here when an app asks to connect, and what they approve is the workspace
- * they have open. ConnectAppScreen draws each state. */
-export function ConnectAppPage({
-  authorizationId,
-  company,
-}: {
-  authorizationId: string;
-  company: Company;
-}) {
-  const { role, refresh } = useAuth();
+ * here when an app asks to connect, and what they approve is the company at
+ * the address the app asked with (0058), whichever workspace they have open.
+ * ConnectAppScreen draws each state. */
+export function ConnectAppPage({ authorizationId }: { authorizationId: string }) {
+  const { companies, roleFor, refresh } = useAuth();
   const { navigate } = useRouter();
   const load = useAsync(() => stores.connectedApps.request(authorizationId), [authorizationId]);
   /** What is running, and the state it was pressed in: turning Claude on
@@ -35,10 +29,12 @@ export function ConnectAppPage({
   const [running, setRunning] = useState<{ button: ConnectButton; view: ConnectView } | null>(null);
   const [error, setError] = useState<string>();
 
-  const asked = load.status === "ready" ? load.data : null;
+  /** Null when it names no company of theirs. */
+  const asked = load.status === "ready" ? load.data : undefined;
   const request = asked && !("redirectUrl" in asked) ? asked : null;
   const address = asked && ("redirectUrl" in asked ? asked.redirectUrl : asked.redirectUri);
-  const app = address === null ? null : askingApp(address);
+  const app = address == null ? null : askingApp(address);
+  const company = companies.find((c) => c.id === request?.companyId);
 
   // This person already approved this app, so there is nothing to ask.
   const leaving = asked && !request && app?.kind !== "refused" ? address : null;
@@ -58,28 +54,32 @@ export function ConnectAppPage({
 
   if (load.status === "loading" || leaving) return <LoadingPage />;
 
-  const view: ConnectView = !app
-    ? "expired"
-    : app.kind === "refused"
-      ? "refused"
-      : company.connectedAppsEnabled
-        ? "ready"
-        : role === "admin"
-          ? "offAdmin"
-          : "offMember";
+  const view: ConnectView =
+    asked === null
+      ? "notYours"
+      : app?.kind === "refused"
+        ? "refused"
+        : !company
+          ? "expired"
+          : company.connectedAppsEnabled
+            ? "ready"
+            : roleFor(company.id) === "admin"
+              ? "offAdmin"
+              : "offMember";
 
-  const connect = async () => {
-    if (request) leaveFor(await stores.connectedApps.approve(request, company.id));
-  };
+  const connect = async () => leaveFor(await stores.connectedApps.approve(authorizationId));
   const turnOnAndConnect = async () => {
+    if (!company) return;
     await stores.companies.update(company.id, { connectedAppsEnabled: true });
     await refresh();
     await connect();
   };
   const goBack = async () => leaveFor(await stores.connectedApps.decline(authorizationId));
   const openSocialPaint = async () => {
-    // Home either way: a request nobody answers runs out by itself.
-    await stores.connectedApps.decline(authorizationId).catch(captureError);
+    // Home either way: a request nobody answers runs out by itself. One that
+    // names no company of theirs was never tied to them, so it isn't theirs to
+    // decline.
+    if (asked) await stores.connectedApps.decline(authorizationId).catch(captureError);
     navigate({ name: "portal" }, { replace: true });
   };
 
@@ -100,6 +100,7 @@ export function ConnectAppPage({
     ready: connect,
     offAdmin: turnOnAndConnect,
     offMember: goBack,
+    notYours: openSocialPaint,
     refused: openSocialPaint,
   };
 
@@ -107,7 +108,7 @@ export function ConnectAppPage({
     <ConnectAppScreen
       view={running?.view ?? view}
       app={app?.kind === "local" ? "local" : "claude"}
-      company={company.name}
+      company={company?.name ?? ""}
       host={app?.kind === "refused" ? app.host : ""}
       busy={running?.button ?? null}
       error={error}

@@ -149,6 +149,7 @@ const ROUTES = [
   ["connect-ready-local", "/dev/connect?view=ready&app=local"],
   ["connect-off-admin", "/dev/connect?view=offAdmin"],
   ["connect-off-member", "/dev/connect?view=offMember"],
+  ["connect-not-yours", "/dev/connect?view=notYours"],
   ["connect-refused", "/dev/connect?view=refused"],
   ["connect-expired", "/dev/connect?view=expired"],
   [

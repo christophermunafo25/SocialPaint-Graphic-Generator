@@ -427,22 +427,22 @@ export interface AccountStore {
 /** An outside app's request to connect, as Supabase's OAuth server holds it.
  * The app's own name is left out: any app can register under any name. */
 export interface ConnectedAppRequest {
-  authorizationId: string;
-  clientId: string;
   /** Where the browser goes with the answer. Its host says who is asking
    * (connectedApps/host.ts). */
   redirectUri: string;
-  /** The person being asked. */
-  userId: string;
+  /** The company at the address the app asked with, one of this person's. */
+  companyId: string;
 }
 
-/** The approval page's side of Supabase's OAuth server (migration 0057).
- * `approve` and `decline` resolve to the address that takes the answer back
- * to the app; the page follows it. */
+/** The approval page's side of Supabase's OAuth server (migrations 0057 and
+ * 0058). `approve` and `decline` resolve to the address that takes the answer
+ * back to the app; the page follows it. */
 export interface ConnectedAppStore {
-  /** Only a `redirectUrl` when this person already approved this app. */
-  request(authorizationId: string): Promise<ConnectedAppRequest | { redirectUrl: string }>;
-  approve(request: ConnectedAppRequest, companyId: string): Promise<string>;
+  /** Null when the request names no company of this person's, and only a
+   * `redirectUrl` when they already approved this app. */
+  request(authorizationId: string): Promise<ConnectedAppRequest | { redirectUrl: string } | null>;
+  /** For the company the request names, and no other. */
+  approve(authorizationId: string): Promise<string>;
   decline(authorizationId: string): Promise<string>;
 }
 
