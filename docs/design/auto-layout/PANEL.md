@@ -161,7 +161,9 @@ A reading that leaves the canvas waits for one that doesn't. When none holds sti
 
 **Outlined pills.** Since 2026-12-29 a plate draws an outline and has an opacity (`docs/TEMPLATE_SCHEMA.md`), so an outlined pill imports as one element and a row of them as a stack, wrapping ones included. It used to be a shape with its text on top, which is two elements, and the row kept fixed positions.
 
-**Filled boxes.** A filled box around one text used to import as a pill whatever its size, and a pill is as wide as its words, so a box 408 px wide landed at 312. Since 2026-12-29 it is a pill only where a plate draws it at Figma's size: it hugs its words, or they sit in its middle and fit inside it. Any other imports as a box and a text, each where Figma drew it.
+**Filled boxes.** A filled box around one text used to import as a pill whatever its size, and a pill is as wide as its words, so a box 408 px wide landed at 312. Since 2026-12-29 it is a pill only where that keeps its size: it hugs its words, or a plate around them, padded on both sides by the gap on their left, comes within 2 px of the box both ways and breaks its lines where Figma did. Any other imports as a box and a text, each where Figma drew it.
+
+The import can't measure words, so it goes by the text layer. One that hugs its line says how long the line is. One stretched to its button doesn't, so that button imports as a box and a text even where a plate would have fit. So do lines in a layer of a set height, and paragraphs with room between them.
 
 CJ chose this ("Box and text") on numbers from 489 graphics in four Figma files, which hold 530 filled boxes:
 
@@ -178,7 +180,9 @@ Holding a width needs a new property on the field.
 
 - An outlined pill is one element only where a plate around its text draws the same box: it hugs its width, its line is even and in one color, and its label hugs its words, sits in the middle and has no turn or effect of its own. Any other, such as a form field, a button of a set width or a border around a headline, comes in as it did before, with its text as its own element, and a row that holds one keeps fixed positions.
 - A filled box of a set size with one line in its middle is still a pill, so its width follows the words once they change, where Figma's stays. 259 of the 530 are like this.
-- A row that holds a box and its text keeps fixed positions, as with any layer that imports as two elements. A filled box that is turned or faded as a whole stays a pill at any size, because text that lands on its own takes neither its box's turn nor its opacity.
-- 13 of the 530 still land at another size. Six are pills 3 px too wide: their left and right padding differ, and a plate pads both sides the same. Seven are set in a variable font narrowed on its width axis, which Figma's API doesn't report, so the words come in too wide.
+- A pill's words sit in its middle, wherever Figma had them in the box. 27 of the 530 have a line that Figma draws 8 px higher, and 2 have lines set to the left that come in centered.
+- A row or column that holds a box and its text keeps fixed positions, as with any layer that imports as two elements. The text has the room of its own layer, not the box's, so a member's limit can be lower than a pill's. In a font the workspace doesn't have, Figma's picture of the words shows under the live ones, as it does on any card.
+- A filled box that is turned or faded as a whole stays a pill at any size, because text that lands on its own takes neither its box's turn nor its opacity.
+- 13 of the 530 still land at another size. Six hug their words with a left and a right padding that differ, and a plate pads both sides the same, so they are 3 px too wide. Seven are set in a variable font narrowed on its width axis, which Figma's API doesn't report, so the words come in too wide.
 - Text trimmed to its cap height in some layers of a stack and not in others leaves gaps no single number describes. Such a stack keeps fixed positions too, unless one number happens to hold it still as drawn. Then longer copy lands a little off where Figma would put it.
 - The alignment says which point holds still as a stack grows ("How a stack lays out"), where Figma holds the top left corner. So a wrapping row that centers its pills, in no other stack, takes a new line half above and half below.
