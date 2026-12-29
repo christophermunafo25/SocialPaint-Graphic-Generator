@@ -130,7 +130,7 @@ Something a stack places never moves on its own: the arrow keys and align skip i
 
 Figma trims CJ's text layers to cap height, and a field has no such trim, so a pill is its full line box. The Person fixtures keep every baseline where Figma's is by taking the difference out of the gaps: Figma's 25 between the rows is 6.6, the name's line gap of 16 is -1 and the role's of 10 is -13. The importer also re-places cap-trimmed text from the face's own metrics. Someone typing Figma's numbers into the panel by hand gets more room between the lines than Figma shows.
 
-Baselines are recorded only on CJ's word. CJ approved these six on 2026-12-28. Three more import the same column (see "What the importer carries").
+Baselines are recorded only on CJ's word. CJ approved the first six on 2026-12-28, and `outlined-pills` with its golden on 2026-12-29. Three more import the same column (see "What the importer carries").
 
 ## What the importer carries
 
