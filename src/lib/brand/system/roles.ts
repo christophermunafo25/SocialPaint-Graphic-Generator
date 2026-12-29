@@ -52,6 +52,9 @@ const isChromatic = (hex: string): boolean => {
 /** Area shares that separate a panel from a card from a chip. */
 const PANEL_SHARE = 0.25;
 const CHIP_SHARE = 0.03;
+/** A plate less opaque than this shows the ground behind it, so it is no
+ * surface of its own. */
+const PLATE_OPACITY = 0.5;
 
 /** How each palette colour is used in the templates: a light canvas or panel
  * is a ground, a dark one is deep, a mid-size light fill is a card (soft
@@ -96,14 +99,16 @@ export function paletteUsage(
         }
       }
       if (f.type === "text" || f.type === "multiline") {
-        if (f.plateColor) count(f.plateColor, isChromatic(f.plateColor) ? "accent" : "card");
-        const surface = f.plateColor ?? ground;
+        const plate =
+          (parseHex(f.plateColor ?? "")?.a ?? 1) >= PLATE_OPACITY ? f.plateColor : undefined;
+        if (plate) count(plate, isChromatic(plate) ? "accent" : "card");
+        const surface = plate ?? ground;
         const onLight = surface ? isLight(surface) : groundIsLight;
         const ink = f.colorHex ?? (f.typeStyleKey ? styleInk.get(f.typeStyleKey) : undefined);
         if (ink) {
           count(
             ink,
-            isChromatic(ink) && !f.plateColor ? "emphasis" : onLight ? "inkOnLight" : "inkOnDark",
+            isChromatic(ink) && !plate ? "emphasis" : onLight ? "inkOnLight" : "inkOnDark",
           );
         }
       }

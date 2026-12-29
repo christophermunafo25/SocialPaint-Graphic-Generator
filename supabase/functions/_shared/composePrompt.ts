@@ -14,6 +14,7 @@ import {
   round2,
   type ComposeBrand,
   type ComposeContext,
+  type ComposedField,
   type CornersLike,
   type EffectLike,
   type GradientLike,
@@ -33,6 +34,21 @@ function colorLabel(hex: string, brand: ComposeBrand): string {
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const px = (n: number) => `${Math.round(n)}`;
+
+/** A color that can be see-through: its label, then its opacity when it has
+ * one. */
+function paintLabel(color: string, brand: ComposeBrand): string {
+  const label = colorLabel(normalizeHex(color) ?? color, brand);
+  const a = alphaOf(color);
+  return a < 1 ? `${label} ${pct(a)}` : label;
+}
+
+/** The outline of a shape or of a text's plate. */
+function strokeText(f: ComposedField, brand: ComposeBrand): string | undefined {
+  if (!f.strokeColor || !f.strokeWidthPx) return undefined;
+  const align = f.strokeAlign && f.strokeAlign !== "inside" ? ` ${f.strokeAlign}` : "";
+  return `stroke ${paintLabel(f.strokeColor, brand)} ${round1(f.strokeWidthPx)}px${align}`;
+}
 /** A string as the model reads it: quoted, whitespace collapsed, and cut at
  * a word boundary past `max` with how long the whole was, since a sample's
  * length is what tells the model how much copy a box was drawn for. */
@@ -114,8 +130,10 @@ export function describeElement(e: RefElement, brand: ComposeBrand, value?: stri
     if (f.plateColor) {
       const r = radiusText(f.cornerRadius);
       parts.push(
-        `plate ${colorLabel(f.plateColor, brand)} pad ${px(f.platePaddingX ?? 0)}x${px(f.platePaddingY ?? 0)} ${r ?? "fully round"}`,
+        `plate ${paintLabel(f.plateColor, brand)} pad ${px(f.platePaddingX ?? 0)}x${px(f.platePaddingY ?? 0)} ${r ?? "fully round"}`,
       );
+      const outline = strokeText(f, brand);
+      if (outline) parts.push(outline);
     }
     if (!f.static && f.maxLength) parts.push(`max ${f.maxLength}`);
     if (!f.static && f.placeholder && !value) parts.push(`sample ${quote(f.placeholder, 48)}`);
@@ -125,11 +143,8 @@ export function describeElement(e: RefElement, brand: ComposeBrand, value?: stri
     else if (f.colorHex) parts.push(`fill ${colorLabel(f.colorHex, brand)}`);
     const r = radiusText(f.cornerRadius);
     if (r) parts.push(r);
-    if (f.strokeColor && f.strokeWidthPx) {
-      parts.push(
-        `stroke ${colorLabel(f.strokeColor, brand)} ${px(f.strokeWidthPx)}px${f.strokeAlign && f.strokeAlign !== "inside" ? ` ${f.strokeAlign}` : ""}`,
-      );
-    }
+    const outline = strokeText(f, brand);
+    if (outline) parts.push(outline);
   } else if (e.role === "photo") {
     parts.push(`photo member ${quote(f.label || "Photo", 40)}`, box);
     const r = radiusText(f.cornerRadius);
@@ -240,6 +255,9 @@ function houseText(h: HouseStyle, ctx: ComposeContext): string {
   if (h.pills) shape.push(`${h.pills} pill${h.pills === 1 ? "" : "s"}`);
   if (h.plates > h.pills)
     shape.push(`${h.plates - h.pills} squared plate${h.plates - h.pills === 1 ? "" : "s"}`);
+  if (h.outlinedPlates) {
+    shape.push(`${h.outlinedPlates} outlined plate${h.outlinedPlates === 1 ? "" : "s"}`);
+  }
   if (h.strokes) shape.push(`${h.strokes} outlined shape${h.strokes === 1 ? "" : "s"}`);
   if (shape.length) lines.push(`- Shapes: ${shape.join("; ")}`);
   const fx: string[] = [];

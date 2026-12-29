@@ -470,7 +470,7 @@ export function fieldFromStored(r: Row): ComposedField | null {
     ] as const),
   );
   set("shape", oneOf(r.shape, ["rect", "ellipse", "triangle", "star"] as const));
-  set("strokeColor", normalizeHex(pick("stroke_color", "strokeColor")));
+  set("strokeColor", colorWithAlpha(pick("stroke_color", "strokeColor")));
   set("strokeWidthPx", numOf(pick("stroke_width_px", "strokeWidthPx")));
   set(
     "strokeAlign",
@@ -478,11 +478,21 @@ export function fieldFromStored(r: Row): ComposedField | null {
   );
   set("effects", sanitizeEffects(r.effects));
   set("vector", sanitizeVector(r.vector));
-  set("plateColor", normalizeHex(pick("plate_color", "plateColor")));
+  set("plateColor", colorWithAlpha(pick("plate_color", "plateColor")));
   set("platePaddingX", numOf(pick("plate_padding_x", "platePaddingX")));
   set("platePaddingY", numOf(pick("plate_padding_y", "platePaddingY")));
   set("maskUrl", strOf(pick("mask_url", "maskUrl"), 2000));
   if (type === "image") set("imageRect", sanitizeImageRect(pick("image_rect", "imageRect")));
+  // Shapes draw an outline, and so does the plate behind text, 1px wide at
+  // least. Anywhere else a stored one paints nothing, so it isn't part of
+  // the look.
+  if (f.strokeColor && (type === "shape" || f.plateColor)) {
+    f.strokeWidthPx = Math.max(1, f.strokeWidthPx ?? 1);
+  } else {
+    delete f.strokeColor;
+    delete f.strokeWidthPx;
+    delete f.strokeAlign;
+  }
   return f;
 }
 
@@ -897,6 +907,9 @@ export interface HouseStyle {
   radii: Array<{ radius: number; count: number }>;
   pills: number;
   plates: number;
+  /** Plates with an outline. */
+  outlinedPlates: number;
+  /** Shapes with one. */
   strokes: number;
   shadows: number;
   shadow?: { y: number; blur: number; alpha: number };
@@ -1026,6 +1039,7 @@ export function houseStyle(
   let grain = 0;
   let pills = 0;
   let plates = 0;
+  let outlinedPlates = 0;
   let strokes = 0;
   let shadows = 0;
   let glows = 0;
@@ -1103,7 +1117,9 @@ export function houseStyle(
         if (copy && copy.length <= 40 && /[a-z].*[a-z]/i.test(copy)) fixedCopy.add(copy);
         if (f.plateColor) {
           plates++;
-          accentHexes.push(f.plateColor);
+          if (f.strokeColor) outlinedPlates++;
+          // A plate that is mostly see-through shows the ground, not an accent.
+          if (alphaOf(f.plateColor) >= 0.5) accentHexes.push(normalizeHex(f.plateColor)!);
           if (!f.cornerRadius || maxRadius(f.cornerRadius) >= f.height / 2) pills++;
         }
       }
@@ -1111,12 +1127,12 @@ export function houseStyle(
         const fill = fillOf(f);
         if (fill && f.width * f.height < 0.6 * W * H) accentHexes.push(fill);
         if (f.textGradient) gradients++;
+        if (f.strokeColor) strokes++;
         if (f.shape === "rect" || f.shape === undefined) {
           const r = maxRadius(f.cornerRadius);
           if (r > 0 && r < Math.min(f.width, f.height) / 2) radii.push(s * r);
         }
       }
-      if (f.strokeColor && (f.strokeWidthPx ?? 0) > 0) strokes++;
       if (e.role === "photo") {
         photos++;
         const r = maxRadius(f.cornerRadius);
@@ -1172,6 +1188,7 @@ export function houseStyle(
     })),
     pills,
     plates,
+    outlinedPlates,
     strokes,
     shadows,
     glows,
@@ -1261,7 +1278,8 @@ export function buildBrand(input: {
   if (allowOffPalette) {
     // Every color the team paints with, by where it is used.
     const used = new Map<string, Map<string, number>>();
-    const note = (hex: string | undefined, how: string) => {
+    const note = (color: string | undefined, how: string) => {
+      const hex = color && alphaOf(color) > 0 ? normalizeHex(color) : undefined;
       if (!hex || hexes.has(hex)) return;
       const m = used.get(hex) ?? new Map<string, number>();
       m.set(how, (m.get(how) ?? 0) + 1);
