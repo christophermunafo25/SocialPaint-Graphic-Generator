@@ -144,6 +144,7 @@ import {
 import { lockedProperties } from "@/lib/brand/resolveStyle";
 import { celebrate } from "@/lib/celebrate";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
+import { useFontMeasurer } from "@/lib/render/useFontMeasurer";
 import { computeLayout, outermostGroupOf, parentGroupOf } from "@/lib/render/layout";
 import {
   asksBeforeStacking,
@@ -320,7 +321,7 @@ export function TemplateBuilder({
   reflowParam?: string | null;
 }) {
   const { company } = useAuth();
-  const { kit, assets: brandAssets } = useBrand();
+  const { kit, assets: brandAssets, loading: brandLoading } = useBrand();
   const { navigate } = useRouter();
   const viewportOk = useViewportAtLeast(BUILDER_MIN_VIEWPORT_PX);
 
@@ -678,18 +679,9 @@ export function TemplateBuilder({
 
   // Builder-side layout pass over the draft (placeholder values, same as the
   // edit canvas paints): drives the overlay's group frames and computed child
-  // rects, the inspector's computed geometry, and the overflow warnings. Re-
-  // measures once webfonts land, like the member preview.
-  const [fontsTick, setFontsTick] = useState(0);
-  useEffect(() => {
-    let mounted = true;
-    void document.fonts?.ready.then(() => mounted && setFontsTick(1));
-    return () => {
-      mounted = false;
-    };
-  }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsTick deliberately busts the cache
-  const measurer = useMemo(() => createCanvasMeasurer(), [fontsTick]);
+  // rects, the inspector's computed geometry, and the overflow warnings. It
+  // measures again as the template's faces land, by the renderer's own rule.
+  const { measurer } = useFontMeasurer(draft, kit, brandLoading);
 
   // Worst-case preview: the inspector can fill ONE field with its longest
   // possible entry so the admin sees the sizing mode's consequence live —
@@ -1331,8 +1323,9 @@ export function TemplateBuilder({
         { ...draft, layoutGroups: swapIn(draft.layoutGroups) },
         next,
         kit,
-        // A fresh measurer, as the import takes for limits: the shared one
-        // may hold widths from before a face arrived.
+        // A fresh measurer, as the import takes for limits: faceLoadedNow
+        // says yes the moment a face is in, and the shared one is replaced
+        // just after that.
         createCanvasMeasurer(),
         { canMeasure: faceLoadedNow, ceilings: keyedMaxRef.current },
       );

@@ -1,9 +1,9 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { LayoutGroup } from "@/lib/types";
 import { GroupInspector } from "./GroupInspector";
-import { InspectorSection, PropertyRow, SwitchRow } from "./InspectorControls";
+import { InspectorSection, NumericField, PropertyRow, SwitchRow } from "./InspectorControls";
 
 // One label style for the inspector's fields (D19 a): sections in
 // Label/XS, and every field label under them in Label/XS, a switch's
@@ -61,5 +61,50 @@ describe("Inspector labels", () => {
     expect(position.getByLabelText("X position")).toBeTruthy();
     const autoLayout = within(screen.getByRole("region", { name: "Auto layout" }));
     expect(autoLayout.getByText("Resizing").classList.contains("t-compact-field-label")).toBe(true);
+  });
+});
+
+// A stack's width changes under the field when the stack's font lands.
+describe("A number field whose number moves while it has the focus", () => {
+  function focused(value: number) {
+    const onCommit = vi.fn();
+    const field = (now: number) => (
+      <NumericField ariaLabel="Width" value={now} onCommit={onCommit} />
+    );
+    const { rerender } = render(field(value));
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Width" });
+    fireEvent.focus(input);
+    return { input, onCommit, moveTo: (now: number) => rerender(field(now)) };
+  }
+
+  it.each<[string, (input: HTMLInputElement) => void]>([
+    ["left", (input) => fireEvent.blur(input)],
+    ["confirmed with Enter", (input) => fireEvent.keyDown(input, { key: "Enter" })],
+  ])("saves nothing when it is %s without typing", (_how, leave) => {
+    const { input, onCommit, moveTo } = focused(176);
+    moveTo(248);
+    leave(input);
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(input.value).toBe("248");
+  });
+
+  it("steps from where the number is now, and saves nothing more after that", () => {
+    const { input, onCommit, moveTo } = focused(176);
+    moveTo(248);
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(onCommit.mock.calls).toEqual([[249]]);
+    moveTo(249);
+    moveTo(310);
+    fireEvent.blur(input);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves what was typed", () => {
+    const { input, onCommit, moveTo } = focused(176);
+    fireEvent.change(input, { target: { value: "300" } });
+    moveTo(248);
+    expect(input.value).toBe("300");
+    fireEvent.blur(input);
+    expect(onCommit.mock.calls).toEqual([[300]]);
   });
 });
