@@ -1154,6 +1154,26 @@ describe("container and vector object extraction", () => {
     expect(trimmed(28)).toEqual(["text"]);
   });
 
+  it("counts lines at the line height a field keeps, which is rounded", () => {
+    // 69.29 over 60 is 1.1548 and a field keeps 1.15, which is 0.29 less for
+    // every line. Eight of them come out more than 2 short.
+    for (const trim of [0, 26]) {
+      const lines = (count: number) => {
+        const height = 69.29 * count - trim;
+        const text = {
+          characters: Array(count).fill("Type").join("\n"),
+          absoluteBoundingBox: { ...words, height },
+        };
+        const style = { fontSize: 60, lineHeightPx: 69.29 };
+        const trimmed = trim ? { leadingTrim: "CAP_HEIGHT" } : {};
+        const box = holding({ height: 69.29 * count + 44 }, text, { ...style, ...trimmed });
+        return run(box).out.map((f) => f.type);
+      };
+      expect(lines(6)).toEqual(["multiline"]);
+      expect(lines(8)).toEqual(["shape", "multiline"]);
+    }
+  });
+
   it("splits a filled box from a label turned inside it, which keeps its turn", () => {
     const side: Partial<FigmaNode> = {
       relativeTransform: [

@@ -449,17 +449,29 @@ export function isRasterLeaf(node: {
 export const mirrored = ({ relativeTransform: m }: { relativeTransform?: number[][] }): boolean =>
   !!m && m[0][0] * m[1][1] - m[0][1] * m[1][0] < 0;
 
-/** How many lines a text layer holds, and how tall they stand as the
- * renderer draws them: in whole line boxes, even where Figma trims the layer
- * to its capitals. */
+/** How many lines a text layer holds, and how tall they stand in whole line
+ * boxes, even where Figma trims the layer to its capitals. */
 export interface TextLines {
   count: number;
+  /** At Figma's line height. */
   height: number;
+  /** At the line height a text field keeps (lineHeightOf). */
+  drawn: number;
   /** Some of them broke by themselves, at the layer's width. */
   wrapped?: boolean;
   /** A text field would stand these lines another way (linesDiffer). */
   unsure?: boolean;
 }
+
+/** The line height a text field keeps, in hundredths of its size. A
+ * pixel-authored line height wins; the percent form is what Figma sends only
+ * for percent-authored values (and omits on Auto). */
+const lineHeightOf = (style: NonNullable<PredicateNode["style"]>): number | undefined =>
+  style.lineHeightPx && style.fontSize
+    ? Math.round((style.lineHeightPx / style.fontSize) * 100) / 100
+    : style.lineHeightPercentFontSize
+      ? style.lineHeightPercentFontSize / 100
+      : undefined;
 
 function linesOf(node: PredicateNode): TextLines {
   const style = node.style ?? {};
@@ -481,7 +493,12 @@ function linesOf(node: PredicateNode): TextLines {
       ? Math.floor(contentHeight / lineHeightPx) + 1
       : Math.round(contentHeight / lineHeightPx),
   );
-  return { count, height: count * lineHeightPx };
+  const drawn = lineHeightOf(style);
+  return {
+    count,
+    height: count * lineHeightPx,
+    drawn: count * (drawn ? drawn * fontSize : lineHeightPx),
+  };
 }
 
 /** What changes how much room a run of text takes. */
@@ -750,7 +767,7 @@ function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   if (lines.unsure) return false;
   // The walk grows a trimmed layer back to its whole lines.
   const layerHeight = leadingTrim === "CAP_HEIGHT" ? lines.height : inner.height;
-  if (!near(lines.height + Math.max(0, box.height - layerHeight), box.height)) return false;
+  if (!near(lines.drawn + Math.max(0, box.height - layerHeight), box.height)) return false;
   // The room the plate has beyond its layer. Figma rounds a layer that hugs
   // its line up to a whole pixel, so the plate can come out a pixel narrower
   // than this says.
@@ -1229,14 +1246,7 @@ export function walk(
       verticalAlign: VERTICAL_ALIGN[style.textAlignVertical ?? ""],
       uppercase: style.textCase === "UPPER" || undefined,
       letterSpacingPx: style.letterSpacing || undefined,
-      // Pixel-authored line height wins; the percent form is what Figma
-      // sends only for percent-authored values (and omits on Auto).
-      lineHeight:
-        style.lineHeightPx && style.fontSize
-          ? Math.round((style.lineHeightPx / style.fontSize) * 100) / 100
-          : style.lineHeightPercentFontSize
-            ? style.lineHeightPercentFontSize / 100
-            : undefined,
+      lineHeight: lineHeightOf(style),
       placeholder: content?.slice(0, 80),
       // No textSizing: every element lands Fixed, and fixed text keeps its
       // designed size, as drawn. Shrinking it can only hurt: a browser

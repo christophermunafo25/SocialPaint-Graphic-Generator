@@ -1031,8 +1031,8 @@ describe("boxed text through both passes", () => {
   it("keeps how a box and its text size themselves, and nothing else of the style", () => {
     const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
-    expect(stretch.children![0].lines).toEqual({ count: 1, height: 30 });
-    expect(sent.children![2].children![0].lines).toEqual({ count: 2, height: 60 });
+    expect(stretch.children![0].lines).toEqual({ count: 1, height: 30, drawn: 30 });
+    expect(sent.children![2].children![0].lines).toEqual({ count: 2, height: 60, drawn: 60 });
     expect(sent.children![3].children![0].style).toEqual({
       textAutoResize: "WIDTH_AND_HEIGHT",
       leadingTrim: "CAP_HEIGHT",
@@ -1050,7 +1050,7 @@ describe("boxed text through both passes", () => {
     expect(pruneTree(roomy as LayerNode)).toMatchObject({
       paddingLeft: 28,
       paddingRight: 20,
-      children: [{ lines: { count: 2, height: 60, unsure: true } }],
+      children: [{ lines: { count: 2, height: 60, drawn: 60, unsure: true } }],
     });
     // Counted once: what is kept can't be counted again.
     expect(pruneTree(sent)).toEqual(sent);
