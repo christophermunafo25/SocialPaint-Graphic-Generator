@@ -740,9 +740,15 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
 
 /** A plate's padding on each side, from the gap on the left of its words. One
  * line sets the plate's width. Several wrap inside it, so what rounding takes
- * from them would send the longest to a new line. */
-const plateInset = (gap: number, oneLine: boolean): number =>
-  Math.max(0, oneLine ? Math.round(gap) : Math.floor(gap * 100) / 100);
+ * from them would send the longest to a new line. Hundredths don't subtract
+ * exactly, and where they leave the words a hair less than their layer, one
+ * goes back. */
+function plateInset(gap: number, oneLine: boolean, boxWidth: number, layerWidth: number): number {
+  if (oneLine) return Math.max(0, Math.round(gap));
+  const inset = Math.max(0, Math.floor(gap * 100) / 100);
+  const short = px(layerWidth) - (px(boxWidth) - 2 * inset);
+  return inset % 1 && short > 0 && short < 0.01 ? px(inset - 0.01) : inset;
+}
 
 /** Turned on the canvas, by itself or with a frame around it, which only shows
  * in a bounding box larger than the layer. */
@@ -792,7 +798,8 @@ function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   // The room the plate has beyond its layer. Figma rounds a layer that hugs
   // its line up to a whole pixel, so the plate can come out a pixel narrower
   // than this says.
-  const spare = box.width - 2 * plateInset(inner.x - box.x, oneLine) - inner.width;
+  const inset = plateInset(inner.x - box.x, oneLine, box.width, inner.width);
+  const spare = box.width - 2 * inset - inner.width;
   if (oneLine) return spare >= -2 && spare <= 1;
   // With less room than their layer, lines break again. With more, those that
   // wrapped by themselves can join up.
@@ -1508,7 +1515,7 @@ export function walk(
           ? toHexAlpha(plate.color, plate.opacity ?? 1)
           : `${toHex(outline!.color!)}00`,
         ...(outline ? strokePropsOf(node, warn) : {}),
-        platePaddingX: plateInset(inset, t.type === "text"),
+        platePaddingX: plateInset(inset, t.type === "text", place.width, t.width),
         // The plate hugs whole line boxes, so its padding is what is left
         // of the container around them: a cap-trimmed text box is shorter
         // than the lines the renderer paints, and padding measured from it

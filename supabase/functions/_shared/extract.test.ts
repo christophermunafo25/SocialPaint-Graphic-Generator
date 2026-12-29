@@ -1466,6 +1466,23 @@ describe("container and vector object extraction", () => {
     }
   });
 
+  it("gives back a hundredth of a pill's padding where rounding leaves its lines short", () => {
+    const padding = (left: number, width: number, right = left) => {
+      const at = { x: 229, y: 1158, width: left + width + right, height: 104 };
+      const layer = { x: at.x + left, y: 1180, width, height: 60 };
+      const text = { ...label, characters: "Type\nscript", absoluteBoundingBox: layer };
+      const hugs = { layoutSizingHorizontal: "HUG", paddingLeft: left, paddingRight: right };
+      return run({ ...filled, ...hugs, absoluteBoundingBox: at, children: [text] }).out[0]
+        .platePaddingX;
+    };
+    // 227.92 less 52.46 twice is a hair under 123, and a line that wide breaks.
+    expect(padding(52.4609375, 123)).toBe(52.45);
+    // The rest keep theirs: with room left, in whole pixels, and uneven.
+    expect(padding(52.46875, 123)).toBe(52.46);
+    expect(padding(24, 244.33)).toBe(24);
+    expect(padding(28.5, 178, 24)).toBe(28.5);
+  });
+
   it("keeps the side that lines in an outlined box sit on", () => {
     const lines = (align: string): FigmaNode => ({
       ...outlined,
