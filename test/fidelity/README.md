@@ -69,6 +69,14 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 
 `auto-layout-person-wrap-import` goes the other way, as a member filling in the design would. It imports the short design (`joined-line-import`'s tree with the two name layers keyed, on a frame 260 tall), whose name row has one line, fills in the long name and compares with `auto-layout-person-long`'s golden. One line shows no space between lines, so the import works out the line gap instead of reading it, and only this fixture sees it: left at Figma's 16, everything after the first line lands 17px low.
 
+## `outlined-shapes` holds a line's fraction of a pixel
+
+Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are SVG strokes instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.68 to 2.86 changed on the four engines, against 0.00 to 0.56 (2026-12-29).
+
+A rect outlined in whole pixels keeps its CSS line. `builder-roundtrip`, `effects-matrix`, `feature-highlight-depth` and `gtm-composer-depth` hold those.
+
+One fault is too small for either fixture to fail on. A browser rounds a clip path that is one plain rectangle to whole pixels, and WebKit then painted a 1.5px line inside a square box between 1.16 and 2.00px wide on one side, by the fraction in the box's size. `OutlinedBox` gives that clip a second piece, of no area, which `SchemaRenderer.outline.test.tsx` holds.
+
 ## Firefox's one changed setting
 
 The harness launches Firefox with `nglayout.initialpaint.delay` set to 40 (stock is 5), so the Firefox numbers come from a Firefox that is not on stock settings. Chromium and WebKit run as shipped. The pref does not change what a correct export renders: the baselines recorded before it was set still hold.

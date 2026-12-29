@@ -1,0 +1,1029 @@
+{
+  "name": "outlined-shapes",
+  "kind": "synthetic",
+  "schema": {
+    "id": "outlined-shapes",
+    "companyId": "fidelity",
+    "name": "Outlined shapes",
+    "description": "",
+    "category": "",
+    "tags": [],
+    "status": "published",
+    "canvasWidth": 1080,
+    "canvasHeight": 1080,
+    "backgroundUrl": "",
+    "backgroundGradient": {
+      "angle": 160,
+      "stops": [
+        {
+          "position": 0,
+          "color": "#141B28"
+        },
+        {
+          "position": 1,
+          "color": "#8FA0BD"
+        }
+      ]
+    },
+    "fields": [
+      {
+        "id": "f-s0",
+        "fieldKey": "s0",
+        "label": "1.5px inside, square, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 40,
+        "y": 40,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 0
+      },
+      {
+        "id": "f-s1",
+        "fieldKey": "s1",
+        "label": "1.5px center, square, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 210,
+        "y": 40,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 1,
+        "strokeAlign": "center"
+      },
+      {
+        "id": "f-s2",
+        "fieldKey": "s2",
+        "label": "1.5px outside, square, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380,
+        "y": 40,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 2,
+        "strokeAlign": "outside"
+      },
+      {
+        "id": "f-s3",
+        "fieldKey": "s3",
+        "label": "1.5px inside, round, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550,
+        "y": 40,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 3,
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s4",
+        "fieldKey": "s4",
+        "label": "1.5px center, round, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720,
+        "y": 40,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 4,
+        "strokeAlign": "center",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s5",
+        "fieldKey": "s5",
+        "label": "1.5px outside, round, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 890,
+        "y": 40,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 5,
+        "strokeAlign": "outside",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s6",
+        "fieldKey": "s6",
+        "label": "1.5px inside, square, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 40,
+        "y": 186,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 6
+      },
+      {
+        "id": "f-s7",
+        "fieldKey": "s7",
+        "label": "1.5px center, square, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 210,
+        "y": 186,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 7,
+        "strokeAlign": "center"
+      },
+      {
+        "id": "f-s8",
+        "fieldKey": "s8",
+        "label": "1.5px outside, square, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380,
+        "y": 186,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 8,
+        "strokeAlign": "outside"
+      },
+      {
+        "id": "f-s9",
+        "fieldKey": "s9",
+        "label": "1.5px inside, round, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550,
+        "y": 186,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 9,
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s10",
+        "fieldKey": "s10",
+        "label": "1.5px center, round, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720,
+        "y": 186,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 10,
+        "strokeAlign": "center",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s11",
+        "fieldKey": "s11",
+        "label": "1.5px outside, round, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 890,
+        "y": 186,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 11,
+        "strokeAlign": "outside",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s12",
+        "fieldKey": "s12",
+        "label": "Linear, solid line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 40,
+        "y": 332,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 12,
+        "textGradient": {
+          "angle": 135,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#D0F010"
+            },
+            {
+              "position": 1,
+              "color": "#1B5E3A"
+            }
+          ]
+        }
+      },
+      {
+        "id": "f-s13",
+        "fieldKey": "s13",
+        "label": "Linear, see-through line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 210,
+        "y": 332,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF66",
+        "strokeWidthPx": 1.5,
+        "zIndex": 13,
+        "textGradient": {
+          "angle": 90,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#D0F010"
+            },
+            {
+              "position": 1,
+              "color": "#1B5E3A"
+            }
+          ]
+        },
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s14",
+        "fieldKey": "s14",
+        "label": "Radial, center line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380,
+        "y": 332,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 14,
+        "textGradient": {
+          "angle": 0,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#D0F010"
+            },
+            {
+              "position": 1,
+              "color": "#1B5E3A"
+            }
+          ],
+          "kind": "radial",
+          "center": {
+            "x": 1,
+            "y": 0
+          },
+          "radius": {
+            "x": 0.9,
+            "y": 1.1
+          }
+        },
+        "strokeAlign": "center",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s15",
+        "fieldKey": "s15",
+        "label": "Fade to clear black",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550,
+        "y": 332,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 15,
+        "textGradient": {
+          "angle": 90,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#FF7A1A"
+            },
+            {
+              "position": 1,
+              "color": "rgba(0, 0, 0, 0.000)"
+            }
+          ]
+        },
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s16",
+        "fieldKey": "s16",
+        "label": "Fade to see-through black, outside line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720,
+        "y": 332,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 16,
+        "textGradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#FF7A1A"
+            },
+            {
+              "position": 1,
+              "color": "#00000040"
+            }
+          ]
+        },
+        "strokeAlign": "outside"
+      },
+      {
+        "id": "f-s17",
+        "fieldKey": "s17",
+        "label": "Three stops, center line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 890,
+        "y": 332,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 17,
+        "textGradient": {
+          "angle": 160,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#D0F010"
+            },
+            {
+              "position": 0.35,
+              "color": "#3D7BFF80"
+            },
+            {
+              "position": 1,
+              "color": "#1B5E3A"
+            }
+          ]
+        },
+        "strokeAlign": "center"
+      },
+      {
+        "id": "f-s18",
+        "fieldKey": "s18",
+        "label": "Inner shadow, inside line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 40,
+        "y": 478,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A",
+        "strokeWidthPx": 1.5,
+        "zIndex": 18,
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        },
+        "effects": [
+          {
+            "type": "innerShadow",
+            "x": 0,
+            "y": 8,
+            "blur": 18,
+            "spread": 2,
+            "color": "#0C111A99"
+          }
+        ]
+      },
+      {
+        "id": "f-s19",
+        "fieldKey": "s19",
+        "label": "Inner shadow, center line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 210,
+        "y": 478,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A",
+        "strokeWidthPx": 4.5,
+        "zIndex": 19,
+        "strokeAlign": "center",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        },
+        "effects": [
+          {
+            "type": "innerShadow",
+            "x": 0,
+            "y": 8,
+            "blur": 18,
+            "spread": 2,
+            "color": "#0C111A99"
+          }
+        ]
+      },
+      {
+        "id": "f-s20",
+        "fieldKey": "s20",
+        "label": "Hard inner shadow and a drop shadow, outside line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380,
+        "y": 478,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A",
+        "strokeWidthPx": 1.5,
+        "zIndex": 20,
+        "strokeAlign": "outside",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        },
+        "effects": [
+          {
+            "type": "dropShadow",
+            "x": 0,
+            "y": 8,
+            "blur": 18,
+            "color": "#0C111A80"
+          },
+          {
+            "type": "innerShadow",
+            "x": 0,
+            "y": 6,
+            "blur": 0,
+            "spread": 6,
+            "color": "#0C111A66"
+          }
+        ]
+      },
+      {
+        "id": "f-s21",
+        "fieldKey": "s21",
+        "label": "Noise, inside line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550,
+        "y": 478,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A66",
+        "strokeWidthPx": 2.5,
+        "zIndex": 21,
+        "effects": [
+          {
+            "type": "noise",
+            "color": "#0C111A40",
+            "size": 2,
+            "density": 0.5,
+            "seed": 1
+          }
+        ]
+      },
+      {
+        "id": "f-s22",
+        "fieldKey": "s22",
+        "label": "Drop shadow under a see-through fill",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720,
+        "y": 478,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F080",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 22,
+        "effects": [
+          {
+            "type": "dropShadow",
+            "x": 0,
+            "y": 8,
+            "blur": 18,
+            "color": "#0C111A80"
+          }
+        ],
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s23",
+        "fieldKey": "s23",
+        "label": "Layer blur",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 890,
+        "y": 478,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 3.5,
+        "zIndex": 23,
+        "effects": [
+          {
+            "type": "layerBlur",
+            "radius": 3
+          }
+        ],
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s24",
+        "fieldKey": "s24",
+        "label": "4.5px inside, a very round corner beside a square one",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 40,
+        "y": 624,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 4.5,
+        "zIndex": 24,
+        "cornerRadius": {
+          "tl": 108,
+          "tr": 0,
+          "br": 28,
+          "bl": 0
+        }
+      },
+      {
+        "id": "f-s25",
+        "fieldKey": "s25",
+        "label": "4.5px center, a very round corner beside a square one",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 210,
+        "y": 624,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 4.5,
+        "zIndex": 25,
+        "strokeAlign": "center",
+        "cornerRadius": {
+          "tl": 108,
+          "tr": 0,
+          "br": 28,
+          "bl": 0
+        }
+      },
+      {
+        "id": "f-s26",
+        "fieldKey": "s26",
+        "label": "4.5px outside, a very round corner beside a square one",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380,
+        "y": 624,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 4.5,
+        "zIndex": 26,
+        "strokeAlign": "outside",
+        "cornerRadius": {
+          "tl": 108,
+          "tr": 0,
+          "br": 28,
+          "bl": 0
+        }
+      },
+      {
+        "id": "f-s27",
+        "fieldKey": "s27",
+        "label": "Pill",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550,
+        "y": 624,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 27,
+        "cornerRadius": {
+          "tl": 999,
+          "tr": 999,
+          "br": 999,
+          "bl": 999
+        }
+      },
+      {
+        "id": "f-s28",
+        "fieldKey": "s28",
+        "label": "Line alone",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720,
+        "y": 624,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 28,
+        "strokeAlign": "center",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s29",
+        "fieldKey": "s29",
+        "label": "A line thicker than half the shape",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 915,
+        "y": 674,
+        "width": 100,
+        "height": 30,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF66",
+        "strokeWidthPx": 18.5,
+        "zIndex": 29
+      },
+      {
+        "id": "f-s30",
+        "fieldKey": "s30",
+        "label": "Turned, inside line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 50,
+        "y": 780,
+        "width": 130,
+        "height": 88,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 30,
+        "rotation": 12
+      },
+      {
+        "id": "f-s31",
+        "fieldKey": "s31",
+        "label": "Turned, outside line",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 225,
+        "y": 789,
+        "width": 120,
+        "height": 70,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 31,
+        "rotation": -20,
+        "strokeAlign": "outside",
+        "cornerRadius": {
+          "tl": 16,
+          "tr": 16,
+          "br": 16,
+          "bl": 16
+        }
+      },
+      {
+        "id": "f-s32",
+        "fieldKey": "s32",
+        "label": "Flipped",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380,
+        "y": 770,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 2.5,
+        "zIndex": 32,
+        "flipX": true,
+        "cornerRadius": {
+          "tl": 54,
+          "tr": 0,
+          "br": 16,
+          "bl": 0
+        }
+      },
+      {
+        "id": "f-s33",
+        "fieldKey": "s33",
+        "label": "Flipped gradient",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550,
+        "y": 770,
+        "width": 150,
+        "height": 108,
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 33,
+        "flipY": true,
+        "textGradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#D0F010"
+            },
+            {
+              "position": 1,
+              "color": "#1B5E3A"
+            }
+          ]
+        },
+        "strokeAlign": "center"
+      },
+      {
+        "id": "f-s34",
+        "fieldKey": "s34",
+        "label": "Multiply",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720,
+        "y": 770,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A",
+        "strokeWidthPx": 1.5,
+        "zIndex": 34,
+        "blendMode": "multiply",
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s35",
+        "fieldKey": "s35",
+        "label": "Half see-through",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 890,
+        "y": 770,
+        "width": 150,
+        "height": 108,
+        "colorHex": "#F2F3F0",
+        "strokeColor": "#0C111A",
+        "strokeWidthPx": 1.5,
+        "zIndex": 35,
+        "opacity": 50,
+        "strokeAlign": "outside"
+      },
+      {
+        "id": "f-s36",
+        "fieldKey": "s36",
+        "label": "Off whole pixels by 0 and 0.1",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 40,
+        "y": 916,
+        "width": 150.1,
+        "height": 108.1,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 36
+      },
+      {
+        "id": "f-s37",
+        "fieldKey": "s37",
+        "label": "Off whole pixels by 0.25 and 0.35",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 210.25,
+        "y": 916.25,
+        "width": 150.35,
+        "height": 108.35,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 37
+      },
+      {
+        "id": "f-s38",
+        "fieldKey": "s38",
+        "label": "Off whole pixels by 0.5 and 0.5",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 380.5,
+        "y": 916.5,
+        "width": 150.5,
+        "height": 108.5,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 38
+      },
+      {
+        "id": "f-s39",
+        "fieldKey": "s39",
+        "label": "Off whole pixels by 0.4 and 0.65",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 550.4,
+        "y": 916.4,
+        "width": 150.65,
+        "height": 108.65,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 39,
+        "cornerRadius": {
+          "tl": 28,
+          "tr": 28,
+          "br": 28,
+          "bl": 28
+        }
+      },
+      {
+        "id": "f-s40",
+        "fieldKey": "s40",
+        "label": "Off whole pixels by 0.6 and 0.75",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 720.6,
+        "y": 916.6,
+        "width": 150.75,
+        "height": 108.75,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 40,
+        "strokeAlign": "center"
+      },
+      {
+        "id": "f-s41",
+        "fieldKey": "s41",
+        "label": "Off whole pixels by 0.75 and 0.9",
+        "type": "shape",
+        "shape": "rect",
+        "static": true,
+        "x": 890.75,
+        "y": 916.75,
+        "width": 150.9,
+        "height": 108.9,
+        "colorHex": "#FFFFFF14",
+        "strokeColor": "#FFFFFF",
+        "strokeWidthPx": 1.5,
+        "zIndex": 41,
+        "strokeAlign": "outside"
+      }
+    ],
+    "captionTemplate": "",
+    "createdAt": "2026-12-29T00:00:00.000Z",
+    "updatedAt": "2026-12-29T00:00:00.000Z"
+  },
+  "unsupported": []
+}
