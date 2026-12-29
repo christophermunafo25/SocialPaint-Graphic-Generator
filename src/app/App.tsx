@@ -272,13 +272,7 @@ function Screen() {
   // in at this same address and lands here, and outside the shell: it is one
   // question, not a page of the app.
   if (route.name === "connectApp") {
-    return (
-      <ConnectAppPage
-        key={route.authorizationId}
-        authorizationId={route.authorizationId}
-        company={company}
-      />
-    );
+    return <ConnectAppPage key={route.authorizationId} authorizationId={route.authorizationId} />;
   }
 
   // A member on an admin-only route sees the gallery, with the address left

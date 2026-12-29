@@ -246,5 +246,6 @@ describe("company row mapping (migration 0057)", () => {
 
   it("is a column every company read asks for", () => {
     expect(COMPANY_COLUMNS.split(", ")).toContain("connected_apps_enabled");
+    expect(COMPANY_COLUMNS.split(", ")).toContain("connector_code");
   });
 });

@@ -28,6 +28,10 @@ export interface Company {
   /** Whether this company's people may connect an outside app, such as
    * Claude, to its brand (migration 0057). Off until an admin turns it on. */
   connectedAppsEnabled?: boolean;
+  /** The end of this company's own connector address, which people add to
+   * Claude (migration 0058, connectedApps/connectorAddress.ts). The local
+   * backend has none. */
+  connectorCode?: string;
 }
 
 export interface CompanyLinkDefaults {

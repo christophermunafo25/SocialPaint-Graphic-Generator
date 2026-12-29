@@ -20,18 +20,16 @@ vi.mock("@/lib/stores", () => ({
 vi.mock("@/lib/monitoring", () => ({ captureError: vi.fn() }));
 
 const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
-const REQUEST: ConnectedAppRequest = {
-  authorizationId: "abc123",
-  clientId: "client-1",
-  redirectUri: CLAUDE,
-  userId: "user-1",
-};
+const REQUEST: ConnectedAppRequest = { redirectUri: CLAUDE, companyId: "c1" };
 const from = (redirectUri: string) => ({ ...REQUEST, redirectUri });
 
 /** The app around the page: the address, the router's rewrite of it, and a
- * company that changes when `refresh` runs, as the auth provider's does. */
+ * company that changes when `refresh` runs, as the auth provider's does. The
+ * workspace they have open is another of theirs, on and theirs to run, so a
+ * page that went by it would show. */
 function open({ on = true, role = "admin" as "admin" | "member" } = {}) {
   window.history.replaceState(null, "", "/oauth/consent?authorization_id=abc123");
+  const other = { id: "c0", name: "Open now", connectedAppsEnabled: true } as Company;
   function Harness() {
     const [company, setCompany] = useState({
       id: "c1",
@@ -42,11 +40,18 @@ function open({ on = true, role = "admin" as "admin" | "member" } = {}) {
       h.log.push("refresh");
       setCompany((c) => ({ ...c, connectedAppsEnabled: true }));
     };
+    const auth = {
+      company: other,
+      role: "admin",
+      companies: [other, company],
+      roleFor: (id: string) => (id === "c1" ? role : "admin"),
+      refresh,
+    } as unknown as AuthState;
     const { route } = useRouter();
     return (
-      <AuthContext.Provider value={{ company, role, refresh } as unknown as AuthState}>
+      <AuthContext.Provider value={auth}>
         {route.name === "connectApp" ? (
-          <ConnectAppPage authorizationId={route.authorizationId} company={company} />
+          <ConnectAppPage authorizationId={route.authorizationId} />
         ) : (
           <p>{`screen: ${route.name}`}</p>
         )}
@@ -144,11 +149,11 @@ describe("the approval page's states", () => {
 });
 
 describe("ConnectAppPage", () => {
-  it("connects the workspace the person has open, once, and stays busy until the browser leaves", async () => {
+  it("connects the company the request names, once, and stays busy until the browser leaves", async () => {
     open();
     expect(await title()).toBe("Connect Claude to Acme?");
     await press("Connect");
-    expect(h.connectedApps.approve).toHaveBeenCalledWith(REQUEST, "c1");
+    expect(h.connectedApps.approve).toHaveBeenCalledWith("abc123");
     expect(h.log).toEqual(["approve", `leave ${CLAUDE}?code=1`]);
     expect(button("Connect").getAttribute("aria-busy")).toBe("true");
     expect(button("Cancel").disabled).toBe(true);
@@ -228,6 +233,22 @@ describe("ConnectAppPage", () => {
     expect(h.connectedApps.decline).toHaveBeenCalledWith("abc123");
     expect(h.connectedApps.approve).not.toHaveBeenCalled();
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("refuses a request that names no company of theirs, and leaves it unanswered", async () => {
+    h.connectedApps.request.mockResolvedValue(null);
+    open();
+    expect(await title()).toBe("SocialPaint can’t connect to this app");
+    await press("Open SocialPaint");
+    expect(await screen.findByText("screen: portal")).toBeTruthy();
+    expect(h.log).toEqual([]);
+  });
+
+  it("reads as expired when the company went away meanwhile", async () => {
+    h.connectedApps.request.mockResolvedValue({ ...REQUEST, companyId: "gone" });
+    open();
+    expect(await title()).toBe("This request has expired");
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("leaves at once, with no page, when they already approved it", async () => {

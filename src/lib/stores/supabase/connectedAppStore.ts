@@ -9,30 +9,35 @@ function checkedId(authorizationId: string): string {
 }
 
 export class SupabaseConnectedAppStore implements ConnectedAppStore {
-  async request(authorizationId: string): Promise<ConnectedAppRequest | { redirectUrl: string }> {
-    const { data, error } = await supabase().auth.oauth.getAuthorizationDetails(
-      checkedId(authorizationId),
+  /** Which company, before anything else. Asking the OAuth server for a
+   * request ties it to this person, and approves it on the spot when they have
+   * approved the app before. */
+  async request(
+    authorizationId: string,
+  ): Promise<ConnectedAppRequest | { redirectUrl: string } | null> {
+    const id = checkedId(authorizationId);
+    const { data: named, error: namedError } = await supabase().rpc(
+      "connected_app_request_company",
+      { p_authorization_id: id },
     );
+    if (namedError) throw namedError;
+    const [open] = named as Array<{ company_id: string | null }>;
+    if (!open) throw new Error("That request isn't open.");
+    if (!open.company_id) return null;
+
+    const { data, error } = await supabase().auth.oauth.getAuthorizationDetails(id);
     if (error) throw error;
     if (!("authorization_id" in data)) return { redirectUrl: data.redirect_url };
-    return {
-      authorizationId,
-      clientId: data.client.id,
-      redirectUri: data.redirect_uri,
-      userId: data.user.id,
-    };
+    return { redirectUri: data.redirect_uri, companyId: open.company_id };
   }
 
-  /** The company first: the app can use its token the moment Supabase
-   * approves it, and until the grant is there that token reaches nothing. */
-  async approve(request: ConnectedAppRequest, companyId: string): Promise<string> {
-    const id = checkedId(request.authorizationId);
-    const { error: grantError } = await supabase()
-      .from("connected_app_grants")
-      .upsert(
-        { user_id: request.userId, client_id: request.clientId, company_id: companyId },
-        { onConflict: "user_id,client_id" },
-      );
+  /** The connection first: the app can use its token the moment Supabase
+   * approves it, and until the connection is there that token reaches nothing. */
+  async approve(authorizationId: string): Promise<string> {
+    const id = checkedId(authorizationId);
+    const { error: grantError } = await supabase().rpc("approve_connected_app", {
+      p_authorization_id: id,
+    });
     if (grantError) throw grantError;
     const { data, error } = await supabase().auth.oauth.approveAuthorization(id, {
       skipBrowserRedirect: true,
