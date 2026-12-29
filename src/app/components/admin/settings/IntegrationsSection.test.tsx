@@ -44,15 +44,17 @@ function renderSection(rows: IntegrationConnectionInfo[]) {
 
 /** The section over a company that changes when `refresh` runs, as the auth
  * provider's does: it reloads whatever the last save stored. */
-function SectionOverCompany({ start }: { start: boolean | undefined }) {
+function SectionOverCompany({ start, address }: { start: boolean | undefined; address?: string }) {
   const [company, setCompany] = React.useState({
     id: "c1",
     name: "Acme",
     connectedAppsEnabled: start,
+    connectorAddress: address,
   } as Company);
   const refresh = async () => {
     const [last] = companies.update.mock.results.slice(-1);
-    setCompany((await last.value) as Company);
+    const saved = (await last.value) as Company;
+    setCompany({ ...saved, connectorAddress: address });
   };
   return (
     <AuthContext.Provider value={{ company, refresh } as unknown as AuthState}>
@@ -129,6 +131,57 @@ describe("Claude's switch (0057)", () => {
     const notice = screen.getByText(/Integrations need the Supabase backend/);
     const card = screen.getByRole("heading", { name: "Claude" });
     expect(card.compareDocumentPosition(notice)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe("the address people add to Claude (0058)", () => {
+  const ADDRESS = "https://qa.supabase.co/functions/v1/mcp/0123456789abcdef0123456789abcdef";
+  const field = () =>
+    screen.queryByRole<HTMLInputElement>("textbox", { name: "Connector address" });
+  beforeEach(() => {
+    designImport.isConfigured.mockReturnValue(true);
+    companies.update.mockReset();
+    companies.update.mockImplementation(async (id: string, patch: object) => ({
+      id,
+      name: "Acme",
+      ...patch,
+    }));
+  });
+
+  it("shows while people may connect, and only then", async () => {
+    render(<SectionOverCompany start={false} address={ADDRESS} />);
+    expect(field()).toBeNull();
+    const theSwitch = screen.getByRole("switch", { name: "Let people connect Claude" });
+    await userEvent.click(theSwitch);
+    await waitFor(() => expect(field()?.value).toBe(ADDRESS));
+    expect(field()?.readOnly).toBe(true);
+    await userEvent.click(theSwitch);
+    await waitFor(() => expect(field()).toBeNull());
+  });
+
+  it("isn't there for a company without one, on the local backend", () => {
+    render(<SectionOverCompany start />);
+    expect(field()).toBeNull();
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
+  });
+
+  it("copies whole, and says so", async () => {
+    const user = userEvent.setup();
+    render(<SectionOverCompany start address={ADDRESS} />);
+    await user.click(field()!);
+    expect([field()!.selectionStart, field()!.selectionEnd]).toEqual([0, ADDRESS.length]);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(await navigator.clipboard.readText()).toBe(ADDRESS);
+  });
+
+  it("never claims a copy the browser refused", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    render(<SectionOverCompany start address={ADDRESS} />);
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await screen.findByText("Couldn't copy the address.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
   });
 });
 

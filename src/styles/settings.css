@@ -74,8 +74,9 @@
   flex: 0 1 auto;
   min-width: 0;
 }
-/* A notice or a row of fields under Setting rows sits 12 below them. */
+/* A notice or a field under Setting rows sits 12 below them. */
 .ui-settings-card[data-layout="rows"] > .sp-st-notice,
+.ui-settings-card[data-layout="rows"] > .ui-field,
 .ui-settings-card[data-layout="rows"] > .ui-skeleton-lines {
   padding-top: var(--space-12);
 }
@@ -328,6 +329,13 @@
 .sp-st-fresh > .ui-input {
   flex: 1;
   min-width: 0;
+}
+
+/* ── Integrations ── */
+/* The connector address, longer than its field on a narrow screen. Copy and
+   the selection take all of it. */
+.sp-st-address {
+  text-overflow: ellipsis;
 }
 
 /* ── Account ── */

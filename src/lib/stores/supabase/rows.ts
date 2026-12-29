@@ -13,6 +13,8 @@ import type {
 } from "../../types";
 import { BUCKETS, toImageSource } from "../storageRef";
 import { withFontRoles } from "../../brand/fontRoles";
+import { supabaseUrl } from "../../config/supabaseEnv";
+import { connectorAddress } from "../../connectedApps/connectorAddress";
 
 export interface CompanyRow {
   id: string;
@@ -52,7 +54,7 @@ export const toCompany = (r: CompanyRow): Company => ({
   },
   website: r.website ?? undefined,
   connectedAppsEnabled: r.connected_apps_enabled ?? false,
-  connectorCode: r.connector_code,
+  connectorAddress: r.connector_code && connectorAddress(supabaseUrl!, r.connector_code),
 });
 
 export interface BrandKitRow {

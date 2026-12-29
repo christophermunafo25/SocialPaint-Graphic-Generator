@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { TemplateField } from "../../types";
 import {
   COMPANY_COLUMNS,
@@ -10,6 +10,8 @@ import {
   type TemplateFieldRow,
   type TemplateRow,
 } from "./rows";
+
+vi.mock("../../config/supabaseEnv", () => ({ supabaseUrl: "https://qa.supabase.co" }));
 
 /** Field → row → field must be identity for everything the row can carry —
  * the column-by-column mappers are the one place a new property can silently
@@ -247,5 +249,13 @@ describe("company row mapping (migration 0057)", () => {
   it("is a column every company read asks for", () => {
     expect(COMPANY_COLUMNS.split(", ")).toContain("connected_apps_enabled");
     expect(COMPANY_COLUMNS.split(", ")).toContain("connector_code");
+  });
+
+  it("reads the company's own connector address (0058)", () => {
+    const code = "0123456789abcdef0123456789abcdef";
+    expect(toCompany({ ...row, connector_code: code }).connectorAddress).toBe(
+      `https://qa.supabase.co/functions/v1/mcp/${code}`,
+    );
+    expect(toCompany(row).connectorAddress).toBeUndefined();
   });
 });
