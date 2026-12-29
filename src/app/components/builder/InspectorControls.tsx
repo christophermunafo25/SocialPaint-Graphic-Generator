@@ -229,10 +229,10 @@ interface NumericFieldProps {
   onCommit(next: number | undefined): void;
 }
 
-/** The inspector's numeric input. Commit on Enter and blur, revert on
- * Escape, arrows step (shift ×10), and the leading label/icon scrubs the
- * value horizontally, Figma-style. Precision and clamping are enforced on
- * every commit path. */
+/** The inspector's numeric input. What was typed commits on Enter and blur
+ * and reverts on Escape, arrows step (shift ×10), and the leading label/icon
+ * scrubs the value horizontally, Figma-style. Precision and clamping are
+ * enforced on every commit path. */
 export function NumericField({
   label,
   icon,
@@ -253,6 +253,11 @@ export function NumericField({
   const inputRef = useRef<HTMLInputElement>(null);
   /** null = at rest (display the formatted prop value); string = editing. */
   const [draft, setDraft] = useState<string | null>(null);
+  /** Whether the draft was typed. Focus only fills in the number to type
+   * over, and that number can move while the field has the focus: a stack is
+   * measured again when its font lands. Leaving the field must not write the
+   * old one back. */
+  const typed = useRef(false);
   /** Escape sets this before blurring — the blur handler still sees the old
    * draft in its closure, so without the flag it would commit the very value
    * Escape just threw away. */
@@ -280,6 +285,10 @@ export function NumericField({
 
   const commitDraft = () => {
     if (draft === null) return;
+    if (!typed.current) {
+      setDraft(null);
+      return;
+    }
     const trimmed = draft.trim();
     if (trimmed === "" && allowEmpty) {
       onCommit(undefined);
@@ -297,13 +306,11 @@ export function NumericField({
   };
 
   const stepBy = (direction: 1 | -1, big: boolean) => {
-    const base =
-      draft !== null && !Number.isNaN(Number(draft.trim())) && draft.trim() !== ""
-        ? Number(draft.trim())
-        : (value ?? 0);
+    const text = typed.current ? (draft ?? "").trim() : "";
+    const base = text !== "" && !Number.isNaN(Number(text)) ? Number(text) : (value ?? 0);
     const next = clamp(base + direction * step * (big ? 10 : 1));
     onCommit(next);
-    setDraft(format(next));
+    setDraft(null);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -409,10 +416,14 @@ export function NumericField({
         value={shown}
         placeholder={mixed ? "Mixed" : placeholder}
         onFocus={(e) => {
+          typed.current = false;
           setDraft(mixed ? "" : format(value));
           e.target.select();
         }}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => {
+          typed.current = true;
+          setDraft(e.target.value);
+        }}
         onBlur={() => {
           if (cancelling.current) {
             cancelling.current = false;
