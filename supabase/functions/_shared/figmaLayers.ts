@@ -29,8 +29,10 @@ import {
   liftDescends,
   subtreeHasImageFill,
   transformOf,
+  uniformStroke,
   type ImportWarning,
 } from "./extract.ts";
+import { plainBlend, visible } from "./figmaVector.ts";
 
 export type { ImportWarning };
 export { warningStrings } from "./extract.ts";
@@ -50,6 +52,7 @@ export interface Paint {
   /** 2×3 affine (rows [a, c, tx] / [b, d, ty]) mapping the layer's unit
    * square onto normalized image coordinates — present on cropped fills. */
   imageTransform?: number[][];
+  blendMode?: string;
 }
 
 export interface LayerNode {
@@ -191,6 +194,14 @@ export interface DecomposeCtx {
   passedExcluded: Box[];
 }
 
+const newCtx = (root: LayerNode, excludeNodeIds: string[] = []): DecomposeCtx => ({
+  frame: root.absoluteBoundingBox!,
+  excluded: new Set(excludeNodeIds),
+  units: [],
+  warnings: [],
+  passedExcluded: [],
+});
+
 const relBox = (box: Box, frame: { x: number; y: number }): Box => ({
   x: Math.round(box.x - frame.x),
   y: Math.round(box.y - frame.y),
@@ -250,6 +261,16 @@ function warnOfFit(node: LayerNode, fill: Paint, ctx: DecomposeCtx): void {
   if (fill.scaleMode && fill.scaleMode !== "FILL" && fill.scaleMode !== "STRETCH") {
     warn(ctx, node, `image fill uses ${fill.scaleMode} — approximated as cover.`);
   }
+}
+
+function warnOfGlass(node: LayerNode, ctx: DecomposeCtx): void {
+  if (!subtreeHasBackgroundBlur(node)) return;
+  warn(
+    ctx,
+    node,
+    "frosted-glass blur can't be reproduced — the panel renders with its tint only.",
+    "info",
+  );
 }
 
 export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[] {
@@ -412,14 +433,7 @@ export function decompose(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void 
       if (paths.length) unit.pathData = paths.join(" ");
     }
     ctx.units.push(stampOrder(ctx, unit));
-    if (subtreeHasBackgroundBlur(node)) {
-      warn(
-        ctx,
-        node,
-        "frosted-glass blur can't be reproduced — the panel renders with its tint only.",
-        "info",
-      );
-    }
+    warnOfGlass(node, ctx);
     return;
   }
 
@@ -487,6 +501,58 @@ function decomposeLiftedRoot(root: LayerNode, ctx: DecomposeCtx, photoRef?: stri
   for (const unit of ctx.units.slice(under)) unit.afterExcluded ??= 1;
 }
 
+/** Whether a layer paints anything, itself or through what it holds. */
+function paintsAnything(node: LayerNode): boolean {
+  if (node.visible === false || node.opacity === 0) return false;
+  const inks = (paints: Paint[] | undefined) =>
+    visible(paints).some((p) => (p.opacity ?? 1) > 0 && (p.color?.a ?? 1) > 0);
+  return (
+    inks(node.fills) ||
+    ((node.strokeWeight ?? 1) > 0 && inks(node.strokes)) ||
+    (node.children ?? []).some(paintsAnything)
+  );
+}
+
+const BOX_TYPES = new Set(["RECTANGLE", "FRAME", "COMPONENT", "INSTANCE"]);
+const BOX_FILLS = new Set(["SOLID", "GRADIENT_LINEAR", "GRADIENT_RADIAL"]);
+
+/** Whether the boxes fillUnits makes look like the layer: a rectangle that
+ * holds nothing painted, and whose fills and border are ones an element can
+ * have. Frosted glass counts, because Figma's picture of the layer has no
+ * blur either. */
+function drawsAsBoxes(node: LayerNode): boolean {
+  const fills = visible(node.fills);
+  const strokes = visible(node.strokes);
+  return (
+    BOX_TYPES.has(node.type) &&
+    !(node.children ?? []).some(paintsAnything) &&
+    visible(node.effects).every((e) => e.type === "BACKGROUND_BLUR") &&
+    fills.every((f) => BOX_FILLS.has(f.type)) &&
+    strokes.every((s) => s.type === "SOLID") &&
+    (!strokes.length || (uniformStroke(node) && !node.strokeDashes?.length)) &&
+    [...fills, ...strokes].every(plainBlend) &&
+    // A layer fades as one, and two faded boxes show through each other.
+    ((node.opacity ?? 1) >= 1 || fills.length + strokes.length < 2)
+  );
+}
+
+/** A pasted layer no element took any part of. A plain rectangle lands as
+ * the boxes it is painted with, which stay editable. Anything else that
+ * paints lands as Figma's own picture of it, as it would inside a frame. */
+export function decomposeUnclaimed(root: LayerNode): {
+  units: Unit[];
+  warnings: ImportWarning[];
+} {
+  const ctx = newCtx(root);
+  if (drawsAsBoxes(root)) {
+    ctx.units.push(...fillUnits(root, ctx));
+    warnOfGlass(root, ctx);
+  } else if (paintsAnything(root)) {
+    decompose(root, ctx);
+  }
+  return { units: ctx.units, warnings: ctx.warnings };
+}
+
 /** Decompose a full frame: the frame's own background fills first (always
  * background — nothing has painted yet), then children in paint order. A
  * layer pasted on its own is the frame here and may itself have lifted; a
@@ -497,14 +563,7 @@ export function decomposeFrame(
   excludeNodeIds: string[],
   photoRef?: string,
 ): { units: Unit[]; warnings: ImportWarning[] } {
-  const frame = root.absoluteBoundingBox!;
-  const ctx: DecomposeCtx = {
-    frame,
-    excluded: new Set(excludeNodeIds),
-    units: [],
-    warnings: [],
-    passedExcluded: [],
-  };
+  const ctx = newCtx(root, excludeNodeIds);
   if (ctx.excluded.has(root.id)) {
     decomposeLiftedRoot(root, ctx, photoRef);
   } else {

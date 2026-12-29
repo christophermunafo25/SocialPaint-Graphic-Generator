@@ -154,11 +154,32 @@ export function transformPath(d: string, m: Matrix): string | null {
   return out.join("");
 }
 
-const visible = <T extends { visible?: boolean }>(xs: T[] | undefined): T[] =>
+/** The corners of a layer's outline, in the layer's own space. Null when the
+ * outline isn't one closed run of straight lines: a rounded corner draws a
+ * curve. */
+export function cornersOf(node: FigmaNode): Array<{ x: number; y: number }> | null {
+  const [outline, ...rest] = node.fillGeometry ?? [];
+  const path = outline?.path && !rest.length ? transformPath(outline.path, IDENTITY) : null;
+  if (!path || !/^M[^MCQZ]+Z$/.test(path)) return null;
+  const corners = path
+    .slice(1, -1)
+    .split("L")
+    .map((point) => {
+      const [x, y] = point.split(" ").map(Number);
+      return { x, y };
+    });
+  // Figma closes an outline by drawing back to where it started.
+  const first = corners[0];
+  const last = corners[corners.length - 1];
+  if (Math.hypot(last.x - first.x, last.y - first.y) < 0.01) corners.pop();
+  return corners;
+}
+
+export const visible = <T extends { visible?: boolean }>(xs: T[] | undefined): T[] =>
   (xs ?? []).filter((x) => x.visible !== false);
 
-/** Blend modes a path list paints the same as Figma. */
-const plainBlend = (p: { blendMode?: string }) =>
+/** Whether a paint looks the same drawn without its blend mode. */
+export const plainBlend = (p: { blendMode?: string }) =>
   !p.blendMode || p.blendMode === "NORMAL" || p.blendMode === "PASS_THROUGH";
 
 type Paint =

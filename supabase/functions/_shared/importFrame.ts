@@ -11,7 +11,7 @@ import {
   type ImportWarning,
   type SuggestedField,
 } from "./extract.ts";
-import { decomposeFrame, type LayerNode } from "./figmaLayers.ts";
+import { decomposeFrame, decomposeUnclaimed, type LayerNode } from "./figmaLayers.ts";
 import { applyFrameIntent, type CapTrim, type FieldIntent } from "./frameIntent.ts";
 import { proposeStacks, type ImportedLayoutGroup } from "./autoLayout.ts";
 import { logError } from "./http.ts";
@@ -156,16 +156,20 @@ export function importFrame(
     capTrim,
     groups,
     lines,
-    ...(mode === "elements"
-      ? {
-          leftover: decomposeFrame(
-            root as LayerNode,
-            claimedIdsOf(fields, lines),
-            fields.find((f) => f.sourceNodeId === root.id)?.fillImageRef,
-          ),
-        }
-      : {}),
+    ...(mode === "elements" ? { leftover: leftoverOf(root as LayerNode, fields, lines) } : {}),
   };
+}
+
+/** What a pasted layer's elements don't paint. */
+function leftoverOf(
+  root: LayerNode,
+  fields: SuggestedField[],
+  lines: ImportedLine[],
+): ReturnType<typeof decomposeFrame> {
+  const claimed = claimedIdsOf(fields, lines);
+  if (!claimed.length) return decomposeUnclaimed(root);
+  const own = fields.find((f) => f.sourceNodeId === root.id);
+  return decomposeFrame(root, claimed, own?.fillImageRef);
 }
 
 /** Image-fill refs the import needs resolved (/v1/files/{key}/images). */
