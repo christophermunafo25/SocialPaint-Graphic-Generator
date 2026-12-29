@@ -1099,7 +1099,7 @@ function TextFieldBox({
   const effects = readEffects(field.effects);
   const textFilter = filterCss(effects);
   const grain = noiseEffects(effects);
-  const textNoise = noiseLayerCss(grain, { exact: true });
+  const textNoise = noiseLayerCss(grain, { onText: true });
   const textColor = resolveColor(style.colorKey, style.colorHex, brandKit);
   const gradient = style.textGradient?.stops.length ? style.textGradient : null;
   // A gradient, grain, or both, painted as backgrounds clipped to the

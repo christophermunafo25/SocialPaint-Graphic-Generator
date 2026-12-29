@@ -1,8 +1,8 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { FieldEffect, TemplateField } from "@/lib/types";
-import { DEFAULT_FILL_HEX, FieldBoxContent } from "./SchemaRenderer";
+import type { FieldEffect, TemplateField, TemplateSchema } from "@/lib/types";
+import { DEFAULT_FILL_HEX, FieldBoxContent, SchemaRenderer } from "./SchemaRenderer";
 
 /** One pixel. A data URL paints at once, with no fetch. */
 const PHOTO =
@@ -201,5 +201,62 @@ describe("the inner shadow overlay of a rect shape", () => {
     expect(overlay.children).toHaveLength(0);
     expect(overlay.style.overflow).toBe("hidden");
     expect(overlay.style.isolation).toBe("");
+  });
+});
+
+/** A canvas of its own effects and no fields. */
+const canvas = (canvasEffects: FieldEffect[]): TemplateSchema => ({
+  id: "t1",
+  companyId: "c1",
+  name: "Grain",
+  description: "",
+  category: "",
+  tags: [],
+  status: "published",
+  canvasWidth: 1080,
+  canvasHeight: 1080,
+  backgroundUrl: "",
+  fields: [],
+  captionTemplate: "",
+  createdAt: "",
+  updatedAt: "",
+  canvasEffects,
+});
+
+// Safari's export smooths a tile it has to both scale and repeat, which
+// happened to grain on anything wider than its tile. happy-dom paints
+// nothing, so these hold the markup; the `grain-wide` fidelity fixture holds
+// the picture.
+describe("grain painted from a tile stored at the size it's drawn", () => {
+  it.each<[string, (effects: FieldEffect[]) => React.ReactElement]>([
+    [
+      "the canvas",
+      (effects) => (
+        <SchemaRenderer schema={canvas(effects)} values={{}} brandKit={null} instrument={false} />
+      ),
+    ],
+    [
+      "a shape",
+      (effects) => <FieldBoxContent field={rect({ effects })} value={undefined} brandKit={null} />,
+    ],
+    [
+      "a photo",
+      (effects) => <FieldBoxContent field={photo({ effects })} value={PHOTO} brandKit={null} />,
+    ],
+  ])("is on %s", (_name, graphic) => {
+    for (const [size, px] of [
+      [0.5, "64px"],
+      [2, "256px"],
+    ] as const) {
+      const effects: FieldEffect[] = [{ type: "noise", color: DEFAULT_FILL_HEX, size, density: 1 }];
+      const { container } = render(graphic(effects));
+      const tiles = [...container.querySelectorAll<HTMLElement>("*")]
+        .map(({ style }) => style)
+        .filter((style) => style.backgroundImage.startsWith("url("));
+      expect(tiles).toHaveLength(1);
+      const [{ backgroundImage, backgroundSize }] = tiles;
+      const png = Buffer.from(backgroundImage.slice(backgroundImage.indexOf(",") + 1), "base64");
+      expect([`${png.readUInt32BE(16)}px`, backgroundSize]).toEqual([px, px]);
+    }
   });
 });

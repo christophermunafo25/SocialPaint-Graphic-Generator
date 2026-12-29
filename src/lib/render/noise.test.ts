@@ -81,10 +81,9 @@ describe("noiseLayerCss", () => {
     const fine = { color: "#FFFFFF1A", density: 1, size: 0.5, seed: 1 };
     const coarse = { color: "#00000033", density: 0.5, size: 2, seed: 2 };
     const css = noiseLayerCss([fine, coarse])!;
-    const urls = String(css.backgroundImage).split(", ");
-    expect(urls).toHaveLength(2);
-    expect(urls[0]).toContain(noiseTileDataUrl(coarse));
-    expect(urls[1]).toContain(noiseTileDataUrl(fine));
+    const alone = (layer: typeof fine) => noiseLayerCss([layer])!.backgroundImage;
+    expect(alone(fine)).not.toBe(alone(coarse));
+    expect(css.backgroundImage).toBe(`${alone(coarse)}, ${alone(fine)}`);
     expect(css.backgroundSize).toBe(`${NOISE_TILE_CELLS * 2}px, ${NOISE_TILE_CELLS * 0.5}px`);
     expect(css.imageRendering).toBe("pixelated");
   });
@@ -99,14 +98,15 @@ describe("noiseLayerCss", () => {
   });
 });
 
-describe("noiseLayerCss exact", () => {
+// Safari's export smooths a tile it has to both scale and repeat.
+describe("the tile noiseLayerCss paints", () => {
   const spec = { color: "#17FF7E99", density: 0.9, seed: 3 };
   const { data } = noiseTile(spec);
   const grain = (cell: number) => [...data.subarray(cell * 4, cell * 4 + 4)].join();
 
   /** The tile's px a side, how large it is drawn, and each px's RGBA. */
-  function tileOf(size: number) {
-    const css = noiseLayerCss([{ ...spec, size }], { exact: true })!;
+  function tileOf(size: number, options?: { onText: boolean }) {
+    const css = noiseLayerCss([{ ...spec, size }], options)!;
     const url = String(css.backgroundImage);
     const png = Buffer.from(url.slice(url.indexOf(",") + 1, -2), "base64");
     const side = png.readUInt32BE(16);
@@ -123,10 +123,13 @@ describe("noiseLayerCss exact", () => {
     return { side, drawn: parseFloat(String(css.backgroundSize)), at };
   }
 
-  it.each([0.5, 0.7, 1, 1.5, 2.22, 3, 5, 8, 12.5, 16])(
-    "leaves nothing to scale at %d px a grain, in an image WebKit decodes at once",
-    (size) => {
-      const { side, drawn } = tileOf(size);
+  const ANYWHERE = [0.5, 0.7, 1, 1.5, 2, 2.22, 2.5, 3].map((size) => ({ size, onText: false }));
+  const ON_TEXT = [2.5, 5, 8, 12.5, 16].map((size) => ({ size, onText: true }));
+
+  it.each([...ANYWHERE, ...ON_TEXT])(
+    "leaves nothing to scale at $size px a grain, in an image WebKit decodes at once (on text: $onText)",
+    ({ size, onText }) => {
+      const { side, drawn } = tileOf(size, { onText });
       expect(side).toBe(drawn);
       expect(side * side * 4).toBeLessThanOrEqual(500 * 1024);
       // Whole cells, each `size` px, or the tile would not repeat evenly.
@@ -135,8 +138,15 @@ describe("noiseLayerCss exact", () => {
     },
   );
 
-  it.each([1, 2, 5, 16])("holds the tile's own grains from its corner, %d px each", (size) => {
-    const { side, at } = tileOf(size);
+  it.each(ANYWHERE)(
+    "repeats about as late as all its cells do, at $size px a grain",
+    ({ size }) => {
+      expect(tileOf(size).drawn).toBeGreaterThan(NOISE_TILE_CELLS * size * 0.9);
+    },
+  );
+
+  it.each([1, 2, 3, 5, 16])("holds the tile's own grains from its corner, %d px each", (size) => {
+    const { side, at } = tileOf(size, { onText: true });
     let wrong = 0;
     for (let y = 0; y < side; y++) {
       for (let x = 0; x < side; x++) {
@@ -154,10 +164,9 @@ describe("noiseLayerCss exact", () => {
   });
 
   it.each([{ color: "#FF2E6399" }, { density: 0.5 }, { seed: 4 }])(
-    "makes a tile of its own for grain that differs in %o",
+    "is its own for grain that differs in %o",
     (over) => {
-      const tile = (o = {}) =>
-        noiseLayerCss([{ ...spec, ...o, size: 2 }], { exact: true })!.backgroundImage;
+      const tile = (o = {}) => noiseLayerCss([{ ...spec, ...o, size: 2 }])!.backgroundImage;
       expect(tile(over)).not.toBe(tile());
     },
   );
@@ -170,8 +179,15 @@ describe("noiseLayerCss exact", () => {
     },
   );
 
-  it("keeps the plain tile over 16 px, where the exact one would hold few grains", () => {
-    const layers = [{ ...spec, size: 17 }];
-    expect(noiseLayerCss(layers, { exact: true })).toEqual(noiseLayerCss(layers));
-  });
+  it.each([
+    { size: 3.1, onText: false },
+    { size: 17, onText: true },
+  ])(
+    "is the plain one at $size px a grain, where an exact one would hold too few (on text: $onText)",
+    ({ size, onText }) => {
+      const css = noiseLayerCss([{ ...spec, size }], { onText })!;
+      expect(css.backgroundImage).toBe(`url("${noiseTileDataUrl(spec)}")`);
+      expect(css.backgroundSize).toBe(`${NOISE_TILE_CELLS * size}px`);
+    },
+  );
 });

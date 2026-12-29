@@ -99,9 +99,19 @@ export function noiseTileDataUrl(spec: NoiseTileSpec): string {
  * (snapshotDecoding.ts). */
 const MAX_EXACT_PX = 350;
 
-/** Coarser grain needs no exact tile. Its 128 cells measure over 2,048 px,
- * where WebKit draws a tile's repeats one at a time, each of them sharp. */
-const MAX_EXACT_GRAIN = 16;
+/** The coarsest grain that gets an exact tile on a box, a photo or the
+ * canvas. The tile holds 116 of the 128 cells a side there, so it repeats
+ * about where it always has. Coarser, it holds fewer, and across a large
+ * flat area the repeat starts to show at 4 px and is plain at 8. That grain
+ * keeps the plain tile, which Safari's export still smooths where the area
+ * is wider than the tile. */
+const MAX_EXACT_GRAIN = 3;
+
+/** The coarsest on text, whose letters show too little of a tile for its
+ * repeat to be seen. Coarser grain needs none. Its 128 cells measure over
+ * 2,048 px, where WebKit draws a tile's repeats one at a time, each of them
+ * sharp. */
+const MAX_EXACT_GRAIN_ON_TEXT = 16;
 
 /** Finer grain gets this size's tile, 64 px a side. An export has no grain
  * finer than 1 px, and a tile of a few px repeats as a weave. Resizing a
@@ -135,18 +145,21 @@ function exactTile(spec: NoiseTileSpec & { size: number }): { url: string; side:
  * effects bottom to top). Each tile cell is `size` px, drawn with hard
  * edges so a grain stays a grain. Undefined with no layers.
  *
- * `exact` leaves the browser no tile to scale. Safari's export smooths one
- * it has to both scale and repeat, hard edges asked for or not. Grain finer
- * than 1 px gets the whole px it has in the export, on a dense screen too. */
+ * An exact tile leaves the browser nothing to scale. Safari's export smooths
+ * a tile it has to both scale and repeat, hard edges asked for or not. Grain
+ * finer than 1 px gets the whole px it has in the export, on a dense screen
+ * too. `onText` is for grain clipped to letters, which gets exact tiles at
+ * coarser sizes. */
 export function noiseLayerCss(
   layers: ReadonlyArray<NoiseTileSpec & { size: number }>,
-  { exact = false } = {},
+  { onText = false } = {},
 ): React.CSSProperties | undefined {
   if (!layers.length) return undefined;
+  const maxExact = onText ? MAX_EXACT_GRAIN_ON_TEXT : MAX_EXACT_GRAIN;
   const tiles = [...layers]
     .reverse()
     .map((l) =>
-      exact && l.size <= MAX_EXACT_GRAIN
+      l.size <= maxExact
         ? exactTile(l)
         : { url: noiseTileDataUrl(l), side: Math.round(NOISE_TILE_CELLS * l.size * 100) / 100 },
     );
