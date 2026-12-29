@@ -27,7 +27,6 @@ import {
   cornerRadiusOf,
   isRasterLeaf,
   liftDescends,
-  pillContainer,
   transformOf,
   type ImportWarning,
 } from "./extract.ts";
@@ -446,8 +445,31 @@ function descendChildren(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void {
   }
 }
 
+/** What is left of a pasted layer that lifted as an element. The element
+ * paints the layer itself, so its own paint must not come through again. What
+ * can is the layers inside it, when the walk descended, and what a photo's
+ * element doesn't carry: that is one image fill, so the layer's other fills
+ * and its border come through under and over it, in Figma's order. Nothing is
+ * clipped to the layer, because these pieces land as elements and an element
+ * can't be clipped. */
+function decomposeLiftedRoot(root: LayerNode, ctx: DecomposeCtx): void {
+  const descends = liftDescends(root);
+  const fills = root.fills ?? [];
+  const photo = descends
+    ? fills.findIndex((f) => f.type === "IMAGE" && f.visible !== false && Boolean(f.imageRef))
+    : -1;
+  if (photo > 0) {
+    ctx.units.push(...fillUnits({ ...root, fills: fills.slice(0, photo), strokes: [] }, ctx));
+  }
+  ctx.passedExcluded.push(relBox(root.absoluteBoundingBox!, ctx.frame));
+  if (photo >= 0) ctx.units.push(...fillUnits({ ...root, fills: fills.slice(photo + 1) }, ctx));
+  if (descends) descendChildren(root, ctx);
+}
+
 /** Decompose a full frame: the frame's own background fills first (always
- * background — nothing has painted yet), then children in paint order. */
+ * background — nothing has painted yet), then children in paint order. A
+ * layer pasted on its own is the frame here and may itself have lifted; a
+ * template's frame never does. */
 export function decomposeFrame(
   root: LayerNode,
   excludeNodeIds: string[],
@@ -460,10 +482,12 @@ export function decomposeFrame(
     warnings: [],
     passedExcluded: [],
   };
-  // A pasted pill is one field: its fill, its outline and its text.
-  if (ctx.excluded.has(root.id) && pillContainer(root)) return { units: [], warnings: [] };
-  ctx.units.push(...fillUnits(root, ctx));
-  descendChildren(root, ctx, undefined);
+  if (ctx.excluded.has(root.id)) {
+    decomposeLiftedRoot(root, ctx);
+  } else {
+    ctx.units.push(...fillUnits(root, ctx));
+    descendChildren(root, ctx, undefined);
+  }
   return { units: ctx.units, warnings: ctx.warnings };
 }
 

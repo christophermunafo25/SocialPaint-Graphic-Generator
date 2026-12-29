@@ -172,9 +172,7 @@ export const renderIdsOf = (
 
 /** Every layer a pasted layer's fields paint themselves, which its
  * decomposition into pieces leaves out: each field's own layer, and every
- * layer under a joined line's row. The decomposition reads the pasted root's
- * own claim only when it is a pill, so a pasted row's layers are claimed one
- * by one. */
+ * layer under a joined line's row. */
 export const claimedIdsOf = (fields: SuggestedField[], lines: ImportedLine[]): string[] => [
   ...fields.map((f) => f.sourceNodeId),
   ...lines.flatMap((l) => l.nodeIds),
