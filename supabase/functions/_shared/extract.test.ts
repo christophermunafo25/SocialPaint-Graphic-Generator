@@ -534,6 +534,13 @@ describe("polygons and stars", () => {
     expect(run({ ...triangle, ...mirrored }).out[0].rotation).toBeUndefined();
   });
 
+  it("takes a polygon with no turn or size of its own as it lies", () => {
+    const { relativeTransform: _t, size: _s, ...plain } = triangle;
+    expect(run(plain).out).toEqual(
+      run(triangle).out.map((f) => ({ ...f, id: expect.any(String) })),
+    );
+  });
+
   it("turns a triangle with its layer, and one flipped upside down all the way", () => {
     const turned = run({
       ...triangle,
@@ -566,6 +573,16 @@ describe("polygons and stars", () => {
     const [faded] = run({ ...star, ...gradient }).out;
     expect(faded).toMatchObject(place);
     expect(faded.textGradient?.stops).toHaveLength(2);
+  });
+
+  it("lifts a star that is stretched", () => {
+    const wide = shape(
+      "STAR",
+      200,
+      100,
+      "M100 0L122.4514 34.5492L195.1057 34.5492L136.3271 55.9017L158.7785 90.4508L100 69.0983L41.2215 90.4508L63.6729 55.9017L4.8943 34.5492L77.5486 34.5492L100 0Z",
+    );
+    expect(run(wide).out).toMatchObject([{ shape: "star", x: 0, y: 0, width: 200, height: 100 }]);
   });
 
   it.each<[string, FigmaNode]>([
@@ -605,10 +622,20 @@ describe("polygons and stars", () => {
         "M7.5 0L9.95973 4.11447L14.6329 5.18237L11.4799 8.79316L11.9084 13.5676L7.5 11.6847L3.09161 13.5676L3.52007 8.79316L0.367076 5.18237L5.04027 4.11447L7.5 0Z",
       ),
     ],
+    [
+      "a star a little less deep than a new one",
+      shape(
+        "STAR",
+        100,
+        100,
+        "M50 0L61.7557 33.8197L97.5528 34.5492L69.0211 56.1803L79.3893 90.4508L50 70L20.6107 90.4508L30.9789 56.1803L2.4472 34.5492L38.2443 33.8197L50 0Z",
+      ),
+    ],
     ["a polygon that came without its outline", shape("REGULAR_POLYGON", 64, 58)],
     // Figma runs the gradient over the whole layer, and a field over the
-    // triangle alone. A field has no flip for it either.
+    // triangle alone.
     ["a triangle with a gradient", { ...triangle, ...gradient }],
+    // The import has no way to say the gradient is flipped.
     ["a flipped star with a gradient", { ...star, ...gradient, ...mirrored }],
   ])("leaves %s to Figma's own render", (_, node) => {
     expect(run(node).out).toEqual([]);

@@ -26,6 +26,10 @@ const ANGULAR = {
   ],
 };
 const FADE = { ...ANGULAR, type: "GRADIENT_LINEAR" };
+const FADED = [
+  { position: 0, color: "rgba(255, 0, 0, 1.000)" },
+  { position: 1, color: "rgba(0, 0, 255, 1.000)" },
+];
 const SHADOW = { type: "DROP_SHADOW", radius: 8, color: { r: 0, g: 0, b: 0, a: 0.5 } };
 
 type Box = [x: number, y: number, width: number, height: number];
@@ -252,7 +256,19 @@ describe("a pasted layer no element can hold", () => {
     layer("RECTANGLE", name, [0, 0, 200, 100], props);
   const circle = (name: string, props: Partial<FigmaNode>) =>
     layer("ELLIPSE", name, [0, 0, 100, 100], props);
-  const ring = () => circle("Ring", { strokes: [RED], strokeWeight: 8, ...inks(-8, -8, 116, 116) });
+  const ring = (x = 0, y = 0) =>
+    layer("ELLIPSE", "Ring", [x, y, 100, 100], {
+      strokes: [RED],
+      strokeWeight: 8,
+      ...inks(x - 8, y - 8, 116, 116),
+    });
+  const group = (children: FigmaNode[], props: Partial<FigmaNode> = {}) =>
+    layer("GROUP", "Badge", [0, 0, 100, 100], { children, ...props });
+  /** Two fills, so it is no element, and room for a ring in the middle. */
+  const panel = (children: FigmaNode[], props: Partial<FigmaNode> = {}) =>
+    layer("FRAME", "Panel", [0, 0, 200, 200], { fills: [NAVY, FADE], children, ...props });
+  const GLASS = { type: "BACKGROUND_BLUR", radius: 20 };
+  const MULTIPLY = { blendMode: "MULTIPLY" };
 
   it.each<[string, FigmaNode]>([
     ["a circle with only a border", ring()],
@@ -282,10 +298,7 @@ describe("a pasted layer no element can hold", () => {
       }),
     ],
     ["a rectangle with an angular gradient", square("Cone", { fills: [ANGULAR] })],
-    [
-      "a rectangle with a blended fill",
-      square("Tint", { fills: [NAVY, { ...RED, blendMode: "MULTIPLY" }] }),
-    ],
+    ["a rectangle with a blended fill", square("Tint", { fills: [NAVY, { ...RED, ...MULTIPLY }] })],
     [
       "a rectangle that fades two fills as one",
       square("Faded", { fills: [NAVY, RED], opacity: 0.5 }),
@@ -294,7 +307,8 @@ describe("a pasted layer no element can hold", () => {
       "a rectangle with a border on one side",
       square("Underline", {
         strokes: [RED],
-        strokeWeight: 4,
+        // Figma's own answer for one.
+        strokeWeight: 0,
         individualStrokeWeights: { top: 0, right: 0, bottom: 4, left: 0 },
       }),
     ],
@@ -314,14 +328,57 @@ describe("a pasted layer no element can hold", () => {
       }),
     ],
     [
-      "a group cut to a mask",
-      layer("GROUP", "Badge", [0, 0, 100, 100], {
-        children: [circle("Mask", { isMask: true, fills: [RED] }), ring()],
+      "an instance with a photo that is fitted in it",
+      layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [{ ...PHOTO, scaleMode: "FIT" }] }),
+    ],
+    ["a group cut to a mask", group([circle("Mask", { isMask: true, fills: [RED] }), ring()])],
+    ["a faded group", group([ring()], { opacity: 0.5 })],
+    [
+      "a group with glass in it",
+      group([ring(), square("Pane", { fills: [NAVY], effects: [GLASS] })]),
+    ],
+    ["a group with a blended layer", group([{ ...ring(), ...MULTIPLY }])],
+    [
+      "a group with a blended border",
+      group([circle("Ring", { strokes: [{ ...RED, ...MULTIPLY }] })]),
+    ],
+    [
+      "a group with a blended fill deeper in it",
+      group([group([circle("Dot", { fills: [NAVY, { ...RED, ...MULTIPLY }] })]), ring(100)]),
+    ],
+    [
+      "a panel with a ring in its rounded corner",
+      panel([ring(10, 10)], { clipsContent: true, cornerRadius: 40 }),
+    ],
+    [
+      "a panel with a ring under its border on the left",
+      panel([ring(10, 50)], { strokes: [RED], strokeWeight: 8 }),
+    ],
+    [
+      "a panel with a ring under its border at the top",
+      panel([ring(50, 10)], { strokes: [RED], strokeWeight: 8 }),
+    ],
+    [
+      "a panel with a ring under its border on the right",
+      panel([ring(90, 50)], { strokes: [RED], strokeWeight: 8 }),
+    ],
+    [
+      "a panel with a dot under its border at the bottom",
+      panel([layer("ELLIPSE", "Dot", [50, 100, 100, 100], { fills: [NAVY, RED] })], {
+        strokes: [RED],
+        strokeWeight: 8,
       }),
     ],
     [
-      "a panel that holds nothing but a ring",
-      layer("FRAME", "Panel", [0, 0, 200, 150], { fills: [NAVY, FADE], children: [ring()] }),
+      "a turned panel that clips",
+      panel([ring(50, 50)], {
+        clipsContent: true,
+        size: { x: 141.42, y: 141.42 },
+        relativeTransform: [
+          [0.7071, -0.7071, 100],
+          [0.7071, 0.7071, 0],
+        ],
+      }),
     ],
     [
       "a component with a shadow of its own",
@@ -349,7 +406,78 @@ describe("a pasted layer no element can hold", () => {
     expect(units).toMatchObject([picture]);
   });
 
-  it.each<[string, FigmaNode, Array<Partial<TemplateField>>]>([
+  it.each<[string, FigmaNode, string[]]>([
+    ["a panel with a ring on it", panel([ring()]), ["shape Panel", "shape Panel", "image Ring"]],
+    [
+      "a rounded panel that clips, with a ring clear of its corners",
+      panel([ring(30, 30)], {
+        clipsContent: true,
+        cornerRadius: 40,
+        strokes: [RED],
+        strokeWeight: 1,
+      }),
+      ["shape Panel", "shape Panel", "shape Panel", "image Ring"],
+    ],
+    // What Figma says a layer paints, and its picture, stop at the frame.
+    [
+      "a panel that cuts a ring off at its edge",
+      panel([{ ...ring(-20, 50), ...inks(0, 42, 88, 116) }], { clipsContent: true }),
+      ["shape Panel", "shape Panel", "image Ring"],
+    ],
+    [
+      "a panel with a ring past its edge and one nobody can see",
+      panel([ring(150, 50), { ...ring(300, 50), absoluteRenderBounds: null }]),
+      ["shape Panel", "shape Panel", "image Ring"],
+    ],
+    [
+      "a rounded panel with a ring in its corner, and no clip",
+      panel([ring()], { cornerRadius: 40 }),
+      ["shape Panel", "shape Panel", "image Ring"],
+    ],
+    [
+      "a panel with a hidden ring under its border",
+      panel([ring(50, 50), { ...ring(), visible: false }], { strokes: [RED], strokeWeight: 8 }),
+      ["shape Panel", "shape Panel", "shape Panel", "image Ring"],
+    ],
+    [
+      "an outlined frame with a ring in it",
+      panel([ring(50, 50)], { fills: [], strokes: [RED], strokeWeight: 8 }),
+      ["shape Panel", "image Ring"],
+    ],
+    [
+      "an instance with a photo and a ring",
+      layer("INSTANCE", "Avatar", [0, 0, 200, 200], { fills: [PHOTO], children: [ring(50, 50)] }),
+      ["image Avatar", "image Ring"],
+    ],
+    [
+      "a section with a ring in it",
+      layer("SECTION", "Section", [0, 0, 200, 200], { fills: [NAVY], children: [ring()] }),
+      ["shape Section", "image Ring"],
+    ],
+    [
+      "a set of components",
+      layer("COMPONENT_SET", "Set", [0, 0, 200, 200], { children: [ring(), ring(100)] }),
+      ["image Ring", "image Ring"],
+    ],
+    ["a group of two rings", group([ring(), ring(100)]), ["image Ring", "image Ring"]],
+    [
+      "a group with a widget in it",
+      group([layer("WIDGET", "Timer", [0, 0, 100, 100], {})]),
+      ["image Timer"],
+    ],
+  ])("lands %s in pieces", (_, pasted, pieces) => {
+    expect(names(land(pasted))).toEqual(pieces);
+  });
+
+  it("keeps an instance's own photo, with its corners", () => {
+    const [photo] = land(
+      layer("INSTANCE", "Avatar", [0, 0, 100, 100], { fills: [PHOTO], cornerRadius: 50 }),
+    );
+    const cornerRadius = { tl: 50, tr: 50, br: 50, bl: 50 };
+    expect(photo).toMatchObject({ staticValue: "imageref:photo", cornerRadius });
+  });
+
+  it.each<[string, FigmaNode, object[]]>([
     [
       "a rectangle with only a border",
       square("Box", { strokes: [RED], strokeWeight: 4, strokeAlign: "INSIDE" }),
@@ -359,6 +487,23 @@ describe("a pasted layer no element can hold", () => {
       "a rectangle with two fills",
       square("Box", { fills: [NAVY, solid(1, 0, 0, 0.4)] }),
       [{ colorHex: "#000066" }, { colorHex: "#FF0000", opacity: 40 }],
+    ],
+    [
+      "a component with a gradient over a fill",
+      layer("COMPONENT", "Box", [0, 0, 200, 100], { fills: [NAVY, FADE] }),
+      [{ colorHex: "#000066" }, { textGradient: { stops: FADED } }],
+    ],
+    [
+      "an instance with a radial gradient over a fill",
+      layer("INSTANCE", "Box", [0, 0, 200, 100], {
+        fills: [NAVY, { ...FADE, type: "GRADIENT_RADIAL" }],
+      }),
+      [{ colorHex: "#000066" }, { textGradient: { kind: "radial", stops: FADED } }],
+    ],
+    [
+      "a rectangle with a gradient border of no width",
+      square("Box", { fills: [NAVY, RED], strokes: [FADE], strokeWeight: 0 }),
+      [{ colorHex: "#000066" }, { colorHex: "#FF0000" }],
     ],
     [
       "an empty frame with a border",
@@ -374,7 +519,7 @@ describe("a pasted layer no element can hold", () => {
       "a pane of glass",
       square("Box", {
         fills: [solid(1, 1, 1, 0.2)],
-        effects: [{ type: "BACKGROUND_BLUR", radius: 20 }],
+        effects: [GLASS],
       }),
       [{ colorHex: "#FFFFFF", opacity: 20 }],
     ],
@@ -384,17 +529,27 @@ describe("a pasted layer no element can hold", () => {
   });
 
   it("says a pane of glass loses its blur", () => {
-    const glass = { effects: [{ type: "BACKGROUND_BLUR", radius: 20 }] };
+    const glass = { fills: [NAVY], effects: [GLASS] };
     const said = "frosted-glass blur can't be reproduced — the panel renders with its tint only.";
-    expect(importOf(square("Box", { fills: [NAVY], ...glass })).said).toEqual([said]);
-    expect(importOf(circle("Dot", { fills: [NAVY], ...glass })).said).toEqual([said]);
+    expect(importOf(square("Box", glass)).said).toEqual([said]);
+    expect(importOf(circle("Dot", glass)).said).toEqual([said]);
+  });
+
+  it("says nothing of a border that has no width", () => {
+    const box = square("Box", { fills: [NAVY, RED], strokes: [FADE], strokeWeight: 0 });
+    expect(importOf(box).said).toEqual([]);
   });
 
   it("lands nothing for a layer that paints nothing", () => {
     const slot = layer("FRAME", "Slot", [20, 20, 40, 40], { fills: [{ ...RED, visible: false }] });
     expect(land(card([], { fills: [] }))).toEqual([]);
     expect(land(card([slot], { fills: [] }))).toEqual([]);
-    expect(land(layer("GROUP", "Group", [0, 0, 100, 100], { children: [slot] }))).toEqual([]);
+    expect(land(group([slot]))).toEqual([]);
+    const clear = { ...RED, opacity: 0 };
+    const seeThrough = { type: "SOLID", color: { r: 1, g: 0, b: 0, a: 0 } };
+    expect(land(circle("Dot", { fills: [clear, seeThrough] }))).toEqual([]);
+    expect(land(circle("Dot", { strokes: [RED], strokeWeight: 0 }))).toEqual([]);
+    expect(land(group([{ ...ring(), opacity: 0 }]))).toEqual([]);
   });
 
   it("keeps a card's fills as boxes of their own when a layer in it became an element", () => {

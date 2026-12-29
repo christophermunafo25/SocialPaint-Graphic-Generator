@@ -61,6 +61,7 @@ export interface LayerNode {
   type: string;
   visible?: boolean;
   opacity?: number;
+  blendMode?: string;
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
   /** The box the node actually PAINTS into — effects included. Figma's
    * image renders cover THIS box, not the layout box: a drop shadow makes
@@ -501,33 +502,56 @@ function decomposeLiftedRoot(root: LayerNode, ctx: DecomposeCtx, photoRef?: stri
   for (const unit of ctx.units.slice(under)) unit.afterExcluded ??= 1;
 }
 
-/** Whether a layer paints anything, itself or through what it holds. */
+/** How wide a layer's border is at its widest. Figma can send a weight of 0
+ * next to the sides that have one. */
+function borderWeight(node: LayerNode): number {
+  if (!visible(node.strokes).length) return 0;
+  const sides = node.individualStrokeWeights;
+  return sides
+    ? Math.max(sides.top, sides.right, sides.bottom, sides.left)
+    : (node.strokeWeight ?? 1);
+}
+
+/** Whether a layer paints anything, itself or through what it holds. A widget
+ * doesn't say what it paints. */
 function paintsAnything(node: LayerNode): boolean {
   if (node.visible === false || node.opacity === 0) return false;
   const inks = (paints: Paint[] | undefined) =>
     visible(paints).some((p) => (p.opacity ?? 1) > 0 && (p.color?.a ?? 1) > 0);
   return (
+    node.type === "WIDGET" ||
     inks(node.fills) ||
-    ((node.strokeWeight ?? 1) > 0 && inks(node.strokes)) ||
+    (borderWeight(node) > 0 && inks(node.strokes)) ||
     (node.children ?? []).some(paintsAnything)
   );
 }
 
-const BOX_TYPES = new Set(["RECTANGLE", "FRAME", "COMPONENT", "INSTANCE"]);
+/** Whether a layer, or one inside it, blends with what is under it. */
+const blends = (node: LayerNode): boolean =>
+  ![node, ...visible(node.fills), ...visible(node.strokes)].every(plainBlend) ||
+  (node.children ?? []).some(blends);
+
+const BOX_TYPES = new Set([
+  "RECTANGLE",
+  "FRAME",
+  "GROUP",
+  "SECTION",
+  "COMPONENT",
+  "COMPONENT_SET",
+  "INSTANCE",
+]);
 const BOX_FILLS = new Set(["SOLID", "GRADIENT_LINEAR", "GRADIENT_RADIAL"]);
 
-/** Whether the boxes fillUnits makes look like the layer: a rectangle that
- * holds nothing painted, and whose fills and border are ones an element can
- * have. Frosted glass counts, because Figma's picture of the layer has no
- * blur either. */
-function drawsAsBoxes(node: LayerNode): boolean {
+/** Whether the boxes fillUnits makes look like what a layer paints itself: a
+ * rectangle, with fills and a border an element can have. Frosted glass
+ * counts, because Figma's picture of the layer has no blur either. */
+function paintsAsBoxes(node: LayerNode): boolean {
   const fills = visible(node.fills);
-  const strokes = visible(node.strokes);
+  const strokes = borderWeight(node) > 0 ? visible(node.strokes) : [];
   return (
     BOX_TYPES.has(node.type) &&
-    !(node.children ?? []).some(paintsAnything) &&
     visible(node.effects).every((e) => e.type === "BACKGROUND_BLUR") &&
-    fills.every((f) => BOX_FILLS.has(f.type)) &&
+    fills.every((f) => BOX_FILLS.has(f.type) || (f.type === "IMAGE" && f.scaleMode === "FILL")) &&
     strokes.every((s) => s.type === "SOLID") &&
     (!strokes.length || (uniformStroke(node) && !node.strokeDashes?.length)) &&
     [...fills, ...strokes].every(plainBlend) &&
@@ -536,17 +560,52 @@ function drawsAsBoxes(node: LayerNode): boolean {
   );
 }
 
-/** A pasted layer no element took any part of. A plain rectangle lands as
- * the boxes it is painted with, which stay editable. Anything else that
- * paints lands as Figma's own picture of it, as it would inside a frame. */
+/** Whether the layers in a container look the same as pictures of their own on
+ * top of its boxes. Figma trims a layer's picture to the frame that clips it and
+ * leaves out the rest: the fade, mask and rounded corners around the layer, the
+ * border drawn over it, and whatever it blends with. */
+function comesApart(node: LayerNode, inside: LayerNode[]): boolean {
+  if (!inside.length) return true;
+  if ((node.opacity ?? 1) < 1 || visible(node.children).some((c) => c.isMask)) return false;
+  if (inside.some((c) => blends(c) || subtreeHasBackgroundBlur(c))) return false;
+  const border = borderWeight(node);
+  if (!node.clipsContent && !border) return true;
+  if (transformOf(node).rotation !== undefined) return false;
+  // How far in a layer has to stay to be clear of the border and the corners.
+  const radius = Math.max(0, ...Object.values(cornerRadiusOf(node) ?? {}));
+  const rim = border + radius * (1 - Math.SQRT1_2) - 0.5;
+  const box = node.absoluteBoundingBox!;
+  return inside.every((c) => {
+    const b = c.absoluteRenderBounds ?? c.absoluteBoundingBox!;
+    return (
+      b.x >= box.x + rim &&
+      b.y >= box.y + rim &&
+      b.x + b.width <= box.x + box.width - rim &&
+      b.y + b.height <= box.y + box.height - rim
+    );
+  });
+}
+
+/** A pasted layer no element took any part of. A rectangle lands as the boxes
+ * it is painted with, which stay editable, and each layer in it as Figma's
+ * picture of that layer. Where those would look different, it all lands as
+ * one picture, as it would inside a frame. */
 export function decomposeUnclaimed(root: LayerNode): {
   units: Unit[];
   warnings: ImportWarning[];
 } {
   const ctx = newCtx(root);
-  if (drawsAsBoxes(root)) {
-    ctx.units.push(...fillUnits(root, ctx));
-    warnOfGlass(root, ctx);
+  // Figma gives no painted area to a layer nobody can see, such as one its frame
+  // cuts off whole.
+  const inside = (root.children ?? []).filter(
+    (c) => c.absoluteRenderBounds !== null && paintsAnything(c),
+  );
+  if (paintsAsBoxes(root) && comesApart(root, inside)) {
+    const strokes = borderWeight(root) > 0 ? root.strokes : [];
+    const own = { ...root, strokes, children: inside };
+    ctx.units.push(...fillUnits(own, ctx));
+    warnOfGlass(own, ctx);
+    descendChildren(own, ctx);
   } else if (paintsAnything(root)) {
     decompose(root, ctx);
   }
