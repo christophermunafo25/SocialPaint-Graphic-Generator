@@ -7,6 +7,7 @@
 import {
   hugsWidth,
   slug,
+  splitsForSize,
   type FigmaNode,
   type ImportWarning,
   type SuggestedField,
@@ -46,10 +47,14 @@ export interface CapTrim {
   band?: "down" | "up";
 }
 
+/** The boxes of texts that landed apart from them, by the text's field id. */
+export type TextBoxes = ReadonlyMap<string, SuggestedField>;
+
 export interface FrameIntent {
   intents: FieldIntent[];
   parse: ParseReport;
   capTrim: CapTrim[];
+  boxes: TextBoxes;
 }
 
 interface Indexed {
@@ -181,6 +186,31 @@ function applyDeclared(field: SuggestedField, d: DeclaredIntent): string[] {
   return ignored;
 }
 
+/** The texts that would be pills but for the size of their boxes, with the
+ * box each came out of. */
+function textBoxes(fields: SuggestedField[], byId: Map<string, Indexed>): TextBoxes {
+  const byNode = new Map(fields.map((f) => [f.sourceNodeId, f]));
+  const boxes = new Map<string, SuggestedField>();
+  for (const box of fields) {
+    const node = byId.get(box.sourceNodeId)?.node;
+    if (!node || !splitsForSize(node)) continue;
+    const text = byNode.get(visibleKids(node)[0].id);
+    if (text) boxes.set(text.id, box);
+  }
+  return boxes;
+}
+
+/** Top to bottom, then left to right. A text that landed apart from its box
+ * reads from the box's corner, as a pill does: in a row of both, the words
+ * alone sit lower than the pills beside them. */
+export const inReadingOrder =
+  (boxes: TextBoxes) =>
+  (a: SuggestedField, b: SuggestedField): number => {
+    const from = boxes.get(a.id) ?? a;
+    const to = boxes.get(b.id) ?? b;
+    return from.y - to.y || from.x - to.x;
+  };
+
 /** Labels from roles. A role used once reads as itself ("Headline"); a role
  * used several times is numbered in reading order, top to bottom then left
  * to right ("Item 1" to "Item 4"). A keyed pill has its role on the box and
@@ -189,35 +219,30 @@ function applyDeclared(field: SuggestedField, d: DeclaredIntent): string[] {
 function labelByRole(
   fields: SuggestedField[],
   declaredById: Map<string, DeclaredIntent>,
-  byId: Map<string, Indexed>,
+  boxes: TextBoxes,
 ): void {
-  const byNode = new Map(fields.map((f) => [f.sourceNodeId, f]));
-  const plates: Array<[box: SuggestedField, text: SuggestedField]> = [];
+  const labelOf = (f: SuggestedField | undefined) => {
+    const d = f && declaredById.get(f.id);
+    return d && roleLabel(d.role);
+  };
+  const plates = new Map<SuggestedField, SuggestedField>();
+  for (const text of fields) {
+    const box = boxes.get(text.id);
+    if (box && labelOf(box) && labelOf(box) === labelOf(text)) plates.set(box, text);
+  }
   const groups = new Map<string, SuggestedField[]>();
   for (const f of fields) {
-    const d = declaredById.get(f.id);
-    if (!d) continue;
-    const label = roleLabel(d.role);
-    const node = byId.get(f.sourceNodeId)?.node;
-    const kids = node && f.type === "shape" ? visibleKids(node) : [];
-    const text = kids.length === 1 && kids[0].type === "TEXT" ? byNode.get(kids[0].id) : undefined;
-    const inner = text && declaredById.get(text.id);
-    if (text && inner && roleLabel(inner.role) === label) {
-      plates.push([f, text]);
-      continue;
-    }
-    groups.set(label, [...(groups.get(label) ?? []), f]);
+    const label = labelOf(f);
+    if (label && !plates.has(f)) groups.set(label, [...(groups.get(label) ?? []), f]);
   }
   for (const [label, group] of groups) {
     if (group.length === 1) {
       group[0].label = label;
       continue;
     }
-    [...group]
-      .sort((a, b) => a.y - b.y || a.x - b.x)
-      .forEach((f, i) => {
-        f.label = `${label} ${i + 1}`;
-      });
+    [...group].sort(inReadingOrder(boxes)).forEach((f, i) => {
+      f.label = `${label} ${i + 1}`;
+    });
   }
   for (const [box, text] of plates) box.label = `${text.label} plate`;
   // Keys follow the labels, unique across the frame. The keys of unkeyed
@@ -392,7 +417,8 @@ export function applyFrameIntent(
       ...(ignored.length ? { ignored } : {}),
     });
   }
-  labelByRole(fields, declaredById, byId);
+  const boxes = textBoxes(fields, byId);
+  labelByRole(fields, declaredById, boxes);
   const bands = applyLayoutIntent(fields, byId);
 
   // Unrotated, unplated text on a cap-trimmed layer: the boxes the walk
@@ -429,5 +455,5 @@ export function applyFrameIntent(
       severity: "info",
     });
   }
-  return { intents, parse, capTrim };
+  return { intents, parse, capTrim, boxes };
 }

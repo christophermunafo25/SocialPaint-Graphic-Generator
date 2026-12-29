@@ -60,6 +60,10 @@ export interface FigmaNode {
   /** Per-character style run table — any nonzero entry means mixed styling
    * a single field cannot represent. */
   characterStyleOverrides?: number[];
+  /** What each run in that table changes. */
+  styleOverrideTable?: Record<string, RunStyle>;
+  /** The widest a layer grows before its words wrap. */
+  maxWidth?: number;
   strokes?: FigmaPaint[];
   strokeWeight?: number;
   strokeAlign?: string;
@@ -83,6 +87,8 @@ export interface FigmaNode {
     lineHeightPercentFontSize?: number;
     /** The room Figma leaves between two paragraphs. */
     paragraphSpacing?: number;
+    /** How many lines it shows before it cuts the rest off. */
+    maxLines?: number;
     /** "WIDTH_AND_HEIGHT" (auto width), "HEIGHT" (auto height), "NONE" or
      * absent (fixed size), "TRUNCATE" (fixed, read as fixed). */
     textAutoResize?: string;
@@ -439,14 +445,20 @@ export function isRasterLeaf(node: {
   return false;
 }
 
+/** Mirrored: a mirror flips the sign of the transform's determinant. */
+export const mirrored = ({ relativeTransform: m }: { relativeTransform?: number[][] }): boolean =>
+  !!m && m[0][0] * m[1][1] - m[0][1] * m[1][0] < 0;
+
 /** How many lines a text layer holds, and how tall they stand as the
  * renderer draws them: in whole line boxes, even where Figma trims the layer
  * to its capitals. */
 export interface TextLines {
   count: number;
   height: number;
-  /** Figma leaves room between these paragraphs, which a text field can't. */
-  spaced?: boolean;
+  /** Some of them broke by themselves, at the layer's width. */
+  wrapped?: boolean;
+  /** A text field would stand these lines another way (linesDiffer). */
+  unsure?: boolean;
 }
 
 function linesOf(node: PredicateNode): TextLines {
@@ -472,6 +484,40 @@ function linesOf(node: PredicateNode): TextLines {
   return { count, height: count * lineHeightPx };
 }
 
+/** What changes how much room a run of text takes. */
+const RUN_METRICS = [
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "italic",
+  "letterSpacing",
+  "textCase",
+] as const;
+
+type RunStyle = Pick<NonNullable<FigmaNode["style"]>, (typeof RUN_METRICS)[number]>;
+
+/** Whether a text field would stand a layer's lines another way than Figma,
+ * so the size of the layer says nothing of the size of its plate. */
+function linesDiffer(text: PredicateNode, count: number, breaks: number): boolean {
+  const style = text.style ?? {};
+  // A field sets its copy in one style, without small capitals, and breaks a
+  // line only where it runs out of room or a paragraph ends.
+  const mixed = [...new Set(text.characterStyleOverrides)].some((id) => {
+    const run = text.styleOverrideTable?.[id];
+    if (!run) return id !== 0;
+    return RUN_METRICS.some((key) => run[key] !== undefined && run[key] !== style[key]);
+  });
+  if (mixed || style.textCase?.startsWith("SMALL_CAPS")) return true;
+  if (text.characters?.includes("\u{2028}")) return true;
+  if (breaks > 1 && (style.paragraphSpacing ?? 0) > 0) return true;
+  // A layer that hugs its words wraps only at a maximum width. One of any
+  // other height than its lines take was given that height.
+  const wraps = style.textAutoResize !== "WIDTH_AND_HEIGHT" || text.maxWidth !== undefined;
+  if (wraps ? count < breaks : count !== breaks) return true;
+  // At its limit, it may have cut lines off.
+  return wraps && style.maxLines !== undefined && count >= style.maxLines;
+}
+
 /** A text's lines, as a pruned tree kept them or counted from the layer.
  * Undefined when nothing says how many there are: a tree pruned before it
  * kept them, or a line height of 0. */
@@ -479,8 +525,9 @@ export function textLines(text: PredicateNode): TextLines | undefined {
   if (text.lines || text.characters === undefined) return text.lines;
   const lines = linesOf(text);
   if (!Number.isFinite(lines.height)) return undefined;
-  const spaced = (text.style?.paragraphSpacing ?? 0) > 0 && text.characters.includes("\n");
-  return spaced ? { ...lines, spaced } : lines;
+  const breaks = text.characters.split("\n").length;
+  if (linesDiffer(text, lines.count, breaks)) return { ...lines, unsure: true };
+  return lines.count > breaks ? { ...lines, wrapped: true } : lines;
 }
 
 /** Structural node shape the shared walk/decompose predicates read —
@@ -507,9 +554,12 @@ export interface PredicateNode {
    * lines, as FigmaNode has them. Pruned trees keep the first two of the
    * style, and `lines` in place of the rest. */
   characters?: string;
-  style?: {
+  characterStyleOverrides?: number[];
+  styleOverrideTable?: Record<string, RunStyle>;
+  maxWidth?: number;
+  style?: RunStyle & {
     textAutoResize?: string;
-    fontSize?: number;
+    maxLines?: number;
     lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
     leadingTrim?: string;
@@ -656,6 +706,16 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
 const plateInset = (gap: number, oneLine: boolean): number =>
   Math.max(0, oneLine ? Math.round(gap) : Math.floor(gap * 100) / 100);
 
+/** Turned on the canvas, by itself or with a frame around it, which only shows
+ * in a bounding box larger than the layer. */
+function turnedOnCanvas(node: PredicateNode): boolean {
+  const { rotation, size } = transformOf(node);
+  const box = node.absoluteBoundingBox;
+  const grown =
+    !!size && !!box && Math.max(Math.abs(size.x - box.width), Math.abs(size.y - box.height)) > 1;
+  return rotation !== undefined || grown;
+}
+
 /** Whether a filled box is a pill: it hugs its words, or a plate comes out at
  * the size Figma drew it. The plate is worked out here the way the walk pads
  * it and the renderer draws it. One line is as wide as its words with the gap
@@ -665,13 +725,14 @@ const plateInset = (gap: number, oneLine: boolean): number =>
 function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   // Text that lands on its own takes neither its box's turn nor its opacity,
   // so a turned box and a faded one stay whole at whatever size.
-  if (transformOf(node).rotation !== undefined || (node.opacity ?? 1) < 1) return true;
+  if (turnedOnCanvas(node) || (node.opacity ?? 1) < 1) return true;
   // Nothing says how its lines stand, as in an import from when every filled
   // box was a pill.
   const lines = textLines(text);
   if (!lines) return true;
-  // A plate can't turn its words, so turned ones land on their own.
-  if (transformOf(text).rotation !== undefined) return false;
+  // A plate can't turn its words, so turned ones land on their own. Mirrored
+  // ones read as turned half round, and would land upside down.
+  if (transformOf(text).rotation !== undefined) return mirrored(text);
   const box = node.absoluteBoundingBox;
   const inner = text.absoluteBoundingBox;
   if (!box || !inner) return false;
@@ -686,16 +747,39 @@ function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   // One held wider or narrower than its words by a limit doesn't hug them.
   const padding = (node.paddingLeft ?? 0) + (node.paddingRight ?? 0);
   if (hugsWidth(node) && near(box.width, inner.width + padding)) return true;
-  if (lines.spaced) return false;
+  if (lines.unsure) return false;
   // The walk grows a trimmed layer back to its whole lines.
   const layerHeight = leadingTrim === "CAP_HEIGHT" ? lines.height : inner.height;
   if (!near(lines.height + Math.max(0, box.height - layerHeight), box.height)) return false;
-  const inset = plateInset(inner.x - box.x, oneLine);
-  if (oneLine) return near(inner.width + 2 * inset, box.width);
-  // The room the plate has for lines beyond their layer's. With less they
-  // break again, and with more, lines that wrapped by themselves can join up.
-  const spare = box.width - 2 * inset - inner.width;
-  return spare > -0.01 && (hugged || spare <= 2);
+  // The room the plate has beyond its layer. Figma rounds a layer that hugs
+  // its line up to a whole pixel, so the plate can come out a pixel narrower
+  // than this says.
+  const spare = box.width - 2 * plateInset(inner.x - box.x, oneLine) - inner.width;
+  if (oneLine) return spare >= -2 && spare <= 1;
+  // With less room than their layer, lines break again. With more, those that
+  // wrapped by themselves can join up.
+  return spare > -0.01 && (!lines.wrapped || spare < 0.05);
+}
+
+const isStroked = (node: PredicateNode): boolean =>
+  (node.strokes ?? []).some((s) => s.visible !== false);
+
+/** The text of a container with the looks of a pill, whatever its size. */
+function plateText(node: PredicateNode): PredicateNode | undefined {
+  // A plate has no effects of its own: a container with one keeps the
+  // shape-plus-text split, so the effect survives.
+  if ((node.effects ?? []).some((e) => e.visible !== false)) return undefined;
+  const filled = (node.fills ?? []).some((f) => f.visible !== false);
+  if (filled) {
+    if (shapeContainerFill(node)?.type !== "SOLID") return undefined;
+  } else if (!isBackdropHolder(node) || !outlineOf(node)) {
+    return undefined;
+  }
+  const r = cornerRadiusOf(node);
+  if (r && !(r.tl === r.tr && r.tr === r.br && r.br === r.bl)) return undefined;
+  const kids = (node.children ?? []).filter((c) => c.visible !== false);
+  if (kids.length !== 1 || kids[0].type !== "TEXT") return undefined;
+  return kids[0].absoluteBoundingBox ? kids[0] : undefined;
 }
 
 /** A pill: a container whose backdrop is one SOLID fill, an outline, or
@@ -708,25 +792,19 @@ function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
  * shape-plus-text split, and so does a box a plate would draw at another
  * size. */
 export function pillContainer(node: PredicateNode): boolean {
-  // A plate has no effects of its own: a container with one keeps the
-  // shape-plus-text split, so the effect survives.
-  if ((node.effects ?? []).some((e) => e.visible !== false)) return false;
-  const filled = (node.fills ?? []).some((f) => f.visible !== false);
-  if (filled) {
-    if (shapeContainerFill(node)?.type !== "SOLID") return false;
-  } else if (!isBackdropHolder(node) || !outlineOf(node)) {
-    return false;
-  }
-  const r = cornerRadiusOf(node);
-  if (r && !(r.tl === r.tr && r.tr === r.br && r.br === r.bl)) return false;
-  const kids = (node.children ?? []).filter((c) => c.visible !== false);
-  if (kids.length !== 1 || kids[0].type !== "TEXT" || !kids[0].absoluteBoundingBox) return false;
+  const text = plateText(node);
   // A stroked box is a form field, a button of a set width or a border round
   // a headline as often as a pill, so it fuses only when a plate would keep
   // its size whatever is typed. A filled one fuses when a plate keeps the
   // size it was drawn at.
-  const stroked = (node.strokes ?? []).some((s) => s.visible !== false);
-  return stroked ? plateFits(node, kids[0]) : plateKeepsSize(node, kids[0]);
+  return !!text && (isStroked(node) ? plateFits(node, text) : plateKeepsSize(node, text));
+}
+
+/** A filled box that would be a pill at another size, so it lands as a box
+ * and a text. */
+export function splitsForSize(node: PredicateNode): boolean {
+  const text = plateText(node);
+  return !!text && !isStroked(node) && !plateKeepsSize(node, text);
 }
 
 /** Any visible image fill anywhere under this node — a photo about to

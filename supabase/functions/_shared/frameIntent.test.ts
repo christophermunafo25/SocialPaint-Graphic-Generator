@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { FigmaNode } from "./extract.ts";
-import { bandRoomOf, growthAnchorOf, indexTree } from "./frameIntent.ts";
+import { bandRoomOf, growthAnchorOf, inReadingOrder, indexTree } from "./frameIntent.ts";
 import { importFrame } from "./importFrame.ts";
-import { portraitWithPlate, UNKEYED_NAMES } from "./intentFixtures.ts";
+import { boxRow, portraitWithPlate, UNKEYED_NAMES } from "./intentFixtures.ts";
 
 const byLabel = (root: FigmaNode) => {
   const out = importFrame(root);
@@ -108,6 +108,7 @@ describe("keys mapped onto the import", () => {
       const pill = indexTree(root).get("40:2")!.node;
       pill.layoutSizingHorizontal = "FILL";
       pill.absoluteBoundingBox!.width = 814;
+      pill.size!.x = 814;
       return importFrame(root).fields.filter((f) => ["40:2", "40:3"].includes(f.sourceNodeId));
     };
     const [box, text] = wide();
@@ -182,6 +183,23 @@ describe("keys mapped onto the import", () => {
       "Logo",
     ]);
     expect(new Set(fields.map((f) => f.fieldKey)).size).toBe(fields.length);
+  });
+
+  it("numbers a row of boxes as it reads, whichever of them land apart from their text", () => {
+    const { fields, boxes } = importFrame(boxRow());
+    expect(fields.map((f) => [f.sourceNodeId, f.label, f.fieldKey])).toEqual([
+      ["1:1", "Step 1", "step_1"],
+      ["1:2", "Step 2 plate", "step_2_plate"],
+      ["1:2t", "Step 2", "step_2"],
+      ["1:3", "Step 3", "step_3"],
+    ]);
+    // Its words sit lower than the pills on both sides of it.
+    const [before, , words, after] = fields;
+    const order = inReadingOrder(boxes);
+    expect(order(before, words)).toBeLessThan(0);
+    expect(order(words, after)).toBeLessThan(0);
+    expect(order(words, before)).toBeGreaterThan(0);
+    expect(order(after, words)).toBeGreaterThan(0);
   });
 
   it("says once when a key isn't one it reads", () => {

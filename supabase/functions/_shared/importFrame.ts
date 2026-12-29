@@ -11,7 +11,7 @@ import {
   type ImportWarning,
   type SuggestedField,
 } from "./extract.ts";
-import { applyFrameIntent, type CapTrim, type FieldIntent } from "./frameIntent.ts";
+import { applyFrameIntent, type CapTrim, type FieldIntent, type TextBoxes } from "./frameIntent.ts";
 import { proposeStacks, type ImportedLayoutGroup } from "./autoLayout.ts";
 import { logError } from "./http.ts";
 import { readJoinedLines, type ImportedLine } from "./joinedLineImport.ts";
@@ -41,6 +41,8 @@ export interface FrameImport {
   /** Text boxes grown back from a cap trim, for the browser to re-place
    * from real font metrics. */
   capTrim: CapTrim[];
+  /** The box each text landed apart from, which it reads from in the form. */
+  boxes: TextBoxes;
   /** The stacks the frame's auto layout proposes (auto layout, Phase 2),
    * for the browser to settle and keep or drop. */
   groups: ImportedLayoutGroup[];
@@ -96,11 +98,12 @@ export function importFrame(
   let intents: FieldIntent[] = [];
   let parse: ParseReport = { ...UNREAD };
   let capTrim: CapTrim[] = [];
+  let boxes: TextBoxes = new Map();
   const unkeyed = structuredClone(fields);
   const said = warnings.length;
   const capNodes = new Map(lines.map((l) => [l.fieldId, l.capNodeId]));
   try {
-    ({ intents, parse, capTrim } = applyFrameIntent(root, fields, warnings, capNodes));
+    ({ intents, parse, capTrim, boxes } = applyFrameIntent(root, fields, warnings, capNodes));
   } catch (e) {
     logError("importFrame", e);
     fields.splice(0, fields.length, ...unkeyed);
@@ -150,6 +153,7 @@ export function importFrame(
     intents,
     parse,
     capTrim,
+    boxes,
     groups,
     lines,
   };

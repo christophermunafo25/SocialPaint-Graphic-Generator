@@ -968,13 +968,24 @@ describe("boxed text through both passes", () => {
       ),
       // Whole, whatever its size: a plate fades with its text.
       boxed("2:5", 840, { ...plain, opacity: 0.5 }, stretched),
+      // Wrapped where its layer ends, which a wider plate wouldn't do.
+      boxed(
+        "2:6",
+        0,
+        { ...plain, absoluteBoundingBox: { x: 0, y: 300, width: 260, height: 70 } },
+        {
+          ...stretched,
+          characters: "Design team",
+          absoluteBoundingBox: { x: 28, y: 305, width: 144, height: 60 },
+        },
+      ),
     ],
   };
   const sent = JSON.parse(JSON.stringify(pruneTree(filledRoot as LayerNode))) as LayerNode;
 
   it("agrees with the walk on which filled boxes are pills, from any tree", () => {
     const ids = importFrame(filledRoot).fields.map((f) => f.sourceNodeId);
-    expect(ids).toEqual(["2:1", "2:2", "2:2t", "2:3", "2:4", "2:4t", "2:5"]);
+    expect(ids.join(" ")).toBe("2:1 2:2 2:2t 2:3 2:4 2:4t 2:5 2:6 2:6t");
     // Text in a face the workspace doesn't have stays with the background,
     // which paints it over the box it came out of. A pill's is inside it.
     const boxes = ids.filter((id) => !id.endsWith("t"));
@@ -986,6 +997,7 @@ describe("boxed text through both passes", () => {
         ["solid", undefined, undefined],
         ["node", "2:2t", 2],
         ["node", "2:4t", 4],
+        ["node", "2:6t", 6],
       ]);
     }
   });
@@ -1012,7 +1024,7 @@ describe("boxed text through both passes", () => {
       ...n,
       children: n.children?.map(uncounted),
     });
-    const before = ["2:1", "2:2", "2:3", "2:4", "2:5"];
+    const before = ["2:1", "2:2", "2:3", "2:4", "2:5", "2:6"];
     expect(decomposeFrame(uncounted(sent), before).units.map((u) => u.name)).toEqual(["Post"]);
   });
 
@@ -1030,14 +1042,15 @@ describe("boxed text through both passes", () => {
       0,
       { paddingLeft: 28, paddingRight: 20 },
       {
-        ...lines,
-        style: { ...stretched.style, paragraphSpacing: 12 },
+        characters: "Design team",
+        absoluteBoundingBox: { x: 28, y: 105, width: 144, height: 60 },
+        style: { ...stretched.style, maxLines: 2 },
       },
     );
     expect(pruneTree(roomy as LayerNode)).toMatchObject({
       paddingLeft: 28,
       paddingRight: 20,
-      children: [{ lines: { spaced: true } }],
+      children: [{ lines: { count: 2, height: 60, unsure: true } }],
     });
     // Counted once: what is kept can't be counted again.
     expect(pruneTree(sent)).toEqual(sent);
@@ -1068,6 +1081,14 @@ describe("boxed text through both passes", () => {
     expect(paste(boxed("1:1", 0, plain, stretched))).toEqual([["1:1", "1:1t"], []]);
     // With its line too, which the shape draws.
     expect(paste(boxed("1:1", 0, setWidth, stretched))).toEqual([["1:1", "1:1t"], []]);
+  });
+
+  it("keeps the tint over a pasted photo, which the photo lands without", () => {
+    const photo = { type: "IMAGE", imageRef: "photo-ref", scaleMode: "FILL" };
+    const tint = { type: "SOLID", opacity: 0.3, color: white };
+    const [ids, units] = paste(boxed("1:1", 0, { ...plain, fills: [photo, tint] }));
+    expect(ids).toEqual(["1:1", "1:1t"]);
+    expect(units).toContainEqual(["solid", "Box 1:1"]);
   });
 
   it("paints the line of a pasted box that isn't a pill beside its text", () => {

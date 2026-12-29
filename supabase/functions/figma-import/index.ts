@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
 
     const run = await runFigmaImport({ db: serviceClient(), companyId, url, mode });
     // A frame with no text or image has no form to fill in.
-    if (intentAsk(run.fields, run.intents).elements.length) {
+    if (intentAsk(run.fields, run.intents, run.boxes).elements.length) {
       run.details.push(unfilledIssue(run.frameName, mode));
     }
     return json(
@@ -59,6 +59,7 @@ Deno.serve(async (req) => {
           intents: run.intents,
           parse: run.parse,
           capTrim: run.capTrim,
+          boxes: run.boxes,
           filledBy: "keys",
           cost: NO_MODEL_COST,
         }),

@@ -126,6 +126,7 @@ const GAPS: Gaps[] = [
   [27, 24, 20, 20],
   [24, 300, 20, 20],
   [300, 24, 20, 20],
+  [24, 24, 5, 5],
   [24, 24, -5, -5],
   [-12, -12, 20, 20],
 ];
@@ -151,9 +152,17 @@ describe("a filled box with one text in it, landed", () => {
   });
 
   it("is still one pill wherever a plate comes out at that size", () => {
+    // The import can tell from a layer that hugs its words. One of a set width
+    // says enough when its lines were broken by hand and a plate, with the
+    // left gap on both sides, gives them as much room.
+    const measurable = BOXES.filter((d) => {
+      const byHand = d.copy.includes("\n");
+      const [left, right] = d.gaps;
+      if (byHand && d.between > 0) return false;
+      if (d.resizes === "HEIGHT") return byHand && left >= 0 && left <= right;
+      return d.resizes === "WIDTH_AND_HEIGHT";
+    });
     // A faded box is a pill at any size, so its twin says what a plate does.
-    const spaced = (d: Drawn) => d.between > 0 && d.copy.includes("\n");
-    const measurable = BOXES.filter((d) => d.resizes === "WIDTH_AND_HEIGHT" && !spaced(d));
     const outcomes = measurable.map((d) => ({
       box: named(d),
       whole: land(drawn(d)).whole,

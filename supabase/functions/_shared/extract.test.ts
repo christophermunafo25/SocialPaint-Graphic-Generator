@@ -1028,6 +1028,9 @@ describe("container and vector object extraction", () => {
     characters: "Type\nscript",
     absoluteBoundingBox: { ...words, height: 60 },
   };
+  // The same height, broken where the layer ends.
+  const wrapped = { ...twoLines, characters: "Type script" };
+  const hugsUpTo = { ...wrapped, maxWidth: words.width };
   const sameBox = (at: typeof words) => ({
     x: at.x - 100,
     y: at.y - 200,
@@ -1057,9 +1060,20 @@ describe("container and vector object extraction", () => {
       ),
       "lines in a layer narrower than the gaps leave them": holding(
         { width: 600, height: 104 },
-        twoLines,
+        wrapped,
         { textAutoResize: "HEIGHT" },
       ),
+      "wrapped lines with a tenth of a pixel more on their right": holding(
+        { width: 292.1, height: 104 },
+        wrapped,
+        { textAutoResize: "HEIGHT" },
+      ),
+      "lines that wrap at their most, at the left of a wide box": holding(
+        { width: 600, height: 104 },
+        hugsUpTo,
+      ),
+      "a gap too wide on the right for one line": holding({ width: 294 }),
+      "a gap too narrow on the right for one line": holding({ width: 289 }),
       "lines in a layer taller than they are": holding(
         { height: 164 },
         { ...twoLines, absoluteBoundingBox: { ...words, height: 120 } },
@@ -1074,6 +1088,41 @@ describe("container and vector object extraction", () => {
         { ...twoLines, absoluteBoundingBox: { ...words, height: 76 } },
         { textAutoResize: "HEIGHT", paragraphSpacing: 16 },
       ),
+      "a line in a layer stretched to the box's height": holding(
+        { height: 134 },
+        { absoluteBoundingBox: { ...words, height: 90 } },
+      ),
+      "more lines than their layer is tall": holding(
+        { height: 104 },
+        { ...twoLines, characters: "Type\nscript\nface" },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "lines that end at their limit": holding({ height: 104 }, wrapped, {
+        textAutoResize: "HEIGHT",
+        maxLines: 2,
+      }),
+      "a line cut off where its layer stops growing": holding(
+        {},
+        { maxWidth: words.width },
+        { maxLines: 1 },
+      ),
+      "lines broken inside a paragraph": holding(
+        { height: 104 },
+        { ...twoLines, characters: "Type\u{2028}script" },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "a price with a smaller word beside it": holding(
+        {},
+        {
+          characterStyleOverrides: [0, 0, 0, 2, 2],
+          styleOverrideTable: { 2: { fontSize: 12 } },
+        },
+      ),
+      "a word in a style the file leaves out": holding(
+        {},
+        { characterStyleOverrides: [0, 0, 0, 2, 2] },
+      ),
+      "small capitals": holding({}, {}, { textCase: "SMALL_CAPS" }),
     };
     for (const [what, node] of Object.entries(resized)) {
       const { out } = run(node);
@@ -1135,10 +1184,28 @@ describe("container and vector object extraction", () => {
     expect(out[1]).toMatchObject({ rotation: 180, width: 178, height: 30 });
   });
 
+  it("keeps a filled box whole when its label is mirrored: on its own it would land upside down", () => {
+    const flipped: Partial<FigmaNode> = {
+      relativeTransform: [
+        [-1, 0, 235],
+        [0, 1, 22],
+      ],
+      size: { x: 178, y: 30 },
+    };
+    for (const box of [{}, { width: 600 }]) {
+      const { out } = run(holding(box, flipped));
+      expect(out).toHaveLength(1);
+      expect(out[0].plateColor).toBe("#FFFFFF14");
+      expect(out[0].rotation).toBeUndefined();
+    }
+  });
+
   it("keeps a filled box one pill where a plate comes out at its size", () => {
     // filledBoxLanding.test.ts lays these out and measures them.
     const whole: Record<string, FigmaNode> = {
       "a button of a set width, its label in the middle": filled,
+      "a pixel more on its right": holding({ width: 293 }),
+      "two pixels less, as its words can be one short of their layer": holding({ width: 290 }),
       "a box as wide as the row it is in": { ...filled, layoutSizingHorizontal: "FILL" },
       "a box with no auto layout": {
         ...filled,
@@ -1146,17 +1213,34 @@ describe("container and vector object extraction", () => {
         layoutSizingHorizontal: undefined,
       },
       "a badge as tall as its number": holding({ y: words.y, height: 30 }),
-      "lines that wrap in the middle": holding({ height: 104 }, twoLines, {
+      "lines that wrap in the middle": holding({ height: 104 }, wrapped, {
         textAutoResize: "HEIGHT",
       }),
+      "lines that wrap at their most, in the middle": holding({ height: 104 }, hugsUpTo),
+      "lines with room left under their limit": holding({ height: 104 }, wrapped, {
+        textAutoResize: "HEIGHT",
+        maxLines: 3,
+      }),
+      "a line that grows with its words, whatever its limit": holding({}, {}, { maxLines: 1 }),
+      "words in another color, and a style no letter has": holding(
+        {},
+        {
+          characterStyleOverrides: [0, 0, 0, 2, 2, 4, 4],
+          styleOverrideTable: { 2: {}, 3: { fontSize: 12 }, 4: { fontSize: 24 } },
+        },
+        { fontWeight: 600 },
+      ),
       "lines broken by hand": holding({ height: 104 }, twoLines),
-      // The size is right in these two, and the plate puts the words in the
+      // The size is right in these, and the plate puts the words in the
       // middle, as it always has.
       "a label at the top of a tall box": holding({ height: 200 }),
       "lines broken by hand at the left of a wide one": holding(
         { width: 600, height: 104 },
         twoLines,
       ),
+      "the same in a layer of a set width": holding({ width: 600, height: 104 }, twoLines, {
+        textAutoResize: "HEIGHT",
+      }),
     };
     for (const [what, node] of Object.entries(whole)) {
       const { out } = run(node);
@@ -1189,6 +1273,41 @@ describe("container and vector object extraction", () => {
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ plateColor: "#FFFFFF14", width: 292, height: 74 });
     expect(out[0].rotation).toBeDefined();
+    // Half round, its bounding box is the size it is.
+    const over: Partial<FigmaNode> = {
+      relativeTransform: [
+        [-1, 0, 829],
+        [0, -1, 1232],
+      ],
+      size: { x: 600, y: 74 },
+    };
+    const half = run({ ...holding({ width: 600 }), ...over }).out;
+    expect(half).toHaveLength(1);
+    expect(half[0]).toMatchObject({ plateColor: "#FFFFFF14", rotation: 180 });
+  });
+
+  it("leaves a pill in a turned frame whole: its box is larger than it is", () => {
+    // 292 by 74 and 178 by 30 as they are, eight degrees round.
+    const turned = {
+      ...holding(
+        { width: 299.5, height: 113.9 },
+        {
+          size: { x: 178, y: 30 },
+          absoluteBoundingBox: { ...words, x: 288.5, width: 180.4, height: 54.5 },
+        },
+      ),
+      size: { x: 292, y: 74 },
+      paddingLeft: 57,
+      paddingRight: 57,
+    };
+    for (const layoutSizingHorizontal of ["HUG", "FIXED"]) {
+      const { out } = run({ ...turned, layoutSizingHorizontal });
+      expect(out).toHaveLength(1);
+      expect(out[0].plateColor).toBe("#FFFFFF14");
+    }
+    // Upright, both are the size they were drawn.
+    const upright = { ...holding({ width: 600 }), size: { x: 600, y: 74 } };
+    expect(run(upright).out).toHaveLength(2);
   });
 
   it("leaves a faded box whole: its text would land at full strength", () => {
