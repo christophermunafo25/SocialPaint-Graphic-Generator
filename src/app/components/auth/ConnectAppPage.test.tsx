@@ -128,6 +128,12 @@ describe("the approval page's states", () => {
       ["Go back"],
     ],
     [
+      { view: "notYours" },
+      "This connection isn’t for a workspace you’re in",
+      null,
+      ["Open SocialPaint"],
+    ],
+    [
       { view: "refused" },
       "SocialPaint can’t connect to connect.example.com",
       null,
@@ -238,7 +244,7 @@ describe("ConnectAppPage", () => {
   it("refuses a request that names no company of theirs, and leaves it unanswered", async () => {
     h.connectedApps.request.mockResolvedValue(null);
     open();
-    expect(await title()).toBe("SocialPaint can’t connect to this app");
+    expect(await title()).toBe("This connection isn’t for a workspace you’re in");
     await press("Open SocialPaint");
     expect(await screen.findByText("screen: portal")).toBeTruthy();
     expect(h.log).toEqual([]);

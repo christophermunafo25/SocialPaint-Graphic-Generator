@@ -55,15 +55,17 @@ export function ConnectAppPage({ authorizationId }: { authorizationId: string })
   if (load.status === "loading" || leaving) return <LoadingPage />;
 
   const view: ConnectView =
-    asked === null || app?.kind === "refused"
-      ? "refused"
-      : !company
-        ? "expired"
-        : company.connectedAppsEnabled
-          ? "ready"
-          : roleFor(company.id) === "admin"
-            ? "offAdmin"
-            : "offMember";
+    asked === null
+      ? "notYours"
+      : app?.kind === "refused"
+        ? "refused"
+        : !company
+          ? "expired"
+          : company.connectedAppsEnabled
+            ? "ready"
+            : roleFor(company.id) === "admin"
+              ? "offAdmin"
+              : "offMember";
 
   const connect = async () => leaveFor(await stores.connectedApps.approve(authorizationId));
   const turnOnAndConnect = async () => {
@@ -98,6 +100,7 @@ export function ConnectAppPage({ authorizationId }: { authorizationId: string })
     ready: connect,
     offAdmin: turnOnAndConnect,
     offMember: goBack,
+    notYours: openSocialPaint,
     refused: openSocialPaint,
   };
 

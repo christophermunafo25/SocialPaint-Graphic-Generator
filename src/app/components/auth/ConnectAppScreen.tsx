@@ -4,12 +4,13 @@ import { Button } from "../primitives";
 import { ComposerIllustration } from "./AuthPanel";
 import { SpinningLoader } from "./AuthScreen";
 
-export type ConnectView = "ready" | "offAdmin" | "offMember" | "refused" | "expired";
+export type ConnectView = "ready" | "offAdmin" | "offMember" | "notYours" | "refused" | "expired";
 
 export const CONNECT_VIEWS: readonly ConnectView[] = [
   "ready",
   "offAdmin",
   "offMember",
+  "notYours",
   "refused",
   "expired",
 ];
@@ -36,6 +37,7 @@ const MAIN: Partial<Record<ConnectView, string>> = {
   ready: "Connect",
   offAdmin: "Turn on and connect",
   offMember: "Go back",
+  notYours: "Open SocialPaint",
   refused: "Open SocialPaint",
 };
 
@@ -52,6 +54,8 @@ function titleFor({ view, app, company, host }: ConnectAppScreenProps): string {
     case "offAdmin":
     case "offMember":
       return `${app === "claude" ? "Claude" : "An app on this computer"} is off for ${company}`;
+    case "notYours":
+      return "This connection isn’t for a workspace you’re in";
     case "refused":
       return `SocialPaint can’t connect to ${host || "this app"}`;
     case "expired":

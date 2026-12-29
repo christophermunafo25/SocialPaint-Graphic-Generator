@@ -332,8 +332,8 @@
 }
 
 /* ── Integrations ── */
-/* The connector address, longer than its field on a narrow screen. Copy and
-   the selection take all of it. */
+/* The connector address, longer than its field on a narrow screen: whole in
+   its title, and for Copy and a click. */
 .sp-st-address {
   text-overflow: ellipsis;
 }

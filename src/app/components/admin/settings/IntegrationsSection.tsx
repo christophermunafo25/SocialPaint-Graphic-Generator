@@ -81,8 +81,10 @@ function ConnectorAddress({ address }: { address: string }) {
       <Input
         readOnly
         value={address}
+        title={address}
         className="sp-st-address"
-        onFocus={(e) => e.currentTarget.select()}
+        // On the click: Safari drops a selection made as the field takes focus.
+        onClick={(e) => e.currentTarget.select()}
       />
     </Field>
   );

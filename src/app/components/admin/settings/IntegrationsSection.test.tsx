@@ -155,6 +155,8 @@ describe("the address people add to Claude (0058)", () => {
     await userEvent.click(theSwitch);
     await waitFor(() => expect(field()?.value).toBe(ADDRESS));
     expect(field()?.readOnly).toBe(true);
+    // The whole of it, where the field cuts it off.
+    expect(field()?.title).toBe(ADDRESS);
     await userEvent.click(theSwitch);
     await waitFor(() => expect(field()).toBeNull());
   });

@@ -232,8 +232,8 @@ templates) and changes nothing, even when the person is an admin.
   address says which company; it opens nothing by itself.
   `src/lib/connectedApps/connectorAddress.ts` puts it together for the app,
   its copy in `_shared/` does for `mcp`, and 0058 does in SQL. They start
-  from `VITE_SUPABASE_URL`, `SUPABASE_URL` and the issuer in the person's
-  token, so a custom domain has to reach all three.
+  from `VITE_SUPABASE_URL`, `SUPABASE_PUBLIC_URL` (or `SUPABASE_URL`) and the
+  issuer in the person's token, so a custom domain has to reach all three.
 - **`mcp` is the one function made for them.** It reads the company at the
   address it is called on and answers 404 anywhere else. Its two tools,
   `get_brand` and `list_templates`, only read. It has no service-role
@@ -253,6 +253,9 @@ templates) and changes nothing, even when the person is an admin.
   `vercel.json` keeps other sites from framing the page.
 - **Another company is another connection.** Someone adds that company's
   address to Claude, which registers anew for each one, and both stay.
+  Supabase remembers an approval, so an app that asks again under the same
+  registration goes straight through and keeps the company it had: at another
+  company's address it reads nothing.
 
 Dashboard checklist for connected apps. The OAuth Server comes last: once it
 is on, any app can ask a customer for access, so 0057, 0058, every function
