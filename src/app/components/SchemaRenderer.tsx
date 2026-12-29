@@ -14,7 +14,7 @@ import type { BlendMode, BrandKit, FieldValues, TemplateField, TemplateSchema } 
 import { BLEND_MODES } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "./ErrorBoundary";
 import { useDataUrl } from "@/lib/render/useDataUrl";
-import { createCanvasMeasurer, fitText } from "@/lib/render/autoFit";
+import { fitText } from "@/lib/render/autoFit";
 import {
   PLATE_PADDING_X_DEFAULT,
   PLATE_PADDING_Y_DEFAULT,
@@ -27,12 +27,8 @@ import {
   enforceFieldPalette,
   resolveFieldStyle,
 } from "@/lib/brand/resolveStyle";
-import {
-  ensureSchemaFontsLoaded,
-  fontUsageLoaded,
-  loadGoogleFonts,
-  schemaFontUsage,
-} from "@/lib/render/fonts";
+import { ensureSchemaFontsLoaded } from "@/lib/render/fonts";
+import { useFontMeasurer } from "@/lib/render/useFontMeasurer";
 import { exportSchemaPng, renderSchemaBlob, type ExportOutcome } from "@/lib/render/exportPng";
 import { applyVariantToSchema, getVariant, hiddenFieldKeys } from "@/lib/templates/variants";
 import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emptyFields";
@@ -151,47 +147,12 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
       return () => observer.disconnect();
     }, [schema.canvasWidth, schema.canvasHeight]);
 
-    // Fixed-width fitting and the layout pass measure real glyphs, so every
-    // moment a face can land re-keys the measurer (fontsTick) and the layout
+    // Fixed-width fitting and the layout pass measure real glyphs, so a new
+    // measurer comes back whenever a face can have landed, and the layout
     // re-runs with the real metrics instead of the fallback's.
-    const [fontsTick, setFontsTick] = useState(0);
-    const bumpFonts = useCallback(() => setFontsTick((t) => t + 1), []);
+    const { measurer, remeasure } = useFontMeasurer(schema, brandKit);
 
-    // Best-effort load of every family the schema references (imported
-    // Figma fonts and type-style-bound fonts included) so fields render in
-    // their designed typeface — and re-measure once those exact faces have
-    // loaded. document.fonts.ready alone is not that moment: it can resolve
-    // before this schema's stylesheet has even been injected, and then
-    // nothing would ever measure again.
-    useEffect(() => {
-      let live = true;
-      const usage = schemaFontUsage(schema, brandKit);
-      loadGoogleFonts(usage);
-      void fontUsageLoaded(usage).then(() => live && bumpFonts());
-      return () => {
-        live = false;
-      };
-    }, [schema, brandKit, bumpFonts]);
-
-    // Any later face too: an uploaded brand font registered after mount, or
-    // a face the browser only fetched once the painted text asked for it.
-    useEffect(() => {
-      const fonts = document.fonts;
-      if (!fonts) return;
-      let live = true;
-      void fonts.ready.then(() => live && bumpFonts());
-      fonts.addEventListener?.("loadingdone", bumpFonts);
-      return () => {
-        live = false;
-        fonts.removeEventListener?.("loadingdone", bumpFonts);
-      };
-    }, [bumpFonts]);
-
-    // THE layout pass: schema + values in, rects out. One measurer (and its
-    // memo) per fonts generation — a webfont landing changes what the same
-    // shorthand measures, so the cache must not survive it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fontsTick deliberately busts the cache
-    const measurer = useMemo(() => createCanvasMeasurer(), [fontsTick]);
+    // THE layout pass: schema + values in, rects out.
     const layout = useMemo(
       () => computeLayout(schema, values, brandKit, measurer, { emptyFields, hiddenKeys }),
       [schema, values, brandKit, measurer, emptyFields, hiddenKeys],
@@ -231,11 +192,11 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
       await ensureSchemaFontsLoaded(schema, brandKit);
       await new Promise<void>((resolve) => {
         commitWaiters.current.push(resolve);
-        bumpFonts();
+        remeasure();
       });
       await nextFrame();
       await nextFrame();
-    }, [schema, brandKit, bumpFonts]);
+    }, [schema, brandKit, remeasure]);
 
     const exportPng = useCallback(async () => {
       await settleLayout();
