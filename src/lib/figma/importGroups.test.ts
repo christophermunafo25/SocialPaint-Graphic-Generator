@@ -609,8 +609,9 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     expect(lined.groups[0]).toMatchObject({ wrap: true, mainSize: 500, gap: 12, lineGap: 16 });
     // The outline takes no room, so every pill sits where a filled one does,
     // as drawn and after one outgrows its line.
-    for (const copy of [{}, { "3:1": "Part time contractor" }]) {
-      const nodes = ["3:1", "3:2", "3:3"];
+    const nodes = ["3:1", "3:2", "3:3"];
+    const copies: Record<string, string>[] = [{}, { "3:1": "Part time contractor" }];
+    for (const copy of copies) {
       expect(nodes.map(lined.place(copy))).toEqual(nodes.map(filled.place(copy)));
     }
   });
