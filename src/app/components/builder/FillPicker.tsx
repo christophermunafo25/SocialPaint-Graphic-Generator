@@ -193,8 +193,8 @@ interface FillPickerProps {
    * colorHex is that color and maps {colorHex} back on change. */
   solidOnly?: boolean;
   /** The opacity is a setting of its own, as a plate's or an effect's is: a
-   * brand or recent swatch changes the color and leaves the opacity, and
-   * Recent keeps the color alone. */
+   * brand or recent swatch changes the color and leaves the opacity, unless
+   * that is 0% and would hide it, and Recent keeps the color alone. */
   keepOpacity?: boolean;
   onChange(patch: Partial<TemplateField>): void;
   onClose(): void;
@@ -229,14 +229,16 @@ export function FillPicker({
         : DEFAULT_FILL_HEX;
 
   // HSV state lives locally (hue is ambiguous at zero saturation); it syncs
-  // from the target hex whenever a change arrives that we didn't emit.
+  // from the target hex whenever a change arrives that it didn't make.
   const lastEmit = useRef<string | null>(null);
   const [hsv, setHsv] = useState<HSV>(() =>
     rgbToHsv(parseHex(targetHex) ?? { r: 17, g: 17, b: 17, a: 1 }),
   );
   const [alpha, setAlpha] = useState(() => parseHex(targetHex)?.a ?? 1);
   useEffect(() => {
-    if (lastEmit.current === targetHex) return;
+    const ours = lastEmit.current === targetHex;
+    lastEmit.current = null;
+    if (ours) return;
     const p = parseHex(targetHex);
     if (p) {
       setHsv(rgbToHsv(p));
@@ -248,7 +250,6 @@ export function FillPicker({
 
   const applyHex = useCallback(
     (hex: string) => {
-      lastEmit.current = hex;
       if (mode === "gradient" && gradient) {
         onChange({
           textGradient: {
@@ -265,13 +266,19 @@ export function FillPicker({
 
   /** What picking a swatch writes, and the solid color the swatches know the
    * fill by. */
-  const picked = (hex: string) => (keepOpacity ? keepAlpha(hex.slice(0, 7), targetHex) : hex);
+  const picked = (hex: string) => {
+    if (!keepOpacity) return hex;
+    const color = hex.slice(0, 7);
+    return parseHex(targetHex)?.a === 0 ? color : keepAlpha(color, targetHex);
+  };
   const swatchHex = fill?.type === "solid" ? (keepOpacity ? fill.hex.slice(0, 7) : fill.hex) : null;
 
   const commitHsv = (next: HSV, nextAlpha = alpha) => {
+    const hex = toHex({ ...hsvToRgb(next), a: nextAlpha });
     setHsv(next);
     setAlpha(nextAlpha);
-    applyHex(toHex({ ...hsvToRgb(next), a: nextAlpha }));
+    lastEmit.current = hex;
+    applyHex(hex);
   };
 
   // Remember the custom color for the workspace when the picker closes.
@@ -698,15 +705,7 @@ export function FillPicker({
                   ariaLabel={`Use brand color ${c.name}`}
                   disabled={locked}
                   selected={swatchHex === c.hex.toUpperCase()}
-                  onClick={() => {
-                    const hex = picked(c.hex.toUpperCase());
-                    if (mode === "gradient" && gradient) {
-                      applyHex(hex);
-                    } else {
-                      lastEmit.current = null;
-                      onChange({ colorHex: hex, textGradient: undefined });
-                    }
-                  }}
+                  onClick={() => applyHex(picked(c.hex.toUpperCase()))}
                 />
               ))}
             </div>

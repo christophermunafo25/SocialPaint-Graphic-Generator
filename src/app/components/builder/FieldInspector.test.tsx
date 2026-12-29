@@ -207,6 +207,29 @@ describe("a color picked from the swatches", () => {
     expect(patches).toEqual([{ plateColor: "#3D7BFF14" }, { strokeColor: "#3D7BFF29" }]);
   });
 
+  it("brings back a plate and an outline that are at 0%", async () => {
+    const { patches } = setup(pill({ plateColor: "#FFFFFF00", strokeColor: "#FFFFFF00" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit plate color" }));
+    await userEvent.click(sky());
+    await userEvent.click(screen.getByRole("button", { name: "Edit plate color" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit stroke color" }));
+    await userEvent.click(sky());
+    expect(patches).toEqual([{ plateColor: "#3D7BFF" }, { strokeColor: "#3D7BFF" }]);
+  });
+
+  it("is the color the picker's own opacity then changes", async () => {
+    recent.list = '["#FF8800"]';
+    const { now } = setup(pill());
+    await userEvent.click(screen.getByRole("button", { name: "Edit plate color" }));
+    const opacity = screen.getByRole("textbox", { name: "Color opacity" });
+    await userEvent.click(screen.getByRole("button", { name: "Use recent color #FF8800" }));
+    await commit(opacity, "50");
+    expect(now.field.plateColor).toBe("#FF880080");
+    await userEvent.click(sky());
+    await commit(opacity, "20");
+    expect(now.field.plateColor).toBe("#3D7BFF33");
+  });
+
   it("keeps an effect's opacity, the color it already has included", async () => {
     const { patches, now } = setup(glow("#3D7BFF99"));
     await openGlow();
