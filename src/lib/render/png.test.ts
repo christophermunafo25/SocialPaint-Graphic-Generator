@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inflateSync } from "node:zlib";
-import { base64, crc32, encodeRgbaPng, rgbaPngDataUrl } from "./png";
+import { base64, crc32, encodeAlphaPng, encodeRgbaPng, rgbaPngDataUrl } from "./png";
 
 /** Split a PNG into its chunks, checking each CRC on the way. */
 function chunks(png: Uint8Array) {
@@ -35,6 +35,8 @@ describe("encodeRgbaPng", () => {
     expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     const parts = chunks(png);
     expect(parts.map((c) => c.type)).toEqual(["IHDR", "IDAT", "IEND"]);
+    // Width, height, 8 bits, RGBA.
+    expect([...parts[0].data]).toEqual([0, 0, 0, w, 0, 0, 0, h, 8, 6, 0, 0, 0]);
     const raw = inflateSync(parts[1].data);
     for (let y = 0; y < h; y++) {
       const row = raw.subarray(y * (1 + w * 4), (y + 1) * (1 + w * 4));
@@ -47,6 +49,24 @@ describe("encodeRgbaPng", () => {
     const rgba = new Uint8ClampedArray(200 * 200 * 4).fill(7);
     const idat = chunks(encodeRgbaPng(200, 200, rgba))[1].data;
     expect(inflateSync(idat).length).toBe(200 * (1 + 200 * 4));
+  });
+});
+
+describe("encodeAlphaPng", () => {
+  it("writes one color whose alpha decodes back exactly, a byte a pixel", () => {
+    const alpha = new Uint8Array(6).map((_, i) => i * 51);
+    const parts = chunks(encodeAlphaPng(3, 2, [23, 255, 126], alpha));
+    expect(parts.map((c) => c.type)).toEqual(["IHDR", "PLTE", "tRNS", "IDAT", "IEND"]);
+    const [header, colors, opacities, idat] = parts.map((c) => c.data);
+    // Width, height, 8 bits, indexed.
+    expect([...header]).toEqual([0, 0, 0, 3, 0, 0, 0, 2, 8, 3, 0, 0, 0]);
+    const raw = inflateSync(idat);
+    expect(raw.length).toBe(2 * (1 + 3));
+    const pixels = [...raw].filter((_, i) => i % 4 !== 0);
+    expect(pixels.map((p) => opacities[p])).toEqual([...alpha]);
+    for (const p of pixels) {
+      expect([...colors.subarray(p * 3, p * 3 + 3)]).toEqual([23, 255, 126]);
+    }
   });
 });
 

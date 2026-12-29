@@ -1,8 +1,8 @@
 // A minimal PNG encoder for the renderer's own small images (the grain
-// tile). Pure and engine-independent: the same pixels always make the same
+// tiles). Pure and engine-independent: the same pixels always make the same
 // bytes, where a browser canvas stores premultiplied alpha and can round a
 // faint grain's color differently per engine. Deflate uses stored (not
-// compressed) blocks, which is plenty for a 128 px tile.
+// compressed) blocks, which is plenty for tiles of up to 350 px.
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -65,17 +65,26 @@ function zlibStored(raw: Uint8Array): Uint8Array {
   return out;
 }
 
-/** An RGBA image as PNG bytes (8-bit, non-premultiplied, no filtering). */
-export function encodeRgbaPng(width: number, height: number, rgba: Uint8ClampedArray): Uint8Array {
-  const raw = new Uint8Array(height * (1 + width * 4));
+/** A PNG file: 8-bit rows of `bytes` bytes a pixel, not filtered. */
+function encodePng(
+  width: number,
+  height: number,
+  colorType: number,
+  bytes: number,
+  pixels: Uint8Array | Uint8ClampedArray,
+  palette: Uint8Array[] = [],
+): Uint8Array {
+  const row = width * bytes;
+  // Each row starts with its filter, and 0 is none.
+  const raw = new Uint8Array(height * (1 + row));
   for (let y = 0; y < height; y++) {
-    raw[y * (1 + width * 4)] = 0; // filter: none
-    raw.set(rgba.subarray(y * width * 4, (y + 1) * width * 4), y * (1 + width * 4) + 1);
+    raw.set(pixels.subarray(y * row, (y + 1) * row), y * (1 + row) + 1);
   }
-  const header = new Uint8Array([...u32(width), ...u32(height), 8, 6, 0, 0, 0]);
+  const header = new Uint8Array([...u32(width), ...u32(height), 8, colorType, 0, 0, 0]);
   const parts = [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", header),
+    ...palette,
     chunk("IDAT", zlibStored(raw)),
     chunk("IEND", new Uint8Array(0)),
   ];
@@ -88,24 +97,56 @@ export function encodeRgbaPng(width: number, height: number, rgba: Uint8ClampedA
   return out;
 }
 
-const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+/** An RGBA image as PNG bytes (8-bit, non-premultiplied, no filtering). */
+export function encodeRgbaPng(width: number, height: number, rgba: Uint8ClampedArray): Uint8Array {
+  return encodePng(width, height, 6, 4, rgba);
+}
 
-/** Bytes as base64, without relying on btoa or Buffer. */
+/** One color at each pixel's own alpha, as PNG bytes. The palette is that
+ * color at all 256 alphas, so a pixel takes one byte where RGBA takes four. */
+export function encodeAlphaPng(
+  width: number,
+  height: number,
+  color: readonly [number, number, number],
+  alpha: Uint8Array,
+): Uint8Array {
+  const levels = Array.from({ length: 256 }, (_, i) => i);
+  return encodePng(width, height, 3, 1, alpha, [
+    chunk("PLTE", Uint8Array.from(levels.flatMap(() => color))),
+    chunk("tRNS", Uint8Array.from(levels)),
+  ]);
+}
+
+const B64 = new TextEncoder().encode(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",
+);
+const PADDING = 64;
+
+/** Bytes as base64, without relying on btoa or Buffer. The characters are
+ * collected as bytes, because a string grown one at a time keeps many times
+ * its own size in memory. */
 export function base64(bytes: Uint8Array): string {
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 3) {
+  const out = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+  for (let i = 0, o = 0; i < bytes.length; i += 3) {
     const a = bytes[i];
     const b = bytes[i + 1];
     const c = bytes[i + 2];
-    out += B64[a >> 2];
-    out += B64[((a & 3) << 4) | ((b ?? 0) >> 4)];
-    out += b === undefined ? "=" : B64[((b & 15) << 2) | ((c ?? 0) >> 6)];
-    out += c === undefined ? "=" : B64[c & 63];
+    out[o++] = B64[a >> 2];
+    out[o++] = B64[((a & 3) << 4) | ((b ?? 0) >> 4)];
+    out[o++] = B64[b === undefined ? PADDING : ((b & 15) << 2) | ((c ?? 0) >> 6)];
+    out[o++] = B64[c === undefined ? PADDING : c & 63];
   }
-  return out;
+  return new TextDecoder().decode(out);
 }
+
+const pngDataUrl = (png: Uint8Array) => `data:image/png;base64,${base64(png)}`;
 
 /** An RGBA image as a PNG data URL. */
 export function rgbaPngDataUrl(width: number, height: number, rgba: Uint8ClampedArray): string {
-  return `data:image/png;base64,${base64(encodeRgbaPng(width, height, rgba))}`;
+  return pngDataUrl(encodeRgbaPng(width, height, rgba));
+}
+
+/** encodeAlphaPng's image as a PNG data URL. */
+export function alphaPngDataUrl(...image: Parameters<typeof encodeAlphaPng>): string {
+  return pngDataUrl(encodeAlphaPng(...image));
 }

@@ -9,7 +9,7 @@
 // the Phase 0 measurement found under the GTM panel.
 
 import type React from "react";
-import { rgbaPngDataUrl } from "./png";
+import { alphaPngDataUrl, rgbaPngDataUrl } from "./png";
 
 /** Cells per side. One cell is one grain; the tile repeats seamlessly. */
 export const NOISE_TILE_CELLS = 128;
@@ -75,32 +75,84 @@ export function noiseTileKey(spec: NoiseTileSpec): string {
 
 const tileUrls = new Map<string, string>();
 
-/** The tile as a PNG data URL, encoded once per spec. A data URL is what
- * html-to-image embeds as-is, so the grain reaches every export. */
-export function noiseTileDataUrl(spec: NoiseTileSpec): string {
-  const key = noiseTileKey(spec);
+function cachedUrl(key: string, encode: () => string): string {
   let url = tileUrls.get(key);
   if (!url) {
-    const tile = noiseTile(spec);
-    url = rgbaPngDataUrl(tile.width, tile.height, tile.data);
+    url = encode();
     tileUrls.set(key, url);
   }
   return url;
 }
 
+/** The tile as a PNG data URL, encoded once per spec. A data URL is what
+ * html-to-image embeds as-is, so the grain reaches every export. */
+export function noiseTileDataUrl(spec: NoiseTileSpec): string {
+  return cachedUrl(noiseTileKey(spec), () => {
+    const tile = noiseTile(spec);
+    return rgbaPngDataUrl(tile.width, tile.height, tile.data);
+  });
+}
+
+/** The most px a side an exact tile has. WebKit decodes an image of up to
+ * 500 KB, 357 px square, in the draw that paints it. It paints a larger one
+ * only once it is decoded, after an export's first draw
+ * (snapshotDecoding.ts). */
+const MAX_EXACT_PX = 350;
+
+/** Coarser grain needs no exact tile. Its 128 cells measure over 2,048 px,
+ * where WebKit draws a tile's repeats one at a time, each of them sharp. */
+const MAX_EXACT_GRAIN = 16;
+
+/** Finer grain gets this size's tile, 64 px a side. An export has no grain
+ * finer than 1 px, and a tile of a few px repeats as a weave. Resizing a
+ * template down leaves some that fine (scaleEffects). */
+const MIN_EXACT_GRAIN = 0.5;
+
+/** The tile stored at the size it is drawn, `side` px square. It holds as
+ * many of the tile's cells as fit, from the same corner, so coarse grain
+ * repeats sooner. */
+function exactTile(spec: NoiseTileSpec & { size: number }): { url: string; side: number } {
+  const size = Math.max(MIN_EXACT_GRAIN, spec.size);
+  const cells = Math.min(NOISE_TILE_CELLS, Math.floor(MAX_EXACT_PX / size));
+  const side = Math.round(cells * size);
+  const url = cachedUrl(`${noiseTileKey(spec)}|${cells}|${side}`, () => {
+    // The cell a px shows. One centred on the line between two cells shows
+    // the first, as it mostly does when a browser scales the tile.
+    const cellAt = (px: number) => Math.ceil(((px + 0.5) * cells) / side) - 1;
+    const { data } = noiseTile(spec);
+    const alpha = new Uint8Array(side * side);
+    for (let i = 0; i < alpha.length; i++) {
+      const cell = cellAt(Math.floor(i / side)) * NOISE_TILE_CELLS + cellAt(i % side);
+      alpha[i] = data[cell * 4 + 3];
+    }
+    const [r, g, b] = rgba(spec.color);
+    return alphaPngDataUrl(side, side, [r, g, b], alpha);
+  });
+  return { url, side };
+}
+
 /** CSS that paints noise layers over a box, top layer first (Figma lists
  * effects bottom to top). Each tile cell is `size` px, drawn with hard
- * edges so a grain stays a grain. Undefined with no layers. */
+ * edges so a grain stays a grain. Undefined with no layers.
+ *
+ * `exact` leaves the browser no tile to scale. Safari's export smooths one
+ * it has to both scale and repeat, hard edges asked for or not. Grain finer
+ * than 1 px gets the whole px it has in the export, on a dense screen too. */
 export function noiseLayerCss(
   layers: ReadonlyArray<NoiseTileSpec & { size: number }>,
+  { exact = false } = {},
 ): React.CSSProperties | undefined {
   if (!layers.length) return undefined;
-  const top = [...layers].reverse();
+  const tiles = [...layers]
+    .reverse()
+    .map((l) =>
+      exact && l.size <= MAX_EXACT_GRAIN
+        ? exactTile(l)
+        : { url: noiseTileDataUrl(l), side: Math.round(NOISE_TILE_CELLS * l.size * 100) / 100 },
+    );
   return {
-    backgroundImage: top.map((l) => `url("${noiseTileDataUrl(l)}")`).join(", "),
-    backgroundSize: top
-      .map((l) => `${Math.round(NOISE_TILE_CELLS * l.size * 100) / 100}px`)
-      .join(", "),
+    backgroundImage: tiles.map((t) => `url("${t.url}")`).join(", "),
+    backgroundSize: tiles.map((t) => `${t.side}px`).join(", "),
     backgroundRepeat: "repeat",
     imageRendering: "pixelated",
   };
