@@ -19,6 +19,7 @@ import {
   PLATE_PADDING_X_DEFAULT,
   PLATE_PADDING_Y_DEFAULT,
   computeLayout,
+  platePad,
   renderedText,
   type Rect,
 } from "@/lib/render/layout";
@@ -989,9 +990,11 @@ function RadialGradientDef({
 /** A pill's fill and outline, painted under its text.
  *
  * Browsers round a border down to whole pixels, so a 1.5px line would export
- * as 1px: the outline is a ring of two paths instead. The fill is drawn with
- * it, because a pill's text sets its width, so its box rarely sits on whole
- * pixels, and a fill the browser placed by itself would show past the ring.
+ * as 1px: the outline is a stroke along the plate's edge instead. A stroke
+ * lies half on each side of its path, so inside and outside draw it twice as
+ * wide and clip it to their own side. The fill is drawn with it, because a
+ * pill's text sets its width, so its box rarely sits on whole pixels, and a
+ * fill the browser placed by itself would show past the line.
  * The layer has more than the outline's room around it, in whole pixels,
  * because Safari trims what a see-through or blended element paints to that
  * layer's box, rounded.
@@ -1013,25 +1016,39 @@ function OutlinedPlate({
   width: number;
   height: number;
 }) {
+  const clipId = `sp-plate-clip-${useSvgId()}`;
   const reach = strokeReach(outline);
   const room = Math.ceil(reach) + 1;
-  const edge = (past: number) =>
+  const layer = { width: width + 2 * room, height: height + 2 * room };
+  const edge = (past = 0) =>
     roundedBoxPath({ x: room, y: room, width, height }, field.cornerRadius, past);
   const solid = parseHex(outline.color)?.a === 1;
+  const oneSide = outline.align !== "center";
+  const beyond = outline.align === "outside" ? `M0 0H${layer.width}V${layer.height}H0Z` : "";
   return (
     <svg
       style={{
         position: "absolute",
         left: -room,
         top: -room,
-        width: width + 2 * room,
-        height: height + 2 * room,
+        ...layer,
         // Under the text, inside the plate's own stacking context.
         zIndex: -1,
       }}
     >
+      {oneSide && (
+        <clipPath id={clipId}>
+          <path d={beyond + edge()} clipRule="evenodd" />
+        </clipPath>
+      )}
       <path d={edge(solid ? reach - outline.width / 2 : 0)} fill={field.plateColor} />
-      <path d={edge(reach) + edge(reach - outline.width)} fill={outline.color} fillRule="evenodd" />
+      <path
+        d={edge()}
+        fill="none"
+        stroke={outline.color}
+        strokeWidth={oneSide ? 2 * outline.width : outline.width}
+        clipPath={oneSide ? `url(#${clipId})` : undefined}
+      />
     </svg>
   );
 }
@@ -1174,8 +1191,9 @@ function TextFieldBox({
             <OutlinedPlate
               field={field}
               outline={outline}
-              width={boxWidth ?? field.width}
-              height={boxHeight ?? field.height}
+              // A plate is never smaller than its paddings, whatever its box.
+              width={Math.max(boxWidth ?? field.width, platePad(field).x)}
+              height={Math.max(boxHeight ?? field.height, platePad(field).y)}
             />
           )}
           {content}

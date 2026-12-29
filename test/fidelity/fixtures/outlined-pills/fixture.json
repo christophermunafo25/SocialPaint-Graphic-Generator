@@ -431,13 +431,13 @@
         "platePaddingX": 28,
         "platePaddingY": 16,
         "cornerRadius": {
-          "tl": 0,
-          "tr": 28,
-          "br": 8,
-          "bl": 18
+          "tl": 999,
+          "tr": 0,
+          "br": 999,
+          "bl": 0
         },
         "strokeColor": "#FFFFFF",
-        "strokeWidthPx": 3,
+        "strokeWidthPx": 5,
         "zIndex": 10
       },
       {

@@ -179,8 +179,12 @@ describe("a pill's outline on the builder's canvas", () => {
     const { container } = render(
       <FieldBox field={pill} value={undefined} brandKit={null} rect={rect} />,
     );
-    const drawn = element("el").querySelector("[data-field-content] svg")!;
-    expect(drawn.outerHTML).toBe(container.querySelector("svg")!.outerHTML);
+    // The same drawing, but for the name each gives its clip.
+    const drawn = (within: Element) => {
+      const svg = within.querySelector("svg")!;
+      return svg.outerHTML.split(svg.querySelector("clipPath")!.id).join("clip");
+    };
+    expect(drawn(element("el").querySelector("[data-field-content]")!)).toBe(drawn(container));
   });
 });
 

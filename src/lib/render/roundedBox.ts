@@ -27,7 +27,8 @@ function fitted([tl, tr, br, bl]: Radii, width: number, height: number): Radii {
 
 /** The box's edge, `past` px outside it, or inside it when negative. Its
  * corners follow the box's own at that distance, down to square, and a square
- * one stays square. Empty when nothing of the box is left that far in.
+ * one stays square; those that no longer fit their sides that far in shrink
+ * together again. Empty when nothing of the box is left.
  *
  * Corners are cubic curves, never arcs: WebKit drops or doubles a pixel where
  * the two arcs of a pill's end meet. */

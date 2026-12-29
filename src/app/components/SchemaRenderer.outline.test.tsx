@@ -37,21 +37,40 @@ function parts(field: TemplateField) {
   return { plate, text: plate.querySelector("p")!, svg: plate.querySelector("svg") };
 }
 
-/** What an outlined square-cornered plate of 200 by 60 draws: the room round
- * its box, then the fill's edge and the line's, each as [left, top, right,
- * bottom] from the box's own corner. */
+/** What an outlined pill draws. The line is a stroke along a path, and `clip`
+ * is where it is let through. */
+function drawing(field: TemplateField) {
+  const { svg } = parts(field);
+  const [fill, line] = [...svg!.children].filter((el) => el.tagName === "path");
+  const clip = svg!.querySelector("clipPath");
+  // The line is held to the shape it names, and to no other.
+  expect(line.getAttribute("clip-path")).toBe(clip && `url(#${clip.id})`);
+  return { svg: svg!, fill, line, clip: clip?.querySelector("path") ?? null };
+}
+
+const PLATE_BOX = [0, 0, 200, 60];
+
+/** The same for a square-cornered plate of 200 by 60, with each path as the
+ * boxes it goes round: [left, top, right, bottom] from the plate's corner. */
 function edges(over: Partial<TemplateField>) {
-  const { svg } = parts(pill({ cornerRadius: { tl: 0, tr: 0, br: 0, bl: 0 }, ...over }));
-  const room = -Number.parseFloat(svg!.style.left);
-  expect(svg!.style.top).toBe(svg!.style.left);
-  expect(svg!.style.width).toBe(`${200 + 2 * room}px`);
-  expect(svg!.style.height).toBe(`${60 + 2 * room}px`);
-  const [fill, line] = [...svg!.querySelectorAll("path")];
-  const boxes = (path: Element) =>
-    [...path.getAttribute("d")!.matchAll(/M(\S+) ([^H]+)H([^V]+)V([^H]+)H[^Z]+Z/g)].map((m) =>
-      m.slice(1).map((v) => Number(v) - room),
+  const drawn = drawing(pill({ cornerRadius: { tl: 0, tr: 0, br: 0, bl: 0 }, ...over }));
+  const { svg, fill, line, clip } = drawn;
+  const room = -Number.parseFloat(svg.style.left);
+  expect(svg.style.top).toBe(svg.style.left);
+  expect(svg.style.width).toBe(`${200 + 2 * room}px`);
+  expect(svg.style.height).toBe(`${60 + 2 * room}px`);
+  const boxes = (path: Element | null) =>
+    [...(path?.getAttribute("d") ?? "").matchAll(/M(\S+) ([^H]+)H([^V]+)V([^H]+)H[^Z]+Z/g)].map(
+      (m) => m.slice(1).map((v) => Number(v) - room),
     );
-  return { room, fill, line, fillAt: boxes(fill), lineAt: boxes(line) };
+  return {
+    ...drawn,
+    room,
+    stroke: Number(line.getAttribute("stroke-width")),
+    fillAt: boxes(fill),
+    lineAt: boxes(line),
+    clipAt: boxes(clip),
+  };
 }
 
 describe("a pill without an outline", () => {
@@ -81,29 +100,35 @@ describe("a stroke on text with no plate", () => {
 
 describe("an outlined pill", () => {
   it("draws its fill and its outline under the text, and nothing on the plate", () => {
-    const { plate, svg, text } = parts(pill({ strokeColor: LINE, strokeWidthPx: 1.5 }));
+    const outlined = pill({ strokeColor: LINE, strokeWidthPx: 1.5 });
+    const { plate, svg, text } = parts(outlined);
     expect([...plate.children]).toEqual([svg, text]);
     expect(svg!.style.zIndex).toBe("-1");
     expect(plate.style.isolation).toBe("isolate");
     expect(plate.style.background).toBe("");
-    const [fill, line] = [...svg!.querySelectorAll("path")];
+    const { fill, line } = drawing(outlined);
     expect(fill.getAttribute("fill")).toBe(PLATE);
-    expect(line.getAttribute("fill")).toBe(LINE);
+    expect(line.getAttribute("stroke")).toBe(LINE);
+    expect(line.getAttribute("fill")).toBe("none");
   });
 
-  // A browser draws a border at whole pixels, so 1.5px would export as 1px.
-  // The line is the space between its two edges, at the width it was given.
-  it.each<[TemplateField["strokeAlign"], number, number[], number[], number]>([
-    ["inside", 1.5, [0, 0, 200, 60], [1.5, 1.5, 198.5, 58.5], 1],
-    ["center", 3, [-1.5, -1.5, 201.5, 61.5], [1.5, 1.5, 198.5, 58.5], 3],
-    ["outside", 1.5, [-1.5, -1.5, 201.5, 61.5], [0, 0, 200, 60], 3],
+  // A browser draws a border at whole pixels, so 1.5px would export as 1px. A
+  // stroke lies half on each side of the plate's edge: a line on one side of
+  // it is twice as wide, and let through on that side alone.
+  it.each<[TemplateField["strokeAlign"], number, number, number[][], number]>([
+    ["inside", 1.5, 3, [PLATE_BOX], 1],
+    ["center", 3, 3, [], 3],
+    ["outside", 1.5, 3, [[-3, -3, 203, 63], PLATE_BOX], 3],
   ])("puts a see-through %s line of %d px on its side of the edge", (...row) => {
-    const [strokeAlign, strokeWidthPx, outer, inner, room] = row;
+    const [strokeAlign, strokeWidthPx, stroke, clipAt, room] = row;
     const drawn = edges({ strokeColor: LINE, strokeWidthPx, strokeAlign });
-    expect(drawn.lineAt).toEqual([outer, inner]);
-    expect(drawn.line.getAttribute("fill-rule")).toBe("evenodd");
+    expect(drawn.lineAt).toEqual([PLATE_BOX]);
+    expect(drawn.stroke).toBe(stroke);
+    expect(drawn.clipAt).toEqual(clipAt);
+    // Two boxes are the space between them.
+    if (clipAt.length) expect(drawn.clip!.getAttribute("clip-rule")).toBe("evenodd");
     // The fill shows through the line, so it keeps the plate's own edge.
-    expect(drawn.fillAt).toEqual([[0, 0, 200, 60]]);
+    expect(drawn.fillAt).toEqual([PLATE_BOX]);
     // Whole pixels, and more of them than the line needs.
     expect(drawn.room).toBe(room);
   });
@@ -117,35 +142,36 @@ describe("an outlined pill", () => {
     expect(fillAt).toEqual([[at, at, 200 - at, 60 - at]]);
   });
 
-  it("rounds both edges of the line with the plate's corners", () => {
+  it("follows the plate's corners", () => {
     const cornerRadius = { tl: 20, tr: 0, br: 20, bl: 8 };
-    const { svg } = parts(
+    const { fill, line, clip } = drawing(
       pill({ strokeColor: LINE, strokeWidthPx: 2, strokeAlign: "outside", cornerRadius }),
     );
-    const plate = { x: 3, y: 3, width: 200, height: 60 };
-    expect([...svg!.querySelectorAll("path")].map((p) => p.getAttribute("d"))).toEqual([
-      roundedBoxPath(plate, cornerRadius),
-      roundedBoxPath(plate, cornerRadius, 2) + roundedBoxPath(plate, cornerRadius),
-    ]);
+    const edge = roundedBoxPath({ x: 3, y: 3, width: 200, height: 60 }, cornerRadius);
+    expect(fill.getAttribute("d")).toBe(edge);
+    expect(line.getAttribute("d")).toBe(edge);
+    expect(clip!.getAttribute("d")).toBe(`M0 0H206V66H0Z${edge}`);
   });
 
   it("fills the pill with a line wider than half of it, and grows no larger", () => {
-    const { lineAt, fillAt } = edges({ strokeColor: SOLID, strokeWidthPx: 80 });
-    expect(lineAt).toEqual([[0, 0, 200, 60]]);
+    const { stroke, clipAt, fillAt } = edges({ strokeColor: SOLID, strokeWidthPx: 80 });
+    expect(stroke).toBe(160);
+    expect(clipAt).toEqual([PLATE_BOX]);
     expect(fillAt).toEqual([]);
   });
 
   it("paints 1px when the width is missing or under 1", () => {
     for (const strokeWidthPx of [undefined, 0, 0.4]) {
-      const { lineAt } = edges({ strokeColor: LINE, strokeWidthPx });
-      expect(lineAt[1]).toEqual([1, 1, 199, 59]);
+      const { stroke, clipAt } = edges({ strokeColor: LINE, strokeWidthPx });
+      expect(stroke).toBe(2);
+      expect(clipAt).toEqual([PLATE_BOX]);
     }
   });
 
   it("leaves the outline alone on a plate at 0%", () => {
     const { fill, line } = edges({ plateColor: "#11121300", strokeColor: LINE });
     expect(fill.getAttribute("fill")).toBe("#11121300");
-    expect(line.getAttribute("fill")).toBe(LINE);
+    expect(line.getAttribute("stroke")).toBe(LINE);
   });
 
   it("is drawn at the size the layout gives the pill, not the one it was saved with", () => {
@@ -159,6 +185,13 @@ describe("an outlined pill", () => {
     );
     const { width, height } = container.querySelector("svg")!.style;
     expect([width, height]).toEqual(["139.25px", "66px"]);
+  });
+
+  // The browser never makes a plate smaller than its paddings, so a box that
+  // is smaller (a narrow two-line plate, a drag) isn't the size to draw at.
+  it("is drawn no smaller than the plate's paddings", () => {
+    const { svg } = drawing(pill({ strokeColor: LINE, width: 30, height: 16 }));
+    expect([svg.style.width, svg.style.height]).toEqual(["58px", "42px"]);
   });
 
   it("gives the text the same room as a pill without one", () => {
