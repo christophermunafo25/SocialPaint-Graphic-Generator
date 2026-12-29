@@ -308,9 +308,9 @@ describe("shrink respects BOTH axes", () => {
 });
 
 describe("Shrink keeps the set size in a box that is under a pixel short", () => {
-  // Boxes are saved in whole pixels and a line rarely is one, so a text can
-  // miss the box it was drawn in by a fraction. That fraction used to cost it
-  // a whole size.
+  // Most boxes are whole pixels and a line rarely is one, so a text can miss
+  // the box it was drawn in by a fraction. That fraction used to cost it a
+  // whole size.
   const fit = (over: Partial<Parameters<typeof fitTextWith>[1]>, text: string) =>
     fitTextWith(
       measure,

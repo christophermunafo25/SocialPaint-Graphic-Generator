@@ -8,8 +8,8 @@
 //  - "shrink": the box is fixed; the font size decreases until content fits.
 //    The set size is a CEILING — text never grows, so a short entry leaves
 //    the rest of the box empty. Both axes constrain: a line that fits the
-//    width but not the height still shrinks. Under a pixel too big doesn't
-//    count (BOX_ROUNDING_PX).
+//    width but not the height still shrinks. What rounding takes off a box
+//    doesn't count (BOX_ROUNDING_PX).
 //  - "fill":   the box is fixed and the text is sized to FILL it — growing
 //    as well as shrinking, so the block is as large as both axes allow.
 //    The set size is ignored (the box decides); the floor (minFontSizeFor)
@@ -22,10 +22,11 @@ export type TextSizingMode = "free" | "shrink" | "fill";
  * filling, and this keeps the search bounded when a box is enormous. */
 const FILL_MAX_FONT_SIZE = 800;
 
-/** What rounding can take off a box: under a pixel. Boxes are saved in whole
- * pixels (imports, the builder) and a line rarely is one, so 44px at a line
- * height of 1.3 is a 57.2px line in a box drawn 57 tall. Letters vary by as
- * much: now and then Google sends a build of a font a fraction wider. */
+/** What rounding can take off a box: under a pixel. The builder saves boxes
+ * in whole pixels and most text boxes come from Figma that way, but a line
+ * rarely is one: 44px at a line height of 1.3 is a 57.2px line in a box
+ * drawn 57 tall. Letters vary by as much: now and then Google sends a build
+ * of a font a fraction wider. */
 const BOX_ROUNDING_PX = 0.99;
 
 /** Style subset measurement needs. Structural — ResolvedFieldStyle

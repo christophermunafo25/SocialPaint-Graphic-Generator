@@ -251,8 +251,9 @@ Guardrails:
   - `free` (or absent): the font size is fixed and the box grows taller as
     lines wrap.
   - `shrink`: the box is exactly as drawn; the font shrinks from the set size
-    until the text fits, never below its floor. A text under a pixel too big
-    for its box keeps the set size, because boxes are saved in whole pixels.
+    until the text fits, never below its floor. The set size also counts as
+    fitting when the text is under a pixel too tall, or a single line under a
+    pixel too wide: most boxes are whole pixels and lines of text are not.
   - `fill`: the box is exactly as drawn; the font is the largest size that
     fits, growing up from its floor.
 - `minFontScale` — the floor for `shrink` and `fill`, as a fraction of the
