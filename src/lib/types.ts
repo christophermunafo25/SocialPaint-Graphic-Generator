@@ -1352,24 +1352,33 @@ export type ImportedGroupChild =
        * once the stack is kept. */
       textSizing?: "free";
     }
-  | { groupId: string };
+  | {
+      groupId: string;
+      /** Fill container across this stack: its length there follows this
+       * stack's. */
+      fill?: true;
+    };
 
 /** A stack a Figma import proposes from an auto layout frame (auto layout,
- * Phase 2). Its children name Figma nodes or other proposed stacks and
- * resolve to fieldKeys when the import lands (src/lib/figma/importGroups.ts),
- * where the browser keeps it only when it moves nothing. Mirrors
- * ImportedLayoutGroup in supabase/functions/_shared/autoLayout.ts, and is
- * ahead of it on purpose: it already takes the stack keys the auto layout
- * panel added (wrap, lineGap, mainSize, hugCross, padding, clip), which the
- * server doesn't send yet, so the importer can start sending them without
- * a change here. `fill` is left out because it names children by fieldKey,
- * and a proposal names them by node. */
+ * Phase 2), with the frame's own settings (wrap, lineGap, mainSize,
+ * hugCross, padding, clip) in Figma's numbers. Its x, y and crossSize
+ * describe the whole frame, padding included. Its children name Figma nodes
+ * or other proposed stacks and resolve to fieldKeys when the import lands
+ * (src/lib/figma/importGroups.ts), where the browser keeps it only when it
+ * moves nothing. `fill` is on the child here, since the group's own list
+ * names children by the refs they land with. Mirrors ImportedLayoutGroup in
+ * supabase/functions/_shared/autoLayout.ts. */
 export interface ImportedLayoutGroup extends Omit<
   LayoutGroup,
   "children" | "mode" | "shrinkToFit" | "fill"
 > {
   mode: "stack";
   children: ImportedGroupChild[];
+  /** Where Figma drew the frame, which a length that hugs doesn't say, and
+   * how thick the lines of one that wraps are: the landing fits the settings
+   * to it. Never stored. Absent from a function deployed before the settings
+   * came over. */
+  frame?: { x: number; y: number; width: number; height: number; line?: number };
   /** The Figma frame it came from. */
   sourceNodeId: string;
 }

@@ -24,9 +24,11 @@
 // (a number typed in the editor, a layer's `max` key the room could hold)
 // and stays. A `max` key the import had to lower is indistinguishable from
 // a measured limit once it has landed, so the editor passes the ones it
-// still remembers as ceilings. A limit is only ever raised here: where a
+// still remembers as ceilings. The editor only ever raises one: where a
 // stack holds a pill to less than the room it had, Publish and bulk fill
-// already say so.
+// already say so. The import has just measured its limits and shown them to
+// nobody, so it also brings one down, where a frame that clips would cut the
+// text off or the stack would run off the canvas.
 //
 // Pure: schemas in, the changed limits out.
 
@@ -34,11 +36,16 @@ import type { BrandKit, FieldValues, LayoutGroup, TemplateField } from "../types
 import type { LineMeasurer } from "../render/autoFit";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
 import { boxLimit, nameList, pillLimit } from "../figma/importLimits";
-import { BUDGET_MARGIN, fitsInContext, type MeasurableSchema } from "../generate/measureProposal";
-import { limitSample } from "./publishChecks";
+import {
+  BUDGET_MARGIN,
+  fitsInContext,
+  fitsInStacks,
+  type MeasurableSchema,
+} from "../generate/measureProposal";
+import { limitSample, ownCopy } from "./publishChecks";
 import { withLineText } from "./joinedLine";
 
-/** A pill whose limit a new stack lifts. */
+/** A pill whose limit a new stack lifts, or brings down on import. */
 export interface RaisedLimit {
   fieldId: string;
   label: string;
@@ -54,6 +61,9 @@ export interface StackLimitOptions {
   /** By field id, the `max` a layer was keyed with where the import had to
    * lower it to fit: the most that pill is raised to. */
   ceilings?: ReadonlyMap<string, number>;
+  /** The import's: bring a limit down where text at it would be cut off, or
+   * leave the canvas. Never under the design's own copy. */
+  lower?: boolean;
 }
 
 /** The longest sample the search tries: as long as the import's own. */
@@ -118,6 +128,12 @@ export function limitsRaisedByStack(
   }
   if (!candidates.length) return [];
 
+  /** A field's copy at `length`. The design's own copy can be longer than a
+   * limit measured with a margin, and a member may leave it as it is, so the
+   * import measures no text shorter than that. */
+  const sampleAt = (f: TemplateField, length: number) =>
+    limitSample(f, opts.lower ? Math.max(length, ownCopy(f).length) : length);
+
   // Everything else members type into this stack sits at its own limit
   // while the pills are measured.
   const held: FieldValues = {};
@@ -126,52 +142,73 @@ export function limitsRaisedByStack(
     if (f.static || measured.has(f.id)) continue;
     if (f.type !== "text" && f.type !== "multiline") continue;
     const limit = resolveFieldStyle(f, kit).maxLength;
-    if (limit && limit > 0) Object.assign(held, withLineText(f, {}, limitSample(f, limit)));
+    if (limit && limit > 0) Object.assign(held, withLineText(f, {}, sampleAt(f, limit)));
   }
 
-  // Every pill at `length` characters of its own copy at once (a pill that
-  // already holds more, or is capped lower, at that instead).
-  const lengthAt = (c: Candidate, length: number) => Math.max(c.limit, Math.min(length, c.ceiling));
-  const fitsAt = (length: number): boolean => {
-    let values: FieldValues = { ...held };
-    for (const c of candidates)
-      values = withLineText(c.field, values, limitSample(c.field, lengthAt(c, length)));
-    return candidates.every((c) =>
-      fitsInContext(
-        after,
-        values,
-        kit,
-        measure,
-        c.field,
-        c.style,
-        limitSample(c.field, lengthAt(c, length)),
-        {},
-      ),
-    );
+  /** The pills at the longest length of their own copy that fits them all at
+   * once, each no shorter than its `least` and no longer than its `most`.
+   * Null when not even the shortest does. */
+  const limitsThatFit = (
+    pills: Candidate[],
+    least: (c: Candidate) => number,
+    most: (c: Candidate) => number,
+    fits: (values: FieldValues, sample: (c: Candidate) => string) => boolean,
+  ): RaisedLimit[] | null => {
+    const lengthAt = (c: Candidate, length: number) =>
+      Math.max(least(c), Math.min(length, most(c)));
+    const fitsAt = (length: number) => {
+      const sample = (c: Candidate) => sampleAt(c.field, lengthAt(c, length));
+      let values = held;
+      for (const c of pills) values = withLineText(c.field, values, sample(c));
+      return fits(values, sample);
+    };
+    let lo = Math.min(...pills.map(least));
+    if (!fitsAt(lo)) return null;
+    let hi = LONGEST;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (fitsAt(mid)) lo = mid;
+      else hi = mid - 1;
+    }
+    // The same back-off the import's own budget takes: a member's letters
+    // are not the sample's.
+    const shared = Math.floor(lo * BUDGET_MARGIN);
+    return pills
+      .map((c) => ({
+        fieldId: c.field.id,
+        label: c.field.label,
+        from: c.limit,
+        to: lengthAt(c, shared),
+      }))
+      .filter((r) => r.to !== r.from);
   };
 
-  // At or under the shortest limit nothing is longer than it is today. If
-  // that already leaves the canvas, the stack has no room to give.
-  let lo = Math.min(...candidates.map((c) => c.limit));
-  if (!fitsAt(lo)) return [];
-  let hi = LONGEST;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (fitsAt(mid)) lo = mid;
-    else hi = mid - 1;
-  }
-  // The same back-off the import's own budget takes: a member's letters
-  // are not the sample's.
-  const shared = Math.floor(lo * BUDGET_MARGIN);
+  // Up from where they are, all measured together. If that is already too
+  // long, the stack has no room to give.
+  const up = limitsThatFit(
+    candidates,
+    (c) => c.limit,
+    (c) => c.ceiling,
+    (values, sample) =>
+      candidates.every((c) =>
+        fitsInContext(after, values, kit, measure, c.field, c.style, sample(c), {}),
+      ),
+  );
+  if (up || !opts.lower) return up ?? [];
 
-  const out: RaisedLimit[] = [];
-  for (const c of candidates) {
-    const to = Math.min(shared, c.ceiling);
-    if (to > c.limit) {
-      out.push({ fieldId: c.field.id, label: c.field.label, from: c.limit, to });
-    }
-  }
-  return out;
+  // Down to what isn't cut off and stays on the canvas. A row's pills still
+  // share its room. In a column each has its own, and one that only outgrows
+  // its box there keeps its limit, as it does in the editor.
+  const column = stack.direction === "vertical";
+  return (column ? candidates.map((c) => [c]) : [candidates]).flatMap(
+    (pills) =>
+      limitsThatFit(
+        pills,
+        (c) => Math.min(c.limit, Math.max(1, ownCopy(c.field).length)),
+        (c) => (column ? c.limit : c.ceiling),
+        (values) => fitsInStacks(after, values, kit, measure, pills[0].field),
+      ) ?? [],
+  );
 }
 
 /** The fields with those limits written. */

@@ -487,6 +487,119 @@ describe("limitsRaisedByStack", () => {
     expect(limitsRaisedByStack(before, after, column, null, measure)).toEqual([]);
     expect(withRaisedLimits(fields, [])).toBe(fields);
   });
+
+  describe("on import, where nobody has seen the limits yet", () => {
+    // Held at their left, so alone each may grow to the right margin.
+    const type = { ...fullTime, align: "left" as const };
+    const place = { ...where, align: "left" as const };
+    const read = (fields: TemplateField[], stack: LayoutGroup, lower: boolean) => {
+      const before = { fields, ...CANVAS };
+      const after = { ...before, layoutGroups: [stack] };
+      const changed = limitsRaisedByStack(before, after, stack, null, measure, { lower });
+      const settled = { ...after, fields: withRaisedLimits(fields, changed) };
+      const full = Object.fromEntries(
+        settled.fields.map((f) => [f.fieldKey, limitSample(f, f.maxLength!)]),
+      );
+      // With the rest at their limits, and with the rest as designed.
+      const tooLong = [full, {}].flatMap((values) =>
+        limitOverflows(settled, values, null, measure).map((o) => o.fieldId),
+      );
+      return {
+        limits: settled.fields.map((f) => f.maxLength),
+        tooLong: [...new Set(tooLong)],
+      };
+    };
+
+    it("brings a row's limits down to what its clip shows, all of them at once", () => {
+      const fields = landed([type, place]);
+      expect(fields.map((f) => f.maxLength)).toEqual([9, 18]);
+      // 560 holds the two plates while "Full Time" is 12 long and
+      // "Chicago/Remote" is itself. The limit backs off a tenth.
+      const clipped: LayoutGroup = { ...row, mainSize: 560, clip: true };
+      expect(read(fields, clipped, true)).toEqual({ limits: [10, 14], tooLong: [] });
+      // The editor leaves them, and Publish names the one that is cut.
+      expect(read(fields, clipped, false)).toEqual({ limits: [9, 18], tooLong: ["type", "where"] });
+    });
+
+    it("brings them down where together they would leave the canvas", () => {
+      const fields = landed([type, { ...place, x: 123, y: 200 }]);
+      expect(fields.map((f) => f.maxLength)).toEqual([43, 43]);
+      expect(read(fields, row, true)).toEqual({ limits: [22, 22], tooLong: [] });
+      expect(read(fields, row, false).limits).toEqual([43, 43]);
+    });
+
+    it("goes no shorter than the design's own copy, even where that is cut", () => {
+      const fields = landed([type, place]);
+      const tight: LayoutGroup = { ...row, mainSize: 500, clip: true };
+      expect(read(fields, tight, true)).toEqual({ limits: [9, 14], tooLong: [] });
+    });
+
+    it("leaves room for copy that is longer than its own limit", () => {
+      // Free lines in the boxes Figma drew them in. A limit backs off a tenth
+      // from the box, so it lands shorter than the design's own copy.
+      const line = (over: Partial<TemplateField>) =>
+        pill({
+          plateColor: undefined,
+          platePaddingX: undefined,
+          platePaddingY: undefined,
+          textSizing: "free",
+          align: "left",
+          height: 40,
+          ...over,
+        });
+      const fields = landed([
+        line({ fieldKey: "change", placeholder: "+12", width: 48 }),
+        line({
+          fieldKey: "since",
+          placeholder: "compared with the previous 30 days",
+          x: 183,
+          width: 544,
+        }),
+      ]);
+      expect(fields.map((f) => f.maxLength)).toEqual([3, 31]);
+      const stack: LayoutGroup = {
+        ...row,
+        y: 107,
+        crossSize: 40,
+        mainSize: 652,
+        clip: true,
+        children: ["change", "since"],
+      };
+      // Beside all 34 characters 652 has room for six, less a tenth. Beside
+      // 31 it would look like nine.
+      expect(read(fields, stack, true)).toEqual({ limits: [5, 31], tooLong: [] });
+      // A limit somebody chose can be shorter still.
+      const chosen = [fields[0], { ...fields[1], maxLength: 5 }];
+      expect(read(chosen, stack, true)).toEqual({ limits: [5, 5], tooLong: [] });
+      // The editor reads limits as they are, and Publish names the one cut.
+      expect(read(fields, stack, false)).toEqual({ limits: [8, 31], tooLong: ["change"] });
+    });
+
+    it("measures each pill of a column on its own", () => {
+      const wide = { ...place, x: 123, y: 200, width: 424, platePaddingX: 100 };
+      const fields = landed([type, wide]);
+      expect(fields.map((f) => f.maxLength)).toEqual([43, 35]);
+      const column: LayoutGroup = {
+        ...row,
+        direction: "vertical",
+        gap: 21,
+        crossSize: 500,
+        clip: true,
+      };
+      expect(read(fields, column, true).limits).toEqual([24, 16]);
+      // With no clip nothing is cut. They only outgrow their own boxes,
+      // which Publish has always named and the import leaves to it.
+      const open = { ...column, clip: undefined };
+      expect(read(fields, open, true)).toEqual({ limits: [43, 35], tooLong: ["type", "where"] });
+    });
+
+    it("lifts what has room exactly as the editor does", () => {
+      const fields = landed([type, place]);
+      const roomy: LayoutGroup = { ...row, mainSize: 800, clip: true };
+      expect(read(fields, roomy, true)).toEqual(read(fields, roomy, false));
+      expect(read(fields, roomy, true).limits).toEqual([18, 18]);
+    });
+  });
 });
 
 describe("raisedLimitsNotice", () => {

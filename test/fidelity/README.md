@@ -45,7 +45,7 @@ Images and fonts are referenced by root-relative URLs (`/test/fidelity/fixtures/
 
 - figma: `node scripts/fidelity/goldens.mjs fetch <name>` (needs `FIGMA_TOKEN`). `goldens.mjs asset <name> <nodeId> <file.png>` exports another node of the same file beside the fixture.
 - starter: `node scripts/fidelity/fidelity.mjs bless <name>`.
-- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s is made from a render (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
+- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
 
 Only CJ approves a new golden or baseline.
 
@@ -64,6 +64,10 @@ The fixture replays the Person column of the "I'm speaking" frame (`g9zVEfmcW6jS
 Its words sit up to 2px from where Figma puts them. Each row reads as one line, which paints its parts as one run of text with a space between them, and Figma spaces the row's layers by an auto layout gap instead (15px between the names, 8px after the comma). The same tree imported as separate layers puts every word within a pixel of Figma's.
 
 `auto-layout-person` draws the same column as the Auto layout panel builds it (`docs/design/auto-layout/PANEL.md`) and compares with this golden (`goldenFrom`). `auto-layout-person-long` is the same template with a name that runs past one line. Its golden is made the same way from a copy of the frame with that name (`381:7930`, beside the section in the same file): Figma's render of its column (`381:7965`) laid over `#031025` at 72 across and 50 down, on a frame 260 tall.
+
+`auto-layout-person-long-import` and `auto-layout-person-reflow-import` import that copy, whose name row wraps onto two lines, and share one saved tree: the column alone on a 1080 by 260 frame, as above, with the two name layers keyed (`first-name · text · edit=member`) so that a fixture can fill them in. The first fills in the long name and compares with `auto-layout-person-long`'s golden. The second fills in "First Name" and "Last Name", so the imported stacks have to bring the name back to one line and the role up under it, and compares with Figma's render of the short design: `joined-line-import`'s golden with 60px more of the ground below it. The role is one joined line in both, which is most of what the second differs by. The first differs most along the edges of its long last name, which sits up to 1px left of where Figma puts it.
+
+`auto-layout-person-wrap-import` goes the other way, as a member filling in the design would. It imports the short design (`joined-line-import`'s tree with the two name layers keyed, on a frame 260 tall), whose name row has one line, fills in the long name and compares with `auto-layout-person-long`'s golden. One line shows no space between lines, so the import works out the line gap instead of reading it, and only this fixture sees it: left at Figma's 16, everything after the first line lands 17px low.
 
 ## Firefox's one changed setting
 

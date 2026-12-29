@@ -281,10 +281,26 @@ function fitsWith(
   text: string,
   opts: LayoutOptions,
 ): boolean {
-  if (overflowsAlone(schema, field, style, text, measure, designed)) return false;
+  return (
+    !overflowsAlone(schema, field, style, text, measure, designed) &&
+    stacksHold(designed, schema, withLineText(field, values, text), kit, measure, field, opts)
+  );
+}
+
+/** Whether every group around a field takes these values: still on the
+ * canvas, and none that clips cutting off copy it doesn't as designed. */
+function stacksHold(
+  designed: Designed,
+  schema: MeasurableSchema,
+  values: FieldValues,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+  field: TemplateField,
+  opts: LayoutOptions,
+): boolean {
   const groups = containingGroups(schema, field.fieldKey);
   if (groups.length === 0) return true;
-  const layout = computeLayout(schema, withLineText(field, values, text), kit, measure, opts);
+  const layout = computeLayout(schema, values, kit, measure, opts);
   return (
     groups.every((g) => layout.groupRects.get(g.id)?.overflows !== true) &&
     cutGroupKeys(schema, layout, groups, designed).size === 0
@@ -308,6 +324,18 @@ export function fitsInContext(
 ): boolean {
   const designed = designedOf(schema, kit, measure);
   return fitsWith(designed, schema, values, kit, measure, field, style, text, opts);
+}
+
+/** The group half of fitsInContext on its own, for values as they are: a
+ * field that outgrows its own box still passes. */
+export function fitsInStacks(
+  schema: MeasurableSchema,
+  values: FieldValues,
+  kit: BrandKit | null,
+  measure: LineMeasurer,
+  field: TemplateField,
+): boolean {
+  return stacksHold(designedOf(schema, kit, measure), schema, values, kit, measure, field, {});
 }
 
 /** Safety margin on a measured budget: the repair writes DIFFERENT glyphs

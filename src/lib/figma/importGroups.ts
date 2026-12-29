@@ -5,12 +5,13 @@
 // text, and a stack places its children by their measured extents, so the
 // browser settles each one here, once the faces are in: it lays the
 // template out with the stack and keeps it only when nothing moves further
-// than Shift A moves without asking. Figma's own gap and anchor are tried
-// first; then the geometry the painted extents give, keeping Figma's
-// direction, order and anchor edge; then the stack is dropped, the layers
-// keep their fixed positions, and one line says so. A stack that holds a
-// dropped one is dropped with it, and the stacks it held are tried on
-// their own.
+// than Shift A moves without asking. Three readings are tried in turn:
+// Figma's own settings; the same settings with their numbers fitted to what
+// paints (./fitStack.ts); and a plain stack around the painted extents,
+// keeping Figma's direction, order and anchor edge. When none of them holds
+// still the stack is dropped, the layers keep their fixed positions, and one
+// line says so. A stack that holds a dropped one is dropped with it, and the
+// stacks it held are tried on their own.
 //
 // Pure: fields and proposals in, fields and groups out.
 
@@ -25,7 +26,9 @@ import { groupChildRef, parseGroupChildRef } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import { computeLayout, type LayoutResult, type Rect } from "../render/layout";
 import { asksBeforeStacking, inferAlign, memberExtents } from "../templates/stackShift";
+import { STACK_FRAME_CLEARED, syncFills, withPatch } from "../templates/stackSizing";
 import { resolveFieldStyle } from "../brand/resolveStyle";
+import { fitStacks } from "./fitStack";
 
 /** A proposal with its children as the landing's own refs. */
 export interface ResolvedStack {
@@ -79,8 +82,12 @@ export function resolveImportedGroups(
       if (c.textSizing === "free") freeIds.push(f.id);
       return f.fieldKey;
     });
-    const { sourceNodeId: _source, children: _children, ...rest } = p;
-    stacks.push({ group: { ...rest, children }, source: p, freeIds });
+    const fill = p.children.flatMap((c) =>
+      "groupId" in c && c.fill ? [groupChildRef(c.groupId)] : [],
+    );
+    const { sourceNodeId: _source, frame: _frame, children: _children, ...rest } = p;
+    const group: LayoutGroup = { ...rest, children, ...(fill.length ? { fill } : {}) };
+    stacks.push({ group, source: p, freeIds });
   }
   return { stacks, dropped: proposed.filter((p) => bad.has(p.id)) };
 }
@@ -92,7 +99,12 @@ export function offsetImportedGroups(
   dx: number,
   dy: number,
 ): ImportedLayoutGroup[] | undefined {
-  return groups?.map((g) => ({ ...g, x: g.x + dx, y: g.y + dy }));
+  return groups?.map((g) => ({
+    ...g,
+    x: g.x + dx,
+    y: g.y + dy,
+    ...(g.frame ? { frame: { ...g.frame, x: g.frame.x + dx, y: g.frame.y + dy } } : {}),
+  }));
 }
 
 /** A stack's children re-pointed at the keys its fields landed with: the
@@ -184,20 +196,22 @@ export function settleImportedGroups(
     return vertical ? ext.v : ext.h;
   };
 
-  /** The furthest any corner of the tree's fields travels. */
-  const shiftOf = (tree: ResolvedStack[], groups: LayoutGroup[], trial: TemplateField[]) => {
+  /** What laying the tree out as `groups` does: the furthest any corner of
+   * its fields travels, and whether one of its stacks leaves the canvas. */
+  const tryOut = (tree: ResolvedStack[], groups: LayoutGroup[], trial: TemplateField[]) => {
     const after = layout(trial, [...kept, ...groups]);
-    let max = 0;
+    const overflows = groups.some((g) => after.groupRects.get(g.id)?.overflows);
+    let shift = 0;
     for (const s of tree) {
       const vertical = s.group.direction === "vertical";
       for (const ref of s.group.children) {
         if (parseGroupChildRef(ref) !== null) continue;
         const f = byKey.get(ref);
         const placed = f && after.fieldRects.get(f.id);
-        if (!f || !placed) return Infinity;
+        if (!f || !placed) return { shift: Infinity, overflows };
         const from = restingExtent(f, vertical);
-        max = Math.max(
-          max,
+        shift = Math.max(
+          shift,
           Math.abs(from.x - placed.x),
           Math.abs(from.y - placed.y),
           Math.abs(from.x + from.width - (placed.x + placed.width)),
@@ -205,10 +219,20 @@ export function settleImportedGroups(
         );
       }
     }
-    return max;
+    return { shift, overflows };
   };
 
-  /** The tree's geometry from where its fields paint: the gap between
+  /** Figma's settings fitted to what the tree's fields paint. Nothing when
+   * the function that proposed them didn't send where the frames sit. */
+  const fittedTree = (tree: ResolvedStack[]): LayoutGroup[] | undefined => {
+    const frames = tree.flatMap((s) =>
+      s.source.frame ? [{ group: s.group, frame: s.source.frame }] : [],
+    );
+    if (frames.length < tree.length) return undefined;
+    return fitStacks(frames, (ref, vertical) => restingExtent(byKey.get(ref)!, vertical));
+  };
+
+  /** A plain stack around where the tree's fields paint: the gap between
    * them, the cross span they share and the alignment they line up on,
    * with Figma's direction, order and anchor edge kept. */
   const derivedTree = (tree: ResolvedStack[]): LayoutGroup[] => {
@@ -233,14 +257,16 @@ export function settleImportedGroups(
       const main = g.anchor === "start" ? first : g.anchor === "end" ? last : (first + last) / 2;
       const crossStart = Math.min(...extents.map(crossA));
       const crossEnd = Math.max(...extents.map(crossB));
-      out.push({
-        ...g,
-        gap,
-        align: inferAlign(extents, vertical),
-        x: vertical ? crossStart : main,
-        y: vertical ? main : crossStart,
-        crossSize: Math.round(crossEnd - crossStart),
-      });
+      out.push(
+        withPatch(g, {
+          ...STACK_FRAME_CLEARED,
+          gap,
+          align: inferAlign(extents, vertical),
+          x: vertical ? crossStart : main,
+          y: vertical ? main : crossStart,
+          crossSize: Math.round(crossEnd - crossStart),
+        }),
+      );
       spans.set(g.id, {
         x: vertical ? crossStart : first,
         y: vertical ? first : crossStart,
@@ -267,12 +293,30 @@ export function settleImportedGroups(
     if (unmeasurable(tree)) return;
     const free = new Set(tree.flatMap((s) => s.freeIds));
     const trial = current.map((f) => (free.has(f.id) ? { ...f, textSizing: "free" as const } : f));
-    for (const groups of [tree.map((s) => s.group), derivedTree(tree)]) {
-      if (!asksBeforeStacking(shiftOf(tree, groups, trial))) {
-        current = trial;
-        kept.push(...groups);
-        return;
+    const fitted = fittedTree(tree);
+    // A row drawn on one line holds still whatever its line gap is, so the
+    // gap comes from the fit in Figma's own numbers too.
+    const figmas = syncFills(
+      tree.map(({ group: g }, i) => (g.wrap && fitted ? { ...g, lineGap: fitted[i].lineGap } : g)),
+    );
+    // The first reading that holds still, or failing that the first that
+    // does it with its frame off the canvas: the builder flags such a stack,
+    // and every check reads its text as too long.
+    let settled: LayoutGroup[] | undefined;
+    for (const groups of [figmas, fitted, derivedTree(tree)]) {
+      if (!groups) continue;
+      const { shift, overflows } = tryOut(tree, groups, trial);
+      if (asksBeforeStacking(shift)) continue;
+      if (!overflows) {
+        settled = groups;
+        break;
       }
+      settled ??= groups;
+    }
+    if (settled) {
+      current = trial;
+      kept.push(...settled);
+      return;
     }
     issues.push({
       layer: root.source.name,

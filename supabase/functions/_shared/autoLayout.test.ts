@@ -40,21 +40,12 @@ describe("auto layout imports as stacks (D4)", () => {
     expect(strip(withStack.fields)).toEqual(strip(without.fields));
   });
 
-  it.each([
-    [
-      "a frame with a shadow",
-      { effects: [{ type: "DROP_SHADOW" }] },
-      "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
-    ],
-    [
-      "a wrapping frame",
-      { layoutWrap: "WRAP" },
-      "this auto layout wraps, so its layers keep fixed positions.",
-    ],
-  ])("keeps %s as fixed positions, and says why", (_what, props, issue) => {
-    const out = stacksOf(pillRow(props as Partial<FigmaNode>));
+  it("keeps a frame with a shadow as fixed positions, and says why", () => {
+    const out = stacksOf(pillRow({ effects: [{ type: "DROP_SHADOW" }] }));
     expect(out.groups).toEqual([]);
-    expect(issuesOf(out)).toEqual([issue]);
+    expect(issuesOf(out)).toEqual([
+      "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
+    ]);
   });
 
   it("keeps a filled frame as fixed positions: its fill lifts as a shape of its own", () => {
@@ -192,32 +183,35 @@ describe("auto layout imports as stacks (D4)", () => {
     ]);
   });
 
-  it("nests a stack without padding, and keeps one with padding out", () => {
-    const inner = (props: Partial<FigmaNode> = {}) =>
-      row(
-        "2:2",
-        [pill("3:2", "Chicago/Remote", 321, 296, 231), pill("3:3", "Hybrid", 629, 150, 90)],
-        [321, 107, 458, 54],
-        props,
-      );
+  it("nests a stack in another, whatever its padding and size", () => {
     const outer = (props: Partial<FigmaNode> = {}) =>
       canvas([
-        row("2:1", [pill("3:1", "Full Time", 123, 186, 122), inner(props)], [123, 107, 656, 54]),
+        row(
+          "2:1",
+          [
+            pill("3:1", "Full Time", 123, 186, 122),
+            row(
+              "2:2",
+              [pill("3:2", "Chicago/Remote", 321, 296, 231), pill("3:3", "Hybrid", 629, 150, 90)],
+              [321, 107, 458, 54],
+              props,
+            ),
+          ],
+          [123, 107, 656, 54],
+        ),
       ]);
 
-    const nested = stacksOf(outer());
-    expect(nested.groups.map((g) => g.sourceNodeId)).toEqual(["2:2", "2:1"]);
-    const [inside, outside] = nested.groups;
-    expect(outside.children).toEqual([{ nodeId: "3:1" }, { groupId: inside.id }]);
-
-    const paddedOut = stacksOf(outer({ paddingLeft: 8 }));
-    expect(paddedOut.groups.map((g) => g.sourceNodeId)).toEqual(["2:2"]);
-    expect(issuesOf(paddedOut)).toEqual([
-      '"Row 2:2" has padding or a fixed size, so this auto layout keeps fixed positions.',
-    ]);
-
-    const fixedOut = stacksOf(outer({ layoutSizingHorizontal: "FIXED" }));
-    expect(fixedOut.groups.map((g) => g.sourceNodeId)).toEqual(["2:2"]);
+    for (const props of [
+      {},
+      { paddingLeft: 8, ...at(313, 107, 466, 54) },
+      { layoutSizingHorizontal: "FIXED" },
+    ]) {
+      const out = stacksOf(outer(props));
+      expect(out.groups.map((g) => g.sourceNodeId)).toEqual(["2:2", "2:1"]);
+      const [inside, outside] = out.groups;
+      expect(outside.children).toEqual([{ nodeId: "3:1" }, { groupId: inside.id }]);
+      expect(issuesOf(out)).toEqual([]);
+    }
   });
 
   it("anchors a fixed-size frame from its alignment", () => {
@@ -228,7 +222,11 @@ describe("auto layout imports as stacks (D4)", () => {
         primaryAxisAlignItems: "CENTER",
       }),
     );
-    expect(centred.groups[0]).toMatchObject({ anchor: "center", x: (123 + 617) / 2 });
+    expect(centred.groups[0]).toMatchObject({
+      anchor: "center",
+      x: (123 + 617) / 2,
+      mainSize: 494,
+    });
     const right = stacksOf(
       pillRow({
         primaryAxisSizingMode: "FIXED",
@@ -236,7 +234,7 @@ describe("auto layout imports as stacks (D4)", () => {
         primaryAxisAlignItems: "MAX",
       }),
     );
-    expect(right.groups[0]).toMatchObject({ anchor: "end", x: 617 });
+    expect(right.groups[0]).toMatchObject({ anchor: "end", x: 617, mainSize: 494 });
   });
 
   it("anchors a hug frame from its constraint", () => {
@@ -246,16 +244,26 @@ describe("auto layout imports as stacks (D4)", () => {
     expect(mid.groups[0]).toMatchObject({ anchor: "center", x: 370 });
   });
 
-  it("reads the cross axis from the frame less its padding, baseline as top", () => {
+  it("reads the frame with its padding inside it, baseline as top", () => {
     const out = stacksOf(
       pillRow({
         paddingTop: 10,
+        paddingRight: 12,
         paddingBottom: 6,
+        paddingLeft: 8,
         counterAxisAlignItems: "BASELINE",
-        ...at(113, 97, 514, 70),
+        ...at(115, 97, 514, 70),
       }),
     );
-    expect(out.groups[0]).toMatchObject({ align: "start", y: 107, crossSize: 54 });
+    expect(out.groups[0]).toMatchObject({
+      align: "start",
+      x: 115,
+      y: 97,
+      crossSize: 70,
+      hugCross: true,
+      padding: { top: 10, right: 12, bottom: 6, left: 8 },
+      frame: { x: 115, y: 97, width: 514, height: 70 },
+    });
     expect(issuesOf(out)).toEqual([
       "this auto layout aligns to the baseline, which imports as top.",
     ]);
@@ -272,6 +280,156 @@ describe("auto layout imports as stacks (D4)", () => {
     expect(elements.groups).toHaveLength(1);
     // Elements mode is relative to the pasted node's own box.
     expect(elements.groups[0]).toMatchObject({ x: 0, y: 0 });
+  });
+});
+
+describe("a frame's own settings (D4, 2026-12-28)", () => {
+  /** What a stack says of its frame, apart from where it is. */
+  const settings = (root: FigmaNode) => {
+    const out = stacksOf(root);
+    expect(issuesOf(out)).toEqual([]);
+    const { wrap, lineGap, mainSize, hugCross, padding, clip } = out.groups[out.groups.length - 1];
+    return { wrap, lineGap, mainSize, hugCross, padding, clip };
+  };
+  const none = {
+    wrap: undefined,
+    lineGap: undefined,
+    mainSize: undefined,
+    hugCross: undefined,
+    padding: undefined,
+    clip: undefined,
+  };
+
+  /** Three pills over two lines, 12 apart both ways, in a frame 360 wide. */
+  const wrapping = (props: Partial<FigmaNode> = {}) =>
+    canvas([
+      row(
+        "2:1",
+        [
+          pill("3:1", "Full Time", 123, 186, 122),
+          pill("3:3", "Hybrid", 321, 150, 90),
+          pill("3:2", "Chicago/Remote", 123, 296, 231, 173),
+        ],
+        [123, 107, 360, 120],
+        {
+          layoutWrap: "WRAP",
+          counterAxisSpacing: 12,
+          layoutSizingHorizontal: "FIXED",
+          ...props,
+        },
+      ),
+    ]);
+
+  it("hugs or keeps its size on each side as Figma has it", () => {
+    expect(settings(pillRow())).toEqual({ ...none, hugCross: true });
+    expect(settings(pillRow({ layoutSizingHorizontal: "FIXED" }))).toEqual({
+      ...none,
+      mainSize: 494,
+      hugCross: true,
+    });
+    expect(settings(pillRow({ layoutSizingVertical: "FIXED" }))).toEqual(none);
+    // A file saved before layoutSizing says it on the axes.
+    expect(
+      settings(
+        pillRow({
+          layoutSizingHorizontal: undefined,
+          layoutSizingVertical: undefined,
+          primaryAxisSizingMode: "FIXED",
+          counterAxisSizingMode: "AUTO",
+        }),
+      ),
+    ).toEqual({ ...none, mainSize: 494, hugCross: true });
+  });
+
+  it("clips where Figma does", () => {
+    expect(settings(pillRow({ clipsContent: true }))).toEqual({
+      ...none,
+      hugCross: true,
+      clip: true,
+    });
+    expect(settings(pillRow({ clipsContent: false }))).toEqual({ ...none, hugCross: true });
+  });
+
+  it("wraps at the frame's own length, in the order Figma lays its lines out", () => {
+    const root = wrapping();
+    expect(settings(root)).toEqual({
+      ...none,
+      wrap: true,
+      lineGap: 12,
+      mainSize: 360,
+      hugCross: true,
+    });
+    // By position the second line's pill would come before the first line's
+    // last.
+    expect(stacksOf(root).groups[0].children).toEqual([
+      { nodeId: "3:1" },
+      { nodeId: "3:3" },
+      { nodeId: "3:2" },
+    ]);
+  });
+
+  it("reads a line gap Figma leaves out as the gap along the line", () => {
+    const { lineGap } = settings(wrapping({ counterAxisSpacing: undefined, itemSpacing: 9 }));
+    expect(lineGap).toBe(9);
+    expect(settings(wrapping({ counterAxisSpacing: 0, itemSpacing: 9 })).lineGap).toBe(0);
+  });
+
+  it("never wraps a frame that hugs along it", () => {
+    expect(settings(pillRow({ layoutWrap: "WRAP" }))).toEqual({ ...none, hugCross: true });
+  });
+
+  /** A column holding a line and CJ's row, which fills its width. */
+  const column = (props: Partial<FigmaNode> = {}) =>
+    canvas([
+      row(
+        "2:9",
+        [
+          text("3:9", "Open role", 123, 40, 140, 40, "WIDTH_AND_HEIGHT"),
+          row(
+            "2:1",
+            [pill("3:1", "Full Time", 123, 186, 122), pill("3:2", "Chicago/Remote", 321, 296, 231)],
+            [123, 92, 600, 54],
+            { layoutSizingHorizontal: "FILL" },
+          ),
+        ],
+        [123, 40, 600, 106],
+        { layoutMode: "VERTICAL", layoutSizingHorizontal: "FIXED", ...props },
+      ),
+    ]);
+  const nestedIn = (root: FigmaNode) => {
+    const [inside, outside] = stacksOf(root).groups;
+    return { inside, ref: outside.children.find((c) => "groupId" in c) };
+  };
+
+  it("fills the stack it is in where Figma says so", () => {
+    const { inside, ref } = nestedIn(column());
+    expect(ref).toEqual({ groupId: inside.id, fill: true });
+    // The length it fills to is the one it was drawn at.
+    expect(inside).toMatchObject({ mainSize: 600, anchor: "start" });
+  });
+
+  it("keeps the length it was drawn at in a stack that has none to fill", () => {
+    const hugging = nestedIn(column({ layoutSizingHorizontal: "HUG" }));
+    expect(hugging.ref).toEqual({ groupId: hugging.inside.id });
+    const lines = nestedIn(column({ layoutWrap: "WRAP", layoutSizingVertical: "FIXED" }));
+    expect(lines.ref).toEqual({ groupId: lines.inside.id });
+  });
+
+  it("keeps it too where a maximum width holds it short of the frame", () => {
+    const capped = nestedIn(column(at(123, 40, 900, 106)));
+    expect(capped.ref).toEqual({ groupId: capped.inside.id });
+    expect(capped.inside).toMatchObject({ mainSize: 600 });
+    // The frame's padding is no part of the length it fills.
+    const padded = nestedIn(
+      column({ ...at(103, 40, 640, 106), paddingLeft: 20, paddingRight: 20 }),
+    );
+    expect(padded.ref).toEqual({ groupId: padded.inside.id, fill: true });
+  });
+
+  it("says where Figma drew the frame, and how thick the lines of one that wraps are", () => {
+    const drawn = { x: 123, y: 107, width: 360, height: 120 };
+    expect(stacksOf(wrapping()).groups[0].frame).toEqual({ ...drawn, line: 54 });
+    expect(stacksOf(pillRow()).groups[0].frame).toEqual({ ...drawn, width: 494, height: 54 });
   });
 });
 

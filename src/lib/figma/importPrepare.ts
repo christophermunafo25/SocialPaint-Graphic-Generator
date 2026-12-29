@@ -110,6 +110,25 @@ export function correctCapTrim(
   });
 }
 
+/** The `max` keys the import couldn't hold to, each with the number that
+ * landed. */
+function loweredKeys(fields: TemplateField[], limits: ImportIntentReport["limits"]): ImportIssue[] {
+  const declared = new Map(limits.map((l) => [l.fieldId, l]));
+  return fields.flatMap((field) => {
+    const { max, lines } = declared.get(field.id) ?? {};
+    if (max === undefined || field.static || (field.maxLength ?? max) >= max) return [];
+    const where = lines !== undefined ? `${lines} line${lines === 1 ? "" : "s"} here` : "here";
+    return [
+      {
+        layer: field.label,
+        nodeId: field.sourceNodeId ?? "",
+        issue: `max=${max} doesn't fit ${where}; ${field.maxLength} does.`,
+        severity: "info" as const,
+      },
+    ];
+  });
+}
+
 /** Give every member text field its measured character limit.
  *
  * The limit is the most of the designer's own copy that fits the box at the
@@ -153,7 +172,6 @@ export function measureLimits(
   };
   const declaredById = new Map(opts.limits.map((l) => [l.fieldId, l]));
   const missing = new Set(opts.missingFonts ?? []);
-  const issues: ImportIssue[] = [];
   const out = fields.map((field) => {
     if (!isText(field) || field.static) return field;
     const declared = declaredById.get(field.id);
@@ -170,21 +188,9 @@ export function measureLimits(
       budget = boxLimit(field, style, opts.kit, opts.measure, opts, declared?.lines);
     }
     if (budget < 1) return field;
-    if (declared?.max === undefined) return { ...field, maxLength: budget };
-    if (declared.max <= budget) return { ...field, maxLength: declared.max };
-    const where =
-      declared.lines !== undefined
-        ? `${declared.lines} line${declared.lines === 1 ? "" : "s"} here`
-        : "here";
-    issues.push({
-      layer: field.label,
-      nodeId: field.sourceNodeId ?? "",
-      issue: `max=${declared.max} doesn't fit ${where}; ${budget} does.`,
-      severity: "info",
-    });
-    return { ...field, maxLength: budget };
+    return { ...field, maxLength: Math.min(budget, declared?.max ?? budget) };
   });
-  return { fields: out, issues };
+  return { fields: out, issues: loweredKeys(out, opts.limits) };
 }
 
 /** The colours an import carries that the kit will repaint, said once. Only
@@ -258,30 +264,31 @@ export function prepareImport(
     ...canvas,
     missingFonts: opts.missingFonts,
   });
+  const limits = opts.intent?.limits ?? [];
   const measured = measureLimits(settled.fields, {
-    limits: opts.intent?.limits ?? [],
+    limits,
     kit: opts.kit,
     measure: opts.measure,
     ...canvas,
     missingFonts: opts.missingFonts,
     context: opts.context,
   });
-  const stacked = raiseStackLimits(measured.fields, settled.groups, {
-    ...opts,
-    limits: opts.intent?.limits ?? [],
-  });
+  const stacked = limitsInStacks(measured.fields, settled.groups, { ...opts, limits });
   const palette = offPaletteIssue(stacked, opts.kit, opts.layer);
   return {
     fields: stacked,
-    issues: [...settled.issues, ...measured.issues, ...(palette ? [palette] : [])],
+    // A stack can hold less than a layer had room for alone, or more.
+    issues: [...settled.issues, ...loweredKeys(stacked, limits), ...(palette ? [palette] : [])],
     groups: settled.groups,
   };
 }
 
-/** The limits the kept stacks lift, innermost first: the pills and Free
- * lines of one stack measured together in it, each capped at its layer's
- * own `max`, the way a stack made in the editor lifts them. */
-function raiseStackLimits(
+/** The limits as the kept stacks hold them, innermost first: the pills and
+ * Free lines of one stack measured together in it, each capped at its
+ * layer's own `max`, the way a stack made in the editor lifts them. The
+ * stacks around it are in place while they are measured, since one that
+ * clips, or sits near the canvas's edge, has a say in how far they grow. */
+function limitsInStacks(
   fields: TemplateField[],
   groups: LayoutGroup[],
   opts: {
@@ -312,11 +319,11 @@ function raiseStackLimits(
     });
     const raised = limitsRaisedByStack(
       scene(placed),
-      scene([...placed, stack]),
+      scene(groups),
       stack,
       opts.kit,
       opts.measure,
-      { ceilings, canMeasure },
+      { ceilings, canMeasure, lower: true },
     );
     current = withRaisedLimits(current, raised);
     placed.push(stack);

@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { ImportedLayoutGroup as ServerGroup } from "../../../supabase/functions/_shared/autoLayout.ts";
 import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
-import { pillRow } from "../../../supabase/functions/_shared/autoLayoutFixtures.ts";
-import type { ImportedLayoutGroup, TemplateField } from "../types";
+import {
+  canvas,
+  pill,
+  pillRow,
+  row,
+  text,
+} from "../../../supabase/functions/_shared/autoLayoutFixtures.ts";
+import type { ImportedLayoutGroup, LayoutGroup, TemplateField } from "../types";
 import type { LineMeasurer } from "../render/autoFit";
 import { computeLayout } from "../render/layout";
 import { measureProposal } from "../generate/measureProposal";
-import { limitSample } from "../templates/publishChecks";
+import { limitOverflows, limitSample } from "../templates/publishChecks";
 import {
   keptStacksNote,
   offsetImportedGroups,
@@ -125,6 +131,36 @@ describe("resolveImportedGroups", () => {
     ]);
   });
 
+  it("carries Figma's settings, and keeps where the frame sat to itself", () => {
+    const settings = {
+      wrap: true,
+      lineGap: 8,
+      mainSize: 230,
+      hugCross: true,
+      padding: { top: 4, right: 10, bottom: 4, left: 10 },
+      clip: true,
+    };
+    const { stacks } = resolveImportedGroups(
+      [proposal({ ...settings, frame: { x: 0, y: 0, width: 230, height: 48 } })],
+      [a, b],
+    );
+    const { children, sourceNodeId: _source, ...plain } = proposal({});
+    expect(children).toHaveLength(2);
+    expect(stacks[0].group).toEqual({ ...plain, ...settings, children: ["a", "b"] });
+  });
+
+  it("lists the nested stacks that fill the one they sit in", () => {
+    const c = box({ id: "c", x: 220 });
+    const inner = proposal({ id: "in", children: [{ nodeId: "n-b" }, { nodeId: "n-c" }] });
+    const outer = proposal({
+      id: "out",
+      direction: "vertical",
+      children: [{ nodeId: "n-a" }, { groupId: "in", fill: true }],
+    });
+    const { stacks } = resolveImportedGroups([inner, outer], [a, b, c]);
+    expect(stacks.map((s) => s.group.fill)).toEqual([undefined, ["group:in"]]);
+  });
+
   it("lands nothing when the function sent nothing", () => {
     expect(resolveImportedGroups(undefined, [a])).toEqual({ stacks: [], dropped: [] });
   });
@@ -215,6 +251,114 @@ describe("settleImportedGroups", () => {
     ]);
   });
 
+  describe("with a frame of its own", () => {
+    /** A column 240 x 130 at 20, 20 with 20 of padding, both lengths
+     * fixed, that clips. */
+    const framed = proposal({
+      direction: "vertical",
+      gap: 10,
+      x: 20,
+      y: 20,
+      crossSize: 240,
+      mainSize: 130,
+      padding: { top: 20, right: 20, bottom: 20, left: 20 },
+      clip: true,
+      frame: { x: 20, y: 20, width: 240, height: 130 },
+    });
+    const a = box({ id: "a", x: 40, y: 40, width: 200 });
+    const b = box({ id: "b", x: 40, y: 90, width: 200 });
+    const settingsOf = ({
+      children: _c,
+      sourceNodeId: _s,
+      frame: _f,
+      ...rest
+    }: ImportedLayoutGroup) => rest;
+
+    it("keeps Figma's own numbers where they move nothing", () => {
+      const out = settle([a, b], [framed]);
+      expect(out.groups).toEqual([{ ...settingsOf(framed), children: ["a", "b"] }]);
+    });
+
+    it("fits them to what paints, and still says what each side does", () => {
+      // Both paint 6 further above and below than Figma drew them, as text
+      // trimmed to its cap height does.
+      const tall = [a, b].map((f) => ({ ...f, y: f.y - 6, height: f.height + 12 }));
+      const out = settle(tall, [framed]);
+      expect(out.groups).toEqual([
+        {
+          ...settingsOf(framed),
+          gap: -2,
+          padding: { top: 14, right: 20, bottom: 20, left: 20 },
+          children: ["a", "b"],
+        },
+      ]);
+    });
+
+    it("corrects a line gap that nothing at rest shows, in Figma's own numbers too", () => {
+      // On one line, centered in a frame that hugs it: 60 tall where Figma's
+      // is 50, and still exactly where Figma put it.
+      const oneLine = proposal({
+        gap: 12,
+        align: "center",
+        y: 100,
+        crossSize: 50,
+        wrap: true,
+        lineGap: 12,
+        mainSize: 400,
+        hugCross: true,
+        frame: { x: 0, y: 100, width: 400, height: 50, line: 50 },
+      });
+      const out = settle(
+        [box({ id: "a", y: 95, height: 60 }), box({ id: "b", x: 112, y: 95, height: 60 })],
+        [oneLine],
+      );
+      expect(out.groups).toEqual([{ ...settingsOf(oneLine), lineGap: 2, children: ["a", "b"] }]);
+    });
+
+    it("lands a stack that fills another at that one's own length", () => {
+      const inner = proposal({
+        id: "in",
+        mainSize: 299.6,
+        children: [{ nodeId: "n-a" }, { nodeId: "n-b" }],
+      });
+      const outer = proposal({
+        id: "out",
+        direction: "vertical",
+        crossSize: 300,
+        children: [{ groupId: "in", fill: true }, { nodeId: "n-c" }],
+      });
+      const row = [box({ id: "a" }), box({ id: "b", x: 110 }), box({ id: "c", y: 50 })];
+      expect(settle(row, [inner, outer]).groups[0]).toMatchObject({ id: "in", mainSize: 300 });
+    });
+
+    it("comes in as a plain stack from a function that sends no frame", () => {
+      const tall = [a, b].map((f) => ({ ...f, y: f.y - 6, height: f.height + 12 }));
+      const out = settle(tall, [{ ...framed, frame: undefined }]);
+      const { mainSize: _m, padding: _p, clip: _k, ...plain } = settingsOf(framed);
+      expect(out.groups).toEqual([
+        { ...plain, gap: -2, x: 40, y: 34, crossSize: 200, children: ["a", "b"] },
+      ]);
+    });
+
+    it("takes the reading that stays on the canvas over one that leaves it", () => {
+      // The column Figma drew runs past the right edge, though nothing in it
+      // does. A stack that leaves the canvas reads as too long everywhere.
+      const wide = proposal({
+        direction: "vertical",
+        x: 700,
+        crossSize: 300,
+        frame: { x: 700, y: 0, width: 300, height: 90 },
+      });
+      const column = (width: number) => [
+        box({ id: "a", x: 700, width }),
+        box({ id: "b", x: 700, y: 50, width }),
+      ];
+      expect(settle(column(200), [wide]).groups.map((g) => g.crossSize)).toEqual([200]);
+      // With every reading off the canvas, Figma's is as good as any.
+      expect(settle(column(280), [wide]).groups.map((g) => g.crossSize)).toEqual([300]);
+    });
+  });
+
   it("tries a dropped stack's nested stacks on their own", () => {
     const fields = [
       box({ id: "a", height: 20 }),
@@ -241,9 +385,11 @@ describe("settleImportedGroups", () => {
 
 describe("landing helpers", () => {
   it("moves pasted stacks with their layer", () => {
-    expect(offsetImportedGroups([proposal({ x: 4, y: 5 })], 100, 200)![0]).toMatchObject({
+    const frame = { x: 4, y: 5, width: 210, height: 40 };
+    expect(offsetImportedGroups([proposal({ x: 4, y: 5, frame })], 100, 200)![0]).toMatchObject({
       x: 104,
       y: 205,
+      frame: { x: 104, y: 205, width: 210, height: 40 },
     });
   });
 
@@ -363,5 +509,177 @@ describe("CJ's row, from Figma to a stack that pushes", () => {
     expect(settleImportedGroups(members, [], { kit: null, measure, ...CANVAS }).fields).toBe(
       members,
     );
+  });
+});
+
+describe("a frame with settings, from Figma to a stack that keeps them", () => {
+  const FULL = "Full Time";
+  const CITY = "Chicago/Remote";
+  /** Three pills in a row 500 wide that wraps: two on the first line, one
+   * on the second, 16 below. */
+  const wrapping = (props = {}) =>
+    row(
+      "2:1",
+      [
+        pill("3:1", FULL, 40, 186, 122, 40),
+        pill("3:2", CITY, 238, 296, 231, 40),
+        pill("3:3", FULL, 40, 186, 122, 110),
+      ],
+      [40, 40, 500, 124],
+      {
+        layoutWrap: "WRAP",
+        counterAxisSpacing: 16,
+        counterAxisAlignItems: "MIN",
+        layoutSizingHorizontal: "FIXED",
+        ...props,
+      },
+    );
+  /** A column as wide as it is drawn, with 20 of padding. */
+  const cardProps = {
+    layoutMode: "VERTICAL",
+    counterAxisAlignItems: "MIN",
+    itemSpacing: 16,
+    paddingTop: 20,
+    paddingRight: 20,
+    paddingBottom: 20,
+    paddingLeft: 20,
+    layoutSizingHorizontal: "FIXED",
+  };
+
+  const land = (tree: ReturnType<typeof row>) => {
+    const out = importFrame(canvas([tree]));
+    const members = (out.fields as TemplateField[]).map((f) => ({
+      ...f,
+      static: undefined,
+      placeholder: f.staticValue ?? f.placeholder,
+      staticValue: undefined,
+    }));
+    const landed = prepared(members, out.groups);
+    const schema = { fields: landed.fields, layoutGroups: landed.groups, ...CANVAS };
+    const keyOf = (node: string) => landed.fields.find((f) => f.sourceNodeId === node)!.fieldKey;
+    const idOf = (node: string) => landed.fields.find((f) => f.sourceNodeId === node)!.id;
+    /** Each node's box, with some of the copy changed. */
+    const place = (copy: Record<string, string> = {}) => {
+      const values = Object.fromEntries(Object.entries(copy).map(([n, v]) => [keyOf(n), v]));
+      const { fieldRects } = computeLayout(schema, values, null, measure);
+      return (node: string) => {
+        const r = fieldRects.get(idOf(node))!;
+        return [r.x, r.y, r.width].map(Math.round);
+      };
+    };
+    return { ...landed, schema, place };
+  };
+
+  it("wraps where Figma wraps, and moves a pill to the next line as one grows", () => {
+    const { groups, issues, place } = land(wrapping());
+    expect(issues).toEqual([]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ wrap: true, mainSize: 500, gap: 12, lineGap: 16 });
+    const rest = place();
+    expect(["3:1", "3:2", "3:3"].map(rest)).toEqual([
+      [40, 40, 186],
+      [238, 40, 297],
+      [40, 110, 186],
+    ]);
+    // 335 wide, "Part time contractor" leaves no room for the 297 beside it.
+    const longer = place({ "3:1": "Part time contractor" });
+    expect(["3:1", "3:2", "3:3"].map(longer)).toEqual([
+      [40, 40, 335],
+      [40, 110, 297],
+      [349, 110, 186],
+    ]);
+  });
+
+  it("nests it in a padded column, which grows with every line it takes", () => {
+    const below = text("3:4", FULL, 40, 180, 122, 40, "WIDTH_AND_HEIGHT");
+    const card = row(
+      "4:1",
+      [wrapping({ layoutSizingHorizontal: "FILL" }), below],
+      [20, 20, 540, 220],
+      cardProps,
+    );
+    const { groups, issues, place, schema } = land(card);
+    expect(issues).toEqual([]);
+    const [inner, outer] = groups as [LayoutGroup, LayoutGroup];
+    expect(outer).toMatchObject({
+      direction: "vertical",
+      padding: { top: 20, right: 20, bottom: 20, left: 20 },
+      crossSize: 540,
+      fill: [`group:${inner.id}`],
+    });
+    // It hugs its height, so there is no length to keep.
+    expect(outer.mainSize).toBeUndefined();
+    const rest = place();
+    expect(rest("3:4")).toEqual([40, 180, 122]);
+    // Two long pills in a row of three take a line each.
+    const longer = place({ "3:1": "Part time contractor", "3:2": "Anywhere in the United States" });
+    expect(["3:1", "3:2", "3:3", "3:4"].map((n) => longer(n)[1])).toEqual([40, 110, 180, 250]);
+    const { groupRects } = computeLayout(schema, {}, null, measure);
+    expect(groupRects.get(outer.id)).toMatchObject({ x: 20, y: 20, width: 540, height: 220 });
+  });
+
+  it("puts a second line where Figma would, in a design drawn with one", () => {
+    // A name over a role, in text trimmed to its capitals: 23 tall in Figma,
+    // 40 here.
+    const trimmed = (id: string, name: string, x: number, y: number) => {
+      const node = text(id, FULL, x, y, 122, 23, "WIDTH_AND_HEIGHT");
+      return { ...node, name, style: { ...node.style, leadingTrim: "CAP_HEIGHT" } };
+    };
+    const names = row(
+      "2:1",
+      [
+        trimmed("3:1", "first-name · text · edit=member", 40, 40),
+        trimmed("3:2", "last-name · text · edit=member", 174, 40),
+      ],
+      [40, 40, 500, 23],
+      { layoutWrap: "WRAP", counterAxisSpacing: 16, layoutSizingHorizontal: "FILL" },
+    );
+    const role = trimmed("3:3", "role · text · edit=member", 40, 88);
+    const { groups, issues, place } = land(
+      row("4:1", [names, role], [40, 40, 500, 71], {
+        layoutMode: "VERTICAL",
+        counterAxisAlignItems: "MIN",
+        itemSpacing: 25,
+        layoutSizingHorizontal: "FIXED",
+      }),
+    );
+    expect(issues).toEqual([]);
+    expect(groups.map((g) => g.lineGap)).toEqual([-1, undefined]);
+    const rest = place();
+    const longer = place({ "3:1": "Part time contractor", "3:2": "Anywhere in the States" });
+    // Figma's line and its gap are 23 and 16: everything after the first
+    // line goes down by that.
+    expect(longer("3:1")[1]).toBe(rest("3:1")[1]);
+    expect(longer("3:2")[1] - rest("3:2")[1]).toBe(39);
+    expect(longer("3:3")[1] - rest("3:3")[1]).toBe(39);
+  });
+
+  it("holds the limits of what a frame clips to what it shows", () => {
+    // Pills that hug their text, so they grow from the edge their row holds,
+    // in a hugging row in a column 540 wide.
+    const padded = (id: string, copy: string, x: number, width: number, textWidth: number) => ({
+      ...pill(id, copy, x, width, textWidth, 40),
+      layoutSizingHorizontal: "HUG",
+    });
+    const pills = row(
+      "2:1",
+      [padded("3:1", FULL, 40, 186, 122), padded("3:2", CITY, 238, 296, 231)],
+      [40, 40, 494, 54],
+    );
+    const limitsWith = (clipsContent: boolean) => {
+      const below = text("3:4", FULL, 40, 110, 122, 40, "WIDTH_AND_HEIGHT");
+      const column = row("4:1", [pills, below], [20, 20, 540, 150], { ...cardProps, clipsContent });
+      const { fields, groups, schema } = land(column);
+      expect(groups.map((g) => Boolean(g.clip))).toEqual([false, clipsContent]);
+      // Every field at its limit at once, and nothing is cut or too long.
+      const full = Object.fromEntries(
+        fields.map((f) => [f.fieldKey, limitSample(f, f.maxLength!)]),
+      );
+      expect(limitOverflows(schema, full, null, measure)).toEqual([]);
+      return ["3:1", "3:2"].map((n) => fields.find((f) => f.sourceNodeId === n)!.maxLength);
+    };
+    // To the canvas's edge, or to the frame's.
+    expect(limitsWith(false)).toEqual([25, 27]);
+    expect(limitsWith(true)).toEqual([9, 14]);
   });
 });

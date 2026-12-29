@@ -422,6 +422,87 @@ describe("prepareImport", () => {
     expect(out.issues).toEqual([]);
   });
 
+  it("says what a keyed max landed as once its stack has had its say", () => {
+    // Two pills 12 apart, held at their left: 20 of padding, 10 a letter.
+    const pill = (id: string, placeholder: string, x: number, width: number) =>
+      text({
+        id,
+        label: id,
+        fieldKey: id,
+        sourceNodeId: `n-${id}`,
+        type: "text",
+        placeholder,
+        x,
+        y: 200,
+        width,
+        height: 60,
+        fontSizePx: 20,
+        textSizing: undefined,
+        minFontScale: undefined,
+        plateColor: "#FFFFFF",
+        platePaddingX: 20,
+        align: "left",
+      });
+    const frame = { x: 100, y: 200, width: 400, height: 60 };
+    const land = (clip: boolean, keys: Record<string, number>) => {
+      const out = prepareImport(
+        [pill("role", "Designer", 100, 120), pill("city", "Oslo", 232, 80)],
+        {
+          intent: {
+            filledBy: "keys",
+            layers: 2,
+            keyed: 2,
+            unknown: [],
+            roles: [],
+            limits: Object.entries(keys).map(([fieldId, max]) => ({ fieldId, max })),
+            capTrim: [],
+            formOrder: [],
+            calls: 0,
+            inputTokens: 0,
+            outputTokens: 0,
+            modelMs: 0,
+          },
+          kit: null,
+          measure,
+          faces: () => null,
+          ...CANVAS,
+          layer: "Card",
+          groups: [
+            {
+              id: "row",
+              name: "Tags",
+              mode: "stack",
+              direction: "horizontal",
+              gap: 12,
+              anchor: "start",
+              align: "center",
+              x: 100,
+              y: 200,
+              crossSize: 60,
+              mainSize: 400,
+              clip,
+              children: [{ nodeId: "n-role" }, { nodeId: "n-city" }],
+              frame,
+              sourceNodeId: "n-row",
+            },
+          ],
+        },
+      );
+      expect(out.groups).toHaveLength(1);
+      return {
+        limits: Object.fromEntries(out.fields.map((f) => [f.id, f.maxLength])),
+        issues: out.issues.map((i) => `${i.layer}: ${i.issue}`),
+      };
+    };
+    // Alone "Oslo" has the canvas to its right. The frame clips it sooner.
+    expect(land(true, { city: 90 })).toEqual({
+      limits: { role: 13, city: 13 },
+      issues: ["city: max=90 doesn't fit here; 13 does."],
+    });
+    // Alone "Designer" has only the 12 to its neighbour. The row gives it more.
+    expect(land(false, { role: 12 })).toEqual({ limits: { role: 12, city: 61 }, issues: [] });
+  });
+
   it("changes nothing an import without a report needs changed", () => {
     const fixed = text({ static: true });
     const out = prepareImport([fixed], {

@@ -106,8 +106,10 @@ export interface FigmaNode {
   layoutSizingVertical?: string;
   /** "ABSOLUTE": placed by hand inside an auto layout parent. */
   layoutPositioning?: string;
-  /** "WRAP": an auto layout that wraps onto more rows. */
+  /** "WRAP": an auto layout that wraps onto more lines, `counterAxisSpacing`
+   * apart. */
   layoutWrap?: string;
+  counterAxisSpacing?: number;
   /** 1: this child fills its auto layout parent's main axis. */
   layoutGrow?: number;
   /** How the node holds its place when its parent resizes. */

@@ -13,12 +13,15 @@ export interface LimitOverflow {
 
 const FALLBACK_SAMPLE = "Sample copy a member replaces with their own";
 
+/** The designer's own copy in a field. A joined line's is its entries'
+ * placeholders, joined. */
+export const ownCopy = (field: TemplateField): string =>
+  (joinedPlaceholder(field) ?? field.placeholder ?? "").replace(/\s+/g, " ").trim();
+
 /** Copy as long as a field's limit, from the designer's own placeholder:
  * real glyphs in real proportions, with real places to break. */
 export function limitSample(field: TemplateField, length: number): string {
-  // A joined line's own copy is its entries' placeholders, joined.
-  const own = joinedPlaceholder(field) ?? field.placeholder ?? "";
-  const source = own.replace(/\s+/g, " ").trim() || FALLBACK_SAMPLE;
+  const source = ownCopy(field) || FALLBACK_SAMPLE;
   let out = source;
   while (out.length < length) out += ` ${source}`;
   return out.slice(0, length);
