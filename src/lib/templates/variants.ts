@@ -59,8 +59,8 @@ type StructuralKey =
   | "cornerRadius"
   | "shape"
   // Plate and stroke COLOR are variation appearance (approved 2026-09-18 for
-  // the starter templates' Dark colourways); the geometry halves — stroke
-  // width and plate paddings — stay structural and shared.
+  // the starter templates' Dark colourways), opacity included; the geometry
+  // halves — stroke width and plate paddings — stay structural and shared.
   | "strokeWidthPx"
   // Where the stroke sits is geometry; its color is the variation's.
   | "strokeAlign"
@@ -211,7 +211,9 @@ export function applyVariant(field: TemplateField, variant?: TemplateVariant): T
     next.plateColor = over.plateColor;
     changed = true;
   }
-  if (over.strokeColor !== undefined) {
+  // On text it recolors the outline its plate has, or hides it at 0%. It
+  // never adds one: an outline taken off the template is off in every look.
+  if (over.strokeColor !== undefined && (field.type === "shape" || field.strokeColor)) {
     next.strokeColor = over.strokeColor;
     changed = true;
   }

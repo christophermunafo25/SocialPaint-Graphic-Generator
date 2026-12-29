@@ -38,13 +38,16 @@ import { applyVariantToSchema, getVariant, hiddenFieldKeys } from "@/lib/templat
 import { isLeftOff, paintsNothing, type EmptyFieldsMode } from "@/lib/render/emptyFields";
 import { memberValue } from "@/lib/templates/joinedLine";
 import { stores } from "@/lib/stores";
+import { parseHex } from "@/lib/color";
 import { gradientCss, radialGeometry } from "@/lib/render/gradient";
 import {
+  fieldStroke,
   filterCss,
   innerShadowFrames,
   noiseEffects,
   readEffects,
-  readStrokeAlign,
+  strokeReach,
+  type FieldStroke,
 } from "@/lib/render/effects";
 import { NOISE_TILE_CELLS, noiseLayerCss, noiseTileDataUrl } from "@/lib/render/noise";
 import { readVector } from "@/lib/render/vector";
@@ -490,11 +493,14 @@ export function cornerRadiusCss(field: TemplateField, scale = 1): string | undef
  * over-large radius the browser clamps to half the plate's height, so the
  * plate stays a true pill as the text grows. Any AUTHORED value wins,
  * all-zero included (a square plate) — which is why this does not reuse
- * cornerRadiusCss's all-zero → undefined collapse. */
-export function plateRadiusCss(field: TemplateField, scale = 1): string {
+ * cornerRadiusCss's all-zero → undefined collapse. `grow` is how far past
+ * the plate's edge the corners are drawn, as an outline's are: they round
+ * with the plate's, and a square corner stays square. */
+export function plateRadiusCss(field: TemplateField, scale = 1, grow = 0): string {
   const r = field.cornerRadius;
-  if (!r) return "9999px";
-  return `${r.tl * scale}px ${r.tr * scale}px ${r.br * scale}px ${r.bl * scale}px`;
+  if (!r) return `${9999 * Math.max(1, scale)}px`;
+  const corner = (v: number) => `${(v > 0 ? Math.max(0, v + grow) : v) * scale}px`;
+  return `${corner(r.tl)} ${corner(r.tr)} ${corner(r.br)} ${corner(r.bl)}`;
 }
 
 // The plate padding defaults live with the layout pass (the box HUGS text
@@ -664,9 +670,7 @@ const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
 function ShapeFieldBox({ field }: { field: TemplateField }) {
   const uid = useSvgId();
   const kind = field.shape ?? "rect";
-  const stroke = field.strokeColor;
-  const strokeW = stroke ? Math.max(1, field.strokeWidthPx ?? 1) : 0;
-  const align = readStrokeAlign(field.strokeAlign);
+  const { color: stroke, width: strokeW = 0, align = "inside" } = fieldStroke(field) ?? {};
   const effects = readEffects(field.effects);
   // Palette shapes always carry a colorHex; only a stroke-only import leaves
   // it unset, and there the outline IS the artwork — no default grey fill.
@@ -973,6 +977,69 @@ function RadialGradientDef({
   );
 }
 
+/** How many times its size an outlined plate is laid out at. */
+const OUTLINED_PLATE_SCALE = 8;
+
+/** A pill's fill and outline, painted under its text.
+ *
+ * Browsers round a border or an outline down to whole pixels, so a 1.5px
+ * line would export as 1px. This layer is laid out at eight times its size
+ * and scaled back, which keeps eighths. It holds the fill too: a pill's text
+ * sets its width, so its box rarely sits on whole pixels, and a fill the
+ * browser placed by itself would show past the outline. The layer has whole
+ * pixels of room around the outline, because Safari trims what a see-through
+ * or blended element paints to that layer's box, rounded.
+ *
+ * Two soft edges that meet let the ground through, so none do. The fill ends
+ * under the middle of a solid line, whichever side of the edge that is on. A
+ * see-through one shows the fill under it, so the fill keeps its own edge,
+ * and an inside line is that box's border.
+ *
+ * The outline takes no room: the plate's box and its paddings are the same
+ * with it, and center and outside paint past the box. */
+function OutlinedPlate({ field, outline }: { field: TemplateField; outline: FieldStroke }) {
+  const k = OUTLINED_PLATE_SCALE;
+  const width = Math.round(outline.width * k) / k;
+  const reach = strokeReach({ ...outline, width });
+  const room = Math.ceil(reach);
+  const solid = parseHex(outline.color)?.a === 1;
+  const oneBox = outline.align === "inside" && !solid;
+  const size = `calc(${k * 100}% + ${2 * room * k}px)`;
+  const box = (past: number): React.CSSProperties => ({
+    position: "absolute",
+    inset: (room - past) * k,
+    borderRadius: plateRadiusCss(field, k, past),
+  });
+  const line: React.CSSProperties = {
+    boxSizing: "border-box",
+    border: `${width * k}px solid ${outline.color}`,
+  };
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        // Under the text, inside the plate's own stacking context.
+        zIndex: -1,
+        width: size,
+        height: size,
+        transform: `scale(${1 / k}) translate(${-room * k}px, ${-room * k}px)`,
+        transformOrigin: "0 0",
+      }}
+    >
+      <div
+        style={{
+          ...box(solid ? reach - width / 2 : 0),
+          background: field.plateColor,
+          ...(oneBox ? line : {}),
+        }}
+      />
+      {!oneBox && <div style={{ ...box(reach), ...line }} />}
+    </div>
+  );
+}
+
 function TextFieldBox({
   field,
   value,
@@ -1020,10 +1087,13 @@ function TextFieldBox({
   // paddings), so the plate fills the box exactly — it can never overflow,
   // and growing the padding grows the box. The text sits inside the plate's
   // padding, placed by the same align/verticalAlign flex the bare box uses.
+  // With an outline the plate paints nothing itself: OutlinedPlate does.
+  const outline = fieldStroke(field);
   const plateStyle: React.CSSProperties | null = field.plateColor
     ? {
-        background: field.plateColor,
-        borderRadius: plateRadiusCss(field),
+        ...(outline
+          ? { position: "relative", isolation: "isolate" }
+          : { background: field.plateColor, borderRadius: plateRadiusCss(field) }),
         padding: `${field.platePaddingY ?? PLATE_PADDING_Y_DEFAULT}px ${
           field.platePaddingX ?? PLATE_PADDING_X_DEFAULT
         }px`,
@@ -1035,8 +1105,8 @@ function TextFieldBox({
         justifyContent: justify,
       }
     : null;
-  // Drop shadows and blur follow the glyphs (and the plate, when there is
-  // one); inner shadows don't apply to text.
+  // Drop shadows and blur follow the glyphs (and the plate with its outline,
+  // when there is one); inner shadows don't apply to text.
   const effects = readEffects(field.effects);
   const textFilter = filterCss(effects);
   const textNoise = noiseLayerCss(noiseEffects(effects));
@@ -1100,7 +1170,14 @@ function TextFieldBox({
         ...(textFilter ? { filter: textFilter } : {}),
       }}
     >
-      {plateStyle ? <div style={plateStyle}>{content}</div> : content}
+      {plateStyle ? (
+        <div style={plateStyle}>
+          {outline && <OutlinedPlate field={field} outline={outline} />}
+          {content}
+        </div>
+      ) : (
+        content
+      )}
     </div>
   );
 }

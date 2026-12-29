@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { TemplateField, TemplateSchema, TemplateVariant } from "@/lib/types";
+import type {
+  TemplateField,
+  TemplateSchema,
+  TemplateVariant,
+  VariantFieldOverride,
+} from "@/lib/types";
 import {
   applyVariant,
   applyVariantToFields,
@@ -175,6 +180,26 @@ describe("applyVariant", () => {
       overrides: { headline: { typeStyleKey: "headline-on-dark" } },
     });
     expect(rebound.typeStyleKey).toBe("headline-on-dark");
+  });
+
+  it("recolors a pill's plate and its outline, opacity included", () => {
+    const pill = mkField({ fieldKey: "tag", plateColor: "#FFFFFF14", strokeColor: "#FFFFFF29" });
+    const dark = (over: VariantFieldOverride): TemplateVariant => ({
+      id: "v",
+      name: "Dark",
+      overrides: { tag: over },
+    });
+    expect(
+      applyVariant(pill, dark({ plateColor: "#0000000F", strokeColor: "#00000000" })),
+    ).toMatchObject({ plateColor: "#0000000F", strokeColor: "#00000000" });
+    // An outline taken off the template is off in every look, whatever a
+    // look still stores for it.
+    const bare = mkField({ fieldKey: "tag", plateColor: "#FFFFFF14" });
+    const stale = dark({ strokeColor: "#00000029" });
+    expect(applyVariant(bare, stale)).toBe(bare);
+    // A shape keeps what it did before: the look's stroke paints.
+    const shape = mkField({ fieldKey: "tag", type: "shape" });
+    expect(applyVariant(shape, stale).strokeColor).toBe("#00000029");
   });
 
   it("applies a blend mode (J44) and keeps constraints shared", () => {

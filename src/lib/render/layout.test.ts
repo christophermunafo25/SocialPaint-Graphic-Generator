@@ -544,6 +544,19 @@ describe("text plates and layout", () => {
     expect(r.fieldRects.get(f.id)).toMatchObject({ width: 180, height: 80 });
   });
 
+  it("gives an outline no room: the box and a row's spacing are the same with it", () => {
+    const row = mkGroup({ children: ["a", "b"], direction: "horizontal", gap: 8 });
+    const rects = (over: Partial<TemplateField>) => {
+      const [a, b] = ["a", "b"].map((fieldKey) => pill({ fieldKey, ...over }));
+      const r = layout([a, b], [row], { a: "Label", b: "Label" });
+      return [r.fieldRects.get(a.id), r.fieldRects.get(b.id), r.groupRects.get(row.id)];
+    };
+    const plain = rects({});
+    for (const strokeAlign of ["inside", "center", "outside"] as const) {
+      expect(rects({ strokeColor: "#111111", strokeWidthPx: 12, strokeAlign })).toEqual(plain);
+    }
+  });
+
   it("anchors the hug per align and verticalAlign", () => {
     const f = pill({ align: "right", verticalAlign: "bottom" });
     const r = layout([f], undefined, { t: "Label" });

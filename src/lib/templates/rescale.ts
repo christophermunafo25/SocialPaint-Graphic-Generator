@@ -59,8 +59,14 @@ export function scaleFieldType(f: TemplateField, u: number): Partial<TemplateFie
     ...(f.minFontSizePx != null && { minFontSizePx: roundFont(f.minFontSizePx * u) }),
     ...(f.letterSpacingPx != null && { letterSpacingPx: roundTracking(f.letterSpacingPx * u) }),
     // A stroke is a px length like a radius; the font floor keeps an extreme
-    // downscale from rounding a hairline to zero (invisible outline).
-    ...(f.strokeWidthPx != null && { strokeWidthPx: roundFont(f.strokeWidthPx * u) }),
+    // downscale from rounding a hairline to zero (invisible outline). A
+    // plate's outline paints its fractions, so a 1.5px one stays 1.5px.
+    ...(f.strokeWidthPx != null && {
+      strokeWidthPx:
+        f.type === "shape"
+          ? roundFont(f.strokeWidthPx * u)
+          : Math.max(1, roundTracking(f.strokeWidthPx * u)),
+    }),
     // Plate paddings are px lengths too; zero is a legitimate padding.
     ...(f.platePaddingX != null && { platePaddingX: roundPx(f.platePaddingX * u) }),
     ...(f.platePaddingY != null && { platePaddingY: roundPx(f.platePaddingY * u) }),
