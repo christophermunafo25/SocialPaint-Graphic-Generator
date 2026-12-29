@@ -96,7 +96,7 @@ Phase 3 (2026-10-27) added the icon field (`docs/brand-system/PHASE-3.md`): vect
 
 | Fixture        | Chromium (exact / blurred) | Firefox     | WebKit      |
 | -------------- | -------------------------- | ----------- | ----------- |
-| `icons-matrix` | 0.00 / 0.00                | 0.04 / 0.00 | 0.63 / 0.00 |
+| `icons-matrix` | 0.00 / 0.00                | 0.04 / 0.00 | 0.71 / 0.04 |
 
 The importer still lifts vectors as raster images; carrying them in as icon fields is Phase 4. Uploading an SVG set as recolorable icons comes later.
 
@@ -106,7 +106,7 @@ Phase 2 (2026-10-26) gave the builder controls for everything Phase 1 can paint 
 
 | Fixture | Chromium (exact / blurred) | Firefox     | WebKit      |
 | ------------------- | -------------------------- | ----------- | ----------- |
-| `builder-roundtrip` | 0.00 / 0.00                | 0.17 / 0.00 | 0.73 / 1.99 |
+| `builder-roundtrip` | 0.00 / 0.00                | 0.17 / 0.00 | 0.64 / 1.95 |
 
 WebKit's share sits in the outer tail of the badge's glow, the pattern `effects-matrix` shows. The list below is unchanged by Phase 2.
 
@@ -119,7 +119,7 @@ Phase 1 (2026-10-25) added grain, drop shadows and glows, inner shadows, layer b
 | `gtm-composer` (Phase 0)  | 22.67 / 18.97              | 26.23 / 23.70 | 26.23 / 23.70 |
 | `gtm-composer-depth`      | 11.28 / 0.45               | 11.21 / 0.69  | 6.18 / 0.69   |
 | `feature-highlight-depth` | 4.49 / 9.74                | 4.37 / 9.86   | 4.94 / 10.74  |
-| `effects-matrix`          | 0.00 / 0.00                | 0.41 / 0.40   | 2.12 / 2.05   |
+| `effects-matrix`          | 0.00 / 0.00                | 0.41 / 0.40   | 2.73 / 2.73   |
 
 `gtm-composer-depth` maps Figma's values directly:
 
@@ -127,7 +127,7 @@ Phase 1 (2026-10-25) added grain, drop shadows and glows, inner shadows, layer b
 - **Shadow:** the card's drop shadow (8, 8, blur 32, black at 10%). Figma's blur is the number `box-shadow` takes, twice what `drop-shadow()` does. The filter was given all of it until 2026-12-29, so the card's shadow was about twice as soft as Figma's.
 - **Halo:** a 5px outside stroke in place of the halo shape.
 
-The blurred share fell from about 19 to 24% to under 0.7% on every engine, so the panel's tone now matches Figma, and since 2026-12-29 its shadow does too. What is left is grain speckle and the ingredients below. `feature-highlight-depth` replaces the white backing rect with a 12px outside stroke and scores identically on both shares. Its blurred share is higher than its exact one because the headline's condensed-width drift spreads under the blur. `effects-matrix` is the parity check: every effect on every field type, blessed from Chromium. WebKit's 2.12% sits in the soft outer tails of drop shadows and glows, whose blur falls off slightly differently.
+The blurred share fell from about 19 to 24% to under 0.7% on every engine, so the panel's tone now matches Figma, and since 2026-12-29 its shadow does too. What is left is grain speckle and the ingredients below. `feature-highlight-depth` replaces the white backing rect with a 12px outside stroke and scores identically on both shares. Its blurred share is higher than its exact one because the headline's condensed-width drift spreads under the blur. `effects-matrix` is the parity check: every effect on every field type, blessed from Chromium. WebKit's 2.73% sits in the soft outer tails of drop shadows and glows, whose blur falls off slightly differently.
 
 Found while building: **WebKit misplaces `box-shadow` in html-to-image exports.** html-to-image rasterizes through an SVG foreignObject. A plain div with a 20, 30 box-shadow is drawn correctly on WebKit's live page, but in the exported image the shadow is not where it should be, and an inset box-shadow does not show either. Chromium and Firefox are exact. So no effect paints as box-shadow. Drop shadows are `filter: drop-shadow()`, which exports the same in all three engines, and inner shadows are blurred frames. The cost is that a drop shadow's `spread` is stored but not painted. The same bug would affect any future use of box-shadow in exported graphics.
 
