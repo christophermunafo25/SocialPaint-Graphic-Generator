@@ -301,8 +301,9 @@ export interface SuggestedField {
   cornerRadius?: { tl: number; tr: number; br: number; bl: number };
   /** Shape fields: which primitive to draw. */
   shape?: "rect" | "ellipse" | "triangle" | "star";
-  /** Shape fields: the stroke, matching TemplateField.strokeColor (#RRGGBB
-   * or #RRGGBBAA), strokeWidthPx and strokeAlign (absent: inside). */
+  /** The stroke of a shape, or of the plate behind a text field, matching
+   * TemplateField.strokeColor (#RRGGBB or #RRGGBBAA), strokeWidthPx and
+   * strokeAlign (absent: inside). */
   strokeColor?: string;
   strokeWidthPx?: number;
   strokeAlign?: "center" | "outside";
@@ -565,11 +566,11 @@ export const hugsWidth = (
       : node.layoutMode === "VERTICAL" && node.counterAxisSizingMode !== "FIXED";
 
 /** True when a plate would draw this box as it stands and size it as Figma
- * does. A plate is as wide as its words, whatever a member types, so the box
- * has to hug its width, and the text layer has to be as wide as its words
- * too: a stretched one fills a box wider than they are, which the boxes
- * alone can't show. (Its height is its one line's, so how the box sizes that
- * way doesn't matter.) A plate also keeps its text in the middle. A layer
+ * does. One line of text sets its plate's width, whatever a member types, so
+ * the box has to hug its width, and the text layer has to be as wide as its
+ * words too: a stretched one fills a box wider than they are, which the boxes
+ * alone can't show. A height the box was given doesn't matter: the paddings
+ * above and below hold it. A plate also keeps its text in the middle. A layer
  * turned inside its box, or with an effect of its own, isn't a plate's text
  * either. */
 function plateFits(node: PredicateNode, text: PredicateNode): boolean {
@@ -1281,6 +1282,9 @@ export function walk(
       const childBox = child.absoluteBoundingBox!;
       const plate = visibleFills(node)[0];
       const outline = outlineOf(node);
+      // A turned pill's bounding boxes aren't its own, so its insets come
+      // from the true sizes.
+      const inset = turned ? (place.width - t.width) / 2 : childBox.x - box.x;
       out.push({
         ...t,
         label: node.name,
@@ -1303,11 +1307,11 @@ export function walk(
           ? toHexAlpha(plate.color, plate.opacity ?? 1)
           : `${toHex(outline!.color!)}00`,
         ...(outline ? strokePropsOf(node, warn) : {}),
-        // A turned pill's bounding boxes aren't its own, so its insets come
-        // from the true sizes.
+        // One line sets the plate's width. Several wrap inside it, so what
+        // rounding takes from them would send the longest to a new line.
         platePaddingX: Math.max(
           0,
-          Math.round(turned ? (place.width - t.width) / 2 : childBox.x - box.x),
+          t.type === "multiline" ? Math.floor(inset * 100) / 100 : Math.round(inset),
         ),
         // The plate hugs whole line boxes, so its padding is what is left
         // of the container around them: a cap-trimmed text box is shorter

@@ -1072,6 +1072,27 @@ describe("container and vector object extraction", () => {
     }
   });
 
+  it("leaves lines in a pill the width they were drawn at", () => {
+    const [pad, words] = [28.746, 178];
+    const at = { x: 229, y: 1158, width: words + 2 * pad, height: 104 };
+    const node: FigmaNode = {
+      ...outlined,
+      absoluteBoundingBox: at,
+      children: [
+        {
+          ...label,
+          characters: "Type\nscript",
+          absoluteBoundingBox: { x: at.x + pad, y: 1180, width: words, height: 60 },
+        },
+      ],
+    };
+    for (const strokes of [outlined.strokes, []]) {
+      const { width, platePaddingX } = run({ ...node, strokes }).out[0];
+      expect(platePaddingX).toBeCloseTo(pad, 1);
+      expect(width - 2 * platePaddingX!).toBeGreaterThanOrEqual(words);
+    }
+  });
+
   it("keeps the side that lines in an outlined box sit on", () => {
     const lines = (align: string): FigmaNode => ({
       ...outlined,
