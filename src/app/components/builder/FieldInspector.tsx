@@ -72,6 +72,7 @@ import {
   PLATE_PADDING_X_DEFAULT,
   PLATE_PADDING_Y_DEFAULT,
   gradientCss,
+  resolveColor,
 } from "../SchemaRenderer";
 import { Select as FontSelect, type SelectOption as FontOption } from "./InspectorSelect";
 import {
@@ -85,7 +86,7 @@ import {
   Upload,
 } from "../primitives";
 import { InspectorHeader } from "./InspectorHeader";
-import { CROP_RATIOS, cropChoice, keepAlpha } from "./inspectorValues";
+import { CROP_RATIOS, cropChoice, dropFullAlpha, keepAlpha } from "./inspectorValues";
 import { elementIcon, elementKind } from "./elementIcons";
 import {
   HexRow,
@@ -232,6 +233,13 @@ function ConstraintsWidget({ constraints }: { constraints?: FieldConstraints }) 
     </div>
   );
 }
+
+/** A field without a stroke. A pill's outline is the same three keys. */
+const NO_STROKE = {
+  strokeColor: undefined,
+  strokeWidthPx: undefined,
+  strokeAlign: undefined,
+} satisfies Partial<TemplateField>;
 
 /** The inspector for the selected element (322:380): its header, then
  * Design and Field. Design holds the frame's Text, Image and Fill sections
@@ -491,10 +499,19 @@ export function FieldInspector(props: FieldInspectorProps) {
   /** Text fields that can carry a plate (a pill) — select is a member-input
    * control and never renders a plate. */
   const isTextish = field.type === "text" || field.type === "multiline";
+  const isPill = isTextish && Boolean(field.plateColor);
   const hasRadius =
-    field.type === "image" ||
-    (isShape && (field.shape ?? "rect") === "rect") ||
-    (isTextish && Boolean(field.plateColor));
+    field.type === "image" || (isShape && (field.shape ?? "rect") === "rect") || isPill;
+  const plateAlpha = Math.round((parseHex(field.plateColor ?? "")?.a ?? 1) * 100);
+  /** The color the text is drawn in, where a new outline starts: it shows on
+   * any plate the text reads on. */
+  const inkHex = () => {
+    const drawn = resolveFieldStyle(field, kit);
+    return (
+      drawn.textGradient?.stops[0]?.color.slice(0, 7) ??
+      resolveColor(drawn.colorKey, drawn.colorHex, kit)
+    );
+  };
   const r = field.cornerRadius;
   const radiusUniform = !r || (r.tl === r.tr && r.tr === r.br && r.br === r.bl);
   const [radiusLinked, setRadiusLinked] = useState(radiusUniform);
@@ -755,7 +772,13 @@ export function FieldInspector(props: FieldInspectorProps) {
         colorHex: field.colorHex ?? "#d9d9d9",
       });
     } else if (isShape) {
-      onChange({ type: t, shape: undefined, static: undefined, staticValue: undefined });
+      onChange({
+        type: t,
+        shape: undefined,
+        static: undefined,
+        staticValue: undefined,
+        ...NO_STROKE,
+      });
     } else if (t !== "text" && t !== "multiline" && field.entries) {
       // Only text is filled as entries: the line takes one value again.
       onChange({ type: t, ...removeEntriesPatch(field) });
@@ -777,6 +800,29 @@ export function FieldInspector(props: FieldInspectorProps) {
     ) : (
       <IconButton variant="ghost" size="sm" icon={PlusIcon} label={`Add ${name}`} onClick={add} />
     );
+
+  /** A look's own plate or stroke color, with its opacity. Everything else
+   * about them is shared, and stays in their own sections. */
+  const lookColor = (key: "plateColor" | "strokeColor", name: "Plate" | "Stroke") => {
+    const value = merged[key];
+    if (!variantMode || !field[key] || !value) return null;
+    return (
+      <InspectorSection id={`look-${name.toLowerCase()}`} title={`${name} · ${variantMode.label}`}>
+        <ColorRow
+          ariaName={name}
+          value={value}
+          kit={kit}
+          companyId={company?.id}
+          onChange={(c) => look({ [key]: dropFullAlpha(c) })}
+          onUseBase={
+            variantMode.variant.overrides?.[field.fieldKey]?.[key] !== undefined
+              ? () => variantMode.onOverride({ [key]: undefined })
+              : undefined
+          }
+        />
+      </InspectorSection>
+    );
+  };
 
   const isLogo =
     field.type === "image" && assets.some((a) => a.kind === "logo" && a.url === field.staticValue);
@@ -1400,6 +1446,7 @@ export function FieldInspector(props: FieldInspectorProps) {
                 plateColor: undefined,
                 platePaddingX: undefined,
                 platePaddingY: undefined,
+                ...NO_STROKE,
               }),
           )}
         >
@@ -1414,7 +1461,22 @@ export function FieldInspector(props: FieldInspectorProps) {
                 hex={field.plateColor}
                 hexLabel="Plate hex value"
                 onHex={(hex) => onChange({ plateColor: keepAlpha(hex, field.plateColor ?? hex) })}
-              />
+              >
+                <NumericField
+                  bare
+                  suffix="%"
+                  ariaLabel="Plate opacity"
+                  precision={0}
+                  min={0}
+                  max={100}
+                  value={plateAlpha}
+                  onCommit={(v) => {
+                    const base = parseHex(field.plateColor ?? "");
+                    if (base)
+                      onChange({ plateColor: toHex({ ...base, a: (v ?? plateAlpha) / 100 }) });
+                  }}
+                />
+              </HexRow>
               <PropertyRow label="Padding">
                 <NumericField
                   label="X"
@@ -1454,17 +1516,17 @@ export function FieldInspector(props: FieldInspectorProps) {
         </InspectorSection>
       )}
 
-      {isShape && (
+      {(isShape || isPill) && (
         <InspectorSection
           id="stroke"
           title="Stroke"
           headerExtra={addOrRemove(
             Boolean(field.strokeColor),
             "stroke",
-            () => onChange({ strokeColor: DEFAULT_FILL_HEX, strokeWidthPx: 2 }),
+            () => onChange({ strokeColor: isPill ? inkHex() : DEFAULT_FILL_HEX, strokeWidthPx: 2 }),
             () => {
               setStrokePickerOpen(false);
-              onChange({ strokeColor: undefined, strokeWidthPx: undefined });
+              onChange(NO_STROKE);
             },
           )}
         >
@@ -1484,7 +1546,9 @@ export function FieldInspector(props: FieldInspectorProps) {
                   bare
                   suffix="px"
                   ariaLabel="Stroke width"
-                  precision={0}
+                  // A pill's outline paints fractions of a pixel. A shape's
+                  // stroke is drawn in whole ones.
+                  precision={isPill ? 2 : 0}
                   min={1}
                   value={field.strokeWidthPx ?? 1}
                   onCommit={(v) =>
@@ -1512,44 +1576,8 @@ export function FieldInspector(props: FieldInspectorProps) {
         </InspectorSection>
       )}
 
-      {/* A look's own stroke and plate colors. Their geometry stays on All. */}
-      {variantMode && ((isShape && field.strokeColor) || (isTextish && field.plateColor)) && (
-        <InspectorSection
-          id="look-strokes"
-          title={`${isShape ? "Stroke" : "Plate"} · ${variantMode.label}`}
-        >
-          {isShape && merged.strokeColor && (
-            <ColorRow
-              ariaName="Stroke"
-              value={merged.strokeColor}
-              alpha={false}
-              kit={kit}
-              companyId={company?.id}
-              onChange={(c) => look({ strokeColor: c })}
-              onUseBase={
-                variantMode.variant.overrides?.[field.fieldKey]?.strokeColor !== undefined
-                  ? () => variantMode.onOverride({ strokeColor: undefined })
-                  : undefined
-              }
-            />
-          )}
-          {isTextish && merged.plateColor && (
-            <ColorRow
-              ariaName="Plate"
-              value={merged.plateColor}
-              alpha={false}
-              kit={kit}
-              companyId={company?.id}
-              onChange={(c) => look({ plateColor: c })}
-              onUseBase={
-                variantMode.variant.overrides?.[field.fieldKey]?.plateColor !== undefined
-                  ? () => variantMode.onOverride({ plateColor: undefined })
-                  : undefined
-              }
-            />
-          )}
-        </InspectorSection>
-      )}
+      {isPill && lookColor("plateColor", "Plate")}
+      {(isShape || isPill) && lookColor("strokeColor", "Stroke")}
 
       {!variantMode && (
         <InspectorSection id="layer" title="Layer">
@@ -1781,7 +1809,7 @@ export function FieldInspector(props: FieldInspectorProps) {
       {/* The stroke's own picker: the full fill surface pointed at
           strokeColor. A stroke holds one solid color, so the gradient mode
           is hidden. */}
-      {strokePickerOpen && isShape && field.strokeColor && (
+      {strokePickerOpen && (isShape || isPill) && field.strokeColor && (
         <FillPicker
           anchorRef={strokeSwatchRef}
           field={{ ...field, colorHex: field.strokeColor, textGradient: undefined }}
@@ -1798,7 +1826,7 @@ export function FieldInspector(props: FieldInspectorProps) {
 
       {/* The plate's own picker, pointed at plateColor through a proxy field.
           Plates hold one solid color, so the gradient mode is hidden. */}
-      {platePickerOpen && isTextish && field.plateColor && (
+      {platePickerOpen && isPill && field.plateColor && (
         <FillPicker
           anchorRef={plateSwatchRef}
           field={{ ...field, colorHex: field.plateColor, textGradient: undefined }}

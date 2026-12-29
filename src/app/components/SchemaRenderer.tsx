@@ -389,7 +389,7 @@ export const DEFAULT_FILL_HEX = "#111111";
 
 /** Text color: a bound type style's palette key (the one live brand
  * channel) resolves against the kit; otherwise the field's own hex. */
-function resolveColor(
+export function resolveColor(
   colorKey: string | undefined,
   colorHex: string | undefined,
   brandKit: BrandKit | null,

@@ -35,12 +35,12 @@ function colorProxy(hex: string): TemplateField {
 }
 
 /** One solid color: swatch (opens the fill picker), hex, and an opacity
- * percent when `alpha` is on. `value` is #RRGGBB or #RRGGBBAA. */
+ * percent. `value` is #RRGGBB or #RRGGBBAA; `onChange` always sends the
+ * latter. */
 export function ColorRow({
   label,
   ariaName,
   value,
-  alpha = true,
   kit,
   companyId,
   onChange,
@@ -50,7 +50,6 @@ export function ColorRow({
   /** Names the controls for assistive tech: "Shadow" gives "Shadow hex value". */
   ariaName: string;
   value: string;
-  alpha?: boolean;
   kit: BrandKit | null;
   companyId?: string;
   onChange(color: string): void;
@@ -60,8 +59,13 @@ export function ColorRow({
   const { hex, alpha: pct } = splitColor(value);
   const [open, setOpen] = useState(false);
   const swatchRef = useRef<HTMLButtonElement>(null);
-  const write = (nextHex: string, nextPct = pct) =>
-    onChange(alpha ? joinColor(nextHex, nextPct) : nextHex.slice(0, 7).toUpperCase());
+  const write = (nextHex: string, nextPct = pct) => onChange(joinColor(nextHex, nextPct));
+  /** The picker's sliders send the opacity with the color, and send no alpha
+   * at 100%. A brand color is a color alone: the row keeps its opacity. */
+  const pick = (next: string) => {
+    const picked = splitColor(next);
+    write(picked.hex, next.length > 7 || picked.hex === hex ? picked.alpha : pct);
+  };
   return (
     <PropertyRow label={label} full={!label}>
       <HexRow
@@ -74,18 +78,16 @@ export function ColorRow({
         hexLabel={`${ariaName} hex value`}
         onHex={(next) => write(next.slice(0, 7))}
       >
-        {alpha && (
-          <NumericField
-            bare
-            suffix="%"
-            ariaLabel={`${ariaName} opacity`}
-            precision={0}
-            min={0}
-            max={100}
-            value={pct}
-            onCommit={(v) => write(hex, v ?? pct)}
-          />
-        )}
+        <NumericField
+          bare
+          suffix="%"
+          ariaLabel={`${ariaName} opacity`}
+          precision={0}
+          min={0}
+          max={100}
+          value={pct}
+          onCommit={(v) => write(hex, v ?? pct)}
+        />
       </HexRow>
       {onUseBase && (
         <Button kind="ghost" size="sm" onClick={onUseBase}>
@@ -95,13 +97,13 @@ export function ColorRow({
       {open && (
         <FillPicker
           anchorRef={swatchRef}
-          field={colorProxy(hex)}
+          field={colorProxy(pct < 100 ? joinColor(hex, pct) : hex)}
           kit={kit}
           companyId={companyId}
           locked={false}
           solidOnly
           onChange={(patch) => {
-            if (patch.colorHex) write(patch.colorHex);
+            if (patch.colorHex) pick(patch.colorHex);
           }}
           onClose={() => setOpen(false)}
         />
