@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TemplateField } from "@/lib/types";
 import { stubWebfonts } from "@/test/webfonts";
-import { matchDrawnWidths } from "./drawnWidth";
 
 // What drawnWidth.ts asks of the browser itself: a line's width, and the room
 // beside its first and last letters, which it reads from their pixels. Which
@@ -18,8 +17,7 @@ const DRAWN = 82.25;
 
 /** A letter the font's file is without, so the next font in line draws it. */
 let lacks = "";
-/** The fonts the app brings itself, with the weights they say they cover. It
- * adds one once, so these stay between tests. */
+/** The fonts the app brings itself, with the weights they say they cover. */
 const brought = new Map<string, string | undefined>();
 
 /** A canvas that draws every letter as a block. `noise`: one that answers
@@ -53,6 +51,9 @@ function canvas(noise = false) {
 
 let webfonts: ReturnType<typeof stubWebfonts>;
 beforeEach(() => {
+  // A page that has just opened: the app brings its own font once.
+  vi.resetModules();
+  brought.clear();
   lacks = "";
   webfonts = stubWebfonts();
   page("75% 100%");
@@ -100,13 +101,8 @@ function page(stretch: string) {
 
 /** One line in a layer wider than its words, so only its ink tells, or in one
  * that hugs them. */
-async function land(
-  fontFamily: string,
-  percent: number,
-  copy = COPY,
-  hugs = false,
-  match = matchDrawnWidths,
-) {
+async function land(fontFamily: string, percent: number, copy = COPY, hugs = false) {
+  const { matchDrawnWidths } = await import("./drawnWidth");
   const long = copy.length * LETTER;
   const ink = ((long - ROOM.before - ROOM.after) * percent) / 100;
   const width = hugs ? Math.ceil((long * percent) / 100) : 640;
@@ -128,7 +124,7 @@ async function land(
     style: { textAutoResize: hugs ? "WIDTH_AND_HEIGHT" : "HEIGHT", textAlignHorizontal: "LEFT" },
     lines: { count: 1 },
   };
-  const landing = match([field], layer, null);
+  const landing = matchDrawnWidths([field], layer, null);
   await vi.waitFor(() => webfonts.land(fontFamily)).catch(() => {});
   return (await landing)[0].fontStretch;
 }
@@ -151,16 +147,16 @@ it("leaves text alone when the narrow files never came", async () => {
 it("leaves text alone when the font's file is without one of its letters", async () => {
   canvas();
   lacks = "\u{142}";
+  // The app's own font takes longer than any other file.
+  bring((face) => new Promise((done) => setTimeout(done, 500, face)));
   expect(await land("Fredoka", DRAWN, "Do\u{142}ors")).toBeUndefined();
   expect(await land("Cabin", DRAWN)).toBe("82.25%");
 });
 
 it("lands an import in a browser that won't load the app's own font", async () => {
   canvas();
-  vi.resetModules();
   bring(() => Promise.reject(new Error("Refused")));
-  const { matchDrawnWidths: match } = await import("./drawnWidth");
-  expect(await land("Cabin", DRAWN, COPY, false, match)).toBe("82.25%");
+  expect(await land("Cabin", DRAWN)).toBe("82.25%");
 });
 
 it("leaves text alone in a browser that won't say where the ink is", async () => {
