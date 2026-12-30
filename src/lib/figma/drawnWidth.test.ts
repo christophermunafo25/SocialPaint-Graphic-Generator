@@ -108,8 +108,10 @@ function text(d: Drawn, extra: Partial<FigmaNode> = {}): FigmaNode {
     const filled = align === "JUSTIFIED" && i < lines.length - 1;
     const wide = filled ? width : long(line);
     const start = { LEFT: 0, JUSTIFIED: 0, CENTER: 0.5, RIGHT: 1 }[align] * (width - wide);
-    const [[before], [, after]] = [line[0], line[line.length - 1]].map((c) => room(c, size));
-    return [start + (before * percent) / 100, start + wide - (after * percent) / 100];
+    const words = line.trimStart();
+    const [[before], [, after]] = [words[0], words[words.length - 1]].map((c) => room(c, size));
+    const clear = glyphs(line, size, percent) - glyphs(words, size, percent);
+    return [start + clear + (before * percent) / 100, start + wide - (after * percent) / 100];
   });
   const [from, to] = [Math.min(...ink.map(([x]) => x)), Math.max(...ink.map(([, x]) => x))];
   const [x, y] = at;
@@ -167,7 +169,8 @@ interface Setup {
   foreign?: string;
   /** The widths whose files never come. */
   lost?: number[];
-  /** The tree is from before it said how a text is aligned or underlined. */
+  /** The tree is from before it said how a text is aligned, underlined and
+   * set. */
   older?: boolean;
   /** What the import did to a field before this step sees it. */
   edit?(field: TemplateField): TemplateField;
@@ -179,7 +182,9 @@ async function landRoot(root: FigmaNode, mode: "template" | "elements", setup: S
   const fields = read.map(setup.edit ?? ((f) => f));
   // As it comes back over the wire.
   const tree = JSON.parse(JSON.stringify(pruneTree(root as LayerNode)), (key, value) =>
-    setup.older && ["textAlignHorizontal", "textDecoration"].includes(key) ? undefined : value,
+    setup.older && ["textAlignHorizontal", "textDecoration", "opentypeFlags"].includes(key)
+      ? undefined
+      : value,
   );
   const { asked, tools } = browser(setup);
   const out = await matchDrawnWidths(fields, tree, setup.kit ?? null, setup.assets, tools);
@@ -322,6 +327,7 @@ describe("the width Figma drew a text at", () => {
     const { width } = await land([layer]);
     const drawn = glyphs(HEADLINE, 40, parseFloat(width()!));
     expect(Math.abs(drawn - layer.absoluteBoundingBox!.width)).toBeLessThan(1);
+    expect((await land([narrowed({ copy: `${HEADLINE} ` })])).width()).toBe("82.25%");
   });
 
   it("is measured on capitals when that is how the text is painted", async () => {
@@ -403,6 +409,15 @@ describe("text at its normal width", () => {
       "Rooms 4-12 are open 9-5 on 10-11 May, and doors close at 5-6 the day after",
     ],
   ])("is told from one where a line may break %s", async (_, copy) => {
+    expect(await disturbed({ copy })).toEqual([]);
+  });
+
+  it.each([
+    ["starts with", ` ${PARAGRAPH}`],
+    ["starts a second paragraph with", `${HEADLINE}\n ${NOTE}`],
+    ["ends on", `${PARAGRAPH} `],
+    ["ends its first paragraph on", `${PARAGRAPH} \n${NOTE}`],
+  ])("is told from one in a text that %s a space", async (_, copy) => {
     expect(await disturbed({ copy })).toEqual([]);
   });
 
@@ -572,6 +587,8 @@ describe("a text that says nothing sure", () => {
     ["may break after one that a number follows", mute({ copy: `${HEADLINE}, from 9-5` })],
     ["may break before a space that holds", mute({ copy: `${HEADLINE} -\u{a0}in full` })],
     ["may break at a tab", mute({ copy: `${HEADLINE} \t and what comes next` })],
+    ["starts with a space", mute({ copy: ` ${HEADLINE}` })],
+    ["picks other figures of the font", mute({ style: { opentypeFlags: { PNUM: 1 } } as object })],
     ["is in a script with other rules", mute({ copy: "\u{e01}\u{e32}\u{e23} ".repeat(20) })],
   ];
 
@@ -597,6 +614,13 @@ describe("a text that says nothing sure", () => {
     const effects = [{ type: "DROP_SHADOW", visible: false }];
     const plain = { style: { textDecoration: "NONE" } };
     expect((await land([narrowed(plain, { effects } as object)])).width()).toBe("82.25%");
+  });
+
+  it("is one in other figures even when it hugs its words, and not one without ligatures", async () => {
+    const set = (opentypeFlags: Record<string, number>) =>
+      land([text({ copy: "Doors 11:11", percent: 87.5, style: { opentypeFlags } as object })]);
+    expect((await set({ PNUM: 1 })).untouched).toBe(true);
+    expect((await set({ LIGA: 0 })).width()).toBe("87.5%");
   });
 
   it("is one whose layer a frame cuts off, however deep in it", async () => {

@@ -1028,8 +1028,12 @@ describe("boxed text through both passes", () => {
     expect(decomposeFrame(uncounted(sent), before).units.map((u) => u.name)).toEqual(["Post"]);
   });
 
-  it("keeps of a style how the box and its text size themselves, and how it is aligned and underlined", () => {
-    const read = { textAlignHorizontal: "JUSTIFIED", textDecoration: "UNDERLINE" };
+  it("keeps of a style how the box and its text size themselves, and how the text is set", () => {
+    const read = {
+      textAlignHorizontal: "JUSTIFIED",
+      textDecoration: "UNDERLINE",
+      opentypeFlags: { PNUM: 1 },
+    };
     const styled = boxed("4:2", 0, {}, { style: { ...stretched.style, ...read } });
     expect(pruneTree(styled as LayerNode).children![0].style).toEqual({
       textAutoResize: "HEIGHT",

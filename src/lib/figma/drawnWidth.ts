@@ -77,7 +77,12 @@ interface DrawnLayer {
   fills?: Array<{ visible?: boolean }>;
   strokes?: Array<{ visible?: boolean }>;
   effects?: Array<{ visible?: boolean }>;
-  style?: { textAutoResize?: string; textAlignHorizontal?: string; textDecoration?: string };
+  style?: {
+    textAutoResize?: string;
+    textAlignHorizontal?: string;
+    textDecoration?: string;
+    opentypeFlags?: Record<string, number>;
+  };
   /** Text only: how many lines the layer has room for. `unsure` when a field
    * sets the copy another way than Figma: it mixes styles, say, or Figma cut
    * some of it off. */
@@ -109,6 +114,9 @@ function drawnText(node: DrawnLayer, clip: Rect | undefined, turn: boolean): Dra
   const box = node.absoluteBoundingBox;
   const width = turn ? node.size?.x : box?.width;
   if (!box || !width || !node.lines || node.lines.unsure) return null;
+  // A field sets a font's own figures and letters, whichever others the
+  // designer picked. Ligatures hardly change a width.
+  if (Object.keys(node.style?.opentypeFlags ?? {}).some((flag) => flag !== "LIGA")) return null;
   const cut =
     clip &&
     (box.x < clip.x - 1 ||
@@ -240,6 +248,8 @@ function sampleOf(
   if (drawn.hugs) return [{ fieldId, text, width: drawn.width }];
   const align = STANDS_AT[drawn.align ?? aligned];
   if (!drawn.ink?.width || align === undefined || MAY_BREAK.test(text)) return [];
+  // Figma keeps a space that starts a paragraph, and wrapLines drops it.
+  if (/^ /m.test(text)) return [];
   // The first line's ink stands about 0.8 of the size tall, and every other
   // line adds a line height.
   const lineHeight = (style.lineHeight ?? DEFAULT_LINE_HEIGHT) * size;
@@ -248,7 +258,8 @@ function sampleOf(
   // All a justified line leaves of its layer is the room beside its letters.
   const filled = !drawn.align && lines > 1 && drawn.width - drawn.ink.width < 0.2 * size;
   const ink = { lines, wrap: drawn.width, align, full, filled };
-  return [{ fieldId, text, width: drawn.ink.width, ink }];
+  // One that ends it takes no room, and wrapLines may give it a line.
+  return [{ fieldId, text: text.replace(/ +$/gm, ""), width: drawn.ink.width, ink }];
 }
 
 /** A joined line's parts carry their copy up to this length (joinedLineImport
@@ -558,7 +569,19 @@ const browserTools: WidthTools = {
     loadGoogleFonts(usage);
     await fontUsageLoaded(usage);
   },
-  holds: async (family, face, character) => (await loadFace(family, face, character)).length > 0,
+  async holds(family, face, character) {
+    if ((await loadFace(family, face, character)).length === 0) return false;
+    // A stylesheet can promise a character its file lacks. That one is as wide
+    // as the next font in line has it.
+    const measure = createCanvasMeasurer();
+    const { weight: fontWeight, italic } = face;
+    const fontStyle = italic ? "italic" : undefined;
+    const font = measuredFont({ fontFamily: family, fontWeight, fontStyle, fontSizePx: 100 });
+    const [a, b] = ["monospace", "serif"].map((next) =>
+      measure(character, font.replace("sans-serif", next)),
+    );
+    return a === b;
+  },
 };
 
 /** Reads the room beside a letter from its pixels: Safari's canvas doesn't

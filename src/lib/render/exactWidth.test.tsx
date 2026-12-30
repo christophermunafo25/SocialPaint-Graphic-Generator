@@ -81,6 +81,16 @@ describe("asking Google for an exact width", () => {
     expect(file).not.toHaveBeenCalled();
   });
 
+  it("looks for the file once Google has said which there are", async () => {
+    const usage = new Map([["Asap", [face(600, "82.4%")]]]);
+    loadGoogleFonts(usage);
+    const loaded = fontUsageLoaded(usage);
+    const file = webfonts.declare({ family: "Asap", weight: "600", stretch: "75% 125%" });
+    await webfonts.land("Asap");
+    await loaded;
+    expect(file).toHaveBeenCalledOnce();
+  });
+
   it("waits for the weight it asked Google for, when the font has no other", async () => {
     const boldest = webfonts.declare({ family: "Cabin", weight: "700", stretch: "75% 100%" });
     await loadFace("Cabin", face(900, "82.4%"));

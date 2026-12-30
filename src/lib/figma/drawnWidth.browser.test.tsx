@@ -16,13 +16,18 @@ const ROOM = { before: 5.5, after: 3.5 };
 /** The width its designer narrowed the text to. */
 const DRAWN = 82.25;
 
+/** A letter the font's file is without, so the next font in line draws it. */
+let lacks = "";
+
 /** A canvas that draws every letter as a block. `noise`: one that answers
  * with noise when it is read, as a browser set to resist fingerprinting's. */
 function canvas(noise = false) {
   const ctx = {
     font: "",
     canvas: { width: 0, height: 0 },
-    measureText: (line: string) => ({ width: line.length * LETTER }),
+    measureText: (line: string) => ({
+      width: line.length * LETTER + (line === lacks && ctx.font.endsWith("monospace") ? 9 : 0),
+    }),
     fillText: vi.fn(),
     getImageData(_x: number, _y: number, width: number, height: number) {
       const data = new Uint8ClampedArray(width * height * 4);
@@ -42,6 +47,7 @@ function canvas(noise = false) {
 
 let webfonts: ReturnType<typeof stubWebfonts>;
 beforeEach(() => {
+  lacks = "";
   webfonts = stubWebfonts();
   page("75% 100%");
 });
@@ -103,6 +109,13 @@ it("leaves text alone when the narrow files never came", async () => {
   // width as near.
   expect(await land("Archivo", 99, "Doors open at six", true)).toBeUndefined();
   expect(await land("Archivo", DRAWN)).toBeUndefined();
+});
+
+it("leaves text alone when the font's file is without one of its letters", async () => {
+  canvas();
+  lacks = "\u{142}";
+  expect(await land("Fredoka", DRAWN, "Do\u{142}ors")).toBeUndefined();
+  expect(await land("Cabin", DRAWN)).toBe("82.25%");
 });
 
 it("leaves text alone in a browser that won't say where the ink is", async () => {
