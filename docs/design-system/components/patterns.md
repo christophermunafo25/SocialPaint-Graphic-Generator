@@ -1382,9 +1382,9 @@ The page a public link opens: a visitor fills the template, downloads the graphi
 
 **Use**
 
-- From 1024, two columns 40 apart that fill the window, 32 in from every side up to a 1920 wide window and centred past that (D49). Left, up to 1200 wide, its parts 32 apart: the workspace's logo or name, the link's heading over one line on what to do, How it works, then the form on one Card with Download across its foot. Right, held 32 from the window's top while the form scrolls: Live preview with the size it downloads at, the graphic, then the caption's Card with Copy caption on its title row and Post to LinkedIn under a Divider.
-- How it works lists only the steps this link has: the photo, the details, Download, the caption, sharing. Choosing a variation is not one: the page opens with one chosen.
-- Its words fit any graphic (D50): your graphic, the details, a post. What is particular to a link comes from its heading and its template, as a photo's name does.
+- From 1024, two columns 40 apart, centred: 48 in from every side up to a 1312 wide window, then half the window plus 560 wide, up to 1520 (D52). Left, its parts 32 apart: the workspace's logo or name, the link's heading over one line on what to do, How it works, the form on one Card with Download across its foot, then the caption's Card with Copy caption on its title row and Post to LinkedIn across its foot. Right, held 48 from the window's top while they scroll: Live preview with the size it downloads at, then the graphic.
+- How it works is three steps: Fill in details, Download your graphic, Post to socials (D52). A link with nothing to fill in drops the first.
+- Its words fit any graphic (D50): your graphic, the details, a post. What is particular to a link comes from its heading and its template, as a photo's name does. The browser tab repeats the heading, and a pasted link previews as SocialPaint (D51).
 - Neighbouring short answers (text and dropdowns) sit two across, and so do neighbouring photos; an odd one leads at full width, as a name does over a job title and a company. A paragraph takes the row. A joined line's entries stay together.
 - A template with no caption has no caption Card, and Post to LinkedIn joins Download once a file exists.
 - Under 1024, one column in the same order, with Download, then Download again and Post to LinkedIn, in the Action bar. With nothing to fill in and no variation to choose, the form's Card goes.
@@ -1395,17 +1395,17 @@ The page a public link opens: a visitor fills the template, downloads the graphi
 - A line that assumes an event, a speaker or a network. Only Post to LinkedIn names one, because it opens LinkedIn.
 - A well or a mock post around the graphic.
 
-**Properties.** No properties: the steps, the variations, the fields and the caption come from the template and the link.
+**Properties.** No properties: the variations, the fields and the caption come from the template and the link.
 
-**States and look.** Loading is the page's shape in Skeletons; a link that no longer opens is an Error state on its own, and a graphic that can't be drawn leaves one on a Card in its place. A step is a card at 16 padding: its icon on a 36 surface/soft tile across from its number, then its title and one sentence. Three sit across (two under 768), two and four sit two across, and the last two of five share their row. The graphic keeps its own aspect at radius/xl under a border/raised hairline with Elevation/Card. From 1024 it is as tall as the window allows with the caption's Card in view, and at least 296, unless its column is narrower than that makes it; the column follows its width, from 450 to two fifths of the page. Under 1024 it stops at 480 wide. The caption shows six lines, three in a window up to 760 tall, and scrolls; under 1024 it grows with its text where the browser has field-sizing. Post to LinkedIn is Secondary until a file exists, then Primary while Download turns into a Secondary Download again.
+**States and look.** Loading is the page's shape in Skeletons; a link that no longer opens is an Error state on its own, and a graphic that can't be drawn leaves one on a Card in its place. A step is a card at 16 padding: its icon on a 36 surface/soft tile across from its number, then its title and one sentence. They sit across, 16 apart; on phones each is a row, 12 apart, with its icon before the words and its number after. The graphic keeps its own aspect at radius/xl under a border/raised hairline with Elevation/Card. From 1024 it is as tall as the window allows, 48 clear above and below, and at least 296, unless its column is narrower than that makes it; the column follows its width, from 320 to two fifths of the page. Under 1024 it stops at 480 wide. The caption shows at least six lines and grows with its text where the browser has field-sizing. Post to LinkedIn is Secondary until a file exists, then Primary while Download turns into a Secondary Download again.
 
-**Accessibility.** One h1, then an h2 for How it works, Live preview and Caption, each naming its region; the form sits in a region named Details. The steps are an ordered list. An error sits under its field, and the first field with one takes focus and scrolls into view whole, clear of the Action bar. Download again keeps the focus Download had.
+**Accessibility.** One h1, then an h2 for How it works, Caption and Live preview, each naming its region; the form sits in a region named Details. The steps are an ordered list. An error sits under its field, and the first field with one takes focus and scrolls into view whole, clear of the Action bar. Download again keeps the focus Download had.
 
-**Tokens.** surface/shell, surface/card, surface/soft, border/raised, border/subtle, Elevation/Card, radius/card, radius/xl, radius/tile, Title/Display, Title/Group, Title/Card, Label/M, Body/L, Body/S, space/40, space/32, space/24, space/16, space/12.
+**Tokens.** surface/shell, surface/card, surface/soft, border/raised, border/subtle, Elevation/Card, radius/card, radius/xl, radius/tile, Title/Display, Title/Group, Title/Card, Label/M, Body/L, Body/S, space/48, space/40, space/32, space/24, space/16, space/12.
 
-**Built from.** [Section heading](molecules.md#section-heading), [Card](organisms.md#card), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Text area](atoms.md#text-area), [Button](atoms.md#button), [Divider](atoms.md#divider), [Action bar](molecules.md#action-bar), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+**Built from.** [Section heading](molecules.md#section-heading), [Card](organisms.md#card), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Text area](atoms.md#text-area), [Button](atoms.md#button), [Action bar](molecules.md#action-bar), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
 
-**Code notes.** TemplateFill (variant="public") holds the state and passes the buttons in. howItWorks.ts and fieldSpans.ts in src/lib/publicLink write the steps and pair the fields.
+**Code notes.** TemplateFill (variant="public") holds the state and passes the buttons in. howItWorks.ts and fieldSpans.ts in src/lib/publicLink hold the steps and pair the fields. PublicFillPage names the browser tab.
 
 <a id="post-preview"></a>
 
@@ -1575,7 +1575,7 @@ Filling a template on a phone, signed in or from a public link.
 **Use**
 
 - Member: the graphic in a surface/stage well, then Variation as 24 Color dots 20 apart, Size as a Touch Select, then every field as a Touch Field and the Caption box. Phone header Pushed with More (Bulk fill, Public link) in a Sheet.
-- Public link: the Public link page's one column (D48), its heading and How it works first, then the form, the live preview and the caption, with the workspace's logo or name instead of Back.
+- Public link: the Public link page's one column (D48), its heading and How it works first, then the form, the caption and the live preview, with the workspace's logo or name instead of Back.
 - Download stays fixed in the Action bar; the page pads its bottom so no field sits under it.
 
 **Avoid**

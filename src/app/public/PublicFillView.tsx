@@ -3,14 +3,7 @@ import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib
 import type { PublicWorkspace } from "@/lib/publicLink/client";
 import { fieldSpans } from "@/lib/publicLink/fieldSpans";
 import { howItWorks, type HowStep, type HowStepId } from "@/lib/publicLink/howItWorks";
-import {
-  CheckIcon,
-  CopyIcon,
-  DownloadIcon,
-  ImageIcon,
-  PenIcon,
-  ShareIcon,
-} from "@/app/components/icons";
+import { CheckIcon, CopyIcon, DownloadIcon, PenIcon, ShareIcon } from "@/app/components/icons";
 import { BrandLockup } from "../components/BrandMark";
 import { DetailField } from "../components/details/DetailsPanel";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -71,13 +64,13 @@ export interface PublicFillViewProps {
   barActions: React.ReactNode;
 }
 
-/** The public link's page (D48), on the layout of CJ's Louisville AI Week
- * speaker generator. Two columns: on the left whose page it is, the
- * heading, How it works and the form on one card, Download last; on the
- * right, held in view while the form scrolls, the graphic as it fills and
- * the caption on its own card with Post to LinkedIn. The SocialPaint
- * credit and the legal links run along the foot. Under 1024 it is one
- * column in the same order, with the buttons in the Action bar. */
+/** The public link's page (D48, D52), on the layout of CJ's Louisville AI
+ * Week speaker generator. Two columns: on the left whose page it is, the
+ * heading, How it works, the form on one card with Download last, and
+ * under it the caption on its own card with Post to LinkedIn; on the
+ * right, held in view while they scroll, the graphic as it fills. The
+ * SocialPaint credit and the legal links run along the foot. Under 1024 it
+ * is one column in the same order, with the buttons in the Action bar. */
 export function PublicFillView({
   head,
   template,
@@ -110,12 +103,11 @@ export function PublicFillView({
   // no variation to choose the form's card would stand empty.
   const hasForm = !narrow || looks.length > 1 || formFields.length > 0;
   const spans = useMemo(() => fieldSpans(formFields, memberFields), [formFields, memberFields]);
-  const steps = howItWorks({ fields: formFields, hasCaption: caption !== null });
+  const steps = howItWorks({ hasFields: formFields.length > 0 });
 
   return (
     <div
       className="sp-pub"
-      data-caption={caption ? "" : undefined}
       style={{ "--art-ratio": template.canvasWidth / template.canvasHeight } as React.CSSProperties}
     >
       <main className="sp-pub__page">
@@ -183,58 +175,7 @@ export function PublicFillView({
               </form>
             </section>
           )}
-        </div>
 
-        <div className="sp-pub__side">
-          <section className="sp-pub__preview" aria-labelledby={previewId}>
-            <div className="sp-pub__live">
-              <h2 id={previewId} className="t-label-m">
-                Live preview
-              </h2>
-              <span className="t-label-m" aria-hidden>
-                ·
-              </span>
-              <span className="t-label-m">
-                {template.canvasWidth} × {template.canvasHeight} px
-              </span>
-            </div>
-            <div className="sp-pub__stage">
-              {/* Canvas boundary: the form beside it keeps working even if
-                  the preview can't render this template. */}
-              <ErrorBoundary
-                level="canvas"
-                context={{ templateId: template.id }}
-                resetKeys={[template, values]}
-                fallback={(retry) => (
-                  <div className="ui-card sp-pub__failed">
-                    <ErrorState
-                      title="We couldn't display this template."
-                      detail="Try again. If it keeps happening, tell whoever sent you this link."
-                      onRetry={retry}
-                    />
-                  </div>
-                )}
-              >
-                <div className="sp-pub__art">
-                  <SchemaRenderer
-                    ref={rendererRef}
-                    schema={paintSchema}
-                    values={values}
-                    brandKit={brandKit}
-                    instrument={instrument}
-                    onWarnings={onWarnings}
-                    variantId={variantId}
-                    emptyFields="hideOptional"
-                  />
-                </div>
-              </ErrorBoundary>
-            </div>
-            {layoutWarning && (
-              <p role="status" className="t-caption-m sp-pub__note">
-                {layoutWarning}
-              </p>
-            )}
-          </section>
           {caption && (
             <CaptionCard
               value={caption.value}
@@ -243,6 +184,56 @@ export function PublicFillView({
             />
           )}
         </div>
+
+        <section className="sp-pub__preview" aria-labelledby={previewId}>
+          <div className="sp-pub__live">
+            <h2 id={previewId} className="t-label-m">
+              Live preview
+            </h2>
+            <span className="t-label-m" aria-hidden>
+              ·
+            </span>
+            <span className="t-label-m">
+              {template.canvasWidth} × {template.canvasHeight} px
+            </span>
+          </div>
+          <div className="sp-pub__stage">
+            {/* Canvas boundary: the form beside it keeps working even if
+                the preview can't render this template. */}
+            <ErrorBoundary
+              level="canvas"
+              context={{ templateId: template.id }}
+              resetKeys={[template, values]}
+              fallback={(retry) => (
+                <div className="ui-card sp-pub__failed">
+                  <ErrorState
+                    title="We couldn't display this template."
+                    detail="Try again. If it keeps happening, tell whoever sent you this link."
+                    onRetry={retry}
+                  />
+                </div>
+              )}
+            >
+              <div className="sp-pub__art">
+                <SchemaRenderer
+                  ref={rendererRef}
+                  schema={paintSchema}
+                  values={values}
+                  brandKit={brandKit}
+                  instrument={instrument}
+                  onWarnings={onWarnings}
+                  variantId={variantId}
+                  emptyFields="hideOptional"
+                />
+              </div>
+            </ErrorBoundary>
+          </div>
+          {layoutWarning && (
+            <p role="status" className="t-caption-m sp-pub__note">
+              {layoutWarning}
+            </p>
+          )}
+        </section>
       </main>
 
       <footer className="sp-pub__credit">
@@ -266,22 +257,20 @@ export function PublicFillView({
 }
 
 const STEP_ICON: Record<HowStepId, IconComponent> = {
-  photo: ImageIcon,
   details: PenIcon,
   download: DownloadIcon,
-  caption: CopyIcon,
-  share: ShareIcon,
+  post: ShareIcon,
 };
 
-/** How it works: one small card per step, three across and two on a phone,
- * with the step's icon, its number and what it takes. */
+/** How it works: one small card per step, side by side, with the step's
+ * icon, its number and what it takes. */
 function HowItWorks({ steps }: { steps: HowStep[] }) {
   const titleId = useId();
   return (
     <section className="sp-pub__how" aria-labelledby={titleId}>
       <SectionHeading id={titleId} title="How it works" size="group" />
       {/* Safari drops the list role from a list drawn without markers. */}
-      <ol role="list" className="sp-pub__steps" data-count={steps.length}>
+      <ol role="list" className="sp-pub__steps">
         {steps.map((step, i) => {
           const Icon = STEP_ICON[step.id];
           return (
@@ -422,8 +411,8 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 /** The caption's card: its title with Copy caption at the end of the row,
- * the text, which the visitor can still edit, and Post to LinkedIn under a
- * divider. */
+ * the text, which the visitor can still edit, and Post to LinkedIn across
+ * its foot. */
 function CaptionCard({
   value,
   onChange,
@@ -460,7 +449,7 @@ function CaptionCard({
         onChange={(e) => onChange(e.target.value)}
         className="sp-pub__caption"
       />
-      {actions && <div className="sp-pub__post">{actions}</div>}
+      {actions && <div className="sp-pub__actions">{actions}</div>}
     </section>
   );
 }
