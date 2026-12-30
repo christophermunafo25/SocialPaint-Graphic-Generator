@@ -69,6 +69,7 @@ The product's words. Use these and only these.
 - **Tooltips** name an icon-only control in two or three words ("Duplicate", "Hide layer"). They never explain how something works.
 - **Status words** are Badges of one to three words: Published, Draft, Active, Invited, Expiring, Revoked, Current, Ends in 3 days.
 - **Placeholders** come from the template the admin built. The product adds no placeholder copy of its own to member fields.
+- **The public link page** speaks to any visitor about any graphic (D50): "your graphic", "the details", "a post". Nothing on it says who fills it in, what it announces or where it goes. What is particular to a link comes from its heading and its template ("Add a product image"), and only Post to LinkedIn names a network, because it opens LinkedIn.
 - **Keep the strings an area already has.** When a phase restyles a screen, its existing strings stay unless the library shows a different one or they break a rule above. A rule break is fixed and listed in the pull request.
 
 ## 5. Proposed copy

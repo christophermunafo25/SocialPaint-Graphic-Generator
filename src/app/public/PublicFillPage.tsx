@@ -67,8 +67,8 @@ function PublicFillBones() {
             <div className="ui-section-heading">
               <Skeleton width={112} />
             </div>
-            <div className="sp-pub__steps">
-              {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div className="sp-pub__steps" data-count={5}>
+              {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="sp-pub__step">
                   <Skeleton width={36} height={36} radius="sm" />
                   <Skeleton width="72%" />

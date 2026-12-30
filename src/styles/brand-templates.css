@@ -432,18 +432,19 @@
   text-underline-offset: 2px;
 }
 
-/* ── The public link's page (D48; src/app/public/PublicFillView.tsx) ──
+/* ── The public link's page (D48, D49; src/app/public/PublicFillView.tsx) ──
    The layout of CJ's Louisville AI Week speaker generator, drawn in the
-   library's tokens, type and components. Two columns on surface/shell,
-   672 and 450 wide and 40 apart, centred: on the left whose page it is
-   and its heading, How it works and the form's card, 32 apart; on the
-   right, held 32 from the window's top while the form scrolls, the
-   graphic on its stage and the caption's card. The credit and the legal
-   links run along the foot. Under 1024 it is one column in the same
-   order, with Download in the Action bar (mobile.css). */
+   library's tokens, type and components. Two columns 40 apart on
+   surface/shell, 32 in from every side of the window up to one 1920 wide
+   and centred past that: on the left whose page it is and its heading,
+   How it works and the form's card, 32 apart; on the right, held 32 from
+   the window's top while the form scrolls, the graphic on its stage and
+   the caption's card. The credit and the legal links run along the foot.
+   Under 1024 it is one column in the same order, with Download in the
+   Action bar (mobile.css). */
 .sp-pub {
   --_pub-gutter: var(--space-32);
-  --_pub-max: 1162px; /* 672 + 40 + 450 */
+  --_pub-max: 1856px; /* 1920 less 32 at each side */
   /* The caption's text: six lines. */
   --_pub-text: calc(6 * 20px + 2 * var(--space-12));
   display: flex;
@@ -457,7 +458,7 @@
 .sp-pub__page {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 672fr) minmax(0, 450fr);
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   align-items: start;
   gap: var(--space-32) var(--space-40);
@@ -465,7 +466,7 @@
   width: 100%;
   max-width: calc(var(--_pub-max) + 2 * var(--_pub-gutter));
   margin: 0 auto;
-  padding: var(--space-48) var(--_pub-gutter);
+  padding: var(--space-32) var(--_pub-gutter);
 }
 .sp-pub__main {
   display: flex;
@@ -522,9 +523,9 @@
   background: var(--plate-light);
 }
 
-/* How it works: a card a step, three across and 16 apart. Four steps sit
-   two and two, and the last two of five share their row, so no row ends
-   in a gap. */
+/* How it works: a card a step, three across and 16 apart. Two and four
+   steps sit two across, and the last two of five share their row, so no
+   row ends in a gap. */
 .sp-pub__how {
   display: flex;
   flex-direction: column;
@@ -551,6 +552,7 @@
   background: var(--surface-card);
   box-shadow: var(--elevation-card);
 }
+.sp-pub__steps[data-count="2"] > .sp-pub__step,
 .sp-pub__steps[data-count="4"] > .sp-pub__step,
 .sp-pub__steps[data-count="5"] > .sp-pub__step:nth-last-child(-n + 2) {
   grid-column: span 3;
@@ -717,16 +719,17 @@
 /* The graphic whole at its own aspect and as large as the column lets it
    be, with no well around it (J46). Its edge is a template card's: radius/xl
    under a border/raised hairline (J50), on the shadow of the card under it,
-   so a white graphic keeps its shape on a white page. */
+   so a white graphic keeps its shape on a white page. Its width is a
+   percentage and never 100cqw: with that beside a vh, Safari before 26
+   keeps the old layout when a window is dragged across 768. */
 .sp-pub__stage {
   display: flex;
   justify-content: center;
-  container-type: inline-size;
 }
 .sp-pub__art {
   position: relative;
   flex: none;
-  width: min(100cqw, 480px, max(320px, 80vh) * var(--art-ratio, 1));
+  width: min(100%, 480px, max(320px, 80vh) * var(--art-ratio, 1));
   aspect-ratio: var(--art-ratio, 1);
   overflow: hidden;
   border-radius: var(--radius-xl);
@@ -770,6 +773,7 @@
     --_pub-around: calc(
       2 * var(--space-32) + var(--space-12) + var(--space-16) + var(--_pub-caption)
     );
+    --_pub-tall: max(296px, var(--_pub-window) - var(--_pub-around));
   }
   .sp-pub[data-caption] {
     --_pub-caption: calc(
@@ -784,7 +788,25 @@
     }
   }
   .sp-pub__art {
-    width: min(100cqw, max(296px, var(--_pub-window) - var(--_pub-around)) * var(--art-ratio, 1));
+    width: min(100%, var(--_pub-tall) * var(--art-ratio, 1));
+  }
+  /* The graphic's column is as wide as the graphic comes out at that
+     height, from 450 to two fifths of the page, so the caption's card under
+     it is about its width and a wide graphic gets the room it can use. The
+     form takes the rest, up to 1200, and leaves the graphic's column what
+     is over. */
+  .sp-pub__page {
+    --_pub-fifths: calc((100% - var(--space-40)) * 2 / 5);
+    grid-template-columns:
+      minmax(0, 1200px)
+      minmax(
+        clamp(
+          min(450px, var(--_pub-fifths)),
+          var(--_pub-tall) * var(--art-ratio, 1),
+          var(--_pub-fifths)
+        ),
+        1fr
+      );
   }
 }
 /* A low window, a small laptop's: three lines of caption. */
@@ -839,10 +861,6 @@
 }
 
 @media (max-width: 1023.98px) {
-  .sp-pub__page {
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--space-32);
-  }
   .sp-pub .sp-pub__caption.ui-input[data-size="multiline"] {
     field-sizing: content;
     height: auto;
