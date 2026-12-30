@@ -20,16 +20,17 @@ const STOPS = [
   { position: 0, color: { r: 1, g: 0, b: 0, a: 1 } },
   { position: 1, color: { r: 0, g: 0, b: 1, a: 1 } },
 ];
-/** From the top left corner of its layer to the bottom right. */
-const LINEAR = {
+/** From the top left corner of a layer of this size to its bottom right, with
+ * its bands square to that. */
+const linear = (width: number, height: number) => ({
   type: "GRADIENT_LINEAR",
   gradientStops: STOPS,
   gradientHandlePositions: [
     { x: 0, y: 0 },
     { x: 1, y: 1 },
-    { x: 0, y: 1 },
+    { x: -height / width / 2, y: width / height / 2 },
   ],
-};
+});
 /** Clockwise round the middle, from the bottom right corner. No element holds
  * one of these. */
 const ANGULAR = {
@@ -183,10 +184,12 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
   });
 
   it("lands what a mirrored layer shows on the sides Figma draws it", () => {
-    const fills = [LINEAR];
+    const fills = [linear(160, 80)];
     const rectangleCornerRadii = [12, 0, 0, 0];
+    const outline = { strokes: fills, strokeGeometry: ARROW.fillGeometry };
     const held = [
-      ARROW,
+      { ...ARROW, fills },
+      { ...ARROW, id: "Outline", name: "Outline", fills: [], ...outline },
       { ...BOX, fills, rectangleCornerRadii },
       layer("FRAME", "Card", [520, 220, 160, 80], {
         ...{ fills, rectangleCornerRadii },
@@ -199,47 +202,32 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     ];
     const looks = (turns: Record<string, number>, flips: string[]) => {
       const { fields, units } = land(mode, held, turns, flips);
-      const [arrow, box, card] = fields;
+      const shown = fields.slice(0, 4);
       const [panel] = units;
-      expect(fields.slice(1, 3).map((f) => f.type)).toEqual(["shape", "shape"]);
+      expect(shown.map((f) => f.type)).toEqual(["icon", "icon", "shape", "shape"]);
       expect(units).toHaveLength(1);
       const round = (e: { cornerRadius?: object }) =>
         Object.entries(e.cornerRadius ?? {}).flatMap(([corner, r]) => (r ? [corner] : []));
       return [
-        [arrow, box, card, panel].map((e) => e.rotation),
-        arrow.vector!.paths[0].d,
-        ...[box, card].map(({ textGradient: g, ...f }) => [
-          g!.angle,
-          g!.stops[0].color,
-          ...round(f),
-        ]),
+        [...shown, panel].map((e) => e.rotation),
+        shown.flatMap((f) => f.vector?.paths[0].d ?? []),
+        ...shown.map(({ textGradient: g, ...f }) => [g!.angle, g!.stops[0].color, ...round(f)]),
         [panel.handles![1], panel.stops![0].color, ...round(panel)],
       ];
     };
+    const drawn =
+      (path: string, angle: number, corner: string, end: object, first: string) =>
+      (turn?: number) => [
+        Array(5).fill(turn),
+        [path, path],
+        ...[[], [], [corner], [corner]].map((corners) => [angle, "#FF0000", ...corners]),
+        [end, first, corner],
+      ];
     const [red, blue] = ["rgba(255, 0, 0, 1.000)", "rgba(0, 0, 255, 1.000)"];
-    const turnedTo = (turn?: number) => Array(4).fill(turn);
-    const asDrawn = (turn?: number) => [
-      turnedTo(turn),
-      "M0 40L80 0L40 40Z",
-      [117, "#FF0000", "tl"],
-      [117, "#FF0000", "tl"],
-      [{ x: 1, y: 1 }, red, "tl"],
-    ];
-    const sideToSide = (turn?: number) => [
-      turnedTo(turn),
-      "M80 40L0 0L40 40Z",
-      [243, "#FF0000", "tr"],
-      [243, "#FF0000", "tr"],
-      [{ x: 0, y: 1 }, blue, "tr"],
-    ];
-    const topToBottom = (turn?: number) => [
-      turnedTo(turn),
-      "M0 0L80 40L40 0Z",
-      [63, "#FF0000", "bl"],
-      [63, "#FF0000", "bl"],
-      [{ x: 1, y: 0 }, blue, "bl"],
-    ];
-    const all = ["Arrow", "Box", "Card", "Panel"];
+    const asDrawn = drawn("M0 40L80 0L40 40Z", 117, "tl", { x: 1, y: 1 }, red);
+    const sideToSide = drawn("M80 40L0 0L40 40Z", 243, "tr", { x: 0, y: 1 }, blue);
+    const topToBottom = drawn("M0 0L80 40L40 0Z", 63, "bl", { x: 1, y: 0 }, blue);
+    const all = ["Arrow", "Outline", "Box", "Card", "Panel"];
     const each = (turn: number) => Object.fromEntries(all.map((id) => [id, turn]));
     expect(looks({ Badge: 20 }, [])).toEqual(asDrawn(20));
     // Of a mirror's two readings, the one nearer upright.
@@ -805,9 +793,10 @@ describe("frames and groups in one another, turned and mirrored at random", () =
         if (pick() < 0.25) flips.push(id);
         return id;
       };
+      const width = between(20, 400);
       let held = [
-        layer("RECTANGLE", turn("Box"), [between(200, 500), 300, between(20, 400), 60], {
-          ...{ fills: [LINEAR], rectangleCornerRadii },
+        layer("RECTANGLE", turn("Box"), [between(200, 500), 300, width, 60], {
+          ...{ fills: [linear(width, 60)], rectangleCornerRadii },
         }),
         words(turn("Title"), between(200, 500), 420, between(60, 400)),
         { ...ARROW, id: turn("Arrow"), ...at(between(200, 500), 500, 80, 40) },

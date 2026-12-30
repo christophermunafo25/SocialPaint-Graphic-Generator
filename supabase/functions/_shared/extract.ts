@@ -509,36 +509,31 @@ export function mirrorIn(node: { relativeTransform?: number[][] }, around: Matri
 /** A layer with its corners and gradients on the sides its mirror puts them,
  * because an element only gets the turn. */
 export function withMirror<
-  T extends {
-    rectangleCornerRadii?: number[];
-    fills?: Array<{
-      type?: string;
-      gradientStops?: Array<{ position: number }>;
-      gradientHandlePositions?: Array<{ x: number; y: number }>;
-    }>;
-  },
+  T extends { rectangleCornerRadii?: number[]; fills?: FigmaPaint[]; strokes?: FigmaPaint[] },
 >(node: T, [across, down]: Mirror): T {
   if (across > 0 && down > 0) return node;
   const [tl, tr, br, bl] = node.rectangleCornerRadii ?? [];
   const corners = across < 0 ? [tr, tl, bl, br] : [bl, br, tr, tl];
+  const mirrored = (paint: FigmaPaint): FigmaPaint => ({
+    ...paint,
+    gradientHandlePositions: paint.gradientHandlePositions?.map(({ x, y }) => ({
+      x: across < 0 ? 1 - x : x,
+      y: down < 0 ? 1 - y : y,
+    })),
+    // One that runs round its middle runs round it the other way.
+    ...(paint.type === "GRADIENT_ANGULAR"
+      ? {
+          gradientStops: paint.gradientStops
+            ?.map((stop) => ({ ...stop, position: 1 - stop.position }))
+            .reverse(),
+        }
+      : {}),
+  });
   return {
     ...node,
     ...(node.rectangleCornerRadii ? { rectangleCornerRadii: corners } : {}),
-    fills: node.fills?.map((fill) => ({
-      ...fill,
-      gradientHandlePositions: fill.gradientHandlePositions?.map(({ x, y }) => ({
-        x: across < 0 ? 1 - x : x,
-        y: down < 0 ? 1 - y : y,
-      })),
-      // One that runs round its middle runs round it the other way.
-      ...(fill.type === "GRADIENT_ANGULAR"
-        ? {
-            gradientStops: fill.gradientStops
-              ?.map((stop) => ({ ...stop, position: 1 - stop.position }))
-              .reverse(),
-          }
-        : {}),
-    })),
+    fills: node.fills?.map(mirrored),
+    strokes: node.strokes?.map(mirrored),
   };
 }
 
