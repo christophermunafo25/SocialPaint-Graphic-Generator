@@ -6,45 +6,68 @@ import type { FigmaNode } from "../../../supabase/functions/_shared/extract.ts";
 import { pruneTree, type LayerNode } from "../../../supabase/functions/_shared/figmaLayers.ts";
 import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
 import type { BrandAsset, BrandKit, TemplateField } from "../types";
-import { wrapLines } from "../render/autoFit";
+import { widthPercent } from "../render/fontCatalog";
 import type { FontUsage } from "../render/fonts";
 import { matchDrawnWidths, type WidthTools } from "./drawnWidth";
 
 const FONT = "Bricolage Grotesque";
 const LINE_HEIGHT = 1.2;
 
-/** A glyph is half its size wide at the normal width, a capital wider, with a
- * twentieth of the size clear on either side. All of it narrows with the
- * font. */
+/** A glyph is half its size wide at the normal width, a capital wider. All of
+ * it narrows with the font. */
 const glyph = (letter: string) => (/[A-Z]/.test(letter) ? 0.64 : 0.5);
 const glyphs = (text: string, size: number, percent: number) =>
   ([...text].reduce((sum, letter) => sum + glyph(letter), 0) * size * percent) / 100;
-const bearing = (size: number) => 0.05 * size;
+/** How much of that is clear before and after a letter, which some letters
+ * have a lot more of than others. */
+const room = (letter: string, size: number) => [
+  (/[bdehnr]/.test(letter) ? 0.14 : 0.03) * size,
+  (/[acert]/.test(letter) ? 0.02 : 0.12) * size,
+];
+
+/** The lines a layer this wide breaks a text into: at a space or after a
+ * hyphen, in Figma as in a browser. */
+function broken(copy: string, width: number, widthOf: (line: string) => number): string[] {
+  return copy.split("\n").flatMap((paragraph) => {
+    const lines = [""];
+    for (const piece of paragraph.match(/[^ -]*(?: |-|$)/g)!) {
+      const line = lines[lines.length - 1] + piece;
+      if (widthOf(line.trimEnd()) <= width) lines[lines.length - 1] = line;
+      else lines.push(piece);
+    }
+    return lines;
+  });
+}
 
 const sizeOf = (font: string) => parseFloat(/([\d.]+)px/.exec(font)![1]);
 const percentOf = (font: string) => parseFloat(/ ([\d.]+)% /.exec(font)?.[1] ?? "100");
 
-/** A browser that has the font at its normal width, and each letter of it at
- * any other once that is asked for, unless it is offline by then. */
-function browser({ foreign = "", offline = false }: Pick<Setup, "foreign" | "offline">) {
+/** A browser that has the font's plain letters at its normal width, and any
+ * other of its files once that is asked for. Until then it draws a letter in
+ * a wider font. */
+function browser({ foreign = "", lost = [] }: Pick<Setup, "foreign" | "lost">) {
   const asked: FontUsage[] = [];
-  const narrowed = new Set<string>();
+  const loaded = new Set<string>();
   const tools: WidthTools = {
     ruler: () => ({
       width(text, font) {
-        const drawn = (letter: string) =>
-          narrowed.has(letter) || letter === " " ? percentOf(font) : 100;
-        return [...text].reduce((sum, c) => sum + glyphs(c, sizeOf(font), drawn(c)), 0);
+        const percent = percentOf(font);
+        const held = (c: string) =>
+          loaded.has(`${c}${percent}`) || c === " " || (percent === 100 && c < "\u{100}");
+        return [...text].reduce(
+          (sum, c) => sum + glyphs(c, sizeOf(font), held(c) ? percent : 130),
+          0,
+        );
       },
-      room: (_, font) => [bearing(sizeOf(font)), bearing(sizeOf(font))],
+      room: (letter, font) => room(letter, sizeOf(font)) as [number, number],
     }),
     load: async (usage) => void asked.push(usage),
-    async holds(font, character) {
-      if (font.includes("semi-condensed")) {
-        if (offline || asked.length === 0) return false;
-        narrowed.add(character);
-      }
-      return !foreign.includes(character);
+    async holds(_family, { stretch }, character) {
+      const percent = widthPercent(stretch);
+      if (foreign.includes(character) || lost.includes(percent)) return false;
+      if (percent < 100 && asked.length === 0) return false;
+      loaded.add(`${character}${percent}`);
+      return true;
     },
   };
   return { asked, tools };
@@ -67,25 +90,32 @@ interface Drawn {
   /** How many its layer has room for, when that isn't how many it shows. */
   rows?: number;
   spacing?: number;
+  align?: "LEFT" | "CENTER" | "RIGHT" | "JUSTIFIED";
   at?: [x: number, y: number];
   style?: Partial<NonNullable<FigmaNode["style"]>>;
 }
 
 /** A text layer as Figma sends it: everything but the width. */
 function text(d: Drawn, extra: Partial<FigmaNode> = {}): FigmaNode {
-  const { size = 40, percent = 100, spacing = 0, at = [100, 100] } = d;
+  const { size = 40, percent = 100, spacing = 0, align = "LEFT", at = [100, 100] } = d;
   const painted = d.style?.textCase === "UPPER" ? d.copy.toUpperCase() : d.copy;
-  const measure = (line: string) => glyphs(line, size, percent);
-  // A space at the end of a line takes no room.
   const long = (line: string) =>
-    measure(line.trimEnd()) + spacing * Math.max(0, line.trimEnd().length - 1);
-  const all = d.box
-    ? wrapLines(painted, d.box, { letterSpacingPx: spacing }, size, measure)
-    : painted.split("\n");
-  const lines = all.slice(0, d.shown);
-  const widest = Math.max(...lines.map(long));
+    glyphs(line, size, percent) + spacing * Math.max(0, line.length - 1);
+  const all = d.box ? broken(painted, d.box, long) : painted.split("\n");
+  // A space at the end of a line takes no room.
+  const lines = all.slice(0, d.shown).map((line) => line.trimEnd());
+  // Figma rounds a layer that hugs its words up to a whole pixel.
+  const width = d.box ?? Math.ceil(Math.max(...lines.map(long)) - 1e-9);
+  // Where each line's ink begins and ends in the layer.
+  const ink = lines.map((line, i) => {
+    const filled = align === "JUSTIFIED" && i < lines.length - 1;
+    const wide = filled ? width : long(line);
+    const start = { LEFT: 0, JUSTIFIED: 0, CENTER: 0.5, RIGHT: 1 }[align] * (width - wide);
+    const [[before], [, after]] = [line[0], line[line.length - 1]].map((c) => room(c, size));
+    return [start + (before * percent) / 100, start + wide - (after * percent) / 100];
+  });
+  const [from, to] = [Math.min(...ink.map(([x]) => x)), Math.max(...ink.map(([, x]) => x))];
   const [x, y] = at;
-  const clear = (bearing(size) * percent) / 100;
   return {
     id: d.id ?? "1:2",
     name: "Headline",
@@ -95,14 +125,13 @@ function text(d: Drawn, extra: Partial<FigmaNode> = {}): FigmaNode {
     absoluteBoundingBox: {
       x,
       y,
-      // Figma rounds a layer that hugs its words up to a whole pixel.
-      width: d.box ?? Math.ceil(widest - 1e-9),
+      width,
       height: (d.rows ?? lines.length) * LINE_HEIGHT * size,
     },
     absoluteRenderBounds: {
-      x: x + clear,
+      x: x + from,
       y: y + 0.2 * size,
-      width: widest - 2 * clear,
+      width: to - from,
       height: 0.8 * size + (lines.length - 1) * LINE_HEIGHT * size,
     },
     style: {
@@ -113,6 +142,7 @@ function text(d: Drawn, extra: Partial<FigmaNode> = {}): FigmaNode {
       lineHeightPx: LINE_HEIGHT * size,
       lineHeightPercentFontSize: LINE_HEIGHT * 100,
       textAutoResize: d.box ? "HEIGHT" : "WIDTH_AND_HEIGHT",
+      textAlignHorizontal: align,
       ...d.style,
     },
     ...extra,
@@ -138,7 +168,10 @@ interface Setup {
   assets?: BrandAsset[];
   /** Characters the font doesn't have. */
   foreign?: string;
-  offline?: boolean;
+  /** The widths whose files never come. */
+  lost?: number[];
+  /** The tree is from before it said how a text is aligned or underlined. */
+  older?: boolean;
   /** What the import did to a field before this step sees it. */
   edit?(field: TemplateField): TemplateField;
 }
@@ -148,7 +181,9 @@ async function landRoot(root: FigmaNode, mode: "template" | "elements", setup: S
   const read = importFrame(root, mode).fields as TemplateField[];
   const fields = read.map(setup.edit ?? ((f) => f));
   // As it comes back over the wire.
-  const tree = JSON.parse(JSON.stringify(pruneTree(root as LayerNode)));
+  const tree = JSON.parse(JSON.stringify(pruneTree(root as LayerNode)), (key, value) =>
+    setup.older && ["textAlignHorizontal", "textDecoration"].includes(key) ? undefined : value,
+  );
   const { asked, tools } = browser(setup);
   const out = await matchDrawnWidths(fields, tree, setup.kit ?? null, setup.assets, tools);
   return {
@@ -173,6 +208,7 @@ const paste = (layer: FigmaNode) => landRoot(layer, "elements");
 const HEADLINE = "Everything we shipped this year, in one page";
 const PARAGRAPH = `${HEADLINE}, with the numbers behind it and what comes next`;
 const NOTE = "Doors open at six, and the first of the talks starts at seven on the dot";
+const HYPHENS = "A hands-on course in letter-writing for first-time and part-time authors";
 const WIDTHS = [75, 78.25, 82.25, 85.5, 87.5, 91.75, 94];
 /** One line in a layer with room to spare, so its ink says how wide it is. */
 const narrowed = (more: Partial<Drawn> = {}, extra?: Partial<FigmaNode>) =>
@@ -203,6 +239,47 @@ describe("the width Figma drew a text at", () => {
     },
   );
 
+  it.each(["LEFT", "CENTER", "RIGHT"] as const)(
+    "is read off lines aligned %s, whether or not the tree says so",
+    async (align) => {
+      const layers = [
+        text({ copy: PARAGRAPH, percent: 82.25, box: 620, align }),
+        text({ id: "1:3", copy: NOTE, percent: 82.25, box: 460, align, at: [100, 500] }),
+      ];
+      expect((await land(layers)).width()).toBe("82.25%");
+      expect((await land(layers, { older: true })).width()).toBe("82.25%");
+    },
+  );
+
+  it("is read off lines that fill their layer, unless they may be justified", async () => {
+    const inLines = (copy: string, box: number) =>
+      [82.25, 100].map((percent) => broken(copy, box, (l) => glyphs(l, 40, percent)).length);
+    const drawnIn = async (copy: string, box: number, older: boolean) =>
+      (await land([text({ copy, percent: 82.25, box })], { older })).width();
+
+    // Justified at the normal width, it would take another line.
+    const widest = (line: string) => glyphs(line.trimEnd(), 40, 82.25);
+    const snug = Math.ceil(Math.max(...broken(PARAGRAPH, 620, widest).map(widest)));
+    expect(inLines(PARAGRAPH, snug)).toEqual([3, 4]);
+    expect(await drawnIn(PARAGRAPH, snug, true)).toBe("82.25%");
+
+    // Justified at the normal width, it would look the same.
+    expect(inLines(HEADLINE, 648)).toEqual([2, 2]);
+    expect(await drawnIn(HEADLINE, 648, false)).toBe("82.25%");
+    expect(await drawnIn(HEADLINE, 648, true)).toBeUndefined();
+
+    // Its lines end well short of the layer.
+    expect(inLines(NOTE, 742)).toEqual([2, 2]);
+    expect(await drawnIn(NOTE, 742, true)).toBe("82.25%");
+  });
+
+  it.each([0, -2])("is read off lines that break after a hyphen (%spx apart)", async (spacing) => {
+    const layer = text({ copy: HYPHENS, percent: 82.25, spacing, box: 460 });
+    const long = (line: string) => glyphs(line, 40, 82.25) + spacing * (line.length - 1);
+    expect(broken(HYPHENS, 460, long).some((line) => line.endsWith("-"))).toBe(true);
+    expect((await land([layer])).width()).toBe("82.25%");
+  });
+
   it("is read the same way off one that hugs its words up to its widest", async () => {
     const style = { textAutoResize: "WIDTH_AND_HEIGHT" };
     const { width } = await land([
@@ -215,8 +292,7 @@ describe("the width Figma drew a text at", () => {
   it("is the wider of two that fit a text on its own, either side of a line break", async () => {
     const lone = text({ copy: PARAGRAPH, percent: 78.25, box: 640 });
     const { width } = await land([lone]);
-    const at = (percent: number) =>
-      wrapLines(PARAGRAPH, 640, {}, 40, (line) => glyphs(line, 40, percent));
+    const at = (percent: number) => broken(PARAGRAPH, 640, (line) => glyphs(line, 40, percent));
     const longest = (percent: number) =>
       Math.max(...at(percent).map((line) => glyphs(line.trimEnd(), 40, percent)));
     const found = parseFloat(width()!);
@@ -285,6 +361,42 @@ describe("text at its normal width", () => {
     expect(out.asked).toEqual([]);
   });
 
+  /** Of many widths of its layer, those a wrapped text isn't left alone at. */
+  const disturbed = async (drawn: Partial<Drawn>, setup?: Setup) => {
+    const out: Array<{ box: number; asked: number; untouched: boolean }> = [];
+    for (let box = 380; box <= 960; box += 20) {
+      const { asked, untouched } = await land([text({ copy: PARAGRAPH, box, ...drawn })], setup);
+      if (asked.length > 0 || !untouched) out.push({ box, asked: asked.length, untouched });
+    }
+    return out;
+  };
+
+  it.each(["LEFT", "CENTER", "RIGHT", "JUSTIFIED"] as const)(
+    "is told from a narrowed one's wherever its lines break, aligned %s",
+    async (align) => {
+      for (const older of [false, true]) {
+        expect(await disturbed({ align }, { older })).toEqual([]);
+        expect(await disturbed({ align, copy: NOTE, spacing: -2 }, { older })).toEqual([]);
+      }
+    },
+  );
+
+  it.each([
+    ["after a hyphen", HYPHENS],
+    ["at a slash", "Bring a book and/or a friend, by train/bus or on foot, on Friday/Saturday"],
+    [
+      "inside a range",
+      "Rooms 4-12 are open 9-5 on 10-11 May, and doors close at 5-6 the day after",
+    ],
+  ])("is told from one where a line may break %s", async (_, copy) => {
+    expect(await disturbed({ copy })).toEqual([]);
+  });
+
+  it("is told from one when Figma's copy of the font runs a little wide", async () => {
+    const wide = await disturbed({ percent: 100.9 });
+    expect(wide.filter(({ untouched }) => !untouched)).toEqual([]);
+  });
+
   it("asks for nothing over one odd layer, or a pixel in a short word", async () => {
     const odd = text({ id: "1:3", copy: "Twelve", at: [100, 300] });
     odd.absoluteBoundingBox!.width += 9;
@@ -312,10 +424,21 @@ describe("text at its normal width", () => {
     expect((await land([narrowed({ percent: 112 })])).untouched).toBe(true);
   });
 
-  it("is what narrowed text keeps when the font can't be fetched", async () => {
-    const out = await land([narrowed()], { offline: true });
-    expect(out.asked).toHaveLength(1);
+  it.each([[[75, 87.5]], [[75]], [[87.5]]])(
+    "is what narrowed text keeps when files of the font don't come (%s)",
+    async (lost) => {
+      const out = await land([narrowed()], { lost });
+      expect(out.asked).toHaveLength(1);
+      expect(out.untouched).toBe(true);
+    },
+  );
+
+  it("is measured in letters of the font, whichever file they come in", async () => {
+    const copy = "\u{17b}\u{f3}\u{142}ta \u{142}\u{f3}d\u{17a} p\u{142}ynie";
+    const out = await land([narrowed({ copy, percent: 100 })]);
     expect(out.untouched).toBe(true);
+    expect(out.asked).toEqual([]);
+    expect((await land([narrowed({ copy })])).width()).toBe("82.25%");
   });
 
   it("isn't narrowed by texts that can't agree on a width", async () => {
@@ -329,49 +452,67 @@ describe("text at its normal width", () => {
 });
 
 describe("texts of one face and size", () => {
-  it("count by how wide they are, so a headline outweighs two numbers", async () => {
+  it("count by how wide they are, and one drawn at the normal width keeps it", async () => {
     const { width } = await land([
       narrowed(),
-      text({ id: "1:3", copy: "1", box: 100, at: [100, 300] }),
-      text({ id: "1:4", copy: "2", box: 100, at: [100, 500] }),
+      text({ id: "1:3", copy: "12", box: 100, at: [100, 300] }),
+      text({ id: "1:4", copy: "24", box: 100, at: [100, 500] }),
+      text({ id: "1:5", copy: "Read the report", at: [100, 700] }),
     ]);
-    expect(["1:2", "1:3", "1:4"].map(width)).toEqual(["82.25%", "82.25%", "82.25%"]);
+    expect(["1:2", "1:3", "1:4", "1:5"].map(width)).toEqual([
+      "82.25%",
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("keep the normal width on a line that fills its layer, too", async () => {
+    const said = { id: "1:3", copy: "Read the report", at: [100, 500] as [number, number] };
+    const { width: box } = text(said).absoluteBoundingBox!;
+    const { width } = await land([narrowed(), text({ ...said, box })], { older: true });
+    expect([width(), width("1:3")]).toEqual(["82.25%", undefined]);
+  });
+
+  it("are narrowed together where one is too short to tell", async () => {
+    // Within a pixel of its drawing at either width.
+    const number = text({ id: "1:3", copy: "1", percent: 82.25, box: 100, size: 12 });
+    number.absoluteRenderBounds!.width += 0.4;
+    const { width } = await land([narrowed({ size: 12 }), number]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", "82.25%"]);
   });
 });
 
-describe("a size with nothing to go by", () => {
+describe("a text that says nothing sure", () => {
   const mute = (more: Partial<Drawn>, extra?: Partial<FigmaNode>) =>
-    text({ id: "1:3", copy: HEADLINE, percent: 82.25, size: 30, box: 640, ...more }, extra);
+    text({ id: "1:3", copy: HEADLINE, percent: 82.25, box: 640, ...more }, extra);
   const cases: Array<[why: string, layer: FigmaNode]> = [
     [
-      "it mixes two styles",
+      "mixes two styles",
       mute({}, {
         characterStyleOverrides: [1, 1, 1],
         styleOverrideTable: { 1: { fontWeight: 800 } },
       } as Partial<FigmaNode>),
     ],
-    ["Figma may have cut it short", mute({ copy: PARAGRAPH, style: { maxLines: 2 } })],
-    ["its shadow adds to its ink", mute({}, { effects: [{ type: "DROP_SHADOW" }] } as object)],
-    ["its outline does", mute({}, { strokes: paint(0) } as object)],
+    ["may have been cut short", mute({ copy: PARAGRAPH, style: { maxLines: 2 } })],
+    ["has a shadow in its ink", mute({}, { effects: [{ type: "DROP_SHADOW" }] } as object)],
+    ["has an outline in it", mute({}, { strokes: paint(0) } as object)],
+    ["has a line under it", mute({ style: { textDecoration: "UNDERLINE" } })],
+    ["is justified", mute({ copy: PARAGRAPH, align: "JUSTIFIED" })],
+    ["may break at a dash", mute({ copy: `${HEADLINE}\u{2014}and what comes next` })],
+    ["may break at a slash", mute({ copy: `${HEADLINE} and/or a card` })],
+    ["may break at a tab", mute({ copy: `${HEADLINE}\tand what comes next` })],
+    ["is in a script with other rules", mute({ copy: "\u{e01}\u{e32}\u{e23} ".repeat(20) })],
   ];
 
-  it.each(cases)("follows the nearest size of its face when %s", async (_, layer) => {
-    const far = narrowed({ id: "1:4", copy: "In one page", percent: 91.75, size: 90 });
-    expect((await land([far, narrowed(), layer])).width("1:3")).toBe("82.25%");
-  });
-
-  it("follows the nearest that has an answer, the normal width as well", async () => {
-    const [, layer] = cases[0];
-    const far = narrowed({ id: "1:4", copy: "In one page", percent: 91.75, size: 90 });
-    const beside = async (percent: number) => {
-      const { width } = await land([far, narrowed({ percent }), layer]);
-      return [width("1:4"), width(), width("1:3")];
-    };
-    expect(await beside(112)).toEqual(["91.75%", undefined, "91.75%"]);
-    expect(await beside(100)).toEqual(["91.75%", undefined, undefined]);
+  it.each(cases)("goes by the others of its face and size when it %s", async (_, layer) => {
+    const { width } = await land([narrowed(), layer]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", "82.25%"]);
   });
 
   it.each<[string, Partial<Drawn>]>([
+    ["size", { size: 41 }],
+    ["letter spacing", { spacing: 1 }],
     ["weight", { weight: 400 }],
     ["slope", { style: { italic: true } }],
     ["font", { family: "Open Sans" }],
@@ -382,9 +523,10 @@ describe("a size with nothing to go by", () => {
     }
   });
 
-  it("isn't one whose shadow is switched off", async () => {
+  it("isn't one whose shadow is switched off, or whose line is none", async () => {
     const effects = [{ type: "DROP_SHADOW", visible: false }];
-    expect((await land([narrowed({}, { effects } as object)])).width()).toBe("82.25%");
+    const plain = { style: { textDecoration: "NONE" } };
+    expect((await land([narrowed(plain, { effects } as object)])).width()).toBe("82.25%");
   });
 
   it("is one whose layer a frame cuts off, however deep in it", async () => {

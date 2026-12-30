@@ -90,11 +90,11 @@ defines the property):
   text-fill gradient (angle + stops). Precedence: type style → colorHex;
   gradient wins over solid when set. `fontWeight` is a free 100–900 value.
 - `fontStyle` (`italic`) and `fontStretch` — the rest of the face, normal
-  when absent. A width is a CSS keyword (`condensed`), or a percentage of the
-  normal width when it is between the named ones (`82.25%`; CJ, 2026-12-30),
-  which is how an import stores a width Figma drew. A Google font is drawn at
-  any percentage down to its narrowest (`src/lib/render/googleWidths.ts`), and
-  one with no width axis at its normal width.
+  when absent. A width is a CSS keyword (`condensed`) or a percentage of the
+  normal width (`82.25%`; CJ, 2026-12-30), which is how an import stores a
+  width Figma drew that the font has no name for. A Google font is drawn at any
+  percentage from its narrowest (`src/lib/render/googleWidths.ts`) to normal,
+  and one with no width axis at its normal width.
 
 Shape, plate and mask (migrations 0034 to 0036):
 

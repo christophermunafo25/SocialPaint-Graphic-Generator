@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateField, TemplateSchema } from "@/lib/types";
 import { stubWebfonts } from "@/test/webfonts";
-import { buildExportFontEmbedCss, fontUsageLoaded, loadGoogleFonts } from "./fonts";
+import { buildExportFontEmbedCss, fontUsageLoaded, loadFace, loadGoogleFonts } from "./fonts";
 import type { FontStyle } from "./fontCatalog";
 
 // An exact width ("82.4%") from the request to the measured line. Each test
@@ -50,12 +50,69 @@ describe("asking Google for an exact width", () => {
     expect(webfonts.asked().some((href) => href.includes("wdth"))).toBe(false);
   });
 
-  it("waits for the narrow file itself, not for the normal one beside it", async () => {
-    await fontUsageLoaded(new Map([["Saira", [face(500), face(600, "82.4%")]]]));
+  it("waits for the file that holds every width, and for no other", async () => {
+    const declare = (file: Partial<FontFace>) =>
+      webfonts.declare({ family: "Saira", weight: "600", stretch: "50% 100%", ...file });
+    const others = [
+      declare({ stretch: "100%" }),
+      // What a browser asked for semi-condensed may answer with.
+      declare({ stretch: "87.5%" }),
+      declare({ stretch: "50% 75%" }),
+      declare({ weight: "500" }),
+      declare({ style: "italic" }),
+      declare({ family: "Saira Condensed" }),
+      declare({ unicodeRange: "U+100-2BA, U+2BD" }),
+    ];
+    // Firefox writes the family in quotes.
+    const theOne = declare({ family: '"Saira"', unicodeRange: "U+0-FF, U+131" });
+    await fontUsageLoaded(new Map([["Saira", [face(600, "82.4%")]]]));
+    expect(theOne).toHaveBeenCalledOnce();
+    for (const other of others) expect(other).not.toHaveBeenCalled();
+    expect(webfonts.waited()).toEqual([]);
+  });
+
+  it("leaves every other width to the browser, as before", async () => {
+    const file = webfonts.declare({ family: "Noto Sans", weight: "600", stretch: "75% 100%" });
+    await fontUsageLoaded(new Map([["Noto Sans", [face(600), face(600, "condensed")]]]));
     expect(webfonts.waited()).toEqual([
-      '500 16px "Saira", sans-serif',
-      '600 semi-condensed 16px "Saira", sans-serif',
+      '600 16px "Noto Sans", sans-serif',
+      '600 condensed 16px "Noto Sans", sans-serif',
     ]);
+    expect(file).not.toHaveBeenCalled();
+  });
+
+  it("waits for the weight it asked Google for, when the font has no other", async () => {
+    const boldest = webfonts.declare({ family: "Cabin", weight: "700", stretch: "75% 100%" });
+    await loadFace("Cabin", face(900, "82.4%"));
+    expect(boldest).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a family that can't draw it at its normal width, as before", async () => {
+    await fontUsageLoaded(new Map([["DM Sans", [face(500, "82.4%")]]]));
+    expect(webfonts.waited()).toEqual(['500 16px "DM Sans", sans-serif']);
+  });
+
+  it("loads the file that has a character, and says when none does", async () => {
+    const declare = (unicodeRange: string) =>
+      webfonts.declare({ family: "Anybody", weight: "600", stretch: "50% 150%", unicodeRange });
+    const [latin, extended] = [declare("U+0-FF, U+131"), declare("U+100-130, U+132-2BA, U+1E9E")];
+    const files = async (text: string) =>
+      (await loadFace("Anybody", face(600, "91%"), text)).length;
+    expect(await files("\u{142}")).toBe(1);
+    expect(latin).not.toHaveBeenCalled();
+    expect(await files("\u{1e9e}")).toBe(1);
+    expect(await files("\u{65e5}")).toBe(0);
+    extended.mockRejectedValue(new Error("Offline"));
+    expect(await files("\u{142}")).toBe(0);
+  });
+
+  it("doesn't take the file a browser makes do with for the one it asked for", async () => {
+    const normal = { weight: "600", style: "normal", stretch: "normal" } as FontFace;
+    vi.mocked(document.fonts.load).mockResolvedValue([normal]);
+    expect(await loadFace("Encode Sans", face(600), "A")).toEqual([normal]);
+    expect(await loadFace("Encode Sans", face(700), "A")).toEqual([]);
+    expect(await loadFace("Encode Sans", { ...face(600), italic: true }, "A")).toEqual([]);
+    expect(await loadFace("Encode Sans", face(600, "82.4%"), "A")).toEqual([]);
   });
 
   it("embeds the same file in an export", async () => {
@@ -114,8 +171,10 @@ describe("measuring a narrow line", () => {
       return { width: (this.textContent ?? "").length * 10 * share } as DOMRect;
     });
     vi.resetModules();
-    const { createCanvasMeasurer, fitText, measuredFont } = await import("./autoFit");
+    const { createCanvasMeasurer, fitText, measuredFont, wrapLines } = await import("./autoFit");
     const measure = createCanvasMeasurer();
+    const wrap = (text: string, box: number, fontStretch?: string) =>
+      wrapLines(text, box, { fontFamily: "Roboto", fontWeight: 600, fontStretch }, 40, measure);
     const width = (text: string, fontStretch?: string) =>
       measure(
         text,
@@ -124,7 +183,7 @@ describe("measuring a narrow line", () => {
     const probes = () => [
       ...document.documentElement.querySelectorAll<HTMLElement>(":scope > span"),
     ];
-    return { drawn, fitText, probes, width };
+    return { drawn, fitText, probes, width, wrap };
   }
 
   it("keeps to the canvas for every face a canvas can draw", async () => {
@@ -151,11 +210,23 @@ describe("measuring a narrow line", () => {
     expect(probe.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("measures a tab or a line break as the space a single line shows for it", async () => {
+    const { probes, width } = await engine(true);
+    width("Doors\topen\nat\r\nsix", "82.4%");
+    expect(probes()[0].textContent).toBe("Doors open at  six");
+  });
+
   it("measures a named width on the page too where the canvas ignores it, as Safari's does", async () => {
     const { drawn, width } = await engine(false);
     expect(width("Headline", "condensed")).toBe(60);
     expect(width("Headline")).toBe(80);
     expect(drawn).toEqual(['600 40px "Roboto", sans-serif']);
+  });
+
+  it("breaks lines where that width does", async () => {
+    const { wrap } = await engine(true);
+    expect(wrap("Doors open at six", 90, "82.4%")).toEqual(["Doors open", "at six"]);
+    expect(wrap("Doors open at six", 90)).toEqual(["Doors", "open at", "six"]);
   });
 
   it("fits text to its box at that width", async () => {

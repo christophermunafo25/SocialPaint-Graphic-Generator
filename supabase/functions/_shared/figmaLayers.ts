@@ -93,8 +93,14 @@ export interface LayerNode {
   hasFillGeometry?: boolean;
   /** What pillContainer reads of how a box and its text size themselves:
    * how the text layer resizes and trims, its lines, and the box's auto
-   * layout. */
-  style?: { textAutoResize?: string; leadingTrim?: string };
+   * layout. The browser reads how the text is aligned and whether it is
+   * underlined (src/lib/figma/drawnWidth.ts). */
+  style?: {
+    textAutoResize?: string;
+    leadingTrim?: string;
+    textAlignHorizontal?: string;
+    textDecoration?: string;
+  };
   /** Text only. Pruned trees keep the lines, and the copy they are counted
    * from stays behind. */
   characters?: string;
@@ -684,8 +690,8 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
   if (node.style) {
-    const { textAutoResize, leadingTrim } = node.style;
-    out.style = { textAutoResize, leadingTrim };
+    const { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration } = node.style;
+    out.style = { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration };
   }
   if (node.type === "TEXT") out.lines = textLines(node);
   if (node.layoutMode) out.layoutMode = node.layoutMode;

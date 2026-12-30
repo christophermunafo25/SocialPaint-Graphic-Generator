@@ -17,6 +17,7 @@ import {
   toFontStyle,
   widthPercent,
   type FontStyle,
+  type FontWidth,
 } from "./fontCatalog";
 import { GOOGLE_NARROWEST } from "./googleWidths";
 import { canvasFontShorthand } from "./autoFit";
@@ -84,15 +85,14 @@ const familyParam = (family: string): string => encodeURIComponent(family).repla
 
 /** A FontStyle as the CSS font shorthand, for document.fonts.load — the same
  * composer the canvas measurement uses, so what we wait for is exactly what
- * gets measured and drawn. The shorthand has no word for an exact width, and
- * its face comes in a file of its own (googleAxisQuery), so that one goes by
- * a width every such file holds and a normal-width file doesn't. */
+ * gets measured and drawn. It has no word for an exact width, and leaves one
+ * out. */
 const faceShorthand = (family: string, style: FontStyle, sizePx = 16): string =>
   canvasFontShorthand({
     fontFamily: family,
     fontWeight: style.weight,
     fontStyle: style.italic ? "italic" : "normal",
-    fontStretch: isExactWidth(style.stretch) ? "semi-condensed" : style.stretch,
+    fontStretch: style.stretch,
     fontSizePx: sizePx,
   });
 
@@ -233,20 +233,69 @@ export function loadGoogleFonts(request: string[] | FontUsage): void {
   }
 }
 
+/** Whether a file is the one that draws a face. A browser that lacks it makes
+ * do with the nearest it has. */
+const draws = (file: FontFace, { italic, stretch, weight }: FontStyle): boolean => {
+  const widths = file.stretch.split(" ").map((width) => widthPercent(width as FontWidth));
+  const percent = widthPercent(stretch);
+  return (
+    file.weight === `${weight}` &&
+    (file.style === "italic") === italic &&
+    Math.min(...widths) <= percent &&
+    percent <= Math.max(...widths)
+  );
+};
+
+/** Whether a file has any of a text's characters, by the ranges it declares. */
+const covers = ({ unicodeRange }: FontFace, text: string): boolean =>
+  [...unicodeRange.matchAll(/U\+([\da-f]+)(?:-([\da-f]+))?/gi)].some(([, first, last = first]) =>
+    [...text].some((character) => {
+      const code = character.codePointAt(0)!;
+      return parseInt(first, 16) <= code && code <= parseInt(last, 16);
+    }),
+  );
+
+/** Loads the files a face draws `text` from, once its stylesheet is in, and
+ * says which they are. None: it has no such character, or a file failed. As
+ * with document.fonts.load, `text` left out is a space.
+ *
+ * The browser finds them by the font shorthand, which can't say an exact
+ * width. Asked for the name nearest it, a browser that has been drawing that
+ * name from a file of its own answers with that file, and nothing waits for
+ * the one that holds every width (googleAxisQuery). So for an exact width that
+ * one is found by the widths it declares. */
+export async function loadFace(
+  family: string,
+  style: FontStyle,
+  ...text: [string?]
+): Promise<FontFace[]> {
+  const [face] = requestableStyles(family, [style]);
+  const files: FontFace[] = [];
+  if (isExactWidth(face.stretch)) {
+    document.fonts.forEach((file) => {
+      if (bareFamily(file.family) === bareFamily(family) && draws(file, face)) files.push(file);
+    });
+  }
+  const loading =
+    files.length > 0
+      ? Promise.all(files.filter((file) => covers(file, text[0] ?? " ")).map((file) => file.load()))
+      : document.fonts.load(faceShorthand(family, style), ...text);
+  return (await loading.catch(() => [])).filter((file) => draws(file, face));
+}
+
 /** Settles once every face in `usage` has loaded (or definitively failed):
- * first the family's injected css2 stylesheets, then a document.fonts.load
- * per face. This is the moment text measured with these faces stops
- * changing. It never rejects. */
+ * first the family's injected css2 stylesheets, then each face's own file.
+ * This is the moment text measured with these faces stops changing. It never
+ * rejects. */
 export async function fontUsageLoaded(usage: FontUsage): Promise<void> {
   await Promise.all([...usage.keys()].map((family) => googleStylesheets.get(family)));
   await Promise.all(
-    [...usage].flatMap(([family, styles]) =>
-      styles.map((style) =>
-        document.fonts.load(faceShorthand(family, style)).catch(() => undefined),
-      ),
-    ),
+    [...usage].flatMap(([family, styles]) => styles.map((style) => loadFace(family, style))),
   );
 }
+
+/** A family's name as either side writes it: some browsers quote it. */
+const bareFamily = (name: string): string => name.replace(/^["']|["']$/g, "").toLowerCase();
 
 /** Whether a family has a face loaded in this document right now, for a
  * caller that cannot wait for one. `document.fonts.check` alone also says
@@ -255,11 +304,10 @@ export async function fontUsageLoaded(usage: FontUsage): Promise<void> {
  * therefore answers no. */
 export function familyLoadedNow(family: string | undefined): boolean {
   if (!family || typeof document === "undefined" || !document.fonts) return false;
-  const bare = (name: string) => name.replace(/^["']|["']$/g, "").toLowerCase();
-  const want = bare(family);
+  const want = bareFamily(family);
   let loaded = false;
   document.fonts.forEach((face) => {
-    if (face.status === "loaded" && bare(face.family) === want) loaded = true;
+    if (face.status === "loaded" && bareFamily(face.family) === want) loaded = true;
   });
   return loaded;
 }

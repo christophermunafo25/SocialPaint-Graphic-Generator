@@ -2452,7 +2452,10 @@ export function TemplateBuilder({
       const usage = fieldsFontUsage(fields, kit);
       loadGoogleFonts(usage);
       await fontUsageLoaded(usage);
-      const drawn = await matchDrawnWidths(fields, tree, kit, fontAssets);
+      const drawn = await matchDrawnWidths(fields, tree, kit, fontAssets).catch((e: unknown) => {
+        console.error("Font widths not read", e);
+        return fields;
+      });
       const prepared = prepareImport(drawn, {
         intent,
         kit,

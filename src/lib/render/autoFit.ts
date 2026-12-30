@@ -154,7 +154,9 @@ function pageWidth(text: string, font: string, width: string): number {
     span.style.font = font.replace(/ [\d.]+% /, " ");
     span.style.fontStretch = width;
   }
-  span.textContent = text;
+  // A canvas measures a tab or a line break as the space a single line shows
+  // for it.
+  span.textContent = text.replace(/[\t\n\f\r]/g, " ");
   return span.getBoundingClientRect().width;
 }
 

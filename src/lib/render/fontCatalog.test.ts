@@ -60,6 +60,13 @@ describe("the Google table covers the curated list", () => {
     }
   });
 
+  it("draws a family from its narrowest width up to normal, and no wider", () => {
+    const widths = ["74.75%", "75%", "100%", "100.25%", "112.5%"] as const;
+    const drawn = (family: string) => widths.filter((width) => drawsExactWidth(family, width));
+    expect(drawn("Bricolage Grotesque")).toEqual(["75%", "100%"]);
+    expect(drawn("Lora")).toEqual([]);
+  });
+
   // fonts.ts knows a family's range of widths has landed by this one.
   it("takes semi-condensed in every range of widths", () => {
     for (const family of Object.keys(GOOGLE_NARROWEST)) {

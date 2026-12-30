@@ -59,9 +59,9 @@ const STRETCH_NAME: Record<FontStretch, string> = {
 export const isFontStretch = (v: string | undefined): v is FontStretch =>
   v !== undefined && v in STRETCH_PERCENT;
 
-/** A width between the named ones, as CSS writes it: "82.4%". A designer can
- * set a variable font's width axis anywhere, and an import stores the width
- * the text was drawn at (figma/drawnWidth.ts). */
+/** A width as a percentage of normal, as CSS writes it: "82.4%". A designer
+ * can set a variable font's width axis anywhere, and an import stores the
+ * width the text was drawn at (figma/drawnWidth.ts). */
 export type ExactWidth = `${number}%`;
 
 export const isExactWidth = (v: string | undefined): v is ExactWidth =>

@@ -1029,6 +1029,12 @@ describe("boxed text through both passes", () => {
   });
 
   it("keeps how a box and its text size themselves, and nothing else of the style", () => {
+    const read = { textAlignHorizontal: "JUSTIFIED", textDecoration: "UNDERLINE" };
+    const styled = boxed("4:2", 0, {}, { style: { ...stretched.style, ...read } });
+    expect(pruneTree(styled as LayerNode).children![0].style).toEqual({
+      textAutoResize: "HEIGHT",
+      ...read,
+    });
     const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
     expect(stretch.children![0].lines).toEqual({ count: 1, height: 30, drawn: 30 });

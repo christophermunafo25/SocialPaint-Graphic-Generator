@@ -3,18 +3,19 @@
 // the family and the weight and nothing about the width, so a narrowed text
 // came in at its normal width, 7 to 28% wider than drawn. The drawing tells
 // it all the same: a layer that hugs its words is as wide as they are, and
-// any other says how wide its ink is and how many lines it takes. The width
-// at which the browser sets the same words as wide as Figma drew them is the
-// designer's.
+// any other says how far its ink reaches and how many lines it takes. The
+// width at which the browser sets the same words as wide as Figma drew them
+// is the designer's.
 //
 // Every size of a face is settled by itself. Figma can hold a font's optical
 // size still and a browser moves it with the font size, so the width that
 // draws a headline as Figma does isn't quite the one that draws its small
 // print so.
 //
-// Text at its normal width comes out within SAME of its drawing, so an
-// import without narrowed text asks for no other font file and lands exactly
-// as it arrived.
+// A text that says nothing sure goes by the others of its face and size, and
+// stays at the normal width when there are none. An import without narrowed
+// text lands exactly as it arrived: text at its normal width comes out within
+// SAME of its drawing, or the search ends at normal.
 
 import type { BrandAsset, BrandKit, TemplateField } from "../types";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
@@ -33,17 +34,21 @@ import {
   toFontStyle,
   widthPercent,
   type FontStyle,
+  type FontWidth,
 } from "../render/fontCatalog";
-import { fontUsageLoaded, loadGoogleFonts, type FontUsage } from "../render/fonts";
+import { fontUsageLoaded, loadFace, loadGoogleFonts, type FontUsage } from "../render/fonts";
 import { GOOGLE_NARROWEST } from "../render/googleWidths";
 
 /** How near its drawing a text comes out at the width it was drawn at, as a
- * share of it, or 1px when that is more. Of 656 normal-width texts tried, 654
- * came as near. */
+ * share of it, or 1px when that is more. Of 656 texts Figma drew in Instrument
+ * Sans at its normal width, 654 came as near. */
 const SAME = 0.005;
 /** The least that counts as narrowed, in percent. Figma's copy of a font and
  * Google's can be this far apart with nobody having narrowed anything. */
 const LEAST = 3;
+/** Where the search starts, in percent, for a text Figma's copy draws a
+ * little wider than Google's. */
+const WIDEST = 101;
 /** How far a width can miss a text by and still say something for itself. */
 const CLOSE = 0.02;
 /** Two widths can fit a wrapped text, one on either side of a line break.
@@ -71,7 +76,7 @@ interface DrawnLayer {
   fills?: Array<{ visible?: boolean }>;
   strokes?: Array<{ visible?: boolean }>;
   effects?: Array<{ visible?: boolean }>;
-  style?: { textAutoResize?: string };
+  style?: { textAutoResize?: string; textAlignHorizontal?: string; textDecoration?: string };
   /** Text only: how many lines the layer has room for. `unsure` when a field
    * sets the copy another way than Figma: it mixes styles, say, or Figma cut
    * some of it off. */
@@ -85,10 +90,12 @@ interface DrawnText {
   width: number;
   /** It is as wide as its words. */
   hugs: boolean;
-  /** What it painted, when nothing was added to that or cut from it. */
+  /** What its letters painted, when nothing was added to that or cut from it. */
   ink?: Rect;
   /** Of a layer with a height of its own: the most lines it can show. */
   maxLines?: number;
+  /** How its lines are aligned. Trees didn't always say. */
+  align?: string;
 }
 
 /** A layer turned or mirrored, so its box on the canvas isn't its own. */
@@ -107,14 +114,19 @@ function drawnText(node: DrawnLayer, clip: Rect | undefined, turn: boolean): Dra
       box.y < clip.y - 1 ||
       box.x + box.width > clip.x + clip.width + 1 ||
       box.y + box.height > clip.y + clip.height + 1);
-  const adorned = painted(node.strokes) || painted(node.effects);
-  const resizes = node.style?.textAutoResize;
+  const {
+    textAlignHorizontal,
+    textAutoResize: resizes,
+    textDecoration = "NONE",
+  } = node.style ?? {};
+  const adorned = painted(node.strokes) || painted(node.effects) || textDecoration !== "NONE";
   return {
     width,
     // One that wraps does so at the widest it may go, and is that wide.
     hugs: resizes === "WIDTH_AND_HEIGHT" && !node.lines.wrapped,
     ink: cut || adorned || turn ? undefined : (node.absoluteRenderBounds ?? undefined),
     maxLines: resizes === "WIDTH_AND_HEIGHT" || resizes === "HEIGHT" ? undefined : node.lines.count,
+    align: textAlignHorizontal?.toLowerCase(),
   };
 }
 
@@ -157,19 +169,42 @@ function textsByLayer(root: DrawnLayer): Map<string, Array<DrawnText | null>> {
   return out;
 }
 
+/** Where in its layer a line stands: 0 at the left, 1 at the right. A
+ * justified one fills it at any width of the font, so its ink says nothing. */
+const STANDS_AT: Partial<Record<string, number>> = { left: 0, center: 0.5, right: 1 };
+
+/** Whether a text's lines break where linesOf breaks them: at a space, or
+ * after a hyphen before a letter. Around other marks Figma and a browser
+ * needn't agree, and other scripts have rules of their own. */
+const breaksPlainly = (text: string): boolean =>
+  /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}]*$/u.test(text) &&
+  !/\S(?:-(?!\p{L})|[\u{2010}-\u{2015}/!?|}\u{2026}\u{ad}\u{200b}])\S|[^\S \n\u{a0}]/u.test(text);
+
 /** Some words, and how wide Figma drew them. */
 interface Sample {
+  fieldId: string;
   /** As painted. */
   text: string;
-  /** Its widest line: the layer's own width when it hugs its words, and the
-   * width of the ink when it doesn't. */
+  /** The layer's own width when it hugs its words, and how far its ink
+   * reaches when it doesn't. */
   width: number;
-  /** Of a layer that doesn't hug its words: how many lines it shows, how wide
-   * one can be, and whether it has no room for another. */
-  ink?: { lines: number; wrap: number; full: boolean };
+  /** Of a layer that doesn't hug its words. */
+  ink?: {
+    /** How many lines it shows. */
+    lines: number;
+    /** How wide one can be. */
+    wrap: number;
+    /** Where they stand in it, as STANDS_AT has it. */
+    align: number;
+    /** It has no room for another. */
+    full: boolean;
+    /** They fill it, and may be justified: the tree doesn't say. */
+    filled: boolean;
+  };
 }
 
 function sampleOf(
+  { align: aligned = "left", id: fieldId }: TemplateField,
   copy: string,
   drawn: DrawnText | null | undefined,
   style: ResolvedFieldStyle,
@@ -177,14 +212,18 @@ function sampleOf(
 ): Sample[] {
   if (!drawn || !copy.trim()) return [];
   const text = style.uppercase ? copy.toUpperCase() : copy;
-  if (drawn.hugs) return [{ text, width: drawn.width }];
-  if (!drawn.ink?.width) return [];
+  if (drawn.hugs) return [{ fieldId, text, width: drawn.width }];
+  const align = STANDS_AT[drawn.align ?? aligned];
+  if (!drawn.ink?.width || align === undefined || !breaksPlainly(text)) return [];
   // The first line's ink stands about 0.8 of the size tall, and every other
   // line adds a line height.
   const lineHeight = (style.lineHeight ?? DEFAULT_LINE_HEIGHT) * size;
   const lines = Math.max(1, Math.round((drawn.ink.height - 0.8 * size) / lineHeight) + 1);
   const full = lines >= (drawn.maxLines ?? Infinity);
-  return [{ text, width: drawn.ink.width, ink: { lines, wrap: drawn.width, full } }];
+  // All a justified line leaves of its layer is the room beside its letters.
+  const filled = !drawn.align && lines > 1 && drawn.width - drawn.ink.width < 0.2 * size;
+  const ink = { lines, wrap: drawn.width, align, full, filled };
+  return [{ fieldId, text, width: drawn.ink.width, ink }];
 }
 
 /** A joined line's parts carry their copy up to this length (joinedLineImport
@@ -204,12 +243,14 @@ function samplesOf(
     // A layer per part, with or without one between every two.
     const step = (texts.length - 1) / (parts.length - 1);
     return parts.flatMap(({ placeholder = "" }, i) =>
-      placeholder.length < MAX_PART_COPY ? sampleOf(placeholder, texts[i * step], style, size) : [],
+      placeholder.length < MAX_PART_COPY
+        ? sampleOf(field, placeholder, texts[i * step], style, size)
+        : [],
     );
   }
   if (texts.length !== 1) return [];
   const copy = field.staticValue ?? field.placeholder ?? "";
-  return sampleOf(copy, texts[0], style, size);
+  return sampleOf(field, copy, texts[0], style, size);
 }
 
 /** One face at one size and letter spacing, and every text set in it. */
@@ -270,7 +311,8 @@ const fontOf = ({ face, family, size }: Setting, fontStretch?: string): string =
 /** Measures with the fonts as they stand when it is made. */
 export interface Ruler {
   width: LineMeasurer;
-  /** The unpainted room before and after a letter, in px. */
+  /** The unpainted room before and after a letter, in px. NaN when the
+   * browser won't say, and then a width that hangs on it isn't read. */
   room(letter: string, font: string): readonly [before: number, after: number];
 }
 
@@ -279,26 +321,38 @@ export interface WidthTools {
   ruler(): Ruler;
   /** Settles once these faces have loaded, or failed to. */
   load(usage: FontUsage): Promise<void>;
-  /** Loads the file a font keeps a character in. False when none does: it is
+  /** Loads the file a face keeps a character in. False when none does: it is
    * drawn in some other font, and Figma's needn't be the browser's. */
-  holds(font: string, character: string): Promise<boolean>;
+  holds(family: string, face: FontStyle, character: string): Promise<boolean>;
 }
 
-/** The widths a font is drawn at. Between two of them a line grows in a
- * straight line, to 0.5% in every family of GOOGLE_NARROWEST, so these are
- * all that is measured. */
+/** The widths a font is drawn at. */
 const DRAWN_AT = Object.values(STRETCH_PERCENT).filter((percent) => percent <= 100);
+
+/** The widths a family's text is measured at, narrowest first. Between two of
+ * them a line grows in a straight line, to 0.5% in every family of
+ * GOOGLE_NARROWEST. */
+const stopsOf = (family: string): number[] => {
+  const narrowest = GOOGLE_NARROWEST[family];
+  return [narrowest, ...DRAWN_AT.filter((percent) => percent > narrowest)];
+};
+
+const widthOf = (percent: number): FontWidth => (percent < 100 ? `${percent}%` : "normal");
+
+/** A place a line can break without a space. wrapLines breaks at the space in
+ * it, and neither of its characters is measured. */
+const BREAK = "\u{200b} ";
+const unmarked = (line: string): string => line.replace(/\u{200b} ?/gu, "");
 
 /** How well a setting's texts come out at one width or another. */
 function trial(setting: Setting, ruler: Ruler) {
   const { family, letterSpacingPx, samples, size } = setting;
-  const narrowest = GOOGLE_NARROWEST[family];
-  const stops = [narrowest, ...DRAWN_AT.filter((percent) => percent > narrowest)];
-  const fonts = stops.map((percent) => fontOf(setting, percent < 100 ? `${percent}%` : undefined));
+  const stops = stopsOf(family);
+  const fonts = stops.map((percent) => fontOf(setting, widthOf(percent)));
   const normal = fonts[fonts.length - 1];
 
   const glyphs = (percent: number) => (line: string) => {
-    if (percent === 100) return ruler.width(line, normal);
+    if (percent >= 100) return (ruler.width(line, normal) * percent) / 100;
     const above = Math.max(
       1,
       stops.findIndex((stop) => stop >= percent),
@@ -308,8 +362,18 @@ function trial(setting: Setting, ruler: Ruler) {
     return narrow + (wide - narrow) * share;
   };
 
-  const linesOf = ({ text, ink }: Sample, percent: number): string[] =>
-    ink ? wrapLines(text, ink.wrap, { letterSpacingPx }, size, glyphs(percent)) : text.split("\n");
+  /** A text's lines at a width: as they were typed in a layer that hugs its
+   * words, and as they fit in any other. */
+  const linesOf = ({ text, ink }: Sample, percent: number): string[] => {
+    if (!ink) return text.split("\n");
+    const measure = glyphs(percent);
+    const marked = text.replace(/([\p{L}\p{N}]-)(?=\p{L})/gu, `$1${BREAK}`);
+    return wrapLines(marked, ink.wrap, { letterSpacingPx }, size, (line) => {
+      const said = unmarked(line);
+      // The letter spacing of the marks, which wrapLines adds.
+      return measure(said) - letterSpacingPx * (line.length - said.length);
+    }).map(unmarked);
+  };
 
   /** How far a text comes out from how Figma drew it, as a share of it.
    * Infinite when it takes another number of lines. */
@@ -318,20 +382,31 @@ function trial(setting: Setting, ruler: Ruler) {
     const lines = linesOf(sample, percent);
     if (ink && lines.length !== ink.lines) return Infinity;
     const measure = glyphs(percent);
-    const widths = lines.map((spaced) => {
+    // The ink reaches from the line that starts furthest left to the one that
+    // ends furthest right, and those can be two different lines.
+    let [from, to] = [Infinity, -Infinity];
+    for (const spaced of lines) {
       const line = spaced.trimEnd();
-      if (!line) return 0;
-      const full = lineWidth(line, { letterSpacingPx }, size, measure);
-      if (!ink) return full;
+      if (!line) continue;
       const letters = [...line];
-      const [before] = ruler.room(letters[0], normal);
-      const [, after] = ruler.room(letters[letters.length - 1], normal);
-      return full - ((before + after) * percent) / 100;
-    });
-    const widest = Math.max(...widths);
-    if (widest > width) return widest / width - 1;
+      const [before] = ink ? ruler.room(letters[0], normal) : [0];
+      const [, after] = ink ? ruler.room(letters[letters.length - 1], normal) : [0, 0];
+      const long = lineWidth(line, { letterSpacingPx }, size, measure);
+      const start = -long * (ink?.align ?? 0);
+      from = Math.min(from, start + (before * percent) / 100);
+      to = Math.max(to, start + long - (after * percent) / 100);
+    }
+    const reach = to - from;
+    if (reach > width) return reach / width - 1;
     // Figma rounds a layer that hugs its words up to a whole pixel.
-    return Math.min(0, (widest + (ink ? 0 : 1)) / width - 1);
+    return Math.min(0, (reach + (ink ? 0 : 1)) / width - 1);
+  };
+
+  /** Whether a text comes out as Figma drew it, to within a share of it or
+   * 1px. */
+  const asDrawn = (sample: Sample, percent: number, within: number): boolean => {
+    const off = Math.abs(miss(sample, percent));
+    return off <= within || off * sample.width <= 1;
   };
 
   /** How much of what was drawn a rule accounts for. Every text speaks with
@@ -341,21 +416,30 @@ function trial(setting: Setting, ruler: Ruler) {
     samples.reduce((sum, sample) => sum + sample.width, 0);
 
   return {
-    /** Whether Figma may have cut a text short: its layer is full, and the
-     * whole of it can take more lines than that. */
-    cut: (sample: Sample): boolean =>
-      !!sample.ink?.full && linesOf(sample, 100).length > sample.ink.lines,
+    /** Whether a text's ink says nothing sure after all. At the normal width
+     * it takes more lines than its full layer shows, so Figma may have cut it
+     * short, or as many as the layer they fill, so it may be justified. */
+    unsure(sample: Sample): boolean {
+      if (!sample.ink) return false;
+      const more = linesOf(sample, 100).length - sample.ink.lines;
+      return (sample.ink.full && more > 0) || (sample.ink.filled && more === 0);
+    },
     /** Whether most of it comes out as drawn at the normal width. */
-    normal: (): boolean =>
-      share((sample) => {
-        const off = Math.abs(miss(sample, 100));
-        return off <= SAME || off * sample.width <= 1 ? 1 : 0;
-      }) >= 0.5,
-    /** The width that draws most of it as Figma did, or null when none does. */
+    normal: (): boolean => share((sample) => (asDrawn(sample, 100, SAME) ? 1 : 0)) >= 0.5,
+    /** Whether one text keeps the normal width beside others at this one: it
+     * comes out as drawn there, and not here. */
+    keeps(id: string, percent: number): boolean {
+      const own = samples.filter(({ fieldId }) => fieldId === id);
+      return (
+        own.length > 0 && own.every((s) => asDrawn(s, 100, SAME) && !asDrawn(s, percent, CLOSE))
+      );
+    },
+    /** The width that draws most of it as Figma did. Null when that is the
+     * normal one, or when none does. */
     width(): number | null {
       // Chromium and Safari draw a width to a quarter of a percent.
       const steps: number[] = [];
-      for (let percent = 100; percent >= narrowest; percent -= 0.25) steps.push(percent);
+      for (let percent = WIDEST; percent >= stops[0]; percent -= 0.25) steps.push(percent);
       const fits = steps.map((percent) =>
         share((sample) => Math.max(0, 1 - Math.abs(miss(sample, percent)) / CLOSE)),
       );
@@ -372,7 +456,7 @@ function trial(setting: Setting, ruler: Ruler) {
       const alike = steps.slice(first, last + 1);
       const likely = alike.find((percent) => DRAWN_AT.includes(percent));
       const percent = likely ?? alike[alike.length >> 1];
-      return percent > 100 - LEAST ? 100 : percent;
+      return percent > 100 - LEAST ? null : percent;
     },
   };
 }
@@ -399,53 +483,45 @@ export async function matchDrawnWidths(
 
   // A text is a measure of its font only when the font has every character of
   // it, and each can come in a file of its own.
-  const keepOwn = async (setting: Setting, fontStretch?: string) => {
-    const font = fontOf(setting, fontStretch);
+  const keepOwn = async (setting: Setting, percents: number[]) => {
+    const { face, family } = setting;
     const letters = [...new Set(setting.samples.flatMap((s) => [...s.text.replace(/\s/gu, "")]))];
-    const held = await Promise.all(letters.map((letter) => tools.holds(font, letter)));
-    const foreign = letters.filter((_, i) => !held[i]);
+    const held = await Promise.all(
+      percents.map((percent) => {
+        const drawn = { ...face, stretch: widthOf(percent) };
+        return Promise.all(letters.map((letter) => tools.holds(family, drawn, letter)));
+      }),
+    );
+    const foreign = letters.filter((_, i) => held.some((at) => !at[i]));
     setting.samples = setting.samples.filter((s) => !foreign.some((c) => s.text.includes(c)));
   };
-  await Promise.all(settings.map((setting) => keepOwn(setting)));
+  await Promise.all(settings.map((setting) => keepOwn(setting, [100])));
   const before = tools.ruler();
   for (const setting of settings) {
-    const { cut } = trial(setting, before);
-    setting.samples = setting.samples.filter((sample) => !cut(sample));
+    const { unsure } = trial(setting, before);
+    setting.samples = setting.samples.filter((sample) => !unsure(sample));
   }
 
-  const told = settings.filter((setting) => setting.samples.length > 0);
-  const off = told.filter((setting) => !trial(setting, before).normal());
+  const off = settings.filter((s) => s.samples.length > 0 && !trial(s, before).normal());
   if (off.length === 0) return fields;
 
   const narrow: FontUsage = new Map();
   for (const { family, face } of off) {
-    const style = { ...face, stretch: `${GOOGLE_NARROWEST[family]}%` as const };
+    const style = { ...face, stretch: widthOf(GOOGLE_NARROWEST[family]) };
     narrow.set(family, [...(narrow.get(family) ?? []), style]);
   }
   await tools.load(narrow);
-  await Promise.all(off.map((setting) => keepOwn(setting, "semi-condensed")));
+  await Promise.all(off.map((setting) => keepOwn(setting, stopsOf(setting.family).slice(0, -1))));
 
   const after = tools.ruler();
-  const known = new Map<Setting, number | null>(
-    told.map((setting) => [setting, off.includes(setting) ? trial(setting, after).width() : 100]),
-  );
-
   const widths = new Map<string, string>();
-  for (const setting of settings) {
-    let width = known.get(setting);
-    if (width === undefined) {
-      // Nothing to go by, so it follows the nearest size of its face.
-      const apart = (other: Setting) => Math.abs(Math.log(other.size / setting.size));
-      const [nearest] = [...known]
-        .filter(([{ family, face }, found]) => {
-          const same = family === setting.family && face.weight === setting.face.weight;
-          return found !== null && same && face.italic === setting.face.italic;
-        })
-        .sort(([a], [b]) => apart(a) - apart(b));
-      width = nearest?.[1];
+  for (const setting of off) {
+    const { keeps, width } = trial(setting, after);
+    const percent = width();
+    if (percent === null) continue;
+    for (const id of setting.fieldIds) {
+      if (!keeps(id, percent)) widths.set(id, stored(setting.family, percent));
     }
-    if (!width || width === 100) continue;
-    for (const id of setting.fieldIds) widths.set(id, stored(setting.family, width));
   }
   if (widths.size === 0) return fields;
   return fields.map((f) => (widths.has(f.id) ? { ...f, fontStretch: widths.get(f.id) } : f));
@@ -457,10 +533,7 @@ const browserTools: WidthTools = {
     loadGoogleFonts(usage);
     await fontUsageLoaded(usage);
   },
-  holds: async (font, character) => {
-    const faces = await document.fonts.load(font, character).catch(() => []);
-    return faces.length > 0;
-  },
+  holds: async (family, face, character) => (await loadFace(family, face, character)).length > 0,
 };
 
 /** Reads the room beside a letter from its pixels: Safari's canvas doesn't
@@ -488,6 +561,9 @@ function createRoomReader(): Ruler["room"] {
       for (let y = 0; y < height; y += 1) most = Math.max(most, data[(y * width + x) * 4 + 3]);
       return most / 255;
     });
+    // No letter reaches the edges. A browser that keeps its canvas to itself
+    // fills the whole of it with noise, and says nothing sure.
+    if (cover[0] > 0.1 || cover[width - 1] > 0.1) return [NaN, NaN];
     const inked = cover.flatMap((c, x) => (c > 0.1 ? [x] : []));
     if (inked.length === 0) return [0, 0];
     const [first, last] = [inked[0], inked[inked.length - 1]];

@@ -39,8 +39,9 @@ const DRAWN = 82.25;
 let webfonts: ReturnType<typeof stubWebfonts>;
 beforeEach(() => {
   webfonts = stubWebfonts();
-  // The font has every letter.
-  vi.mocked(document.fonts.load).mockResolvedValue([{} as FontFace]);
+  // The font has every letter, at every width down to condensed.
+  const file = { weight: "600", style: "normal", stretch: "75% 100%" } as FontFace;
+  vi.mocked(document.fonts.load).mockResolvedValue([file]);
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     font: "",
     measureText: (line: string) => ({ width: line.length * LETTER }),
@@ -114,29 +115,52 @@ const open = (templateId?: string) =>
     </AuthContext.Provider>,
   );
 
+const openHeadline = async () => {
+  const layers = await screen.findByRole("list", { name: "Layers" });
+  fireEvent.click(await within(layers).findByRole("button", { name: "Headline" }));
+};
+
 /** The style the inspector gives for the headline, once the font is in at its
  * normal width and then at every other. */
 async function styleOnLanding(fontFamily: string) {
   await webfonts.land(fontFamily);
   await webfonts.land(fontFamily);
-  const layers = await screen.findByRole("list", { name: "Layers" });
-  fireEvent.click(await within(layers).findByRole("button", { name: "Headline" }));
+  await openHeadline();
   return screen.getByRole("combobox", { name: "Font style" }).textContent;
 }
 
+const imported = (fontFamily: string, tree: unknown): DesignImportResult => ({
+  backgroundUrl: "",
+  canvasWidth: 1080,
+  canvasHeight: 1080,
+  suggestedFields: [headline(fontFamily)],
+  warnings: [],
+  tree,
+});
+
 it("sets a graphic's text at the font width Figma drew it at", async () => {
-  const result: DesignImportResult = {
-    backgroundUrl: "",
-    canvasWidth: 1080,
-    canvasHeight: 1080,
-    suggestedFields: [headline("Bricolage Grotesque")],
-    warnings: [],
-    tree: { id: "0:1", type: "FRAME", children: [layer] },
-  };
-  handOffStart({ kind: "import", result });
+  const tree = { id: "0:1", type: "FRAME", children: [layer] };
+  handOffStart({ kind: "import", result: imported("Bricolage Grotesque", tree) });
   open();
   await act(async () => {});
   expect(await styleOnLanding("Bricolage Grotesque")).toBe("SemiBold 82.25%");
+});
+
+it("lands it with everything else measured when the drawing can't be read", async () => {
+  const said = vi.spyOn(console, "error").mockImplementation(() => {});
+  const tree = { id: "0:1", type: "FRAME", children: [null] };
+  handOffStart({ kind: "import", result: imported("Archivo", tree) });
+  open();
+  await act(async () => {});
+  await webfonts.land("Archivo");
+  await openHeadline();
+  expect(screen.getByRole("combobox", { name: "Font style" }).textContent).toBe("SemiBold");
+  // The limit is measured after the width is read.
+  const inspector = screen.getByRole("region", { name: "Inspector" });
+  fireEvent.click(within(inspector).getByRole("radio", { name: "Form" }));
+  const limit = screen.getByLabelText<HTMLInputElement>("Max characters");
+  expect(Number(limit.value)).toBeGreaterThan(0);
+  expect(said).toHaveBeenCalledWith("Font widths not read", expect.any(TypeError));
 });
 
 it("does so for a layer pasted on its own", async () => {
