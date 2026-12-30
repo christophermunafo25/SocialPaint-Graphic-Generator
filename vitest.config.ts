@@ -31,6 +31,10 @@ export default defineConfig({
           environment: "happy-dom",
           include: ["src/**/*.test.tsx"],
           setupFiles: ["src/test/setupDom.ts"],
+          // Vitest's own 5 seconds fails sound component tests on a busy
+          // computer, where one has taken 28. The pure tests never come near
+          // it, so theirs stays.
+          testTimeout: 60_000,
         },
       },
     ],
