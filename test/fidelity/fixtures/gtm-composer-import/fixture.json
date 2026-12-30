@@ -8,6 +8,6 @@
     "c3eb9c9e4690dfb561924be953c09aa0910d934f": "fill-c3eb9c9e4690.png",
     "I200:209;61:476": "r-I200-209_61-476.png"
   },
-  "baseline": { "chromium": 3.18, "firefox": 4.9, "webkit": 2.8, "webkit18": 2.82 },
-  "blurBaseline": { "chromium": 0.56, "firefox": 0.44, "webkit": 0.53, "webkit18": 0.53 }
+  "baseline": { "chromium": 2.69, "firefox": 4.51, "webkit": 2.52, "webkit18": 2.54 },
+  "blurBaseline": { "chromium": 0.49, "firefox": 0.4, "webkit": 0.49, "webkit18": 0.5 }
 }

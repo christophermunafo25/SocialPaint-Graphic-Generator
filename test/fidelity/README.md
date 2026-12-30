@@ -121,7 +121,7 @@ How far the opacity of 10% white grain spreads, in points (one standard deviatio
 
 Figma's row was measured on 2026-12-29 from its exports of the `gtm-composer` frame at 0.1 to 2 times its size, which draw the frame's 0.5px grain at these sizes. The panel's own picture is taken out. From 0.96 to 0.99px Figma's reads lower than at 0.95px, and the renderer's is up to 30% stronger there.
 
-Two fixtures hold this grain at 0.5px on the canvas, with Figma's own export as the golden. In Chromium, `gtm-composer-depth` went from 11.28 to 6.86 with it and `gtm-composer-import` from 8.84 to 3.18. In Firefox they went from 11.21 to 6.12 and from 10.32 to 4.90. WebKit reads 6.16 and 2.80, where it read 6.18 and 2.80 before: it was smoothing the stronger grain down to about the same strength.
+Two fixtures hold this grain at 0.5px on the canvas, with Figma's own export as the golden. In Chromium, `gtm-composer-depth` went from 11.28 to 6.86 with it and `gtm-composer-import` from 8.84 to 3.18. In Firefox they went from 11.21 to 6.12 and from 10.32 to 4.90. WebKit reads 6.16 and 2.80, where it read 6.18 and 2.80 before: it was smoothing the stronger grain down to about the same strength. Those are the numbers with the grain alone. Both frames also have a shadow, and since shadows are as soft as Figma's they are recorded a little lower.
 
 ## Firefox's one changed setting
 
@@ -140,10 +140,10 @@ Three WebKit baselines were recorded with the attribute in place (approved by CJ
 | Fixture                    | With it (changed / blurred) | Without it   |
 | -------------------------- | --------------------------- | ------------ |
 | `crop-matrix`              | 2.01 / 0.00                 | 11.58 / 0.09 |
-| `gtm-composer-import`      | 2.80 / 0.53                 | 6.16 / 0.54  |
+| `gtm-composer-import`      | 2.52 / 0.49                 | 5.85 / 0.51  |
 | `feature-highlight-import` | 5.04 / 10.74                | 6.04 / 10.74 |
 
-The `gtm-composer-import` row was measured again on 2026-12-29, when its fine grain changed. Without the attribute it read 6.19 / 0.54 before that.
+The `gtm-composer-import` row was recorded again on 2026-12-30 with CJ's approval, after its fine grain and its shadow changed. Before that it read 2.80 / 0.53, and 6.19 / 0.54 without the attribute.
 
 When all three read the right-hand numbers, the attribute no longer reaches the snapshot. Either the export stopped setting it, or the edited snapshot failed to load and the export fell back to the one html-to-image made, which it logs as an error.
 
