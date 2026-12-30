@@ -482,6 +482,166 @@ describe("shape field extraction", () => {
   });
 });
 
+// Figma sends a polygon or a star no corner count and no inner radius, only
+// its outline. The ones here are from real answers, but for the hexagon and
+// the star with six points.
+describe("polygons and stars", () => {
+  const shape = (type: string, width: number, height: number, path?: string): FigmaNode => ({
+    id: "4:1",
+    name: "Shape",
+    type,
+    absoluteBoundingBox: { x: 100, y: 200, width, height },
+    size: { x: width, y: height },
+    relativeTransform: [
+      [1, 0, 0],
+      [0, 1, 0],
+    ],
+    fills: [{ type: "SOLID", color: { r: 1, g: 0, b: 0 } }],
+    ...(path ? { fillGeometry: [{ path, windingRule: "NONZERO" }] } : {}),
+  });
+  const triangle = shape("REGULAR_POLYGON", 64, 58, "M32 0L59.7128 43.5L4.28719 43.5L32 0Z");
+  const star = shape(
+    "STAR",
+    22.7296,
+    22.7296,
+    "M11.3648 0L13.9164 7.85288L22.1734 7.85288L15.4933 12.7062L18.0449 20.5591L11.3648 15.7058L4.68474 20.5591L7.23629 12.7062L0.556232 7.85288L8.81324 7.85288L11.3648 0Z",
+  );
+  const gradient = {
+    fills: [
+      {
+        type: "GRADIENT_LINEAR",
+        gradientStops: [
+          { position: 0, color: { r: 1, g: 0, b: 0, a: 1 } },
+          { position: 1, color: { r: 0, g: 0, b: 1, a: 1 } },
+        ],
+      },
+    ],
+  };
+  const mirrored = {
+    relativeTransform: [
+      [-1, 0, 64],
+      [0, 1, 0],
+    ],
+  };
+
+  it("lifts a triangle where its outline is, inside the layer's box", () => {
+    const place = { shape: "triangle", x: 4.29, y: 0, width: 55.43, height: 43.5 };
+    const { out } = run(triangle);
+    expect(out).toMatchObject([{ type: "shape", colorHex: "#FF0000", ...place }]);
+    expect(out[0].rotation).toBeUndefined();
+    // It looks the same from behind.
+    expect(run({ ...triangle, ...mirrored }).out).toMatchObject([place]);
+    expect(run({ ...triangle, ...mirrored }).out[0].rotation).toBeUndefined();
+  });
+
+  it("takes a polygon with no turn or size of its own as it lies", () => {
+    const { relativeTransform: _t, size: _s, ...plain } = triangle;
+    expect(run(plain).out).toEqual(
+      run(triangle).out.map((f) => ({ ...f, id: expect.any(String) })),
+    );
+  });
+
+  it("turns a triangle with its layer, and one flipped upside down all the way", () => {
+    const turned = run({
+      ...triangle,
+      relativeTransform: [
+        [-4.371138828673793e-8, -1, 127],
+        [1, -4.371138828673793e-8, 65],
+      ],
+      absoluteBoundingBox: { x: 186, y: 433, width: 58, height: 64 },
+    });
+    // Figma draws it from 200.5 to 244 and from 437.29 to 492.71.
+    expect(turned.out).toMatchObject([
+      { x: 122.25, y: 265, width: 55.43, height: 43.5, rotation: 90, anchor: "center" },
+    ]);
+    const flipped = run({
+      ...shape("REGULAR_POLYGON", 42, 33, "M21 0L39.1865 24.75L2.81347 24.75L21 0Z"),
+      relativeTransform: [
+        [1, 0, 268],
+        [0, -1, 48],
+      ],
+    });
+    // Its base is a quarter of the way down the layer, and its tip at the bottom.
+    expect(flipped.out).toMatchObject([
+      { x: 21, y: 20.63, width: 36.37, height: 24.75, rotation: 180, anchor: "center" },
+    ]);
+  });
+
+  it("lifts a star with five points in the layer's box, its gradient included", () => {
+    const place = { shape: "star", x: 0, y: 0, width: 22.73, height: 22.73 };
+    expect(run(star).out).toMatchObject([{ type: "shape", colorHex: "#FF0000", ...place }]);
+    const [faded] = run({ ...star, ...gradient }).out;
+    expect(faded).toMatchObject(place);
+    expect(faded.textGradient?.stops).toHaveLength(2);
+  });
+
+  it("lifts a star that is stretched", () => {
+    const wide = shape(
+      "STAR",
+      200,
+      100,
+      "M100 0L122.4514 34.5492L195.1057 34.5492L136.3271 55.9017L158.7785 90.4508L100 69.0983L41.2215 90.4508L63.6729 55.9017L4.8943 34.5492L77.5486 34.5492L100 0Z",
+    );
+    expect(run(wide).out).toMatchObject([{ shape: "star", x: 0, y: 0, width: 200, height: 100 }]);
+  });
+
+  it.each<[string, FigmaNode]>([
+    [
+      "a hexagon",
+      shape(
+        "REGULAR_POLYGON",
+        100,
+        100,
+        "M50 0L93.3013 25L93.3013 75L50 100L6.69873 75L6.69873 25L50 0Z",
+      ),
+    ],
+    [
+      "a triangle with rounded corners",
+      shape(
+        "REGULAR_POLYGON",
+        70,
+        70,
+        "M33.2679 3C34.0377 1.66667 35.9622 1.66667 36.732 3L63.5788 49.5C64.3486 50.8333 63.3864 52.5 61.8468 52.5L8.15321 52.5C6.61361 52.5 5.65136 50.8333 6.42116 49.5L33.2679 3Z",
+      ),
+    ],
+    [
+      "a star with six points",
+      shape(
+        "STAR",
+        100,
+        100,
+        "M50 0L59.5492 33.4604L93.3013 25L69.0983 50L93.3013 75L59.5492 66.5396L50 100L40.4508 66.5396L6.69873 75L30.9017 50L6.69873 25L40.4508 33.4604L50 0Z",
+      ),
+    ],
+    [
+      "a star with its inner radius changed",
+      shape(
+        "STAR",
+        15,
+        15,
+        "M7.5 0L9.95973 4.11447L14.6329 5.18237L11.4799 8.79316L11.9084 13.5676L7.5 11.6847L3.09161 13.5676L3.52007 8.79316L0.367076 5.18237L5.04027 4.11447L7.5 0Z",
+      ),
+    ],
+    [
+      "a star a little less deep than a new one",
+      shape(
+        "STAR",
+        100,
+        100,
+        "M50 0L61.7557 33.8197L97.5528 34.5492L69.0211 56.1803L79.3893 90.4508L50 70L20.6107 90.4508L30.9789 56.1803L2.4472 34.5492L38.2443 33.8197L50 0Z",
+      ),
+    ],
+    ["a polygon that came without its outline", shape("REGULAR_POLYGON", 64, 58)],
+    // Figma runs the gradient over the whole layer, and a field over the
+    // triangle alone.
+    ["a triangle with a gradient", { ...triangle, ...gradient }],
+    // The import has no way to say the gradient is flipped.
+    ["a flipped star with a gradient", { ...star, ...gradient, ...mirrored }],
+  ])("leaves %s to Figma's own render", (_, node) => {
+    expect(run(node).out).toEqual([]);
+  });
+});
+
 describe("mask-group image lifting", () => {
   const maskGroup: FigmaNode = {
     id: "9:1",

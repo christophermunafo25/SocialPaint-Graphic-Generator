@@ -6,7 +6,7 @@
 // that common shape; the auto-build engine consumes it without knowing which
 // source produced it.
 
-import { vectorOf, type ImportedVector } from "./figmaVector.ts";
+import { cornersOf, vectorOf, type ImportedVector } from "./figmaVector.ts";
 import type { JoinedEntry } from "./joinedLine.ts";
 
 export interface FigmaPaint {
@@ -63,7 +63,6 @@ export interface FigmaNode extends SizeLimits {
   /** How a mask node clips: "VECTOR" (outline), "ALPHA", or "LUMINANCE". */
   maskType?: string;
   clipsContent?: boolean;
-  pointCount?: number;
   arcData?: { startingAngle: number; endingAngle: number; innerRadius: number };
   /** Per-character style run table — any nonzero entry means mixed styling
    * a single field cannot represent. */
@@ -999,21 +998,20 @@ export function slug(name: string, taken: Set<string>): string {
  * pixel off the design. */
 const px = (v: number) => Math.round(v * 100) / 100;
 
-/** Field placement from the node's geometry. Unrotated nodes keep the exact
- * behavior that shipped (rounded AABB, top-left anchored). A rotated node
- * lands center-anchored at the AABB center with its TRUE size — the AABB is
- * the axis-aligned box around the rotated artwork, wrong on both counts. */
-function placementOf(
-  node: FigmaNode,
-  frame: { x: number; y: number },
-): {
+interface Placement {
   x: number;
   y: number;
   width: number;
   height: number;
   rotation?: number;
   anchor?: "topLeft" | "center";
-} | null {
+}
+
+/** Field placement from the node's geometry. Unrotated nodes keep the exact
+ * behavior that shipped (rounded AABB, top-left anchored). A rotated node
+ * lands center-anchored at the AABB center with its TRUE size — the AABB is
+ * the axis-aligned box around the rotated artwork, wrong on both counts. */
+function placementOf(node: FigmaNode, frame: { x: number; y: number }): Placement | null {
   const box = node.absoluteBoundingBox;
   if (!box) return null;
   const { rotation, size } = transformOf(node);
@@ -1086,8 +1084,9 @@ function straightened(node: FigmaNode): FigmaNode {
 }
 
 /** Which shape primitive a node maps to, or undefined when the renderer has
- * no matching primitive (leave it in the plate — the node render is exact). */
-function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | "triangle" | "star" | undefined {
+ * no matching primitive (leave it in the plate — the node render is exact).
+ * A polygon or a star is polygonOf's to answer. */
+function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | undefined {
   switch (node.type) {
     case "RECTANGLE":
       return "rect";
@@ -1101,13 +1100,72 @@ function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | "triangle" | "star" 
     }
     case "LINE":
       return "rect"; // a line is a thin rect (ShapeKind has no "line")
-    case "REGULAR_POLYGON":
-      return (node.pointCount ?? 3) === 3 ? "triangle" : undefined;
-    case "STAR":
-      return (node.pointCount ?? 5) === 5 ? "star" : undefined;
     default:
       return undefined;
   }
+}
+
+/** How deep a new star is cut in Figma: its inner radius over its outer one.
+ * The renderer's star is cut the same. */
+const STAR_CUT = 0.382;
+
+/** A polygon or a star as the shape the renderer has for it, a triangle or a
+ * five-pointed star, and where that goes. Figma sends no corner count and no
+ * inner radius, so both are read off the layer's outline. Undefined for any
+ * other, a rounded one included: Figma's own render of it is exact.
+ *
+ * Both shapes look the same from either side, so a flipped one needs no flip:
+ * it is turned to where its tip points. */
+function polygonOf(
+  node: FigmaNode,
+  frame: { x: number; y: number },
+): { shape: "triangle" | "star"; place: Placement } | undefined {
+  const layer = node.absoluteBoundingBox;
+  if (!layer || (node.type !== "REGULAR_POLYGON" && node.type !== "STAR")) return undefined;
+  const corners = cornersOf(node);
+  if (!corners) return undefined;
+  const size = node.size ?? { x: layer.width, y: layer.height };
+  const [[a, c], [b, d]] = node.relativeTransform ?? [
+    [1, 0],
+    [0, 1],
+  ];
+  const gradient = visibleFills(node).some((f) => f.type !== "SOLID");
+
+  // The star has the margins Figma leaves around one, so its box is the
+  // layer's. The triangle fills its box, and Figma's stops short of the
+  // layer's sides and its bottom, so its box is the outline's.
+  let box = { top: 0, width: size.x, height: size.y };
+  if (node.type === "STAR") {
+    const reach = corners.map((p) => Math.hypot(p.x / size.x - 0.5, p.y / size.y - 0.5));
+    const cut = Math.min(...reach) / Math.max(...reach);
+    if (corners.length !== 10 || Math.abs(cut - STAR_CUT) > 0.01) return undefined;
+    // A gradient would have to flip.
+    if (gradient && a * d - b * c < 0) return undefined;
+  } else {
+    // A gradient runs over the layer's box, more than the triangle's own.
+    if (corners.length !== 3 || gradient) return undefined;
+    const xs = corners.map((p) => p.x);
+    const ys = corners.map((p) => p.y);
+    const top = Math.min(...ys);
+    box = {
+      top,
+      width: Math.max(...xs) - Math.min(...xs),
+      height: Math.max(...ys) - top,
+    };
+  }
+
+  // From the middle of the layer to the middle of the shape, turned with it.
+  const down = box.top + box.height / 2 - size.y / 2;
+  const x = layer.x - frame.x + layer.width / 2 + c * down;
+  const y = layer.y - frame.y + layer.height / 2 + d * down;
+  const turn = Math.round(Math.atan2(-c, d) * (180 / Math.PI) * 100) / 100;
+  const place: Placement = { x: px(x), y: px(y), width: px(box.width), height: px(box.height) };
+  return {
+    shape: node.type === "STAR" ? "star" : "triangle",
+    place: turn
+      ? { ...place, rotation: turn === -180 ? 180 : turn, anchor: "center" }
+      : { ...place, x: px(x - box.width / 2), y: px(y - box.height / 2) },
+  };
 }
 
 /** A node's one visible solid stroke as shape-field stroke properties, or
@@ -1358,7 +1416,8 @@ export function walk(
     return;
   }
 
-  const shape = shapeKindOf(node);
+  const polygon = polygonOf(node, frame);
+  const shape = polygon?.shape ?? shapeKindOf(node);
   if (place && shape && !imageFill && effectsRepresentable(node)) {
     const strokes = (node.strokes ?? []).filter((s) => s.visible !== false);
     const base = {
@@ -1396,13 +1455,14 @@ export function walk(
         strokes.length === 1 && strokes[0].type === "SOLID" && uniformStroke(node);
       if (fills.length === 1 && (!strokes.length || solidStroke) && !isRasterLeaf(node)) {
         const strokeProps = strokePropsOf(node, warn);
+        const at = polygon?.place ?? place;
         if (fill.type === "SOLID" && fill.color) {
           out.push({
             ...base,
             fieldKey: slug(node.name, taken),
             type: "shape",
             shape,
-            ...place,
+            ...at,
             colorHex: toHex(fill.color),
             cornerRadius: cornerRadiusOf(node),
             opacity: foldedOpacity(node, fill),
@@ -1410,14 +1470,14 @@ export function walk(
           });
           return;
         }
-        const gradient = gradientOf(fill, place.width, place.height, warn);
+        const gradient = gradientOf(fill, at.width, at.height, warn);
         if (gradient) {
           out.push({
             ...base,
             fieldKey: slug(node.name, taken),
             type: "shape",
             shape,
-            ...place,
+            ...at,
             textGradient: gradient,
             cornerRadius: cornerRadiusOf(node),
             opacity: foldedOpacity(node, fill),
