@@ -1590,7 +1590,7 @@ export function walk(
         place.width,
         place.height,
         warn,
-        textSurface(node, layer, lines, isMultiline, rotation !== undefined || changed),
+        textSurface(node, layer, lines, isMultiline, rotation !== undefined),
       );
       if (!textGradient) {
         textGradient = linearGradientOf(fill, place.width, place.height);

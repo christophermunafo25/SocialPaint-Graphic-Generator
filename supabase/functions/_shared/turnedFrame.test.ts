@@ -11,6 +11,7 @@ import { speakingPerson } from "./joinedLineFixtures.ts";
 import { turned } from "./turnedFixtures.ts";
 
 type Box = [x: number, y: number, width: number, height: number];
+type Point = { x: number; y: number };
 type Mode = "template" | "elements";
 
 const RED = { type: "SOLID", color: { r: 1, g: 0, b: 0, a: 1 } };
@@ -328,7 +329,9 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       expect(set(["RIGHT", "BOTTOM"], 160, flips)).toEqual([-20, "right", "top"]);
       expect(set(["CENTER", "CENTER"], 20, flips)).toEqual([20, "center", "middle"]);
       expect(set(["CENTER", "CENTER"], 160, flips)).toEqual([-20, "center", "middle"]);
-      // Figma's own are left and top.
+      // Lines that fill the width end at the left, and Figma's own ends are
+      // left and top.
+      expect(set(["JUSTIFIED", "TOP"], 20, flips)).toEqual([20, "right", "top"]);
       expect(set([], 20, flips)).toEqual([20, "right", undefined]);
       expect(set([], 160, flips)).toEqual([-20, "left", "bottom"]);
     }
@@ -339,26 +342,46 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
   });
 
   it("keeps a gradient's colors on the same letters where words change ends", () => {
-    // From the top of a layer three lines tall to its bottom, over one line.
-    const box: Box = [320, 220, 160, 120];
-    const down = [0, 1].map((y) => ({ x: 0.5, y }));
-    const fills = [{ ...linear(160, 120), gradientHandlePositions: down }];
-    const tall = (textAlignVertical: string): FigmaNode => ({
-      ...{ ...words("Title", ...box), fills },
-      style: { ...TITLE.style, textAlignVertical, textAutoResize: "NONE" },
+    const filled = (box: Box, from: Point, to: Point, style: FigmaNode["style"]): FigmaNode => ({
+      ...words("Title", ...box),
+      fills: [
+        { type: "GRADIENT_LINEAR", gradientStops: STOPS, gradientHandlePositions: [from, to] },
+      ],
+      style: { ...TITLE.style, textAutoResize: "NONE", ...style },
     });
-    const drawn = (end: string, turn: number, flips: string[]) => {
-      const [title] = land(mode, [tall(end), NOTE], { Badge: turn }, flips).fields;
-      return [title.verticalAlign, title.textGradient!.angle, title.textGradient!.stops];
+    const drawn = (node: FigmaNode, turns: Record<string, number>, flips: string[]) => {
+      const [title] = land(mode, [node, NOTE], turns, flips).fields;
+      const { angle, stops } = title.textGradient!;
+      return { ends: [title.align, title.verticalAlign], angle, stops };
     };
-    for (const [end, other] of [
-      ["TOP", "bottom"],
-      ["BOTTOM", "top"],
+    // From the top of a layer three lines tall to its bottom, over one line.
+    for (const [end, was, is] of [
+      ["TOP", "top", "bottom"],
+      ["BOTTOM", "bottom", "top"],
     ]) {
-      const [, angle, stops] = drawn(end, 20, []);
-      expect(angle).toBe(180);
-      expect(drawn(end, 160, ["Badge"])).toEqual([other, 0, stops]);
+      const box: Box = [320, 220, 160, 120];
+      const tall = filled(box, { x: 0.5, y: 0 }, { x: 0.5, y: 1 }, { textAlignVertical: end });
+      const { stops, ...rest } = drawn(tall, { Badge: 20 }, []);
+      expect(rest).toEqual({ ends: ["left", was], angle: 180 });
+      expect(drawn(tall, { Badge: 160 }, ["Badge"])).toEqual({
+        ends: ["left", is],
+        angle: 0,
+        stops,
+      });
     }
+    // In a layer twice as wide as its words, which only shows in what they
+    // paint. It still does where a mirror leaves no turn to read.
+    const wide = {
+      ...filled([320, 320, 200, 40], { x: 0.25, y: 0.5 }, { x: 1, y: 0.5 }, {}),
+      ...inks(320, 325, 100, 30),
+    };
+    const { stops } = drawn(wide, {}, []);
+    expect(stops).toEqual([
+      { position: 0.5, color: "#FF0000" },
+      { position: 1, color: "#AA0055" },
+    ]);
+    const mirroredBack = drawn(wide, { Badge: 180, Title: 180 }, ["Title"]);
+    expect(mirroredBack).toEqual({ ends: ["right", "top"], angle: 270, stops });
   });
 
   it("grows a text trimmed to its capitals round its own middle", () => {
@@ -669,6 +692,10 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       expect(fields).toMatchObject([{ ...picture, maskNodeId: "Mask" }]);
       expect(fields[0].rotation).toBeUndefined();
       expect(fields[0].opacity).toBeUndefined();
+      // Also where the group is what is turned.
+      const [alone] = land(mode, [group({ type: "ELLIPSE" })], { "Cut out": 90 }).fields;
+      expect(alone).toMatchObject({ ...picture, x: near(540), y: near(200), maskNodeId: "Mask" });
+      expect(alone.fillImageRef).toBeUndefined();
       // With a shadow the picture is larger than the mask, which would stretch.
       const cut = { ...group({ type: "ELLIPSE" }), effects: [SHADOW], ...inks(516, 226, 168, 128) };
       const [larger] = land(mode, [cut], { Badge: 90 }).fields;
