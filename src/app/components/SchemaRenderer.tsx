@@ -46,12 +46,18 @@ import {
   strokeReach,
   type FieldStroke,
 } from "@/lib/render/effects";
-import { drawnTile, noiseLayerCss } from "@/lib/render/noise";
+import {
+  isCoarseGrain,
+  noiseImage,
+  noiseLayerCss,
+  noisePatternTile,
+  type NoiseLayer,
+} from "@/lib/render/noise";
 import { roundedBoxPath } from "@/lib/render/roundedBox";
 import { readVector } from "@/lib/render/vector";
 import { clipPathFor } from "@/lib/render/clip";
 import { imageRectStyle, readImageRect } from "@/lib/render/imageRect";
-import type { CornerRadius, FieldEffect } from "@/lib/types";
+import type { FieldEffect } from "@/lib/types";
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -232,7 +238,7 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
     // the canvas and are ignored.
     const canvasEffects = useMemo(() => readEffects(schema.canvasEffects), [schema.canvasEffects]);
     const canvasInner = innerShadowFrames(canvasEffects);
-    const canvasNoise = noiseLayerCss(noiseEffects(canvasEffects));
+    const canvasNoise = useMemo(() => noiseEffects(canvasEffects), [canvasEffects]);
 
     const tree = (
       <div
@@ -326,9 +332,14 @@ export const SchemaRenderer = forwardRef<SchemaRendererHandle, SchemaRendererPro
                 />
               );
             })}
-            {canvasNoise && (
+            {canvasNoise.length > 0 && (
               // Over every field, as a Figma frame's noise is.
-              <div style={{ ...overlayBase, ...canvasNoise, zIndex: CANVAS_NOISE_Z }} />
+              <GrainOverlay
+                layers={canvasNoise}
+                width={schema.canvasWidth}
+                height={schema.canvasHeight}
+                style={{ zIndex: CANVAS_NOISE_Z }}
+              />
             )}
           </div>
           {overlay && (
@@ -594,6 +605,73 @@ const overlayBase: React.CSSProperties = {
   pointerEvents: "none",
 };
 
+/** One image of coarse grain, as large as it is to be drawn. */
+function GrainImage({
+  image,
+  style,
+}: {
+  image: ReturnType<typeof noiseImage>;
+  style: React.CSSProperties;
+}) {
+  return (
+    <img
+      src={image.url}
+      alt=""
+      style={{
+        width: image.width,
+        height: image.height,
+        maxWidth: "none",
+        imageRendering: "pixelated",
+        ...style,
+      }}
+    />
+  );
+}
+
+/** Grain over an area `width` x `height` px: an element that fills its
+ * parent, with `style` added to it and `children` over the grain.
+ *
+ * Fine grain is the element's own background. Coarser grain is an image in
+ * it, and so is any layer beside that one, to keep the layers in order: the
+ * bottom one first, as Figma lists them. Those are positioned, so the
+ * element is a stacking context to clip them in Safari before 26, as in
+ * BoxOverlay. */
+export function GrainOverlay({
+  layers,
+  width,
+  height,
+  style,
+  children,
+}: {
+  layers: readonly NoiseLayer[];
+  width: number;
+  height: number;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}) {
+  const grain = useMemo(() => {
+    if (!layers.some(isCoarseGrain)) return { css: noiseLayerCss(layers) };
+    const parts = layers.map((layer, i) =>
+      isCoarseGrain(layer) ? (
+        <GrainImage
+          key={i}
+          image={noiseImage(layer, { width, height })}
+          style={{ position: "absolute", top: 0, left: 0 }}
+        />
+      ) : (
+        <div key={i} style={{ ...overlayBase, ...noiseLayerCss([layer]) }} />
+      ),
+    );
+    return { css: { overflow: "hidden", isolation: "isolate" } as const, parts };
+  }, [layers, width, height]);
+  return (
+    <div style={{ ...overlayBase, ...grain.css, ...style }}>
+      {grain.parts}
+      {children}
+    </div>
+  );
+}
+
 /** Inner shadows and noise drawn over a box-shaped element's content,
  * clipped to its corner radius. Null when there is neither.
  *
@@ -604,26 +682,28 @@ const overlayBase: React.CSSProperties = {
  * photo). An overlay that holds such a frame is its own stacking context,
  * so the frame paints inside this layer, which clips. A blurred frame is
  * clipped when its own filter is applied and needs nothing. */
-function BoxOverlay({ effects, radius }: { effects: FieldEffect[]; radius?: CornerRadius }) {
+function BoxOverlay({ field, effects }: { field: TemplateField; effects: FieldEffect[] }) {
+  const radius = field.cornerRadius;
   const frames = innerShadowFrames(effects, radius);
-  const noise = noiseLayerCss(noiseEffects(effects));
-  if (!frames.length && !noise) return null;
+  const noise = noiseEffects(effects);
+  if (!frames.length && !noise.length) return null;
   const r = radius ? `${radius.tl}px ${radius.tr}px ${radius.br}px ${radius.bl}px` : undefined;
   const holdsPlainFrame = frames.some((frame) => frame.filter === undefined);
   return (
-    <div
+    <GrainOverlay
+      layers={noise}
+      width={field.width}
+      height={field.height}
       style={{
-        ...overlayBase,
         overflow: "hidden",
         ...(holdsPlainFrame ? { isolation: "isolate" } : {}),
         borderRadius: r,
-        ...(noise ?? {}),
       }}
     >
       {frames.map((frame, i) => (
         <div key={i} style={frame} />
       ))}
-    </div>
+    </GrainOverlay>
   );
 }
 
@@ -634,6 +714,74 @@ function BoxOverlay({ effects, radius }: { effects: FieldEffect[]; radius?: Corn
  * look's gradient, or nothing when that copy is hidden. */
 function useSvgId(): string {
   return useId().replace(/[^\w-]/g, "");
+}
+
+/** The patterns fine grain in an SVG is painted with, each named by `id` and
+ * its layer's place. Their SVG's user units have to be canvas px, and `x`
+ * and `y` whole ones: a browser draws a pattern's tile once, and a tile that
+ * then lands between its px has every grain blended with the next. */
+function GrainPatterns({
+  id,
+  layers,
+  x = 0,
+  y = 0,
+}: {
+  id: string;
+  layers: readonly NoiseLayer[];
+  x?: number;
+  y?: number;
+}) {
+  return (
+    <>
+      {layers.map((layer, i) => {
+        const tile = noisePatternTile(layer);
+        if (!tile) return null;
+        return (
+          <pattern
+            key={i}
+            id={`${id}-${i}`}
+            patternUnits="userSpaceOnUse"
+            x={x}
+            y={y}
+            width={tile.side}
+            height={tile.side}
+          >
+            <image
+              href={tile.url}
+              width={tile.side}
+              height={tile.side}
+              preserveAspectRatio="none"
+              style={{ imageRendering: "pixelated" }}
+            />
+          </pattern>
+        );
+      })}
+    </>
+  );
+}
+
+/** Coarse grain in an SVG whose user units are canvas px, over `area` and
+ * repeating from `x`, `y`. The parent cuts it to the art. It is an HTML
+ * image, which Safari before 26 keeps sharp where it smooths an SVG one.
+ * That Safari also paints anything positioned in a foreignObject somewhere
+ * else, so nothing here is. */
+function SvgGrainImage({
+  layer,
+  area,
+  x = 0,
+  y = 0,
+}: {
+  layer: NoiseLayer;
+  area: { x: number; y: number; width: number; height: number };
+  x?: number;
+  y?: number;
+}) {
+  const image = noiseImage(layer, { ...area, x: area.x - x, y: area.y - y });
+  return (
+    <foreignObject x={x + image.x} y={y + image.y} width={image.width} height={image.height}>
+      <GrainImage image={image} style={{ display: "block", pointerEvents: "none" }} />
+    </foreignObject>
+  );
 }
 
 /** 5-point star, unit square. */
@@ -689,7 +837,7 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
           ...(effects.length ? { position: "relative" } : {}),
         }}
       >
-        {effects.length > 0 && <BoxOverlay effects={effects} radius={field.cornerRadius} />}
+        {effects.length > 0 && <BoxOverlay field={field} effects={effects} />}
       </div>
     );
   }
@@ -744,6 +892,7 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
   // shadows don't apply to these shapes.
   const svgFilter = filterCss(effects);
   const noise = noiseEffects(effects);
+  const coarse = noise.some((layer) => !noisePatternTile(layer));
   return (
     <div style={{ ...contentBaseStyle(field), ...(svgFilter ? { filter: svgFilter } : {}) }}>
       <svg
@@ -757,7 +906,9 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
       >
         <defs>
           {g && <GradientDef id={gradId} gradient={g} />}
-          {stroke && align === "inside" && <clipPath id={clipId}>{shapeEl()}</clipPath>}
+          {(coarse || (stroke && align === "inside")) && (
+            <clipPath id={clipId}>{shapeEl()}</clipPath>
+          )}
           {stroke && align === "outside" && (
             // The mask reaches as far as a mitered corner can (miter limit
             // 4, at twice the stroke width), so sharp tips keep their points.
@@ -779,31 +930,18 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
               {shapeEl({ fill: "black" })}
             </mask>
           )}
-          {noise.map((n, i) => {
-            const { url, side } = drawnTile(n);
-            return (
-              <pattern
-                key={i}
-                id={`${noiseId}-${i}`}
-                patternUnits="userSpaceOnUse"
-                width={side}
-                height={side}
-              >
-                <image
-                  href={url}
-                  width={side}
-                  height={side}
-                  preserveAspectRatio="none"
-                  style={{ imageRendering: "pixelated" }}
-                />
-              </pattern>
-            );
-          })}
+          <GrainPatterns id={noiseId} layers={noise} />
         </defs>
         {shapeEl({ fill: paint })}
-        {noise.map((_, i) => (
-          <React.Fragment key={i}>{shapeEl({ fill: `url(#${noiseId}-${i})` })}</React.Fragment>
-        ))}
+        {noise.map((layer, i) =>
+          noisePatternTile(layer) ? (
+            <React.Fragment key={i}>{shapeEl({ fill: `url(#${noiseId}-${i})` })}</React.Fragment>
+          ) : (
+            <g key={i} clipPath={`url(#${clipId})`}>
+              <SvgGrainImage layer={layer} area={{ x: 0, y: 0, width: w, height: h }} />
+            </g>
+          ),
+        )}
         {strokeEl}
       </svg>
     </div>
@@ -844,19 +982,27 @@ function GradientDef({
  * the whole art and is masked to the paths, so a gradient runs across the
  * icon rather than restarting in each path; it paints after the paths that
  * carry their own color. Drop shadows and blur are the filter, as for
- * shapes; inner shadows don't apply. */
+ * shapes; inner shadows don't apply.
+ *
+ * Grain is drawn in an SVG of its own, over the art, whose user units are
+ * canvas px (GrainPatterns). In the viewBox's units a tile is a fraction,
+ * and what browsers round off it is enough to blur the grain. */
 function IconFieldBox({ field }: { field: TemplateField }) {
   const uid = useSvgId();
   const vector = readVector(field.vector);
   const effects = readEffects(field.effects);
   const filter = filterCss(effects);
-  const base = { ...contentBaseStyle(field), ...(filter ? { filter } : {}) };
+  const noise = noiseEffects(effects);
+  const base: React.CSSProperties = {
+    ...contentBaseStyle(field),
+    ...(filter ? { filter } : {}),
+    ...(noise.length ? { position: "relative" } : {}),
+  };
   if (!vector) return <div style={base} />;
   const [minX, minY, vw, vh] = vector.viewBox;
   const sw = vector.stroke?.width ?? 1;
   const color = field.colorHex ?? DEFAULT_FILL_HEX;
   const g = field.textGradient?.stops.length ? field.textGradient : undefined;
-  const noise = noiseEffects(effects);
   const gradId = `sp-icon-grad-${uid}`;
   const ownMaskId = `sp-icon-mask-${uid}`;
   const artMaskId = `sp-icon-art-${uid}`;
@@ -879,6 +1025,41 @@ function IconFieldBox({ field }: { field: TemplateField }) {
       <path key={i} d={p.d} fill={paint} fillRule={p.fillRule ?? "nonzero"} />
     );
   const fieldPaths = vector.paths.filter((p) => !p.colorHex);
+  const iconGrain = () => {
+    // Where preserveAspectRatio puts the art: canvas px to a user unit, and
+    // the point of the box its own 0,0 lands on.
+    const fit = Math.min(field.width / vw, field.height / vh);
+    const left = (field.width - vw * fit) / 2 - minX * fit;
+    const top = (field.height - vh * fit) / 2 - minY * fit;
+    const from = { x: Math.round(left), y: Math.round(top) };
+    const px = {
+      x: left + area.x * fit,
+      y: top + area.y * fit,
+      width: area.width * fit,
+      height: area.height * fit,
+    };
+    return (
+      <svg style={{ ...overlayBase, width: "100%", height: "100%", overflow: "visible" }}>
+        <defs>
+          <mask id={artMaskId} maskUnits="userSpaceOnUse" {...px}>
+            <g transform={`translate(${left} ${top}) scale(${fit})`}>
+              {vector.paths.map((p, i) => draw(p, i, "white"))}
+            </g>
+          </mask>
+          <GrainPatterns id={noiseId} layers={noise} {...from} />
+        </defs>
+        {noise.map((layer, i) => (
+          <g key={i} mask={`url(#${artMaskId})`}>
+            {noisePatternTile(layer) ? (
+              <rect {...px} fill={`url(#${noiseId}-${i})`} />
+            ) : (
+              <SvgGrainImage layer={layer} area={px} {...from} />
+            )}
+          </g>
+        ))}
+      </svg>
+    );
+  };
   return (
     <div style={base}>
       <svg
@@ -893,44 +1074,13 @@ function IconFieldBox({ field }: { field: TemplateField }) {
               {fieldPaths.map((p, i) => draw(p, i, "white"))}
             </mask>
           )}
-          {noise.length > 0 && (
-            <mask id={artMaskId} maskUnits="userSpaceOnUse" {...area}>
-              {vector.paths.map((p, i) => draw(p, i, "white"))}
-            </mask>
-          )}
-          {noise.map((n, i) => {
-            // The tile's side is in canvas px; user units here are the
-            // viewBox's, scaled by the meet fit.
-            const fit = Math.min(field.width / vw, field.height / vh) || 1;
-            const tile = drawnTile(n);
-            const side = tile.side / fit;
-            return (
-              <pattern
-                key={i}
-                id={`${noiseId}-${i}`}
-                patternUnits="userSpaceOnUse"
-                width={side}
-                height={side}
-              >
-                <image
-                  href={tile.url}
-                  width={side}
-                  height={side}
-                  preserveAspectRatio="none"
-                  style={{ imageRendering: "pixelated" }}
-                />
-              </pattern>
-            );
-          })}
         </defs>
         {vector.paths.map((p, i) =>
           p.colorHex ? draw(p, i, p.colorHex) : g ? null : draw(p, i, color),
         )}
         {g && <rect {...area} fill={`url(#${gradId})`} mask={`url(#${ownMaskId})`} />}
-        {noise.map((_, i) => (
-          <rect key={i} {...area} fill={`url(#${noiseId}-${i})`} mask={`url(#${artMaskId})`} />
-        ))}
       </svg>
+      {noise.length > 0 && iconGrain()}
     </div>
   );
 }
@@ -1100,7 +1250,7 @@ function TextFieldBox({
   const effects = readEffects(field.effects);
   const textFilter = filterCss(effects);
   const grain = noiseEffects(effects);
-  const textNoise = noiseLayerCss(grain, { onText: true });
+  const textNoise = noiseLayerCss(grain);
   const textColor = resolveColor(style.colorKey, style.colorHex, brandKit);
   const gradient = style.textGradient?.stops.length ? style.textGradient : null;
   // A gradient, grain, or both, painted as backgrounds clipped to the
@@ -1286,7 +1436,7 @@ function ImageFieldBox({ field, value }: { field: TemplateField; value: string |
           {field.label}
         </span>
       )}
-      {effects.length > 0 && <BoxOverlay effects={effects} radius={field.cornerRadius} />}
+      {effects.length > 0 && <BoxOverlay field={field} effects={effects} />}
     </div>
   );
   if (!effects.length) return box;
