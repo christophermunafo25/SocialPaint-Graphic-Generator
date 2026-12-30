@@ -40,8 +40,9 @@ interface TemplateFillProps {
   /** Fired when the person sends the graphic to LinkedIn. Reported on the
    * CLICK, not on a confirmed post: LinkedIn tells us nothing about what
    * happens in their composer, so intent is the honest thing to measure.
-   * Fires even when the popup is blocked: the intent was the same and the
-   * caption went to their clipboard either way. */
+   * Fires even when the popup is blocked: the intent was the same. A click
+   * from before they had a file is reported once they do, after its
+   * onExported. */
   onShared?(): void;
   /** Whether member-fillable image fields are offered. A public link can turn
    * them off; the member path never does. */
@@ -68,6 +69,16 @@ const TOAST_COPY = {
   downloaded: "Graphic downloaded. It's in your downloads folder, ready to post.",
   shared: "Graphic shared. Sent through your device's share sheet.",
   error: "Couldn't export the graphic. Try again. If it keeps failing, re-upload the photo.",
+};
+
+/** How long each stays up. After a hand-off to LinkedIn there is the most
+ * to read, and something left to do. */
+const TOAST_MS: Record<ToastKind, number> = {
+  downloaded: 4000,
+  shared: 4000,
+  error: 6000,
+  linkedin: 8000,
+  "popup-blocked": 8000,
 };
 
 /** THE fill surface (new brand, 2322:918; decision 9): the graphic on its
@@ -180,6 +191,9 @@ export function TemplateFill({
   const [exporting, setExporting] = useState(false);
   /** A file exists: Download again, and Post to LinkedIn leads. */
   const [downloaded, setDownloaded] = useState(false);
+  /** Posted while there was no file to attach. A share is an export taken
+   * to LinkedIn, so it counts once they have one. */
+  const postedFirst = useRef(false);
   // n tells a repeat of the same message from the last one, so the Toast
   // restarts its time (PROMPT.md section 7.2).
   const [toast, setToast] = useState<{ kind: ToastKind; message: string; n: number } | null>(null);
@@ -229,6 +243,10 @@ export function TemplateFill({
         setDownloaded(true);
         showToast(outcome, TOAST_COPY[outcome]);
         onExported?.(outcome, look?.id);
+        if (postedFirst.current) {
+          postedFirst.current = false;
+          onShared?.();
+        }
       }
     } catch (e) {
       console.error("Export failed", e);
@@ -251,7 +269,8 @@ export function TemplateFill({
   const handlePostToLinkedIn = async () => {
     if (sendToMissing()) return;
     const handoff = openLinkedInComposer(shownCaption);
-    onShared?.();
+    if (downloaded) onShared?.();
+    else postedFirst.current = true;
     const { opened, copied } = await handoff;
     showToast(
       opened ? "linkedin" : "popup-blocked",
@@ -301,7 +320,7 @@ export function TemplateFill({
         open={toast !== null}
         message={toast?.message}
         messageKey={toast?.n}
-        duration={toastKind === "error" || toastKind === "popup-blocked" ? 6000 : 4000}
+        duration={TOAST_MS[toastKind ?? "downloaded"]}
         onTimeout={() => setToast(null)}
       />
     </div>

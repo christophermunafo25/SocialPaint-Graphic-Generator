@@ -134,34 +134,38 @@ describe("postedMessage", () => {
       downloaded: true,
       ...over,
     });
+  const blocked = { opened: false };
+  const noCaption = { copied: false, caption: "" };
 
-  it("says what happened and what is left to do", () => {
+  it("says what happened to the tab and the caption", () => {
     expect(says()).toBe(
       "LinkedIn is open in a new tab. Your caption is copied too, in case it didn't carry across. Attach the graphic from your downloads.",
     );
-    // Posted before there is a file to attach.
-    expect(says({ downloaded: false })).toBe(
-      "LinkedIn is open in a new tab. Your caption is copied too, in case it didn't carry across. Download your graphic, then attach it to your post.",
-    );
-    expect(says({ opened: false })).toBe(
-      "Your browser blocked the new tab. Your caption is copied. Open LinkedIn and paste it into a new post.",
+    expect(says(blocked)).toBe(
+      "Your browser blocked the new tab. Your caption is copied. Open LinkedIn and paste it into a new post. Attach the graphic from your downloads.",
     );
   });
 
   it("mentions a copied caption only when there is one", () => {
-    const none = { copied: false, caption: "" };
-    expect(says(none)).toBe(
-      "LinkedIn is open in a new tab. Attach the graphic from your downloads.",
-    );
-    expect(says({ ...none, opened: false })).toBe(
-      "Your browser blocked the new tab. Open LinkedIn and start a new post.",
-    );
     const refused = { copied: false };
-    expect(says(refused)).toBe(
-      "LinkedIn is open in a new tab. Attach the graphic from your downloads.",
+    for (const over of [noCaption, refused]) {
+      expect(says(over)).toBe(
+        "LinkedIn is open in a new tab. Attach the graphic from your downloads.",
+      );
+    }
+    expect(says({ ...blocked, ...refused })).toBe(
+      "Your browser blocked the new tab. Copy your caption, then open LinkedIn and paste it into a new post. Attach the graphic from your downloads.",
     );
-    expect(says({ ...refused, opened: false })).toBe(
-      "Your browser blocked the new tab. Copy your caption, then open LinkedIn and paste it into a new post.",
+    expect(says({ ...blocked, ...noCaption })).toBe(
+      "Your browser blocked the new tab. Open LinkedIn and start a new post. Attach the graphic from your downloads.",
     );
+  });
+
+  it("asks for the download first when there is no file yet, however the tab went", () => {
+    for (const over of [{}, blocked, noCaption, { ...blocked, ...noCaption }]) {
+      const before = says({ ...over, downloaded: false });
+      expect(before).toMatch(/ Download your graphic, then attach it to your post\.$/);
+      expect(before).not.toContain("your downloads");
+    }
   });
 });

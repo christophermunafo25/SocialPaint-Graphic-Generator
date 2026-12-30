@@ -9,7 +9,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BrandKit, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicPage, PublicTemplate } from "@/lib/publicLink/client";
-import { saveDraft } from "@/lib/publicLink/draft";
+import { loadDraft, saveDraft } from "@/lib/publicLink/draft";
+import { linkedInComposerUrl } from "@/lib/share/linkedin";
 
 vi.mock("@/lib/publicLink/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/publicLink/client")>()),
@@ -19,10 +20,15 @@ vi.mock("@/lib/publicLink/client", async (importOriginal) => ({
 }));
 // The canvas itself is the renderer's business, and happy-dom has none. Its
 // export answers as a finished download would, once the gate (when a test
-// sets one) opens.
+// sets one) opens, and it warns about whatever a test says it does.
 const exportGate = vi.hoisted(() => ({ wait: null as Promise<void> | null }));
+const canvas = vi.hoisted(() => ({ warnings: [] as string[] }));
 vi.mock("../components/SchemaRenderer", () => ({
-  SchemaRenderer: React.forwardRef(function Stub(_props, ref) {
+  SchemaRenderer: React.forwardRef(function Stub(
+    { onWarnings }: { onWarnings?(warnings: string[]): void },
+    ref,
+  ) {
+    React.useEffect(() => onWarnings?.(canvas.warnings), [onWarnings]);
     React.useImperativeHandle(ref, () => ({
       exportPng: async () => {
         if (exportGate.wait) await exportGate.wait;
@@ -56,7 +62,8 @@ vi.mock("@/app/components/ImageCropper", () => ({
   ),
 }));
 
-const { fetchPublicTemplate } = await import("@/lib/publicLink/client");
+const { fetchPublicTemplate, recordPublicDownload, recordPublicShare } =
+  await import("@/lib/publicLink/client");
 const { PublicFillPage } = await import("./PublicFillPage");
 
 const T0 = "2026-10-04T10:00:00.000Z";
@@ -122,6 +129,32 @@ function memoryStorage(): Storage {
     setItem: (k, v) => void items.set(k, String(v)),
   };
 }
+/** A window under 1024, a phone's or a tablet's. */
+function narrowWindow() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(max-width: 1023.98px)",
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+}
+/** Stands in for the browser's half of Post to LinkedIn: the new tab, which
+ * it may block, and the clipboard, which may refuse. */
+function handoff({ blocksTabs = false, refusesCopies = false } = {}) {
+  const open = vi.fn(() => (blocksTabs ? null : ({ opener: window } as unknown as Window)));
+  vi.stubGlobal("open", open);
+  const copied: string[] = [];
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      writeText: async (text: string) => {
+        if (refusesCopies) throw new Error("NotAllowedError");
+        copied.push(text);
+      },
+    },
+  });
+  return { open, copied };
+}
 beforeEach(() => {
   const storage = memoryStorage();
   vi.stubGlobal("localStorage", storage);
@@ -129,8 +162,11 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.mocked(fetchPublicTemplate).mockReset();
+  vi.mocked(recordPublicDownload).mockClear();
+  vi.mocked(recordPublicShare).mockClear();
   vi.unstubAllGlobals();
   exportGate.wait = null;
+  canvas.warnings = [];
 });
 
 describe("PublicFillPage", () => {
@@ -176,8 +212,11 @@ describe("PublicFillPage", () => {
     const busy = screen.getByRole("button", { name: /Generating/ });
     expect(busy.getAttribute("aria-disabled")).toBe("true");
     expect(busy.getAttribute("aria-busy")).toBe("true");
+    // Safari leaves a pressed button without focus: it comes back here.
+    busy.blur();
     await act(async () => release());
-    expect(await screen.findByRole("button", { name: "Download again" })).toBeTruthy();
+    const again = await screen.findByRole("button", { name: "Download again" });
+    expect(document.activeElement).toBe(again);
   });
 
   it("hands the lead from Download to Post to LinkedIn once a file exists", async () => {
@@ -208,6 +247,9 @@ describe("PublicFillPage", () => {
     render(<PublicFillPage token="tok" />);
     await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
     expect(captionCard()).toBeNull();
+    // How it works promises no caption either.
+    expect(screen.getByText("LinkedIn opens in a new tab.")).toBeTruthy();
+    expect(screen.queryByText(/your caption is copied/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Post to LinkedIn" })).toBeNull();
     await userEvent.click(downloadButton());
     const post = await screen.findByRole("button", { name: "Post to LinkedIn" });
@@ -216,27 +258,106 @@ describe("PublicFillPage", () => {
   });
 
   it("keeps its buttons in the Action bar under 1024, and none on the cards", async () => {
-    const real = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      matches: query === "(max-width: 1023.98px)",
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    })) as unknown as typeof window.matchMedia;
-    try {
-      vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
-      render(<PublicFillPage token="tok" />);
-      await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
-      expect(downloadButton().closest(".sp-action-bar")).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Post to LinkedIn" })).toBeNull();
-      // The status line stays with the form it is about.
-      expect(savedLine().closest("form")).toBeTruthy();
-      await userEvent.click(downloadButton());
-      const post = await screen.findByRole("button", { name: "Post to LinkedIn" });
-      expect(post.closest(".sp-action-bar")).toBeTruthy();
-    } finally {
-      window.matchMedia = real;
-    }
+    narrowWindow();
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    expect(downloadButton().closest(".sp-action-bar")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Post to LinkedIn" })).toBeNull();
+    // The status line stays with the form it is about.
+    expect(savedLine().closest("form")).toBeTruthy();
+    await userEvent.click(downloadButton());
+    const post = await screen.findByRole("button", { name: "Post to LinkedIn" });
+    expect(post.closest(".sp-action-bar")).toBeTruthy();
+  });
+
+  it("draws no empty form card under 1024, where Download is not on it", async () => {
+    narrowWindow();
+    const details = () => screen.queryByRole("region", { name: "Details" });
+    const bare: TemplateSchema = { ...TEMPLATE, fields: [] };
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ template: bare }));
+    const { unmount } = render(<PublicFillPage token="tok" />);
+    await screen.findByRole("region", { name: "How it works" });
+    expect(details()).toBeNull();
+    expect(downloadButton()).toBeTruthy();
+    unmount();
+    // A choice of variation is still something to do.
+    const looks = [
+      { id: "light", name: "Light", isDefault: true },
+      { id: "dark", name: "Dark" },
+    ] as TemplateSchema["variants"];
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ template: { ...bare, variants: looks } }),
+    );
+    render(<PublicFillPage token="tok2" />);
+    await screen.findByRole("region", { name: "How it works" });
+    expect(within(details()!).getByRole("radiogroup", { name: "Variation" })).toBeTruthy();
+  });
+
+  it("opens LinkedIn with the caption as the visitor left it, and says what is left to do", async () => {
+    const { open, copied } = handoff();
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    await userEvent.type(screen.getByRole("textbox", { name: "Caption" }), " today");
+    await userEvent.click(postButton());
+    expect(open.mock.calls).toEqual([[linkedInComposerUrl("Meet Acme Pro today"), "_blank"]]);
+    expect(copied).toEqual(["Meet Acme Pro today"]);
+    // There is no file to attach yet, so it asks for one.
+    expect(
+      await screen.findByText(/^LinkedIn is open in a new tab\. .* Download your graphic, /),
+    ).toBeTruthy();
+    await userEvent.click(downloadButton());
+    await screen.findByRole("button", { name: "Download again" });
+    await userEvent.click(postButton());
+    expect(
+      await screen.findByText(
+        /^LinkedIn is open in a new tab\. .* Attach the graphic from your downloads\.$/,
+      ),
+    ).toBeTruthy();
+  });
+
+  it("says so when the browser blocked LinkedIn's tab", async () => {
+    handoff({ blocksTabs: true });
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    await userEvent.click(postButton());
+    expect(await screen.findByText(/^Your browser blocked the new tab\./)).toBeTruthy();
+    expect(screen.queryByText(/LinkedIn is open/)).toBeNull();
+  });
+
+  it("opens nothing while a required field is empty, and takes the visitor to it", async () => {
+    const { open } = handoff();
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    const headline = await screen.findByLabelText("Headline");
+    await userEvent.click(postButton());
+    expect(open).not.toHaveBeenCalled();
+    expect(headline.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(headline);
+  });
+
+  it("counts a post once there is a file to take to LinkedIn", async () => {
+    handoff();
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    await userEvent.click(postButton());
+    await screen.findByText(/^LinkedIn is open/);
+    expect(recordPublicShare).not.toHaveBeenCalled();
+    // The download makes that click a share, after the export it follows.
+    await userEvent.click(downloadButton());
+    const again = await screen.findByRole("button", { name: "Download again" });
+    expect(recordPublicShare).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(recordPublicDownload).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(recordPublicShare).mock.invocationCallOrder[0],
+    );
+    await userEvent.click(again);
+    await vi.waitFor(() => expect(recordPublicDownload).toHaveBeenCalledTimes(2));
+    expect(recordPublicShare).toHaveBeenCalledTimes(1);
+    await userEvent.click(postButton());
+    expect(recordPublicShare).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the download toast up for its time, and a second download restarts it", async () => {
@@ -316,6 +437,7 @@ describe("PublicFillPage", () => {
     await userEvent.click(downloadButton());
     await screen.findByRole("button", { name: "Download again" });
     expect(savedLine().textContent).toBe("");
+    expect(loadDraft("tok", TEMPLATE.fields)).toBeNull();
     await userEvent.type(headline, "!");
     expect(savedLine().textContent).toBe(SAVED);
   });
@@ -550,9 +672,32 @@ describe("PublicFillPage", () => {
     expect(copy.closest("header")?.querySelector("h2")?.textContent).toBe("Caption");
     expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
   });
+
+  it("says Copied only when the caption was", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    handoff({ refusesCopies: true });
+    await userEvent.click(screen.getByRole("button", { name: "Copy caption" }));
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
+    const { copied } = handoff();
+    await userEvent.click(screen.getByRole("button", { name: "Copy caption" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(copied).toEqual(["Meet Acme Pro"]);
+  });
+
+  it("says under the graphic when the text can't fit it", async () => {
+    canvas.warnings = ['"Headline": the text does not fit.'];
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    const preview = await screen.findByRole("region", { name: "Live preview" });
+    expect(within(preview).getByRole("status").textContent).toBe(canvas.warnings[0]);
+  });
 });
 
 const SAVED = "Saved on this device";
 const downloadButton = () => screen.getByRole("button", { name: "Download" });
+const postButton = () => screen.getByRole("button", { name: "Post to LinkedIn" });
 const captionCard = () => screen.queryByRole("region", { name: "Caption" });
 const savedLine = () => document.querySelector(".sp-fill__saved") as HTMLElement;

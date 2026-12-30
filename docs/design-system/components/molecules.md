@@ -1221,7 +1221,7 @@ A label above a control, with the error under it when invalid.
 
 **Built from.** [Input](atoms.md#input), [Select](atoms.md#select)
 
-**Code notes.** label, error, children, density default | compact | touch; focusFirstInvalid on submit.
+**Code notes.** label, error, children, density default | compact | touch; focusFirstInvalid on submit, which brings the whole field into view.
 
 <a id="segmented-control"></a>
 

@@ -108,6 +108,9 @@ export function PublicFillView({
 }: PublicFillViewProps) {
   const previewId = useId();
   const looks = template.variants ?? [];
+  // Under 1024 Download is the Action bar's, so with nothing to fill in and
+  // no variation to choose the form's card would stand empty.
+  const hasForm = !narrow || looks.length > 1 || formFields.length > 0;
   const spans = useMemo(() => fieldSpans(formFields, memberFields), [formFields, memberFields]);
   const steps = howItWorks({
     fields: formFields,
@@ -139,51 +142,53 @@ export function PublicFillView({
 
           <HowItWorks steps={steps} />
 
-          <section className="ui-card sp-pub__card" aria-label="Details">
-            <form
-              ref={formRef}
-              className="sp-pub__form"
-              noValidate
-              onSubmit={(e) => e.preventDefault()}
-            >
-              {looks.length > 1 && (
-                <VariationPicker
-                  schema={paintSchema}
-                  values={values}
-                  brandKit={brandKit}
-                  // Numbered, never named (D27), as on the fill page.
-                  options={looks.map((v, i) => ({ id: v.id, label: `Variation ${i + 1}` }))}
-                  selectedId={lookId}
-                  onSelect={onSelectLook}
-                />
-              )}
-              {formFields.length > 0 && (
-                <div className="sp-pub__fields">
-                  {formFields.map((field, i) => (
-                    <div key={field.id} className="sp-pub__field" data-span={spans[i]}>
-                      <DetailField
-                        field={field}
-                        value={values[field.fieldKey] ?? ""}
-                        onChange={(v) => onValueChange(field.fieldKey, v)}
-                        maxLength={maxLengthFor(field) ?? field.maxLength}
-                        error={errors[field.fieldKey]}
-                        edited={false}
-                        uploadSize="lg"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-              {narrow ? (
-                footerLead && <div className="sp-pub__foot">{footerLead}</div>
-              ) : (
-                <div className="sp-pub__foot">
-                  {footerLead}
-                  <div className="sp-pub__actions">{formActions}</div>
-                </div>
-              )}
-            </form>
-          </section>
+          {hasForm && (
+            <section className="ui-card sp-pub__card" aria-label="Details">
+              <form
+                ref={formRef}
+                className="sp-pub__form"
+                noValidate
+                onSubmit={(e) => e.preventDefault()}
+              >
+                {looks.length > 1 && (
+                  <VariationPicker
+                    schema={paintSchema}
+                    values={values}
+                    brandKit={brandKit}
+                    // Numbered, never named (D27), as on the fill page.
+                    options={looks.map((v, i) => ({ id: v.id, label: `Variation ${i + 1}` }))}
+                    selectedId={lookId}
+                    onSelect={onSelectLook}
+                  />
+                )}
+                {formFields.length > 0 && (
+                  <div className="sp-pub__fields">
+                    {formFields.map((field, i) => (
+                      <div key={field.id} className="sp-pub__field" data-span={spans[i]}>
+                        <DetailField
+                          field={field}
+                          value={values[field.fieldKey] ?? ""}
+                          onChange={(v) => onValueChange(field.fieldKey, v)}
+                          maxLength={maxLengthFor(field) ?? field.maxLength}
+                          error={errors[field.fieldKey]}
+                          edited={false}
+                          uploadSize="lg"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {narrow ? (
+                  footerLead && <div className="sp-pub__foot">{footerLead}</div>
+                ) : (
+                  <div className="sp-pub__foot">
+                    {footerLead}
+                    <div className="sp-pub__actions">{formActions}</div>
+                  </div>
+                )}
+              </form>
+            </section>
+          )}
         </div>
 
         <div className="sp-pub__side">
@@ -200,21 +205,23 @@ export function PublicFillView({
               </span>
             </div>
             <div className="sp-pub__stage">
-              <div className="sp-pub__art">
-                {/* Canvas boundary: the form beside it keeps working even if
-                    the preview can't render this template. */}
-                <ErrorBoundary
-                  level="canvas"
-                  context={{ templateId: template.id }}
-                  resetKeys={[template, values]}
-                  fallback={(retry) => (
+              {/* Canvas boundary: the form beside it keeps working even if
+                  the preview can't render this template. */}
+              <ErrorBoundary
+                level="canvas"
+                context={{ templateId: template.id }}
+                resetKeys={[template, values]}
+                fallback={(retry) => (
+                  <div className="ui-card sp-pub__failed">
                     <ErrorState
                       title="We couldn't display this template."
-                      detail="Your other templates are fine. Try again, and tell your admin about this one if it keeps happening."
+                      detail="Try again. If it keeps happening, tell whoever sent you this link."
                       onRetry={retry}
                     />
-                  )}
-                >
+                  </div>
+                )}
+              >
+                <div className="sp-pub__art">
                   <SchemaRenderer
                     ref={rendererRef}
                     schema={paintSchema}
@@ -225,8 +232,8 @@ export function PublicFillView({
                     variantId={variantId}
                     emptyFields="hideOptional"
                   />
-                </ErrorBoundary>
-              </div>
+                </div>
+              </ErrorBoundary>
             </div>
             {layoutWarning && (
               <p role="status" className="t-caption-m sp-pub__note">

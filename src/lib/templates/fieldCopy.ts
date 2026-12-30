@@ -10,23 +10,27 @@ export function labelInSentence(label: string): string {
   return /[A-Z]/.test(trimmed.slice(1)) ? trimmed : trimmed.toLowerCase();
 }
 
+/** A label that already says whose or which it is ("your logo", "the team
+ * photo") takes no article. */
+const NAMES_ITS_OWN = /^(?:your|our|my|the|an?)\s/i;
+
 /** The photo field's placeholder, written like the inputs' placeholders:
  * Add plus the label with its article ("Add a photo", "Add an image",
- * "Add a headshot"). A label that says whose it is needs none ("Add your
- * logo"). */
+ * "Add a headshot"), or without one ("Add your logo"). */
 export function addPhotoPlaceholder(label: string): string {
   const noun = labelInSentence(label);
-  if (/^(?:your|our|my|the|an?)\s/i.test(noun)) return `Add ${noun}`;
+  if (NAMES_ITS_OWN.test(noun)) return `Add ${noun}`;
   const article = /^[aeiou]/i.test(noun) ? "an" : "a";
   return `Add ${article} ${noun}`;
 }
 
 /** The error under a required field left empty when the person presses
  * Download. A photo says what to do with it ("Add a photo."); every other
- * field names itself ("Fill in the headline."). */
+ * field names itself ("Fill in the headline.", "Fill in your name."). */
 export function requiredError(field: { label: string; type: string }): string {
   if (field.type === "image") return `${addPhotoPlaceholder(field.label)}.`;
-  return `Fill in the ${labelInSentence(field.label)}.`;
+  const noun = labelInSentence(field.label);
+  return `Fill in ${NAMES_ITS_OWN.test(noun) ? noun : `the ${noun}`}.`;
 }
 
 /** The error under a value too long for its line at its smallest size (the

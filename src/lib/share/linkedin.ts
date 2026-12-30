@@ -64,8 +64,8 @@ export async function openLinkedInComposer(caption: string): Promise<PostHandoff
 }
 
 /** What the page says after a hand-off: what happened, then what is left
- * for the person to do. LinkedIn takes no file from here, so that always
- * ends in attaching the graphic. */
+ * for the person to do. LinkedIn takes no file from here, so it always ends
+ * in attaching the graphic. */
 export function postedMessage({
   opened,
   copied,
@@ -76,19 +76,17 @@ export function postedMessage({
   /** They have the file already. */
   downloaded: boolean;
 }): string {
-  if (!opened) {
-    const next = copied
-      ? "Your caption is copied. Open LinkedIn and paste it into a new post."
-      : caption.trim()
-        ? "Copy your caption, then open LinkedIn and paste it into a new post."
-        : "Open LinkedIn and start a new post.";
-    return `Your browser blocked the new tab. ${next}`;
+  const graphic = downloaded
+    ? "Attach the graphic from your downloads."
+    : "Download your graphic, then attach it to your post.";
+  if (opened) {
+    const pasted = copied ? " Your caption is copied too, in case it didn't carry across." : "";
+    return `LinkedIn is open in a new tab.${pasted} ${graphic}`;
   }
-  return [
-    "LinkedIn is open in a new tab.",
-    ...(copied ? ["Your caption is copied too, in case it didn't carry across."] : []),
-    downloaded
-      ? "Attach the graphic from your downloads."
-      : "Download your graphic, then attach it to your post.",
-  ].join(" ");
+  const next = copied
+    ? "Your caption is copied. Open LinkedIn and paste it into a new post."
+    : caption.trim()
+      ? "Copy your caption, then open LinkedIn and paste it into a new post."
+      : "Open LinkedIn and start a new post.";
+  return `Your browser blocked the new tab. ${next} ${graphic}`;
 }

@@ -20,5 +20,7 @@ describe("fieldCopy", () => {
   it("names the field a required error is about", () => {
     expect(requiredError({ label: "Headline", type: "text" })).toBe("Fill in the headline.");
     expect(requiredError({ label: "Photo", type: "image" })).toBe("Add a photo.");
+    expect(requiredError({ label: "Your name", type: "text" })).toBe("Fill in your name.");
+    expect(requiredError({ label: "Theme", type: "text" })).toBe("Fill in the theme.");
   });
 });

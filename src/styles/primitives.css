@@ -643,6 +643,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  /* What focusFirstInvalid leaves between the field and the edge of what
+     scrolls it. */
+  scroll-margin-block: var(--space-16);
 }
 /* The label row starts flush with the control's edge (CJ, 2026-12-12; the
    file drew it 2 in, 6101:642 and 6095:1260). */

@@ -741,6 +741,14 @@
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   pointer-events: none;
 }
+/* Where the graphic would be when it can't be drawn: a card as tall as the
+   message, which a wide graphic's shape has no room for. */
+.sp-pub__failed.ui-card {
+  flex: 1;
+  min-width: 0;
+  /* The message brings its own. */
+  padding: 0;
+}
 .sp-pub__note {
   margin: 0;
   color: var(--text-secondary);
@@ -753,8 +761,9 @@
   }
   /* The graphic gives way so the caption's card stays in view with it:
      what the window has left, less 32 at each end, the line over the
-     graphic and the card with the gap over it. Never shorter than 296,
-     which a 650 tall window still holds whole. */
+     graphic and the card with the gap over it. That never leaves it under
+     296, which a 650 tall window still holds whole. A wide graphic is
+     lower than that, as the column's width makes it. */
   .sp-pub {
     --_pub-window: 100vh;
     --_pub-caption: 0px;
@@ -784,8 +793,9 @@
     --_pub-text: calc(3 * 20px + 2 * var(--space-12));
   }
 }
-/* The caption's text beside the form, where a longer one scrolls; under
-   1024 it grows with what it holds. */
+/* The caption's text beside the form, where a longer one scrolls. Under
+   1024 it grows with what it holds, in a browser that has field-sizing; in
+   one that hasn't (Safari 18) it scrolls there too. */
 .sp-pub .sp-pub__caption.ui-input[data-size="multiline"] {
   field-sizing: fixed;
   height: var(--_pub-text);
@@ -851,7 +861,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-12);
   }
-  .sp-pub__steps > .sp-pub__step,
+  .sp-pub__steps[data-count] > .sp-pub__step,
   .sp-pub__steps[data-count] > .sp-pub__step:nth-last-child(-n + 2) {
     grid-column: span 1;
   }
@@ -882,8 +892,9 @@
   max-width: min(560px, calc(100vw - var(--space-32)));
 }
 /* The public link's status line by Download PNG (premium polish D19, CJ,
-   2026-11-25): Caption/M on text/secondary. It holds its trimmed line while
-   it has nothing to say, so the panel does not move when it speaks. */
+   2026-11-25): Caption/M on text/secondary. Over Download it holds its
+   trimmed line while it has nothing to say, so the button does not move
+   when it speaks. */
 .sp-fill__saved {
   margin: 0;
   min-height: 1cap;
