@@ -4,6 +4,7 @@
 // and re-hosts; everything that decides what the import becomes lives here.
 
 import {
+  aroundChildren,
   effectsOf,
   walk,
   type FigmaNode,
@@ -58,7 +59,8 @@ export interface FrameImport {
 /** Fields from the tree, coordinates relative to the node's own box.
  * Template mode walks the frame's CHILDREN (the frame itself is the
  * background); elements mode walks the node itself, so a single pasted text
- * layer is its own element. */
+ * layer is its own element. A frame or a pasted layer that is itself turned
+ * lands as it looks on the page, and what it holds turns with it. */
 export function importFrame(
   root: FigmaNode,
   mode: "template" | "elements" = "template",
@@ -69,8 +71,14 @@ export function importFrame(
   const taken = new Set<string>();
   const seenIds = new Set<string>();
   try {
-    const roots = mode === "elements" ? [root] : (root.children ?? []);
-    for (const child of roots) walk(child, frame, fields, warnings, taken, seenIds);
+    if (mode === "elements") {
+      walk(root, frame, fields, warnings, taken, seenIds);
+    } else {
+      const inside = aroundChildren(root);
+      for (const child of root.children ?? []) {
+        walk(child, frame, fields, warnings, taken, seenIds, inside);
+      }
+    }
   } catch (e) {
     logError("importFrame", e);
     warnings.push({

@@ -17,12 +17,15 @@
 // only to a stack it keeps.
 
 import {
+  aroundChildren,
   splitsForSize,
   transformOf,
+  turnOf,
   type FigmaNode,
   type ImportWarning,
   type SuggestedField,
 } from "./extract.ts";
+import { IDENTITY, type Matrix } from "./figmaVector.ts";
 
 /** One child of a proposed stack: a field by the Figma node it came from,
  * or a stack proposed before it. Mirrors ImportedGroupChild in
@@ -179,14 +182,15 @@ export function proposeStacks(
     return b ? { x: b.x - frame.x, y: b.y - frame.y, width: b.width, height: b.height } : null;
   };
 
-  const consider = (n: FigmaNode, parent: FigmaNode | undefined) => {
+  const consider = (n: FigmaNode, parent: FigmaNode | undefined, around: Matrix) => {
     if (!STACKABLE.has(n.type) || !visible(n)) return;
     if (n.layoutMode !== "HORIZONTAL" && n.layoutMode !== "VERTICAL") return;
     // Silent: not a row or column of layers a designer would call a stack.
     if (mode === "template" && n === root) return;
     if (fieldBySource.has(n.id)) return;
     if (n.primaryAxisAlignItems === "SPACE_BETWEEN") return;
-    if (rotated(n)) return;
+    // A stack lays its layers out upright.
+    if (rotated(n) || turnOf(around) !== undefined) return;
     const kids = flowKids(n);
     if (kids.length < 2) return;
     const box = relBox(n);
@@ -340,11 +344,12 @@ export function proposeStacks(
   };
 
   // Innermost first, so a frame can take a nested stack as one child.
-  const visit = (n: FigmaNode, parent: FigmaNode | undefined) => {
+  const visit = (n: FigmaNode, parent: FigmaNode | undefined, around: Matrix) => {
     if (!visible(n)) return;
-    for (const c of n.children ?? []) visit(c, n);
-    consider(n, parent);
+    const inside = aroundChildren(n, around);
+    for (const c of n.children ?? []) visit(c, n, inside);
+    consider(n, parent, around);
   };
-  visit(root, undefined);
+  visit(root, undefined, IDENTITY);
   return { groups, warnings };
 }
