@@ -55,7 +55,7 @@ export function DevOnboardingPage({ step }: { step?: string }) {
         kit: kit!,
       }),
       updateBrand: async () => kit!,
-      invite: async () => {},
+      invite: async () => "invited",
       listStarters: async () => starters ?? [],
       enter: async (_id, to) => navigate(to),
       leave: () => navigate({ name: "portal" }),

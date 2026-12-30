@@ -4,9 +4,10 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthState } from "@/lib/auth/AuthContext";
 import type { Company } from "@/lib/types";
-import type { Member } from "@/lib/stores/interfaces";
+import type { InviteDelivery, Member } from "@/lib/stores/interfaces";
 import {
   PeopleSection,
+  inviteSummary,
   memberInitials,
   parseInvites,
   peopleMeta,
@@ -36,7 +37,9 @@ const TEAM: Member[] = [
 
 const people = vi.hoisted(() => ({
   list: vi.fn(async () => [] as Member[]),
-  invite: vi.fn(async (_company: string, _address: string, _role: string): Promise<void> => {}),
+  invite: vi.fn(
+    async (_company: string, _address: string, _role: string): Promise<InviteDelivery> => "invited",
+  ),
   setRole: vi.fn(async () => undefined),
   remove: vi.fn(async () => undefined),
 }));
@@ -161,6 +164,7 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
   it("tries every address and keeps the ones that failed", async () => {
     people.invite.mockImplementation(async (_c: string, address: string) => {
       if (address === "b@acme.com") throw new Error("Already a member.");
+      return "invited";
     });
     renderSection();
     const field = (await screen.findByRole("textbox", {
@@ -174,7 +178,32 @@ describe("PeopleSection (PHASE-7 §9 D2, D8)", () => {
       ),
     ).toBeTruthy();
     expect(field.value).toBe("b@acme.com");
-    people.invite.mockImplementation(async () => {});
+    people.invite.mockImplementation(async () => "invited");
+  });
+
+  it("says when someone was added but no email went", async () => {
+    people.invite.mockResolvedValueOnce("unsent");
+    renderSection();
+    const field = await screen.findByRole("textbox", { name: "Emails to invite" });
+    await userEvent.type(field, "old@acme.com{Enter}");
+    expect(
+      await screen.findByText("old@acme.com was added, but the email didn't go."),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Invite sent/)).toBeNull();
+  });
+
+  it("sums up a mix of outcomes, a sentence each", () => {
+    expect(
+      inviteSummary([
+        { address: "a@x.com", delivery: "added" },
+        { address: "b@x.com", delivery: "invited" },
+        { address: "c@x.com", delivery: "member" },
+        { address: "d@x.com", delivery: "added" },
+      ]),
+    ).toBe(
+      "Invite sent to b@x.com. 2 people were added and emailed. c@x.com is already in this workspace.",
+    );
+    expect(inviteSummary([])).toBe("");
   });
 
   it("helpers", () => {

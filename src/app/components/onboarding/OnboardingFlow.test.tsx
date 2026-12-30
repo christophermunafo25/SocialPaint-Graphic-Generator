@@ -21,7 +21,7 @@ function fakeServices(overrides: Partial<OnboardingServices> = {}): OnboardingSe
       kit: { id: "k1", companyId: "c1", colors: [], typeStyles: [], guidelines: [] },
     })),
     updateBrand: vi.fn(),
-    invite: vi.fn(async () => {}),
+    invite: vi.fn(async () => "invited" as const),
     listStarters: vi.fn(async () => []),
     enter: vi.fn(async () => {}),
     leave: vi.fn(),
@@ -93,8 +93,10 @@ describe("OnboardingFlow", () => {
     const user = userEvent.setup();
     const invite = vi
       .fn()
-      .mockResolvedValueOnce(undefined)
-      .mockRejectedValueOnce(new Error("nope"));
+      .mockResolvedValueOnce("invited")
+      .mockRejectedValueOnce(new Error("nope"))
+      .mockResolvedValueOnce("unsent")
+      .mockResolvedValueOnce("member");
     const services = fakeServices({ invite });
     render(
       <OnboardingFlow
@@ -118,6 +120,11 @@ describe("OnboardingFlow", () => {
     expect(await screen.findByText(/That invite didn’t go/)).toBeTruthy();
     expect(screen.getByDisplayValue("sam@acme.example")).toBeTruthy();
     expect(screen.queryByDisplayValue("pat@acme.example")).toBeNull();
+    // Added with no email says so; sending the row again moves on.
+    await user.click(screen.getByRole("button", { name: "Send invites" }));
+    expect(await screen.findByText("They were added, but the email didn’t go.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Send invites" }));
+    await vi.waitFor(() => expect(heading()).toMatch(/^Your workspace is ready/));
   });
 
   it("starts the in-app path at Your team, with Cancel", async () => {

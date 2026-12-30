@@ -1,5 +1,5 @@
 import type { Role } from "../../types";
-import type { Member, PeopleStore } from "../interfaces";
+import type { InviteDelivery, Member, PeopleStore } from "../interfaces";
 import { supabase } from "./client";
 
 interface MemberRow {
@@ -25,13 +25,19 @@ export class SupabasePeopleStore implements PeopleStore {
     }));
   }
 
-  async invite(companyId: string, email: string, role: Role): Promise<void> {
+  async invite(companyId: string, email: string, role: Role): Promise<InviteDelivery> {
     const { data, error } = await supabase().functions.invoke("invite-member", {
       body: { companyId, email, role, redirectTo: window.location.origin },
     });
     if (error) throw new Error(`Invite failed: ${error.message}`);
-    const body = data as { error?: string };
+    const body = data as {
+      error?: string;
+      existing?: boolean;
+      delivery?: InviteDelivery;
+    } | null;
     if (body?.error) throw new Error(body.error);
+    // A function from before `delivery` emailed new accounts only.
+    return body?.delivery ?? (body?.existing ? "unsent" : "invited");
   }
 
   async setRole(companyId: string, userId: string, role: Role): Promise<void> {
