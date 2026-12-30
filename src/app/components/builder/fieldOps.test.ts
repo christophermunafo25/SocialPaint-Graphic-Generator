@@ -14,10 +14,12 @@ import {
   clearStyleClipboard,
   clipboardHasStyle,
   copyStyle,
+  copyToClipboard,
   fieldFromPalette,
   fixedPatch,
   isSvgSource,
   logoFieldFromAsset,
+  pasteFromClipboard,
   svgIntrinsicSize,
 } from "./fieldOps";
 import { renderedText } from "@/lib/render/layout";
@@ -210,6 +212,29 @@ describe("style clipboard", () => {
     clearStyleClipboard();
     expect(clipboardHasStyle()).toBe(false);
     expect(applyClipboardStyle(plain)).toEqual(plain);
+  });
+});
+
+describe("pasteFromClipboard", () => {
+  it("lands on whole pixels at a point, and keeps a line on the edge of its card", () => {
+    const rect = (x: number, y: number, width: number, height: number) =>
+      ({ label: "Box", type: "shape", shape: "rect", x, y, width, height }) as TemplateField;
+    const pasted = (...boxes: TemplateField[]) => {
+      copyToClipboard(boxes);
+      return pasteFromClipboard([], { x: 40.3, y: 60.2 }).map((f) => [f.x, f.y]);
+    };
+    expect(pasted(rect(100, 298.5, 300, 1.5), rect(120, 300, 260, 200))).toEqual([
+      [40, 60.5],
+      [60, 62],
+    ]);
+    // A card between two pixels is rounded, and the line on its edge goes along.
+    // The one inside keeps its fraction.
+    const inside = rect(140.5, 350.5, 100, 1.5);
+    expect(pasted(rect(100, 298.75, 300, 1.5), rect(120, 300.25, 260, 200), inside)).toEqual([
+      [40, 60.5],
+      [60, 62],
+      [80.5, 111.5],
+    ]);
   });
 });
 

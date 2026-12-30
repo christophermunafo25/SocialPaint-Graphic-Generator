@@ -14,6 +14,7 @@ import {
   type LayoutResult,
 } from "@/lib/render/layout";
 import { newId } from "@/lib/stores/local/db";
+import { keepLinesOnEdges, savedBox } from "@/lib/templates/rescale";
 import { deriveStackProps, memberExtents, type MemberExtents } from "@/lib/templates/stackShift";
 import { holdStill, STACK_FRAME_CLEARED, withPatch } from "@/lib/templates/stackSizing";
 
@@ -123,19 +124,15 @@ function freezeChildFields(
   fields: TemplateField[],
   layout: LayoutResult,
 ): TemplateField[] {
-  return fields.map((f) => {
+  const placed = fields.map((f) => {
     if (!group.children.includes(f.fieldKey)) return f;
     const rect = layout.fieldRects.get(f.id);
-    if (!rect) return f;
-    return {
-      ...f,
-      anchor: undefined,
-      x: Math.round(rect.x),
-      y: Math.round(rect.y),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
-    };
+    return rect ? { ...f, anchor: undefined, ...rect } : f;
   });
+  return keepLinesOnEdges(
+    placed,
+    placed.map((f, i) => (f === fields[i] ? f : { ...f, ...savedBox(fields[i], f) })),
+  );
 }
 
 /** Re-author a group's position so it self-places exactly where the layout

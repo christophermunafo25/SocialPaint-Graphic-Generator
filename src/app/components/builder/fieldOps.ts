@@ -16,6 +16,7 @@ import type {
 import { newId } from "@/lib/stores/local/db";
 import { suggestFieldKey } from "@/lib/caption";
 import { joinedEntries, joinedPlaceholder, joinerOf } from "@/lib/templates/joinedLine";
+import { keepLinesOnEdges, movedPlace } from "@/lib/templates/rescale";
 import { roleFace } from "@/lib/brand/fontRoles";
 import { iconTitle } from "@/lib/icons/lucide";
 import { MAX_SPAN } from "@/lib/render/imageRect";
@@ -478,7 +479,7 @@ export function pasteFromClipboard(
   const minY = Math.min(...clipboard.map((f) => f.y));
   let z = maxZ(existing);
   const accumulated = [...existing];
-  return clipboard.map((src) => {
+  const copies = clipboard.map((src) => {
     const label = uniqueLabel(src.label, accumulated);
     const fieldKey = suggestFieldKey(label, accumulated);
     const field: TemplateField = {
@@ -487,14 +488,16 @@ export function pasteFromClipboard(
       label,
       fieldKey,
       ...(src.entries ? { entries: freshEntryKeys(src.entries, accumulated, fieldKey) } : {}),
-      x: at ? Math.round(at.x + (src.x - minX)) : src.x + offset,
-      y: at ? Math.round(at.y + (src.y - minY)) : src.y + offset,
+      ...(at
+        ? movedPlace(src, at.x - minX, at.y - minY)
+        : { x: src.x + offset, y: src.y + offset }),
       zIndex: ++z,
       sourceNodeId: undefined, // a pasted copy is not backed by the Figma node
     };
     accumulated.push(field);
     return field;
   });
+  return keepLinesOnEdges(clipboard, copies);
 }
 
 /** Duplicate in place (⌘D): copy + paste in one step without touching the

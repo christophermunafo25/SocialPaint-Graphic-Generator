@@ -216,6 +216,40 @@ describe("ungroup", () => {
     expect(after.fieldRects.get(fb.id)!.y).toBe(354);
   });
 
+  it("keeps the thickness and the place of a line that has a fraction", () => {
+    const rect = (fieldKey: string, height: number) =>
+      mkField({ fieldKey, type: "shape", shape: "rect", width: 200.5, height });
+    const fields = [rect("card", 80.4), rect("line", 1.5), rect("next", 80.4)];
+    const g: LayoutGroup = {
+      id: "g",
+      name: "G",
+      direction: "vertical",
+      gap: 24,
+      anchor: "start",
+      align: "start",
+      x: 200,
+      y: 300,
+      crossSize: 400,
+      children: ["card", "line", "next"],
+    };
+    const freed = (gap: number) => {
+      const stack = { ...g, gap };
+      const { fields: out } = ungroup(stack, fields, [stack], layoutOf(fields, [stack]));
+      return out.map((f) => [f.x, f.y, f.width, f.height]);
+    };
+    expect(freed(24)).toEqual([
+      [200, 300, 201, 80],
+      [200, 404.4, 201, 1.5],
+      [200, 430, 201, 80],
+    ]);
+    // With no gap it was on the edge of the card, which ends at 380 now.
+    expect(freed(0)).toEqual([
+      [200, 300, 201, 80],
+      [200, 380, 201, 1.5],
+      [200, 382, 201, 80],
+    ]);
+  });
+
   it("promotes a nested group and re-anchors it in place", () => {
     const a = mkField({ fieldKey: "a", placeholder: "aa" });
     const b = mkField({ fieldKey: "b", placeholder: "bb" });

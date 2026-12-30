@@ -6,6 +6,7 @@ import type {
   TemplateVariant,
 } from "../types";
 import { scaleEffects } from "../render/effects";
+import { isFineLine, isThinSide, keepsFraction } from "../render/thinRect";
 import { syncFills } from "./stackSizing";
 
 /** One field the rescale could not scale per-axis. The field still landed —
@@ -27,6 +28,99 @@ export interface RescaleWarning {
 export const roundPx = (v: number): number => Math.round(v);
 export const roundTracking = (v: number): number => Math.round(v * 100) / 100;
 export const roundFont = (v: number): number => Math.max(1, Math.round(v));
+
+/** A box's new size as it is saved: whole pixels, except that a line's
+ * thickness that has a fraction keeps two decimals, as a stroke does, and is
+ * never scaled under a pixel. A line is a thin rect (thinRect). */
+export function savedSize(
+  f: TemplateField,
+  now: { width: number; height: number },
+): { width: number; height: number } {
+  const side = (was: number, px: number) =>
+    keepsFraction(f, was) && isThinSide(f, px)
+      ? Math.max(Math.min(was, 1), roundTracking(px))
+      : roundPx(px);
+  return { width: side(f.width, now.width), height: side(f.height, now.height) };
+}
+
+/** A box's new place and size as they are saved. A line that comes out with a
+ * fraction to keep (isFineLine) keeps two decimals of its place too: from Figma
+ * it is often flush with the edge of a card, and so half a pixel off a whole
+ * one. */
+export function savedBox(
+  f: TemplateField,
+  now: { x: number; y: number; width: number; height: number },
+): { x: number; y: number; width: number; height: number } {
+  const size = savedSize(f, now);
+  const place = isFineLine(f, size) ? roundTracking : roundPx;
+  return { x: place(now.x), y: place(now.y), ...size };
+}
+
+/** Where a move by (dx, dy) leaves a box. Such a line goes by whole pixels, as
+ * the boxes on whole pixels around it do. */
+export const movedPlace = (f: TemplateField, dx: number, dy: number): { x: number; y: number } =>
+  isFineLine(f)
+    ? { x: roundTracking(f.x + Math.round(dx)), y: roundTracking(f.y + Math.round(dy)) }
+    : { x: roundPx(f.x + dx), y: roundPx(f.y + dy) };
+
+/** Two edges this close are one: an import keeps two decimals of each, and a
+ * larger canvas scales what that leaves between them. */
+const SAME_EDGE_PX = 0.05;
+
+/** Where a box starts and ends along an axis, whatever its anchor mode. */
+function edgesOf(f: TemplateField, axis: "x" | "y"): [number, number] {
+  const size = axis === "x" ? f.width : f.height;
+  const from = f.anchor === "center" ? f[axis] - size / 2 : f[axis];
+  return [from, from + size];
+}
+
+/** How far each edge of `b` is past each edge of `a`, along an axis. */
+const edgesApart = (a: TemplateField, b: TemplateField, axis: "x" | "y"): number[] =>
+  edgesOf(b, axis).flatMap((to) => edgesOf(a, axis).map((from) => to - from));
+
+/** `saved`, the boxes of `was` as a move or a resize saves them, with each line
+ * that had a fraction back on the edge it was on. The card's place and size and
+ * the line's step are each rounded, which left a gap or an overlap of up to
+ * 1.5px.
+ *
+ * `now` is where they went before that, for boxes that didn't all go alike: a
+ * line that was moved off its edge stays off it. A box that is the same one in
+ * `was` and `saved` stayed where it was, and one that is turned in either has
+ * its edges elsewhere. */
+export function keepLinesOnEdges(
+  was: TemplateField[],
+  saved: TemplateField[],
+  now: TemplateField[] = was,
+): TemplateField[] {
+  const turned = (i: number) => Boolean(was[i].rotation || saved[i].rotation);
+  return saved.map((line, i) => {
+    if (line === was[i] || turned(i) || !isFineLine(was[i])) return line;
+    const place = (axis: "x" | "y"): number => {
+      const across = axis === "x" ? "y" : "x";
+      const [from, to] = edgesOf(now[i], across);
+      for (const [j, card] of saved.entries()) {
+        if (card === was[j] || turned(j) || isFineLine(was[j])) continue;
+        const [start, end] = edgesOf(now[j], across);
+        if (from > end + SAME_EDGE_PX || start > to + SAME_EDGE_PX) continue;
+        const headed = edgesApart(now[i], now[j], axis);
+        const met = edgesApart(was[i], was[j], axis).findIndex(
+          (by, k) => Math.abs(by) < SAME_EDGE_PX && Math.abs(headed[k]) < SAME_EDGE_PX,
+        );
+        if (met >= 0) return roundTracking(line[axis] + edgesApart(line, card, axis)[met]);
+      }
+      return line[axis];
+    };
+    return { ...line, x: place("x"), y: place("y") };
+  });
+}
+
+/** The fields of `was`, put where `now` has them, as they are saved. */
+export const savedFields = (was: TemplateField[], now: TemplateField[]): TemplateField[] =>
+  keepLinesOnEdges(
+    was,
+    now.map((f, i) => ({ ...f, ...savedBox(was[i], f) })),
+    now,
+  );
 
 /** A stack's frame lengths from the auto layout panel, scaled with the
  * canvas: the line gap runs across the stack, a fixed length along it, and
@@ -123,7 +217,7 @@ export function rescaleTemplate(
   const u = Math.min(sx, sy);
   const warnings: RescaleWarning[] = [];
 
-  const fields = draft.fields.map((f): TemplateField => {
+  const now = draft.fields.map((f): TemplateField => {
     const reason = uniformOnlyReason(f);
     // Only worth saying when the scale actually IS non-uniform.
     if (reason && sx !== sy) {
@@ -143,13 +237,14 @@ export function rescaleTemplate(
     const fy = reason ? u : sy;
     return {
       ...f,
-      x: roundPx(f.x * sx),
-      y: roundPx(f.y * sy),
-      width: roundPx(f.width * fx),
-      height: roundPx(f.height * fy),
+      x: f.x * sx,
+      y: f.y * sy,
+      width: f.width * fx,
+      height: f.height * fy,
       ...scaleFieldType(f, u),
     };
   });
+  const fields = savedFields(draft.fields, now);
 
   // gap runs along the stack's main axis and crossSize across it, so each
   // takes the factor of the axis it actually measures.

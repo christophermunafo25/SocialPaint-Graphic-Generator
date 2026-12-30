@@ -229,6 +229,174 @@ describe("grain on the builder's canvas", () => {
   });
 });
 
+// A line is a thin rect: 1.5px from Figma, often, and a drag must leave it so.
+describe("a line on the builder's canvas", () => {
+  const INK = DEFAULT_FILL_HEX;
+  const line = (over: Partial<TemplateField> = {}): TemplateField => ({
+    ...box({ type: "shape", shape: "rect", width: 300, height: 1.5, cornerRadius: undefined }),
+    colorHex: INK,
+    ...over,
+  });
+  const upright = { width: 1.5, height: 300 };
+  const card = line({ id: "card", fieldKey: "card", x: 500, y: 300, width: 200, height: 200 });
+
+  /** Every place a selected box can be pulled by, as the cursor it shows. */
+  const pulls = (within: Element) =>
+    [...within.querySelectorAll<HTMLElement>("div")]
+      .map((el) => el.style.cursor)
+      .filter((cursor) => cursor.endsWith("-resize"));
+
+  /** The handle this far along the box and down it. */
+  const handle = (within: Element, left: string, top: string) =>
+    [...within.querySelectorAll<HTMLElement>("div")].find(
+      ({ style }) => style.left === left && style.top === top && style.width === "14px",
+    )!;
+
+  /** Pull something this far, in canvas px. */
+  const pull = (from: HTMLElement, x: number, y: number, keys: { shiftKey?: boolean } = {}) => {
+    const at = { pointerId: 1, button: 0, ...keys };
+    act(() => {
+      fireEvent.pointerDown(from, { ...at, clientX: 0, clientY: 0 });
+      const moved = { ...at, clientX: x * UNSEEN_SCALE, clientY: y * UNSEEN_SCALE };
+      fireEvent.pointerMove(window, moved);
+      fireEvent.pointerUp(window, moved);
+    });
+  };
+  const sizes = (fields: Array<Partial<TemplateField>>) => fields.map((f) => [f.width, f.height]);
+
+  it("is drawn as the export draws it", () => {
+    const { element } = canvas([line()]);
+    const { container } = render(
+      <FieldBox
+        field={line()}
+        value={undefined}
+        brandKit={null}
+        rect={{ x: 80, y: 80, width: 300, height: 1.5 }}
+      />,
+    );
+    const drawn = element("el").querySelector("[data-field-content] svg")!;
+    expect(drawn.outerHTML).toBe(container.querySelector("svg")!.outerHTML);
+  });
+
+  // Its corners lie on one another: a pull on one also changed the thickness.
+  it.each<[string, Partial<TemplateField>, string]>([
+    ["1.5px", {}, "ew-resize"],
+    ["whole", { height: 3 }, "ew-resize"],
+    ["upright", upright, "ns-resize"],
+  ])("is pulled by its two ends alone: %s", (_case, over, cursor) => {
+    const { element } = canvas([line(over)], { selectedIds: ["el"] });
+    expect(new Set(pulls(element("el")))).toEqual(new Set([cursor]));
+  });
+
+  it.each([
+    ["a card", 200],
+    ["a dot", 2],
+  ])("leaves %s its corners and its edges", (_case, side) => {
+    const { element } = canvas([{ ...card, width: side, height: side }], {
+      selectedIds: ["card"],
+    });
+    expect(new Set(pulls(element("card"))).size).toBe(4);
+  });
+
+  it("keeps its thickness while an end is pulled, and says so", () => {
+    const onChange = vi.fn();
+    const { element } = canvas([line()], { selectedIds: ["el"], onChange });
+    expect(element("el").querySelector("[data-size-pill]")!.textContent).toBe("300 × 1.5");
+    pull(handle(element("el"), "100%", "50%"), 100.4, 8);
+    expect(sizes(onChange.mock.calls[0][0])).toEqual([[400, 1.5]]);
+  });
+
+  it.each([
+    [1.5, 1.35],
+    [2, 2],
+  ])("gets shorter with Shift, and no thinner than 1px: %d px", (height, thickness) => {
+    const onChange = vi.fn();
+    const { element } = canvas([line({ height })], { selectedIds: ["el"], onChange });
+    pull(handle(element("el"), "100%", "50%"), -30, 0, { shiftKey: true });
+    pull(handle(element("el"), "100%", "50%"), -280, 0, { shiftKey: true });
+    expect(onChange.mock.calls.map(([fields]) => sizes(fields)[0])).toEqual([
+      [270, thickness],
+      [20, 1],
+    ]);
+  });
+
+  // From Figma a line sits wherever its path puts it, often half a pixel off
+  // a whole place, and flush with the edge of a card.
+  describe("keeps the fraction of its place", () => {
+    const FLUSH = { x: 100, y: 298.5 };
+    /** What a drag of a line and what is selected with it saves of its place. */
+    const moved = (x: number, y: number, others: TemplateField[] = [], over = {}) => {
+      const onMoveSelection = vi.fn();
+      const { element } = canvas([line({ ...FLUSH, ...over }), ...others, card], {
+        selectedIds: ["el", ...others.map((f) => f.id)],
+        onMoveSelection,
+      });
+      pull(element("el"), x, y);
+      const [{ fields }] = onMoveSelection.mock.calls[0];
+      return [fields[0].x, fields[0].y];
+    };
+
+    it("when it is moved: it goes whole pixels", () => {
+      expect(moved(40.3, 60.4)).toEqual([140, 358.5]);
+      expect(moved(0, -40.4, [], { anchor: "center", y: 299.25 })).toEqual([100, 259.25]);
+    });
+
+    it("when it is slanted, whatever its thickness", () => {
+      const slanted = { x: 250.53, y: 299.47, height: 2, rotation: 45, anchor: "center" } as const;
+      expect(moved(40.3, 60.4, [], slanted)).toEqual([290.53, 359.47]);
+    });
+
+    it("unless a guide stops it, at either edge", () => {
+      // The card's lower edge is at 500, and the canvas's middle at 540.
+      expect(moved(0, 201.2)).toEqual([100, 500]);
+      expect(moved(0, 198.6, [], { y: 300 })).toEqual([100, 498.5]);
+    });
+
+    it("and goes as far as what is moved with it, guide or no guide", () => {
+      const under = line({ id: "under", fieldKey: "under", x: 100, y: 300, height: 100 });
+      // Its upper edge stops on the canvas's: 298.5 up. The box under it is
+      // saved at 1.5 rounded, 2, and the line stays on that.
+      expect(moved(0, -298, [under])).toEqual([100, 0.5]);
+    });
+
+    it("when its end is pulled, level or upright", () => {
+      const onChange = vi.fn();
+      const ends = (over: Partial<TemplateField>, x: number, y: number) => {
+        const { element } = canvas([line(over)], { selectedIds: ["el"], onChange });
+        pull(handle(element("el"), "100%", "50%"), x, y);
+        const [f] = onChange.mock.lastCall![0];
+        return [f.x, f.y, f.width, f.height];
+      };
+      expect(ends(FLUSH, 40.4, 0)).toEqual([100, 298.5, 340, 1.5]);
+      // Turned a quarter, 299.25 across, from 150 to 450 down: to 490.
+      const turned = { x: 149.25, y: 299.25, rotation: 90 };
+      expect(ends(turned, 0, 40.4)).toEqual([129.25, 319.25, 340, 1.5]);
+    });
+  });
+
+  // It did: a selection with a line in it grew 8 times larger at a touch.
+  it("doesn't hold back the selection it is in", () => {
+    const onTransformSelection = vi.fn();
+    const { artboard } = canvas([line({ y: 300 }), card], {
+      selectedIds: ["el", "card"],
+      onTransformSelection,
+    });
+    const frame = [...artboard.children].find((el) => (el as HTMLElement).style.zIndex === "9997")!;
+    pull(handle(frame, "100%", "100%"), -62, -20);
+    pull(handle(frame, "100%", "100%"), -310, -100);
+    expect(onTransformSelection.mock.calls.map(([{ fields }]) => sizes(fields))).toEqual([
+      [
+        [270, expect.closeTo(1.35)],
+        [180, 180],
+      ],
+      [
+        [150, 1], // no thinner than that
+        [100, 100],
+      ],
+    ]);
+  });
+});
+
 describe("editing a text in place", () => {
   const size = (width: number, height: number) => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);

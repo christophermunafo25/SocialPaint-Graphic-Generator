@@ -93,6 +93,56 @@ const commit = async (input: HTMLElement, value: string) => {
   await userEvent.type(input, `${value}{Enter}`);
 };
 
+// A line is a thin rect, and one from Figma is often 1.5px.
+describe("a line's thickness", () => {
+  const size = (name: string) => screen.getByRole("textbox", { name });
+
+  it("shows its decimals and takes them", async () => {
+    const { patches } = setup(shape({ width: 300, height: 1.5 }));
+    expect(size("Height")).toHaveProperty("value", "1.5");
+    expect(size("Width")).toHaveProperty("value", "300");
+    await commit(size("Height"), "2.25");
+    await commit(size("Height"), "0.4");
+    expect(patches).toEqual([{ height: 2.25 }, { height: 1 }]);
+  });
+
+  it("takes them on a rectangle that is thicker still, and rounds a card's sides", async () => {
+    const { patches } = setup(shape({ width: 300, height: 8 }));
+    await commit(size("Height"), "1.5");
+    await commit(size("Height"), "40.4");
+    await commit(size("Width"), "120.6");
+    expect(patches).toEqual([{ height: 1.5 }, { height: 40 }, { width: 121 }]);
+  });
+
+  it("follows the length with its decimals when the two are linked", async () => {
+    const { patches } = setup(shape({ width: 300, height: 1.5 }));
+    await userEvent.click(screen.getByRole("button", { name: "Keep the proportions" }));
+    await commit(size("Width"), "350");
+    expect(patches).toEqual([{ width: 350, height: 1.75 }]);
+  });
+
+  it("brings the decimals of its place with it", async () => {
+    const { patches } = setup(shape({ x: 100, y: 298.5, width: 300, height: 1.5 }));
+    expect(size("Y position")).toHaveProperty("value", "298.5");
+    await commit(size("Y position"), "310.25");
+    await userEvent.click(screen.getByRole("button", { name: "Align bottom edge of canvas" }));
+    expect(patches).toEqual([{ y: 310.25 }, { y: 1078.5 }]);
+  });
+
+  it("leaves the place of everything else in whole pixels", async () => {
+    const { patches } = setup(shape({ x: 100, y: 298.5, width: 300, height: 41.5 }));
+    expect(size("Y position")).toHaveProperty("value", "299");
+    await userEvent.click(screen.getByRole("button", { name: "Align bottom edge of canvas" }));
+    expect(patches).toEqual([{ y: 1039 }]);
+  });
+
+  it("is for rectangles alone", async () => {
+    const { patches } = setup(shape({ shape: "ellipse", width: 40, height: 8 }));
+    await commit(size("Height"), "1.6");
+    expect(patches).toEqual([{ height: 2 }]);
+  });
+});
+
 describe("a pill's outline", () => {
   it("is offered once the text has a plate", () => {
     setup(field({}));
