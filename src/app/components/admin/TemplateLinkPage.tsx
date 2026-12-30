@@ -621,7 +621,7 @@ function LinkEditor({
                 value={draft.name}
                 onChange={(e) => set("name", e.target.value)}
                 maxLength={80}
-                placeholder="Speaker confirmation email"
+                placeholder="Monthly newsletter"
               />
             </Field>
             <Field label="Heading" optional>
@@ -683,11 +683,11 @@ function LinkEditor({
               </div>
             )}
             <div className="sp-linkpage__toggle">
-              <span className="t-body-m">Visitors can add their own photo</span>
+              <span className="t-body-m">Visitors can add their own images</span>
               <Switch
                 checked={draft.allowUploads}
                 onChange={(next) => set("allowUploads", next)}
-                ariaLabel="Visitors can add their own photo"
+                ariaLabel="Visitors can add their own images"
               />
             </div>
           </section>

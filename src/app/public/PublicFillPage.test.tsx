@@ -62,7 +62,7 @@ vi.mock("@/app/components/ImageCropper", () => ({
   ),
 }));
 
-const { fetchPublicTemplate, recordPublicDownload, recordPublicShare } =
+const { fetchPublicTemplate, PublicLinkError, recordPublicDownload, recordPublicShare } =
   await import("@/lib/publicLink/client");
 const { PublicFillPage } = await import("./PublicFillPage");
 
@@ -248,8 +248,9 @@ describe("PublicFillPage", () => {
     await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
     expect(captionCard()).toBeNull();
     // How it works promises no caption either.
-    expect(screen.getByText("LinkedIn opens in a new tab.")).toBeTruthy();
-    expect(screen.queryByText(/your caption is copied/)).toBeNull();
+    const how = screen.getByRole("region", { name: "How it works" });
+    expect(within(how).getAllByRole("listitem")).toHaveLength(4);
+    expect(how.textContent).not.toMatch(/caption/i);
     expect(screen.queryByRole("button", { name: "Post to LinkedIn" })).toBeNull();
     await userEvent.click(downloadButton());
     const post = await screen.findByRole("button", { name: "Post to LinkedIn" });
@@ -375,7 +376,9 @@ describe("PublicFillPage", () => {
       await advance(0);
     };
     const toast = () => {
-      const el = screen.queryByText(/Graphic downloaded/)?.closest(".ui-toast");
+      const el = screen
+        .queryByText("Graphic downloaded. It's in your downloads folder.")
+        ?.closest(".ui-toast");
       if (!el) return "gone";
       return el.hasAttribute("data-leaving") ? "leaving" : "up";
     };
@@ -552,14 +555,13 @@ describe("PublicFillPage", () => {
       within(screen.getByRole("region", { name: "How it works" }))
         .getAllByRole("listitem")
         .map((li) => li.querySelector(".sp-pub__steptitle")?.textContent);
-    expect(within(how).getByRole("list").getAttribute("data-count")).toBe("6");
+    expect(within(how).getByRole("list").getAttribute("data-count")).toBe("5");
     expect(titles()).toEqual([
       "Add a photo",
-      "Fill in your details",
+      "Fill in the details",
       "Download your graphic",
-      "Post to LinkedIn",
-      "Tag Acme Studios",
-      "Attach your graphic",
+      "Copy the caption",
+      "Share your graphic",
     ]);
     unmount();
     // Uploads off: the link asks for no photo, so no step does.
@@ -567,11 +569,33 @@ describe("PublicFillPage", () => {
     render(<PublicFillPage token="tok2" />);
     await screen.findByRole("region", { name: "How it works" });
     expect(titles()).toEqual([
-      "Fill in your details",
+      "Fill in the details",
       "Download your graphic",
-      "Post to LinkedIn",
-      "Attach your graphic",
+      "Copy the caption",
+      "Share your graphic",
     ]);
+  });
+
+  it("reads the same for any graphic: only the button that opens LinkedIn names it (D50)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ workspace: { name: "Acme Studios", logo: null } }),
+    );
+    render(<PublicFillPage token="tok" />);
+    expect(await screen.findByText("Fill in the form, then download your graphic.")).toBeTruthy();
+    const words = document.querySelector(".sp-pub")?.textContent ?? "";
+    expect(words).not.toMatch(/speaker|attend|event|your details|reshare/i);
+    expect(words.match(/LinkedIn/g)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Post to LinkedIn" })).toBeTruthy();
+  });
+
+  it("says why a link might not open without guessing what it was for", async () => {
+    vi.mocked(fetchPublicTemplate).mockRejectedValue(new PublicLinkError("unavailable"));
+    render(<PublicFillPage token="tok" />);
+    expect(
+      await screen.findByRole("heading", { name: "This link isn't working anymore." }),
+    ).toBeTruthy();
+    expect(screen.getByText(/^Links can expire or get switched off\. /)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
   it("asks nobody to fill in a form that has nothing to fill", async () => {
@@ -579,9 +603,7 @@ describe("PublicFillPage", () => {
       payload({ template: { ...TEMPLATE, fields: [] } }),
     );
     render(<PublicFillPage token="tok" />);
-    expect(
-      await screen.findByText("Download your graphic, then post it to LinkedIn."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Your graphic is ready to download.")).toBeTruthy();
     expect(screen.queryByText(/Fill in/)).toBeNull();
     expect(
       within(screen.getByRole("region", { name: "How it works" })).getAllByRole("listitem"),

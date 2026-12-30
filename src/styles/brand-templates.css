@@ -523,9 +523,9 @@
   background: var(--plate-light);
 }
 
-/* How it works: a card a step, three across and 16 apart. Four steps sit
-   two and two, and the last two of five share their row, so no row ends
-   in a gap. */
+/* How it works: a card a step, three across and 16 apart. Two and four
+   steps sit two across, and the last two of five share their row, so no
+   row ends in a gap. */
 .sp-pub__how {
   display: flex;
   flex-direction: column;
@@ -552,6 +552,7 @@
   background: var(--surface-card);
   box-shadow: var(--elevation-card);
 }
+.sp-pub__steps[data-count="2"] > .sp-pub__step,
 .sp-pub__steps[data-count="4"] > .sp-pub__step,
 .sp-pub__steps[data-count="5"] > .sp-pub__step:nth-last-child(-n + 2) {
   grid-column: span 3;

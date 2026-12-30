@@ -66,9 +66,9 @@ type ToastKind = "downloaded" | "shared" | "error" | "linkedin" | "popup-blocked
 /** Today's export messages, on the Toast primitive. A hand-off to LinkedIn
  * writes its own (`postedMessage`). */
 const TOAST_COPY = {
-  downloaded: "Graphic downloaded. It's in your downloads folder, ready to post.",
+  downloaded: "Graphic downloaded. It's in your downloads folder.",
   shared: "Graphic shared. Sent through your device's share sheet.",
-  error: "Couldn't export the graphic. Try again. If it keeps failing, re-upload the photo.",
+  error: "Couldn't export the graphic. Try again. If it keeps failing, upload any images again.",
 };
 
 /** How long each stays up. After a hand-off to LinkedIn there is the most
