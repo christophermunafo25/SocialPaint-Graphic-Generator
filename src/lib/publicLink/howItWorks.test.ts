@@ -15,62 +15,55 @@ const field = (label: string, type: TemplateField["type"] = "text"): TemplateFie
 const ids = (steps: ReturnType<typeof howItWorks>) => steps.map((s) => s.id);
 
 describe("howItWorks", () => {
-  it("lists six steps for a photo, text and a caption on a workspace's link", () => {
+  it("lists five steps for a photo, text and a caption", () => {
     const steps = howItWorks({
       fields: [field("Speaker headshot", "image"), field("Full name"), field("Company")],
-      workspaceName: "Louisville AI Week",
       hasCaption: true,
     });
-    expect(ids(steps)).toEqual(["photo", "details", "download", "post", "tag", "attach"]);
+    expect(ids(steps)).toEqual(["photo", "details", "download", "caption", "share"]);
     // The photo step says what the field's own prompt says.
     expect(steps[0].title).toBe("Add a speaker headshot");
-    expect(steps[3].detail).toBe("LinkedIn opens and your caption is copied.");
-    expect(steps[4]).toEqual({
-      id: "tag",
-      title: "Tag Louisville AI Week",
-      detail: "Type @Louisville AI Week in your post so they can reshare it.",
-    });
   });
 
   it("asks for images together when there are several", () => {
     const [photo] = howItWorks({
       fields: [field("Your logo", "image"), field("Partner logo", "image"), field("Headline")],
-      workspaceName: null,
       hasCaption: true,
     });
     expect(photo.title).toBe("Add your images");
   });
 
   it("leaves out what the link doesn't ask for", () => {
-    const textOnly = howItWorks({
-      fields: [field("Headline")],
-      workspaceName: "Acme Studios",
-      hasCaption: true,
-    });
-    expect(ids(textOnly)).toEqual(["details", "download", "post", "tag", "attach"]);
-    const photoOnly = howItWorks({
-      fields: [field("Photo", "image")],
-      workspaceName: "Acme Studios",
-      hasCaption: true,
-    });
-    expect(ids(photoOnly)).toEqual(["photo", "download", "post", "tag", "attach"]);
-    // A link that doesn't say whose it is has nobody to tag.
-    for (const workspaceName of [null, "  "]) {
-      expect(ids(howItWorks({ fields: [], workspaceName, hasCaption: true }))).toEqual([
-        "download",
-        "post",
-        "attach",
-      ]);
-    }
+    const textOnly = howItWorks({ fields: [field("Headline")], hasCaption: true });
+    expect(ids(textOnly)).toEqual(["details", "download", "caption", "share"]);
+    const photoOnly = howItWorks({ fields: [field("Photo", "image")], hasCaption: true });
+    expect(ids(photoOnly)).toEqual(["photo", "download", "caption", "share"]);
+    expect(ids(howItWorks({ fields: [], hasCaption: true }))).toEqual([
+      "download",
+      "caption",
+      "share",
+    ]);
   });
 
-  it("claims no copied caption for a template without one", () => {
-    const steps = howItWorks({
-      fields: [field("Headline")],
-      workspaceName: null,
-      hasCaption: false,
-    });
-    expect(steps.find((s) => s.id === "post")?.detail).toBe("LinkedIn opens in a new tab.");
+  it("never mentions a caption for a template without one", () => {
+    const steps = howItWorks({ fields: [field("Headline")], hasCaption: false });
+    expect(ids(steps)).toEqual(["details", "download", "share"]);
     expect(steps.some((s) => /caption/i.test(s.title + s.detail))).toBe(false);
+  });
+
+  it("says the same for any graphic: nothing about who, what or which network (D50)", () => {
+    // One photo takes its field's own name, so two photos leave only the
+    // product's words.
+    for (const hasCaption of [true, false]) {
+      const words = howItWorks({
+        fields: [field("Logo", "image"), field("Photo", "image"), field("Headline")],
+        hasCaption,
+      })
+        .flatMap((s) => [s.title, s.detail])
+        .join(" ");
+      expect(words).not.toMatch(
+        /speaker|speaking|attend|event|guest|your (details|name|headshot|role)|linkedin|instagram|reshare|\btag\b|@/i,
+      );
+    }
   });
 });
