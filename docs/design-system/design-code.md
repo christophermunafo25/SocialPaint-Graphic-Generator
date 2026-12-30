@@ -92,7 +92,7 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Touch controls | Touch density at 44 with values at 16, Button L | Built in L13 below 1024 or on a coarse pointer | Closed (L13) |
 | Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Built in L13; the public link page is one column with the Action bar (D48) | Closed (L13) |
 | Phone editor | Quick edit | `QuickEdit` below 1024 | Closed (L13) |
-| Public link page | The `/l/:token` screens and the Device preview draw the Fill panel beside a Post preview; Upload field has one size | The layout of the Louisville AI Week speaker generator (D48): How it works, the form on a Card, the live preview and the caption's Card. Upload field gains Large | Figma (D48) |
+| Public link page | The `/l/:token` screens and the Device preview draw the Fill panel beside a Post preview; Upload field has one size | The layout of the Louisville AI Week speaker generator (D48, D52): How it works, the form on a Card and the caption's Card under it, beside the live preview. Upload field gains Large | Figma (D48) |
 
 ## 5. Checks
 
