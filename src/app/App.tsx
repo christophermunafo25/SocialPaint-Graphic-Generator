@@ -5,7 +5,7 @@ import { ProfileProvider } from "@/lib/account/ProfileContext";
 import { stores } from "@/lib/stores";
 import { AuthPage } from "./components/auth/AuthPage";
 import { ConnectAppPage } from "./components/auth/ConnectAppPage";
-import { useRecovering } from "@/lib/auth/recovery";
+import { useNeedsPassword, useRecovering } from "@/lib/auth/recovery";
 import { BrandProvider, useBrand } from "@/lib/brand/BrandContext";
 import { ColorSchemeProvider } from "@/lib/colorScheme";
 import {
@@ -177,6 +177,7 @@ function Screen() {
   const { route } = useRouter();
   const canvaReturn = useCanvaOAuthReturn(company?.id);
   const recovering = useRecovering();
+  const needsPassword = useNeedsPassword(user?.id ?? null);
 
   // The dev sheet needs no account or workspace, so it renders before any
   // of the gates below.
@@ -241,9 +242,11 @@ function Screen() {
 
   // Real auth: no session → sign in / sign up. A password reset in progress
   // has a session (the link signs them in), so the gate stays on New
-  // password until it's saved (recovery.ts, PHASE-8B §9 D5).
-  if (backend === "supabase" && (!user || recovering)) {
-    return <AuthPage initialView={recovering ? "setPassword" : "signin"} />;
+  // password until it's saved (recovery.ts, PHASE-8B §9 D5). An invite link
+  // does the same for someone who has never had one.
+  if (backend === "supabase" && (!user || recovering || needsPassword)) {
+    const view = recovering ? "setPassword" : needsPassword ? "choosePassword" : "signin";
+    return <AuthPage key={view} initialView={view} />;
   }
 
   // Same rule for the brand kit: don't render brand-aware screens against a

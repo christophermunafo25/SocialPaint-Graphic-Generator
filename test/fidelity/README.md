@@ -45,7 +45,7 @@ Images and fonts are referenced by root-relative URLs (`/test/fidelity/fixtures/
 
 - figma: `node scripts/fidelity/goldens.mjs fetch <name>` (needs `FIGMA_TOKEN`). `goldens.mjs asset <name> <nodeId> <file.png>` exports another node of the same file beside the fixture.
 - starter: `node scripts/fidelity/fidelity.mjs bless <name>`.
-- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
+- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). `turned-card-import` has no frame in Figma: its golden is drawn from the numbers in its made-up tree (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
 
 Only CJ approves a new golden or baseline.
 
@@ -68,6 +68,31 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 `auto-layout-person-long-import` and `auto-layout-person-reflow-import` import that copy, whose name row wraps onto two lines, and share one saved tree: the column alone on a 1080 by 260 frame, as above, with the two name layers keyed (`first-name · text · edit=member`) so that a fixture can fill them in. The first fills in the long name and compares with `auto-layout-person-long`'s golden. The second fills in "First Name" and "Last Name", so the imported stacks have to bring the name back to one line and the role up under it, and compares with Figma's render of the short design: `joined-line-import`'s golden with 60px more of the ground below it. The role is one joined line in both, which is most of what the second differs by. The first differs most along the edges of its long last name, which sits up to 1px left of where Figma puts it.
 
 `auto-layout-person-wrap-import` goes the other way, as a member filling in the design would. It imports the short design (`joined-line-import`'s tree with the two name layers keyed, on a frame 260 tall), whose name row has one line, fills in the long name and compares with `auto-layout-person-long`'s golden. One line shows no space between lines, so the import works out the line gap instead of reading it, and only this fixture sees it: left at Figma's 16, everything after the first line lands 17px low.
+
+## `turned-card-import` holds what lies in a turned frame
+
+The import of a made-up post, so no client's file is in it. A card turned 11 degrees to the left holds a photo, a panel, a column with a title, a line and a button, a strip with words, an arrow, a star, and a sticker turned 26 degrees to the right inside it. Beside the card, a group turned 8 degrees holds a label and a hexagon. The panel and the arrow are mirrored too.
+
+Figma gives a layer's place and turn inside the frame or group that holds it, so the import adds them up. It does that in two places, and the post has layers for both. The sticker's and the label's boxes have two fills each, which no element holds, so `figmaLayers.ts` paints them, one over the card and one into the background. The hexagon is Figma's own picture, which shows its turn already and must not be turned again.
+
+Its golden is `golden.svg` as Chromium draws it. That file is not our render: it draws each layer of `figma-node.json` at its own `size`, in its own `relativeTransform`, inside the layer that holds it, so the browser adds up the turns and none of our code does. The photo is a drawing, and `hexagon.png` is that layer drawn alone at twice its size, as Figma sends one.
+
+What the render still differs by is under a pixel. A box lands on whole pixels before it is turned: the browser rounds an element's, and the import rounds a painted one's. So a layer sits up to 0.6px from the golden, and its words, which each engine rounds again, up to 0.9px. The card's box falls on whole pixels, and the card sits where the golden has it. The star's inner points are about 1px low, as `STAR_POINTS` rounds them to whole percents.
+
+Changed and blurred share against the golden, measured on 2026-12-30:
+
+| The import                                     | Chromium     | Firefox      | WebKit       | `webkit18`   |
+| ---------------------------------------------- | ------------ | ------------ | ------------ | ------------ |
+| as it is                                       | 1.85, 5.11   | 2.08, 5.10   | 2.04, 5.39   | 2.13, 5.24   |
+| before it added up the turns                   | 14.12, 22.99 | 14.30, 22.96 | 14.29, 23.07 | 14.30, 23.11 |
+| with only a painted box's own turn             | 3.69, 7.67   | 3.90, 7.65   | 3.86, 7.96   | 3.95, 7.81   |
+| with the mirrored panel's corners as they were | 2.15, 5.61   | 2.38, 5.60   | 2.35, 5.88   | 2.44, 5.74   |
+| with the arrow not mirrored                    | 2.02, 5.54   | 2.25, 5.54   | 2.21, 5.82   | 2.30, 5.68   |
+| with only the star's own turn                  | 1.96, 5.46   | 2.19, 5.45   | 2.16, 5.74   | 2.25, 5.59   |
+
+The import in the second row also asked Figma for a picture of the photo. The fixture lists none, so a replay of it stops there with an error, and the row was measured with one made for it. The arrow and the star are too small for the changed share, so the blurred one is what fails on them.
+
+One fault is too small for both: a button whose padding is measured on the boxes around it comes out 6px wider. `extract.test.ts` holds that.
 
 ## `text-fill-tight` holds letters that hang past their line
 

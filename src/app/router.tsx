@@ -512,6 +512,9 @@ export function screenFor(route: Route, role: "admin" | "member"): Route["name"]
   return role !== "admin" && ADMIN_ONLY.has(route.name) ? "portal" : route.name;
 }
 
+/** An invite, confirmation or reset link's hash, which carries a session. */
+const carriesSession = (hash: string): boolean => /[#&]access_token=/.test(hash);
+
 export function RouterProvider({ children }: { children: React.ReactNode }) {
   const [route, setRoute] = useState<Route>(() =>
     urlToRoute(window.location.pathname, window.location.search),
@@ -537,7 +540,12 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
       const next = urlToRoute(window.location.pathname, window.location.search);
       // An old address in history (/people) reads as its new one.
       const canonical = routeToUrl(next);
-      if (window.location.pathname + window.location.search !== canonical) {
+      // supabase-js can leave the entry it read a session from behind it;
+      // going back there must not open the link again on a reload.
+      if (
+        window.location.pathname + window.location.search !== canonical ||
+        carriesSession(window.location.hash)
+      ) {
         window.history.replaceState(window.history.state, "", canonical);
       }
       setRoute(withHistoryState(next, window.history.state));
@@ -550,7 +558,10 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const canonical = routeToUrl(urlToRoute(window.location.pathname, window.location.search));
     if (window.location.pathname + window.location.search !== canonical) {
-      window.history.replaceState(null, "", canonical);
+      // A link's session stays: this runs before supabase-js has read it.
+      // That clears it once it has.
+      const { hash } = window.location;
+      window.history.replaceState(null, "", canonical + (carriesSession(hash) ? hash : ""));
     }
   }, []);
 
