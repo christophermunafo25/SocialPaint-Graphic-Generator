@@ -642,6 +642,150 @@ describe("polygons and stars", () => {
   });
 });
 
+// That what lands is the color Figma has, on every kind of element, is in
+// SchemaRenderer.importedGradient.test.tsx.
+describe("gradients with a line of their own", () => {
+  const red = { r: 1, g: 0, b: 0, a: 1 };
+  const clearBlue = { r: 0, g: 0, b: 1, a: 0 };
+  /** From 40px inside a 200px wide layer to 40px past its right edge. */
+  const handles = [
+    { x: 0.2, y: 0.5 },
+    { x: 1.2, y: 0.5 },
+    { x: 0.2, y: 2.5 },
+  ];
+  const fill = (type: string) => ({
+    type,
+    gradientStops: [
+      { position: 0, color: red },
+      { position: 1, color: clearBlue },
+    ],
+    gradientHandlePositions: handles,
+  });
+  const box: FigmaNode = {
+    id: "6:1",
+    name: "Panel",
+    type: "RECTANGLE",
+    absoluteBoundingBox: { x: 100, y: 200, width: 200, height: 100 },
+    fills: [fill("GRADIENT_LINEAR")],
+  };
+  const text: FigmaNode = {
+    ...box,
+    type: "TEXT",
+    characters: "Evangeline",
+    style: { fontSize: 80, lineHeightPx: 100, textAutoResize: "WIDTH_AND_HEIGHT" },
+  };
+  const landed = {
+    angle: 90,
+    stops: [
+      { position: 0.2, color: "#FF0000" },
+      { position: 1, color: "rgba(51, 0, 204, 0.200)" },
+    ],
+  };
+  const DEG90 = [
+    [0, -1, 300],
+    [1, 0, 200],
+  ];
+
+  it("cuts a see-through one with each channel mixed on its own", () => {
+    expect(run(box).out[0].textGradient).toEqual(landed);
+    expect(run(text).out[0].textGradient).toEqual(landed);
+  });
+
+  it("measures a turned layer along its own sides", () => {
+    const { out } = run({
+      ...box,
+      size: { x: 200, y: 100 },
+      relativeTransform: DEG90,
+      absoluteBoundingBox: { x: 200, y: 200, width: 100, height: 200 },
+    });
+    expect(out[0]).toMatchObject({ width: 200, height: 100, rotation: 90, textGradient: landed });
+  });
+
+  it("starts inside a border as thick as a browser draws it", () => {
+    const strokes = [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }];
+    const start = (strokeWeight: number) =>
+      run({ ...box, strokes, strokeWeight, strokeAlign: "INSIDE" }).out[0].textGradient!.stops[0];
+    // 1px at least, and whole px: 39 of 198px in, and 38 of 196.
+    expect(start(0.4).position).toBe(0.197);
+    expect(start(2.5).position).toBe(0.1939);
+  });
+
+  it("reads no width off what a turned text paints, or one with an effect", () => {
+    const wide = { ...text, style: { ...text.style, textAutoResize: "NONE" } };
+    const paints = (x: number, y: number, width: number, height: number) => ({
+      absoluteRenderBounds: { x, y, width, height },
+    });
+    const gradient = (change: Partial<FigmaNode>) =>
+      run({ ...wide, ...change }).out[0].textGradient;
+    expect(gradient(paints(100, 215, 120, 70))).not.toEqual(landed);
+    const blurred = { effects: [{ type: "LAYER_BLUR", radius: 20 }] };
+    expect(gradient({ ...blurred, ...paints(80, 195, 160, 110) })).toEqual(landed);
+    const turned = {
+      size: { x: 200, y: 100 },
+      relativeTransform: DEG90,
+      absoluteBoundingBox: { x: 200, y: 200, width: 100, height: 200 },
+    };
+    expect(gradient({ ...turned, ...paints(215, 200, 70, 120) })).toEqual(landed);
+  });
+
+  it("counts the lines in a taller layer, whatever letters they hold", () => {
+    // 60px words on 48px lines, with a gradient down the first 96px.
+    const down = [0, 96 / 300].map((y) => ({ x: 0.5, y }));
+    const end = (ink: number) =>
+      run({
+        ...text,
+        absoluteBoundingBox: { x: 100, y: 200, width: 420, height: 300 },
+        absoluteRenderBounds: { x: 100, y: 205, width: 300, height: ink },
+        fills: [{ ...fill("GRADIENT_LINEAR"), gradientHandlePositions: down }],
+        style: { fontSize: 60, lineHeightPx: 48, textAutoResize: "NONE" },
+      }).out[0].textGradient!.stops[1].color;
+    // One line ends halfway down it, two where it ends. Small letters alone
+    // paint half the size, accents over capitals and tails 1.2 of it.
+    for (const ink of [30, 44, 72]) expect(end(ink)).toBe("rgba(128, 0, 128, 0.500)");
+    for (const ink of [78, 92, 120]) expect(end(ink)).toBe("rgba(0, 0, 255, 0.000)");
+  });
+
+  it("reads no width off what a turned box's words paint", () => {
+    const { out } = run({
+      id: "6:2",
+      name: "Badge",
+      type: "FRAME",
+      cornerRadius: 20,
+      size: { x: 240, y: 140 },
+      relativeTransform: DEG90,
+      absoluteBoundingBox: { x: 200, y: 200, width: 140, height: 240 },
+      fills: [{ type: "SOLID", color: { r: 1, g: 1, b: 1 } }],
+      children: [
+        {
+          ...text,
+          style: { ...text.style, textAutoResize: "NONE" },
+          size: { x: 200, y: 100 },
+          relativeTransform: [
+            [1, 0, 20],
+            [0, 1, 20],
+          ],
+          absoluteBoundingBox: { x: 220, y: 220, width: 100, height: 200 },
+          absoluteRenderBounds: { x: 240, y: 224, width: 70, height: 150 },
+        },
+      ],
+    });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ plateColor: "#FFFFFF", rotation: 90, textGradient: landed });
+  });
+
+  it("moves no stop of a radial one, or of one on text no field can draw", () => {
+    const stops = [
+      { position: 0, color: "#FF0000" },
+      { position: 1, color: "rgba(0, 0, 255, 0.000)" },
+    ];
+    const [round] = run({ ...box, fills: [fill("GRADIENT_RADIAL")] }).out;
+    expect(round.textGradient).toMatchObject({ kind: "radial", center: { x: 0.2, y: 0.5 }, stops });
+    const swept = run({ ...text, fills: [fill("GRADIENT_ANGULAR")] });
+    expect(swept.out[0].textGradient).toEqual({ angle: 90, stops });
+    expect(swept.strings.join()).toContain("approximated as a linear gradient");
+  });
+});
+
 describe("mask-group image lifting", () => {
   const maskGroup: FigmaNode = {
     id: "9:1",
