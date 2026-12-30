@@ -96,7 +96,8 @@ interface DrawnText {
   width: number;
   /** It is as wide as its words. */
   hugs: boolean;
-  /** What its letters painted, when nothing was added to that or cut from it. */
+  /** What its letters painted, measured from its left edge, when nothing was
+   * added to that or cut from it. */
   ink?: Rect;
   /** Of a layer with a height of its own: the most lines it can show. */
   maxLines?: number;
@@ -129,11 +130,12 @@ function drawnText(node: DrawnLayer, clip: Rect | undefined, turn: boolean): Dra
     textDecoration = "NONE",
   } = node.style ?? {};
   const adorned = painted(node.strokes) || painted(node.effects) || textDecoration !== "NONE";
+  const ink = cut || adorned || turn ? null : node.absoluteRenderBounds;
   return {
     width,
     // One that wraps does so at the widest it may go, and is that wide.
     hugs: resizes === "WIDTH_AND_HEIGHT" && !node.lines.wrapped,
-    ink: cut || adorned || turn ? undefined : (node.absoluteRenderBounds ?? undefined),
+    ink: ink ? { ...ink, x: ink.x - box.x } : undefined,
     maxLines: resizes === "WIDTH_AND_HEIGHT" || resizes === "HEIGHT" ? undefined : node.lines.count,
     align: textAlignHorizontal?.toLowerCase(),
   };
@@ -245,11 +247,20 @@ function sampleOf(
 ): Sample[] {
   if (!drawn || !copy.trim()) return [];
   const text = style.uppercase ? copy.toUpperCase() : copy;
+  // Capitals can make two letters of one, and Figma's needn't.
+  if (text.length !== copy.length) return [];
+  // Letter spacing counts an accent typed after its letter, and a character
+  // that doesn't show, as one letter more.
+  if (style.letterSpacingPx && /[\p{M}\p{Cf}]/u.test(text)) return [];
+  // Figma can hang quotes outside of a layer, and its API doesn't say so.
+  const { x = 0, width = 0 } = drawn.ink ?? {};
+  if (Math.max(-x, x + width - drawn.width) > 0.1 * size) return [];
   if (drawn.hugs) return [{ fieldId, text, width: drawn.width }];
   const align = STANDS_AT[drawn.align ?? aligned];
   if (!drawn.ink?.width || align === undefined || MAY_BREAK.test(text)) return [];
-  // Figma keeps a space that starts a paragraph, and wrapLines drops it.
-  if (/^ /m.test(text)) return [];
+  // Figma keeps a space that starts a paragraph. wrapLines drops a plain one,
+  // and takes the other kind for ink.
+  if (/^[ \u{a0}]/mu.test(text)) return [];
   // The first line's ink stands about 0.8 of the size tall, and every other
   // line adds a line height.
   const lineHeight = (style.lineHeight ?? DEFAULT_LINE_HEIGHT) * size;

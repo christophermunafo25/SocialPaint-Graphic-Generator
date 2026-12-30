@@ -13,9 +13,12 @@ import { matchDrawnWidths, type WidthTools } from "./drawnWidth";
 const FONT = "Bricolage Grotesque";
 const LINE_HEIGHT = 1.2;
 
-/** A glyph is half its size wide at the normal width, a capital wider. All of
- * it narrows with the font. */
-const glyph = (letter: string) => (/[A-Z]/.test(letter) ? 0.64 : 0.5);
+/** What takes no room of its own: an accent typed after its letter, and a
+ * character that doesn't show. */
+const NO_ROOM = /[\p{M}\p{Cf}]/gu;
+/** Any other glyph is half its size wide at the normal width, a capital wider.
+ * All of it narrows with the font. */
+const glyph = (letter: string) => (letter.match(NO_ROOM) ? 0 : /[A-Z]/.test(letter) ? 0.64 : 0.5);
 const glyphs = (text: string, size: number, percent: number) =>
   ([...text].reduce((sum, letter) => sum + glyph(letter), 0) * size * percent) / 100;
 /** How much of that is clear before and after a letter, which some letters
@@ -97,7 +100,7 @@ function text(d: Drawn, extra: Partial<FigmaNode> = {}): FigmaNode {
   const { size = 40, percent = 100, spacing = 0, align = "LEFT", at = [100, 100] } = d;
   const painted = d.style?.textCase === "UPPER" ? d.copy.toUpperCase() : d.copy;
   const long = (line: string) =>
-    glyphs(line, size, percent) + spacing * Math.max(0, line.length - 1);
+    glyphs(line, size, percent) + spacing * Math.max(0, line.replace(NO_ROOM, "").length - 1);
   const all = d.box ? broken(painted, d.box, long) : painted.split("\n");
   // A space at the end of a line takes no room.
   const lines = all.slice(0, d.shown).map((line) => line.trimEnd());
@@ -565,6 +568,14 @@ describe("texts of one face and size", () => {
 describe("a text that says nothing sure", () => {
   const mute = (more: Partial<Drawn>, extra?: Partial<FigmaNode>) =>
     text({ id: "1:3", copy: HEADLINE, percent: 82.25, box: 640, ...more }, extra);
+  /** A layer moved in from the quote it starts with, or the one it ends with,
+   * so that those hang outside. */
+  const hung = (layer: FigmaNode, start: number, end: number): FigmaNode => {
+    const { x, width, ...rest } = layer.absoluteBoundingBox!;
+    const box = { ...rest, x: x + start, width: width - start - end };
+    return { ...layer, absoluteBoundingBox: box };
+  };
+  const quoted = `\u{201c}${HEADLINE}\u{201d}`;
   const cases: Array<[why: string, layer: FigmaNode]> = [
     [
       "mixes two styles",
@@ -587,7 +598,9 @@ describe("a text that says nothing sure", () => {
     ["may break after one that a number follows", mute({ copy: `${HEADLINE}, from 9-5` })],
     ["may break before a space that holds", mute({ copy: `${HEADLINE} -\u{a0}in full` })],
     ["may break at a tab", mute({ copy: `${HEADLINE} \t and what comes next` })],
+    ["hangs a quote outside of its layer", hung(mute({ copy: quoted }), 16, 0)],
     ["starts with a space", mute({ copy: ` ${HEADLINE}` })],
+    ["starts with one that holds", mute({ copy: `\u{a0}${HEADLINE}` })],
     ["picks other figures of the font", mute({ style: { opentypeFlags: { PNUM: 1 } } as object })],
     ["is in a script with other rules", mute({ copy: "\u{e01}\u{e32}\u{e23} ".repeat(20) })],
   ];
@@ -621,6 +634,32 @@ describe("a text that says nothing sure", () => {
       land([text({ copy: "Doors 11:11", percent: 87.5, style: { opentypeFlags } as object })]);
     expect((await set({ PNUM: 1 })).untouched).toBe(true);
     expect((await set({ LIGA: 0 })).width()).toBe("87.5%");
+  });
+
+  it("is one that hugs its words and not the quotes around them", async () => {
+    const short = "\u{201c}Sold out\u{201d}";
+    expect((await land([hung(text({ copy: short }), 20, 20)])).untouched).toBe(true);
+    expect((await land([hung(text({ copy: short.slice(1) }), 0, 20)])).untouched).toBe(true);
+    expect((await land([narrowed({ copy: quoted })])).width()).toBe("82.25%");
+  });
+
+  it.each([
+    ["accents typed apart from their letters", "Cre\u{300}me bru\u{302}le\u{301}e"],
+    ["characters that don't show", "Letter\u{200b}press\u{200b} and\u{200b} ink"],
+  ])("is one spaced out that has %s", async (_, copy) => {
+    expect((await land([text({ copy, spacing: 6 })])).untouched).toBe(true);
+    expect((await land([text({ copy, percent: 82.25, spacing: 6 })])).untouched).toBe(true);
+    expect((await land([text({ copy, percent: 82.25 })])).width()).toBe("82.25%");
+  });
+
+  it("is one that capitals make longer", async () => {
+    const drawn = text({ copy: "GRO\u{1e9e}E STRA\u{1e9e}E" });
+    const layer = {
+      ...drawn,
+      characters: "Gro\u{df}e Stra\u{df}e",
+      style: { ...drawn.style, textCase: "UPPER" },
+    } as FigmaNode;
+    expect((await land([layer])).untouched).toBe(true);
   });
 
   it("is one whose layer a frame cuts off, however deep in it", async () => {
