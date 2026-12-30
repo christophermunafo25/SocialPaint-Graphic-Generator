@@ -176,7 +176,12 @@ pass-through policies and activated production RLS:
 - **Company creation**: only via the security-definer RPC
   `create_company_with_admin` — company + admin membership atomically.
 - **Invites**: the `invite-member` Edge Function (admin-verified from the
-  caller's JWT) sends Supabase's invite email and creates the membership.
+  caller's JWT) creates the membership and sends the email. A new address
+  gets Supabase's invite email. Someone with an account gets ours through
+  Resend (`_shared/addedEmail.ts`; `RESEND_API_KEY`, `EMAIL_FROM`), because
+  Supabase sends them nothing. The answer's `delivery` (invited, added,
+  member, unsent) is what the app reports. The email's logo is
+  `public/email/logo.png`, drawn by `scripts/brand/email-logo.mjs`.
   People page: invite, change role, remove.
 - **RLS**: members read their companies' brand data + published templates;
   admins write; usage events are insert-only for members, readable by admins;

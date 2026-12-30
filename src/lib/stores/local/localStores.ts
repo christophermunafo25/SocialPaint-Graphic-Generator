@@ -34,6 +34,7 @@ import type {
   GenerateCallOptions,
   GenerateProvider,
   GenerateThreadStore,
+  InviteDelivery,
   Member,
   MemberHintState,
   MemberHintStore,
@@ -631,7 +632,7 @@ export class LocalPeopleStore {
       .filter((m) => m.companyId === companyId)
       .map(({ userId, email, name, role }) => ({ userId, email, name, role }));
   }
-  async invite(): Promise<void> {
+  async invite(): Promise<InviteDelivery> {
     throw new Error("Inviting people requires the Supabase backend with auth enabled.");
   }
   async setRole(): Promise<void> {

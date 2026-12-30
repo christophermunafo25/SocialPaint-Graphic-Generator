@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { BrandKit, Role, TemplateSchema } from "@/lib/types";
 import { stores } from "@/lib/stores";
+import type { InviteDelivery } from "@/lib/stores/interfaces";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
 import { useProfile } from "@/lib/account/ProfileContext";
@@ -37,7 +38,7 @@ export interface OnboardingServices {
   savePerson(person: { name: string; role?: string }): Promise<void>;
   createWorkspace(draft: WorkspaceDraft): Promise<CreatedWorkspace>;
   updateBrand(created: CreatedWorkspace, brand: BrandDraft): Promise<BrandKit>;
-  invite(companyId: string, email: string, role: Role): Promise<void>;
+  invite(companyId: string, email: string, role: Role): Promise<InviteDelivery>;
   listStarters(companyId: string): Promise<TemplateSchema[]>;
   /** Make the new workspace the active one and open the app there. */
   enter(companyId: string, to: Route): Promise<void>;
