@@ -8,7 +8,7 @@
 // inner opacity, translucent or image paints, blend modes, more than one
 // gradient) returns null, and the walk keeps today's raster lift.
 
-import type { FigmaNode, FigmaPaint, ImportedGradient } from "./extract.ts";
+import type { FigmaNode, FigmaPaint, ImportedGradient, Mirror } from "./extract.ts";
 import { gradientOf, toHex } from "./extract.ts";
 
 /** The vector an icon field stores (mirrors FieldVector in src/lib/types.ts,
@@ -222,8 +222,8 @@ function clipIsNoop(node: FigmaNode): boolean {
 
 /** The artwork under `root` as one vector, or null when a path list can't
  * reproduce it exactly. The root's own opacity and effects stay with the
- * field; everything inside must paint plainly. */
-export function vectorOf(root: FigmaNode): VectorArtwork | null {
+ * field; everything inside must paint plainly. A mirror goes into the paths. */
+export function vectorOf(root: FigmaNode, [across, down]: Mirror = [1, 1]): VectorArtwork | null {
   const width = root.size?.x ?? root.absoluteBoundingBox?.width;
   const height = root.size?.y ?? root.absoluteBoundingBox?.height;
   if (!width || !height) return null;
@@ -283,7 +283,8 @@ export function vectorOf(root: FigmaNode): VectorArtwork | null {
     return true;
   };
 
-  if (!visit(root, IDENTITY, true) || !pieces.length) return null;
+  const start: Matrix = [across, 0, 0, down, across < 0 ? width : 0, down < 0 ? height : 0];
+  if (!visit(root, start, true) || !pieces.length) return null;
 
   const gradients = pieces.filter((p) => p.paint.kind === "gradient");
   const solids = new Set(pieces.flatMap((p) => (p.paint.kind === "solid" ? [p.paint.hex] : [])));

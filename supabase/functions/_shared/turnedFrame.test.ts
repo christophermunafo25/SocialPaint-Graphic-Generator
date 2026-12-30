@@ -20,8 +20,27 @@ const STOPS = [
   { position: 0, color: { r: 1, g: 0, b: 0, a: 1 } },
   { position: 1, color: { r: 0, g: 0, b: 1, a: 1 } },
 ];
-/** No element holds an angular gradient. */
-const ANGULAR = { type: "GRADIENT_ANGULAR", gradientStops: STOPS };
+/** From the top left corner of its layer to the bottom right. */
+const LINEAR = {
+  type: "GRADIENT_LINEAR",
+  gradientStops: STOPS,
+  gradientHandlePositions: [
+    { x: 0, y: 0 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+  ],
+};
+/** Clockwise round the middle, from the bottom right corner. No element holds
+ * one of these. */
+const ANGULAR = {
+  type: "GRADIENT_ANGULAR",
+  gradientStops: STOPS,
+  gradientHandlePositions: [
+    { x: 0.5, y: 0.5 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+  ],
+};
 /** Straight down the page. */
 const SHADOW = {
   type: "DROP_SHADOW",
@@ -29,6 +48,8 @@ const SHADOW = {
   offset: { x: 0, y: 10 },
   radius: 4,
 };
+const INNER_SHADOW = { ...SHADOW, type: "INNER_SHADOW" };
+const FROSTED = { type: "BACKGROUND_BLUR", radius: 8 };
 
 const layer = (type: string, name: string, box: Box, props: Partial<FigmaNode> = {}) =>
   ({ id: name, name, type, ...at(...box), effects: [], ...props }) as FigmaNode;
@@ -51,6 +72,11 @@ const post = (children: FigmaNode[], props: Partial<FigmaNode> = {}): FigmaNode 
 const BOX = layer("RECTANGLE", "Box", [320, 220, 160, 80], { fills: [NAVY] });
 const TITLE = words("Title", 320, 320, 200);
 const PORTRAIT = layer("RECTANGLE", "Portrait", [520, 220, 160, 120], { fills: [PHOTO] });
+/** Its tip is at the top right. */
+const ARROW = layer("VECTOR", "Arrow", [320, 220, 80, 40], {
+  fills: [NAVY],
+  fillGeometry: [{ path: "M0 40L80 0L40 40Z", windingRule: "NONZERO" }],
+});
 /** A frame that holds nothing but vector art is one piece of it. This makes
  * it hold something else too. */
 const NOTE = words("Note", 620, 350, 60);
@@ -156,6 +182,81 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     }
   });
 
+  it("lands what a mirrored layer shows on the sides Figma draws it", () => {
+    const fills = [LINEAR];
+    const rectangleCornerRadii = [12, 0, 0, 0];
+    const held = [
+      ARROW,
+      { ...BOX, fills, rectangleCornerRadii },
+      layer("FRAME", "Card", [520, 220, 160, 80], {
+        ...{ fills, rectangleCornerRadii },
+        children: [words("Note", 540, 230, 60), words("Name", 540, 260, 60)],
+      }),
+      layer("FRAME", "Panel", [520, 320, 160, 60], {
+        ...{ fills: [ANGULAR], rectangleCornerRadii },
+        children: [words("Date", 540, 330, 60)],
+      }),
+    ];
+    const looks = (turns: Record<string, number>, flips: string[]) => {
+      const { fields, units } = land(mode, held, turns, flips);
+      const [arrow, box, card] = fields;
+      const [panel] = units;
+      expect(fields.slice(1, 3).map((f) => f.type)).toEqual(["shape", "shape"]);
+      expect(units).toHaveLength(1);
+      const round = (e: { cornerRadius?: object }) =>
+        Object.entries(e.cornerRadius ?? {}).flatMap(([corner, r]) => (r ? [corner] : []));
+      return [
+        [arrow, box, card, panel].map((e) => e.rotation),
+        arrow.vector!.paths[0].d,
+        ...[box, card].map(({ textGradient: g, ...f }) => [
+          g!.angle,
+          g!.stops[0].color,
+          ...round(f),
+        ]),
+        [panel.handles![1], panel.stops![0].color, ...round(panel)],
+      ];
+    };
+    const [red, blue] = ["rgba(255, 0, 0, 1.000)", "rgba(0, 0, 255, 1.000)"];
+    const turnedTo = (turn?: number) => Array(4).fill(turn);
+    const asDrawn = (turn?: number) => [
+      turnedTo(turn),
+      "M0 40L80 0L40 40Z",
+      [117, "#FF0000", "tl"],
+      [117, "#FF0000", "tl"],
+      [{ x: 1, y: 1 }, red, "tl"],
+    ];
+    const sideToSide = (turn?: number) => [
+      turnedTo(turn),
+      "M80 40L0 0L40 40Z",
+      [243, "#FF0000", "tr"],
+      [243, "#FF0000", "tr"],
+      [{ x: 0, y: 1 }, blue, "tr"],
+    ];
+    const topToBottom = (turn?: number) => [
+      turnedTo(turn),
+      "M0 0L80 40L40 0Z",
+      [63, "#FF0000", "bl"],
+      [63, "#FF0000", "bl"],
+      [{ x: 1, y: 0 }, blue, "bl"],
+    ];
+    const all = ["Arrow", "Box", "Card", "Panel"];
+    const each = (turn: number) => Object.fromEntries(all.map((id) => [id, turn]));
+    expect(looks({ Badge: 20 }, [])).toEqual(asDrawn(20));
+    // Of a mirror's two readings, the one nearer upright.
+    for (const flips of [all, ["Badge"]]) {
+      expect(looks({ Badge: 20 }, flips)).toEqual(sideToSide(20));
+      expect(looks({ Badge: 160 }, flips)).toEqual(topToBottom(-20));
+    }
+    // Turned back upright, and turned in a frame that is only mirrored.
+    expect(looks({ Badge: 20, ...each(-20) }, all)).toEqual(sideToSide());
+    expect(looks(each(20), ["Badge"])).toEqual(sideToSide(-20));
+    // Mirrored twice they are as drawn. In a frame nobody turned they land as
+    // they always have.
+    expect(looks({ Badge: 20 }, ["Badge", ...all])).toEqual(asDrawn(20));
+    expect(looks({}, ["Badge"])).toEqual(asDrawn());
+    expect(looks(each(20), all)).toEqual(asDrawn(-160));
+  });
+
   it("grows a text trimmed to its capitals round its own middle", () => {
     const trimmed = words("Title", 320, 330, 200, 23);
     trimmed.style = { ...trimmed.style, leadingTrim: "CAP_HEIGHT" };
@@ -195,6 +296,8 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       expect(field.rotation, node.id).toBe(90);
       expect(field.effects, node.id).toMatchObject([{ type: "dropShadow", x: 10, y: 0 }]);
     }
+    const [inner] = land(mode, [{ ...BOX, effects: [INNER_SHADOW] }], { Badge: 90 }).fields;
+    expect(inner.effects).toMatchObject([{ type: "innerShadow", x: 10, y: 0 }]);
     // Flipped top to bottom, a triangle lands turned right over.
     const tip = held.find((node) => node.id === "Tip")!;
     const [over] = land(mode, [shadowed(tip), NOTE], { Badge: 180 }, ["Badge"]).fields;
@@ -209,6 +312,13 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     expect(whole.fields).toMatchObject([
       { type: "text", rotation: 20, width: 186, height: 54, platePaddingX: 32, platePaddingY: 7 },
     ]);
+    // Words held to a size may not fill it, or be cut off by it.
+    const label = whole.fields[0].width - 64;
+    for (const held of [{ minWidth: label }, { minHeight: 40 }, { maxHeight: 40 }]) {
+      const box = pill("Pill", "Full Time", 320, 186, 122, 220);
+      box.children = box.children!.map((words) => ({ ...words, ...held }));
+      expect(land(mode, [box]).fields.map((f) => f.type)).toEqual(["shape", "text"]);
+    }
     // Its words are at the left of a box held wider than they are.
     const wide = {
       ...pill("Pill", "Full Time", 320, 300, 122, 220),
@@ -263,16 +373,26 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     }
   });
 
-  it("keeps a photo's crop, which turns with it", () => {
+  it("keeps a photo's crop, fade and rounded corners, which turn with it", () => {
     const crop = [
       [0.5, 0, 0.25],
       [0, 0.5, 0.1],
     ];
     const cropped = { ...PHOTO, scaleMode: "STRETCH", imageTransform: crop };
-    const { fields } = land(mode, [{ ...PORTRAIT, fills: [cropped] }]);
-    expect(fields).toMatchObject([
-      { rotation: 20, fillImageRef: "photo", imageRect: { x: -0.5, y: -0.2, width: 2, height: 2 } },
-    ]);
+    const faded = { opacity: 0.5, rectangleCornerRadii: [12, 0, 0, 0] };
+    const photo = { ...PORTRAIT, ...faded, fills: [cropped] };
+    const hidden = { type: "FRAME", children: [{ ...TITLE, visible: false }] };
+    for (const drawn of [photo, { ...photo, ...hidden }]) {
+      expect(land(mode, [drawn]).fields).toMatchObject([
+        {
+          rotation: 20,
+          fillImageRef: "photo",
+          imageRect: { x: -0.5, y: -0.2, width: 2, height: 2 },
+          opacity: 50,
+          cornerRadius: { tl: 12, tr: 0, br: 0, bl: 0 },
+        },
+      ]);
+    }
   });
 
   it.each<[string, FigmaNode, string[]?]>([
@@ -289,6 +409,18 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     ],
     ["a photo Figma mirrors", PORTRAIT, ["Portrait"]],
     ["a photo with no source of its own", { ...PORTRAIT, fills: [{ type: "IMAGE" }] }],
+    [
+      "a photo card with a photo in a mask on it",
+      {
+        ...PORTRAIT,
+        type: "FRAME",
+        children: [
+          layer("ELLIPSE", "Mask", [540, 230, 40, 40], { fills: [NAVY], isMask: true }),
+          layer("RECTANGLE", "Face", [530, 220, 60, 60], { fills: [PHOTO] }),
+          words("Name", 540, 290, 60),
+        ],
+      },
+    ],
     [
       "vector art in two gradients",
       layer("GROUP", "Art", [520, 220, 160, 120], {
@@ -320,6 +452,18 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       static: true,
     });
     expect(units).toEqual([]);
+  });
+
+  it("says what Figma's picture of a layer can't show", () => {
+    const card = layer("FRAME", "Card", [520, 220, 160, 120], {
+      ...{ fills: [PHOTO], effects: [FROSTED] },
+      children: [TITLE],
+    });
+    for (const turn of [0, 20]) {
+      const { fields, said } = land(mode, [card, NOTE], { Badge: turn });
+      expect(fields.map((f) => f.fillImageRef)).toEqual([undefined, undefined]);
+      expect(said).toEqual(["background blur isn't reproduced on this layer."]);
+    }
   });
 
   describe("a photo in a mask", () => {
@@ -360,6 +504,41 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       }
     });
 
+    it("lands turned in a whole circle too, its shadow with it", () => {
+      const round = { type: "ELLIPSE", ...at(540, 220, 120, 120) };
+      const cut = { ...group(round), effects: [SHADOW] };
+      const { fields } = land(mode, [cut], { Badge: 90 });
+      expect(fields).toMatchObject([
+        {
+          type: "image",
+          ...tilted(90, 520, 400, 120, 120),
+          opacity: 50,
+          fillImageRef: "photo",
+          imageRect: { x: -0.3333, y: -0.1667, width: 1.6667, height: 1.3333 },
+          cornerRadius: { tl: 60, tr: 60, br: 60, bl: 60 },
+          effects: [{ type: "dropShadow", x: 10, y: 0 }],
+        },
+      ]);
+      expect(fields[0].maskNodeId).toBeUndefined();
+      const [level] = land(mode, [cut], {}).fields;
+      expect(level).toMatchObject({ type: "image", maskNodeId: "Mask" });
+      expect(level.cornerRadius).toBeUndefined();
+      // Part of a circle, or one a picture's own see-through parts cut out,
+      // needs the mask.
+      const arc = { startingAngle: 0, endingAngle: Math.PI, innerRadius: 0 };
+      for (const other of [{ arcData: arc }, { maskType: "ALPHA" }]) {
+        const [field] = land(mode, [group({ ...round, ...other })], { Badge: 90 }).fields;
+        expect(field).toMatchObject({ type: "image", maskNodeId: "Mask" });
+        expect(field.rotation).toBeUndefined();
+      }
+    });
+
+    it("lands as it always has where only the mask is turned", () => {
+      const [field] = land(mode, [group({})], { Mask: 20 }).fields;
+      expect(field).toMatchObject({ type: "image", ...tilted(20, 600, 280, 160, 120) });
+      expect(field.fillImageRef).toBeUndefined();
+    });
+
     const picture = { type: "image", x: near(460), y: near(320), width: 120, height: 160 };
 
     it("lands as Figma's picture in any other, cut out by the mask's own", () => {
@@ -367,6 +546,11 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       expect(fields).toMatchObject([{ ...picture, maskNodeId: "Mask" }]);
       expect(fields[0].rotation).toBeUndefined();
       expect(fields[0].opacity).toBeUndefined();
+      // With a shadow the picture is larger than the mask, which would stretch.
+      const cut = { ...group({ type: "ELLIPSE" }), effects: [SHADOW], ...inks(516, 226, 168, 128) };
+      const [larger] = land(mode, [cut], { Badge: 90 }).fields;
+      expect(larger).toMatchObject({ type: "image", width: 128, height: 168 });
+      expect(larger.maskNodeId).toBeUndefined();
     });
 
     it("lands as Figma's picture alone where the photo doesn't fill the mask, or is mirrored", () => {
@@ -452,6 +636,11 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     const [beside] = over(520, 360);
     expect(beside).toMatchObject({ name: "Bar", rotation: 90 });
     expect(beside.afterExcluded).toBeUndefined();
+    // One turned by itself is still taken to lie flat.
+    const alone = [words("Title", 420, 280, 60), bar];
+    expect(land(mode, alone, { Bar: 90 }).units).toMatchObject([
+      { name: "Bar", rotation: 90, afterExcluded: 1 },
+    ]);
   });
 
   it("keeps the layers of a row that isn't level on the page in fixed positions", () => {
@@ -479,6 +668,14 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     const lands = (turns: Record<string, number>) => land(mode, [column], turns).fields;
     // Upright, it takes the room its column has left below it.
     expect(lands({})).toMatchObject([{ label: "Headline", width: 200, height: 80 }]);
+    const inner = layer("GROUP", "Inner", [320, 320, 200, 40], { children: [headline] });
+    const outer = layer("GROUP", "Outer", [320, 320, 200, 40], { children: [inner] });
+    const wrapped = { ...column, children: [outer] };
+    for (const flips of [[], ["Outer"]]) {
+      expect(land(mode, [wrapped], {}, flips).fields).toMatchObject([{ height: 80 }]);
+    }
+    // Two turns that cancel each other out still move it in its column.
+    expect(land(mode, [wrapped], { Outer: 20, Inner: -20 }).fields).toMatchObject([{ height: 40 }]);
     for (const id of ["Badge", "Column"]) {
       for (const back of [0, -20]) {
         expect(lands({ [id]: 20, Title: back })).toMatchObject([{ width: 200, height: 40 }]);
@@ -528,24 +725,30 @@ function numbers(seed: number) {
 
 describe("frames and groups in one another, turned and mirrored at random", () => {
   type Point = [number, number];
+  /** Where on the page a point of a layer is, from 0 to 1 each way over its
+   * box. At 0 and 0 is its top left corner. */
+  type Place = (across: number, down: number) => Point;
   type Landed = Pick<SuggestedField, "x" | "y" | "width" | "height" | "rotation" | "anchor">;
 
-  /** Every layer's corners on the page, from its transforms alone. */
-  const drawnCorners = (root: FigmaNode) => {
-    const found = new Map<string, Point[]>();
+  const isMirrored = ([a, b, c, d]: Matrix) => a * d - b * c < 0;
+  /** A mirror alone turns nothing. */
+  const isTurned = ([a, b, , d]: Matrix) => Math.abs(b) > 1e-6 || (a < 0 && d < 0);
+
+  /** Every layer as its transforms alone draw it. `held` is for what a turned
+   * frame holds: any other layer lands as it always has. */
+  const drawnLayers = (root: FigmaNode) => {
+    const found = new Map<string, { at: Place; mirrored: boolean; held: boolean }>();
     const visit = (node: FigmaNode, around: Matrix) => {
       const inside = multiply(around, matrixOf(node.relativeTransform));
-      const { x: w, y: h } = node.size!;
-      const corners = [
-        [0, 0],
-        [w, 0],
-        [w, h],
-        [0, h],
-      ].map(([x, y]) => multiply(inside, [1, 0, 0, 1, x, y]));
-      found.set(
-        node.id,
-        corners.map((c) => [c[4], c[5]]),
-      );
+      const { x: width, y: height } = node.size!;
+      found.set(node.id, {
+        at: (across, down) => {
+          const point = multiply(inside, [1, 0, 0, 1, across * width, down * height]);
+          return [point[4], point[5]];
+        },
+        mirrored: isMirrored(inside),
+        held: isTurned(around) || (isMirrored(around) && isTurned(inside)),
+      });
       for (const child of node.children ?? []) visit(child, inside);
     };
     visit(root, IDENTITY);
@@ -556,32 +759,44 @@ describe("frames and groups in one another, turned and mirrored at random", () =
   const paintedFrames = ({ name, fills, children }: FigmaNode): string[] =>
     children ? [...(fills?.length ? [name] : []), ...children.flatMap(paintedFrames)] : [];
 
-  const landedCorners = (f: Landed, from: { x: number; y: number }): Point[] => {
+  const landedAt = (f: Landed, from: { x: number; y: number }): Place => {
     const radians = ((f.rotation ?? 0) * Math.PI) / 180;
     const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
     const half: Point = [f.width / 2, f.height / 2];
     const middle = f.anchor === "center" ? [f.x, f.y] : [f.x + half[0], f.y + half[1]];
-    return [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ].map(([i, j]) => [
-      from.x + middle[0] + i * half[0] * cos - j * half[1] * sin,
-      from.y + middle[1] + i * half[0] * sin + j * half[1] * cos,
-    ]);
+    return (across, down) => {
+      const [x, y] = [across * f.width - half[0], down * f.height - half[1]];
+      return [from.x + middle[0] + x * cos - y * sin, from.y + middle[1] + x * sin + y * cos];
+    };
   };
 
+  const CORNERS: Point[] = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ];
+  const cornersOf = (at: Place) => CORNERS.map((corner) => at(...corner));
   const apart = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /** From behind, or half round, a box covers the same four corners. */
   const covers = (a: Point[], b: Point[], room: number) =>
     a.every((p) => b.some((q) => apart(p, q) < room));
+  /** The one round corner of an element, on the page. */
+  const roundCorner = ({ cornerRadius: r }: Pick<SuggestedField, "cornerRadius">, at: Place) =>
+    at(...CORNERS[[r!.tl, r!.tr, r!.br, r!.bl].findIndex(Boolean)]);
+  /** Degrees between a gradient's angle and the way from one point to another. */
+  const offBy = (angle: number, a: Point, b: Point) => {
+    const way = (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180) / Math.PI;
+    return Math.abs(((((angle - way) % 360) + 540) % 360) - 180);
+  };
 
-  it("lands every box, text and piece on the corners Figma draws", () => {
+  it("lands every box, text, mark and piece as Figma draws it", () => {
     const pick = numbers(20);
     const between = (low: number, high: number) => Math.round(low + pick() * (high - low));
     const seen = new Set<string>();
     const wrong: string[] = [];
+    let looks = 0;
+    const rectangleCornerRadii = [10, 0, 0, 0];
     for (let n = 0; n < 400; n++) {
       const turns: Record<string, number> = {};
       const flips: string[] = [];
@@ -592,48 +807,71 @@ describe("frames and groups in one another, turned and mirrored at random", () =
       };
       let held = [
         layer("RECTANGLE", turn("Box"), [between(200, 500), 300, between(20, 400), 60], {
-          fills: [NAVY],
+          ...{ fills: [LINEAR], rectangleCornerRadii },
         }),
         words(turn("Title"), between(200, 500), 420, between(60, 400)),
+        { ...ARROW, id: turn("Arrow"), ...at(between(200, 500), 500, 80, 40) },
       ];
       const depth = between(1, 4);
       for (let d = 0; d < depth; d++) {
         const [type, fills] = pick() < 0.5 ? ["FRAME", [ANGULAR]] : ["GROUP", []];
-        held = [layer(type, turn(`Holder ${d}`), [200, 200, 700, 400], { fills, children: held })];
+        held = [
+          layer(type, turn(`Holder ${d}`), [200, 200, 700, 400], {
+            ...{ fills, rectangleCornerRadii, children: held },
+          }),
+        ];
       }
       const mode: Mode = pick() < 0.5 ? "template" : "elements";
       const drawn = turned(post(held), turns, flips);
       const root = mode === "template" ? drawn : drawn.children![0];
       const { fields, units } = importBoth(root, mode);
-      const corners = drawnCorners(drawn);
-      // A layer turned or mirrored by itself in upright ones lands as it always has.
-      const holders = Array.from({ length: depth }, (_, d) => `Holder ${d}`);
-      if (!holders.some((id) => turns[id] || flips.includes(id))) continue;
+      const layers = drawnLayers(drawn);
+      if (![...layers.values()].some((l) => l.held)) continue;
       seen.add(JSON.stringify([mode, turns, flips, held]));
-      expect(fields).toHaveLength(2);
+      expect(fields.map((f) => f.type)).toEqual(["shape", "text", "icon"]);
       expect(units.map((u) => u.name)).toEqual(paintedFrames(root));
       const from = root.absoluteBoundingBox!;
-      for (const piece of units) {
+      for (const e of [...fields, ...units]) {
+        const piece = "kind" in e;
+        const figma = layers.get(piece ? e.name! : e.sourceNodeId)!;
+        const at = landedAt(e, from);
         // A piece's corner is a whole pixel.
-        if (covers(corners.get(piece.name!)!, landedCorners(piece, from), 1)) continue;
-        wrong.push(`${piece.name} ${JSON.stringify({ turns, flips })}`);
-      }
-      for (const field of fields) {
-        const figma = corners.get(field.sourceNodeId)!;
-        const ours = landedCorners(field, from);
-        const mirrored = flips.filter((id) => id !== "Box" && id !== "Title");
-        if (flips.includes(field.sourceNodeId)) mirrored.push(field.sourceNodeId);
-        // Unmirrored, each corner of the words is the one Figma draws. Mirrored,
-        // they at least read the right way up.
-        const reads =
-          mirrored.length % 2
-            ? Math.abs(field.rotation ?? 0) <= 90
-            : figma.every((p, i) => apart(p, ours[i]) < 0.1);
-        if (covers(figma, ours, 0.1) && reads) continue;
-        wrong.push(`${field.label} ${JSON.stringify({ turns, flips })}`);
+        const room = piece ? 1 : 0.1;
+        const check = (what: string, right: boolean) => {
+          if (!right)
+            wrong.push(
+              `${what} of ${piece ? e.name : e.label} ${mode} ${JSON.stringify({ turns, flips })}`,
+            );
+        };
+        check("place", covers(cornersOf(figma.at), cornersOf(at), room));
+        // The post is one flat red.
+        if (!figma.held || (piece && e.kind !== "gradient")) continue;
+        looks++;
+        if (!piece && e.type === "text") {
+          // Unmirrored, each corner of the words is the one Figma draws.
+          // Mirrored, they at least read the right way up.
+          const words = cornersOf(at);
+          const asDrawn = cornersOf(figma.at).every((p, i) => apart(p, words[i]) < room);
+          check("words", figma.mirrored ? Math.abs(e.rotation ?? 0) <= 90 : asDrawn);
+        } else if (!piece && e.vector) {
+          const [, , x, y] = e.vector.paths[0].d.match(/[\d.]+/g)!.map(Number);
+          check("tip", apart(at(x / 80, y / 40), figma.at(1, 0)) < room);
+        } else {
+          check("round corner", apart(roundCorner(e, at), figma.at(0, 0)) < room);
+        }
+        if (piece) {
+          const [, start] = e.handles!;
+          check("gradient", apart(at(start.x, start.y), figma.at(1, 1)) < room);
+          // Seen from behind, it runs the other way round.
+          check("direction", e.stops![0].color.startsWith("rgba(255") !== figma.mirrored);
+        } else if (e.type === "shape") {
+          const angle = e.textGradient!.angle + (e.rotation ?? 0);
+          check("gradient", offBy(angle, figma.at(0, 0), figma.at(1, 1)) < 0.6);
+        }
       }
     }
     expect(wrong).toEqual([]);
     expect(seen.size).toBeGreaterThan(300);
+    expect(looks).toBeGreaterThan(1000);
   });
 });

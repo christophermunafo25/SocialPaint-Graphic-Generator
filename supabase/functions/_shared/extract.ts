@@ -222,7 +222,7 @@ export const effectsRepresentable = (node: { effects?: FigmaEffect[] }): boolean
  * the same way on the page however its layer is turned, and the renderer turns
  * it along with the element, so here it is turned back. */
 function shadowOffset(e: FigmaEffect, turn = 0): { x: number; y: number } {
-  const { x, y } = { x: e.offset?.x ?? 0, y: e.offset?.y ?? 0 };
+  const { x = 0, y = 0 } = e.offset ?? {};
   if (!turn) return { x, y };
   const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
   return { x: px(x * cos + y * sin) || 0, y: px(y * cos - x * sin) || 0 }; // never -0
@@ -232,7 +232,7 @@ function shadowOffset(e: FigmaEffect, turn = 0): { x: number; y: number } {
  * undefined when it has none. Effects that paint nothing (zero alpha, zero
  * radius) are dropped. `innerShadow` is false for fields whose renderer
  * ignores inner shadows (text, non-rect shapes), and those are said once.
- * `turn` is how far the element that gets them is turned. */
+ * `turn` is how far the shadows are turned back (shadowOffset). */
 export function effectsOf(
   node: { effects?: FigmaEffect[] },
   warn: (issue: string, severity?: "info" | "degraded") => void,
@@ -465,13 +465,21 @@ export const aroundChildren = (
 export const isUpright = ([a, b, c, d]: Matrix): boolean =>
   degreesOf(a, b) === undefined && degreesOf(d, -c) === undefined;
 
-/** How far a transform turns a layer on the canvas, or undefined when it
- * doesn't. Nothing lands mirrored, and a mirrored layer reads as turned one
- * way or half round from that. The reading nearer upright keeps its words the
- * right way up. */
+/** Which of a layer's sides change places before its transform turns it, -1
+ * for those that do: left and right, then top and bottom. */
+export type Mirror = [across: 1 | -1, down: 1 | -1];
+
+const UNMIRRORED: Mirror = [1, 1];
+
+/** The mirror in a transform. It can be read as either pair of sides, half a
+ * turn apart. The reading nearer upright keeps words the right way up. */
+const mirrorOf = (m: Matrix): Mirror => (!flips(m) ? UNMIRRORED : m[0] < -1e-6 ? [-1, 1] : [1, -1]);
+
+/** How far a transform turns a layer on the canvas, once its mirror is out of
+ * it, or undefined when it doesn't. */
 export function turnOf(m: Matrix): number | undefined {
-  const [a, b] = m;
-  return flips(m) && a < -1e-6 ? degreesOf(-a, -b) : degreesOf(a, b);
+  const [across] = mirrorOf(m);
+  return degreesOf(across * m[0], across * m[1]);
 }
 
 /** Rotation (degrees, renderer convention) and true unrotated size, read
@@ -487,6 +495,50 @@ export function transformOf(
   return {
     rotation: isUpright(around) ? degreesOf(a, b) : turnOf(aroundChildren(node, around)),
     size: node.size,
+  };
+}
+
+/** The mirror a layer in a turned frame lands with. Outside of one, a mirrored
+ * layer lands as it always has. */
+export function mirrorIn(node: { relativeTransform?: number[][] }, around: Matrix): Mirror {
+  const inside = aroundChildren(node, around);
+  const turned = !isUpright(around) && (turnOf(inside) ?? turnOf(around)) !== undefined;
+  return turned ? mirrorOf(inside) : UNMIRRORED;
+}
+
+/** A layer with its corners and gradients on the sides its mirror puts them,
+ * because an element only gets the turn. */
+export function withMirror<
+  T extends {
+    rectangleCornerRadii?: number[];
+    fills?: Array<{
+      type?: string;
+      gradientStops?: Array<{ position: number }>;
+      gradientHandlePositions?: Array<{ x: number; y: number }>;
+    }>;
+  },
+>(node: T, [across, down]: Mirror): T {
+  if (across > 0 && down > 0) return node;
+  const [tl, tr, br, bl] = node.rectangleCornerRadii ?? [];
+  const corners = across < 0 ? [tr, tl, bl, br] : [bl, br, tr, tl];
+  return {
+    ...node,
+    ...(node.rectangleCornerRadii ? { rectangleCornerRadii: corners } : {}),
+    fills: node.fills?.map((fill) => ({
+      ...fill,
+      gradientHandlePositions: fill.gradientHandlePositions?.map(({ x, y }) => ({
+        x: across < 0 ? 1 - x : x,
+        y: down < 0 ? 1 - y : y,
+      })),
+      // One that runs round its middle runs round it the other way.
+      ...(fill.type === "GRADIENT_ANGULAR"
+        ? {
+            gradientStops: fill.gradientStops
+              ?.map((stop) => ({ ...stop, position: 1 - stop.position }))
+              .reverse(),
+          }
+        : {}),
+    })),
   };
 }
 
@@ -844,11 +896,11 @@ function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   const lines = textLines(text);
   if (!lines) return true;
   // A plate can't turn its words, so turned ones land on their own. Mirrored
-  // ones read as turned half round, and would land upside down.
+  // ones read as turned half round, and in a level box would land upside down.
   if (transformOf(text).rotation !== undefined) return mirrored(text);
   // On the canvas a turned box and its text only have the boxes round them, so
-  // those are measured where the text sits in its box. With no such place in
-  // the tree, the box stays whole.
+  // here the two are compared as they lie in the box itself. Where the tree
+  // doesn't say how that is, the box stays whole.
   const turned = turnedOnCanvas(node);
   const box = turned ? { x: 0, y: 0, ...ownSize(node) } : node.absoluteBoundingBox;
   const inner = turned ? boxInParent(text) : text.absoluteBoundingBox;
@@ -1115,12 +1167,16 @@ function placementOf(
 /** A layer as Figma's own picture of it, for one in a turned frame that can't
  * be turned as an element. The picture has the turn in its pixels already,
  * with any flip, fade, rounded corners and effects, and it is as large as what
- * the layer paints. */
+ * the layer paints. It has nothing behind it for a background blur to blur. */
 function pictureOf(
   node: FigmaNode,
   frame: { x: number; y: number },
   taken: Set<string>,
+  warn: (issue: string) => void,
 ): SuggestedField {
+  if (visibleEffects(node).some((e) => e.type === "BACKGROUND_BLUR")) {
+    warn("background blur isn't reproduced on this layer.");
+  }
   return {
     id: crypto.randomUUID(),
     label: node.name,
@@ -1185,6 +1241,13 @@ function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | undefined {
     default:
       return undefined;
   }
+}
+
+/** A whole circle as the rounded corners of the square around it. */
+function circleCorners(node: FigmaNode): SuggestedField["cornerRadius"] {
+  const { x, y } = node.size ?? { x: 0, y: 0 };
+  if (shapeKindOf(node) !== "ellipse" || !x || Math.abs(x - y) > 0.5) return undefined;
+  return { tl: x / 2, tr: x / 2, br: x / 2, bl: x / 2 };
 }
 
 /** How deep a new star is cut in Figma: its inner radius over its outer one.
@@ -1375,6 +1438,9 @@ export function walk(
   };
   // How far the layer is turned, when a frame around it has a part in that.
   const turn = isUpright(around) ? undefined : rotation;
+  // An element has no mirror, so there a mirrored layer's looks change sides.
+  const mirror = mirrorIn(node, around);
+  node = withMirror(node, mirror);
 
   if (place && node.type === "TEXT") {
     const style = node.style ?? {};
@@ -1480,9 +1546,10 @@ export function walk(
         !!imageFill.imageRef &&
         !imageFill.rotation &&
         !Object.values(imageFill.filters ?? {}).some(Boolean) &&
+        !(node.children ?? []).some((c) => c.visible !== false) &&
         !flips(inside);
       if (!asDrawn) {
-        out.push(pictureOf(node, frame, taken));
+        out.push(pictureOf(node, frame, taken, warn));
         return;
       }
     }
@@ -1616,7 +1683,7 @@ export function walk(
   // size; art a path list can't hold exactly lifts as a single static image
   // (Figma's own render, masks and effects included), as before.
   if (place && !imageFill && isVectorArtwork(node) && subtreeHasVector(node)) {
-    const art = effectsRepresentable(node) ? vectorOf(node) : null;
+    const art = effectsRepresentable(node) ? vectorOf(node, mirror) : null;
     if (art) {
       out.push({
         id: crypto.randomUUID(),
@@ -1635,7 +1702,7 @@ export function walk(
       return;
     }
     if (turn !== undefined) {
-      out.push(pictureOf(node, frame, taken));
+      out.push(pictureOf(node, frame, taken, warn));
       return;
     }
     out.push({
@@ -1780,13 +1847,18 @@ export function walk(
         // How far the group and what is around it turn the mask.
         const maskTurn = isUpright(inside) ? undefined : tilt;
         const photo = maskPlace ? maskedPhotoOf(mask, rest, maskTurn !== undefined) : undefined;
-        // Rendered alone, a mask has the turn in its pixels too, so it can only
-        // clip a render that has it. The two are the same size when the photo
-        // covers the mask.
-        if (maskPlace && maskTurn !== undefined && !(photo && outlineRect && !flips(inside))) {
+        // Rounded corners turn with the photo, and they can draw a circle.
+        const circle =
+          maskTurn !== undefined && maskType !== "ALPHA" ? circleCorners(mask) : undefined;
+        const turns = photo && (outlineRect || circle) && !flips(inside);
+        // Rendered alone, any other mask has the turn in its pixels too, so it
+        // can only clip a render that has it. The two are the same size when
+        // the photo covers the mask and no effect reaches past it.
+        if (maskPlace && maskTurn !== undefined && !turns) {
+          const fits = photo && !outlineRect && !visibleEffects(node).length;
           out.push({
-            ...pictureOf(node, frame, taken),
-            ...(photo && !outlineRect ? { maskNodeId: mask.id } : {}),
+            ...pictureOf(node, frame, taken, warn),
+            ...(fits ? { maskNodeId: mask.id } : {}),
           });
           return;
         }
@@ -1807,7 +1879,9 @@ export function walk(
             // The group render used to carry the group's own shadow; with the
             // bare fill it rides as an effect, following the mask's shape.
             effects: effectsOf(node, warn, { turn: maskTurn }),
-            ...(outlineRect ? { cornerRadius: cornerRadiusOf(mask) } : { maskNodeId: mask.id }),
+            ...(outlineRect || circle
+              ? { cornerRadius: circle ?? cornerRadiusOf(mask) }
+              : { maskNodeId: mask.id }),
             opacity: opacityOf(node),
             static: true,
           });

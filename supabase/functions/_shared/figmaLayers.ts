@@ -29,10 +29,12 @@ import {
   isRasterLeaf,
   isUpright,
   liftDescends,
+  mirrorIn,
   subtreeHasImageFill,
   textLines,
   transformOf,
   uniformStroke,
+  withMirror,
   type ImportWarning,
   type TextLines,
 } from "./extract.ts";
@@ -303,6 +305,7 @@ export function fillUnits(
 ): Unit[] {
   const box = node.absoluteBoundingBox;
   if (!box) return [];
+  node = withMirror(node, mirrorIn(node, around));
   const base = unitGeometry(node, ctx, around);
   const cornerRadius = cornerRadiusOf(node);
   const nodeOpacity = node.opacity ?? 1;
