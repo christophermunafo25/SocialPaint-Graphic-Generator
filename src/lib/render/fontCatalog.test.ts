@@ -3,6 +3,7 @@ import { GOOGLE_FONTS } from "@/lib/render/fonts";
 import {
   GOOGLE_FAMILY_AXES,
   customFamilyStyles,
+  drawsExactWidth,
   familyStyles,
   nearestStyle,
   parseStyleKey,
@@ -11,8 +12,10 @@ import {
   styleName,
   toFontStyle,
   weightName,
+  widthPercent,
   type FontStyle,
 } from "@/lib/render/fontCatalog";
+import { GOOGLE_NARROWEST } from "@/lib/render/googleWidths";
 
 const style = (
   weight: number,
@@ -40,6 +43,28 @@ describe("the Google table covers the curated list", () => {
       (f) => !(GOOGLE_FONTS as readonly string[]).includes(f),
     );
     expect(extra).toEqual([]);
+  });
+
+  // The two tables say the same thing about a family that is in both.
+  it("agrees with the table of narrow widths", () => {
+    const narrowed = Object.entries(GOOGLE_FAMILY_AXES).filter(([, axes]) =>
+      axes.stretches?.some((s) => widthPercent(s) < 100),
+    );
+    expect(narrowed.map(([family]) => family)).toEqual(
+      GOOGLE_FONTS.filter((family) => family in GOOGLE_NARROWEST),
+    );
+    for (const [family, axes] of narrowed) {
+      expect(Math.min(...axes.stretches!.map(widthPercent))).toBeGreaterThanOrEqual(
+        GOOGLE_NARROWEST[family],
+      );
+    }
+  });
+
+  // fonts.ts knows a family's range of widths has landed by this one.
+  it("takes semi-condensed in every range of widths", () => {
+    for (const family of Object.keys(GOOGLE_NARROWEST)) {
+      expect(drawsExactWidth(family, "87.5%"), family).toBe(true);
+    }
   });
 });
 
@@ -152,6 +177,65 @@ describe("unknown families", () => {
   it("do not duplicate a carried weight that is already in the pair", () => {
     const { styles } = familyStyles("Some Imported Face", [], style(700));
     expect(styles).toHaveLength(2);
+  });
+});
+
+describe("an exact width", () => {
+  const names = (family: string, current: FontStyle) =>
+    familyStyles(family, [], current).styles.map(styleName);
+
+  it("joins the list of a family that draws it, in every weight", () => {
+    const roboto = names("Roboto", style(500, false, "82.4%"));
+    expect(roboto).toContain("Medium 82.4%");
+    expect(roboto).toContain("Bold 82.4% Italic");
+    expect(roboto.filter((name) => !name.includes("%"))).toEqual(
+      familyStyles("Roboto").styles.map(styleName),
+    );
+  });
+
+  it("does not join the list of a family that can't draw it", () => {
+    for (const family of ["Inter", "Merriweather"]) {
+      expect(names(family, style(700, false, "82.4%"))).toEqual(
+        familyStyles(family).styles.map(styleName),
+      );
+    }
+  });
+
+  it("stays with a family the app has no weights for, beside the normal width", () => {
+    expect(names("Bricolage Grotesque", style(600, false, "82.4%"))).toEqual([
+      "82.4%",
+      "SemiBold 82.4%",
+      "Bold 82.4%",
+      "Regular",
+      "Bold",
+    ]);
+  });
+
+  it("round-trips through the option key and the field's three values", () => {
+    const s = style(600, false, "82.4%");
+    expect(parseStyleKey(styleKey(s))).toEqual(s);
+    expect(toFontStyle(600, undefined, "82.4%")).toEqual(s);
+    expect(toFontStyle(600, undefined, "82.4").stretch).toBe("normal");
+  });
+
+  it("keeps its weight's neighbours, and goes to the nearest width elsewhere", () => {
+    const at = (family: string, target: FontStyle) =>
+      nearestStyle(target, familyStyles(family, [], target).styles);
+    expect(at("Open Sans", style(900, false, "82.4%"))).toEqual(style(800, false, "82.4%"));
+    expect(at("Merriweather", style(700, false, "82.4%"))).toEqual(
+      style(700, false, "semi-condensed"),
+    );
+    expect(at("Inter", style(700, false, "82.4%"))).toEqual(style(700));
+  });
+
+  it("groups under its own number, in order of width", () => {
+    const { styles } = familyStyles("Roboto", [], style(500, false, "82.4%"));
+    expect(styleGroups(styles).map((g) => g.label)).toEqual([
+      "Condensed",
+      "82.4%",
+      "SemiCondensed",
+      "Normal",
+    ]);
   });
 });
 

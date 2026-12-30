@@ -12,7 +12,7 @@ import { vi } from "vitest";
 export function stubWebfonts() {
   const fonts = Object.assign(new EventTarget(), {
     ready: Promise.resolve(),
-    load: vi.fn(async () => []),
+    load: vi.fn(async (_font: string) => []),
     check: () => true,
     forEach: () => {},
   });
@@ -29,6 +29,10 @@ export function stubWebfonts() {
   });
 
   return {
+    /** The css2 addresses asked for so far. */
+    asked: () => sheets.map((l) => l.href),
+    /** The font strings waited for so far. */
+    waited: () => fonts.load.mock.calls.map(([font]) => font as string),
     /** Every stylesheet asked for so far for this family arrives, and with
      * it the faces. */
     async land(family: string) {

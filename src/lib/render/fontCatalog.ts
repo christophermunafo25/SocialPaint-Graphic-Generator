@@ -9,6 +9,7 @@
 // metadata here, never from a generated ladder.
 
 import type { BrandAsset, FontAssetMetadata } from "../types";
+import { GOOGLE_NARROWEST } from "./googleWidths";
 
 // ---------------------------------------------------------------------------
 // Style vocabulary
@@ -29,7 +30,8 @@ export type FontStretch =
  * they are also exactly what the css2 API emits back: requesting `wdth,wght@125,700`
  * on Archivo returns `font-stretch: expanded`. Keeping the app in keywords
  * rather than percentages means the stored value, the CSS we write, and the
- * CSS Google serves all agree without conversion. */
+ * CSS Google serves all agree without conversion. A width with no keyword is
+ * an ExactWidth. */
 export const STRETCH_PERCENT: Record<FontStretch, number> = {
   "ultra-condensed": 50,
   "extra-condensed": 62.5,
@@ -41,9 +43,6 @@ export const STRETCH_PERCENT: Record<FontStretch, number> = {
   "extra-expanded": 150,
   "ultra-expanded": 200,
 };
-
-/** Narrow-to-wide — the order Figma lists width groups in. */
-export const STRETCH_ORDER = Object.keys(STRETCH_PERCENT) as FontStretch[];
 
 const STRETCH_NAME: Record<FontStretch, string> = {
   "ultra-condensed": "UltraCondensed",
@@ -60,12 +59,30 @@ const STRETCH_NAME: Record<FontStretch, string> = {
 export const isFontStretch = (v: string | undefined): v is FontStretch =>
   v !== undefined && v in STRETCH_PERCENT;
 
+/** A width between the named ones, as CSS writes it: "82.4%". A designer can
+ * set a variable font's width axis anywhere, and an import stores the width
+ * the text was drawn at (figma/drawnWidth.ts). */
+export type ExactWidth = `${number}%`;
+
+export const isExactWidth = (v: string | undefined): v is ExactWidth =>
+  v !== undefined && /^\d+(\.\d+)?%$/.test(v);
+
+/** Any width a face can have. */
+export type FontWidth = FontStretch | ExactWidth;
+
+const isFontWidth = (v: string | undefined): v is FontWidth => isFontStretch(v) || isExactWidth(v);
+
+/** A width as a percentage of normal, which is also the order Figma lists
+ * width groups in: narrow to wide. */
+export const widthPercent = (width: FontWidth): number =>
+  isFontStretch(width) ? STRETCH_PERCENT[width] : parseFloat(width);
+
 /** One concrete face a family offers. `stretch` is always populated (normal
  * when the family has no width axis) so comparisons never juggle undefined. */
 export interface FontStyle {
   weight: number;
   italic: boolean;
-  stretch: FontStretch;
+  stretch: FontWidth;
 }
 
 export type FontSource = "custom" | "google" | "unknown";
@@ -110,13 +127,17 @@ export function weightName(weight: number): string {
   return best[1];
 }
 
+const widthName = (width: FontWidth): string =>
+  isFontStretch(width) ? STRETCH_NAME[width] : width;
+
 /** Figma's style naming: weight, then width, then Italic — "Bold Expanded",
  * "Medium UltraExpanded", "Bold Italic". Regular is implied once any other
- * token is present, so 400 italic reads "Italic", not "Regular Italic". */
+ * token is present, so 400 italic reads "Italic", not "Regular Italic". An
+ * exact width has no name and reads as its number: "SemiBold 82.4%". */
 export function styleName(style: FontStyle): string {
   const tokens = [
     style.weight === 400 ? "" : weightName(style.weight),
-    STRETCH_NAME[style.stretch],
+    widthName(style.stretch),
     style.italic ? "Italic" : "",
   ].filter(Boolean);
   return tokens.length > 0 ? tokens.join(" ") : "Regular";
@@ -129,7 +150,7 @@ export const styleKey = (s: FontStyle): string =>
 export function parseStyleKey(key: string): FontStyle | undefined {
   const [w, i, stretch] = key.split(":");
   const weight = Number(w);
-  if (!Number.isFinite(weight) || !isFontStretch(stretch)) return undefined;
+  if (!Number.isFinite(weight) || !isFontWidth(stretch)) return undefined;
   return { weight, italic: i === "i", stretch };
 }
 
@@ -140,7 +161,7 @@ export function toFontStyle(weight?: number, fontStyle?: string, fontStretch?: s
   return {
     weight: weight ?? 400,
     italic: fontStyle === "italic",
-    stretch: isFontStretch(fontStretch) ? fontStretch : "normal",
+    stretch: isFontWidth(fontStretch) ? fontStretch : "normal",
   };
 }
 
@@ -274,6 +295,10 @@ export const GOOGLE_OPTICAL_SIZE: Record<string, readonly [min: number, max: num
   Truculenta: [12, 72],
 };
 
+/** Whether Google draws a family at this exact width. */
+export const drawsExactWidth = (family: string, width: ExactWidth): boolean =>
+  widthPercent(width) >= (GOOGLE_NARROWEST[family] ?? Infinity) && widthPercent(width) <= 100;
+
 function expandGoogle(axes: GoogleFamilyAxes): FontStyle[] {
   const stretches = axes.stretches ?? (["normal"] as FontStretch[]);
   const styles: FontStyle[] = [];
@@ -341,18 +366,27 @@ export function customFamilyStyles(assets: FontAssetLike[]): Map<string, FontSty
 export function sortStyles(styles: FontStyle[]): FontStyle[] {
   return [...styles].sort(
     (a, b) =>
-      STRETCH_ORDER.indexOf(a.stretch) - STRETCH_ORDER.indexOf(b.stretch) ||
+      widthPercent(a.stretch) - widthPercent(b.stretch) ||
       a.weight - b.weight ||
       Number(a.italic) - Number(b.italic),
   );
 }
+
+/** The styles, and the normal-width ones again at an exact width, so that a
+ * field that has one keeps it when another weight is picked. */
+const withExactWidth = (styles: FontStyle[], width: ExactWidth | undefined): FontStyle[] => {
+  if (!width) return styles;
+  const normal = styles.filter((s) => s.stretch === "normal");
+  return [...styles, ...normal.map((s) => ({ ...s, stretch: width }))];
+};
 
 /** What styles does this family have?
  *
  * Uploaded assets win over the Google table — a company that uploads a file
  * named for a Google family means their file. `current` is the style the field
  * already carries: for an unknown family it is kept in the list so an imported
- * field never loses the weight it was designed with. */
+ * field never loses the weight it was designed with, and an exact width joins
+ * the list of any Google family that draws it. */
 export function familyStyles(
   family: string,
   assets: FontAssetLike[] = [],
@@ -362,18 +396,23 @@ export function familyStyles(
   if (custom?.length) return { family, source: "custom", styles: custom, verified: true };
 
   const axes = GOOGLE_FAMILY_AXES[family];
-  if (axes)
-    return { family, source: "google", styles: sortStyles(expandGoogle(axes)), verified: true };
+  const exact = current && isExactWidth(current.stretch) ? current.stretch : undefined;
+  if (axes) {
+    const drawn = exact && drawsExactWidth(family, exact) ? exact : undefined;
+    const styles = sortStyles(withExactWidth(expandGoogle(axes), drawn));
+    return { family, source: "google", styles, verified: true };
+  }
 
   // Unknown (Figma import, system font): a conservative pair plus whatever the
   // field already renders with, deduped.
-  const guess = new Map<string, FontStyle>();
-  for (const weight of [400, 700]) {
-    const style: FontStyle = { weight, italic: false, stretch: "normal" };
-    guess.set(styleKey(style), style);
-  }
-  if (current) guess.set(styleKey(current), current);
-  return { family, source: "unknown", styles: sortStyles([...guess.values()]), verified: false };
+  const pair = [400, 700].map((weight): FontStyle => ({
+    weight,
+    italic: false,
+    stretch: "normal",
+  }));
+  const guess = [...withExactWidth(pair, exact), ...(current ? [current] : [])];
+  const styles = [...new Map(guess.map((s) => [styleKey(s), s])).values()];
+  return { family, source: "unknown", styles: sortStyles(styles), verified: false };
 }
 
 /** Does this exact style exist in the list? */
@@ -383,14 +422,19 @@ export const hasStyle = (styles: FontStyle[], style: FontStyle): boolean =>
 /** Map a style onto the closest one a different family actually has — what
  * runs when the family changes. Figma keeps you as close as it can rather
  * than dropping you back to Regular: same weight when present, otherwise the
- * nearest weight; italic and width preserved only where they exist. */
+ * nearest weight; italic and width preserved only where they exist. An exact
+ * width that isn't there goes to the nearest width that is. */
 export function nearestStyle(target: FontStyle, styles: FontStyle[]): FontStyle | undefined {
   if (styles.length === 0) return undefined;
   if (hasStyle(styles, target)) return target;
 
   // Width first — a face of the wrong width is a bigger visual jump than a
   // face one weight step off.
-  const atStretch = styles.filter((s) => s.stretch === target.stretch);
+  const off = (s: FontStyle) => Math.abs(widthPercent(s.stretch) - widthPercent(target.stretch));
+  const width = isExactWidth(target.stretch)
+    ? styles.reduce((best, s) => (off(s) < off(best) ? s : best)).stretch
+    : target.stretch;
+  const atStretch = styles.filter((s) => s.stretch === width);
   const atNormal = styles.filter((s) => s.stretch === "normal");
   let pool = atStretch.length > 0 ? atStretch : atNormal.length > 0 ? atNormal : styles;
 
@@ -407,15 +451,15 @@ export function nearestStyle(target: FontStyle, styles: FontStyle[]): FontStyle 
  * A family with no width axis yields a single unlabeled group. */
 export function styleGroups(
   styles: FontStyle[],
-): Array<{ stretch: FontStretch; label: string; styles: FontStyle[] }> {
-  const groups = new Map<FontStretch, FontStyle[]>();
+): Array<{ stretch: FontWidth; label: string; styles: FontStyle[] }> {
+  const groups = new Map<FontWidth, FontStyle[]>();
   for (const style of sortStyles(styles)) {
     groups.set(style.stretch, [...(groups.get(style.stretch) ?? []), style]);
   }
   const single = groups.size === 1;
   return [...groups].map(([stretch, group]) => ({
     stretch,
-    label: single ? "" : STRETCH_NAME[stretch] || "Normal",
+    label: single ? "" : widthName(stretch) || "Normal",
     styles: group,
   }));
 }

@@ -176,10 +176,9 @@ export function resolveFieldStyle(field: TemplateField, kit: BrandKit | null): R
   // bold in the preview while the export embeds the real 400. Only families
   // the catalogue can verify are snapped; an uploaded or imported family has
   // no table to check against, so its value is left exactly as authored.
-  const known = fontFamily ? familyStyles(fontFamily) : undefined;
-  const face = known?.verified
-    ? nearestStyle(toFontStyle(rawWeight, rawStyle, rawStretch), known.styles)
-    : undefined;
+  const asked = toFontStyle(rawWeight, rawStyle, rawStretch);
+  const known = fontFamily ? familyStyles(fontFamily, [], asked) : undefined;
+  const face = known?.verified ? nearestStyle(asked, known.styles) : undefined;
 
   return {
     fontFamily,
