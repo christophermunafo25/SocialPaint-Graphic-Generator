@@ -114,8 +114,8 @@ const MAX_EXACT_PX = 350;
  * canvas. The tile holds 116 of the 128 cells a side there, so it repeats
  * about where it always has. Coarser, it holds fewer, and across a large
  * flat area the repeat starts to show at 4 px and is plain at 8. That grain
- * keeps the plain tile, which Safari's export still smooths where the area
- * is wider or taller than the tile. */
+ * keeps the plain tile, which Safari's export still smooths, up to 16 px a
+ * grain, where the area is wider or taller than the tile. */
 const MAX_EXACT_GRAIN = 3;
 
 /** The coarsest on text, whose letters show too little of a tile for its
@@ -141,8 +141,9 @@ interface DrawnTile {
  * each px shows a mix of grains and comes out fainter than one alone, as in
  * Figma's export. A px has four grains of its own, two by two, weighted
  * `size` and `1 - size` across and down. At 0.5 px that is their average,
- * half as strong as one grain. At 1 px it is one grain. From 0.5 to 0.95 px
- * it measures within a fifth of the strength of Figma's.
+ * half as strong as one grain. At 1 px it is one grain. At every size
+ * measured it is within about 30% of the strength of Figma's
+ * (test/fidelity/README.md).
  *
  * The weights are the same at every px. Averaging the grains that lie under
  * each px instead leaves crisp bands and soft ones, which show near 1 px. */
@@ -191,8 +192,8 @@ function exactTile(spec: NoiseLayer): DrawnTile {
 /** The tile that paints one noise layer. Grain finer than 1 px gets the same
  * one on every kind of element, so a box and an ellipse match. From 1 px it is
  * an exact tile, up to `maxExact` px a grain. Coarser, or where a caller names
- * no limit, it is the plain tile for the browser to scale, as the SVG patterns
- * of shapes and icons have it. */
+ * no limit, it is the plain tile for the browser to scale. The SVG patterns of
+ * shapes and icons name none, because Safari's export does not smooth those. */
 export function drawnTile(layer: NoiseLayer, maxExact = 0): DrawnTile {
   if (layer.size < 1) return fineTile(layer);
   if (layer.size <= maxExact) return exactTile(layer);

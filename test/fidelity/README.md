@@ -89,34 +89,37 @@ Its colors sit close to the ground on purpose. On white, the letters' edges alon
 
 ## `grain-wide` holds grain wider than its tile, and finer than 1px
 
-Grain is one small tile, repeated. WebKit smooths a tile it has to both scale and repeat, and only in the export, so people saw crisp grain and downloaded soft grain. The tile is therefore stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). Grain finer than 1px has a tile of its own, as faint as Figma's (`fineTile`, below). The fixture holds boxes and photos 400px wide with grain of 0.05, 0.5, 1, 2 and 3px, and an ellipse and an icon with 0.5px, under 0.5px grain on the canvas. A small copy of a large template can store 0.05px.
+Grain is one small tile, repeated. WebKit smooths a tile it has to both scale and repeat, and only in the export, so people saw crisp grain and downloaded soft grain. The tile is therefore stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). Grain finer than 1px has a tile of its own, as faint as Figma's (`fineTile`, below). The fixture holds boxes and photos 400px wide with grain of 0.05, 0.5, 1, 2 and 3px, and an ellipse and an icon with 0.5px. The canvas's own 0.5px grain lies over all of them. A small copy of a large template can store 0.05px.
 
 Changed share against the golden, measured on 2026-12-29:
 
-| Tile                                 | Chromium | Firefox | WebKit | `webkit18` |
-| ------------------------------------ | -------- | ------- | ------ | ---------- |
-| as it is                             | 0.00     | 0.01    | 0.02   | 0.02       |
-| one px a grain, scaled at every size | 78.98    | 78.99   | 68.31  | 68.31      |
+| Tile                                                  | Chromium | Firefox | WebKit | `webkit18` |
+| ----------------------------------------------------- | -------- | ------- | ------ | ---------- |
+| as it is                                              | 0.00     | 0.01    | 0.02   | 0.02       |
+| scaled by the browser from 1px up                     | 1.32     | 1.33    | 15.10  | 15.10      |
+| scaled at every size, one grain a px at 1px and under | 78.98    | 78.99   | 68.31  | 68.31      |
 
-The hundredths outside Chromium are the outlines of the ellipse and the icon, which each engine smooths its own way. The grain is within 2 levels of the golden everywhere.
+The hundredths in the first row are the outlines of the ellipse and the icon, which each engine smooths its own way. The grain is within 2 levels of the golden everywhere.
+
+The second row is WebKit's smoothing. Chromium and Firefox scale a tile without smoothing it, and their 1.3 is the last 52px of the 3px row, whose tile now repeats after 348px instead of 384. The third row is how it all was, with fine grain at full strength as well.
 
 No other fixture shows WebKit's smoothing outside text. Most hold grain where nothing is both scaled and repeated: on a box or a photo that fits in one tile, or at 1px on the canvas.
 
-The fixture leaves out the two kinds that WebKit still softens. Grain over 3px on anything wider or taller than 128 grains keeps the scaled tile, because one small enough for the export's first draw would repeat in plain sight. Grain on a box turned at an angle comes out a little soft from the exact tile too.
+The fixture leaves out the two kinds that WebKit still softens. Grain over 3px on a box, a photo or the canvas keeps the scaled tile, because one small enough for the export's first draw would repeat in plain sight. Up to 16px it comes out soft where the area is more than 128 grains wide or tall. Grain on a box turned at an angle comes out a little soft from the exact tile too.
 
-### Fine grain is as faint as Figma's
+### Fine grain is about as faint as Figma's
 
-An export has no px smaller than 1 to draw finer grain with. Figma mixes the grains under each px, so its fine grain comes out fainter than its 1px grain. The renderer used to show one grain a px, as strong at 0.05px as at 1px. It now mixes four grains in each px, by the grain's size.
+An export has no px smaller than 1 to draw finer grain with. Figma's comes out fainter than its 1px grain, as if each px mixed about four grains, however fine they are. The renderer used to show one grain a px, as strong at 0.05px as at 1px. It now mixes four grains in each px, weighted by the grain's size.
 
 How far the opacity of 10% white grain spreads, in points (one standard deviation):
 
-| Grain size           | 0.05px | 0.25px | 0.5px | 0.6px | 0.7px | 0.8px | 0.9px | 1px |
-| -------------------- | ------ | ------ | ----- | ----- | ----- | ----- | ----- | --- |
-| Figma                | 1.4    | 1.2    | 1.4   | 1.5   | 1.7   | 1.8   | 2.2   | 2.5 |
-| the renderer         | 1.5    | 1.5    | 1.5   | 1.5   | 1.7   | 2.0   | 2.4   | 2.9 |
-| one grain a px (was) | 2.9    | 2.9    | 2.9   | 2.9   | 2.9   | 2.9   | 2.9   | 2.9 |
+| Grain size           | 0.05px | 0.25px | 0.5px | 0.6px | 0.7px | 0.8px | 0.9px | 0.98px | 1px |
+| -------------------- | ------ | ------ | ----- | ----- | ----- | ----- | ----- | ------ | --- |
+| Figma                | 1.4    | 1.2    | 1.4   | 1.5   | 1.7   | 1.8   | 2.2   | 2.2    | 2.5 |
+| the renderer         | 1.5    | 1.5    | 1.5   | 1.5   | 1.7   | 2.0   | 2.4   | 2.8    | 2.9 |
+| one grain a px (was) | 2.9    | 2.9    | 2.9   | 2.9   | 2.9   | 2.9   | 2.9   | 2.9    | 2.9 |
 
-Figma's row was measured on 2026-12-29 from its exports of the `gtm-composer` frame at 0.1 to 2 times its size, which draw the frame's 0.5px grain at these sizes. The panel's own picture is taken out.
+Figma's row was measured on 2026-12-29 from its exports of the `gtm-composer` frame at 0.1 to 2 times its size, which draw the frame's 0.5px grain at these sizes. The panel's own picture is taken out. From 0.96 to 0.99px Figma's reads lower than at 0.95px, and the renderer's is up to 30% stronger there.
 
 Two fixtures hold this grain at 0.5px on the canvas, with Figma's own export as the golden. In Chromium, `gtm-composer-depth` went from 11.28 to 6.86 with it and `gtm-composer-import` from 8.84 to 3.18. In Firefox they went from 11.21 to 6.12 and from 10.32 to 4.90. WebKit reads 6.16 and 2.80, where it read 6.18 and 2.80 before: it was smoothing the stronger grain down to about the same strength.
 

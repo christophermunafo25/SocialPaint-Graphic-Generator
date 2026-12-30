@@ -244,9 +244,39 @@ describe("grain finer than 1 px", () => {
     }
   });
 
-  it("becomes the 1 px tile's own grains as it nears 1 px", () => {
-    const [near, whole] = [0.999, 1].map((size) => opacities({ ...spec, size }));
-    expect(Math.max(...near.map((v, i) => Math.abs(v - whole[i])))).toBeLessThanOrEqual(1);
+  it("becomes the 1 px tile's own grains, color and all, as it nears 1 px", () => {
+    const color = "#FF2E63CC";
+    const [near, whole] = [0.999, 1].map((size) => tileOf({ ...spec, color, size }));
+    let off = 0;
+    for (let y = 0; y < NOISE_TILE_CELLS; y++) {
+      for (let x = 0; x < NOISE_TILE_CELLS; x++) {
+        const grain = whole.px(x, y);
+        near.px(x, y).forEach((v, i) => (off = Math.max(off, Math.abs(v - grain[i]))));
+      }
+    }
+    expect(off).toBeLessThanOrEqual(1);
+  });
+
+  // Mixed from grains the px beside it also shows, a px would look like it, and
+  // the grain would come out in soft clumps.
+  it.each([0.5, 0.75])("mixes each px from grains of its own, at %d px", (size) => {
+    const all = opacities({ ...spec, size });
+    const middle = mean(all);
+    const at = (x: number, y: number) =>
+      all[(y % NOISE_TILE_CELLS) * NOISE_TILE_CELLS + (x % NOISE_TILE_CELLS)] - middle;
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+    ]) {
+      const likeness = mean(
+        all.map((v, i) => {
+          const x = i % NOISE_TILE_CELLS;
+          const y = Math.floor(i / NOISE_TILE_CELLS);
+          return (v - middle) * at(x + dx, y + dy);
+        }),
+      );
+      expect(Math.abs(likeness / spread(all) ** 2)).toBeLessThan(0.05);
+    }
   });
 
   // A template of 1080 x 1920 resized to 728 x 90 stores its 1 px as 0.05.

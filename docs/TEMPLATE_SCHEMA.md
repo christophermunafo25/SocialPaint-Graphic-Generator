@@ -194,8 +194,8 @@ px. A malformed entry is skipped at render time (`src/lib/render/effects.ts`).
   it, because each px shows a mix of grains: 0.5 px is half as strong as
   1 px. A size under 0.5 paints as 0.5, and resizing a template down can
   store one. On a rect shape, an image or the canvas that is more than 128
-  grains wide or tall, Safari's export still smooths grain over 3 px
-  (`src/lib/render/noise.ts`).
+  grains wide or tall, Safari's export still smooths grain over 3 px and up
+  to 16 px (`src/lib/render/noise.ts`).
 
 On an image the shadow and the blur are a filter on a wrapper around the box
 that clips the photo, so they follow the mask's shape. That box is its own
