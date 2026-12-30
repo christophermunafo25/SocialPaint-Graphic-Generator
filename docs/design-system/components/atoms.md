@@ -165,7 +165,7 @@ A one-line type-in field.
 **Avoid**
 
 - Helper text under the field.
-- A border at rest: fields are filled.
+- A border at rest: fields are filled. The Public link page's form is the one exception, outlined as a Select is (D53).
 
 **Properties.** Density Default | Compact | Touch (44 tall, Touch/Value at 16, phones and tablets). State Default | Hover | Focus | Error | Disabled. Value (text). Show leading icon + Leading icon (swap). Show prefix + Prefix (text). Show suffix + Suffix (text).
 

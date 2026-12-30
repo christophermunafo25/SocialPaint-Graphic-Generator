@@ -1375,15 +1375,15 @@ An image field members fill.
 
 - Import dialogs: use Upload.
 
-**Properties.** State Empty | Hover | Filled. Size Default | Large (code only, D48).
+**Properties.** State Empty | Hover | Filled. Size Default | Large (code only, D48). Prompt (text, code only).
 
-**States and look.** Empty and Hover dashed on field/fill (border/field, then border/control on field/fill-hover); the upload icon on a 40 surface/card tile at radius/sm, the prompt in Label/S over the formats in Caption/M. Filled is solid field/fill: the crop, the file name over what was done, Replace and remove. The prompt is the placeholder set in the editor. The box rounds at radius/control. Its label is Label/S on text/primary above the box, as Field. Large is a drop zone, 3:2 and up to 320 tall, with the tile, the prompt in Label/M and the formats centred; filled, the photo sits whole and centred over a row with its name, Replace and remove, in the same box, so nothing under it moves.
+**States and look.** Empty and Hover dashed on field/fill (border/field, then border/control on field/fill-hover); the upload icon on a 40 surface/card tile at radius/sm, the prompt in Label/S over the formats in Caption/M. Filled is solid field/fill: the crop, the file name over what was done, Replace and remove. The prompt is Add and the field's name (Add a headshot); on the Public link page it is Drag or upload image, or Upload image under 1024 (D53). The box rounds at radius/control. Its label is Label/S on text/primary above the box, as Field. Large is a drop zone, 3:2 and up to 320 tall, with the tile, the prompt in Label/M and the formats centred; filled, the photo sits whole and centred over a row with its name, Replace and remove, in the same box, so nothing under it moves.
 
 **Accessibility.** A <button> that opens the file picker, plus the drop target. Announce the dropped file name with role=status.
 
 **Tokens.** field/fill, field/fill-hover, border/field, border/control, surface/card, surface/stage, radius/control, radius/sm, Label/S, Caption/M.
 
-**Code notes.** appearance="field" with a note, size="lg" for Large; the photo field in DetailsPanel adds the remove button and opens ImageSourceChooser and ImageCropper.
+**Code notes.** appearance="field" with a note, size="lg" for Large; the photo field in DetailsPanel adds the remove button and opens ImageSourceChooser and ImageCropper. DetailField's uploadPrompt replaces the prompt, in the box and in its accessible name.
 
 ## Generate
 
@@ -1679,7 +1679,7 @@ The commit action on a phone, within thumb reach.
 
 - Download on fill and public links: Format Select (Touch, 96) and Download.
 - Primary for one action (Publish in quick edit).
-- Pair for a Secondary and a Primary.
+- Pair for a Secondary and a Primary: Edit details and Post to LinkedIn on a public link's caption. They share the row in halves, and a label that needs more than its half takes it from the other.
 
 **Avoid**
 
@@ -1690,13 +1690,13 @@ The commit action on a phone, within thumb reach.
 
 **States and look.** Floating glass (D39): the Row is surface/shell at 65% (the surface beneath) with Elevation/Glass at radius/glass (J40, J48), 8 padding, 12 in from the screen edges, over the bottom safe area (34 in the drawing, env(safe-area-inset-bottom) in code). Fixed to the viewport; the page scrolls under it and pads its bottom so the last field clears it at rest.
 
-**Accessibility.** A labelled region (aria-labelledby its title).
+**Accessibility.** A labelled region, named for what its button does: Download, Publish, Post.
 
 **Tokens.** surface/shell at 65%, Elevation/Glass, radius/glass, size/touch, space/8, space/12.
 
 **Built from.** [Button](atoms.md#button), [Select](atoms.md#select)
 
-**Code notes.** Download on the fill page and the public link, Publish in Quick edit.
+**Code notes.** Download on the fill page and on a public link's details, Post on its caption, Publish in Quick edit.
 
 <a id="tab-bar-item"></a>
 

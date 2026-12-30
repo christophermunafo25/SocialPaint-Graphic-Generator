@@ -90,9 +90,9 @@ What differs between the library and the code on 2026-12-13, and the phase that 
 | Glass dialogs and pop-ups | Modal, every dialog, Pop-up and the editor pop-ups, and the phone Sheet as glass at 65%, dialogs and Sheets over `surface/backdrop` with `Elevation/Backdrop` (J48) | Overlays are solid since D45 (CJ, 2026-12-14): `surface/raised`, `--elevation-overlay` and the `border/raised` edge, which every editor dialog and pop-up carries since L8, and the Sheet since L13 | Figma (D45) |
 | Phone shell | Tab bar, Phone header, Action bar and Sheet on the Mobile page | Built in L13; since D46 (2026-12-15) the code has no Tab bar, Profile or Studio tab: the Phone header's menu opens the Sidebar's nav as a drawer | Open (D46, the library still draws the Tab bar) |
 | Touch controls | Touch density at 44 with values at 16, Button L | Built in L13 below 1024 or on a coarse pointer | Closed (L13) |
-| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Built in L13; the public link page is one column with the Action bar (D48) | Closed (L13) |
+| Phone member screens | Two-column grids, fill with a fixed Action bar, docked composer | Built in L13; the public link page is one column with the step's buttons in the Action bar (D53) | Closed (L13) |
 | Phone editor | Quick edit | `QuickEdit` below 1024 | Closed (L13) |
-| Public link page | The `/l/:token` screens and the Device preview draw the Fill panel beside a Post preview; Upload field has one size | The layout of the Louisville AI Week speaker generator (D48, D52): How it works, the form on a Card and the caption's Card under it, beside the live preview. Upload field gains Large | Figma (D48) |
+| Public link page | The library's `/l/:token` screens and Device preview draw the Fill panel beside a Post preview; Upload field has one size, and every Input is filled | The two steps drawn in SocialPaint · Public Link Page (`IV0Ei0G7eO76SbISnMBT6S`, D53): the form's Card, then the caption's in its place, beside the graphic on its stage. Upload field gains Large, and this form's Inputs are outlined | Figma (D53) |
 
 ## 5. Checks
 
