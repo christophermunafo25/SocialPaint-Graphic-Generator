@@ -469,6 +469,23 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     }
   });
 
+  it("leaves a member's text in the box it was drawn in", () => {
+    const headline = { ...TITLE, name: "headline · text · edit=member" };
+    const column = layer("FRAME", "Column", [300, 200, 400, 200], {
+      layoutMode: "VERTICAL",
+      primaryAxisSizingMode: "FIXED",
+      children: [headline],
+    });
+    const lands = (turns: Record<string, number>) => land(mode, [column], turns).fields;
+    // Upright, it takes the room its column has left below it.
+    expect(lands({})).toMatchObject([{ label: "Headline", width: 200, height: 80 }]);
+    for (const id of ["Badge", "Column"]) {
+      for (const back of [0, -20]) {
+        expect(lands({ [id]: 20, Title: back })).toMatchObject([{ width: 200, height: 40 }]);
+      }
+    }
+  });
+
   it("keeps the texts of a turned row apart", () => {
     // Placed where the badge is, the person's two rows each read as one line.
     const person = speakingPerson().children![0];

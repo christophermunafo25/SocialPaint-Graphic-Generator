@@ -8,6 +8,7 @@ import {
   hugsWidth,
   slug,
   splitsForSize,
+  transformOf,
   type FigmaNode,
   type ImportWarning,
   type SuggestedField,
@@ -359,6 +360,9 @@ export function applyLayoutIntent(
     const entry = byId.get(field.sourceNodeId);
     if (!entry || field.rotation !== undefined) continue;
     const { node, parent } = entry;
+    // Upright, but turned back from what it lies in, whose box on the page
+    // isn't the room it has.
+    if (transformOf(node).rotation !== undefined) continue;
 
     if (field.type === "text" && field.plateColor && node.type !== "TEXT") {
       if (!hugsWidth(node)) continue;
