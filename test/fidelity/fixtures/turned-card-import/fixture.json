@@ -1,0 +1,8 @@
+{
+  "name": "turned-card-import",
+  "kind": "import",
+  "source": { "fileKey": "", "nodeId": "20:1" },
+  "figmaNode": "/test/fidelity/fixtures/turned-card-import/figma-node.json",
+  "assets": { "photo": "photo.png", "20:20": "hexagon.png" },
+  "values": { "title": "Open studio\nnight" }
+}
