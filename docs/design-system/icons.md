@@ -9,6 +9,7 @@ One set, Solar in its Linear style, replaces Lucide everywhere (CJ, 2026-12-10).
 - **Color.** `text/secondary` at rest, `text/item` inside nav, menu and layer rows, `text/primary` when hovered or selected, the control's own `on-` token on a filled button. A nav icon keeps its shape when selected.
 - **Meaning.** An icon names a thing the label also names, or sits in an icon button whose `label` is its accessible name and tooltip. Icons are decorative to assistive tech (`aria-hidden`); the control carries the name.
 - **Never.** No sparkle or magic-wand glyphs, no emoji, no Lucide, no icon drawn from rotated primitives, no icon that needs a sentence to explain it. A glyph Solar does not have is drawn locally (section 4), never borrowed from another set.
+- **Networks.** A control that opens a network carries that network's own mark, at 16 in the control's text color: Post to LinkedIn takes LinkedIn's (D53). The marks are the ones the platform chips and the size pickers draw (`src/lib/templates/platformIcons.tsx`), never redrawn or taken from another set.
 
 ## 2. Source, license and the path into code
 

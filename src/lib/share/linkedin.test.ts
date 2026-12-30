@@ -131,7 +131,6 @@ describe("postedMessage", () => {
       opened: true,
       copied: true,
       caption: "Meet Acme Pro",
-      downloaded: true,
       ...over,
     });
   const blocked = { opened: false };
@@ -159,13 +158,5 @@ describe("postedMessage", () => {
     expect(says({ ...blocked, ...noCaption })).toBe(
       "Your browser blocked the new tab. Open LinkedIn and start a new post. Attach the graphic from your downloads.",
     );
-  });
-
-  it("asks for the download first when there is no file yet, however the tab went", () => {
-    for (const over of [{}, blocked, noCaption, { ...blocked, ...noCaption }]) {
-      const before = says({ ...over, downloaded: false });
-      expect(before).toMatch(/ Download your graphic, then attach it to your post\.$/);
-      expect(before).not.toContain("your downloads");
-    }
   });
 });

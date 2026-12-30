@@ -42,8 +42,8 @@ export function PublicFillPage({ token }: { token: string }) {
   return <PublicFill token={token} data={state.data} />;
 }
 
-/** The page's shape while the link opens (decision 13): the heading, the
- * steps, the form and the caption on the left, the graphic on the right. */
+/** The page's shape while the link opens (decision 13): the heading and
+ * the form on the left, the graphic's card on the right. */
 function PublicFillBones() {
   return (
     <div className="sp-pub" role="status" aria-busy="true" aria-label="Opening your template">
@@ -54,29 +54,6 @@ function PublicFillBones() {
               <Skeleton width={144} height={48} radius="sm" />
             </div>
             <Skeleton width="80%" height={24} />
-            <Skeleton width="60%" />
-          </div>
-          <div className="sp-pub__how">
-            <div className="ui-section-heading">
-              <Skeleton width={112} />
-            </div>
-            <div className="sp-pub__steps">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="sp-pub__step">
-                  <div className="sp-pub__stephead">
-                    <div className="sp-pub__steptile">
-                      <Skeleton width={36} height={36} radius="sm" />
-                    </div>
-                  </div>
-                  <div className="sp-pub__steptitle">
-                    <Skeleton width="72%" />
-                  </div>
-                  <div className="sp-pub__stepdetail">
-                    <Skeleton />
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
           <div className="ui-card sp-pub__card">
             <div className="sp-pub__form">
@@ -86,18 +63,12 @@ function PublicFillBones() {
               <Skeleton height="var(--size-control-lg)" radius="control" />
             </div>
           </div>
-          <div className="ui-card sp-pub__card">
-            <Skeleton width={72} />
-            <Skeleton height={128} radius="control" />
-          </div>
         </div>
-        <div className="sp-pub__preview">
+        <div className="ui-card sp-pub__card sp-pub__preview">
           <div className="sp-pub__live">
             <Skeleton width={160} />
           </div>
-          <div className="sp-pub__stage">
-            <div className="sp-pub__art" />
-          </div>
+          <Skeleton shape="block" className="sp-pub__stage--loading" />
         </div>
       </div>
     </div>
