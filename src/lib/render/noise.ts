@@ -48,22 +48,33 @@ function rgba(color: string): [number, number, number, number] {
   return [n(0), n(2), n(4), hex.length >= 8 ? n(6) : 255];
 }
 
-/** The tile's pixels: one per grain. Painted at `size` px per cell. */
-export function noiseTile(spec: NoiseTileSpec): NoiseTile {
-  const cells = NOISE_TILE_CELLS;
-  const data = new Uint8ClampedArray(cells * cells * 4);
-  const [r, g, b, a] = rgba(spec.color);
+/** The opacity of `count` grains, 0..255, one after another from the seed. */
+function grainAlphas(spec: NoiseTileSpec, count: number): Uint8Array {
+  const a = rgba(spec.color)[3];
   const density = Math.min(1, Math.max(0, spec.density));
   const random = mulberry32(spec.seed ?? 1);
-  for (let i = 0; i < cells * cells; i++) {
+  const alphas = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
     // Two draws per cell, always, so the pattern at one density is the
     // same cells as at another, only fewer of them lit.
     const lit = random() < density;
     const strength = random();
+    if (lit) alphas[i] = Math.round(a * strength);
+  }
+  return alphas;
+}
+
+/** The tile's pixels: one per grain. Painted at `size` px per cell. */
+export function noiseTile(spec: NoiseTileSpec): NoiseTile {
+  const cells = NOISE_TILE_CELLS;
+  const data = new Uint8ClampedArray(cells * cells * 4);
+  const [r, g, b] = rgba(spec.color);
+  const alphas = grainAlphas(spec, cells * cells);
+  for (let i = 0; i < alphas.length; i++) {
     data[i * 4] = r;
     data[i * 4 + 1] = g;
     data[i * 4 + 2] = b;
-    data[i * 4 + 3] = lit ? Math.round(a * strength) : 0;
+    data[i * 4 + 3] = alphas[i];
   }
   return { width: cells, height: cells, data };
 }
@@ -99,31 +110,78 @@ export function noiseTileDataUrl(spec: NoiseTileSpec): string {
  * (snapshotDecoding.ts). */
 const MAX_EXACT_PX = 350;
 
-/** Coarser grain needs no exact tile. Its 128 cells measure over 2,048 px,
- * where WebKit draws a tile's repeats one at a time, each of them sharp. */
-const MAX_EXACT_GRAIN = 16;
+/** The coarsest grain that gets an exact tile on a box, a photo or the
+ * canvas. The tile holds 116 of the 128 cells a side there, so it repeats
+ * about where it always has. Coarser, it holds fewer, and across a large
+ * flat area the repeat starts to show at 4 px and is plain at 8. That grain
+ * keeps the plain tile, which Safari's export still smooths, up to 16 px a
+ * grain, where the area is wider or taller than the tile. */
+const MAX_EXACT_GRAIN = 3;
 
-/** Finer grain gets this size's tile, 64 px a side. An export has no grain
- * finer than 1 px, and a tile of a few px repeats as a weave. Resizing a
- * template down leaves some that fine (scaleEffects). */
-const MIN_EXACT_GRAIN = 0.5;
+/** The coarsest on text, whose letters show too little of a tile for its
+ * repeat to be seen. Coarser grain needs none. Its 128 cells measure over
+ * 2,048 px, where WebKit draws a tile's repeats one at a time, each of them
+ * sharp. */
+const MAX_EXACT_GRAIN_ON_TEXT = 16;
 
-/** The tile stored at the size it is drawn, `side` px square. It holds as
- * many of the tile's cells as fit, from the same corner, so coarse grain
- * repeats sooner. */
-function exactTile(spec: NoiseTileSpec & { size: number }): { url: string; side: number } {
-  const size = Math.max(MIN_EXACT_GRAIN, spec.size);
-  const cells = Math.min(NOISE_TILE_CELLS, Math.floor(MAX_EXACT_PX / size));
-  const side = Math.round(cells * size);
+/** Finer grain is drawn like this size's. Figma's stays about as strong too,
+ * measured down to 0.05 px. Resizing a template down leaves some that fine
+ * (scaleEffects). */
+const MIN_GRAIN = 0.5;
+
+type NoiseLayer = NoiseTileSpec & { size: number };
+
+/** A tile's image, and the px a side it is drawn at. */
+interface DrawnTile {
+  url: string;
+  side: number;
+}
+
+/** Grain finer than 1 px. An export has no smaller px to draw it with, so
+ * each px shows a mix of grains and comes out fainter than one alone, as in
+ * Figma's export. A px has four grains of its own, two by two, weighted
+ * `size` and `1 - size` across and down. At 0.5 px that is their average,
+ * half as strong as one grain. At 1 px it is one grain. At every size
+ * measured it is within about 30% of the strength of Figma's
+ * (test/fidelity/README.md).
+ *
+ * The weights are the same at every px. Averaging the grains that lie under
+ * each px instead leaves crisp bands and soft ones, which show near 1 px. */
+function fineTile(spec: NoiseLayer): DrawnTile {
+  const near = Math.max(MIN_GRAIN, spec.size);
+  const url = cachedUrl(`${noiseTileKey(spec)}|fine|${near}`, () => {
+    const far = 1 - near;
+    const px = NOISE_TILE_CELLS * NOISE_TILE_CELLS;
+    // Four tiles' worth. The first is the 1 px tile's own.
+    const grains = grainAlphas(spec, 4 * px);
+    const alpha = new Uint8Array(px);
+    for (let i = 0; i < px; i++) {
+      alpha[i] = Math.round(
+        near * near * grains[i] +
+          near * far * (grains[i + px] + grains[i + 2 * px]) +
+          far * far * grains[i + 3 * px],
+      );
+    }
+    const [r, g, b] = rgba(spec.color);
+    return alphaPngDataUrl(NOISE_TILE_CELLS, NOISE_TILE_CELLS, [r, g, b], alpha);
+  });
+  return { url, side: NOISE_TILE_CELLS };
+}
+
+/** Grain of 1 px and up, in a tile stored at the size it is drawn, `side` px
+ * square. It holds as many of the tile's cells as fit, from the same corner,
+ * so coarse grain repeats sooner. */
+function exactTile(spec: NoiseLayer): DrawnTile {
+  const cells = Math.min(NOISE_TILE_CELLS, Math.floor(MAX_EXACT_PX / spec.size));
+  const side = Math.round(cells * spec.size);
   const url = cachedUrl(`${noiseTileKey(spec)}|${cells}|${side}`, () => {
     // The cell a px shows. One centred on the line between two cells shows
     // the first, as it mostly does when a browser scales the tile.
     const cellAt = (px: number) => Math.ceil(((px + 0.5) * cells) / side) - 1;
-    const { data } = noiseTile(spec);
+    const grains = grainAlphas(spec, NOISE_TILE_CELLS * NOISE_TILE_CELLS);
     const alpha = new Uint8Array(side * side);
     for (let i = 0; i < alpha.length; i++) {
-      const cell = cellAt(Math.floor(i / side)) * NOISE_TILE_CELLS + cellAt(i % side);
-      alpha[i] = data[cell * 4 + 3];
+      alpha[i] = grains[cellAt(Math.floor(i / side)) * NOISE_TILE_CELLS + cellAt(i % side)];
     }
     const [r, g, b] = rgba(spec.color);
     return alphaPngDataUrl(side, side, [r, g, b], alpha);
@@ -131,28 +189,35 @@ function exactTile(spec: NoiseTileSpec & { size: number }): { url: string; side:
   return { url, side };
 }
 
+/** The tile that paints one noise layer. Grain finer than 1 px gets the same
+ * one on every kind of element, so a box and an ellipse match. From 1 px it is
+ * an exact tile, up to `maxExact` px a grain. Coarser, or where a caller names
+ * no limit, it is the plain tile for the browser to scale. The SVG patterns of
+ * shapes and icons name none, because Safari's export does not smooth those. */
+export function drawnTile(layer: NoiseLayer, maxExact = 0): DrawnTile {
+  if (layer.size < 1) return fineTile(layer);
+  if (layer.size <= maxExact) return exactTile(layer);
+  return { url: noiseTileDataUrl(layer), side: NOISE_TILE_CELLS * layer.size };
+}
+
 /** CSS that paints noise layers over a box, top layer first (Figma lists
- * effects bottom to top). Each tile cell is `size` px, drawn with hard
- * edges so a grain stays a grain. Undefined with no layers.
+ * effects bottom to top). Each tile cell is `size` px and never under 1,
+ * drawn with hard edges so a grain stays a grain. Undefined with no layers.
  *
- * `exact` leaves the browser no tile to scale. Safari's export smooths one
- * it has to both scale and repeat, hard edges asked for or not. Grain finer
- * than 1 px gets the whole px it has in the export, on a dense screen too. */
+ * An exact tile leaves the browser nothing to scale. Safari's export smooths
+ * a tile it has to both scale and repeat, hard edges asked for or not.
+ * `onText` is for grain clipped to letters, which gets exact tiles at
+ * coarser sizes. */
 export function noiseLayerCss(
-  layers: ReadonlyArray<NoiseTileSpec & { size: number }>,
-  { exact = false } = {},
+  layers: ReadonlyArray<NoiseLayer>,
+  { onText = false } = {},
 ): React.CSSProperties | undefined {
   if (!layers.length) return undefined;
-  const tiles = [...layers]
-    .reverse()
-    .map((l) =>
-      exact && l.size <= MAX_EXACT_GRAIN
-        ? exactTile(l)
-        : { url: noiseTileDataUrl(l), side: Math.round(NOISE_TILE_CELLS * l.size * 100) / 100 },
-    );
+  const maxExact = onText ? MAX_EXACT_GRAIN_ON_TEXT : MAX_EXACT_GRAIN;
+  const tiles = [...layers].reverse().map((l) => drawnTile(l, maxExact));
   return {
     backgroundImage: tiles.map((t) => `url("${t.url}")`).join(", "),
-    backgroundSize: tiles.map((t) => `${t.side}px`).join(", "),
+    backgroundSize: tiles.map((t) => `${Math.round(t.side * 100) / 100}px`).join(", "),
     backgroundRepeat: "repeat",
     imageRendering: "pixelated",
   };

@@ -1,8 +1,8 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { FieldEffect, TemplateField } from "@/lib/types";
-import { DEFAULT_FILL_HEX, FieldBoxContent } from "./SchemaRenderer";
+import type { FieldEffect, TemplateField, TemplateSchema } from "@/lib/types";
+import { DEFAULT_FILL_HEX, FieldBoxContent, SchemaRenderer } from "./SchemaRenderer";
 
 /** One pixel. A data URL paints at once, with no fetch. */
 const PHOTO =
@@ -201,5 +201,109 @@ describe("the inner shadow overlay of a rect shape", () => {
     expect(overlay.children).toHaveLength(0);
     expect(overlay.style.overflow).toBe("hidden");
     expect(overlay.style.isolation).toBe("");
+  });
+});
+
+/** A canvas of its own effects and no fields. */
+const canvas = (canvasEffects: FieldEffect[]): TemplateSchema => ({
+  id: "t1",
+  companyId: "c1",
+  name: "Grain",
+  description: "",
+  category: "",
+  tags: [],
+  status: "published",
+  canvasWidth: 1080,
+  canvasHeight: 1080,
+  backgroundUrl: "",
+  fields: [],
+  captionTemplate: "",
+  createdAt: "",
+  updatedAt: "",
+  canvasEffects,
+});
+
+// Safari's export smooths a tile it has to both scale and repeat, which
+// happened to grain on anything wider than its tile. happy-dom paints
+// nothing, so these hold the markup; the `grain-wide` fidelity fixture holds
+// the picture.
+describe("the tile grain is painted from", () => {
+  it.each<[string, (effects: FieldEffect[]) => React.ReactElement]>([
+    [
+      "the canvas",
+      (effects) => (
+        <SchemaRenderer schema={canvas(effects)} values={{}} brandKit={null} instrument={false} />
+      ),
+    ],
+    [
+      "a shape",
+      (effects) => <FieldBoxContent field={rect({ effects })} value={undefined} brandKit={null} />,
+    ],
+    [
+      "a photo",
+      (effects) => <FieldBoxContent field={photo({ effects })} value={PHOTO} brandKit={null} />,
+    ],
+  ])("is stored at the size it's drawn up to 3px a grain, on %s", (_name, graphic) => {
+    for (const [size, stored, drawn] of [
+      [0.5, 128, 128],
+      [2, 256, 256],
+      // Stored as drawn, this one would repeat in plain sight.
+      [8, 128, 1024],
+    ] as const) {
+      const effects: FieldEffect[] = [{ type: "noise", color: DEFAULT_FILL_HEX, size, density: 1 }];
+      const { container } = render(graphic(effects));
+      const tiles = [...container.querySelectorAll<HTMLElement>("*")]
+        .map(({ style }) => style)
+        .filter((style) => style.backgroundImage.startsWith("url("));
+      expect(tiles).toHaveLength(1);
+      const [{ backgroundImage, backgroundSize }] = tiles;
+      const png = Buffer.from(backgroundImage.slice(backgroundImage.indexOf(",") + 1), "base64");
+      expect([png.readUInt32BE(16), backgroundSize]).toEqual([stored, `${drawn}px`]);
+    }
+  });
+
+  // Shapes and icons repeat theirs as an SVG pattern. An icon's is in the
+  // units of its viewBox, 4px each here.
+  it.each<[string, number, Partial<TemplateField>]>([
+    ["an ellipse", 1, { shape: "ellipse" }],
+    ["a star", 1, { shape: "star" }],
+    [
+      "an icon",
+      4,
+      {
+        type: "icon",
+        vector: {
+          viewBox: [0, 0, 60, 60],
+          paths: [{ d: "M0 0h60v60H0z", paint: "fill" }],
+        },
+      },
+    ],
+  ])("is a rect shape's own under 1px a grain, on %s", (_name, unit, over) => {
+    const draw = (field: Partial<TemplateField>, size: number) => {
+      const effects: FieldEffect[] = [{ type: "noise", color: DEFAULT_FILL_HEX, size, density: 1 }];
+      return render(
+        <FieldBoxContent field={rect({ ...field, effects })} value={undefined} brandKit={null} />,
+      ).container;
+    };
+    const patternOf = (size: number) => {
+      const patterns = draw({ width: 240, height: 240, ...over }, size).querySelectorAll("pattern");
+      expect(patterns).toHaveLength(1);
+      const image = patterns[0].querySelector("image")!;
+      expect(image.getAttribute("width")).toBe(patterns[0].getAttribute("width"));
+      return {
+        url: image.getAttribute("href"),
+        drawn: Number(patterns[0].getAttribute("width")) * unit,
+      };
+    };
+    for (const size of [0.05, 0.5, 0.9]) {
+      const { backgroundImage } = [...draw({}, size).querySelectorAll<HTMLElement>("*")]
+        .map(({ style }) => style)
+        .find((style) => style.backgroundImage.startsWith("url("))!;
+      const { url, drawn } = patternOf(size);
+      expect(backgroundImage).toContain(url);
+      expect(drawn).toBe(128);
+    }
+    // From 1px up, the browser scales the plain tile.
+    expect(patternOf(2).drawn).toBe(256);
   });
 });

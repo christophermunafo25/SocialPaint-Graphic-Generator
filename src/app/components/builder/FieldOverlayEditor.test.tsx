@@ -1,14 +1,14 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LayoutGroup, TemplateField } from "@/lib/types";
+import type { FieldEffect, LayoutGroup, TemplateField } from "@/lib/types";
 import { createCanvasMeasurer } from "@/lib/render/autoFit";
 import { clipPathFor } from "@/lib/render/clip";
 import { computeLayout } from "@/lib/render/layout";
 
 vi.mock("@/lib/brand/BrandContext", () => ({ useBrand: () => ({ kit: null }) }));
 
-import { DEFAULT_FILL_HEX, FieldBox } from "../SchemaRenderer";
+import { DEFAULT_FILL_HEX, FieldBox, SchemaRenderer } from "../SchemaRenderer";
 import { FieldOverlayEditor, type CanvasViewApi } from "./FieldOverlayEditor";
 
 const CANVAS = { width: 1080, height: 1080 };
@@ -185,6 +185,44 @@ describe("a pill's outline on the builder's canvas", () => {
       return svg.outerHTML.split(svg.querySelector("clipPath")!.id).join("clip");
     };
     expect(drawn(element("el").querySelector("[data-field-content]")!)).toBe(drawn(container));
+  });
+});
+
+describe("grain on the builder's canvas", () => {
+  it.each([0.5, 2, 8])("is the export's, at %d px a grain", (size) => {
+    const canvasEffects: FieldEffect[] = [
+      { type: "noise", color: DEFAULT_FILL_HEX, size, density: 1, seed: 1 },
+    ];
+    /** How the one element that paints grain paints it. */
+    const grainOf = (root: HTMLElement) => {
+      const painted = [...root.querySelectorAll<HTMLElement>("*")]
+        .map(({ style }) => style)
+        .filter((style) => style.backgroundImage.startsWith("url("));
+      expect(painted).toHaveLength(1);
+      const { backgroundImage, backgroundSize, backgroundRepeat, imageRendering } = painted[0];
+      return { backgroundImage, backgroundSize, backgroundRepeat, imageRendering };
+    };
+    const graphic = {
+      id: "t1",
+      companyId: "c1",
+      name: "Grain",
+      description: "",
+      category: "",
+      tags: [],
+      status: "published" as const,
+      canvasWidth: CANVAS.width,
+      canvasHeight: CANVAS.height,
+      backgroundUrl: "",
+      fields: [],
+      captionTemplate: "",
+      createdAt: "",
+      updatedAt: "",
+      canvasEffects,
+    };
+    const { container } = render(
+      <SchemaRenderer schema={graphic} values={{}} brandKit={null} instrument={false} />,
+    );
+    expect(grainOf(canvas([], { canvasEffects }).artboard)).toEqual(grainOf(container));
   });
 });
 
