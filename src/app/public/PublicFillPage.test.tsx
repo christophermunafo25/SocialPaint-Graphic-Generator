@@ -1,11 +1,11 @@
-// The public link page (D48): the heading, How it works and the form beside
-// the live preview and the caption. It reads an Edge Function, so it cannot
-// render on the local backend; this test stands in for the screenshot loop
-// there.
+// The public link page (D48, D52): the heading, How it works, the form and
+// the caption beside the live preview. It reads an Edge Function, so it
+// cannot render on the local backend; this test stands in for the
+// screenshot loop there.
 
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BrandKit, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicPage, PublicTemplate } from "@/lib/publicLink/client";
@@ -249,7 +249,7 @@ describe("PublicFillPage", () => {
     expect(captionCard()).toBeNull();
     // How it works promises no caption either.
     const how = screen.getByRole("region", { name: "How it works" });
-    expect(within(how).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(how).getAllByRole("listitem")).toHaveLength(3);
     expect(how.textContent).not.toMatch(/caption/i);
     expect(screen.queryByRole("button", { name: "Post to LinkedIn" })).toBeNull();
     await userEvent.click(downloadButton());
@@ -545,35 +545,51 @@ describe("PublicFillPage", () => {
     expect(document.documentElement.style.getPropertyValue("color-scheme")).toBe("");
   });
 
-  it("lists how it works in the link's own steps, in order", async () => {
-    vi.mocked(fetchPublicTemplate).mockResolvedValue(
-      payload({ workspace: { name: "Acme Studios", logo: null } }),
-    );
+  it("names the browser tab after the page's heading, and gives the tab back (D51)", async () => {
+    document.title = "SocialPaint";
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     const { unmount } = render(<PublicFillPage token="tok" />);
-    const how = await screen.findByRole("region", { name: "How it works" });
-    const titles = () =>
-      within(screen.getByRole("region", { name: "How it works" }))
+    // There is no graphic to name it after while the link opens.
+    expect(document.title).toBe("SocialPaint");
+    await waitFor(() => expect(document.title).toBe("Product launch"));
+    unmount();
+    expect(document.title).toBe("SocialPaint");
+    // A link with a heading of its own goes by that, as its page does.
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ page: page({ heading: "Tell people you're going" }) }),
+    );
+    const { unmount: leave } = render(<PublicFillPage token="tok2" />);
+    await waitFor(() => expect(document.title).toBe("Tell people you're going"));
+    leave();
+    vi.mocked(fetchPublicTemplate).mockRejectedValue(new PublicLinkError("unavailable"));
+    render(<PublicFillPage token="tok3" />);
+    await screen.findByRole("heading", { name: "This link isn't working anymore." });
+    expect(document.title).toBe("SocialPaint");
+  });
+
+  it("lists how it works in three steps, whatever the link asks for (D52)", async () => {
+    const bare: TemplateSchema = { ...TEMPLATE, captionTemplate: "" };
+    for (const link of [payload(), payload({ allowUploads: false }), payload({ template: bare })]) {
+      vi.mocked(fetchPublicTemplate).mockResolvedValue(link);
+      const { unmount } = render(<PublicFillPage token="tok" />);
+      const how = await screen.findByRole("region", { name: "How it works" });
+      const titles = within(how)
         .getAllByRole("listitem")
         .map((li) => li.querySelector(".sp-pub__steptitle")?.textContent);
-    expect(within(how).getByRole("list").getAttribute("data-count")).toBe("5");
-    expect(titles()).toEqual([
-      "Add a photo",
-      "Fill in the details",
-      "Download your graphic",
-      "Copy the caption",
-      "Share your graphic",
-    ]);
-    unmount();
-    // Uploads off: the link asks for no photo, so no step does.
-    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload({ allowUploads: false }));
-    render(<PublicFillPage token="tok2" />);
-    await screen.findByRole("region", { name: "How it works" });
-    expect(titles()).toEqual([
-      "Fill in the details",
-      "Download your graphic",
-      "Copy the caption",
-      "Share your graphic",
-    ]);
+      expect(titles).toEqual(["Fill in details", "Download your graphic", "Post to socials"]);
+      unmount();
+    }
+  });
+
+  it("puts the caption under the details, and the graphic beside them both (D52)", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    const details = await screen.findByRole("region", { name: "Details" });
+    const caption = captionCard()!;
+    expect(details.nextElementSibling).toBe(caption);
+    const preview = screen.getByRole("region", { name: "Live preview" });
+    expect(caption.parentElement?.contains(preview)).toBe(false);
+    expect(caption.compareDocumentPosition(preview)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("reads the same for any graphic: only the button that opens LinkedIn names it (D50)", async () => {
@@ -607,11 +623,11 @@ describe("PublicFillPage", () => {
     expect(screen.queryByText(/Fill in/)).toBeNull();
     expect(
       within(screen.getByRole("region", { name: "How it works" })).getAllByRole("listitem"),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
     expect(downloadButton()).toBeTruthy();
   });
 
-  it("previews the graphic at the size it downloads at, beside its caption", async () => {
+  it("previews the graphic at the size it downloads at, and writes its caption from the form", async () => {
     vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
     render(<PublicFillPage token="tok" />);
     const preview = await screen.findByRole("region", { name: "Live preview" });
