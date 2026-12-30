@@ -338,6 +338,29 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     expect(set(["LEFT", "TOP"], 0, ["Badge"])).toEqual([undefined, "left", "top"]);
   });
 
+  it("keeps a gradient's colors on the same letters where words change ends", () => {
+    // From the top of a layer three lines tall to its bottom, over one line.
+    const box: Box = [320, 220, 160, 120];
+    const down = [0, 1].map((y) => ({ x: 0.5, y }));
+    const fills = [{ ...linear(160, 120), gradientHandlePositions: down }];
+    const tall = (textAlignVertical: string): FigmaNode => ({
+      ...{ ...words("Title", ...box), fills },
+      style: { ...TITLE.style, textAlignVertical, textAutoResize: "NONE" },
+    });
+    const drawn = (end: string, turn: number, flips: string[]) => {
+      const [title] = land(mode, [tall(end), NOTE], { Badge: turn }, flips).fields;
+      return [title.verticalAlign, title.textGradient!.angle, title.textGradient!.stops];
+    };
+    for (const [end, other] of [
+      ["TOP", "bottom"],
+      ["BOTTOM", "top"],
+    ]) {
+      const [, angle, stops] = drawn(end, 20, []);
+      expect(angle).toBe(180);
+      expect(drawn(end, 160, ["Badge"])).toEqual([other, 0, stops]);
+    }
+  });
+
   it("grows a text trimmed to its capitals round its own middle", () => {
     const trimmed = words("Title", 320, 330, 200, 23);
     trimmed.style = { ...trimmed.style, leadingTrim: "CAP_HEIGHT" };

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { gradientOf } from "../../../supabase/functions/_shared/extract.ts";
 import type { FigmaLayerUnit, TemplateField } from "../types";
 import {
   assembleElementFields,
@@ -171,6 +172,79 @@ describe("overlayUnitsToFields", () => {
     expect(fields[0].zIndex!).toBeLessThan(fields[1].zIndex!);
     expect(fields[1].zIndex!).toBeLessThan(zOf("f2"));
     for (const f of all) expect(Number.isInteger(f.zIndex)).toBe(true);
+  });
+
+  describe("a gradient overlay", () => {
+    const fade = (over: Partial<FigmaLayerUnit>) => {
+      const unit: FigmaLayerUnit = {
+        kind: "gradient",
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 200,
+        stops: [
+          { position: 0, color: "rgba(0, 100, 200, 0.000)" },
+          { position: 1, color: "rgba(100, 200, 0, 1.000)" },
+        ],
+        afterExcluded: 1,
+        ...over,
+      };
+      return mergeOverlayFields([unit], imported, imported)[imported.length].textGradient;
+    };
+    const down = (from: number, to: number) => [
+      { x: 0.5, y: from },
+      { x: 0.5, y: to },
+    ];
+
+    it("starts and ends where its line does in Figma", () => {
+      expect(fade({ handles: down(0.25, 0.75) })).toEqual({
+        angle: 180,
+        stops: [
+          { position: 0.25, color: "rgba(0, 100, 200, 0.000)" },
+          { position: 0.75, color: "rgba(100, 200, 0, 1.000)" },
+        ],
+      });
+      expect(fade({ handles: down(-0.25, 1.75) })).toEqual({
+        angle: 180,
+        stops: [
+          { position: 0, color: "rgba(13, 113, 175, 0.125)" },
+          { position: 1, color: "rgba(63, 163, 75, 0.625)" },
+        ],
+      });
+    });
+
+    it("lands as the importer lands the same layer", () => {
+      const handles = [
+        { x: 0.1, y: -0.2 },
+        { x: 0.8, y: 0.6 },
+        { x: -0.4, y: 0.5 },
+      ];
+      const lifted = gradientOf(
+        {
+          type: "GRADIENT_LINEAR",
+          gradientStops: [
+            { position: 0, color: { r: 0, g: 100 / 255, b: 200 / 255, a: 0 } },
+            { position: 1, color: { r: 100 / 255, g: 200 / 255, b: 0, a: 0.9 } },
+          ],
+          gradientHandlePositions: handles,
+        },
+        100,
+        200,
+        () => undefined,
+      );
+      const stops = [
+        { position: 0, color: "rgba(0, 100, 200, 0.000)" },
+        { position: 1, color: "rgba(100, 200, 0, 0.900)" },
+      ];
+      expect(fade({ handles, stops })).toEqual(lifted);
+    });
+
+    it("keeps the stops of a radial one and of an angular one", () => {
+      const stops = fade({ handles: down(0, 1) })!.stops;
+      for (const gradientType of ["radial", "angular"] as const) {
+        expect(fade({ gradientType, handles: down(0.25, 0.75) })!.stops).toEqual(stops);
+      }
+    });
   });
 
   it("ignores units without an order mark and clamps out-of-range anchors", () => {

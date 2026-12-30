@@ -16,6 +16,15 @@ describe("gradientCss", () => {
     );
   });
 
+  it("keeps a stop to a hundredth of a percent, and a whole percent as it was", () => {
+    const from = (position: number) =>
+      gradientCss({ angle: 90, stops: [{ position, color: "#17FF7E" }, stops[1]] });
+    expect(from(5 / 12)).toBe("linear-gradient(90deg, #17FF7E 41.67%, #082A23 100%)");
+    for (let whole = 0; whole <= 100; whole++) {
+      expect(from(whole / 100)).toBe(`linear-gradient(90deg, #17FF7E ${whole}%, #082A23 100%)`);
+    }
+  });
+
   it("centres a radial gradient on the box by default", () => {
     expect(gradientCss({ angle: 0, stops, kind: "radial" })).toBe(
       "radial-gradient(50% 50% at 50% 50%, #17FF7E 0%, #082A23 100%)",

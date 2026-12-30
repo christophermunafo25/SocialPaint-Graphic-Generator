@@ -973,7 +973,7 @@ function GradientDef({
   gradient: NonNullable<TemplateField["textGradient"]>;
 }) {
   const stops = gradient.stops.map((s, i) => (
-    <stop key={i} offset={`${Math.round(s.position * 100)}%`} stopColor={s.color} />
+    <stop key={i} offset={`${Math.round(s.position * 10000) / 100}%`} stopColor={s.color} />
   ));
   return gradient.kind === "radial" ? (
     <RadialGradientDef id={id} gradient={gradient}>

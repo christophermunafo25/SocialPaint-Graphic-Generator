@@ -300,7 +300,13 @@ export function vectorOf(root: FigmaNode, [across, down]: Mirror = [1, 1]): Vect
     if (solids.size || first.node !== root || paints.some((p) => p.paint !== first.paint)) {
       return null;
     }
-    const textGradient = gradientOf(first.paint, width, height, () => undefined);
+    // The renderer lays it over the art and 1px round it, its room for lines
+    // on the edge (IconFieldBox).
+    const textGradient = gradientOf(first.paint, width, height, () => undefined, {
+      layer: { width, height },
+      box: { x: -1, y: -1, width: width + 2, height: height + 2 },
+      svg: true,
+    });
     return textGradient ? { vector: { viewBox, paths: bare }, textGradient } : null;
   }
   if (solids.size === 1) {
