@@ -1,0 +1,9 @@
+{
+  "name": "lines-and-outlines-import",
+  "kind": "import",
+  "source": { "fileKey": "", "nodeId": "0:1" },
+  "figmaNode": "/test/fidelity/fixtures/lines-and-outlines-import/figma-node.json",
+  "assets": {},
+  "baseline": { "chromium": 0.48, "firefox": 0.51, "webkit": 0.63, "webkit18": 0.63 },
+  "blurBaseline": { "chromium": 0, "firefox": 0, "webkit": 0, "webkit18": 0 }
+}

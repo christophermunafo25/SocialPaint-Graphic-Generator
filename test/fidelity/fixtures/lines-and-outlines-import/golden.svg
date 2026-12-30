@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="rgb(244 241 234)"/>
+  <path d="M12 0H48A12 12 0 0 1 60 12V68A12 12 0 0 1 48 80H12A12 12 0 0 1 0 68V12A12 12 0 0 1 12 0ZM12 1.5H48A10.5 10.5 0 0 1 58.5 12V68A10.5 10.5 0 0 1 48 78.5H12A10.5 10.5 0 0 1 1.5 68V12A10.5 10.5 0 0 1 12 1.5Z" fill-rule="evenodd" transform="translate(42 290)" fill="rgb(27 34 43)"/>
+  <rect x="62" y="326" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M8 -0.75H52A8.75 8.75 0 0 1 60.75 8V72A8.75 8.75 0 0 1 52 80.75H8A8.75 8.75 0 0 1 -0.75 72V8A8.75 8.75 0 0 1 8 -0.75ZM8 0.75H52A7.25 7.25 0 0 1 59.25 8V72A7.25 7.25 0 0 1 52 79.25H8A7.25 7.25 0 0 1 0.75 72V8A7.25 7.25 0 0 1 8 0.75Z" fill-rule="evenodd" transform="translate(118 290)" fill="rgb(27 34 43)"/>
+  <rect x="138" y="326" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M-1.5 -1.5H61.5V81.5H-1.5V-1.5ZM0 0H60V80H0V0Z" fill-rule="evenodd" transform="translate(194.25 290.5)" fill="rgb(27 34 43)"/>
+  <rect x="214" y="327" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M18 0H60V62A18 18 0 0 1 42 80H0V18A18 18 0 0 1 18 0ZM18 2.5H57.5V62A15.5 15.5 0 0 1 42 77.5H2.5V18A15.5 15.5 0 0 1 18 2.5Z" fill-rule="evenodd" transform="translate(270.5 290.5)" fill="rgb(27 34 43)"/>
+  <rect x="291" y="327" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M12 -3H48A15 15 0 0 1 63 12V68A15 15 0 0 1 48 83H12A15 15 0 0 1 -3 68V12A15 15 0 0 1 12 -3ZM12 0H48A12 12 0 0 1 60 12V68A12 12 0 0 1 48 80H12A12 12 0 0 1 0 68V12A12 12 0 0 1 12 0Z" fill-rule="evenodd" transform="translate(346 290)" fill="rgb(27 34 43)"/>
+  <rect x="366" y="326" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M10 0H50A10 10 0 0 1 60 10V70A10 10 0 0 1 50 80H10A10 10 0 0 1 0 70V10A10 10 0 0 1 10 0ZM10 1H50A9 9 0 0 1 59 10V70A9 9 0 0 1 50 79H10A9 9 0 0 1 1 70V10A9 9 0 0 1 10 1Z" fill-rule="evenodd" transform="translate(422 290)" fill="rgb(27 34 43)"/>
+  <rect x="442" y="326" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M12 0H44A12 12 0 0 1 56 12V64A12 12 0 0 1 44 76H12A12 12 0 0 1 0 64V12A12 12 0 0 1 12 0ZM12 1.5H44A10.5 10.5 0 0 1 54.5 12V64A10.5 10.5 0 0 1 44 74.5H12A10.5 10.5 0 0 1 1.5 64V12A10.5 10.5 0 0 1 12 1.5Z" fill-rule="evenodd" transform="matrix(0.990268 0.139173 -0.139173 0.990268 505.561072 288.472967)" fill="rgb(27 34 43)"/>
+  <circle cx="528" cy="330" r="5" fill="rgb(217 95 59)"/>
+  <rect x="20" y="420" width="560" height="150" fill="rgb(35 66 75)"/>
+  <path d="M12 0H48A12 12 0 0 1 60 12V68A12 12 0 0 1 48 80H12A12 12 0 0 1 0 68V12A12 12 0 0 1 12 0ZM12 1.5H48A10.5 10.5 0 0 1 58.5 12V68A10.5 10.5 0 0 1 48 78.5H12A10.5 10.5 0 0 1 1.5 68V12A10.5 10.5 0 0 1 12 1.5Z" fill-rule="evenodd" transform="translate(42 455)" fill="rgb(244 241 234)"/>
+  <rect x="62" y="491" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M8 -0.75H52A8.75 8.75 0 0 1 60.75 8V72A8.75 8.75 0 0 1 52 80.75H8A8.75 8.75 0 0 1 -0.75 72V8A8.75 8.75 0 0 1 8 -0.75ZM8 0.75H52A7.25 7.25 0 0 1 59.25 8V72A7.25 7.25 0 0 1 52 79.25H8A7.25 7.25 0 0 1 0.75 72V8A7.25 7.25 0 0 1 8 0.75Z" fill-rule="evenodd" transform="translate(118 455)" fill="rgb(244 241 234)"/>
+  <rect x="138" y="491" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M-1.5 -1.5H61.5V81.5H-1.5V-1.5ZM0 0H60V80H0V0Z" fill-rule="evenodd" transform="translate(194.25 455.5)" fill="rgb(244 241 234)"/>
+  <rect x="214" y="492" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M18 0H60V62A18 18 0 0 1 42 80H0V18A18 18 0 0 1 18 0ZM18 2.5H57.5V62A15.5 15.5 0 0 1 42 77.5H2.5V18A15.5 15.5 0 0 1 18 2.5Z" fill-rule="evenodd" transform="translate(270.5 455.5)" fill="rgb(244 241 234)"/>
+  <rect x="291" y="492" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M12 -3H48A15 15 0 0 1 63 12V68A15 15 0 0 1 48 83H12A15 15 0 0 1 -3 68V12A15 15 0 0 1 12 -3ZM12 0H48A12 12 0 0 1 60 12V68A12 12 0 0 1 48 80H12A12 12 0 0 1 0 68V12A12 12 0 0 1 12 0Z" fill-rule="evenodd" transform="translate(346 455)" fill="rgb(244 241 234)"/>
+  <rect x="366" y="491" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M10 0H50A10 10 0 0 1 60 10V70A10 10 0 0 1 50 80H10A10 10 0 0 1 0 70V10A10 10 0 0 1 10 0ZM10 1H50A9 9 0 0 1 59 10V70A9 9 0 0 1 50 79H10A9 9 0 0 1 1 70V10A9 9 0 0 1 10 1Z" fill-rule="evenodd" transform="translate(422 455)" fill="rgb(244 241 234)"/>
+  <rect x="442" y="491" width="20" height="8" fill="rgb(217 95 59)"/>
+  <path d="M12 0H44A12 12 0 0 1 56 12V64A12 12 0 0 1 44 76H12A12 12 0 0 1 0 64V12A12 12 0 0 1 12 0ZM12 1.5H44A10.5 10.5 0 0 1 54.5 12V64A10.5 10.5 0 0 1 44 74.5H12A10.5 10.5 0 0 1 1.5 64V12A10.5 10.5 0 0 1 12 1.5Z" fill-rule="evenodd" transform="matrix(0.990268 0.139173 -0.139173 0.990268 505.561072 453.472967)" fill="rgb(244 241 234)"/>
+  <circle cx="528" cy="495" r="5" fill="rgb(217 95 59)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 40)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 54.25)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 68.5)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 82.75)" fill="rgb(27 34 43)"/>
+  <rect y="-1" width="250" height="1" transform="translate(30 97)" fill="rgb(27 34 43)"/>
+  <rect y="-2" width="250" height="2" transform="translate(30 111)" fill="rgb(27 34 43)"/>
+  <rect y="-3" width="250" height="3" transform="translate(30 126)" fill="rgb(27 34 43)"/>
+  <rect y="-2.5" width="250" height="2.5" transform="translate(30 140.5)" fill="rgb(27 34 43)"/>
+  <rect y="-1.2" width="249.5" height="1.2" transform="translate(30.5 154.6)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 168)" fill="rgb(27 34 43)" opacity="0.4"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 186.5)" fill="rgb(217 95 59)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="translate(30 182.5)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="matrix(1 0 0 -1 30 200)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="250" height="1.5" transform="matrix(-1 0 0 -1 280 214)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 1 -1 0 310 40)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 1 -1 0 324.25 40)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 1 -1 0 338.5 40)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 1 -1 0 352.75 40)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 -1 1 0 372 215)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 -1 1 0 386.25 215)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 -1 1 0 400.5 215)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="175" height="1.5" transform="matrix(0 -1 1 0 414.75 215)" fill="rgb(27 34 43)"/>
+  <rect y="-1" width="250" height="1" transform="matrix(-1 0 0 -1 280 230)" fill="rgb(27 34 43)"/>
+  <rect y="-2" width="251" height="2" transform="matrix(-1 0 0 -1 280 244)" fill="rgb(27 34 43)"/>
+  <rect y="-1" width="50" height="1" transform="matrix(0 1 -1 0 310 226)" fill="rgb(27 34 43)"/>
+  <rect y="-1" width="50" height="1" transform="matrix(0 -1 1 0 372 276)" fill="rgb(27 34 43)"/>
+  <rect y="-2" width="51" height="2" transform="matrix(0 1 -1 0 324 226)" fill="rgb(27 34 43)"/>
+  <rect y="-2" width="51" height="2" transform="matrix(0 -1 1 0 386 277)" fill="rgb(27 34 43)"/>
+  <rect y="-3" width="50" height="3" transform="matrix(0 1 -1 0 338 226)" fill="rgb(27 34 43)"/>
+  <rect y="-3" width="50" height="3" transform="matrix(0 -1 1 0 400 276)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="translate(532 128)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.965926 0.258819 -0.258819 0.965926 531.114071 134.729295)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.866025 0.5 -0.5 0.866025 528.51666 141)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.707107 0.707107 -0.707107 0.707107 524.384776 146.384776)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.5 0.866025 -0.866025 0.5 519 150.51666)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.258819 0.965926 -0.965926 0.258819 512.729295 153.114071)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0 1 -1 0 506 154)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.258819 0.965926 -0.965926 -0.258819 499.270705 153.114071)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.5 0.866025 -0.866025 -0.5 493 150.51666)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.707107 0.707107 -0.707107 -0.707107 487.615224 146.384776)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.866025 0.5 -0.5 -0.866025 483.48334 141)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.965926 0.258819 -0.258819 -0.965926 480.885929 134.729295)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-1 0 0 -1 480 128)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.965926 -0.258819 0.258819 -0.965926 480.885929 121.270705)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.866025 -0.5 0.5 -0.866025 483.48334 115)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.707107 -0.707107 0.707107 -0.707107 487.615224 109.615224)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.5 -0.866025 0.866025 -0.5 493 105.48334)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(-0.258819 -0.965926 0.965926 -0.258819 499.270705 102.885929)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0 -1 1 0 506 102)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.258819 -0.965926 0.965926 0.258819 512.729295 102.885929)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.5 -0.866025 0.866025 0.5 519 105.48334)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.707107 -0.707107 0.707107 0.707107 524.384776 109.615224)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.866025 -0.5 0.5 0.866025 528.51666 115)" fill="rgb(27 34 43)"/>
+  <rect y="-1.5" width="52" height="1.5" transform="matrix(0.965926 -0.258819 0.258819 0.965926 531.114071 121.270705)" fill="rgb(27 34 43)"/>
+</svg>
