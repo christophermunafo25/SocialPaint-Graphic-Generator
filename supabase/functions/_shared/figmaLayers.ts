@@ -32,6 +32,7 @@ import {
   transformOf,
   uniformStroke,
   type ImportWarning,
+  type PredicateNode,
   type TextLines,
 } from "./extract.ts";
 import { plainBlend, visible } from "./figmaVector.ts";
@@ -59,6 +60,11 @@ export interface Paint {
   filters?: Record<string, number>;
   blendMode?: string;
 }
+
+/** What sets a part of a text off from the rest of it. */
+type PartStyle = NonNullable<PredicateNode["styleOverrideTable"]>[string] & {
+  opentypeFlags?: Record<string, number>;
+};
 
 export interface LayerNode {
   id: string;
@@ -95,7 +101,7 @@ export interface LayerNode {
    * how the text layer resizes and trims, its lines, and the box's auto
    * layout. The browser reads the rest (src/lib/figma/drawnWidth.ts): how the
    * text is aligned, whether it is underlined, and the OpenType features
-   * switched on in it. */
+   * switched on in it or in a part of it. */
   style?: {
     textAutoResize?: string;
     leadingTrim?: string;
@@ -104,8 +110,10 @@ export interface LayerNode {
     opentypeFlags?: Record<string, number>;
   };
   /** Text only. Pruned trees keep the lines, and the copy they are counted
-   * from stays behind. */
+   * from stays behind, with the styles its parts are set in. */
   characters?: string;
+  characterStyleOverrides?: number[];
+  styleOverrideTable?: Record<string, PartStyle>;
   lines?: TextLines;
   layoutMode?: string;
   /** The first layer paints on top of the next, not under it. */
@@ -692,9 +700,13 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
   if (node.style) {
-    const { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration, opentypeFlags } =
-      node.style;
-    out.style = { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration, opentypeFlags };
+    const { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration } = node.style;
+    const parts = [...new Set(node.characterStyleOverrides)].map(
+      (id) => node.styleOverrideTable?.[id]?.opentypeFlags,
+    );
+    const flags: Record<string, number> = Object.assign({}, node.style.opentypeFlags, ...parts);
+    out.style = { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration };
+    if (Object.keys(flags).length > 0) out.style.opentypeFlags = flags;
   }
   if (node.type === "TEXT") out.lines = textLines(node);
   if (node.layoutMode) out.layoutMode = node.layoutMode;

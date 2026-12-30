@@ -1039,6 +1039,16 @@ describe("boxed text through both passes", () => {
       textAutoResize: "HEIGHT",
       ...read,
     });
+    // Superscript in one part of a text and not in the rest.
+    const parts = {
+      characters: "21st of May",
+      characterStyleOverrides: [0, 0, 7, 7],
+      styleOverrideTable: { 7: { opentypeFlags: { SUPS: 1 } }, 8: { opentypeFlags: { FRAC: 1 } } },
+    };
+    const styledIn = (style: object) =>
+      pruneTree(boxed("4:3", 0, {}, { ...parts, style } as object) as LayerNode).children![0].style;
+    expect(styledIn(stretched.style)?.opentypeFlags).toEqual({ SUPS: 1 });
+    expect(styledIn({ opentypeFlags: { PNUM: 1 } })?.opentypeFlags).toEqual({ PNUM: 1, SUPS: 1 });
     const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
     expect(stretch.children![0].lines).toEqual({ count: 1, height: 30, drawn: 30 });
