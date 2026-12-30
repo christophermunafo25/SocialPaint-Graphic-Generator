@@ -85,6 +85,17 @@ describe("roundedBoxPath", () => {
     expect(Math.max(...points.map(([, y]) => y))).toBe(50);
   });
 
+  // One corner as tall as the box, its circle about (70, 60): a line 1.5px
+  // wide has to stay that wide all the way round it.
+  it("keeps such a corner parallel to the box's own when asked", () => {
+    const fromMiddle = (asIs: boolean) =>
+      trace(roundedBoxPath(box, { tl: 0, tr: 40, br: 0, bl: 0 }, -1.5, asIs))
+        .slice(2, 19)
+        .map(([x, y]) => Math.hypot(x - 70, y - 60));
+    expect(Math.max(...fromMiddle(true).map((r) => Math.abs(r - 38.5)))).toBeLessThan(0.02);
+    expect(Math.max(...fromMiddle(false))).toBeGreaterThan(39);
+  });
+
   it("is empty when nothing is left that far in", () => {
     expect(roundedBoxPath(box, undefined, -19.5)).not.toBe("");
     expect(roundedBoxPath(box, undefined, -20)).toBe("");

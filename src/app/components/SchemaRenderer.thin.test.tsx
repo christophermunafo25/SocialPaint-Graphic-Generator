@@ -115,6 +115,32 @@ describe("a line with a fraction of a pixel", () => {
   });
 });
 
+// The browser would start one on the nearest whole pixel, up to half a pixel off
+// the photo it goes round.
+describe("an outline with a fraction of a pixel", () => {
+  const outlined = (over: Partial<TemplateField> = {}) =>
+    where(
+      placed(
+        { height: 200, colorHex: undefined, strokeColor: INK, strokeWidthPx: 1.5, ...over },
+        { x: 40.25, y: 80.75 },
+      ).box,
+    );
+
+  it("is moved the rest of the way too, with nothing in it", () => {
+    expect(outlined()).toEqual(["40px", "80px", "translate(0.25px, 0.75px)"]);
+  });
+
+  it.each<[string, Partial<TemplateField>]>([
+    ["a fill in it", { colorHex: INK }],
+    ["a gradient in it", { textGradient: { angle: 90, stops: STOPS } }],
+    ["a whole number of pixels", { strokeWidthPx: 2 }],
+    ["another shape", { shape: "ellipse" }],
+    ["text in it", { type: "text", shape: undefined, plateColor: INK }],
+  ])("stays where the browser puts it with %s", (_case, over) => {
+    expect(outlined(over)).toEqual(["40.25px", "80.75px", ""]);
+  });
+});
+
 // A browser paints these right, or as near as a card needs, so they keep the
 // element they had, and the pixels.
 describe("a rect the browser can paint", () => {

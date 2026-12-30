@@ -384,6 +384,14 @@ export function resolveColor(
   return colorHex ?? DEFAULT_FILL_HEX;
 }
 
+/** A rect that is only an outline, one with a fraction of a pixel. */
+const isBareOutline = (field: TemplateField): boolean =>
+  field.type === "shape" &&
+  (field.shape ?? "rect") === "rect" &&
+  !field.colorHex &&
+  !field.textGradient?.stops.length &&
+  !Number.isInteger(fieldStroke(field)?.width ?? 0);
+
 function boxStyle(field: TemplateField, rect?: Rect, clip?: Rect): React.CSSProperties {
   // Positioning ONLY — appearance (including opacity) lives on the content,
   // so the builder can host content inside its own screen-space boxes.
@@ -396,9 +404,10 @@ function boxStyle(field: TemplateField, rect?: Rect, clip?: Rect): React.CSSProp
   const transforms: string[] = [];
   let [left, top] = rect ? [rect.x, rect.y] : [field.x, field.y];
   // A box is painted from the nearest whole pixel, up to half a pixel off,
-  // which would pull an icon's lines apart. A transform is never rounded, so a
-  // thin rect's box sits on a whole pixel and is moved the rest of the way.
-  if (rect && drawsAsThinRect(field, rect)) {
+  // which would pull an icon's lines apart, and an outline away from the photo
+  // it goes round. A transform is never rounded, so the box of either sits on a
+  // whole pixel and is moved the rest of the way.
+  if (rect && (drawsAsThinRect(field, rect) || isBareOutline(field))) {
     [left, top] = [Math.floor(rect.x), Math.floor(rect.y)];
     if (rect.x !== left || rect.y !== top) {
       transforms.push(`translate(${rect.x - left}px, ${rect.y - top}px)`);
@@ -827,6 +836,15 @@ function SvgGrainImage({
 
 /** No corners at all, which roundedBoxPath would take for a pill. */
 const SQUARE: CornerRadius = { tl: 0, tr: 0, br: 0, bl: 0 };
+/** What a shape that is only an outline is filled with. */
+const NO_FILL = "transparent";
+
+/** The end of a path that keeps a fraction of a pixel: two parts that paint
+ * nothing, one at each end of its layer. Firefox trims what a stack clips to
+ * the path's own box, which thins the line's edges, and in an export Safari
+ * rounds a gradient whose path is one plain rectangle. */
+const emptyEnds = (layer: { width: number; height: number }): string =>
+  `M0 0ZM${layer.width} ${layer.height}Z`;
 
 /** 5-point star, unit square. */
 const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
@@ -858,7 +876,7 @@ function ShapeFieldBox({
   const effects = readEffects(field.effects);
   // Palette shapes always carry a colorHex; only a stroke-only import leaves
   // it unset, and there the outline IS the artwork — no default grey fill.
-  const solid = field.colorHex ?? (stroke ? "transparent" : DEFAULT_FILL_HEX);
+  const solid = field.colorHex ?? (stroke ? NO_FILL : DEFAULT_FILL_HEX);
   const g = field.textGradient?.stops.length ? field.textGradient : undefined;
 
   if (kind === "rect") {
@@ -1252,6 +1270,9 @@ function BoxGradientDef({ id, gradient, box }: { id: string; gradient: TextGradi
  * rectangle to whole pixels, and the line with it, so with four square corners
  * a line that has a fraction is the ring between two edges of the box, and
  * needs no clip. One of whole pixels keeps the stroke, and the pixels, it had.
+ * With no fill it is a ring whatever its corners: it is painted on its own
+ * fraction of a pixel (boxStyle), where Chromium and Firefox clip it twice over
+ * and thin it.
  *
  * The fill is drawn with the outline, because the box rarely sits on whole
  * pixels (a pill's text sets its width, an import keeps Figma's fractions),
@@ -1303,11 +1324,12 @@ function OutlinedBox({
     width: width - 2 * under,
     height: height - 2 * under,
   };
-  const edge = (past = 0) => roundedBoxPath(box, radius, past);
+  const edge = (past = 0, asIs = false) => roundedBoxPath(box, radius, past, asIs);
   const solid = parseHex(outline.color)?.a === 1;
-  const ring =
-    !Number.isInteger(outline.width) && radius && !Object.values(radius).some((r) => r > 0);
   const oneSide = outline.align !== "center";
+  const square = radius && !Object.values(radius).some((r) => r > 0);
+  const bare = fill === NO_FILL;
+  const ring = !Number.isInteger(outline.width) && (square || (bare && oneSide));
   const beyond = outline.align === "outside" ? `M0 0H${layer.width}V${layer.height}H0Z` : "";
   const style: React.CSSProperties = {
     position: "absolute",
@@ -1331,7 +1353,11 @@ function OutlinedBox({
     </>
   );
   const line = ring ? (
-    <path d={edge(reach) + edge(reach - outline.width)} fill={outline.color} fillRule="evenodd" />
+    <path
+      d={edge(reach) + edge(reach - outline.width, true) + (bare ? emptyEnds(layer) : "")}
+      fill={outline.color}
+      fillRule="evenodd"
+    />
   ) : (
     <path
       d={edge()}
@@ -1367,10 +1393,7 @@ function OutlinedBox({
  *
  * The layer sits on whole pixels with one to spare on every side, because
  * Safari trims what a see-through or blended element paints to that layer's
- * box, rounded. The path ends in two parts that paint nothing, one at each end
- * of the layer: Firefox trims what a stack clips to the path's own box, which
- * thins the line's edges, and in an export Safari rounds a gradient whose path
- * is one plain rectangle. */
+ * box, rounded. */
 function ThinRect({
   fill,
   radius,
@@ -1385,7 +1408,7 @@ function ThinRect({
   const gradId = `sp-thin-grad-${useSvgId()}`;
   const box = { x: 1, y: 1, width, height };
   const layer = { width: Math.ceil(width) + 2, height: Math.ceil(height) + 2 };
-  const path = `${roundedBoxPath(box, radius)}M0 0ZM${layer.width} ${layer.height}Z`;
+  const path = roundedBoxPath(box, radius) + emptyEnds(layer);
   return (
     <svg style={{ position: "absolute", left: -1, top: -1, ...layer }}>
       {typeof fill !== "string" && <BoxGradientDef id={gradId} gradient={fill} box={box} />}

@@ -31,12 +31,17 @@ function fitted([tl, tr, br, bl]: Radii, width: number, height: number): Radii {
  * one stays square; those that no longer fit their sides that far in shrink
  * together again. Empty when nothing of the box is left.
  *
+ * `asIs` is for the inner edge of a line. A corner that shrinks there comes
+ * nearer to the outer edge, and the line thins half way round it. Left as it
+ * is, it runs past its side and back, by too little to show.
+ *
  * Corners are cubic curves, never arcs: WebKit drops or doubles a pixel where
  * the two arcs of a pill's end meet. */
 export function roundedBoxPath(
   box: { x: number; y: number; width: number; height: number },
   radius: CornerRadius | undefined,
   past = 0,
+  asIs = false,
 ): string {
   const [left, top] = [box.x - past, box.y - past];
   const [width, height] = [box.width + 2 * past, box.height + 2 * past];
@@ -45,7 +50,8 @@ export function roundedBoxPath(
   const { tl, tr, br, bl } = radius ?? PILL;
   const at = (r: number) => (r > 0 ? Math.max(0, r + past) : 0);
   const [a, b, c, d] = fitted([tl, tr, br, bl], box.width, box.height);
-  const [nw, ne, se, sw] = fitted([at(a), at(b), at(c), at(d)], width, height);
+  const corners: Radii = [at(a), at(b), at(c), at(d)];
+  const [nw, ne, se, sw] = asIs ? corners : fitted(corners, width, height);
   const n = (v: number) => Math.round(v * 1000) / 1000;
   const turn = (from: Point, corner: Point, to: Point) => {
     const pulled = (p: Point) => p.map((v, i) => v + (corner[i] - v) * PULL);
