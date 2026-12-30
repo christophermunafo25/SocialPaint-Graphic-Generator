@@ -1162,7 +1162,7 @@ function shapeSurface(
   if (shape === "star") {
     return {
       layer,
-      box: { x: width * 0.02, y: 0, width: width * 0.96, height: height * 0.91 },
+      box: { x: width * 0.024472, y: 0, width: width * 0.951057, height: height * 0.904508 },
       svg: true,
     };
   }

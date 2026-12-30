@@ -61,10 +61,12 @@ Types:
   all three go through `SchemaRenderer`.
 - `select` — fixed `options` list.
 - `shape` — decorative design element (`shape`: rect | ellipse | triangle |
-  star; a "Line" is a thin rect). Fill reuses the text pipeline (`colorHex` /
-  `textGradient`); rects honor `cornerRadius`; non-rects
-  render as inline SVG so gradients survive the PNG export. Always
-  `static: true` — shapes never appear in the member form.
+  star; a "Line" is a thin rect). The star is Figma's: its tips lie on the
+  ellipse that fills the box, so only the top one touches an edge. Fill
+  reuses the text pipeline (`colorHex` / `textGradient`); rects honor
+  `cornerRadius`; non-rects render as inline SVG so gradients survive the
+  PNG export. Always `static: true` — shapes never appear in the member
+  form.
 
 Brand binding (the rules engine — OPTIONAL, an opt-in reuse convenience;
 admins style fields freely and directly by default):
