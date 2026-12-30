@@ -181,6 +181,61 @@ describe("auto layout imports as stacks (D4)", () => {
     expect(issuesOf(out)).toEqual([
       '"Card" imports as more than one element, so this auto layout keeps fixed positions.',
     ]);
+    // Two of them are two things in the way, and a container.
+    const cards = [card, { ...structuredClone(card), id: "3:8" }];
+    expect(issuesOf(stacksOf(canvas([row("2:1", cards, [321, 107, 296, 54])])))).toEqual([]);
+  });
+
+  it("says so when boxes that land apart from their text hold a stack back, however many", () => {
+    // Its words at the left, so a plate would draw it 90 narrower.
+    const wide = (id: string, name: string, x: number, y = 107): FigmaNode => {
+      const box = pill(id, name, x, 200, 110, y);
+      box.children![0].absoluteBoundingBox!.x -= 45;
+      return box;
+    };
+    const small = (id: string, x: number, y = 107) => pill(id, "Remote", x, 186, 122, y);
+    const said = (children: FigmaNode[]) => {
+      const out = stacksOf(canvas(children));
+      expect(out.groups).toEqual([]);
+      return out.warnings.map((w) => `${w.layer}: ${w.issue}`);
+    };
+    const fixed = "so this auto layout keeps fixed positions.";
+    const across: [number, number, number, number] = [100, 107, 624, 54];
+    expect(
+      said([row("2:1", [small("3:1", 100), wide("3:2", "Plan", 298), small("3:3", 510)], across)]),
+    ).toEqual([`Row 2:1: "Pill Plan" imports as more than one element, ${fixed}`]);
+    const three = [wide("3:1", "Plan", 100), wide("3:2", "Build", 312), wide("3:3", "Ship", 524)];
+    expect(said([row("2:1", three, across)])).toEqual([
+      `Row 2:1: 3 of its layers import as more than one element, ${fixed}`,
+    ]);
+    // The one other thing in the way is still what it says, as it was before
+    // these boxes landed in two.
+    const shadow = { effects: [{ type: "DROP_SHADOW" }] };
+    expect(said([row("2:1", three, across, shadow)])).toEqual([
+      "Row 2:1: this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
+    ]);
+    // Boxes with an outline are two things in the way, as they were.
+    const line = { type: "SOLID", color: { r: 0, g: 0, b: 0, a: 1 } };
+    const outlined = three.map((box) => ({ ...box, strokes: [line], strokeWeight: 2 }));
+    expect(said([row("2:1", outlined, across)])).toEqual([]);
+    // Rows that lost theirs hold back the column they are in.
+    const column = { layoutMode: "VERTICAL" };
+    const rows = (props = {}) =>
+      [0, 1].map((i) => {
+        const y = 40 + 66 * i;
+        const pair = [wide(`4:${i}`, "Plan", 100, y), small(`5:${i}`, 312, y)];
+        return row(`2:${i + 2}`, pair, [100, y, 398, 54], props);
+      });
+    expect(said([row("2:1", rows(), [100, 40, 398, 120], column)])).toEqual([
+      `Row 2:2: "Pill Plan" imports as more than one element, ${fixed}`,
+      `Row 2:3: "Pill Plan" imports as more than one element, ${fixed}`,
+      `Row 2:1: 2 of its layers import as more than one element, ${fixed}`,
+    ]);
+    // Rows that never had one don't.
+    expect(said([row("2:1", rows(shadow), [100, 40, 398, 120], column)])).toEqual([
+      "Row 2:2: this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
+      "Row 2:3: this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
+    ]);
   });
 
   it("nests a stack in another, whatever its padding and size", () => {

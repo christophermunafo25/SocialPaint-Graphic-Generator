@@ -137,7 +137,7 @@ Blend mode and constraints (component library J44, migration 0054):
   everything uniformly, where every constraint gives the same answer.
   Not yet read from Figma imports.
 
-Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where an outlined box also has to hug its width as a plate does (`pillContainer` in `supabase/functions/_shared/extract.ts`); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. Anything else keeps a Figma render.
+Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where that keeps its size (an outlined box has to hug its width, a filled one has to hug its width or come out at the size Figma drew: `pillContainer` in `supabase/functions/_shared/extract.ts`), and as a shape and its text where it doesn't (an outline with no fill stays with the background); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. Anything else keeps a Figma render.
 
 Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It decides what an imported field starts as, from the frame itself:
 
