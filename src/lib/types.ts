@@ -1437,6 +1437,10 @@ export interface ElementImportResult {
   intent?: ImportIntentReport;
   /** Stacks the pasted layer's auto layout proposes, relative to its box. */
   groups?: ImportedLayoutGroup[];
+  /** The (pruned) layers the fields were read from. Absent from a function
+   * deployed before it sent them, and then text Figma narrowed lands at its
+   * normal width. */
+  tree?: unknown;
 }
 
 /** One paintable unit of a decomposed Figma frame (frame-relative, scale 1). */
