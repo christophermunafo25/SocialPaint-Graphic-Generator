@@ -621,7 +621,7 @@ function LinkEditor({
                 value={draft.name}
                 onChange={(e) => set("name", e.target.value)}
                 maxLength={80}
-                placeholder="Speaker confirmation email"
+                placeholder="Monthly newsletter"
               />
             </Field>
             <Field label="Heading" optional>
@@ -683,11 +683,11 @@ function LinkEditor({
               </div>
             )}
             <div className="sp-linkpage__toggle">
-              <span className="t-body-m">Visitors can add their own photo</span>
+              <span className="t-body-m">Visitors can add their own images</span>
               <Switch
                 checked={draft.allowUploads}
                 onChange={(next) => set("allowUploads", next)}
-                ariaLabel="Visitors can add their own photo"
+                ariaLabel="Visitors can add their own images"
               />
             </div>
           </section>
@@ -738,6 +738,7 @@ function LinkEditor({
               header={header}
               workspaceName={context.workspaceName}
               heading={after.page.heading}
+              phone={device === "phone"}
             />
           </DevicePreview>
         </section>
@@ -755,6 +756,7 @@ function VisitorPage({
   header,
   workspaceName,
   heading,
+  phone,
 }: {
   template: TemplateSchema;
   pinned: string | null;
@@ -762,6 +764,8 @@ function VisitorPage({
   header: ReturnType<typeof headerFor>;
   workspaceName: string;
   heading: string | null;
+  /** The frame it is drawn in is a phone's, whatever this window is. */
+  phone: boolean;
 }) {
   const brand = useBrandOptional();
   const logoPath = header && "logo" in header ? header.logo.url : null;
@@ -796,6 +800,7 @@ function VisitorPage({
       variant="public"
       footer={hasDraftableFields(served.fields) ? <SavedStatus saved={false} /> : undefined}
       head={{ workspace, heading: heading || template.name }}
+      narrow={phone}
     />
   );
 }

@@ -43,7 +43,7 @@ export const EXPORT_ERROR_TITLE = "Couldn't export the graphic";
 
 /** The line under the title when the failure is not one the member can act
  * on by name (TemplateFill's generic detail, verbatim). */
-export const EXPORT_ERROR_GENERIC = "Try again. If it keeps failing, re-upload the photo.";
+export const EXPORT_ERROR_GENERIC = "Try again. If it keeps failing, upload any images again.";
 
 /** The member-facing line for a failed export: an ExportAssetError's own
  * message (it names the image that did not load), else the generic line. */

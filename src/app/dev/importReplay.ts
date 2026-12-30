@@ -71,7 +71,8 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     Object.fromEntries(keys.map((k) => [k, asset(k, what)]));
 
   // The server half of figma-import.
-  const { fields, canvasEffects, warnings, intents, parse, capTrim, groups } = importFrame(root);
+  const { fields, canvasEffects, warnings, intents, parse, capTrim, boxes, groups } =
+    importFrame(root);
   const fills = lookup(fillRefsOf(fields), "fill");
   const sources = {
     fills,
@@ -94,6 +95,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     intents,
     parse,
     capTrim,
+    boxes,
     filledBy: "keys",
     cost: NO_MODEL_COST,
   });

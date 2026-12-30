@@ -235,10 +235,13 @@ export function Field({
 }
 
 /** On a submit that failed validation: moves focus to the first control in
- * the form marked aria-invalid, in document order. Returns whether there
- * was one. */
+ * the form marked aria-invalid, in document order, and brings its whole
+ * field into view. Focus alone can stop short of the error under it: some
+ * browsers follow only a text area's caret, and Firefox stays put while any
+ * of the control shows. Returns whether there was one. */
 export function focusFirstInvalid(form: HTMLFormElement): boolean {
   const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
   first?.focus();
+  first?.closest(".ui-field")?.scrollIntoView({ block: "nearest" });
   return first !== null;
 }

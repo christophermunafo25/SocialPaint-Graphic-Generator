@@ -226,8 +226,19 @@ describe("innerShadowFrames", () => {
 });
 
 describe("filterCss", () => {
-  it("draws drop shadows with box-shadow's blur radius and halves the layer blur", () => {
-    expect(filterCss([drop, blur])).toBe("drop-shadow(8px 8px 32px #0000001A) blur(4px)");
+  it("gives a filter half of a stored blur, a drop shadow's and a layer blur's alike", () => {
+    expect(filterCss([drop, blur])).toBe("drop-shadow(8px 8px 16px #0000001A) blur(4px)");
+  });
+
+  it("paints a glow as soft as an inner shadow with the same blur", () => {
+    const glow = { type: "dropShadow", x: 0, y: 0, blur: 40, color: "#17FF7E99" } as const;
+    expect(filterCss([glow])).toBe("drop-shadow(0px 0px 20px #17FF7E99)");
+    expect(innerShadowFrames([{ ...glow, type: "innerShadow" }])[0].filter).toBe("blur(20px)");
+  });
+
+  it("halves an odd blur to a fraction and leaves a hard shadow hard", () => {
+    expect(filterCss([{ ...drop, blur: 5 }])).toBe("drop-shadow(8px 8px 2.5px #0000001A)");
+    expect(filterCss([{ ...drop, blur: 0 }])).toBe("drop-shadow(8px 8px 0px #0000001A)");
   });
 
   it("skips inner shadows, which a filter can't express", () => {

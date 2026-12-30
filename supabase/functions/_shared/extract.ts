@@ -6,8 +6,9 @@
 // that common shape; the auto-build engine consumes it without knowing which
 // source produced it.
 
-import { vectorOf, type ImportedVector } from "./figmaVector.ts";
+import { cornersOf, vectorOf, type ImportedVector } from "./figmaVector.ts";
 import type { JoinedEntry } from "./joinedLine.ts";
+import { movedGradient, type GradientSurface } from "./linearGradient.ts";
 
 export interface FigmaPaint {
   type: string;
@@ -25,7 +26,15 @@ export interface FigmaPaint {
   blendMode?: string;
 }
 
-export interface FigmaNode {
+/** The limits a layer inside auto layout keeps to. */
+interface SizeLimits {
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
+}
+
+export interface FigmaNode extends SizeLimits {
   id: string;
   name: string;
   type: string;
@@ -55,11 +64,15 @@ export interface FigmaNode {
   /** How a mask node clips: "VECTOR" (outline), "ALPHA", or "LUMINANCE". */
   maskType?: string;
   clipsContent?: boolean;
-  pointCount?: number;
   arcData?: { startingAngle: number; endingAngle: number; innerRadius: number };
   /** Per-character style run table — any nonzero entry means mixed styling
    * a single field cannot represent. */
   characterStyleOverrides?: number[];
+  /** What each run in that table changes. */
+  styleOverrideTable?: Record<string, RunStyle>;
+  /** "ORDERED" or "UNORDERED" for each line that is a list item, "NONE" for
+   * the others. */
+  lineTypes?: string[];
   strokes?: FigmaPaint[];
   strokeWeight?: number;
   strokeAlign?: string;
@@ -81,6 +94,12 @@ export interface FigmaNode {
     letterSpacing?: number;
     lineHeightPx?: number;
     lineHeightPercentFontSize?: number;
+    /** The room Figma leaves between two paragraphs, and before the first
+     * word of each. */
+    paragraphSpacing?: number;
+    paragraphIndent?: number;
+    /** How many lines it shows before it cuts the rest off. */
+    maxLines?: number;
     /** "WIDTH_AND_HEIGHT" (auto width), "HEIGHT" (auto height), "NONE" or
      * absent (fixed size), "TRUNCATE" (fixed, read as fixed). */
     textAutoResize?: string;
@@ -437,11 +456,126 @@ export function isRasterLeaf(node: {
   return false;
 }
 
+/** Mirrored: a mirror flips the sign of the transform's determinant. */
+export const mirrored = ({ relativeTransform: m }: { relativeTransform?: number[][] }): boolean =>
+  !!m && m[0][0] * m[1][1] - m[0][1] * m[1][0] < 0;
+
+/** How many lines a text layer holds, and how tall they stand in whole line
+ * boxes, even where Figma trims the layer to its capitals. */
+export interface TextLines {
+  count: number;
+  /** At Figma's line height. */
+  height: number;
+  /** At the line height a text field keeps (lineHeightOf). */
+  drawn: number;
+  /** Some of them broke by themselves, at the layer's width. */
+  wrapped?: boolean;
+  /** A text field would stand these lines another way (linesDiffer). */
+  unsure?: boolean;
+}
+
+/** The line height a text field keeps, in hundredths of its size. A
+ * pixel-authored line height wins; the percent form is what Figma sends only
+ * for percent-authored values (and omits on Auto). */
+const lineHeightOf = (style: NonNullable<PredicateNode["style"]>): number | undefined =>
+  style.lineHeightPx && style.fontSize
+    ? Math.round((style.lineHeightPx / style.fontSize) * 100) / 100
+    : style.lineHeightPercentFontSize
+      ? style.lineHeightPercentFontSize / 100
+      : undefined;
+
+function linesOf(node: PredicateNode): TextLines {
+  const style = node.style ?? {};
+  const fontSize = style.fontSize ?? 16;
+  const lineHeightPx =
+    style.lineHeightPx ??
+    (style.lineHeightPercentFontSize
+      ? (style.lineHeightPercentFontSize / 100) * fontSize
+      : fontSize * 1.2);
+  // Rotated nodes: the bounding box is the axis-aligned one and lies about
+  // the height, so the true unrotated size counts there.
+  const { rotation, size } = transformOf(node);
+  const contentHeight =
+    rotation !== undefined && size ? size.y : (node.absoluteBoundingBox?.height ?? 0);
+  // A cap-trimmed box is (lines - 1) line heights plus one cap height.
+  const count = Math.max(
+    1,
+    style.leadingTrim === "CAP_HEIGHT"
+      ? Math.floor(contentHeight / lineHeightPx) + 1
+      : Math.round(contentHeight / lineHeightPx),
+  );
+  const drawn = lineHeightOf(style);
+  return {
+    count,
+    height: count * lineHeightPx,
+    drawn: count * (drawn ? drawn * fontSize : lineHeightPx),
+  };
+}
+
+/** What changes how much room a run of text takes. */
+const RUN_METRICS = [
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "italic",
+  "letterSpacing",
+  "lineHeightPx",
+  "paragraphIndent",
+  "paragraphSpacing",
+  "textCase",
+] as const;
+
+type RunStyle = Pick<NonNullable<FigmaNode["style"]>, (typeof RUN_METRICS)[number]>;
+
+/** Whether a text field would stand a layer's lines another way than Figma,
+ * so the size of the layer says nothing of the size of its plate. */
+function linesDiffer(text: PredicateNode, count: number, breaks: number): boolean {
+  const style = text.style ?? {};
+  // A field sets its copy in one style, without small capitals, bullets or
+  // indents, and breaks a line only where it runs out of room or a paragraph
+  // ends.
+  const mixed = [...new Set(text.characterStyleOverrides)].some((id) => {
+    const run = text.styleOverrideTable?.[id];
+    if (!run) return id !== 0;
+    return RUN_METRICS.some((key) => run[key] !== undefined && run[key] !== style[key]);
+  });
+  if (mixed || style.textCase?.startsWith("SMALL_CAPS")) return true;
+  if (style.paragraphIndent || text.lineTypes?.some((type) => type !== "NONE")) return true;
+  if (text.characters?.includes("\u{2028}")) return true;
+  if (breaks > 1 && (style.paragraphSpacing ?? 0) > 0) return true;
+  // A layer at its smallest can be larger than its words, and one at its
+  // tallest may have cut some off.
+  const { width = 0, height = 0 } = text.absoluteBoundingBox ?? {};
+  const at = (side: number, limit?: number) => limit !== undefined && Math.abs(side - limit) < 1;
+  const hugs = style.textAutoResize === "WIDTH_AND_HEIGHT";
+  if (hugs && at(width, text.minWidth)) return true;
+  if (at(height, text.minHeight) || at(height, text.maxHeight)) return true;
+  // A layer that hugs its words wraps, and cuts them off, only at its widest.
+  // One of any other height than its lines take was given that height.
+  const wraps = !hugs || at(width, text.maxWidth);
+  if (wraps ? count < breaks : count !== breaks) return true;
+  // At its limit, it may have cut lines off.
+  return wraps && count >= (style.maxLines ?? Infinity);
+}
+
+/** A text's lines, as a pruned tree kept them or counted from the layer.
+ * Undefined when nothing says how many there are: a tree pruned before it
+ * kept them, or a line height of 0. */
+export function textLines(text: PredicateNode): TextLines | undefined {
+  if (text.lines || text.characters === undefined) return text.lines;
+  const lines = linesOf(text);
+  if (!Number.isFinite(lines.height)) return undefined;
+  const breaks = text.characters.split("\n").length;
+  if (linesDiffer(text, lines.count, breaks)) return { ...lines, unsure: true };
+  return lines.count > breaks ? { ...lines, wrapped: true } : lines;
+}
+
 /** Structural node shape the shared walk/decompose predicates read —
  * satisfied by FigmaNode, figmaLayers' LayerNode, and pruned trees alike. */
-export interface PredicateNode {
+export interface PredicateNode extends SizeLimits {
   type: string;
   visible?: boolean;
+  opacity?: number;
   isMask?: boolean;
   effects?: Array<{ type: string; visible?: boolean }>;
   fillGeometry?: unknown[];
@@ -455,14 +589,29 @@ export interface PredicateNode {
   rectangleCornerRadii?: number[];
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
   relativeTransform?: number[][];
-  /** Text only: how the layer resizes, as FigmaNode has it. Pruned trees
-   * carry this one key of the style. */
-  style?: { textAutoResize?: string };
-  /** Auto layout: how wide the box sizes itself (hugsWidth). */
+  size?: { x: number; y: number };
+  /** Text only: the copy, and how the layer resizes, trims and sets its
+   * lines, as FigmaNode has them. Pruned trees keep the first two of the
+   * style, and `lines` in place of the rest. */
+  characters?: string;
+  characterStyleOverrides?: number[];
+  styleOverrideTable?: Record<string, RunStyle>;
+  lineTypes?: string[];
+  style?: RunStyle & {
+    textAutoResize?: string;
+    maxLines?: number;
+    lineHeightPercentFontSize?: number;
+    leadingTrim?: string;
+  };
+  lines?: TextLines;
+  /** Auto layout: how wide the box sizes itself (hugsWidth), and the room it
+   * leaves beside what it holds. */
   layoutMode?: string;
   primaryAxisSizingMode?: string;
   counterAxisSizingMode?: string;
   layoutSizingHorizontal?: string;
+  paddingLeft?: number;
+  paddingRight?: number;
   children?: PredicateNode[];
 }
 
@@ -565,14 +714,14 @@ export const hugsWidth = (
       ? node.primaryAxisSizingMode !== "FIXED"
       : node.layoutMode === "VERTICAL" && node.counterAxisSizingMode !== "FIXED";
 
-/** True when a plate would draw this box as it stands and size it as Figma
- * does. One line of text sets its plate's width, whatever a member types, so
- * the box has to hug its width, and the text layer has to be as wide as its
- * words too: a stretched one fills a box wider than they are, which the boxes
- * alone can't show. A height the box was given doesn't matter: the paddings
- * above and below hold it. A plate also keeps its text in the middle. A layer
- * turned inside its box, or with an effect of its own, isn't a plate's text
- * either. */
+/** True when a plate would draw this outlined box as it stands and size it as
+ * Figma does. One line of text sets its plate's width, whatever a member
+ * types, so the box has to hug its width, and the text layer has to be as
+ * wide as its words too: a stretched one fills a box wider than they are,
+ * which the boxes alone can't show. A height the box was given doesn't
+ * matter: the paddings above and below hold it. A plate also keeps its text
+ * in the middle. A layer turned inside its box, or with an effect of its own,
+ * isn't a plate's text either. */
 function plateFits(node: PredicateNode, text: PredicateNode): boolean {
   if (!hugsWidth(node) || text.style?.textAutoResize !== "WIDTH_AND_HEIGHT") return false;
   if (transformOf(text).rotation !== undefined) return false;
@@ -589,6 +738,95 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
   );
 }
 
+/** A plate's padding on each side, from the gap on the left of its words. One
+ * line sets the plate's width. Several wrap inside it, so what rounding takes
+ * from them would send the longest to a new line. Hundredths don't subtract
+ * exactly, and where they leave the words a hair less than their layer, one
+ * goes back. */
+function plateInset(gap: number, oneLine: boolean, boxWidth: number, layerWidth: number): number {
+  if (oneLine) return Math.max(0, Math.round(gap));
+  const inset = Math.max(0, Math.floor(gap * 100) / 100);
+  const short = px(layerWidth) - (px(boxWidth) - 2 * inset);
+  return inset % 1 && short > 0 && short < 0.01 ? px(inset - 0.01) : inset;
+}
+
+/** Turned on the canvas, by itself or with a frame around it, which only shows
+ * in a bounding box larger than the layer. */
+function turnedOnCanvas(node: PredicateNode): boolean {
+  const { rotation, size } = transformOf(node);
+  const box = node.absoluteBoundingBox;
+  const grown =
+    !!size && !!box && Math.max(Math.abs(size.x - box.width), Math.abs(size.y - box.height)) > 1;
+  return rotation !== undefined || grown;
+}
+
+/** Whether a filled box is a pill: it hugs its words, or a plate comes out at
+ * the size Figma drew it. The plate is worked out here the way the walk pads
+ * it and the renderer draws it. One line is as wide as its words with the gap
+ * on their left on both sides. Several lines keep the box's width, and have
+ * to break inside those gaps where they broke in Figma. Either way the plate
+ * is as tall as its lines and the room their layer leaves in the box. */
+function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
+  // Text that lands on its own takes neither its box's turn nor its opacity,
+  // so a turned box and a faded one stay whole at whatever size.
+  if (turnedOnCanvas(node) || (node.opacity ?? 1) < 1) return true;
+  // Nothing says how its lines stand, as in an import from when every filled
+  // box was a pill.
+  const lines = textLines(text);
+  if (!lines) return true;
+  // A plate can't turn its words, so turned ones land on their own. Mirrored
+  // ones read as turned half round, and would land upside down.
+  if (transformOf(text).rotation !== undefined) return mirrored(text);
+  const box = node.absoluteBoundingBox;
+  const inner = text.absoluteBoundingBox;
+  if (!box || !inner) return false;
+  const near = (a: number, b: number) => Math.abs(a - b) <= 2;
+  const oneLine = lines.count === 1;
+  // A layer says how long its line is only when it hugs it, and how many
+  // lines it holds only when it is as tall as they are. Without that, a box
+  // and a text are the ones sure to land right.
+  const { textAutoResize, leadingTrim } = text.style ?? {};
+  const hugged = textAutoResize === "WIDTH_AND_HEIGHT";
+  if (!hugged && (oneLine || textAutoResize !== "HEIGHT")) return false;
+  // One held wider or narrower than its words by a limit doesn't hug them.
+  const padding = (node.paddingLeft ?? 0) + (node.paddingRight ?? 0);
+  if (hugsWidth(node) && near(box.width, inner.width + padding)) return true;
+  if (lines.unsure) return false;
+  // The walk grows a trimmed layer back to its whole lines.
+  const layerHeight = leadingTrim === "CAP_HEIGHT" ? lines.height : inner.height;
+  if (!near(lines.drawn + Math.max(0, box.height - layerHeight), box.height)) return false;
+  // The room the plate has beyond its layer. Figma rounds a layer that hugs
+  // its line up to a whole pixel, so the plate can come out a pixel narrower
+  // than this says.
+  const inset = plateInset(inner.x - box.x, oneLine, box.width, inner.width);
+  const spare = box.width - 2 * inset - inner.width;
+  if (oneLine) return spare >= -2 && spare <= 1;
+  // With less room than their layer, lines break again. With more, those that
+  // wrapped by themselves can join up.
+  return spare > -0.01 && (!lines.wrapped || spare < 0.05);
+}
+
+const isStroked = (node: PredicateNode): boolean =>
+  (node.strokes ?? []).some((s) => s.visible !== false);
+
+/** The text of a container with the looks of a pill, whatever its size. */
+function plateText(node: PredicateNode): PredicateNode | undefined {
+  // A plate has no effects of its own: a container with one keeps the
+  // shape-plus-text split, so the effect survives.
+  if ((node.effects ?? []).some((e) => e.visible !== false)) return undefined;
+  const filled = (node.fills ?? []).some((f) => f.visible !== false);
+  if (filled) {
+    if (shapeContainerFill(node)?.type !== "SOLID") return undefined;
+  } else if (!isBackdropHolder(node) || !outlineOf(node)) {
+    return undefined;
+  }
+  const r = cornerRadiusOf(node);
+  if (r && !(r.tl === r.tr && r.tr === r.br && r.br === r.bl)) return undefined;
+  const kids = (node.children ?? []).filter((c) => c.visible !== false);
+  if (kids.length !== 1 || kids[0].type !== "TEXT") return undefined;
+  return kids[0].absoluteBoundingBox ? kids[0] : undefined;
+}
+
 /** A pill: a container whose backdrop is one SOLID fill, an outline, or
  * both, whose radius is uniform, and whose ONLY visible child is a single
  * boxed TEXT node. The walk fuses it into ONE plated text field — and
@@ -596,26 +834,22 @@ function plateFits(node: PredicateNode, text: PredicateNode): boolean {
  * field, not on the background. The two MUST agree, or the text paints
  * twice. Anything richer (two children, icon + text, a gradient backdrop,
  * per-corner radii, a stroke that isn't one even solid line) keeps the
- * shape-plus-text split. */
+ * shape-plus-text split, and so does a box a plate would draw at another
+ * size. */
 export function pillContainer(node: PredicateNode): boolean {
-  // A plate has no effects of its own: a container with one keeps the
-  // shape-plus-text split, so the effect survives.
-  if ((node.effects ?? []).some((e) => e.visible !== false)) return false;
-  const filled = (node.fills ?? []).some((f) => f.visible !== false);
-  if (filled) {
-    if (shapeContainerFill(node)?.type !== "SOLID") return false;
-  } else if (!isBackdropHolder(node) || !outlineOf(node)) {
-    return false;
-  }
-  const r = cornerRadiusOf(node);
-  if (r && !(r.tl === r.tr && r.tr === r.br && r.br === r.bl)) return false;
-  const kids = (node.children ?? []).filter((c) => c.visible !== false);
-  if (kids.length !== 1 || kids[0].type !== "TEXT" || !kids[0].absoluteBoundingBox) return false;
+  const text = plateText(node);
   // A stroked box is a form field, a button of a set width or a border round
   // a headline as often as a pill, so it fuses only when a plate would keep
-  // its size.
-  const stroked = (node.strokes ?? []).some((s) => s.visible !== false);
-  return !stroked || plateFits(node, kids[0]);
+  // its size whatever is typed. A filled one fuses when a plate keeps the
+  // size it was drawn at.
+  return !!text && (isStroked(node) ? plateFits(node, text) : plateKeepsSize(node, text));
+}
+
+/** A filled box that would be a pill at another size, so it lands as a box
+ * and a text. */
+export function splitsForSize(node: PredicateNode): boolean {
+  const text = plateText(node);
+  return !!text && !isStroked(node) && !plateKeepsSize(node, text);
 }
 
 /** Any visible image fill anywhere under this node — a photo about to
@@ -705,17 +939,33 @@ export interface ImportedGradient {
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 /** A linear or radial Figma gradient as a field gradient, or undefined for
- * the kinds a field can't draw (angular, diamond). A radial's handles are
- * its centre and the ends of its two radii, normalized to the box; an
- * ellipse tilted off the box's axes keeps its radii but loses the tilt. */
+ * the kinds a field can't draw (angular, diamond). A linear one lands on
+ * `surface`, what the renderer will lay it over: the whole box when absent.
+ * A radial's handles are its centre and the ends of its two radii,
+ * normalized to the box; an ellipse tilted off the box's axes keeps its
+ * radii but loses the tilt. */
 export function gradientOf(
   fill: FigmaPaint,
   width: number,
   height: number,
   warn: (issue: string, severity?: "info" | "degraded") => void,
+  surface: GradientSurface = {
+    layer: { width, height },
+    box: { x: 0, y: 0, width, height },
+  },
 ): ImportedGradient | undefined {
   if (!fill.gradientStops?.length) return undefined;
-  if (fill.type === "GRADIENT_LINEAR") return linearGradientOf(fill, width, height);
+  if (fill.type === "GRADIENT_LINEAR") {
+    const moved = movedGradient(
+      fill.gradientHandlePositions,
+      fill.gradientStops,
+      surface,
+      mixColors,
+    );
+    return moved
+      ? { angle: moved.angle, stops: moved.stops.map(cssStop) }
+      : linearGradientOf(fill, width, height);
+  }
   if (fill.type !== "GRADIENT_RADIAL") return undefined;
   const [h0, h1, h2] = fill.gradientHandlePositions ?? [];
   const c = h0 ?? { x: 0.5, y: 0.5 };
@@ -735,17 +985,101 @@ export function gradientOf(
   };
 }
 
+type PaintStop = NonNullable<FigmaPaint["gradientStops"]>[number];
+
+const cssStop = ({ position, color }: PaintStop) => ({ position, color: toCssColor(color) });
+
+const mixColors = (from: PaintStop["color"], to: PaintStop["color"], share: number) => {
+  const part = (a: number, b: number) => a + (b - a) * share;
+  return {
+    r: part(from.r, to.r),
+    g: part(from.g, to.g),
+    b: part(from.b, to.b),
+    a: part(from.a ?? 1, to.a ?? 1),
+  };
+};
+
+/** A gradient's stops as they are, at the angle of its first two handles. */
 const linearGradientOf = (
   fill: FigmaPaint,
   width: number,
   height: number,
 ): { angle: number; stops: Array<{ position: number; color: string }> } => ({
   angle: gradientAngleOf(fill.gradientHandlePositions, width, height),
-  stops: (fill.gradientStops ?? []).map((s) => ({
-    position: s.position,
-    color: toCssColor(s.color),
-  })),
+  stops: (fill.gradientStops ?? []).map(cssStop),
 });
+
+/** What the renderer lays a shape's gradient over. A box's starts inside its
+ * border, which a browser rounds down to whole px. A star's runs across its
+ * points (STAR_POINTS in SchemaRenderer.tsx), which stop short of the layer
+ * on every side but the top. */
+function shapeSurface(
+  shape: NonNullable<SuggestedField["shape"]>,
+  { width, height }: { width: number; height: number },
+  stroke: Pick<SuggestedField, "strokeColor" | "strokeWidthPx" | "strokeAlign">,
+): GradientSurface {
+  const layer = { width, height };
+  if (shape === "star") {
+    return {
+      layer,
+      box: { x: width * 0.02, y: 0, width: width * 0.96, height: height * 0.91 },
+      svg: true,
+    };
+  }
+  if (shape !== "rect") return { layer, box: { x: 0, y: 0, ...layer }, svg: true };
+  const inside = stroke.strokeColor && !stroke.strokeAlign;
+  const border = inside ? Math.max(1, Math.floor(stroke.strokeWidthPx ?? 1)) : 0;
+  return {
+    layer,
+    box: { x: border, y: border, width: width - border * 2, height: height - border * 2 },
+  };
+}
+
+/** What the renderer lays a text's gradient over: its lines, as wide as the
+ * layer where the text can wrap, else as wide as its words. They lie where
+ * Figma has them in the layer, so the letters keep their colors wherever the
+ * field puts them. */
+function textSurface(
+  node: FigmaNode,
+  layer: { width: number; height: number },
+  lines: TextLines,
+  isMultiline: boolean,
+): GradientSurface {
+  const { fontSize = 16, leadingTrim, textAutoResize, ...style } = node.style ?? {};
+  // Figma doesn't send how much of a larger layer its words take. What they
+  // paint says it to a few px, unless a turn or an effect spreads that.
+  const spread = transformOf(node).rotation !== undefined || visibleEffects(node).length > 0;
+  const ink = spread ? undefined : node.absoluteRenderBounds;
+  const outer = node.absoluteBoundingBox;
+
+  // One line's letters are 0.5 to 1.2 of the size tall, from small ones alone
+  // to accents over capitals with tails below. Each more adds a line.
+  const hugsHeight = textAutoResize === "HEIGHT" || textAutoResize === "WIDTH_AND_HEIGHT";
+  const count =
+    ink && !hugsHeight
+      ? Math.max(1, Math.round((ink.height - fontSize * 0.85) / (lines.height / lines.count)) + 1)
+      : lines.count;
+  const height = (lines.drawn / lines.count) * count;
+  // A cap-trimmed layer stops short of its lines above and below alike.
+  const trim = leadingTrim === "CAP_HEIGHT" ? Math.max(0, lines.height - layer.height) : 0;
+  const spare = layer.height + trim - height;
+  const above = { CENTER: spare / 2, BOTTOM: spare }[style.textAlignVertical ?? ""] ?? 0;
+
+  let left = 0;
+  let right = 0;
+  if (ink && outer && !isMultiline && textAutoResize !== "WIDTH_AND_HEIGHT") {
+    const align = ALIGN[style.textAlignHorizontal ?? ""] ?? "left";
+    left = ink.x - outer.x;
+    right = outer.width - left - ink.width;
+    if (align === "center") left = right = Math.min(left, right);
+    else if (align === "left") left = 0;
+    else right = 0;
+  }
+  return {
+    layer,
+    box: { x: left, y: above - trim / 2, width: layer.width - left - right, height },
+  };
+}
 
 export function slug(name: string, taken: Set<string>): string {
   const base =
@@ -765,21 +1099,20 @@ export function slug(name: string, taken: Set<string>): string {
  * pixel off the design. */
 const px = (v: number) => Math.round(v * 100) / 100;
 
-/** Field placement from the node's geometry. Unrotated nodes keep the exact
- * behavior that shipped (rounded AABB, top-left anchored). A rotated node
- * lands center-anchored at the AABB center with its TRUE size — the AABB is
- * the axis-aligned box around the rotated artwork, wrong on both counts. */
-function placementOf(
-  node: FigmaNode,
-  frame: { x: number; y: number },
-): {
+interface Placement {
   x: number;
   y: number;
   width: number;
   height: number;
   rotation?: number;
   anchor?: "topLeft" | "center";
-} | null {
+}
+
+/** Field placement from the node's geometry. Unrotated nodes keep the exact
+ * behavior that shipped (rounded AABB, top-left anchored). A rotated node
+ * lands center-anchored at the AABB center with its TRUE size — the AABB is
+ * the axis-aligned box around the rotated artwork, wrong on both counts. */
+function placementOf(node: FigmaNode, frame: { x: number; y: number }): Placement | null {
   const box = node.absoluteBoundingBox;
   if (!box) return null;
   const { rotation, size } = transformOf(node);
@@ -835,7 +1168,7 @@ function pillOpacity(
 
 /** A layer inside a turned container, with the box it has before the turn:
  * its true size round the same middle. absoluteBoundingBox is the box of the
- * turned layer. */
+ * turned layer, and absoluteRenderBounds of what that paints. */
 function straightened(node: FigmaNode): FigmaNode {
   const box = node.absoluteBoundingBox;
   if (!box || !node.size) return node;
@@ -848,12 +1181,14 @@ function straightened(node: FigmaNode): FigmaNode {
       width,
       height,
     },
+    absoluteRenderBounds: undefined,
   };
 }
 
 /** Which shape primitive a node maps to, or undefined when the renderer has
- * no matching primitive (leave it in the plate — the node render is exact). */
-function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | "triangle" | "star" | undefined {
+ * no matching primitive (leave it in the plate — the node render is exact).
+ * A polygon or a star is polygonOf's to answer. */
+function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | undefined {
   switch (node.type) {
     case "RECTANGLE":
       return "rect";
@@ -867,13 +1202,72 @@ function shapeKindOf(node: FigmaNode): "rect" | "ellipse" | "triangle" | "star" 
     }
     case "LINE":
       return "rect"; // a line is a thin rect (ShapeKind has no "line")
-    case "REGULAR_POLYGON":
-      return (node.pointCount ?? 3) === 3 ? "triangle" : undefined;
-    case "STAR":
-      return (node.pointCount ?? 5) === 5 ? "star" : undefined;
     default:
       return undefined;
   }
+}
+
+/** How deep a new star is cut in Figma: its inner radius over its outer one.
+ * The renderer's star is cut the same. */
+const STAR_CUT = 0.382;
+
+/** A polygon or a star as the shape the renderer has for it, a triangle or a
+ * five-pointed star, and where that goes. Figma sends no corner count and no
+ * inner radius, so both are read off the layer's outline. Undefined for any
+ * other, a rounded one included: Figma's own render of it is exact.
+ *
+ * Both shapes look the same from either side, so a flipped one needs no flip:
+ * it is turned to where its tip points. */
+function polygonOf(
+  node: FigmaNode,
+  frame: { x: number; y: number },
+): { shape: "triangle" | "star"; place: Placement } | undefined {
+  const layer = node.absoluteBoundingBox;
+  if (!layer || (node.type !== "REGULAR_POLYGON" && node.type !== "STAR")) return undefined;
+  const corners = cornersOf(node);
+  if (!corners) return undefined;
+  const size = node.size ?? { x: layer.width, y: layer.height };
+  const [[a, c], [b, d]] = node.relativeTransform ?? [
+    [1, 0],
+    [0, 1],
+  ];
+  const gradient = visibleFills(node).some((f) => f.type !== "SOLID");
+
+  // The star has the margins Figma leaves around one, so its box is the
+  // layer's. The triangle fills its box, and Figma's stops short of the
+  // layer's sides and its bottom, so its box is the outline's.
+  let box = { top: 0, width: size.x, height: size.y };
+  if (node.type === "STAR") {
+    const reach = corners.map((p) => Math.hypot(p.x / size.x - 0.5, p.y / size.y - 0.5));
+    const cut = Math.min(...reach) / Math.max(...reach);
+    if (corners.length !== 10 || Math.abs(cut - STAR_CUT) > 0.01) return undefined;
+    // A gradient would have to flip.
+    if (gradient && a * d - b * c < 0) return undefined;
+  } else {
+    // A gradient runs over the layer's box, more than the triangle's own.
+    if (corners.length !== 3 || gradient) return undefined;
+    const xs = corners.map((p) => p.x);
+    const ys = corners.map((p) => p.y);
+    const top = Math.min(...ys);
+    box = {
+      top,
+      width: Math.max(...xs) - Math.min(...xs),
+      height: Math.max(...ys) - top,
+    };
+  }
+
+  // From the middle of the layer to the middle of the shape, turned with it.
+  const down = box.top + box.height / 2 - size.y / 2;
+  const x = layer.x - frame.x + layer.width / 2 + c * down;
+  const y = layer.y - frame.y + layer.height / 2 + d * down;
+  const turn = Math.round(Math.atan2(-c, d) * (180 / Math.PI) * 100) / 100;
+  const place: Placement = { x: px(x), y: px(y), width: px(box.width), height: px(box.height) };
+  return {
+    shape: node.type === "STAR" ? "star" : "triangle",
+    place: turn
+      ? { ...place, rotation: turn === -180 ? 180 : turn, anchor: "center" }
+      : { ...place, x: px(x - box.width / 2), y: px(y - box.height / 2) },
+  };
 }
 
 /** A node's one visible solid stroke as shape-field stroke properties, or
@@ -990,36 +1384,18 @@ export function walk(
 
   if (place && node.type === "TEXT") {
     const style = node.style ?? {};
-    const box = node.absoluteBoundingBox!;
-    const fontSize = style.fontSize ?? 16;
-    const lineHeightPx =
-      style.lineHeightPx ??
-      (style.lineHeightPercentFontSize
-        ? (style.lineHeightPercentFontSize / 100) * fontSize
-        : fontSize * 1.2);
-    // Rotated nodes: box is the axis-aligned bounding box and lies about height.
-    // Use the true unrotated size from transformOf (already computed in placementOf's
-    // path) when rotation is present.
-    const contentHeight = place.rotation !== undefined && node.size ? node.size.y : box.height;
-    const capTrimmed = style.leadingTrim === "CAP_HEIGHT";
-    // A cap-trimmed box is (lines - 1) line heights plus one cap height.
-    const lineCount = Math.max(
-      1,
-      capTrimmed
-        ? Math.floor(contentHeight / lineHeightPx) + 1
-        : Math.round(contentHeight / lineHeightPx),
-    );
+    const lines = linesOf(node);
+    const layer = { width: place.width, height: place.height };
     // The renderer places whole line boxes, so a cap-trimmed box grows back
     // to its lines: the trim is split evenly above the cap and below the
     // baseline (exact for faces whose ascent above the cap height equals
     // their descent, close for the rest). Rotated text keeps its box.
-    if (capTrimmed && place.rotation === undefined) {
-      const full = lineCount * lineHeightPx;
-      const trim = Math.max(0, full - place.height);
+    if (style.leadingTrim === "CAP_HEIGHT" && place.rotation === undefined) {
+      const trim = Math.max(0, lines.height - place.height);
       place.y = px(place.y - trim / 2);
-      place.height = px(full);
+      place.height = px(lines.height);
     }
-    const isMultiline = (node.characters ?? "").includes("\n") || lineCount >= 2;
+    const isMultiline = (node.characters ?? "").includes("\n") || lines.count >= 2;
     const fill = visibleFills(node)[0];
     let colorHex: string | undefined;
     let textGradient: SuggestedField["textGradient"];
@@ -1028,7 +1404,13 @@ export function walk(
     } else if (fill?.type === "IMAGE") {
       warn("an image fill on text can't be reproduced — imported with a solid ink.");
     } else if (fill?.type?.startsWith("GRADIENT") && fill.gradientStops?.length) {
-      textGradient = gradientOf(fill, place.width, place.height, warn);
+      textGradient = gradientOf(
+        fill,
+        place.width,
+        place.height,
+        warn,
+        textSurface(node, layer, lines, isMultiline),
+      );
       if (!textGradient) {
         textGradient = linearGradientOf(fill, place.width, place.height);
         warn(`${fill.type} on text approximated as a linear gradient.`, "info");
@@ -1059,14 +1441,7 @@ export function walk(
       verticalAlign: VERTICAL_ALIGN[style.textAlignVertical ?? ""],
       uppercase: style.textCase === "UPPER" || undefined,
       letterSpacingPx: style.letterSpacing || undefined,
-      // Pixel-authored line height wins; the percent form is what Figma
-      // sends only for percent-authored values (and omits on Auto).
-      lineHeight:
-        style.lineHeightPx && style.fontSize
-          ? Math.round((style.lineHeightPx / style.fontSize) * 100) / 100
-          : style.lineHeightPercentFontSize
-            ? style.lineHeightPercentFontSize / 100
-            : undefined,
+      lineHeight: lineHeightOf(style),
       placeholder: content?.slice(0, 80),
       // No textSizing: every element lands Fixed, and fixed text keeps its
       // designed size, as drawn. Shrinking it can only hurt: a browser
@@ -1150,7 +1525,8 @@ export function walk(
     return;
   }
 
-  const shape = shapeKindOf(node);
+  const polygon = polygonOf(node, frame);
+  const shape = polygon?.shape ?? shapeKindOf(node);
   if (place && shape && !imageFill && effectsRepresentable(node)) {
     const strokes = (node.strokes ?? []).filter((s) => s.visible !== false);
     const base = {
@@ -1188,13 +1564,14 @@ export function walk(
         strokes.length === 1 && strokes[0].type === "SOLID" && uniformStroke(node);
       if (fills.length === 1 && (!strokes.length || solidStroke) && !isRasterLeaf(node)) {
         const strokeProps = strokePropsOf(node, warn);
+        const at = polygon?.place ?? place;
         if (fill.type === "SOLID" && fill.color) {
           out.push({
             ...base,
             fieldKey: slug(node.name, taken),
             type: "shape",
             shape,
-            ...place,
+            ...at,
             colorHex: toHex(fill.color),
             cornerRadius: cornerRadiusOf(node),
             opacity: foldedOpacity(node, fill),
@@ -1202,14 +1579,20 @@ export function walk(
           });
           return;
         }
-        const gradient = gradientOf(fill, place.width, place.height, warn);
+        const gradient = gradientOf(
+          fill,
+          at.width,
+          at.height,
+          warn,
+          shapeSurface(shape, at, strokeProps),
+        );
         if (gradient) {
           out.push({
             ...base,
             fieldKey: slug(node.name, taken),
             type: "shape",
             shape,
-            ...place,
+            ...at,
             textGradient: gradient,
             cornerRadius: cornerRadiusOf(node),
             opacity: foldedOpacity(node, fill),
@@ -1307,12 +1690,7 @@ export function walk(
           ? toHexAlpha(plate.color, plate.opacity ?? 1)
           : `${toHex(outline!.color!)}00`,
         ...(outline ? strokePropsOf(node, warn) : {}),
-        // One line sets the plate's width. Several wrap inside it, so what
-        // rounding takes from them would send the longest to a new line.
-        platePaddingX: Math.max(
-          0,
-          t.type === "multiline" ? Math.floor(inset * 100) / 100 : Math.round(inset),
-        ),
+        platePaddingX: plateInset(inset, t.type === "text", place.width, t.width),
         // The plate hugs whole line boxes, so its padding is what is left
         // of the container around them: a cap-trimmed text box is shorter
         // than the lines the renderer paints, and padding measured from it
@@ -1350,7 +1728,13 @@ export function walk(
     } else {
       out.push({
         ...common,
-        textGradient: gradientOf(containerFill, place.width, place.height, warn),
+        textGradient: gradientOf(
+          containerFill,
+          place.width,
+          place.height,
+          warn,
+          shapeSurface("rect", place, common),
+        ),
         opacity: foldedOpacity(node, containerFill),
       });
     }

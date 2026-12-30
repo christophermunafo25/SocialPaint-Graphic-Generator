@@ -73,7 +73,7 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 
 A gradient or grain on text is a background clipped to the letters, and a browser paints a background only inside its element's box. On a tight line, tails and accents reach past that box, so `TextFieldBox` (`src/app/components/SchemaRenderer.tsx`) gives the paragraph padding for them and takes it back with an equal margin. The fixture holds that and two things that go wrong only in WebKit's export, never on screen:
 
-- WebKit smooths a grain tile it has to both scale and repeat, and with the padding every tile repeats. So the tile for text is stored at the size it is drawn (`exact` in `src/lib/render/noise.ts`). On text turned at an angle WebKit still softens the grain a little.
+- WebKit smooths a grain tile it has to both scale and repeat, and with the padding every tile repeats. So the tile is stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). On text turned at an angle WebKit still softens the grain a little.
 - WebKit 26 gives a `background-origin` that several layers share to the first of them only, which moves the gradient under the grain. So each layer names its own.
 
 Changed share against the golden, measured on 2026-12-29:
@@ -95,6 +95,79 @@ A rect outlined in whole pixels keeps its CSS line. `builder-roundtrip`, `effect
 
 One fault is too small for either fixture to fail on. WebKit rounds a clip path that is one plain rectangle to whole pixels, so a stroke clipped to a square box painted a 1.5px line between 1 and 2px wide on one side, by the fraction in the box's size. `OutlinedBox` draws a square box's line, when it has a fraction, as the ring between two of its edges, with no clip, which `SchemaRenderer.outline.test.tsx` holds.
 
+## `grain-wide` holds grain wider than its tile, and finer than 1px
+
+Grain is one small tile, repeated. WebKit smooths a tile it has to both scale and repeat, and only in the export, so people saw crisp grain and downloaded soft grain. The tile is therefore stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). Grain finer than 1px has a tile of its own, as faint as Figma's (`fineTile`, below). The fixture holds boxes and photos 400px wide with grain of 0.05, 0.5, 1, 2 and 3px, and an ellipse and an icon with 0.5px. The canvas's own 0.5px grain lies over all of them. A small copy of a large template can store 0.05px.
+
+Changed share against the golden, measured on 2026-12-29:
+
+| Tile                                                  | Chromium | Firefox | WebKit | `webkit18` |
+| ----------------------------------------------------- | -------- | ------- | ------ | ---------- |
+| as it is                                              | 0.00     | 0.01    | 0.02   | 0.02       |
+| scaled by the browser from 1px up                     | 1.32     | 1.33    | 15.10  | 15.10      |
+| scaled at every size, one grain a px at 1px and under | 78.98    | 78.99   | 68.31  | 68.31      |
+
+The hundredths in the first row are the outlines of the ellipse and the icon, which each engine smooths its own way. The grain is within 2 levels of the golden everywhere.
+
+The second row is WebKit's smoothing. Chromium and Firefox scale a tile without smoothing it, and their 1.3 is the last 52px of the 3px row, whose tile now repeats after 348px instead of 384. The third row is how it all was, with fine grain at full strength as well.
+
+Outside text, only `grain-coarse` and `grain-shapes` (below) also show WebKit's smoothing. Most of the others hold grain where nothing is both scaled and repeated: on a box or a photo that fits in one tile, or at 1px on the canvas.
+
+On a box that is turned at an angle and larger than its tile, WebKit still softens grain of up to 3px. No fixture holds that.
+
+### Fine grain is about as faint as Figma's
+
+An export has no px smaller than 1 to draw finer grain with. Figma's comes out fainter than its 1px grain, as if each px mixed about four grains, however fine they are. The renderer used to show one grain a px, as strong at 0.05px as at 1px. It now mixes four grains in each px, weighted by the grain's size.
+
+How far the opacity of 10% white grain spreads, in points (one standard deviation):
+
+| Grain size           | 0.05px | 0.25px | 0.5px | 0.6px | 0.7px | 0.8px | 0.9px | 0.98px | 1px |
+| -------------------- | ------ | ------ | ----- | ----- | ----- | ----- | ----- | ------ | --- |
+| Figma                | 1.4    | 1.2    | 1.4   | 1.5   | 1.7   | 1.8   | 2.2   | 2.2    | 2.5 |
+| the renderer         | 1.5    | 1.5    | 1.5   | 1.5   | 1.7   | 2.0   | 2.4   | 2.8    | 2.9 |
+| one grain a px (was) | 2.9    | 2.9    | 2.9   | 2.9   | 2.9   | 2.9   | 2.9   | 2.9    | 2.9 |
+
+Figma's row was measured on 2026-12-29 from its exports of the `gtm-composer` frame at 0.1 to 2 times its size, which draw the frame's 0.5px grain at these sizes. The panel's own picture is taken out. From 0.96 to 0.99px Figma's reads lower than at 0.95px, and the renderer's is up to 30% stronger there.
+
+Two fixtures hold this grain at 0.5px on the canvas, with Figma's own export as the golden. In Chromium, `gtm-composer-depth` went from 11.28 to 6.86 with it and `gtm-composer-import` from 8.84 to 3.18. In Firefox they went from 11.21 to 6.12 and from 10.32 to 4.90. WebKit reads 6.16 and 2.80, where it read 6.18 and 2.80 before: it was smoothing the stronger grain down to about the same strength. Those are the numbers with the grain alone. Both frames also have a shadow, and since shadows are as soft as Figma's they are recorded a little lower.
+
+## `grain-coarse` holds grain over 3px
+
+Over 3px, a tile stored at the size it is drawn and small enough for the export's first draw holds so few grains that its repeat shows across a flat area. So on a box, a photo or the canvas this grain is one image instead, a px a grain and as large as the area needs (`noiseImage` in `src/lib/render/noise.ts`). WebKit keeps an image sharp when it only has to scale it.
+
+The fixture holds boxes and photos 1,032px wide with grain of 3.3 to 8px. One is under a drop shadow, one under an inner shadow, and one has 1px grain over the coarse. The canvas's own 4px grain lies over all of them. The shadows have no blur, here and in `grain-shapes`, so neither picture depends on how a soft shadow is painted.
+
+Changed share against the golden, measured on 2026-12-29:
+
+| Grain over 3px                                   | Chromium | Firefox | WebKit | `webkit18` |
+| ------------------------------------------------ | -------- | ------- | ------ | ---------- |
+| as it is                                         | 0.00     | 0.01    | 0.02   | 0.03       |
+| a tile the browser scales and repeats, as before | 0.15     | 0.84    | 54.16  | 59.55      |
+| with no stacking context around the image        | 0.00     | 0.01    | 0.02   | 0.70       |
+
+The last row is the box under the drop shadow, and it reads 1.95 in the blurred share. The image is positioned, and Safari before 26 paints it past the box's edges there (bug 219520, below).
+
+No row has grain of a size that ends in a half, such as 5.5px. Half of its edges fall in the middle of a px, and each engine gives that px to the grain on its own side. The grain is as crisp, but up to 12% of such a row differs.
+
+## `grain-shapes` holds grain on shapes and icons
+
+Ellipses, triangles, stars and icons are SVG, and so is their grain: a `<pattern>` that repeats a tile. A browser draws a pattern's tile once, in whole px, and scales that back to the size the pattern was given. At 1.1px the 128 grains of a tile come to 140.8px, so each came out blended with the next, worst in Chromium and Firefox. An icon's pattern was laid out in the units of its own artwork, so it could start between two px as well, which blended the edge of every grain with the next.
+
+The pattern now repeats a box's own tile, a whole number of px a side, from a whole px (`noisePatternTile` in `src/lib/render/noise.ts`). Over 2.7px, where that tile no longer holds all 128 grains, the grain is one image cut to the shape. On a shape or an icon turned at an angle, every engine still blends the pattern's grain a little. Flipped, or turned a quarter or a half, it is crisp, but for a trace of blending in Firefox: its strength from 1 to 2.7px is 61 to 64 there, and 64 to 65 in the others. No fixture holds a turned or flipped one.
+
+The fixture holds eight shapes and four icons with grain of 0.3 to 8px. One has an outline inside it, one a shadow, one two layers of grain, and two of the icons start half a px in. The ground is close to the shapes in color, so that their outlines, which each engine smooths its own way, weigh little. In Chromium and Firefox they are all that is left in the first row. In both WebKits half of what is left is single lines of px in the 3.3px grain. The edge between two grains falls in the middle of a px there, and WebKit gives it to the other one.
+
+Changed share against the golden, measured on 2026-12-29. The last column is Safari 18.6's own engine on one Mac, which is not part of the harness:
+
+| Grain on shapes and icons                      | Chromium | Firefox | WebKit | `webkit18` | Safari 18.6 |
+| ---------------------------------------------- | -------- | ------- | ------ | ---------- | ----------- |
+| as it is                                       | 0.00     | 0.08    | 0.20   | 0.20       | 0.20        |
+| a pattern the browser scales, as before        | 14.83    | 12.84   | 7.87   | 7.87       | 33.34       |
+| on icons, starting between two px              | 2.68     | 3.97    | 3.71   | 4.07       | 4.07        |
+| over 2.7px, an SVG image instead of an `<img>` | 0.00     | 0.08    | 0.20   | 0.20       | 12.61       |
+
+No engine here shows the last row's fault. Safari 18.6 smooths an SVG image at any size but its own, and `webkit18` does not. The tests in `src/app/components/SchemaRenderer.effects.test.tsx` hold that markup.
+
 ## Firefox's one changed setting
 
 The harness launches Firefox with `nglayout.initialpaint.delay` set to 40 (stock is 5), so the Firefox numbers come from a Firefox that is not on stock settings. Chromium and WebKit run as shipped. The pref does not change what a correct export renders: the baselines recorded before it was set still hold.
@@ -112,8 +185,10 @@ Three WebKit baselines were recorded with the attribute in place (approved by CJ
 | Fixture                    | With it (changed / blurred) | Without it   |
 | -------------------------- | --------------------------- | ------------ |
 | `crop-matrix`              | 2.01 / 0.00                 | 11.58 / 0.09 |
-| `gtm-composer-import`      | 2.80 / 0.53                 | 6.19 / 0.54  |
+| `gtm-composer-import`      | 2.52 / 0.49                 | 5.85 / 0.51  |
 | `feature-highlight-import` | 5.04 / 10.74                | 6.04 / 10.74 |
+
+The `gtm-composer-import` row was recorded again on 2026-12-30 with CJ's approval, after its fine grain and its shadow changed. Before that it read 2.80 / 0.53, and 6.19 / 0.54 without the attribute.
 
 When all three read the right-hand numbers, the attribute no longer reaches the snapshot. Either the export stopped setting it, or the edited snapshot failed to load and the export fell back to the one html-to-image made, which it logs as an error.
 
@@ -137,7 +212,7 @@ The second is a ring that is never painted. An inner shadow is a blurred ring wh
 | `effects-matrix`, a canvas inner shadow    | 15.11 / 14.66 | 1.46 / 1.13  | 2.12 / 2.05                   |
 | `builder-roundtrip`, a canvas inner shadow | 13.62 / 15.39 | 0.49 / 2.27  | 0.73 / 1.99                   |
 
-Those numbers are this harness's compare on exports made by the system WebKit of a Mac on Safari 18.6 (2026-11-17 and 18), driven by a helper kept outside the repo. No committed fixture has a crop under a layer blur, an unblurred inner shadow under a drop shadow or a blur, or an inner shadow on a box the canvas cuts off. Those were seen in temporary fixtures, wrong before and right with the fix. A change to how a field is clipped, filtered or given effects gets that check from the `webkit18` rows for what the fixtures hold, and needs a Safari before 26 for the rest.
+Those numbers are this harness's compare on exports made by the system WebKit of a Mac on Safari 18.6 (2026-11-17 and 18), driven by a helper kept outside the repo. Two of the baselines have moved since. Shadows got tighter on 2026-12-29 and their goldens were drawn again, which put `effects-matrix` at 2.73 / 2.73 and `builder-roundtrip` at 0.64 / 1.95 in WebKit 26. No committed fixture has a crop under a layer blur, an unblurred inner shadow under a drop shadow or a blur, or an inner shadow on a box the canvas cuts off. Those were seen in temporary fixtures, wrong before and right with the fix. A change to how a field is clipped, filtered or given effects gets that check from the `webkit18` rows for what the fixtures hold, and needs a Safari before 26 for the rest.
 
 Measured on 18.6 and not handled:
 
@@ -145,6 +220,7 @@ Measured on 18.6 and not handled:
 - A flipped field's drop shadow falls on the side it would without the flip.
 - A field with opacity under 100 and a drop shadow is darker inside its box.
 - The lower lines of a multiline paragraph sit about a pixel off.
+- A turned field's drop shadow falls where it would without the turn, and is cut off where the turned one would have ended (measured 2026-12-29). The flipped field's above is cut the same way. The cut shows as a straight edge on a half turn or a flip once the offset is about half the blur, and on a quarter turn once the two are about equal. `auto-layout-clip` holds three turned fields, at 10 to 20 degrees, so its `webkit18` row shows the wrong side and not the cut.
 
 ### webkit18, a WebKit from before the change
 
@@ -156,7 +232,7 @@ node scripts/fidelity/webkit18.mjs install
 
 A run that cannot find it stops before it renders anything and names that command. The install has a checksum for one archive, which Apple silicon on macOS 15 and later takes. Anywhere else it refuses, and `--engines chromium,firefox,webkit` runs the other three.
 
-It is not Safari, and it draws like it. On 2026-11-18, 21 of the 24 fixtures came out of it pixel for pixel as they came out of Safari 18.6's own engine. The other three differ in the grain on an ellipse (`effects-matrix`, 0.62% of the picture), in the grain on an icon (`icons-matrix`, 0.01%), and by one level in 123 pixels of one of `crop-matrix`'s photos. In the two grain fields it draws exactly what WebKit 26.6 draws, so that difference lies between Playwright's builds and Safari's own. Three renders of each fixture, and a fourth under `taskpolicy -b`, were byte for byte the same.
+It is not Safari, and it draws like it. On 2026-11-18, 21 of the 24 fixtures came out of it pixel for pixel as they came out of Safari 18.6's own engine. The other three differed in the grain on an ellipse (`effects-matrix`, 0.62% of the picture), in the grain on an icon (`icons-matrix`, 0.01%), and by one level in 123 pixels of one of `crop-matrix`'s photos. The first two were one difference: Safari's own engine smooths an SVG image it has to scale, and neither of Playwright's builds does. Grain no longer asks it to (`grain-shapes`, above). On 2026-12-29 both fixtures and the three `grain-` ones came out of the two the same, pixel for pixel. Three renders of each fixture, and a fourth under `taskpolicy -b`, were byte for byte the same.
 
 Five temporary fixtures (crops, masks, flips, opacity, grain on a photo, unblurred inner shadows, boxes the canvas cuts off or that bleed off every edge) came out of it identical to Safari 18.6's engine in every pixel. That includes the first three things on the list above, which it draws wrong exactly as Safari 18.6 does.
 
@@ -172,7 +248,7 @@ Before the two fixes it read three rows 11 to 14 points worse, and the other 21 
 
 Those are the numbers of the Mac they were measured on (macOS 15.6). On CI's runner (macOS 26) `builder-roundtrip` has read 0.48 / 2.27. `effects-matrix` read 0.81 / 1.10 in two runs and its baseline in a third. The other 22 rows have read the same there as here, to two decimals.
 
-Its 24 baselines were recorded on 2026-11-18 with CJ's approval, on the commit that has both fixes. A baseline records what this engine draws, not what is right: a fixture that held one of the first three things on the list above would hold the wrong picture as its `webkit18` baseline. A new fixture needs a `webkit18` baseline like any other.
+Its 24 baselines were recorded on 2026-11-18 with CJ's approval, on the commit that has both fixes. Several fixtures got new goldens and baselines on 2026-12-29, again with CJ's approval, when shadows got tighter: `effects-matrix` is at 1.03 / 1.27 in it since. A baseline records what this engine draws, not what is right: a fixture that held one of the first three things on the list above would hold the wrong picture as its `webkit18` baseline. A new fixture needs a `webkit18` baseline like any other.
 
 It is given WebKit's recorded fonts: its page asks Google for the same stylesheets, and with WebKit's answers it drew every fixture's text as Safari 18.6 drew it from Google itself. `fonts` leaves it out, and refuses it when it is named. A request only it made would fail its row and could not be recorded this way, which would be the day to give it a recording of its own.
 

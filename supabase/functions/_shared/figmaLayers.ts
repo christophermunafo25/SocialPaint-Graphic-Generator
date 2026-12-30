@@ -28,9 +28,13 @@ import {
   isRasterLeaf,
   liftDescends,
   subtreeHasImageFill,
+  textLines,
   transformOf,
+  uniformStroke,
   type ImportWarning,
+  type TextLines,
 } from "./extract.ts";
+import { plainBlend, visible } from "./figmaVector.ts";
 
 export type { ImportWarning };
 export { warningStrings } from "./extract.ts";
@@ -50,6 +54,10 @@ export interface Paint {
   /** 2×3 affine (rows [a, c, tx] / [b, d, ty]) mapping the layer's unit
    * square onto normalized image coordinates — present on cropped fills. */
   imageTransform?: number[][];
+  /** How far a photo is turned in its box, and Figma's changes to its colors. */
+  rotation?: number;
+  filters?: Record<string, number>;
+  blendMode?: string;
 }
 
 export interface LayerNode {
@@ -58,6 +66,7 @@ export interface LayerNode {
   type: string;
   visible?: boolean;
   opacity?: number;
+  blendMode?: string;
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
   /** The box the node actually PAINTS into — effects included. Figma's
    * image renders cover THIS box, not the layout box: a drop shadow makes
@@ -77,18 +86,27 @@ export interface LayerNode {
   strokeAlign?: string;
   strokeDashes?: number[];
   individualStrokeWeights?: { top: number; right: number; bottom: number; left: number };
-  effects?: Array<{ type: string; visible?: boolean }>;
+  effects?: Array<{ type: string; visible?: boolean; blendMode?: string }>;
   isMask?: boolean;
   /** Vector fill paths (geometry=paths); pruned trees carry presence only. */
   fillGeometry?: Array<{ path?: string; windingRule?: string }>;
   hasFillGeometry?: boolean;
   /** What pillContainer reads of how a box and its text size themselves:
-   * the text layer's resizing, and the box's auto layout. */
-  style?: { textAutoResize?: string };
+   * how the text layer resizes and trims, its lines, and the box's auto
+   * layout. */
+  style?: { textAutoResize?: string; leadingTrim?: string };
+  /** Text only. Pruned trees keep the lines, and the copy they are counted
+   * from stays behind. */
+  characters?: string;
+  lines?: TextLines;
   layoutMode?: string;
+  /** The first layer paints on top of the next, not under it. */
+  itemReverseZIndex?: boolean;
   primaryAxisSizingMode?: string;
   counterAxisSizingMode?: string;
   layoutSizingHorizontal?: string;
+  paddingLeft?: number;
+  paddingRight?: number;
   children?: LayerNode[];
 }
 
@@ -191,6 +209,14 @@ export interface DecomposeCtx {
   passedExcluded: Box[];
 }
 
+const newCtx = (root: LayerNode, excludeNodeIds: string[] = []): DecomposeCtx => ({
+  frame: root.absoluteBoundingBox!,
+  excluded: new Set(excludeNodeIds),
+  units: [],
+  warnings: [],
+  passedExcluded: [],
+});
+
 const relBox = (box: Box, frame: { x: number; y: number }): Box => ({
   x: Math.round(box.x - frame.x),
   y: Math.round(box.y - frame.y),
@@ -250,6 +276,16 @@ function warnOfFit(node: LayerNode, fill: Paint, ctx: DecomposeCtx): void {
   if (fill.scaleMode && fill.scaleMode !== "FILL" && fill.scaleMode !== "STRETCH") {
     warn(ctx, node, `image fill uses ${fill.scaleMode} — approximated as cover.`);
   }
+}
+
+function warnOfGlass(node: LayerNode, ctx: DecomposeCtx): void {
+  if (!subtreeHasBackgroundBlur(node)) return;
+  warn(
+    ctx,
+    node,
+    "frosted-glass blur can't be reproduced — the panel renders with its tint only.",
+    "info",
+  );
 }
 
 export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[] {
@@ -412,14 +448,7 @@ export function decompose(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void 
       if (paths.length) unit.pathData = paths.join(" ");
     }
     ctx.units.push(stampOrder(ctx, unit));
-    if (subtreeHasBackgroundBlur(node)) {
-      warn(
-        ctx,
-        node,
-        "frosted-glass blur can't be reproduced — the panel renders with its tint only.",
-        "info",
-      );
-    }
+    warnOfGlass(node, ctx);
     return;
   }
 
@@ -487,6 +516,124 @@ function decomposeLiftedRoot(root: LayerNode, ctx: DecomposeCtx, photoRef?: stri
   for (const unit of ctx.units.slice(under)) unit.afterExcluded ??= 1;
 }
 
+/** How wide a layer's border is at its widest. Figma can send a weight of 0
+ * next to the sides that have one. */
+function borderWeight(node: LayerNode): number {
+  if (!visible(node.strokes).length) return 0;
+  const sides = node.individualStrokeWeights;
+  return sides
+    ? Math.max(sides.top, sides.right, sides.bottom, sides.left)
+    : (node.strokeWeight ?? 1);
+}
+
+/** Whether a layer paints anything, itself or through what it holds. A widget
+ * doesn't say what it paints. */
+function paintsAnything(node: LayerNode): boolean {
+  if (node.visible === false || node.opacity === 0) return false;
+  const inks = (paints: Paint[] | undefined) =>
+    visible(paints).some((p) => (p.opacity ?? 1) > 0 && (p.color?.a ?? 1) > 0);
+  return (
+    node.type === "WIDGET" ||
+    inks(node.fills) ||
+    (borderWeight(node) > 0 && inks(node.strokes)) ||
+    (node.children ?? []).some(paintsAnything)
+  );
+}
+
+/** Whether a layer, or one inside it, blends with what is under it. */
+const blends = (node: LayerNode): boolean =>
+  ![node, ...visible(node.fills), ...visible(node.strokes), ...visible(node.effects)].every(
+    plainBlend,
+  ) || (node.children ?? []).some(blends);
+
+const BOX_TYPES = new Set([
+  "RECTANGLE",
+  "FRAME",
+  "GROUP",
+  "SECTION",
+  "COMPONENT",
+  "COMPONENT_SET",
+  "INSTANCE",
+]);
+const BOX_FILLS = new Set(["SOLID", "GRADIENT_LINEAR", "GRADIENT_RADIAL"]);
+const isPlainPhoto = (f: Paint): boolean =>
+  f.type === "IMAGE" &&
+  f.scaleMode === "FILL" &&
+  !f.rotation &&
+  !Object.values(f.filters ?? {}).some(Boolean);
+
+/** Whether the boxes fillUnits makes look like what a layer paints itself: a
+ * rectangle, with fills and a border an element can have. Frosted glass
+ * counts, because Figma's picture of the layer has no blur either. */
+function paintsAsBoxes(node: LayerNode): boolean {
+  const fills = visible(node.fills);
+  const strokes = borderWeight(node) > 0 ? visible(node.strokes) : [];
+  return (
+    BOX_TYPES.has(node.type) &&
+    visible(node.effects).every((e) => e.type === "BACKGROUND_BLUR") &&
+    fills.every((f) => BOX_FILLS.has(f.type) || isPlainPhoto(f)) &&
+    strokes.every((s) => s.type === "SOLID") &&
+    (!strokes.length || (uniformStroke(node) && !node.strokeDashes?.length)) &&
+    [...fills, ...strokes].every(plainBlend) &&
+    // A layer fades as one, and two faded boxes show through each other.
+    ((node.opacity ?? 1) >= 1 || fills.length + strokes.length < 2)
+  );
+}
+
+/** Whether the layers in a container look the same as pictures of their own on
+ * top of its boxes. Figma trims a layer's picture to the frame that clips it and
+ * leaves out the rest: the fade, mask and rounded corners around the layer, the
+ * border drawn over it, and whatever it blends with. */
+function comesApart(node: LayerNode, inside: LayerNode[]): boolean {
+  if (!inside.length) return true;
+  if ((node.opacity ?? 1) < 1 || visible(node.children).some((c) => c.isMask)) return false;
+  if (inside.some((c) => blends(c) || subtreeHasBackgroundBlur(c))) return false;
+  const border = borderWeight(node);
+  if (!node.clipsContent && !border) return true;
+  if (transformOf(node).rotation !== undefined) return false;
+  // How far in a layer has to stay to be clear of the border and the corners.
+  const within = node.strokeAlign === "INSIDE" ? 1 : node.strokeAlign === "OUTSIDE" ? 0 : 0.5;
+  const radius = Math.max(0, ...Object.values(cornerRadiusOf(node) ?? {}));
+  const rim = border * within + radius * (1 - Math.SQRT1_2) - 0.5;
+  const box = node.absoluteBoundingBox!;
+  return inside.every((c) => {
+    const b = c.absoluteRenderBounds ?? c.absoluteBoundingBox!;
+    return (
+      b.x >= box.x + rim &&
+      b.y >= box.y + rim &&
+      b.x + b.width <= box.x + box.width - rim &&
+      b.y + b.height <= box.y + box.height - rim
+    );
+  });
+}
+
+/** A pasted layer no element took any part of. A rectangle lands as the boxes
+ * it is painted with, which stay editable, and each layer in it as Figma's
+ * picture of that layer. Where those would look different, it all lands as
+ * one picture, as it would inside a frame. */
+export function decomposeUnclaimed(root: LayerNode): {
+  units: Unit[];
+  warnings: ImportWarning[];
+} {
+  const ctx = newCtx(root);
+  // Figma gives no painted area to a layer nobody can see, such as one its frame
+  // cuts off whole.
+  const inside = (root.children ?? []).filter(
+    (c) => c.absoluteRenderBounds !== null && paintsAnything(c),
+  );
+  if (root.itemReverseZIndex) inside.reverse();
+  if (paintsAsBoxes(root) && comesApart(root, inside)) {
+    const strokes = borderWeight(root) > 0 ? root.strokes : [];
+    const own = { ...root, strokes, children: inside };
+    ctx.units.push(...fillUnits(own, ctx));
+    warnOfGlass(own, ctx);
+    descendChildren(own, ctx);
+  } else if (paintsAnything(root)) {
+    decompose(root, ctx);
+  }
+  return { units: ctx.units, warnings: ctx.warnings };
+}
+
 /** Decompose a full frame: the frame's own background fills first (always
  * background — nothing has painted yet), then children in paint order. A
  * layer pasted on its own is the frame here and may itself have lifted; a
@@ -497,14 +644,7 @@ export function decomposeFrame(
   excludeNodeIds: string[],
   photoRef?: string,
 ): { units: Unit[]; warnings: ImportWarning[] } {
-  const frame = root.absoluteBoundingBox!;
-  const ctx: DecomposeCtx = {
-    frame,
-    excluded: new Set(excludeNodeIds),
-    units: [],
-    warnings: [],
-    passedExcluded: [],
-  };
+  const ctx = newCtx(root, excludeNodeIds);
   if (ctx.excluded.has(root.id)) {
     decomposeLiftedRoot(root, ctx, photoRef);
   } else {
@@ -543,11 +683,17 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.effects) out.effects = node.effects;
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
-  if (node.style) out.style = { textAutoResize: node.style.textAutoResize };
+  if (node.style) {
+    const { textAutoResize, leadingTrim } = node.style;
+    out.style = { textAutoResize, leadingTrim };
+  }
+  if (node.type === "TEXT") out.lines = textLines(node);
   if (node.layoutMode) out.layoutMode = node.layoutMode;
   if (node.primaryAxisSizingMode) out.primaryAxisSizingMode = node.primaryAxisSizingMode;
   if (node.counterAxisSizingMode) out.counterAxisSizingMode = node.counterAxisSizingMode;
   if (node.layoutSizingHorizontal) out.layoutSizingHorizontal = node.layoutSizingHorizontal;
+  if (node.paddingLeft) out.paddingLeft = node.paddingLeft;
+  if (node.paddingRight) out.paddingRight = node.paddingRight;
   if (node.children) out.children = node.children.map(pruneTree);
   return out;
 }

@@ -2,7 +2,8 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { DetailsPanel, type DetailsCaption } from "./DetailsPanel";
+import type { TemplateField } from "@/lib/types";
+import { DetailField, DetailsPanel, type DetailsCaption } from "./DetailsPanel";
 
 function panel(caption: Partial<DetailsCaption> = {}) {
   return render(
@@ -42,6 +43,42 @@ describe("DetailsPanel, Caption", () => {
   it("offers no in-field button on an empty generated caption", () => {
     panel({ copyInField: true, value: "  " });
     expect(screen.queryByRole("button", { name: "Copy caption" })).toBeNull();
+  });
+});
+
+describe("DetailField, a photo", () => {
+  const photo: TemplateField = {
+    id: "p",
+    label: "Headshot",
+    fieldKey: "headshot",
+    type: "image",
+    x: 0,
+    y: 0,
+    width: 400,
+    height: 400,
+  };
+  const zone = (uploadSize?: "lg") => {
+    const { unmount } = render(
+      <DetailField
+        field={photo}
+        value=""
+        onChange={() => {}}
+        edited={false}
+        uploadSize={uploadSize}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Headshot: Add a headshot" });
+    const size = [
+      button.getAttribute("data-size"),
+      button.parentElement?.getAttribute("data-size"),
+    ];
+    unmount();
+    return size;
+  };
+
+  it("is one row in the panel, and a drop zone only where Large is asked for", () => {
+    expect(zone()).toEqual([null, null]);
+    expect(zone("lg")).toEqual(["lg", "lg"]);
   });
 });
 

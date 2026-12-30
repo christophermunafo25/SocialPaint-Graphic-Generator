@@ -1,0 +1,235 @@
+{
+  "name": "grain-shapes",
+  "kind": "synthetic",
+  "schema": {
+    "id": "grain-shapes",
+    "companyId": "fixture",
+    "name": "Grain on shapes and icons",
+    "description": "",
+    "category": "fixture",
+    "tags": [],
+    "status": "published",
+    "canvasWidth": 920,
+    "canvasHeight": 546,
+    "backgroundColor": "#6D8EC2",
+    "backgroundUrl": "",
+    "captionTemplate": "",
+    "createdAt": "2026-12-29T00:00:00.000Z",
+    "updatedAt": "2026-12-29T00:00:00.000Z",
+    "fields": [
+      {
+        "id": "gs-ellipse",
+        "fieldKey": "ellipse",
+        "label": "ellipse, 1.1 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 1,
+        "shape": "ellipse",
+        "colorHex": "#2F5DA8",
+        "x": 24,
+        "y": 24,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 1.1, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-ellipse-half",
+        "fieldKey": "ellipse-half",
+        "label": "ellipse, 1.5 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 2,
+        "shape": "ellipse",
+        "colorHex": "#2F5DA8",
+        "x": 248,
+        "y": 24,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 1.5, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-star",
+        "fieldKey": "star",
+        "label": "star, 1.8 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 3,
+        "shape": "star",
+        "colorHex": "#2F5DA8",
+        "x": 472,
+        "y": 24,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 1.8, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-triangle",
+        "fieldKey": "triangle",
+        "label": "triangle, 2.2 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 4,
+        "shape": "triangle",
+        "colorHex": "#2F5DA8",
+        "x": 696,
+        "y": 24,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 2.2, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-ellipse-outline",
+        "fieldKey": "ellipse-outline",
+        "label": "ellipse with an inside outline, 3.3 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 5,
+        "shape": "ellipse",
+        "colorHex": "#2F5DA8",
+        "x": 24,
+        "y": 198,
+        "width": 200,
+        "height": 150,
+        "strokeColor": "#4A6FAF",
+        "strokeWidthPx": 6,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 3.3, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-star-shadow",
+        "fieldKey": "star-shadow",
+        "label": "star under a shadow, 4 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 6,
+        "shape": "star",
+        "colorHex": "#2F5DA8",
+        "x": 248,
+        "y": 198,
+        "width": 200,
+        "height": 150,
+        "effects": [
+          { "type": "dropShadow", "x": 0, "y": 4, "blur": 0, "color": "#1D2B4433" },
+          { "type": "noise", "color": "#FFFFFF99", "size": 4, "density": 1, "seed": 3 }
+        ]
+      },
+      {
+        "id": "gs-triangle-layers",
+        "fieldKey": "triangle-layers",
+        "label": "triangle, 1.1 px grain over 3.3 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 7,
+        "shape": "triangle",
+        "colorHex": "#2F5DA8",
+        "x": 472,
+        "y": 198,
+        "width": 200,
+        "height": 150,
+        "effects": [
+          { "type": "noise", "color": "#FFFFFF99", "size": 3.3, "density": 1, "seed": 3 },
+          { "type": "noise", "color": "#1D2B44CC", "size": 1.1, "density": 0.5, "seed": 4 }
+        ]
+      },
+      {
+        "id": "gs-ellipse-coarse",
+        "fieldKey": "ellipse-coarse",
+        "label": "ellipse, 8 px grain",
+        "type": "shape",
+        "static": true,
+        "zIndex": 8,
+        "shape": "ellipse",
+        "colorHex": "#2F5DA8",
+        "x": 696,
+        "y": 198,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 8, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-icon-fine",
+        "fieldKey": "icon-fine",
+        "label": "icon half a px off, 0.3 px grain",
+        "type": "icon",
+        "static": true,
+        "zIndex": 9,
+        "colorHex": "#2F5DA8",
+        "vector": {
+          "viewBox": [0, 0, 24, 24],
+          "paths": [
+            {
+              "d": "M4 0h16a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z",
+              "paint": "fill"
+            }
+          ]
+        },
+        "x": 24,
+        "y": 372,
+        "width": 201,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 0.3, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-icon",
+        "fieldKey": "icon",
+        "label": "icon, 1.1 px grain",
+        "type": "icon",
+        "static": true,
+        "zIndex": 10,
+        "colorHex": "#2F5DA8",
+        "vector": {
+          "viewBox": [0, 0, 24, 18],
+          "paths": [{ "d": "M9 0h6a9 9 0 0 1 0 18H9A9 9 0 0 1 9 0z", "paint": "fill" }]
+        },
+        "x": 248,
+        "y": 372,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 1.1, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-icon-lines",
+        "fieldKey": "icon-lines",
+        "label": "icon of lines, 2.2 px grain",
+        "type": "icon",
+        "static": true,
+        "zIndex": 11,
+        "colorHex": "#2F5DA8",
+        "vector": {
+          "viewBox": [-10, 6, 40, 30],
+          "stroke": { "width": 7, "cap": "round", "join": "round" },
+          "paths": [{ "d": "M-4 13H24M-4 21H24M-4 29H24", "paint": "stroke" }]
+        },
+        "x": 472,
+        "y": 372,
+        "width": 200,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 2.2, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "gs-icon-coarse",
+        "fieldKey": "icon-coarse",
+        "label": "icon half a px off, 3.3 px grain",
+        "type": "icon",
+        "static": true,
+        "zIndex": 12,
+        "colorHex": "#2F5DA8",
+        "vector": {
+          "viewBox": [0, 0, 24, 24],
+          "paths": [
+            {
+              "d": "M4 0h16a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z",
+              "paint": "fill"
+            }
+          ]
+        },
+        "x": 696,
+        "y": 372,
+        "width": 201,
+        "height": 150,
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 3.3, "density": 1, "seed": 3 }]
+      }
+    ]
+  },
+  "baseline": { "chromium": 0, "firefox": 0.08, "webkit": 0.2, "webkit18": 0.2 },
+  "blurBaseline": { "chromium": 0, "firefox": 0, "webkit": 0, "webkit18": 0 }
+}

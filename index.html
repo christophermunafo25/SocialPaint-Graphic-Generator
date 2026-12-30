@@ -12,11 +12,20 @@
          no grain. Vite hashes and emits it like any other asset. -->
     <link rel="icon" type="image/svg+xml" href="/src/assets/socialpaint/favicon.svg" />
 
-    <title>Brand Template Portal</title>
+    <!-- The tab's name, and what a pasted link previews as (D51). A preview
+         is read without running the app, so every address gives this one, a
+         public link's included; a public link's tab then takes its graphic's
+         name (PublicFillPage). There is no og:url: it would name one address
+         for all of them. -->
+    <title>SocialPaint</title>
+    <meta name="description" content="Fill in a template, then download an on-brand graphic." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SocialPaint" />
     <meta
-      name="description"
-      content="Streamlines marketing content creation by ensuring consistent formatting, alignment, and responsive text sizing for clear, professional presentations."
+      property="og:description"
+      content="Fill in a template, then download an on-brand graphic."
     />
+    <meta name="twitter:card" content="summary" />
 
     <style>
       html,

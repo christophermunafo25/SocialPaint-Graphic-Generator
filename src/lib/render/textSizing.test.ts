@@ -374,6 +374,39 @@ describe("Shrink keeps the set size in a box that is under a pixel short", () =>
   });
 });
 
+describe("Shrink with no whole size between its floor and its set size", () => {
+  // Text is drawn at whole sizes and a floor is a whole size, so a set size
+  // of 17.8 whose floor is all of it is drawn at 17 with a floor of 18. That
+  // used to count as too long, however much room the text had.
+  const LABEL = "Free for teams"; // at 17: 119px of glyphs in an 18.7px line
+  const small = { fontSizePx: 17.8, minFontScale: 1, textSizing: "shrink" as const };
+  const fit = (over: Partial<Parameters<typeof fitTextWith>[1]> = {}) =>
+    fitTextWith(measure, { multiline: false, width: 700, height: 60, ...small, ...over }, LABEL);
+
+  it("fits when it fits at the size it is drawn at", () => {
+    expect(fit()).toEqual({ fontSizePx: 17, overflows: false });
+    // With no floor of its own the floor is 18px.
+    const unset = { fontSizePx: 16.5, minFontScale: undefined };
+    expect(fit(unset)).toEqual({ fontSizePx: 16, overflows: false });
+  });
+
+  it("is too long when it doesn't, at the same size", () => {
+    expect(fit({ width: 118 })).toEqual({ fontSizePx: 17, overflows: true });
+    expect(fit({ height: 17 })).toEqual({ fontSizePx: 17, overflows: true });
+  });
+
+  it("gets the room its set size would", () => {
+    expect(fit({ width: 118.5 }).overflows).toBe(false);
+    expect(fit({ height: 18 }).overflows).toBe(false);
+  });
+
+  it("warns in the layout every surface reads only when it is too long", () => {
+    const f = mkField({ ...small, fieldKey: "label", width: 700, height: 60 });
+    expect(layout([f], { label: LABEL }).warnings).toEqual([]);
+    expect(layout([f], { label: "x".repeat(90) }).warnings).toHaveLength(1);
+  });
+});
+
 describe("fill sizes text to the box", () => {
   const base = { multiline: false, lineHeight: 1, textSizing: "fill" as const };
 
@@ -534,6 +567,16 @@ describe("line breaks", () => {
       const out = typeset(multiline({ minFontSizePx: 47 }), clearable);
       expect(out.fontSizePx).toBe(48);
       expect(out.text).toBe(`aaaa bbbb cccc dddd eeee${NB}f`);
+    });
+
+    it("joins text whose floor rounds above its set size, at the size it is drawn at", () => {
+      // 17.8 with a floor of 18 is drawn at 17, where 212.5px holds 25 characters.
+      const out = typeset(multiline({ fontSizePx: 17.8, width: 212.5 }), stubborn);
+      expect(out).toEqual({
+        text: `aaaa bbbb cccc dddd eeee${NB}ffffff`,
+        fontSizePx: 17,
+        overflows: false,
+      });
     });
 
     it("joins a Free field at its fixed size", () => {

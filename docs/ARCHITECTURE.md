@@ -501,9 +501,14 @@ page under the library (the fill page) heads itself with the breadcrumb kind of 
 public link page) is form only: the graphic on its stage, beside the Details panel
 (`details/DetailsPanel.tsx`) with every field at once (a photo on the Upload control, whose
 picking and cropping is `imagePick.tsx`, shared with Generate's editor), the caption with
-Copy, and Download PNG, then Download again and Post to LinkedIn. Generate's Edit details
-uses the same panel, with Close and Discard, a size switch and its own stage. The template
-chat is hidden: its addresses open the fill page.
+Copy, and Download PNG, then Download again and Post to LinkedIn. The public link page
+draws the same state in a layout of its own (`app/public/PublicFillView.tsx`, D48, D52):
+How it works, whose three steps are in `lib/publicLink/howItWorks.ts`, the form on one
+card, its short answers paired by `lib/publicLink/fieldSpans.ts`, and the caption's card,
+beside the live preview. It names the browser tab after the page's heading; a pasted link's
+preview comes from `index.html`, the same for every link (D51). Generate's Edit details uses
+the same panel, with Close and Discard, a size switch and its own stage. The template chat
+is hidden: its addresses open the fill page.
 
 ## Insights
 
@@ -563,10 +568,11 @@ fail without it (test/fidelity/README.md).
 Two things still depend on the second draw coming 150 ms after the first. A
 CSS image has no such attribute, and the one large bitmap the renderer paints
 as a CSS image is an image field's alpha mask: until it is decoded WebKit
-paints nothing of the masked photo. (Grain tiles are CSS backgrounds too, but
-at 350 px square or less they are small enough that WebKit decodes them in the
-draw.) And before Safari 26 the snapshot's load does not wait for the images
-inside it to load, so an image can still arrive after the first draw.
+paints nothing of the masked photo. (Grain tiles are CSS backgrounds or SVG
+images, but at 350 px square or less they are small enough that WebKit decodes
+them in the draw. Coarse grain is one larger image, so it is an `<img>`.) And
+before Safari 26 the snapshot's load does not wait for the images inside it to
+load, so an image can still arrive after the first draw.
 
 ## The way in: the gate and onboarding
 

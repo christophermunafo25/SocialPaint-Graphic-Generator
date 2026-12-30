@@ -32,6 +32,7 @@ const land = (rename: Record<string, string> = {}) => {
     intents: frame.intents,
     parse: frame.parse,
     capTrim: frame.capTrim,
+    boxes: frame.boxes,
     filledBy: "keys",
     cost: NO_MODEL_COST,
   }) as ImportIntentReport;

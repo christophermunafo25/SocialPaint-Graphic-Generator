@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ImportedLayoutGroup as ServerGroup } from "../../../supabase/functions/_shared/autoLayout.ts";
 import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
 import {
+  at,
   canvas,
   pill,
   pillRow,
@@ -470,6 +471,38 @@ describe("CJ's row, from Figma to a stack that pushes", () => {
       growth,
       6,
     );
+  });
+
+  it("keeps a row with a triangle in it, and centers the triangle on the text", () => {
+    // Figma centers the layer, and its triangle stops a quarter short of the
+    // layer's bottom. The row shares the 4px between the two.
+    const arrow = {
+      id: "3:1",
+      name: "Arrow",
+      type: "REGULAR_POLYGON",
+      ...at(20, 104, 32, 32),
+      fills: [{ type: "SOLID", color: { r: 1, g: 0, b: 0, a: 1 } }],
+      fillGeometry: [{ path: "M16 0L29.8564 24L2.14359 24L16 0Z" }],
+      effects: [],
+    };
+    const label = text("3:2", "Full Time", 64, 100, 122, 40, "WIDTH_AND_HEIGHT");
+    const imported = importFrame(canvas([row("2:1", [arrow, label], [20, 100, 166, 40])]));
+    const out = prepared(imported.fields as TemplateField[], imported.groups);
+    expect(out.groups).toHaveLength(1);
+    expect(out.issues).toEqual([]);
+    const { fieldRects } = computeLayout(
+      { fields: out.fields, layoutGroups: out.groups, ...CANVAS },
+      {},
+      null,
+      measure,
+    );
+    const [triangle, words] = ["3:1", "3:2"].map((id) =>
+      fieldRects.get(out.fields.find((f) => f.sourceNodeId === id)!.id)!,
+    );
+    expect(triangle).toMatchObject({ width: 27.71, height: 24 });
+    expect(triangle.y + triangle.height / 2).toBeCloseTo(words.y + words.height / 2, 1);
+    expect(Math.abs(triangle.y - 104)).toBeLessThanOrEqual(2);
+    expect(Math.abs(words.y - 100)).toBeLessThanOrEqual(2);
   });
 
   it("measures the pills' limits together in the stack", () => {

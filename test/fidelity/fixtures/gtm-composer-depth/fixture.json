@@ -395,15 +395,15 @@
     ]
   },
   "baseline": {
-    "chromium": 11.28,
-    "firefox": 11.21,
-    "webkit": 6.18,
-    "webkit18": 6.19
+    "chromium": 6.56,
+    "firefox": 5.86,
+    "webkit": 5.84,
+    "webkit18": 5.83
   },
   "blurBaseline": {
-    "chromium": 0.45,
-    "firefox": 0.69,
-    "webkit": 0.69,
-    "webkit18": 0.36
+    "chromium": 0.33,
+    "firefox": 0.65,
+    "webkit": 0.65,
+    "webkit18": 0.32
   }
 }

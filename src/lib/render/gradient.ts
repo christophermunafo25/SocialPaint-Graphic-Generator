@@ -96,7 +96,7 @@ export function svgStops(g: Pick<TextGradient, "stops">): Array<{ offset: number
 export function gradientCss(g: TextGradient, boxes = 1): string {
   const at = (share: number) => pct(0.5 + (share - 0.5) / boxes);
   const stops = (place: (share: number) => string) =>
-    g.stops.map((s) => `${s.color} ${place(round(s.position, 100))}`).join(", ");
+    g.stops.map((s) => `${s.color} ${place(round(s.position, 10000))}`).join(", ");
   if (g.kind === "radial") {
     const { cx, cy, rx, ry } = radialGeometry(g);
     const radius = (share: number) => pct(round(share, 10000) / boxes);
