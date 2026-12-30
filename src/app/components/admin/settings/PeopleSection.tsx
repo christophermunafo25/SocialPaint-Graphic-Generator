@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import type { Role } from "@/lib/types";
-import type { Member } from "@/lib/stores/interfaces";
+import type { InviteDelivery, Member } from "@/lib/stores/interfaces";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -37,6 +37,49 @@ export function parseInvites(raw: string): string[] | null {
     .filter(Boolean);
   if (parts.length === 0 || !parts.every((p) => EMAIL.test(p))) return null;
   return [...new Set(parts)];
+}
+
+interface Invited {
+  address: string;
+  delivery: InviteDelivery;
+}
+
+/** What the invites did, a sentence per outcome. It says an email went only
+ * when one did. */
+export function inviteSummary(done: Invited[]): string {
+  const line = (
+    delivery: InviteDelivery,
+    one: (address: string) => string,
+    many: (count: number) => string,
+  ) => {
+    const hits = done.filter((d) => d.delivery === delivery);
+    if (hits.length === 0) return "";
+    return hits.length === 1 ? one(hits[0].address) : many(hits.length);
+  };
+  return [
+    line(
+      "invited",
+      (a) => `Invite sent to ${a}.`,
+      (n) => `Invites sent to ${n} people.`,
+    ),
+    line(
+      "added",
+      (a) => `${a} was added and emailed.`,
+      (n) => `${n} people were added and emailed.`,
+    ),
+    line(
+      "member",
+      (a) => `${a} is already in this workspace.`,
+      (n) => `${n} people are already in this workspace.`,
+    ),
+    line(
+      "unsent",
+      (a) => `${a} was added, but the email didn't go.`,
+      (n) => `${n} people were added, but their emails didn't go.`,
+    ),
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** Rows shown before "Show all {n} people" (PHASE-7 §9 D8). */
@@ -104,13 +147,12 @@ export function PeopleSection() {
     setBusy(true);
     // Every address is tried; the ones that fail stay in the field so
     // Invite can try them again.
-    const sent: string[] = [];
+    const done: Invited[] = [];
     const missed: string[] = [];
     let firstError: unknown = null;
     for (const address of addresses) {
       try {
-        await stores.people.invite(company.id, address, role);
-        sent.push(address);
+        done.push({ address, delivery: await stores.people.invite(company.id, address, role) });
       } catch (e) {
         missed.push(address);
         firstError ??= e;
@@ -118,13 +160,8 @@ export function PeopleSection() {
     }
     setBusy(false);
     setEmail(missed.join(", "));
-    if (sent.length) reload();
-    const sentLine =
-      sent.length === 0
-        ? ""
-        : sent.length === 1
-          ? `Invite sent to ${sent[0]}.`
-          : `Invites sent to ${sent.length} people.`;
+    if (done.length) reload();
+    const sentLine = inviteSummary(done);
     if (!missed.length) {
       toast(sentLine);
       return;

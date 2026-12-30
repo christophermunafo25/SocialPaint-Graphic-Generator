@@ -355,8 +355,14 @@ export function OnboardingFlow({ services, inApp = false, initial }: OnboardingF
       const email = r.email.trim();
       if (!email || r.error) continue;
       try {
-        await services.invite(created.companyId, email, r.role);
-        r.email = "";
+        const delivery = await services.invite(created.companyId, email, r.role);
+        if (delivery === "unsent") {
+          // They're in. The row stays to say so; sending it again passes.
+          r.error = "They were added, but the email didn’t go.";
+          ok = false;
+        } else {
+          r.email = "";
+        }
       } catch (e) {
         console.error("Invite failed", e);
         r.error = "That invite didn’t go. Try again, or invite them later from Settings.";

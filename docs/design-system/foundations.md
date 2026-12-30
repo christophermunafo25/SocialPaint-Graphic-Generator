@@ -13,7 +13,7 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 | Shell and page | `surface/shell`, `surface/page` | `surface/shell` is the app: the Sidebar, the main column, top bars and rails. `surface/page` is the gray ground the editor's panels and dialogs sit near; it is not a page background (patterns use `surface/shell`) |
 | Raised | `surface/raised`, `surface/card` | Panels and top bars on `surface/raised`; cards on `surface/card`. Pop-ups, dialogs, menus and Sheets are glass (section 5, J48) |
 | Insets | `surface/sunken`, `surface/soft`, `surface/stage` | Type tiles and wells inside a raised surface; icon tiles, tracks and element tiles; the stage behind a template preview and the editor canvas |
-| Fields | `field/fill`, `field/fill-hover`, `surface/field` | Inputs, text areas and search are filled (`field/fill`) with no border at rest. `surface/field` is the outlined Stepper and the Composer |
+| Fields | `field/fill`, `field/fill-hover`, `surface/field` | Inputs, text areas and search are filled (`field/fill`) with no border at rest. The Public link page's form is the exception, outlined as a Select is (D53). `surface/field` is the outlined Stepper and the Composer |
 | Selects | `select/fill`, `select/border`, `select/border-hover` | Selects are outlined. In Dark the fill is transparent so only the border shows |
 | Segmented controls | `segment/track`, `segment/thumb`, `segment/thumb-border`, `segment/hover` | The track is the field color in both themes; the selected segment is a raised thumb |
 | Inverse and overlays | `surface/inverse`, `surface/overlay`, `surface/scrim`, `surface/backdrop`, `surface/skeleton` | Ink fills; tags on photos; the dim over a photo where controls sit on it; the light dim behind a dialog or Sheet (J48); skeletons |
@@ -206,7 +206,7 @@ The Sidebar, Tooltips, tiles and the New template composer cast no shadow.
 - **Page header.** Breadcrumb (one level up only), the title in Title/Page, a meta line in Body/S on `text/secondary`, and up to two actions on the right with the Primary last.
 - **Template page (member).** Live preview on `surface/stage` filling the width, the Fill panel 380 on the right, `space/24` apart.
 - **Editor.** No Sidebar. A 48 top bar, a 264 left panel (Add, Layers, Form), the stage on `surface/stage`, a 300 inspector. Pop-ups open 256 wide beside the rail.
-- **Public link page** (`/l/:token`). No shell and no Main column: it is centred, `space/48` in from every side up to a 1312 wide window, then half the window plus 560 wide, up to 1520. Its graphic's column runs from 320 to two fifths of the page and the form takes the rest (D52). Tablets are `space/32` in and phones `space/16`.
+- **Public link page** (`/l/:token`). No shell and no Main column: it is centred, `space/48` in at the sides up to a 1248 wide window, then half the window plus 528 wide, up to 1520, with `space/32` over and under it. Its columns share it as 652 to 556, `space/40` apart (D53). Tablets are `space/32` in and phones `space/16`.
 - **Focused flows** (the public link page editor): a 48 top bar with Close, the breadcrumb and the one Primary; a 480 settings column; a live Device preview (Phone 388, Desktop 880).
 - **Settings.** A 216 Settings nav beside 760 cards; Sharing's table card is 1000.
 - Pages can scroll. Never cram or shrink content to fit one screen height.

@@ -231,8 +231,12 @@
   backdrop-filter: var(--elevation-glass-backdrop);
 }
 .sp-action-bar__row > .ui-btn {
+  /* A Pair shares the row in halves. One whose words need more than its
+     half, as Post to LinkedIn and its mark do on a 320 phone, takes it from
+     the other and keeps 8 at its sides. */
   flex: 1 1 0;
-  min-width: 0;
+  min-width: min-content;
+  padding-inline: var(--space-8);
   /* Button L (J55): 14 above and below a 16 line, so it hugs to 44. */
   height: calc(var(--size-control-line) + 2 * var(--space-control-y-touch));
 }

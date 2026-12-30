@@ -67,7 +67,16 @@ Open the printed localhost URL and the first-run wizard walks you through creati
    supabase functions deploy public-template public-link-event
    ```
 
-4. In the Supabase dashboard (Authentication → URL Configuration), set the Site URL to your production domain and add your local and hosted URLs to the additional redirect URLs so confirmation, invite, and reset links land correctly.
+4. Set up email. Supabase's built-in sender only reaches your own Supabase team, so invites need a provider. With [Resend](https://resend.com), verify your domain and create an API key, then:
+
+   - Someone new gets Supabase's invite email. Turn on custom SMTP (Authentication → Emails → SMTP Settings) with host `smtp.resend.com`, port `465`, username `resend` and the API key as the password.
+   - Someone who already has an account gets SocialPaint's own "added you to" email from `invite-member`, which reads two secrets. Without them the person is still added, and the app says no email went.
+
+   ```bash
+   supabase secrets set RESEND_API_KEY=... EMAIL_FROM="SocialPaint <hello@your-domain>"
+   ```
+
+5. In the Supabase dashboard (Authentication → URL Configuration), set the Site URL to your production domain and add your local and hosted URLs to the additional redirect URLs so confirmation, invite, and reset links land correctly.
 
 ### Figma integration (optional)
 

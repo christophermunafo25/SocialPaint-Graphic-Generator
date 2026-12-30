@@ -138,11 +138,18 @@ export interface Member {
   avatar?: string;
 }
 
+/** What an invite did (the invite-member function's `delivery`):
+ * - invited: a new person was sent the invite email
+ * - added: they had an account; they were added and emailed
+ * - member: they were already in the workspace, so nothing was sent
+ * - unsent: they are in the workspace, but no email went */
+export type InviteDelivery = "invited" | "added" | "member" | "unsent";
+
 /** Team management under real auth (invites go through the invite-member
  * Edge Function so the service role never reaches the client). */
 export interface PeopleStore {
   list(companyId: string): Promise<Member[]>;
-  invite(companyId: string, email: string, role: import("../types").Role): Promise<void>;
+  invite(companyId: string, email: string, role: import("../types").Role): Promise<InviteDelivery>;
   setRole(companyId: string, userId: string, role: import("../types").Role): Promise<void>;
   remove(companyId: string, userId: string): Promise<void>;
 }

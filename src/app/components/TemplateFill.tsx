@@ -17,12 +17,14 @@ import { SchemaRenderer, type SchemaRendererHandle } from "./SchemaRenderer";
 import { ExportAssetError, type ExportOutcome } from "@/lib/render/exportPng";
 import { celebrate } from "@/lib/celebrate";
 import { openLinkedInComposer, postedMessage } from "@/lib/share/linkedin";
+import { LinkedinMono } from "@/lib/templates/platformIcons";
 import { DownloadIcon } from "@/app/components/icons";
 import { DetailsPanel } from "./details/DetailsPanel";
 import { ActionBar } from "./mobile/ActionBar";
 import { useNarrowViewport } from "@/lib/viewport";
 import { Button, FooterLinks, Toast, focusFirstInvalid } from "./primitives";
-import { PublicFillView, type PublicHead } from "../public/PublicFillView";
+import type { IconComponent } from "./primitives/cx";
+import { PublicFillView, type PublicHead, type PublicStep } from "../public/PublicFillView";
 
 interface TemplateFillProps {
   template: TemplateSchema;
@@ -40,9 +42,7 @@ interface TemplateFillProps {
   /** Fired when the person sends the graphic to LinkedIn. Reported on the
    * CLICK, not on a confirmed post: LinkedIn tells us nothing about what
    * happens in their composer, so intent is the honest thing to measure.
-   * Fires even when the popup is blocked: the intent was the same. A click
-   * from before they had a file is reported once they do, after its
-   * onExported. */
+   * Fires even when the popup is blocked: the intent was the same. */
   onShared?(): void;
   /** Whether member-fillable image fields are offered. A public link can turn
    * them off; the member path never does. */
@@ -81,6 +81,12 @@ const TOAST_MS: Record<ToastKind, number> = {
   "popup-blocked": 8000,
 };
 
+/** LinkedIn's own mark, the one the platform chips draw, as a Button takes
+ * an icon: Button passes `size`, and the mark goes by width and height. */
+const LinkedInIcon: IconComponent = ({ size = 16, ...rest }) => (
+  <LinkedinMono width={size} height={size} data-icon="linkedin" {...rest} />
+);
+
 /** THE fill surface (new brand, 2322:918; decision 9): the graphic on its
  * stage on the left, with Terms and Privacy under it, and the Details panel
  * on the right: Variation when the template has several, every member
@@ -88,9 +94,10 @@ const TOAST_MS: Record<ToastKind, number> = {
  * a file exists, Download again and Post to LinkedIn take its place.
  *
  * The public link page draws the same state in its own layout
- * (PublicFillView: the form beside the graphic and its caption), so a fix
- * in one is a fix in both, and the PNG a stranger exports from a link is
- * byte-identical to the one a member exports from the library.
+ * (PublicFillView), in two steps: the form, then the caption once a file
+ * exists (D53). So a fix in one is a fix in both, and the PNG a stranger
+ * exports from a link is byte-identical to the one a member exports from
+ * the library.
  * Fillers change field CONTENT only; every guardrail the admin locked
  * travels with the schema and applies here regardless of who is filling. */
 export function TemplateFill({
@@ -191,9 +198,11 @@ export function TemplateFill({
   const [exporting, setExporting] = useState(false);
   /** A file exists: Download again, and Post to LinkedIn leads. */
   const [downloaded, setDownloaded] = useState(false);
-  /** Posted while there was no file to attach. A share is an export taken
-   * to LinkedIn, so it counts once they have one. */
-  const postedFirst = useRef(false);
+  /** A public link with a caption asks for the details first, and brings the
+   * caption in once a file exists (D53). Without one it is the form alone,
+   * as the fill page is. */
+  const twoSteps = place === "public" && template.captionTemplate.trim() !== "";
+  const [step, setStep] = useState<PublicStep>("details");
   // n tells a repeat of the same message from the last one, so the Toast
   // restarts its time (PROMPT.md section 7.2).
   const [toast, setToast] = useState<{ kind: ToastKind; message: string; n: number } | null>(null);
@@ -205,12 +214,13 @@ export function TemplateFill({
   const [layoutWarnings, setLayoutWarnings] = useState<string[]>([]);
 
   // Safari leaves a clicked button without focus: once a file exists,
-  // keep the person's place by handing it to Download again.
+  // keep the person's place by handing it to Download again. In two steps
+  // the focus follows the step instead (PublicFillView).
   useEffect(() => {
-    if (!downloaded) return;
+    if (!downloaded || twoSteps) return;
     const active = document.activeElement;
     if (!active || active === document.body || !active.isConnected) downloadRef.current?.focus();
-  }, [downloaded]);
+  }, [downloaded, twoSteps]);
 
   const showToast = (kind: ToastKind, message: string) => {
     setToast((prev) => ({ kind, message, n: (prev?.n ?? 0) + 1 }));
@@ -239,14 +249,12 @@ export function TemplateFill({
       const outcome = await rendererRef.current.exportPng();
       // Canceling the share sheet needs no confirmation of anything.
       if (outcome !== "canceled") {
+        // It starts where the button is, so before the step takes it away.
         celebrate(downloadRef.current);
         setDownloaded(true);
+        if (twoSteps) setStep("caption");
         showToast(outcome, TOAST_COPY[outcome]);
         onExported?.(outcome, look?.id);
-        if (postedFirst.current) {
-          postedFirst.current = false;
-          onShared?.();
-        }
       }
     } catch (e) {
       console.error("Export failed", e);
@@ -267,16 +275,26 @@ export function TemplateFill({
    * it (LinkedIn takes no image from a URL), so the person attaches the
    * file they downloaded; the toast says so. */
   const handlePostToLinkedIn = async () => {
-    if (sendToMissing()) return;
+    if (sendToMissing()) {
+      // Emptied while the file was being made. The field is on the form, and
+      // in two steps that is off the page until the step brings it back.
+      if (twoSteps) setStep("details");
+      return;
+    }
     const handoff = openLinkedInComposer(shownCaption);
-    if (downloaded) onShared?.();
-    else postedFirst.current = true;
+    onShared?.();
     const { opened, copied } = await handoff;
     showToast(
       opened ? "linkedin" : "popup-blocked",
-      postedMessage({ opened, copied, caption: shownCaption, downloaded }),
+      postedMessage({ opened, copied, caption: shownCaption }),
     );
   };
+
+  /** Post to LinkedIn leads: there is a file, and in two steps the form
+   * isn't back up asking for the next one. */
+  const posting = twoSteps ? step === "caption" : downloaded;
+  /** Something to go back to the form for. */
+  const editable = multiLook || formFields.length > 0;
 
   // Download always draws as the page's enabled primary (CJ,
   // 2026-11-25): pressed before every required field has a value, it shows
@@ -285,22 +303,30 @@ export function TemplateFill({
   // the tab order then, and a press does nothing.
   const downloadButton = (
     <Button
+      key="download"
       ref={downloadRef}
-      kind={downloaded ? "neutral" : "primary"}
+      kind={posting ? "neutral" : "primary"}
       size="lg"
-      icon={downloaded ? undefined : DownloadIcon}
-      className={downloaded ? undefined : "sp-details__grow"}
+      icon={posting ? undefined : DownloadIcon}
+      className={posting ? undefined : "sp-details__grow"}
       onClick={() => void handleDownload()}
       aria-disabled={exporting || undefined}
       aria-busy={exporting || undefined}
     >
-      {exporting ? "Generating…" : downloaded ? "Download again" : "Download"}
+      {exporting ? "Generating…" : posting ? "Download again" : "Download"}
+    </Button>
+  );
+  const editButton = (
+    <Button key="edit" size="lg" onClick={() => setStep("details")}>
+      Edit details
     </Button>
   );
   const postButton = (
     <Button
-      kind={downloaded ? "primary" : "neutral"}
+      key="post"
+      kind="primary"
       size="lg"
+      icon={LinkedInIcon}
       className="sp-details__grow"
       onClick={() => void handlePostToLinkedIn()}
     >
@@ -309,8 +335,8 @@ export function TemplateFill({
   );
   const actions = (
     <>
-      {downloadButton}
-      {downloaded && postButton}
+      {twoSteps && posting && editable ? editButton : downloadButton}
+      {posting && postButton}
     </>
   );
 
@@ -345,19 +371,15 @@ export function TemplateFill({
           onValueChange={setValue}
           maxLengthFor={maxLengthFor}
           errors={errors}
-          caption={template.captionTemplate ? { value: shownCaption, onChange: setCaption } : null}
+          step={step}
+          caption={twoSteps ? { value: shownCaption, onChange: setCaption } : null}
           formRef={formRef}
           rendererRef={rendererRef}
           onWarnings={setLayoutWarnings}
           layoutWarning={layoutWarnings[0] ?? null}
           footerLead={footer}
           narrow={narrow}
-          // Post to LinkedIn sits with the caption it carries. A template
-          // with no caption has no such card, so the form's foot takes it
-          // once a file exists.
-          formActions={template.captionTemplate ? downloadButton : actions}
-          captionActions={postButton}
-          barActions={actions}
+          actions={actions}
         />
       </>
     );
@@ -368,9 +390,7 @@ export function TemplateFill({
       {toastRegion}
 
       <div className="sp-fill" data-place={place}>
-        {/* The stage (2322:931), with Terms and Privacy under it, here and
-            on the public link page, which renders this form outside the
-            app frame. */}
+        {/* The stage (2322:931), with Terms and Privacy under it. */}
         <div className="sp-fill__preview">
           <div className="sp-fill__stage">
             <div

@@ -24,18 +24,23 @@
 //    the units their descent produces the same way.
 
 import {
+  aroundChildren,
   cornerRadiusOf,
   isRasterLeaf,
+  isUpright,
   liftDescends,
+  mirrorIn,
   subtreeHasImageFill,
   textLines,
   transformOf,
   uniformStroke,
+  UNMIRRORED_PHOTO,
+  withMirror,
   type ImportWarning,
   type PredicateNode,
   type TextLines,
 } from "./extract.ts";
-import { plainBlend, visible } from "./figmaVector.ts";
+import { IDENTITY, plainBlend, visible, type Matrix } from "./figmaVector.ts";
 
 export type { ImportWarning };
 export { warningStrings } from "./extract.ts";
@@ -79,8 +84,9 @@ export interface LayerNode {
    * the PNG larger than absoluteBoundingBox, so a node unit must place at
    * render bounds or the artwork lands squeezed and shifted. */
   absoluteRenderBounds?: { x: number; y: number; width: number; height: number } | null;
-  /** Rotation lives here (fetched with geometry=paths); `size` is the true
-   * unrotated size — the AABB of a rotated node is the wrong box. */
+  /** Rotation lives here (fetched with geometry=paths), relative to the node
+   * around this one; `size` is the true unrotated size — the AABB of a rotated
+   * node is the wrong box. */
   relativeTransform?: number[][];
   size?: { x: number; y: number };
   cornerRadius?: number;
@@ -153,9 +159,9 @@ export interface Unit {
   gradientType?: "linear" | "radial" | "angular";
   /** Crop transform for imageFill units (see Paint.imageTransform). */
   transform?: number[][];
-  /** Degrees about the unit's center (CSS convention) — fills of a rotated
-   * node. Node-render units never carry this: Figma bakes the rotation into
-   * the PNG. */
+  /** Degrees about the unit's center (CSS convention) — fills of a node that
+   * is rotated, by itself or by what is around it. Node-render units never
+   * carry this: Figma bakes the whole rotation into the PNG. */
   rotation?: number;
   /** Rounded corners for solid/gradient/stroke rect units and image fills. */
   cornerRadius?: CornerRadii;
@@ -252,10 +258,11 @@ const warn = (
 /** Mark a unit that must stay above already-passed excluded nodes. Anchors
  * at the LAST excluded node the unit overlaps — anchoring at the most
  * recent excluded node regardless of overlap misplaces overlays once three
- * or more lifted elements interleave. */
-function stampOrder(ctx: DecomposeCtx, unit: Unit): Unit {
+ * or more lifted elements interleave. `shown` is where the unit is on the
+ * canvas. */
+function stampOrder(ctx: DecomposeCtx, unit: Unit, shown: Box = unit): Unit {
   for (let i = ctx.passedExcluded.length - 1; i >= 0; i--) {
-    if (overlaps(ctx.passedExcluded[i], unit)) {
+    if (overlaps(ctx.passedExcluded[i], shown)) {
       unit.afterExcluded = i + 1;
       break;
     }
@@ -269,9 +276,10 @@ function stampOrder(ctx: DecomposeCtx, unit: Unit): Unit {
 function unitGeometry(
   node: LayerNode,
   ctx: DecomposeCtx,
+  around: Matrix,
 ): { x: number; y: number; width: number; height: number; rotation?: number } {
   const box = node.absoluteBoundingBox!;
-  const { rotation, size } = transformOf(node);
+  const { rotation, size } = transformOf(node, around);
   if (rotation !== undefined && size) {
     const cx = box.x - ctx.frame.x + box.width / 2;
     const cy = box.y - ctx.frame.y + box.height / 2;
@@ -304,10 +312,19 @@ function warnOfGlass(node: LayerNode, ctx: DecomposeCtx): void {
   );
 }
 
-export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[] {
+/** The boxes a node's own fills and borders paint. Here and in the walk below,
+ * `around` is everything that turns and flips the node from outside. */
+export function fillUnits(
+  node: LayerNode,
+  ctx: DecomposeCtx,
+  clip?: Box,
+  around: Matrix = IDENTITY,
+): Unit[] {
   const box = node.absoluteBoundingBox;
   if (!box) return [];
-  const base = unitGeometry(node, ctx);
+  const mirror = mirrorIn(node, around);
+  node = withMirror(node, mirror);
+  const base = unitGeometry(node, ctx, around);
   const cornerRadius = cornerRadiusOf(node);
   const nodeOpacity = node.opacity ?? 1;
   const units: Unit[] = [];
@@ -359,6 +376,7 @@ export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[
         transform: fill.imageTransform,
       });
       warnOfFit(node, fill, ctx);
+      if (mirror.includes(-1)) warn(ctx, node, UNMIRRORED_PHOTO);
     } else if (fill.type?.startsWith("GRADIENT")) {
       if (fill.gradientStops?.length) {
         units.push({
@@ -422,10 +440,17 @@ export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[
       }
     }
   }
-  return units.map((u) => stampOrder(ctx, u));
+  // A unit's own box is the one from before it turns.
+  const shown = isUpright(around) ? undefined : relBox(box, ctx.frame);
+  return units.map((u) => stampOrder(ctx, u, shown));
 }
 
-export function decompose(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void {
+export function decompose(
+  node: LayerNode,
+  ctx: DecomposeCtx,
+  clip?: Box,
+  around: Matrix = IDENTITY,
+): void {
   if (node.visible === false) return;
   const box = node.absoluteBoundingBox;
   if (ctx.excluded.has(node.id)) {
@@ -439,7 +464,7 @@ export function decompose(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void 
     if (box) ctx.passedExcluded.push(relBox(box, ctx.frame));
     if (liftDescends(node)) {
       const childClip = node.clipsContent && box ? intersect(clip, relBox(box, ctx.frame)) : clip;
-      descendChildren(node, ctx, childClip);
+      descendChildren(node, ctx, childClip, around);
     }
     return;
   }
@@ -470,17 +495,23 @@ export function decompose(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void 
 
   // Container holding an excluded node: paint its own fills, then recurse.
   const childClip = node.clipsContent ? intersect(clip, relBox(box, ctx.frame)) : clip;
-  ctx.units.push(...fillUnits(node, ctx, clip));
+  ctx.units.push(...fillUnits(node, ctx, clip, around));
   if ((node.effects ?? []).some((e) => e.visible !== false)) {
     warn(ctx, node, "effects on this container can't be reproduced exactly.");
   }
-  descendChildren(node, ctx, childClip);
+  descendChildren(node, ctx, childClip, around);
 }
 
 /** Children in paint order, honoring masks: a mask node emits no unit, and
  * the siblings painted above it clip to its bounding box (rectangular
  * approximation of a true alpha mask). */
-function descendChildren(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void {
+function descendChildren(
+  node: LayerNode,
+  ctx: DecomposeCtx,
+  clip?: Box,
+  around: Matrix = IDENTITY,
+): void {
+  const inside = aroundChildren(node, around);
   let activeClip = clip;
   for (const child of node.children ?? []) {
     if (child.isMask) {
@@ -491,7 +522,7 @@ function descendChildren(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void {
       }
       continue;
     }
-    decompose(child, ctx, activeClip);
+    decompose(child, ctx, activeClip, inside);
   }
 }
 
