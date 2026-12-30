@@ -1,3 +1,4 @@
+import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
   NOISE_TILE_CELLS,
@@ -95,5 +96,82 @@ describe("noiseLayerCss", () => {
   it("encodes a tile once and reuses it", () => {
     const spec = { color: "#FFFFFF1A", density: 1, seed: 9 };
     expect(noiseTileDataUrl(spec)).toBe(noiseTileDataUrl({ ...spec }));
+  });
+});
+
+describe("noiseLayerCss exact", () => {
+  const spec = { color: "#17FF7E99", density: 0.9, seed: 3 };
+  const { data } = noiseTile(spec);
+  const grain = (cell: number) => [...data.subarray(cell * 4, cell * 4 + 4)].join();
+
+  /** The tile's px a side, how large it is drawn, and each px's RGBA. */
+  function tileOf(size: number) {
+    const css = noiseLayerCss([{ ...spec, size }], { exact: true })!;
+    const url = String(css.backgroundImage);
+    const png = Buffer.from(url.slice(url.indexOf(",") + 1, -2), "base64");
+    const side = png.readUInt32BE(16);
+    const parts: Record<string, Buffer> = {};
+    for (let o = 8; o < png.length; o += 12 + png.readUInt32BE(o)) {
+      const name = png.toString("latin1", o + 4, o + 8);
+      parts[name] = png.subarray(o + 8, o + 8 + png.readUInt32BE(o));
+    }
+    const raw = inflateSync(parts.IDAT);
+    const at = (x: number, y: number) => {
+      const i = raw[y * (1 + side) + 1 + x];
+      return [...parts.PLTE.subarray(i * 3, i * 3 + 3), parts.tRNS[i]].join();
+    };
+    return { side, drawn: parseFloat(String(css.backgroundSize)), at };
+  }
+
+  it.each([0.5, 0.7, 1, 1.5, 2.22, 3, 5, 8, 12.5, 16])(
+    "leaves nothing to scale at %d px a grain, in an image WebKit decodes at once",
+    (size) => {
+      const { side, drawn } = tileOf(size);
+      expect(side).toBe(drawn);
+      expect(side * side * 4).toBeLessThanOrEqual(500 * 1024);
+      // Whole cells, each `size` px, or the tile would not repeat evenly.
+      const cells = side / size;
+      expect(Math.abs(cells - Math.round(cells)) * size).toBeLessThanOrEqual(0.5);
+    },
+  );
+
+  it.each([1, 2, 5, 16])("holds the tile's own grains from its corner, %d px each", (size) => {
+    const { side, at } = tileOf(size);
+    let wrong = 0;
+    for (let y = 0; y < side; y++) {
+      for (let x = 0; x < side; x++) {
+        const cell = Math.floor(y / size) * NOISE_TILE_CELLS + Math.floor(x / size);
+        if (at(x, y) !== grain(cell)) wrong++;
+      }
+    }
+    expect(wrong).toBe(0);
+  });
+
+  it("gives a px on the line between two grains to the first", () => {
+    const { at } = tileOf(1.5);
+    const row = Array.from({ length: 6 }, (_, x) => at(x, 0));
+    expect(row).toEqual([0, 0, 1, 2, 2, 3].map(grain));
+  });
+
+  it.each([{ color: "#FF2E6399" }, { density: 0.5 }, { seed: 4 }])(
+    "makes a tile of its own for grain that differs in %o",
+    (over) => {
+      const tile = (o = {}) =>
+        noiseLayerCss([{ ...spec, ...o, size: 2 }], { exact: true })!.backgroundImage;
+      expect(tile(over)).not.toBe(tile());
+    },
+  );
+
+  // A template of 1080 x 1920 resized to 728 x 90 stores its 1 px as 0.05.
+  it.each([0.49, 0.05, 0.001])(
+    "doesn't shrink to a few px that repeat, at %d px a grain",
+    (size) => {
+      expect(tileOf(size).side).toBe(64);
+    },
+  );
+
+  it("keeps the plain tile over 16 px, where the exact one would hold few grains", () => {
+    const layers = [{ ...spec, size: 17 }];
+    expect(noiseLayerCss(layers, { exact: true })).toEqual(noiseLayerCss(layers));
   });
 });

@@ -69,6 +69,24 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 
 `auto-layout-person-wrap-import` goes the other way, as a member filling in the design would. It imports the short design (`joined-line-import`'s tree with the two name layers keyed, on a frame 260 tall), whose name row has one line, fills in the long name and compares with `auto-layout-person-long`'s golden. One line shows no space between lines, so the import works out the line gap instead of reading it, and only this fixture sees it: left at Figma's 16, everything after the first line lands 17px low.
 
+## `text-fill-tight` holds letters that hang past their line
+
+A gradient or grain on text is a background clipped to the letters, and a browser paints a background only inside its element's box. On a tight line, tails and accents reach past that box, so `TextFieldBox` (`src/app/components/SchemaRenderer.tsx`) gives the paragraph padding for them and takes it back with an equal margin. The fixture holds that and two things that go wrong only in WebKit's export, never on screen:
+
+- WebKit smooths a grain tile it has to both scale and repeat, and with the padding every tile repeats. So the tile for text is stored at the size it is drawn (`exact` in `src/lib/render/noise.ts`). On text turned at an angle WebKit still softens the grain a little.
+- WebKit 26 gives a `background-origin` that several layers share to the first of them only, which moves the gradient under the grain. So each layer names its own.
+
+Changed share against the golden, measured on 2026-12-29:
+
+| Without              | Chromium | Firefox | WebKit | `webkit18` |
+| -------------------- | -------- | ------- | ------ | ---------- |
+| nothing (as it is)   | 0.00     | 3.02    | 4.05   | 3.34       |
+| the padding          | 3.08     | 5.37    | 6.14   | 5.74       |
+| the exact tile       | 0.00     | 3.02    | 7.80   | 7.13       |
+| an origin each layer | 0.00     | 3.02    | 6.77   | 3.34       |
+
+Its colors sit close to the ground on purpose. On white, the letters' edges alone put 14 to 19% of the picture over the blurred share's threshold outside Chromium.
+
 ## Firefox's one changed setting
 
 The harness launches Firefox with `nglayout.initialpaint.delay` set to 40 (stock is 5), so the Firefox numbers come from a Firefox that is not on stock settings. Chromium and WebKit run as shipped. The pref does not change what a correct export renders: the baselines recorded before it was set still hold.
