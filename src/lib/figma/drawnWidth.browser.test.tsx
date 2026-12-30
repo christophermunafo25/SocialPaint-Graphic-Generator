@@ -18,6 +18,9 @@ const DRAWN = 82.25;
 
 /** A letter the font's file is without, so the next font in line draws it. */
 let lacks = "";
+/** The fonts the app brings itself, with the weights they say they cover. It
+ * adds one once, so these stay between tests. */
+const brought = new Map<string, string | undefined>();
 
 /** A canvas that draws every letter as a block. `noise`: one that answers
  * with noise when it is read, as a browser set to resist fingerprinting's. */
@@ -25,9 +28,12 @@ function canvas(noise = false) {
   const ctx = {
     font: "",
     canvas: { width: 0, height: 0 },
-    measureText: (line: string) => ({
-      width: line.length * LETTER + (line === lacks && ctx.font.endsWith("monospace") ? 9 : 0),
-    }),
+    measureText: (line: string) => {
+      const next = ctx.font.slice(ctx.font.lastIndexOf(" ") + 1);
+      if (line !== lacks || !brought.has(next)) return { width: line.length * LETTER };
+      // Safari before 26 thickens the 600 these tests ask for by itself.
+      return { width: brought.get(next) === "1 1000" ? 0 : 0.7 };
+    },
     fillText: vi.fn(),
     getImageData(_x: number, _y: number, width: number, height: number) {
       const data = new Uint8ClampedArray(width * height * 4);
@@ -50,8 +56,33 @@ beforeEach(() => {
   lacks = "";
   webfonts = stubWebfonts();
   page("75% 100%");
+  bring(async (face) => face);
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+/** What a browser makes of a font the app brings itself. */
+function bring(load: (face: FontFace) => Promise<FontFace>) {
+  vi.stubGlobal(
+    "FontFace",
+    class {
+      readonly weight?: string;
+      constructor(
+        readonly family: string,
+        _file: string,
+        { weight }: FontFaceDescriptors = {},
+      ) {
+        this.weight = weight;
+      }
+      load = () => load(this as unknown as FontFace);
+    },
+  );
+  Object.assign(document.fonts, {
+    add: ({ family, weight }: FontFace) => brought.set(family, weight),
+  });
+}
 
 /** A page that has the font, every letter of it, at these widths. It is what
  * measures a narrow width, and draws one it lacks with what it has, a hair off
@@ -69,7 +100,13 @@ function page(stretch: string) {
 
 /** One line in a layer wider than its words, so only its ink tells, or in one
  * that hugs them. */
-async function land(fontFamily: string, percent: number, copy = COPY, hugs = false) {
+async function land(
+  fontFamily: string,
+  percent: number,
+  copy = COPY,
+  hugs = false,
+  match = matchDrawnWidths,
+) {
   const long = copy.length * LETTER;
   const ink = ((long - ROOM.before - ROOM.after) * percent) / 100;
   const width = hugs ? Math.ceil((long * percent) / 100) : 640;
@@ -91,7 +128,7 @@ async function land(fontFamily: string, percent: number, copy = COPY, hugs = fal
     style: { textAutoResize: hugs ? "WIDTH_AND_HEIGHT" : "HEIGHT", textAlignHorizontal: "LEFT" },
     lines: { count: 1 },
   };
-  const landing = matchDrawnWidths([field], layer, null);
+  const landing = match([field], layer, null);
   await vi.waitFor(() => webfonts.land(fontFamily)).catch(() => {});
   return (await landing)[0].fontStretch;
 }
@@ -116,6 +153,14 @@ it("leaves text alone when the font's file is without one of its letters", async
   lacks = "\u{142}";
   expect(await land("Fredoka", DRAWN, "Do\u{142}ors")).toBeUndefined();
   expect(await land("Cabin", DRAWN)).toBe("82.25%");
+});
+
+it("lands an import in a browser that won't load the app's own font", async () => {
+  canvas();
+  vi.resetModules();
+  bring(() => Promise.reject(new Error("Refused")));
+  const { matchDrawnWidths: match } = await import("./drawnWidth");
+  expect(await land("Cabin", DRAWN, COPY, false, match)).toBe("82.25%");
 });
 
 it("leaves text alone in a browser that won't say where the ink is", async () => {

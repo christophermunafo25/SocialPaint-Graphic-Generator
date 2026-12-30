@@ -571,18 +571,29 @@ const browserTools: WidthTools = {
   },
   async holds(family, face, character) {
     if ((await loadFace(family, face, character)).length === 0) return false;
-    // A stylesheet can promise a character its file lacks. That one is as wide
-    // as the next font in line has it.
-    const measure = createCanvasMeasurer();
+    // A stylesheet can promise a character its file lacks, and then the empty
+    // font draws it. In a browser that won't load that one, the promise stands.
+    await (empty ??= loadEmpty().catch(() => undefined));
     const { weight: fontWeight, italic } = face;
     const fontStyle = italic ? "italic" : undefined;
     const font = measuredFont({ fontFamily: family, fontWeight, fontStyle, fontSizePx: 100 });
-    const [a, b] = ["monospace", "serif"].map((next) =>
-      measure(character, font.replace("sans-serif", next)),
-    );
-    return a === b;
+    return createCanvasMeasurer()(character, font.replace("sans-serif", EMPTY)) > 0;
   },
 };
+
+/** A font that has every character there is, each an empty glyph 0 wide. Next
+ * in line after another font, it draws all that one lacks. */
+const EMPTY = "EmptyGlyphs";
+const EMPTY_FILE =
+  "data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMl5GWCYAAACsAAAAYGNtYXAAIQBUAAABDAAAAChnbHlmAAAAAAAAATQAAAAEaGVhZF8eQOUAAAE4AAAANmhoZWEDIf86AAABcAAAACRobXR4AAAAAAAAAZQAAAAGbG9jYQAAAAAAAAGcAAAABm1heHAAAwABAAABpAAAACBuYW1lARUNcwAAAcQAAAA0cG9zdAADAAAAAAH4AAAAIAAEAAABkAAFAAACigJYAAAASwKKAlgAAAFeADIBLAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABOT05FAEAAIP//AyD/OAAAAyAAyAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwAKAAAADAANAAAAAAAcAAAAAAAAAAEAAAAgABD//wAAAAEAAAAAAAEAAAABAAAiE1GHXw889QALA+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAIAAAAAAAAAAQAAAyD/OAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAEAAAACAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAADACoAAwABBAkAAQAKAAAAAwABBAkAAgAKAAAAAwABBAkABAAKAAAARQBtAHAAdAB5AAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+let empty: Promise<unknown> | undefined;
+
+async function loadEmpty(): Promise<void> {
+  // Safari before 26 thickens a font that has no bold, its empty glyphs too,
+  // and they are no longer 0 wide.
+  const everyWeight = { weight: "1 1000" };
+  document.fonts.add(await new FontFace(EMPTY, `url(${EMPTY_FILE})`, everyWeight).load());
+}
 
 /** Reads the room beside a letter from its pixels: Safari's canvas doesn't
  * say where a letter's ink begins and ends. The letter is drawn at the size
