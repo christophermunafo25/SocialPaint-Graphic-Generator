@@ -105,26 +105,30 @@ export const strokeReach = (stroke: Pick<FieldStroke, "width" | "align">): numbe
 
 const px = (v: number) => `${Math.round(v * 100) / 100}px`;
 
+/** A stored blur as a CSS filter takes it. Every effect counts its blur as a
+ * radius, the number Figma shows and `box-shadow` takes. `drop-shadow()` and
+ * `blur()` read a standard deviation, which is half of that. Figma halves it
+ * too when it exports: a shadow with blur 32 leaves as an SVG blur of 16. */
+const filterBlur = (radius: number) => px(radius / 2);
+
 /** `filter` for any field: drop shadows (glows included) follow the
  * element's painted alpha, then the layer blur. Every shadow paints as a
  * filter, never as `box-shadow`: WebKit misplaces box-shadow when
- * html-to-image rasterizes through an SVG foreignObject, while filters
- * export the same in every engine. A filter has no spread, so a drop
- * shadow's spread is not painted. Inner shadows paint as frames
- * (innerShadowFrames). With `withShadows` false only the blur is returned. */
+ * html-to-image rasterizes through an SVG foreignObject. Filters land in
+ * place in every engine, except on a turned or flipped field in Safari before
+ * 26 (test/fidelity/README.md). A filter has no spread, so a drop shadow's
+ * spread is not painted. Inner shadows paint as frames (innerShadowFrames).
+ * With `withShadows` false only the blur is returned. */
 export function filterCss(effects: readonly FieldEffect[], withShadows = true): string | undefined {
   const parts: string[] = [];
   if (withShadows) {
     for (const e of effects) {
       if (e.type !== "dropShadow") continue;
-      // drop-shadow takes the same blur radius as box-shadow.
-      parts.push(`drop-shadow(${px(e.x)} ${px(e.y)} ${px(e.blur)} ${e.color})`);
+      parts.push(`drop-shadow(${px(e.x)} ${px(e.y)} ${filterBlur(e.blur)} ${e.color})`);
     }
   }
-  // blur() takes a standard deviation, half a blur radius (Figma's own CSS
-  // export halves its layer blur the same way).
   for (const e of effects) {
-    if (e.type === "layerBlur" && e.radius > 0) parts.push(`blur(${px(e.radius / 2)})`);
+    if (e.type === "layerBlur" && e.radius > 0) parts.push(`blur(${filterBlur(e.radius)})`);
   }
   return parts.length ? parts.join(" ") : undefined;
 }
@@ -184,7 +188,7 @@ export function innerShadowFrames(
         borderRadius: radius
           ? `${corner(radius.tl)} ${corner(radius.tr)} ${corner(radius.br)} ${corner(radius.bl)}`
           : px(ring),
-        ...(e.blur > 0 ? { filter: `blur(${px(e.blur / 2)})` } : {}),
+        ...(e.blur > 0 ? { filter: `blur(${filterBlur(e.blur)})` } : {}),
       };
     });
 }
