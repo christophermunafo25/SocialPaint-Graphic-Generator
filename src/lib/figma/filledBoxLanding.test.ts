@@ -9,6 +9,7 @@ import {
   type LayerNode,
 } from "../../../supabase/functions/_shared/figmaLayers.ts";
 import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
+import { turned } from "../../../supabase/functions/_shared/turnedFixtures.ts";
 import type { TemplateField } from "../types";
 import { wrapLines, type LineMeasurer } from "../render/autoFit";
 import { computeLayout } from "../render/layout";
@@ -97,8 +98,8 @@ const post = (box: FigmaNode): FigmaNode => ({
 
 /** The box as it lands: how much bigger or smaller than Figma drew it, and
  * whether it is still one element. */
-function land(box: FigmaNode) {
-  const out = prepareImport(importFrame(post(box)).fields as TemplateField[], {
+function land(box: FigmaNode, root = post(box)) {
+  const out = prepareImport(importFrame(root).fields as TemplateField[], {
     kit: null,
     measure,
     faces: () => null,
@@ -192,6 +193,22 @@ describe("a filled box with one text in it, landed", () => {
       // lifted, and the background paints them, unless they are inside it.
       const painted = decomposeFrame(sent, ["1:1"]).units.map((u) => u.name);
       expect(painted, named(d)).toEqual(whole ? ["Post"] : ["Post", "Label"]);
+    }
+  });
+
+  it("is the same box when it is turned, by itself or with the frame around it", () => {
+    for (const id of ["1:1", "0:2"]) {
+      for (const d of BOXES) {
+        const box = drawn(d);
+        const frame = { ...post(box), id: "0:2", name: "Frame", fills: [] };
+        const root = turned(post(frame), { [id]: 30 });
+        const { off, whole } = land(box, root);
+        expect(off, named(d)).toBeLessThanOrEqual(2);
+        expect(whole, named(d)).toBe(land(box).whole);
+        const sent = JSON.parse(JSON.stringify(pruneTree(root as LayerNode))) as LayerNode;
+        const painted = decomposeFrame(sent, ["1:1"]).units.map((u) => u.name);
+        expect(painted, named(d)).toEqual(whole ? ["Post"] : ["Post", "Label"]);
+      }
     }
   });
 });
