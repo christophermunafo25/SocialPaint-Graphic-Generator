@@ -1,7 +1,8 @@
 // Grain (brand-system Phase 1): the pixels of a seeded noise tile. Pure and
 // deterministic, so the same effect paints the same grain in every engine,
-// on every run, and in every export. The renderer encodes the tile once as
-// a data URL and repeats it over the field or the canvas.
+// on every run, and in every export. The renderer encodes it as a data URL:
+// a tile to repeat over the field or the canvas, or, for coarse grain, one
+// image of as many tiles as that takes.
 //
 // Figma's MONOTONE noise: grains of one color covering `density` of the
 // layer, each grain a random strength up to the color's alpha. Averaged,
@@ -84,13 +85,29 @@ export function noiseTileKey(spec: NoiseTileSpec): string {
   return `${spec.color.toLowerCase()}|${spec.density}|${spec.seed ?? 1}`;
 }
 
-const tileUrls = new Map<string, string>();
+/** The most the cache holds, in characters of a byte each. In the builder
+ * every step of a slider or a color asks for another image: about 300 KB of
+ * one for a story's canvas, and up to 3 MB for the largest. */
+const MAX_CACHED_CHARS = 16_000_000;
 
+const cachedUrls = new Map<string, string>();
+let cachedChars = 0;
+
+/** What `encode` makes, kept for the next draw. Past the most the cache
+ * holds, the least recently drawn go. */
 function cachedUrl(key: string, encode: () => string): string {
-  let url = tileUrls.get(key);
-  if (!url) {
+  let url = cachedUrls.get(key);
+  if (url === undefined) {
     url = encode();
-    tileUrls.set(key, url);
+    cachedChars += url.length;
+  }
+  // The map stays in order of last use.
+  cachedUrls.delete(key);
+  cachedUrls.set(key, url);
+  for (const [oldest, { length }] of cachedUrls) {
+    if (cachedChars <= MAX_CACHED_CHARS || oldest === key) break;
+    cachedUrls.delete(oldest);
+    cachedChars -= length;
   }
   return url;
 }
@@ -127,7 +144,22 @@ const MAX_EXACT_GRAIN_ON_TEXT = 16;
  * (scaleEffects). */
 const MIN_GRAIN = 0.5;
 
+/** The most tiles one image holds: 11 MB, made in an eighth of a second. The
+ * largest canvas needs 169 at most. A field can be any size, though, and one
+ * typed with two digits too many would stop the page for seconds, so over a
+ * larger area grain is a repeated tile again. */
+const MAX_IMAGE_TILES = 512;
+
 export type NoiseLayer = NoiseTileSpec & { size: number };
+
+/** Where grain is painted, in px from the corner its tile repeats from. It
+ * can start before that. */
+export interface GrainArea {
+  x?: number;
+  y?: number;
+  width: number;
+  height: number;
+}
 
 /** A tile's image, and the px a side it is drawn at. */
 interface DrawnTile {
@@ -187,9 +219,9 @@ function exactTile(spec: NoiseLayer): DrawnTile {
   return { url, side };
 }
 
-/** The tile that paints one noise layer, the same on every kind of element,
- * so a box and an ellipse match. Past the sizes that need an exact one it is
- * the plain tile, for the browser to scale. */
+/** The tile that paints one noise layer, the same whatever it is painted on.
+ * Past the sizes that need an exact one it is the plain tile, for the
+ * browser to scale. */
 function drawnTile(layer: NoiseLayer): DrawnTile {
   if (layer.size < 1) return fineTile(layer);
   if (layer.size <= MAX_EXACT_GRAIN_ON_TEXT) return exactTile(layer);
@@ -216,25 +248,48 @@ export function noiseLayerCss(layers: readonly NoiseLayer[]): React.CSSPropertie
   };
 }
 
+/** The whole tiles that cover `area`: the first along each side, and how many
+ * from there. An image of them is drawn in whole px. Where that rounds it
+ * down to less than the area, it has one tile more. */
+function tilesOver({ size }: NoiseLayer, { x = 0, y = 0, width, height }: GrainArea) {
+  const tile = NOISE_TILE_CELLS * size;
+  const span = (from: number, length: number): [number, number] => {
+    const first = Math.floor(from / tile);
+    const end = from + length;
+    let last = Math.ceil(end / tile);
+    if (Math.round(last * tile) < end) last++;
+    return [first, Math.max(1, last - first)];
+  };
+  const [left, across] = span(x, width);
+  const [top, down] = span(y, height);
+  return { left, across, top, down };
+}
+
+function fitsOneImage(layer: NoiseLayer, area: GrainArea): boolean {
+  const { across, down } = tilesOver(layer, area);
+  return across * down <= MAX_IMAGE_TILES;
+}
+
 /** The tile an SVG `<pattern>` repeats grain from: the same as a box's, while
  * that holds every cell. Undefined for coarser grain, which noiseImage
- * paints.
+ * paints wherever one image can hold it.
  *
  * It is always drawn at the size it is stored. A browser draws a pattern's
  * tile once, in whole px rounded up, then scales that back to the size it was
  * given and blends the px it falls between, so a plain tile drawn at 140.8 px
  * came out soft all over. Safari before 26 smooths any it has to scale. */
-export function noisePatternTile(layer: NoiseLayer): DrawnTile | undefined {
-  return NOISE_TILE_CELLS * layer.size <= MAX_EXACT_PX ? drawnTile(layer) : undefined;
+export function noisePatternTile(layer: NoiseLayer, area: GrainArea): DrawnTile | undefined {
+  const holdsEveryCell = NOISE_TILE_CELLS * layer.size <= MAX_EXACT_PX;
+  return holdsEveryCell || !fitsOneImage(layer, area) ? drawnTile(layer) : undefined;
 }
 
 /** Whether grain over a box, a photo or the canvas is noiseImage's to paint,
  * not noiseLayerCss's. */
-export const isCoarseGrain = (layer: NoiseLayer): boolean => layer.size > MAX_EXACT_GRAIN;
+export const isCoarseGrain = (layer: NoiseLayer, area: GrainArea): boolean =>
+  layer.size > MAX_EXACT_GRAIN && fitsOneImage(layer, area);
 
 /** Grain as one image, a px a cell, and where to draw it so that it covers
- * `area`. That is in px from the corner the tile repeats from, and can start
- * before it.
+ * `area`.
  *
  * It is for grain too coarse for an exact tile. Safari's export keeps an
  * image sharp when it only has to scale it. One image has no seams either,
@@ -248,16 +303,10 @@ export const isCoarseGrain = (layer: NoiseLayer): boolean => layer.size > MAX_EX
  * any size but its own. */
 export function noiseImage(
   layer: NoiseLayer,
-  area: { x?: number; y?: number; width: number; height: number },
+  area: GrainArea,
 ): { url: string; x: number; y: number; width: number; height: number } {
   const tile = NOISE_TILE_CELLS * layer.size;
-  /** The first tile along a side, and how many from there. */
-  const span = (from: number, length: number): [number, number] => {
-    const first = Math.floor(from / tile);
-    return [first, Math.max(1, Math.ceil((from + length) / tile) - first)];
-  };
-  const [left, across] = span(area.x ?? 0, area.width);
-  const [top, down] = span(area.y ?? 0, area.height);
+  const { left, across, top, down } = tilesOver(layer, area);
   const url = cachedUrl(`${noiseTileKey(layer)}|${across}x${down}`, () => {
     const grains = grainAlphas(layer, NOISE_TILE_CELLS * NOISE_TILE_CELLS);
     const width = NOISE_TILE_CELLS * across;

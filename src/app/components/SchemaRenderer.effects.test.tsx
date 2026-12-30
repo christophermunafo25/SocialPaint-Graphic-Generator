@@ -302,7 +302,48 @@ describe("grain over an area", () => {
       // The app's stylesheet keeps images inside their parent.
       expect(image.style.maxWidth).toBe("none");
       expect(image.parentElement!.style.overflow).toBe("hidden");
+      // Nothing for a screen reader to name.
+      expect(image.getAttribute("alt")).toBe("");
     }
+  });
+
+  it("covers the canvas again once that is larger", () => {
+    const effects = [grain(4)];
+    const at = (canvasWidth: number) => (
+      <SchemaRenderer
+        schema={{ ...canvas(effects), canvasWidth }}
+        values={{}}
+        brandKit={null}
+        instrument={false}
+      />
+    );
+    const { container, rerender } = render(at(1080));
+    const widths = [1080, 1920].map((width) => {
+      rerender(at(width));
+      return painted(container)[0].style.width;
+    });
+    expect(widths).toEqual(["1536px", "2048px"]);
+  });
+
+  it.each([1, 4])("is cut to a round box's corners, at %dpx", (size) => {
+    const cornerRadius = { tl: 40, tr: 30, br: 20, bl: 10 };
+    const field = rect({ cornerRadius, effects: [grain(size)] });
+    const { container } = render(
+      <FieldBoxContent field={field} value={undefined} brandKit={null} />,
+    );
+    const overlay = container.firstElementChild!.firstElementChild as HTMLElement;
+    expect(overlay.style.borderRadius).toBe("40px 30px 20px 10px");
+    expect(overlay.style.overflow).toBe("hidden");
+  });
+
+  it("is a repeated tile again where one image would be too large", () => {
+    const field = rect({ width: 20_000, height: 20_000, effects: [grain(4)] });
+    const { container } = render(
+      <FieldBoxContent field={field} value={undefined} brandKit={null} />,
+    );
+    const [tile, ...more] = painted(container);
+    expect(more).toEqual([]);
+    expect(pngSize(tile.style.backgroundImage)).toEqual([348, 348]);
   });
 
   it("keeps its layers in order when one of them is an image", () => {
@@ -441,6 +482,38 @@ describe("grain on a shape or an icon", () => {
     }
   });
 
+  it.each(KINDS)("is a repeated tile where one image would be too large, on %s", (_name, field) => {
+    const container = draw({ ...field([grain(4)]), width: 20_000, height: 20_000 });
+    expect(container.querySelector("img")).toBeNull();
+    const [pattern, ...more] = container.querySelectorAll("pattern");
+    expect(more).toEqual([]);
+    expect(of(pattern, "width", "height")).toEqual([348, 348]);
+    expect(container.querySelector(`[fill="url(#${pattern.id})"]`)).not.toBeNull();
+  });
+
+  it.each([1, 4])("lies on every path of an icon, past its box too, at %dpx", (size) => {
+    // One in the field's color, one in its own, and a line drawn along the
+    // edge of the art, half of it outside the box.
+    const vector = {
+      viewBox: [0, 0, 24, 24],
+      stroke: { width: 4, cap: "round", join: "round" },
+      paths: [
+        { d: "M0 0H9V9H0Z", paint: "fill" },
+        { d: "M9 9H18V18H9Z", paint: "fill", colorHex: DEFAULT_FILL_HEX },
+        { d: "M0 24H24", paint: "stroke" },
+      ],
+    } as TemplateField["vector"];
+    const container = draw(icon({ vector, effects: [grain(size)] }));
+    const mask = container.querySelector("mask")!;
+    const cut = [...mask.querySelectorAll("path")].map((p) => p.getAttribute("d"));
+    expect(cut).toEqual(vector!.paths.map((p) => p.d));
+    expect(mask.closest("svg")!.style.overflow).toBe("visible");
+    // 280 px for 24 units, and a line's width of room on each side of them.
+    const [y, height] = of(mask, "y", "height");
+    expect(y).toBeLessThan(-20);
+    expect(y + height).toBeGreaterThan(280 + 20);
+  });
+
   it("starts where the art does, on an icon that isn't as wide as its box", () => {
     // 20 units in 200 px, centred in 303: 51.5 px in, and its 0,0 lies 4
     // units left and 2 up of that.
@@ -457,6 +530,35 @@ describe("grain on a shape or an icon", () => {
     // From the same px, whole tiles of 512 px back until it covers the art.
     expect(of(container.querySelector("img")!.parentElement!, "x", "y")).toEqual([12, -20]);
   });
+
+  // A quarter turn is about the box's centre. When one side is odd that is on
+  // a px one way and between two the other.
+  it.each(KINDS)(
+    "starts on a px of the canvas when it is turned a quarter, on %s",
+    (_name, field) => {
+      for (const [width, height] of [
+        [200, 200],
+        [201, 200],
+        [303, 201],
+        [200, 303],
+      ]) {
+        for (const [rotation, sin] of [
+          [90, 1],
+          [270, -1],
+          [-90, -1],
+        ]) {
+          const container = draw({ ...field([grain(1)]), width, height, rotation });
+          const [x, y] = of(container.querySelector("pattern")!, "x", "y");
+          const start = [width / 2 - (y - height / 2) * sin, height / 2 + (x - width / 2) * sin];
+          expect({ width, height, start: start.map((v) => v % 1) }).toEqual({
+            width,
+            height,
+            start: [expect.closeTo(0), expect.closeTo(0)],
+          });
+        }
+      }
+    },
+  );
 
   it.each(KINDS)("keeps its layers in order, on %s", (_name, field) => {
     const container = draw(field([grain(1), grain(4), grain(2)]));

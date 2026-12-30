@@ -65,12 +65,12 @@ function readDecoding(snapshot: string, from: number): Decoding {
  * is decoded whole and scaled as it is drawn, where the decode off the main
  * thread was made at the drawn size.
  *
- * It reaches `<img>` elements only: a CSS image has no such attribute, nor
- * has an SVG one. The one large bitmap the renderer paints as either is an
- * image field's alpha mask, which still decodes after the first draw. Grain
- * tiles are CSS backgrounds and SVG images, but at 350 px square or less they
- * are under WebKit's line and decode in the draw as they are. Grain that is
- * one larger image is an `<img>`, for this reason.
+ * It reaches `<img>` elements only: a CSS image has no such attribute, and
+ * in WebKit an SVG one has none either. The one large bitmap the renderer
+ * paints as either is an image field's alpha mask, which still decodes after
+ * the first draw. Grain tiles are CSS backgrounds and SVG images, but at 350
+ * px square or less they are under WebKit's line and decode in the draw as
+ * they are. Grain that is one larger image is an `<img>`, for this reason.
  *
  * A tag that already has the attribute gets its value rewritten: html-to-image
  * writes `decoding="async"` on the image it makes of a canvas, and a second

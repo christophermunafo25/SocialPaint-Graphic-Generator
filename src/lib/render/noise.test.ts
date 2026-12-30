@@ -1,7 +1,8 @@
 import { inflateSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   NOISE_TILE_CELLS,
+  isCoarseGrain,
   mulberry32,
   noiseImage,
   noiseLayerCss,
@@ -11,6 +12,12 @@ import {
   noiseTileKey,
   type NoiseLayer,
 } from "./noise";
+import { alphaPngDataUrl } from "./png";
+
+vi.mock("./png", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./png")>();
+  return { ...real, alphaPngDataUrl: vi.fn(real.alphaPngDataUrl) };
+});
 
 const alphas = (data: Uint8ClampedArray) => data.filter((_, i) => i % 4 === 3);
 
@@ -198,11 +205,12 @@ describe("the tile noiseLayerCss paints", () => {
 // any tile it has to scale.
 describe("noisePatternTile", () => {
   const spec = { color: "#17FF7E99", density: 0.9, seed: 3 };
+  const STORY = { width: 1080, height: 1920 };
 
   it.each([0.05, 0.5, 0.9, 1, 1.1, 1.8, 2, 2.2, 2.7])(
     "is a box's own tile with nothing to scale, at %d px a grain",
     (size) => {
-      const { url, side } = noisePatternTile({ ...spec, size })!;
+      const { url, side } = noisePatternTile({ ...spec, size }, STORY)!;
       const css = noiseLayerCss([{ ...spec, size }])!;
       expect(css.backgroundImage).toBe(`url("${url}")`);
       expect(css.backgroundSize).toBe(`${side}px`);
@@ -213,7 +221,7 @@ describe("noisePatternTile", () => {
   );
 
   it.each([2.74, 3, 3.3, 16])("leaves grain of %d px to one image", (size) => {
-    expect(noisePatternTile({ ...spec, size })).toBeUndefined();
+    expect(noisePatternTile({ ...spec, size }, STORY)).toBeUndefined();
   });
 });
 
@@ -246,6 +254,18 @@ describe("noiseImage", () => {
       expect(Math.abs(side - cells * size)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(start - Math.round(start / tile) * tile)).toBeLessThanOrEqual(0.5);
     }
+  });
+
+  // 128 grains of 3.3 px are 422.4 px, drawn as 422. A box that wide shows
+  // 423 px where it starts between two, and the last would have no grain.
+  it.each([
+    [422, 1],
+    [422.4, 2],
+    [512, 2],
+  ])("covers a box %d px wide to its last px, with %d across", (width, across) => {
+    const image = noiseImage({ ...spec, size: 3.3 }, { width, height: 9 });
+    expect(image.width).toBeGreaterThanOrEqual(width);
+    expect(decoded(image.url).width).toBe(across * NOISE_TILE_CELLS);
   });
 
   it("starts at the corner when it is told of no other", () => {
@@ -281,6 +301,53 @@ describe("noiseImage", () => {
       expect(url(over)).not.toBe(url());
     },
   );
+});
+
+// A field can be any size. One image for a width typed with two digits too
+// many takes seconds to make, and comes out too long to be a string.
+describe("grain over an area too large for one image", () => {
+  const spec = { color: "#17FF7E99", density: 0.9, seed: 3 };
+
+  it.each([4, 8, 20])("is a repeated tile again, at %d px a grain", (size) => {
+    const area = { width: 108_000, height: 108_000 };
+    expect(isCoarseGrain({ ...spec, size }, area)).toBe(false);
+    expect(noisePatternTile({ ...spec, size }, area)).toBeDefined();
+  });
+
+  it("is larger than twice the largest canvas", () => {
+    const area = { width: 8192, height: 8192 };
+    expect(isCoarseGrain({ ...spec, size: 3.1 }, area)).toBe(true);
+    expect(noisePatternTile({ ...spec, size: 3.1 }, area)).toBeUndefined();
+  });
+});
+
+describe("the images it keeps", () => {
+  const encode = vi.mocked(alphaPngDataUrl);
+  /** Grain over a story's canvas, about 260 KB of image. */
+  const draw = (percent: number) =>
+    noiseImage(
+      { color: "#FFFFFF80", density: percent / 100, size: 4 },
+      { width: 1080, height: 1920 },
+    );
+
+  it("are encoded once, however often they are drawn", () => {
+    encode.mockClear();
+    expect(draw(1.5)).toEqual(draw(1.5));
+    expect(encode).toHaveBeenCalledTimes(1);
+  });
+
+  it("go once a slider has made too many, the least recently drawn first", () => {
+    encode.mockClear();
+    for (let percent = 2; percent <= 100; percent++) {
+      draw(percent);
+      draw(2);
+    }
+    // The one that was drawn all along stayed, and so did the last.
+    draw(100);
+    expect(encode).toHaveBeenCalledTimes(99);
+    draw(3);
+    expect(encode).toHaveBeenCalledTimes(100);
+  });
 });
 
 // How strong Figma's own fine grain is, and how it was measured, is in

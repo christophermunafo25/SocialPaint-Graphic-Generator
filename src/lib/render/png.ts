@@ -2,8 +2,8 @@
 // Pure and engine-independent: the same pixels always make the same bytes,
 // where a browser canvas stores premultiplied alpha and can round a faint
 // grain's color differently per engine. Deflate uses stored (not compressed)
-// blocks, which is plenty here: a tile is at most 350 px a side, and the
-// largest grain image, a px a grain over a 4,096 px canvas, is about 2 MB.
+// blocks, which is plenty here: a tile is at most 350 px a side, and coarse
+// grain over a 4,096 px canvas, a px a grain, is an image of about 2 MB.
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);

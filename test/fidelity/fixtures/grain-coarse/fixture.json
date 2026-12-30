@@ -96,7 +96,7 @@
             "type": "dropShadow",
             "x": 0,
             "y": 4,
-            "blur": 8,
+            "blur": 0,
             "color": "#1D2B4466"
           },
           {

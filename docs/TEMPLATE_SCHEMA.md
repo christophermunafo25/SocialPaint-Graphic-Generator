@@ -193,9 +193,11 @@ px. A malformed entry is skipped at render time (`src/lib/render/effects.ts`).
   grain. Grain finer than 1 px is fainter on the same tone, as Figma exports
   it, because each px shows a mix of grains: 0.5 px is half as strong as
   1 px. A size under 0.5 paints as 0.5, and resizing a template down can
-  store one. Every size is as crisp in one browser's export as in another's,
-  on every field type and the canvas (`src/lib/render/noise.ts`). On a field
-  turned at an angle, fine grain comes out a little soft.
+  store one. Every browser's export is about as crisp as the others, at every
+  size and on every field type and the canvas (`src/lib/render/noise.ts`).
+  The exception is fine grain on a field turned at an angle other than a
+  quarter or a half turn. It is still a little soft on a shape or an icon in
+  every browser, and on a large box, photo or text in Safari's export.
 
 On an image the shadow and the blur are a filter on a wrapper around the box
 that clips the photo, so they follow the mask's shape. That box is its own

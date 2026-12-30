@@ -51,6 +51,7 @@ import {
   noiseImage,
   noiseLayerCss,
   noisePatternTile,
+  type GrainArea,
   type NoiseLayer,
 } from "@/lib/render/noise";
 import { roundedBoxPath } from "@/lib/render/roundedBox";
@@ -650,12 +651,14 @@ export function GrainOverlay({
   children?: React.ReactNode;
 }) {
   const grain = useMemo(() => {
-    if (!layers.some(isCoarseGrain)) return { css: noiseLayerCss(layers) };
+    const area = { width, height };
+    const coarse = layers.map((layer) => isCoarseGrain(layer, area));
+    if (!coarse.includes(true)) return { css: noiseLayerCss(layers) };
     const parts = layers.map((layer, i) =>
-      isCoarseGrain(layer) ? (
+      coarse[i] ? (
         <GrainImage
           key={i}
-          image={noiseImage(layer, { width, height })}
+          image={noiseImage(layer, area)}
           style={{ position: "absolute", top: 0, left: 0 }}
         />
       ) : (
@@ -716,33 +719,43 @@ function useSvgId(): string {
   return useId().replace(/[^\w-]/g, "");
 }
 
-/** The patterns fine grain in an SVG is painted with, each named by `id` and
- * its layer's place. Their SVG's user units have to be canvas px, and `x`
- * and `y` whole ones: a browser draws a pattern's tile once, and a tile that
- * then lands between its px has every grain blended with the next. */
+/** The patterns fine grain in `field`'s SVG is painted with, each named by
+ * `id` and its layer's place. The SVG's user units have to be canvas px, and
+ * `x` and `y` whole ones: a browser draws a pattern's tile once, and a tile
+ * that then lands between its px has every grain blended with the next.
+ *
+ * A quarter turn is about the box's centre. When one side is odd that is on
+ * a px one way and between two the other, which leaves the box's own px half
+ * a px off the canvas's, so the patterns start half a px off as well. */
 function GrainPatterns({
   id,
   layers,
+  field,
+  area,
   x = 0,
   y = 0,
 }: {
   id: string;
   layers: readonly NoiseLayer[];
+  field: TemplateField;
+  area: GrainArea;
   x?: number;
   y?: number;
 }) {
+  const quarterTurn = Math.abs((field.rotation ?? 0) % 180) === 90;
+  const off = quarterTurn ? ((field.width + field.height) / 2) % 1 : 0;
   return (
     <>
       {layers.map((layer, i) => {
-        const tile = noisePatternTile(layer);
+        const tile = noisePatternTile(layer, area);
         if (!tile) return null;
         return (
           <pattern
             key={i}
             id={`${id}-${i}`}
             patternUnits="userSpaceOnUse"
-            x={x}
-            y={y}
+            x={x - off}
+            y={y - off}
             width={tile.side}
             height={tile.side}
           >
@@ -892,7 +905,8 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
   // shadows don't apply to these shapes.
   const svgFilter = filterCss(effects);
   const noise = noiseEffects(effects);
-  const coarse = noise.some((layer) => !noisePatternTile(layer));
+  const box = { x: 0, y: 0, width: w, height: h };
+  const coarse = noise.some((layer) => !noisePatternTile(layer, box));
   return (
     <div style={{ ...contentBaseStyle(field), ...(svgFilter ? { filter: svgFilter } : {}) }}>
       <svg
@@ -930,15 +944,15 @@ function ShapeFieldBox({ field }: { field: TemplateField }) {
               {shapeEl({ fill: "black" })}
             </mask>
           )}
-          <GrainPatterns id={noiseId} layers={noise} />
+          <GrainPatterns id={noiseId} layers={noise} field={field} area={box} />
         </defs>
         {shapeEl({ fill: paint })}
         {noise.map((layer, i) =>
-          noisePatternTile(layer) ? (
+          noisePatternTile(layer, box) ? (
             <React.Fragment key={i}>{shapeEl({ fill: `url(#${noiseId}-${i})` })}</React.Fragment>
           ) : (
             <g key={i} clipPath={`url(#${clipId})`}>
-              <SvgGrainImage layer={layer} area={{ x: 0, y: 0, width: w, height: h }} />
+              <SvgGrainImage layer={layer} area={box} />
             </g>
           ),
         )}
@@ -1046,11 +1060,11 @@ function IconFieldBox({ field }: { field: TemplateField }) {
               {vector.paths.map((p, i) => draw(p, i, "white"))}
             </g>
           </mask>
-          <GrainPatterns id={noiseId} layers={noise} {...from} />
+          <GrainPatterns id={noiseId} layers={noise} field={field} area={px} {...from} />
         </defs>
         {noise.map((layer, i) => (
           <g key={i} mask={`url(#${artMaskId})`}>
-            {noisePatternTile(layer) ? (
+            {noisePatternTile(layer, px) ? (
               <rect {...px} fill={`url(#${noiseId}-${i})`} />
             ) : (
               <SvgGrainImage layer={layer} area={px} {...from} />
