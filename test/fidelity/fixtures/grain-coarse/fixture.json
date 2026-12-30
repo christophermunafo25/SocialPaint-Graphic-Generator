@@ -14,13 +14,7 @@
     "backgroundColor": "#8FA3BF",
     "backgroundUrl": "",
     "canvasEffects": [
-      {
-        "type": "noise",
-        "color": "#00000040",
-        "size": 4,
-        "density": 1,
-        "seed": 5
-      }
+      { "type": "noise", "color": "#00000040", "size": 4, "density": 1, "seed": 5 }
     ],
     "captionTemplate": "",
     "createdAt": "2026-12-29T00:00:00.000Z",
@@ -39,15 +33,7 @@
         "y": 24,
         "width": 1032,
         "height": 80,
-        "effects": [
-          {
-            "type": "noise",
-            "color": "#FFFFFF99",
-            "size": 3.3,
-            "density": 1,
-            "seed": 3
-          }
-        ]
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 3.3, "density": 1, "seed": 3 }]
       },
       {
         "id": "gc-photo",
@@ -62,15 +48,7 @@
         "y": 128,
         "width": 1032,
         "height": 80,
-        "effects": [
-          {
-            "type": "noise",
-            "color": "#FFFFFF99",
-            "size": 4,
-            "density": 1,
-            "seed": 3
-          }
-        ]
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 4, "density": 1, "seed": 3 }]
       },
       {
         "id": "gc-box-shadow",
@@ -85,27 +63,10 @@
         "y": 232,
         "width": 1032,
         "height": 80,
-        "cornerRadius": {
-          "tl": 24,
-          "tr": 24,
-          "br": 24,
-          "bl": 24
-        },
+        "cornerRadius": { "tl": 24, "tr": 24, "br": 24, "bl": 24 },
         "effects": [
-          {
-            "type": "dropShadow",
-            "x": 0,
-            "y": 4,
-            "blur": 0,
-            "color": "#1D2B4466"
-          },
-          {
-            "type": "noise",
-            "color": "#FFFFFF99",
-            "size": 5,
-            "density": 1,
-            "seed": 3
-          }
+          { "type": "dropShadow", "x": 0, "y": 4, "blur": 0, "color": "#1D2B4466" },
+          { "type": "noise", "color": "#FFFFFF99", "size": 5, "density": 1, "seed": 3 }
         ]
       },
       {
@@ -121,28 +82,10 @@
         "y": 336,
         "width": 1032,
         "height": 80,
-        "cornerRadius": {
-          "tl": 24,
-          "tr": 24,
-          "br": 24,
-          "bl": 24
-        },
+        "cornerRadius": { "tl": 24, "tr": 24, "br": 24, "bl": 24 },
         "effects": [
-          {
-            "type": "noise",
-            "color": "#FFFFFF99",
-            "size": 8,
-            "density": 1,
-            "seed": 3
-          },
-          {
-            "type": "innerShadow",
-            "x": 0,
-            "y": 0,
-            "blur": 0,
-            "spread": 8,
-            "color": "#1D2B44"
-          }
+          { "type": "noise", "color": "#FFFFFF99", "size": 8, "density": 1, "seed": 3 },
+          { "type": "innerShadow", "x": 0, "y": 0, "blur": 0, "spread": 8, "color": "#1D2B44" }
         ]
       },
       {
@@ -159,22 +102,12 @@
         "width": 1032,
         "height": 80,
         "effects": [
-          {
-            "type": "noise",
-            "color": "#FFFFFF99",
-            "size": 4,
-            "density": 1,
-            "seed": 3
-          },
-          {
-            "type": "noise",
-            "color": "#1D2B44CC",
-            "size": 1,
-            "density": 0.5,
-            "seed": 4
-          }
+          { "type": "noise", "color": "#FFFFFF99", "size": 4, "density": 1, "seed": 3 },
+          { "type": "noise", "color": "#1D2B44CC", "size": 1, "density": 0.5, "seed": 4 }
         ]
       }
     ]
-  }
+  },
+  "baseline": { "chromium": 0, "firefox": 0.01, "webkit": 0.02, "webkit18": 0.03 },
+  "blurBaseline": { "chromium": 0, "firefox": 0, "webkit": 0, "webkit18": 0 }
 }
