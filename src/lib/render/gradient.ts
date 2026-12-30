@@ -64,7 +64,7 @@ export function svgStops(g: Pick<TextGradient, "stops">): Array<{ offset: number
   // gradient editor sends them so while a stop is dragged past the next.
   let reached = -Infinity;
   const stops = g.stops.map(({ position, color }) => {
-    reached = Math.max(reached, Math.round(position * 100));
+    reached = Math.max(reached, round(position * 100, 100));
     return { offset: reached, color };
   });
   return stops.flatMap((to, i) => {

@@ -100,6 +100,13 @@ describe("svgStops", () => {
       ],
     });
 
+  it("keeps a stop to a hundredth of a percent, as gradientCss does", () => {
+    const at = (position: number) =>
+      svgStops({ stops: [{ position, color: "#17FF7E" }, stops[1]] })[0].offset;
+    expect(at(5 / 12)).toBe(41.67);
+    for (let whole = 0; whole <= 100; whole++) expect(at(whole / 100)).toBe(whole);
+  });
+
   it("leaves stops alone where only the color or only the opacity changes", () => {
     for (const [from, to] of [
       ["#17FF7E", "#082A23"],

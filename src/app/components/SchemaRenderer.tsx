@@ -1260,6 +1260,15 @@ function OutlinedBox({
   const room = Math.ceil(reach) + 1;
   const layer = { width: width + 2 * room, height: height + 2 * room };
   const box = { x: room, y: room, width, height };
+  // A gradient starts where CSS starts one, past the whole pixels of a line
+  // inside the box. An import counts on that (shapeSurface in extract.ts).
+  const under = outline.align === "inside" ? Math.floor(outline.width) : 0;
+  const lit = {
+    x: room + under,
+    y: room + under,
+    width: width - 2 * under,
+    height: height - 2 * under,
+  };
   const edge = (past = 0) => roundedBoxPath(box, radius, past);
   const solid = parseHex(outline.color)?.a === 1;
   const ring =
@@ -1280,7 +1289,7 @@ function OutlinedBox({
   );
   const filled = (
     <>
-      {typeof fill !== "string" && <BoxGradientDef id={gradId} gradient={fill} box={box} />}
+      {typeof fill !== "string" && <BoxGradientDef id={gradId} gradient={fill} box={lit} />}
       <path
         d={edge(solid ? reach - outline.width / 2 : 0)}
         fill={typeof fill === "string" ? fill : `url(#${gradId})`}

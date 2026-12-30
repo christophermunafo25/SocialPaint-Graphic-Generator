@@ -324,30 +324,48 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
     expect(fill.getAttribute("fill")).toBe("transparent");
   });
 
-  it("lays a gradient over the box, wherever the fill ends", () => {
+  // CSS starts a gradient past a border, and an import reckons with that
+  // (shapeSurface in extract.ts). The box is 200 by 60, `room` into the layer.
+  it.each<[TemplateField["strokeAlign"], number, number, number]>([
+    ["inside", 1.5, 1, 1],
+    ["inside", 2.5, 1, 2],
+    ["center", 2.5, 3, 0],
+    ["outside", 2.5, 4, 0],
+  ])("starts a gradient beside a line %s of %spx where CSS does", (...row) => {
+    const [strokeAlign, strokeWidthPx, room, under] = row;
     const stops = [
       { position: 0, color: "#17FF7E" },
       { position: 1, color: "#082A23" },
     ];
-    const paint = (textGradient: TemplateField["textGradient"]) => {
+    const paint = (textGradient: TemplateField["textGradient"], strokeColor: string) => {
       const { svg, fill } = drawing(
-        rect({ textGradient, strokeColor: SOLID, strokeAlign: "outside" }),
+        rect({ textGradient, strokeColor, strokeWidthPx, strokeAlign }),
       );
+      expect(svg.style.left).toBe(`${-room}px`);
       const gradient = svg.querySelector("linearGradient, radialGradient")!;
       expect(fill.getAttribute("fill")).toBe(`url(#${gradient.id})`);
       expect(gradient.getAttribute("gradientUnits")).toBe("userSpaceOnUse");
       return (name: string) => gradient.getAttribute(name);
     };
-    const linear = paint({ angle: 90, stops });
-    expect(["x1", "x2"].map((end) => Number(linear(end)))).toEqual([3, 203]);
-    const radial = paint({
-      angle: 0,
-      stops,
-      kind: "radial",
-      center: { x: 1, y: 0 },
-      radius: { x: 0.8, y: 0.6 },
-    });
-    expect(radial("gradientTransform")).toBe("translate(203 3) scale(160 36)");
+    const start = room + under;
+    const size = [200 - 2 * under, 60 - 2 * under];
+    // Wherever the fill ends, which is not the same under a see-through line.
+    for (const color of [SOLID, LINE]) {
+      const across = paint({ angle: 90, stops }, color);
+      expect(Number(across("x1"))).toBeCloseTo(start, 3);
+      expect(Number(across("x2"))).toBeCloseTo(start + size[0], 3);
+      const down = paint({ angle: 180, stops }, color);
+      expect(Number(down("y1"))).toBeCloseTo(start, 3);
+      expect(Number(down("y2"))).toBeCloseTo(start + size[1], 3);
+      const radius = { x: 0.5, y: 0.25 };
+      const radial = paint(
+        { angle: 0, stops, kind: "radial", center: { x: 1, y: 0 }, radius },
+        color,
+      );
+      expect(radial("gradientTransform")).toBe(
+        `translate(${start + size[0]} ${start}) scale(${size[0] / 2} ${size[1] / 4})`,
+      );
+    }
   });
 
   it("fades a gradient as CSS does", () => {
