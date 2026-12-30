@@ -89,7 +89,7 @@ Its colors sit close to the ground on purpose. On white, the letters' edges alon
 
 ## `outlined-shapes` holds a line's fraction of a pixel
 
-Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are drawn as SVG instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.7 to 2.9 changed on the four engines, against 0.6 at most (2026-12-29).
+Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are drawn as SVG instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.7 to 2.9 changed on the four engines, against 0.6 at most (2026-12-30).
 
 A rect outlined in whole pixels keeps its CSS line. `builder-roundtrip`, `effects-matrix`, `feature-highlight-depth` and `gtm-composer-depth` hold those.
 
