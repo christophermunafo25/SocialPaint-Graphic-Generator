@@ -16,7 +16,13 @@
 // stack becomes Free) rides on the proposal and is applied by the browser
 // only to a stack it keeps.
 
-import { transformOf, type FigmaNode, type ImportWarning, type SuggestedField } from "./extract.ts";
+import {
+  splitsForSize,
+  transformOf,
+  type FigmaNode,
+  type ImportWarning,
+  type SuggestedField,
+} from "./extract.ts";
 
 /** One child of a proposed stack: a field by the Figma node it came from,
  * or a stack proposed before it. Mirrors ImportedGroupChild in
@@ -166,6 +172,8 @@ export function proposeStacks(
   count(root);
 
   const stackOf = new Map<string, ImportedLayoutGroup>();
+  /** Frames that would be stacks if their boxes landed with their text. */
+  const heldBack = new Set<string>();
   const relBox = (n: FigmaNode): Box | null => {
     const b = n.absoluteBoundingBox;
     return b ? { x: b.x - frame.x, y: b.y - frame.y, width: b.width, height: b.height } : null;
@@ -191,6 +199,9 @@ export function proposeStacks(
     // A stack wraps at a fixed length.
     const wrap = n.layoutWrap === "WRAP" && fixedMain;
     const failures: string[] = [];
+    // Children that land as more than one element only because a filled box
+    // lands apart from its text.
+    const apart: string[] = [];
     if (paints(n))
       failures.push(
         "this auto layout paints a fill, stroke or shadow of its own, so its layers keep fixed positions.",
@@ -236,7 +247,7 @@ export function proposeStacks(
       }
       const total = subtreeCount.get(c.id) ?? 0;
       if (total > 1) {
-        failures.push(
+        (splitsForSize(c) || heldBack.has(c.id) ? apart : failures).push(
           `${name} imports as more than one element, so this auto layout keeps fixed positions.`,
         );
         continue;
@@ -259,11 +270,19 @@ export function proposeStacks(
       });
     }
 
-    if (failures.length) {
+    if (failures.length || apart.length) {
       // Only a near miss is worth a line: a frame several rules away from
       // a stack is a container, as most auto layout in a real design is.
-      if (failures.length === 1) {
-        warnings.push({ layer: n.name, nodeId: n.id, issue: failures[0], severity: "info" });
+      // Boxes that land apart from their text are one rule between them,
+      // named when nothing else is in the way.
+      if (!failures.length) heldBack.add(n.id);
+      const issue =
+        failures[0] ??
+        (apart.length === 1
+          ? apart[0]
+          : `${apart.length} of its layers import as more than one element, so this auto layout keeps fixed positions.`);
+      if (failures.length <= 1) {
+        warnings.push({ layer: n.name, nodeId: n.id, issue, severity: "info" });
       }
       return;
     }

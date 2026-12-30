@@ -79,6 +79,15 @@ describe("limitOverflows", () => {
     ]);
   });
 
+  it("measures text whose floor rounds above its set size where it is drawn", () => {
+    // 17.8 with a floor of 18 is drawn at 17: 47 characters on one line.
+    const label = mkField({ label: "Label", fontSizePx: 17.8, maxLength: 47 });
+    expect(limitOverflows(schema([label]), {}, null, measure)).toEqual([]);
+    expect(limitOverflows(schema([{ ...label, maxLength: 48 }]), {}, null, measure)).toEqual([
+      { fieldId: label.id, label: "Label", maxLength: 48 },
+    ]);
+  });
+
   it("leaves out fixed text, fields with no limit, and images", () => {
     const fixed = mkField({ static: true, maxLength: 200 });
     const open = mkField({ maxLength: undefined });

@@ -501,9 +501,13 @@ page under the library (the fill page) heads itself with the breadcrumb kind of 
 public link page) is form only: the graphic on its stage, beside the Details panel
 (`details/DetailsPanel.tsx`) with every field at once (a photo on the Upload control, whose
 picking and cropping is `imagePick.tsx`, shared with Generate's editor), the caption with
-Copy, and Download PNG, then Download again and Post to LinkedIn. Generate's Edit details
-uses the same panel, with Close and Discard, a size switch and its own stage. The template
-chat is hidden: its addresses open the fill page.
+Copy, and Download PNG, then Download again and Post to LinkedIn. The public link page
+draws the same state in a layout of its own (`app/public/PublicFillView.tsx`, D48): How it
+works, with the steps `lib/publicLink/howItWorks.ts` writes from the template, and the form
+on one card, its short answers paired by `lib/publicLink/fieldSpans.ts`, beside the live
+preview and the caption's card. Generate's Edit details uses the same panel, with Close and
+Discard, a size switch and its own stage. The template chat is hidden: its addresses open
+the fill page.
 
 ## Insights
 

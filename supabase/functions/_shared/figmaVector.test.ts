@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gradientOf, type FigmaNode } from "./extract.ts";
-import { transformPath, vectorOf } from "./figmaVector.ts";
+import { cornersOf, transformPath, vectorOf } from "./figmaVector.ts";
 
 const savedFrame = (fixture: string, nodeId: string): FigmaNode => {
   const file = new URL(
@@ -42,6 +42,30 @@ describe("transformPath", () => {
     expect(transformPath("M0 0A5 5 0 0 1 10 10", IDENTITY)).toBeNull();
     expect(transformPath("M0 0S1 1 2 2", IDENTITY)).toBeNull();
     expect(transformPath("", IDENTITY)).toBeNull();
+  });
+});
+
+describe("cornersOf", () => {
+  const outlined = (path?: string): FigmaNode => ({
+    id: "1:1",
+    name: "Triangle",
+    type: "REGULAR_POLYGON",
+    ...(path ? { fillGeometry: [{ path }] } : {}),
+  });
+
+  it("reads each corner of a straight-sided outline once", () => {
+    const corners = [
+      { x: 5, y: 0 },
+      { x: 10, y: 8 },
+      { x: 0, y: 8 },
+    ];
+    expect(cornersOf(outlined("M5 0L10 8L0 8L5 0Z"))).toEqual(corners);
+    expect(cornersOf(outlined("M5 0L10 8L0 8Z"))).toEqual(corners);
+  });
+
+  it("reads none from a curve, or without an outline", () => {
+    expect(cornersOf(outlined("M4 1C4.5 0 5.5 0 6 1L10 8L0 8Z"))).toBeNull();
+    expect(cornersOf(outlined())).toBeNull();
   });
 });
 

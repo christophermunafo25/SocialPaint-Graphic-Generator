@@ -738,6 +738,7 @@ function LinkEditor({
               header={header}
               workspaceName={context.workspaceName}
               heading={after.page.heading}
+              phone={device === "phone"}
             />
           </DevicePreview>
         </section>
@@ -755,6 +756,7 @@ function VisitorPage({
   header,
   workspaceName,
   heading,
+  phone,
 }: {
   template: TemplateSchema;
   pinned: string | null;
@@ -762,6 +764,8 @@ function VisitorPage({
   header: ReturnType<typeof headerFor>;
   workspaceName: string;
   heading: string | null;
+  /** The frame it is drawn in is a phone's, whatever this window is. */
+  phone: boolean;
 }) {
   const brand = useBrandOptional();
   const logoPath = header && "logo" in header ? header.logo.url : null;
@@ -796,6 +800,7 @@ function VisitorPage({
       variant="public"
       footer={hasDraftableFields(served.fields) ? <SavedStatus saved={false} /> : undefined}
       head={{ workspace, heading: heading || template.name }}
+      narrow={phone}
     />
   );
 }

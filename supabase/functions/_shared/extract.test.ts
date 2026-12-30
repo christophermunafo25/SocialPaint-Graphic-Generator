@@ -482,6 +482,166 @@ describe("shape field extraction", () => {
   });
 });
 
+// Figma sends a polygon or a star no corner count and no inner radius, only
+// its outline. The ones here are from real answers, but for the hexagon and
+// the star with six points.
+describe("polygons and stars", () => {
+  const shape = (type: string, width: number, height: number, path?: string): FigmaNode => ({
+    id: "4:1",
+    name: "Shape",
+    type,
+    absoluteBoundingBox: { x: 100, y: 200, width, height },
+    size: { x: width, y: height },
+    relativeTransform: [
+      [1, 0, 0],
+      [0, 1, 0],
+    ],
+    fills: [{ type: "SOLID", color: { r: 1, g: 0, b: 0 } }],
+    ...(path ? { fillGeometry: [{ path, windingRule: "NONZERO" }] } : {}),
+  });
+  const triangle = shape("REGULAR_POLYGON", 64, 58, "M32 0L59.7128 43.5L4.28719 43.5L32 0Z");
+  const star = shape(
+    "STAR",
+    22.7296,
+    22.7296,
+    "M11.3648 0L13.9164 7.85288L22.1734 7.85288L15.4933 12.7062L18.0449 20.5591L11.3648 15.7058L4.68474 20.5591L7.23629 12.7062L0.556232 7.85288L8.81324 7.85288L11.3648 0Z",
+  );
+  const gradient = {
+    fills: [
+      {
+        type: "GRADIENT_LINEAR",
+        gradientStops: [
+          { position: 0, color: { r: 1, g: 0, b: 0, a: 1 } },
+          { position: 1, color: { r: 0, g: 0, b: 1, a: 1 } },
+        ],
+      },
+    ],
+  };
+  const mirrored = {
+    relativeTransform: [
+      [-1, 0, 64],
+      [0, 1, 0],
+    ],
+  };
+
+  it("lifts a triangle where its outline is, inside the layer's box", () => {
+    const place = { shape: "triangle", x: 4.29, y: 0, width: 55.43, height: 43.5 };
+    const { out } = run(triangle);
+    expect(out).toMatchObject([{ type: "shape", colorHex: "#FF0000", ...place }]);
+    expect(out[0].rotation).toBeUndefined();
+    // It looks the same from behind.
+    expect(run({ ...triangle, ...mirrored }).out).toMatchObject([place]);
+    expect(run({ ...triangle, ...mirrored }).out[0].rotation).toBeUndefined();
+  });
+
+  it("takes a polygon with no turn or size of its own as it lies", () => {
+    const { relativeTransform: _t, size: _s, ...plain } = triangle;
+    expect(run(plain).out).toEqual(
+      run(triangle).out.map((f) => ({ ...f, id: expect.any(String) })),
+    );
+  });
+
+  it("turns a triangle with its layer, and one flipped upside down all the way", () => {
+    const turned = run({
+      ...triangle,
+      relativeTransform: [
+        [-4.371138828673793e-8, -1, 127],
+        [1, -4.371138828673793e-8, 65],
+      ],
+      absoluteBoundingBox: { x: 186, y: 433, width: 58, height: 64 },
+    });
+    // Figma draws it from 200.5 to 244 and from 437.29 to 492.71.
+    expect(turned.out).toMatchObject([
+      { x: 122.25, y: 265, width: 55.43, height: 43.5, rotation: 90, anchor: "center" },
+    ]);
+    const flipped = run({
+      ...shape("REGULAR_POLYGON", 42, 33, "M21 0L39.1865 24.75L2.81347 24.75L21 0Z"),
+      relativeTransform: [
+        [1, 0, 268],
+        [0, -1, 48],
+      ],
+    });
+    // Its base is a quarter of the way down the layer, and its tip at the bottom.
+    expect(flipped.out).toMatchObject([
+      { x: 21, y: 20.63, width: 36.37, height: 24.75, rotation: 180, anchor: "center" },
+    ]);
+  });
+
+  it("lifts a star with five points in the layer's box, its gradient included", () => {
+    const place = { shape: "star", x: 0, y: 0, width: 22.73, height: 22.73 };
+    expect(run(star).out).toMatchObject([{ type: "shape", colorHex: "#FF0000", ...place }]);
+    const [faded] = run({ ...star, ...gradient }).out;
+    expect(faded).toMatchObject(place);
+    expect(faded.textGradient?.stops).toHaveLength(2);
+  });
+
+  it("lifts a star that is stretched", () => {
+    const wide = shape(
+      "STAR",
+      200,
+      100,
+      "M100 0L122.4514 34.5492L195.1057 34.5492L136.3271 55.9017L158.7785 90.4508L100 69.0983L41.2215 90.4508L63.6729 55.9017L4.8943 34.5492L77.5486 34.5492L100 0Z",
+    );
+    expect(run(wide).out).toMatchObject([{ shape: "star", x: 0, y: 0, width: 200, height: 100 }]);
+  });
+
+  it.each<[string, FigmaNode]>([
+    [
+      "a hexagon",
+      shape(
+        "REGULAR_POLYGON",
+        100,
+        100,
+        "M50 0L93.3013 25L93.3013 75L50 100L6.69873 75L6.69873 25L50 0Z",
+      ),
+    ],
+    [
+      "a triangle with rounded corners",
+      shape(
+        "REGULAR_POLYGON",
+        70,
+        70,
+        "M33.2679 3C34.0377 1.66667 35.9622 1.66667 36.732 3L63.5788 49.5C64.3486 50.8333 63.3864 52.5 61.8468 52.5L8.15321 52.5C6.61361 52.5 5.65136 50.8333 6.42116 49.5L33.2679 3Z",
+      ),
+    ],
+    [
+      "a star with six points",
+      shape(
+        "STAR",
+        100,
+        100,
+        "M50 0L59.5492 33.4604L93.3013 25L69.0983 50L93.3013 75L59.5492 66.5396L50 100L40.4508 66.5396L6.69873 75L30.9017 50L6.69873 25L40.4508 33.4604L50 0Z",
+      ),
+    ],
+    [
+      "a star with its inner radius changed",
+      shape(
+        "STAR",
+        15,
+        15,
+        "M7.5 0L9.95973 4.11447L14.6329 5.18237L11.4799 8.79316L11.9084 13.5676L7.5 11.6847L3.09161 13.5676L3.52007 8.79316L0.367076 5.18237L5.04027 4.11447L7.5 0Z",
+      ),
+    ],
+    [
+      "a star a little less deep than a new one",
+      shape(
+        "STAR",
+        100,
+        100,
+        "M50 0L61.7557 33.8197L97.5528 34.5492L69.0211 56.1803L79.3893 90.4508L50 70L20.6107 90.4508L30.9789 56.1803L2.4472 34.5492L38.2443 33.8197L50 0Z",
+      ),
+    ],
+    ["a polygon that came without its outline", shape("REGULAR_POLYGON", 64, 58)],
+    // Figma runs the gradient over the whole layer, and a field over the
+    // triangle alone.
+    ["a triangle with a gradient", { ...triangle, ...gradient }],
+    // The import has no way to say the gradient is flipped.
+    ["a flipped star with a gradient", { ...star, ...gradient, ...mirrored }],
+  ])("leaves %s to Figma's own render", (_, node) => {
+    expect(run(node).out).toEqual([]);
+  });
+});
+
 describe("mask-group image lifting", () => {
   const maskGroup: FigmaNode = {
     id: "9:1",
@@ -700,7 +860,7 @@ describe("container and vector object extraction", () => {
         type: "TEXT",
         characters: "Typescript",
         absoluteBoundingBox: { x: 286, y: 1180, width: 178, height: 30 },
-        style: { fontSize: 24 },
+        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
         fills: [{ type: "SOLID", color: { r: 0.61, g: 1, b: 0.29 } }],
       },
     ],
@@ -803,13 +963,7 @@ describe("container and vector object extraction", () => {
     strokeWeight: 1.5,
     strokeAlign: "INSIDE",
     absoluteBoundingBox: { x: 229, y: 1158, width: 292, height: 74 },
-    children: [
-      {
-        ...pillFrame.children![0],
-        id: "7:21",
-        style: { fontSize: 24, lineHeightPx: 30, textAutoResize: "WIDTH_AND_HEIGHT" },
-      },
-    ],
+    children: [{ ...pillFrame.children![0], id: "7:21" }],
   };
   const label = outlined.children![0];
 
@@ -992,8 +1146,6 @@ describe("container and vector object extraction", () => {
       expect(out, what).toHaveLength(2);
       expect(out[0], what).toMatchObject({ type: "shape", strokeWidthPx: 1.5 });
       expect(out[1].plateColor, what).toBeUndefined();
-      // The same box without its line fuses, as it always has.
-      expect(run({ ...node, strokes: [] }).out, what).toHaveLength(1);
     }
   });
 
@@ -1013,6 +1165,388 @@ describe("container and vector object extraction", () => {
       platePaddingX: 57,
       platePaddingY: 52,
     });
+  });
+
+  // The same box with a fill and no line, drawn at a size of its own.
+  const filled: FigmaNode = {
+    ...outlined,
+    strokes: [],
+    layoutSizingHorizontal: "FIXED",
+    layoutSizingVertical: "FIXED",
+  };
+  const words = label.absoluteBoundingBox!;
+  const holding = (
+    box: Partial<typeof words>,
+    text: Partial<FigmaNode> = {},
+    style: FigmaNode["style"] = {},
+  ): FigmaNode => ({
+    ...filled,
+    absoluteBoundingBox: { ...filled.absoluteBoundingBox!, ...box },
+    children: [{ ...label, ...text, style: { ...label.style, ...style } }],
+  });
+  const twoLines = {
+    characters: "Type\nscript",
+    absoluteBoundingBox: { ...words, height: 60 },
+  };
+  // The same height, broken where the layer ends.
+  const wrapped = { ...twoLines, characters: "Type script" };
+  const hugsUpTo = { ...wrapped, maxWidth: words.width };
+  const sameBox = (at: typeof words) => ({
+    x: at.x - 100,
+    y: at.y - 200,
+    width: at.width,
+    height: at.height,
+  });
+
+  it("splits a filled box a plate would draw at another size, each part where it was drawn", () => {
+    // The layer is 244 wide, whatever its words are.
+    const stretched = { absoluteBoundingBox: { ...words, x: words.x - 33, width: 244 } };
+    const resized: Record<string, FigmaNode> = {
+      "a label stretched to the box's width": holding({}, stretched, { textAutoResize: "HEIGHT" }),
+      "a label of a fixed size": holding({}, stretched, { textAutoResize: undefined }),
+      "a label cut off at its layer's edge": holding({}, stretched, { textAutoResize: "TRUNCATE" }),
+      "a label at the left of a wide button": holding({ width: 600 }),
+      "a label wider than its box": holding({ x: words.x + 39, width: 100 }),
+      "lines wider than their box": holding({ x: words.x + 39, width: 100, height: 104 }, twoLines),
+      "a number taller than its badge": holding({ y: words.y + 5, height: 20 }),
+      "a label at the left of a box held at its least width": {
+        ...holding({ x: words.x - 24 }),
+        layoutSizingHorizontal: "HUG",
+        paddingLeft: 24,
+        paddingRight: 24,
+      },
+      "lines the gap on their left would break again": holding(
+        { x: words.x - 58, height: 104 },
+        twoLines,
+      ),
+      "lines in a layer narrower than the gaps leave them": holding(
+        { width: 600, height: 104 },
+        wrapped,
+        { textAutoResize: "HEIGHT" },
+      ),
+      "wrapped lines with a tenth of a pixel more on their right": holding(
+        { width: 292.1, height: 104 },
+        wrapped,
+        { textAutoResize: "HEIGHT" },
+      ),
+      "lines that wrap at their most, at the left of a wide box": holding(
+        { width: 600, height: 104 },
+        hugsUpTo,
+      ),
+      "a gap too wide on the right for one line": holding({ width: 294 }),
+      "a gap too narrow on the right for one line": holding({ width: 289 }),
+      "lines in a layer taller than they are": holding(
+        { height: 164 },
+        { ...twoLines, absoluteBoundingBox: { ...words, height: 120 } },
+        { textAutoResize: undefined },
+      ),
+      "a second line set smaller than the first": holding(
+        { height: 92 },
+        { ...twoLines, absoluteBoundingBox: { ...words, height: 48 } },
+      ),
+      "paragraphs with room between them": holding(
+        { height: 120 },
+        { ...twoLines, absoluteBoundingBox: { ...words, height: 76 } },
+        { textAutoResize: "HEIGHT", paragraphSpacing: 16 },
+      ),
+      "a line in a layer stretched to the box's height": holding(
+        { height: 134 },
+        { absoluteBoundingBox: { ...words, height: 90 } },
+      ),
+      "more lines than their layer is tall": holding(
+        { height: 104 },
+        { ...twoLines, characters: "Type\nscript\nface" },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "lines that end at their limit": holding({ height: 104 }, wrapped, {
+        textAutoResize: "HEIGHT",
+        maxLines: 2,
+      }),
+      "a line cut off where its layer stops growing": holding(
+        {},
+        { maxWidth: words.width },
+        { maxLines: 1 },
+      ),
+      // Its words can be shorter than that.
+      "a line in a layer at its least width": holding({}, { minWidth: words.width }),
+      // Two lines tall with one in it, and four lines with two showing.
+      "a line in a layer at its least height": holding(
+        { height: 104 },
+        { absoluteBoundingBox: { ...words, height: 60 }, minHeight: 60 },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "lines cut off at their layer's greatest height": holding(
+        { height: 104 },
+        { ...wrapped, maxHeight: 60 },
+        { textAutoResize: "HEIGHT" },
+      ),
+      // Three of them, with half a line between two, are as tall as four.
+      "a list with room between its lines": holding(
+        { height: 164 },
+        {
+          characters: "Type\nscript\nface",
+          lineTypes: ["UNORDERED", "UNORDERED", "UNORDERED"],
+          absoluteBoundingBox: { ...words, height: 120 },
+        },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "an indented line": holding({}, {}, { paragraphIndent: 20 }),
+      "lines broken inside a paragraph": holding(
+        { height: 104 },
+        { ...twoLines, characters: "Type\u{2028}script" },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "a price with a smaller word beside it": holding(
+        {},
+        {
+          characterStyleOverrides: [0, 0, 0, 2, 2],
+          styleOverrideTable: { 2: { fontSize: 12 } },
+        },
+      ),
+      "a word in a style the file leaves out": holding(
+        {},
+        { characterStyleOverrides: [0, 0, 0, 2, 2] },
+      ),
+      "small capitals": holding({}, {}, { textCase: "SMALL_CAPS" }),
+      "small capitals for every letter": holding({}, {}, { textCase: "SMALL_CAPS_FORCED" }),
+    };
+    for (const [what, node] of Object.entries(resized)) {
+      const { out } = run(node);
+      expect(out, what).toHaveLength(2);
+      expect(out[0], what).toMatchObject({
+        type: "shape",
+        sourceNodeId: "7:20",
+        ...sameBox(node.absoluteBoundingBox!),
+      });
+      expect(out[1], what).toMatchObject({
+        sourceNodeId: "7:21",
+        ...sameBox(node.children![0].absoluteBoundingBox!),
+      });
+      expect(out[1].plateColor, what).toBeUndefined();
+    }
+  });
+
+  it.each([
+    { fontFamily: "Lora" },
+    { fontSize: 12 },
+    { fontWeight: 800 },
+    { italic: true },
+    { letterSpacing: 3 },
+    { lineHeightPx: 60 },
+    { paragraphIndent: 20 },
+    { paragraphSpacing: 30 },
+    { textCase: "UPPER" },
+  ])("splits a filled box whose words change on the way to %o", (change) => {
+    const words = { characterStyleOverrides: [0, 0, 0, 2, 2], styleOverrideTable: { 2: change } };
+    expect(run(holding({}, words)).out.map((f) => f.type)).toEqual(["shape", "text"]);
+  });
+
+  it("counts the whole line of a trimmed label, which a plate would make room for", () => {
+    // 17 tall in Figma, trimmed to its capitals; its line is 30.
+    const trimmed = (height: number) =>
+      run(
+        holding(
+          { y: words.y + 8.5 - height / 2, height },
+          { absoluteBoundingBox: { ...words, height: 17 } },
+          { leadingTrim: "CAP_HEIGHT" },
+        ),
+      ).out.map((f) => f.type);
+    expect(trimmed(24)).toEqual(["shape", "text"]);
+    expect(trimmed(28)).toEqual(["text"]);
+  });
+
+  it("counts lines at the line height a field keeps, which is rounded", () => {
+    // 69.29 over 60 is 1.1548 and a field keeps 1.15, which is 0.29 less for
+    // every line. Eight of them come out more than 2 short.
+    for (const trim of [0, 26]) {
+      const lines = (count: number) => {
+        const height = 69.29 * count - trim;
+        const text = {
+          characters: Array(count).fill("Type").join("\n"),
+          absoluteBoundingBox: { ...words, height },
+        };
+        const style = { fontSize: 60, lineHeightPx: 69.29 };
+        const trimmed = trim ? { leadingTrim: "CAP_HEIGHT" } : {};
+        const box = holding({ height: 69.29 * count + 44 }, text, { ...style, ...trimmed });
+        return run(box).out.map((f) => f.type);
+      };
+      expect(lines(6)).toEqual(["multiline"]);
+      expect(lines(8)).toEqual(["shape", "multiline"]);
+    }
+  });
+
+  it("splits a filled box from a label turned inside it, which keeps its turn", () => {
+    const side: Partial<FigmaNode> = {
+      relativeTransform: [
+        [0, 1, 0],
+        [-1, 0, 0],
+      ],
+      size: { x: 178, y: 30 },
+      absoluteBoundingBox: { x: 242, y: 1200, width: 30, height: 178 },
+    };
+    const box = { x: 229, y: 1158, width: 56, height: 262 };
+    // However the box sizes: a plate can't turn what it holds.
+    for (const layoutSizingHorizontal of ["FIXED", "HUG"]) {
+      const { out } = run({ ...holding(box, side), layoutSizingHorizontal });
+      expect(out.map((f) => f.type)).toEqual(["shape", "text"]);
+      expect(out[0]).toMatchObject(sameBox(box));
+      expect(out[1]).toMatchObject({ rotation: -90, width: 178, height: 30 });
+    }
+    // Upside down, it takes the room it would upright.
+    const over: Partial<FigmaNode> = {
+      relativeTransform: [
+        [-1, 0, 0],
+        [0, -1, 0],
+      ],
+      size: { x: 178, y: 30 },
+    };
+    const { out } = run(holding({}, over));
+    expect(out.map((f) => f.type)).toEqual(["shape", "text"]);
+    expect(out[1]).toMatchObject({ rotation: 180, width: 178, height: 30 });
+  });
+
+  it("keeps a filled box whole when its label is mirrored: on its own it would land upside down", () => {
+    const flipped: Partial<FigmaNode> = {
+      relativeTransform: [
+        [-1, 0, 235],
+        [0, 1, 22],
+      ],
+      size: { x: 178, y: 30 },
+    };
+    for (const box of [{}, { width: 600 }]) {
+      const { out } = run(holding(box, flipped));
+      expect(out).toHaveLength(1);
+      expect(out[0].plateColor).toBe("#FFFFFF14");
+      expect(out[0].rotation).toBeUndefined();
+    }
+  });
+
+  it("keeps a filled box one pill where a plate comes out at its size", () => {
+    // filledBoxLanding.test.ts lays these out and measures them.
+    const whole: Record<string, FigmaNode> = {
+      "a button of a set width, its label in the middle": filled,
+      "a pixel more on its right": holding({ width: 293 }),
+      "two pixels less, as its words can be one short of their layer": holding({ width: 290 }),
+      "a box as wide as the row it is in": { ...filled, layoutSizingHorizontal: "FILL" },
+      "a box with no auto layout": {
+        ...filled,
+        layoutMode: undefined,
+        layoutSizingHorizontal: undefined,
+      },
+      "a badge as tall as its number": holding({ y: words.y, height: 30 }),
+      "lines that wrap in the middle": holding({ height: 104 }, wrapped, {
+        textAutoResize: "HEIGHT",
+      }),
+      "lines that wrap at their most, in the middle": holding({ height: 104 }, hugsUpTo),
+      "lines with room left under their limit": holding({ height: 104 }, wrapped, {
+        textAutoResize: "HEIGHT",
+        maxLines: 3,
+      }),
+      "a line that grows with its words, whatever its limit": holding({}, {}, { maxLines: 1 }),
+      "a line with room to grow before it is cut off": holding(
+        {},
+        { minWidth: 20, maxWidth: 880, minHeight: 20, maxHeight: 60, lineTypes: ["NONE"] },
+        { maxLines: 1 },
+      ),
+      "lines that wrap at their layer's least width": holding(
+        { height: 104 },
+        { ...wrapped, minWidth: words.width },
+        { textAutoResize: "HEIGHT" },
+      ),
+      "words in another color, and a style no letter has": holding(
+        {},
+        {
+          characterStyleOverrides: [0, 0, 0, 2, 2, 4, 4],
+          styleOverrideTable: { 2: {}, 3: { fontSize: 12 }, 4: { fontSize: 24 } },
+        },
+        { fontWeight: 600 },
+      ),
+      "lines broken by hand": holding({ height: 104 }, twoLines),
+      // The size is right in these, and the plate puts the words in the
+      // middle, as it always has.
+      "a label at the top of a tall box": holding({ height: 200 }),
+      "lines broken by hand at the left of a wide one": holding(
+        { width: 600, height: 104 },
+        twoLines,
+      ),
+      "the same in a layer of a set width": holding({ width: 600, height: 104 }, twoLines, {
+        textAutoResize: "HEIGHT",
+      }),
+    };
+    for (const [what, node] of Object.entries(whole)) {
+      const { out } = run(node);
+      expect(out, what).toHaveLength(1);
+      expect(out[0], what).toMatchObject({
+        plateColor: "#FFFFFF14",
+        ...sameBox(node.absoluteBoundingBox!),
+      });
+    }
+  });
+
+  it("leaves a filled pill that hugs its words whole, uneven padding and all", () => {
+    const uneven: FigmaNode = {
+      ...holding({ x: words.x - 58, width: 178 + 58 + 54 }),
+      paddingLeft: 58,
+      paddingRight: 54,
+    };
+    expect(run(uneven).out).toHaveLength(2);
+    const { out } = run({ ...uneven, layoutSizingHorizontal: "HUG" });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ width: 290, platePaddingX: 58 });
+  });
+
+  it("leaves a turned box whole: its text would land upright beside it", () => {
+    const { out } = run({
+      ...holding({ x: 220, y: 1120, width: 306, height: 150 }, {}, { textAutoResize: "HEIGHT" }),
+      relativeTransform: DEG8,
+      size: { x: 292, y: 74 },
+    });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ plateColor: "#FFFFFF14", width: 292, height: 74 });
+    expect(out[0].rotation).toBeDefined();
+    // Half round, its bounding box is the size it is.
+    const over: Partial<FigmaNode> = {
+      relativeTransform: [
+        [-1, 0, 829],
+        [0, -1, 1232],
+      ],
+      size: { x: 600, y: 74 },
+    };
+    const half = run({ ...holding({ width: 600 }), ...over }).out;
+    expect(half).toHaveLength(1);
+    expect(half[0]).toMatchObject({ plateColor: "#FFFFFF14", rotation: 180 });
+  });
+
+  it("leaves a pill in a turned frame whole: its box is larger than it is", () => {
+    // 292 by 74 and 178 by 30 as they are, eight degrees round.
+    const turned = {
+      ...holding(
+        { width: 299.5, height: 113.9 },
+        {
+          size: { x: 178, y: 30 },
+          absoluteBoundingBox: { ...words, x: 288.5, width: 180.4, height: 54.5 },
+        },
+      ),
+      size: { x: 292, y: 74 },
+      paddingLeft: 57,
+      paddingRight: 57,
+    };
+    for (const layoutSizingHorizontal of ["HUG", "FIXED"]) {
+      const { out } = run({ ...turned, layoutSizingHorizontal });
+      expect(out).toHaveLength(1);
+      expect(out[0].plateColor).toBe("#FFFFFF14");
+    }
+    // Upright, both are the size they were drawn.
+    const upright = { ...holding({ width: 600 }), size: { x: 600, y: 74 } };
+    expect(run(upright).out).toHaveLength(2);
+  });
+
+  it("leaves a faded box whole: its text would land at full strength", () => {
+    const stretched = holding({}, {}, { textAutoResize: "HEIGHT" });
+    expect(run(stretched).out).toHaveLength(2);
+    const { out } = run({ ...stretched, opacity: 0.5 });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ plateColor: "#FFFFFF14", opacity: 50 });
   });
 
   it("leaves a border round a headline alone, however well it is centered", () => {
@@ -1091,6 +1625,23 @@ describe("container and vector object extraction", () => {
       expect(platePaddingX).toBeCloseTo(pad, 1);
       expect(width - 2 * platePaddingX!).toBeGreaterThanOrEqual(words);
     }
+  });
+
+  it("gives back a hundredth of a pill's padding where rounding leaves its lines short", () => {
+    const padding = (left: number, width: number, right = left) => {
+      const at = { x: 229, y: 1158, width: left + width + right, height: 104 };
+      const layer = { x: at.x + left, y: 1180, width, height: 60 };
+      const text = { ...label, characters: "Type\nscript", absoluteBoundingBox: layer };
+      const hugs = { layoutSizingHorizontal: "HUG", paddingLeft: left, paddingRight: right };
+      return run({ ...filled, ...hugs, absoluteBoundingBox: at, children: [text] }).out[0]
+        .platePaddingX;
+    };
+    // 227.92 less 52.46 twice is a hair under 123, and a line that wide breaks.
+    expect(padding(52.4609375, 123)).toBe(52.45);
+    // The rest keep theirs: with room left, in whole pixels, and uneven.
+    expect(padding(52.46875, 123)).toBe(52.46);
+    expect(padding(24, 244.33)).toBe(24);
+    expect(padding(28.5, 178, 24)).toBe(28.5);
   });
 
   it("keeps the side that lines in an outlined box sit on", () => {

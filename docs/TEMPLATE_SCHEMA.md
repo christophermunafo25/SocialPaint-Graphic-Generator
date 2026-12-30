@@ -137,7 +137,7 @@ Blend mode and constraints (component library J44, migration 0054):
   everything uniformly, where every constraint gives the same answer.
   Not yet read from Figma imports.
 
-Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where an outlined box also has to hug its width as a plate does (`pillContainer` in `supabase/functions/_shared/extract.ts`); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. Anything else keeps a Figma render.
+Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where that keeps its size (an outlined box has to hug its width, a filled one has to hug its width or come out at the size Figma drew: `pillContainer` in `supabase/functions/_shared/extract.ts`), and as a shape and its text where it doesn't (an outline with no fill stays with the background); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. A polygon with three sharp corners and a solid fill lands as a `triangle` the size of its outline, and a star with five sharp points and Figma's default depth as a `star`, unless it is mirrored and has a gradient. Both are read off the outline, because Figma sends no corner count (`polygonOf`). Anything else keeps a Figma render. A layer pasted alone that no field can hold lands as that render too. A rectangle, a frame or a group is the exception: it lands as a shape for each fill and border, an image for a photo fill, and a render of each layer in it, but only where those pieces look the same as one render of the whole (`decomposeUnclaimed` in `supabase/functions/_shared/figmaLayers.ts`).
 
 Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It decides what an imported field starts as, from the frame itself:
 
@@ -176,15 +176,18 @@ px. A malformed entry is skipped at render time (`src/lib/render/effects.ts`).
 - `dropShadow` `{ x, y, blur, spread?, color }` — a glow is a drop shadow at
   0, 0 in a brand color. Painted as a CSS `drop-shadow()` filter on every
   field type, following the painted alpha (a rect's corners, a shape, the
-  glyphs and plate, a masked photo's shape). `spread` is stored but not
-  painted: filters have no spread, and `box-shadow`, which has one, is
-  misplaced by WebKit when html-to-image exports through an SVG
-  foreignObject.
+  glyphs and plate, a masked photo's shape). `blur` is a blur radius, the
+  number Figma shows and `box-shadow` takes. The filter takes half of it, so
+  a stored 40 is written as 20px and fades out about 40px from the edge.
+  `spread` is stored but not painted: filters have no spread, and
+  `box-shadow`, which has one, is misplaced by WebKit when html-to-image
+  exports through an SVG foreignObject.
 - `innerShadow` `{ x, y, blur, spread?, color }` — rect shapes, images and
-  the canvas only; ignored elsewhere. Painted as a blurred frame inside the
-  box's clip (a ring of the color around a hole the size of the box, moved
-  by the offset and shrunk by the spread). On a masked photo it follows the
-  photo's box under the mask, not the mask's own edge.
+  the canvas only; ignored elsewhere. Painted as a frame inside the box's
+  clip (a ring of the color around a hole the size of the box, moved by the
+  offset and shrunk by the spread), blurred by half of `blur` as above. On a
+  masked photo it follows the photo's box under the mask, not the mask's own
+  edge.
 - `layerBlur` `{ radius }` — blurs the element (CSS `blur()` at half the
   radius, as Figma exports it).
 - `noise` `{ color, size, density, seed? }` — Figma's monotone grain: grains

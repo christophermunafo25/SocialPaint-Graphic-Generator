@@ -65,6 +65,27 @@ describe("focusFirstInvalid", () => {
     expect(document.activeElement).toBe(screen.getByLabelText("Headline"));
   });
 
+  it("brings the whole field into view, with its error", () => {
+    const scrolled: Element[] = [];
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this);
+    });
+    render(
+      <form data-testid="form">
+        <Field label="About" error="Fill in the about.">
+          <TextArea />
+        </Field>
+      </form>,
+    );
+    focusFirstInvalid(screen.getByTestId("form") as HTMLFormElement);
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0].contains(screen.getByLabelText("About"))).toBe(true);
+    expect(scrolled[0].contains(screen.getByText("Fill in the about."))).toBe(true);
+    scroll.mockRestore();
+  });
+
   it("reports when nothing is invalid", () => {
     render(<form data-testid="form" />);
     expect(focusFirstInvalid(screen.getByTestId("form") as HTMLFormElement)).toBe(false);

@@ -20,7 +20,7 @@ import { HttpError, logError } from "./http.ts";
 import type { FigmaNode, ImportWarning, ImportedEffect, SuggestedField } from "./extract.ts";
 import { fillRefsOf, importFrame, landImageAssets, maskIdsOf, renderIdsOf } from "./importFrame.ts";
 import { pruneTree, type LayerNode, type Unit } from "./figmaLayers.ts";
-import type { CapTrim, FieldIntent } from "./frameIntent.ts";
+import type { CapTrim, FieldIntent, TextBoxes } from "./frameIntent.ts";
 import type { ImportedLayoutGroup } from "./autoLayout.ts";
 import { applyKitLogos } from "./importIntent.ts";
 import type { ParseReport } from "./recipe.ts";
@@ -38,6 +38,8 @@ export interface FigmaImportRun {
   intents: FieldIntent[];
   parse: ParseReport;
   capTrim: CapTrim[];
+  /** The box each text landed apart from (importFrame.ts). */
+  boxes: TextBoxes;
   /** The stacks the frame's auto layout proposes (autoLayout.ts). */
   groups: ImportedLayoutGroup[];
   /** Every issue so far. The caller adds its own, then responds. */
@@ -156,6 +158,7 @@ export async function runFigmaImport(opts: {
     intents,
     parse,
     capTrim,
+    boxes,
     groups,
     leftover,
   } = importFrame(root, mode);
@@ -202,6 +205,7 @@ export async function runFigmaImport(opts: {
     intents,
     parse,
     capTrim,
+    boxes,
     groups,
     details,
     sourceUrl: url,

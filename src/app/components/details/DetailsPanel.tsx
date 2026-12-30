@@ -16,6 +16,7 @@ import {
   TextArea,
   Upload,
   CONFIRM_MS,
+  type UploadSize,
 } from "../primitives";
 import { useRovingSelect } from "../primitives/roving";
 
@@ -347,6 +348,7 @@ export function DetailField({
   edited,
   optional: optionalProp,
   controlId,
+  uploadSize,
 }: {
   field: TemplateField;
   value: string;
@@ -358,6 +360,8 @@ export function DetailField({
   optional?: boolean;
   /** The control's id, for a caller that focuses it. */
   controlId?: string;
+  /** A photo field's size: Large is a drop zone (the public link page). */
+  uploadSize?: UploadSize;
 }) {
   const optional = optionalProp ?? !isRequiredField(field);
   if (field.type === "image") {
@@ -370,6 +374,7 @@ export function DetailField({
         edited={edited}
         optional={optional}
         controlId={controlId}
+        size={uploadSize}
       />
     );
   }
@@ -422,6 +427,7 @@ function PhotoField({
   edited,
   optional,
   controlId,
+  size,
 }: {
   field: TemplateField;
   value: string;
@@ -430,6 +436,7 @@ function PhotoField({
   edited: boolean;
   optional: boolean;
   controlId?: string;
+  size?: UploadSize;
 }) {
   // The picked file's or brand image's name. Not part of the values (a
   // value is the cropped picture itself), so a photo that arrived another
@@ -485,6 +492,7 @@ function PhotoField({
       >
         <UploadField
           id={controlId}
+          size={size}
           placeholder={placeholder}
           note={value ? "Cropped to fit" : "JPG, PNG or WebP"}
           thumbnail={value || null}
@@ -517,7 +525,7 @@ function UploadField({
 }: React.ComponentProps<typeof Upload> & { removeLabel?: string; onRemove(): void }) {
   const wrap = useRef<HTMLSpanElement>(null);
   return (
-    <span ref={wrap} className="ui-upload-field">
+    <span ref={wrap} className="ui-upload-field" data-size={upload.size}>
       <Upload {...upload} appearance="field" />
       {removeLabel && (
         <IconButton
