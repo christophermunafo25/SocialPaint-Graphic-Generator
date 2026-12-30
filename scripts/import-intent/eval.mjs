@@ -216,7 +216,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * what the pass decided, or why it decided nothing: either way the fields
  * are what that import would land as. */
 async function modelPass(model, apiKey, tree, imported, imageBase64) {
-  const ask = intentAsk(imported.fields, imported.intents);
+  const ask = intentAsk(imported.fields, imported.intents, imported.boxes);
   if (!ask.elements.length) return { cost: NO_COST, failed: "nothing to ask about" };
   const box = tree.absoluteBoundingBox;
   const request = JSON.stringify(

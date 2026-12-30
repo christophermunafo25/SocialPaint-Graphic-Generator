@@ -5,7 +5,7 @@
 
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BrandKit, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicPage, PublicTemplate } from "@/lib/publicLink/client";
@@ -193,33 +193,41 @@ describe("PublicFillPage", () => {
   });
 
   it("keeps the download toast up for its time, and a second download restarts it", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // Only `advance` moves this clock, and React has settled by the time it
+    // resolves. user-event returns on real time instead: on a busy machine it
+    // was back before the second toast's timer had started, so the first
+    // one's ran out and closed the toast.
+    vi.useFakeTimers();
+    const advance = (ms: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    const press = async (name: string) => {
+      fireEvent.click(screen.getByRole("button", { name }));
+      await advance(0);
+    };
+    const toast = () => {
+      const el = screen.queryByText(/Graphic downloaded/)?.closest(".ui-toast");
+      if (!el) return "gone";
+      return el.hasAttribute("data-leaving") ? "leaving" : "up";
+    };
     try {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
       render(<PublicFillPage token="tok" />);
-      await user.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
-      await user.click(screen.getByRole("button", { name: "Download" }));
-      expect(await screen.findByText(/Graphic downloaded/)).toBeTruthy();
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-      await user.click(screen.getByRole("button", { name: "Download again" }));
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-      // Past the first toast's 4000, the second keeps its own time.
-      expect(screen.getByText(/Graphic downloaded/)).toBeTruthy();
-      act(() => {
-        vi.advanceTimersByTime(1500);
-      });
+      await advance(0);
+      fireEvent.change(screen.getByLabelText("Headline"), { target: { value: "Meet Acme Pro" } });
+      await press("Download");
+      expect(toast()).toBe("up");
+      await advance(3000);
+      await press("Download again");
+      // Well past the first toast's 4000, the second keeps its own time.
+      await advance(3999);
+      expect(toast()).toBe("up");
       // Its time is up: it eases out, then unmounts.
-      const leaving = screen.getByText(/Graphic downloaded/).closest(".ui-toast");
-      expect(leaving?.hasAttribute("data-leaving")).toBe(true);
-      act(() => {
-        vi.advanceTimersByTime(500);
-      });
-      expect(screen.queryByText(/Graphic downloaded/)).toBeNull();
+      await advance(1);
+      expect(toast()).toBe("leaving");
+      await advance(500);
+      expect(toast()).toBe("gone");
     } finally {
       vi.useRealTimers();
     }

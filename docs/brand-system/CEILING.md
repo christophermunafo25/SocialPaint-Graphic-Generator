@@ -17,9 +17,9 @@ These are the fixture's baseline, approved by CJ on 2026-11-16. They include pul
 What an import now carries:
 
 - **What members fill in.** A layer keyed `edit=member` lands as a member field by the rules the builder's Fixed switch follows: text gives up its fixed copy, keeps it as the sample and shrinks to stay in its box, and an image keeps its artwork, crop and mask as the sample. `max` becomes the character limit, `fit` the image fit and `align` the text alignment. A mask group reads the keys of the photo inside it. A pill reads its role from its container and its member keys from its text.
-- **Labels from roles.** `photo-fill` reads "Photo", and a role used several times is numbered in reading order.
+- **Labels from roles.** `photo-fill` reads "Photo", and a role used several times is numbered in reading order. The text of a filled box that lands in two reads from the box's corner, so a row of boxes and pills keeps its order. Where the two carry the same role, it names the text, and the box is its plate ("Call to action" and "Call to action plate").
 - **Growth anchors.** A hug-width pill holds the edge its row holds, so a longer call to action grows away from the headline's left edge instead of off it. A two-child space-between row lands as fixed positions with those anchors, not as a stack. Its measured limit stops it a padding short of its neighbour, and a centred pill may grow both ways to the margin the frame's other text and images keep.
-- **A pill at its designed height.** Its vertical padding comes from the container's height, so a cap-trimmed label no longer makes the pill taller than it was drawn.
+- **A pill at its designed height.** Its vertical padding comes from the container's height, so a cap-trimmed label no longer makes the pill taller than it was drawn. Since 2026-12-29 a filled box that a pill would draw at another size lands as a box and its text instead (`docs/design/auto-layout/PANEL.md`).
 - **Member text takes its band.** Inside a fixed-height auto layout parent, a member text box takes the height the layout leaves it, anchored as drawn, so `shrink` has the room the design gives it.
 - **Cap trim from the face's own metrics.** When the import lands in the browser, text on a cap-trimmed layer is re-placed from the loaded face's ascent and descent and the cap height Figma trimmed to (`src/lib/figma/importPrepare.ts`). The fixture's Newsreader headline moves 8.6 px. A face whose rise above its capitals equals its descent, as Inter's does, stays where it was.
 - **Measured limits.** Each member text field's `maxLength` is measured in the browser from the designer's own copy at the field's shrink floor, inside `lines` when the layer names them. A field with no floor of its own shrinks to the 18px default, so its limit is measured at three quarters of its set size instead; the field still shrinks as far as before. A pill hugs its copy at its designed size, so its limit is the most of its own copy that fits the room the measurement gives it (`plateRoom`): to the next element in its way or the margin it keeps, the same room bulk fill, Edit details and Publish hold a value to. A keyed `max` that is lower wins, and one that can't fit is lowered. Canva and image imports are measured the same way, in place of the estimate of 0.55 of the font size per character.
@@ -98,7 +98,7 @@ Phase 3 (2026-10-27) added the icon field (`docs/brand-system/PHASE-3.md`): vect
 
 | Fixture        | Chromium (exact / blurred) | Firefox     | WebKit      |
 | -------------- | -------------------------- | ----------- | ----------- |
-| `icons-matrix` | 0.00 / 0.00                | 0.04 / 0.00 | 0.63 / 0.00 |
+| `icons-matrix` | 0.00 / 0.00                | 0.04 / 0.00 | 0.71 / 0.04 |
 
 The importer still lifts vectors as raster images; carrying them in as icon fields is Phase 4. Uploading an SVG set as recolorable icons comes later.
 
@@ -108,7 +108,7 @@ Phase 2 (2026-10-26) gave the builder controls for everything Phase 1 can paint 
 
 | Fixture | Chromium (exact / blurred) | Firefox     | WebKit      |
 | ------------------- | -------------------------- | ----------- | ----------- |
-| `builder-roundtrip` | 0.00 / 0.00                | 0.17 / 0.00 | 0.73 / 1.99 |
+| `builder-roundtrip` | 0.00 / 0.00                | 0.17 / 0.00 | 0.64 / 1.95 |
 
 WebKit's share sits in the outer tail of the badge's glow, the pattern `effects-matrix` shows. The list below is unchanged by Phase 2.
 
@@ -121,17 +121,17 @@ Phase 1 (2026-10-25) added grain, drop shadows and glows, inner shadows, layer b
 | `gtm-composer` (Phase 0)  | 22.67 / 18.97              | 26.23 / 23.70 | 26.23 / 23.70 |
 | `gtm-composer-depth`      | 6.86 / 0.34                | 6.12 / 0.68   | 6.16 / 0.69   |
 | `feature-highlight-depth` | 4.49 / 9.74                | 4.37 / 9.86   | 4.94 / 10.74  |
-| `effects-matrix`          | 0.00 / 0.00                | 0.41 / 0.40   | 2.12 / 2.05   |
+| `effects-matrix`          | 0.00 / 0.00                | 0.41 / 0.40   | 2.73 / 2.73   |
 
 The `gtm-composer-depth` row was re-recorded on 2026-12-30 with CJ's approval, for the same change to fine grain. Before it the row read 11.28 / 0.45, 11.21 / 0.69 and 6.18 / 0.69.
 
 `gtm-composer-depth` maps Figma's values directly:
 
 - **Grain:** the frame's noise (white at 10%, density 1, size 0.5) as canvas grain.
-- **Shadow:** the card's drop shadow (8, 8, blur 32, black at 10%). Figma's shadow blur equals the CSS blur radius.
+- **Shadow:** the card's drop shadow (8, 8, blur 32, black at 10%). Figma's blur is the number `box-shadow` takes, twice what `drop-shadow()` does. The filter was given all of it until 2026-12-29, so the card's shadow was about twice as soft as Figma's.
 - **Halo:** a 5px outside stroke in place of the halo shape.
 
-The blurred share fell from about 19 to 24% to under 0.7% on every engine, so the panel's tone and shadow now match Figma. What is left is grain speckle and the ingredients below. `feature-highlight-depth` replaces the white backing rect with a 12px outside stroke and scores identically on both shares. Its blurred share is higher than its exact one because the headline's condensed-width drift spreads under the blur. `effects-matrix` is the parity check: every effect on every field type, blessed from Chromium. WebKit's 2.12% sits in the soft outer tails of drop shadows and glows, whose blur falls off slightly differently.
+The blurred share fell from about 19 to 24% to under 0.7% on every engine, so the panel's tone now matches Figma, and since 2026-12-29 its shadow does too. What is left is grain speckle and the ingredients below. `feature-highlight-depth` replaces the white backing rect with a 12px outside stroke and scores identically on both shares. Its blurred share is higher than its exact one because the headline's condensed-width drift spreads under the blur. `effects-matrix` is the parity check: every effect on every field type, blessed from Chromium. WebKit's 2.73% sits in the soft outer tails of drop shadows and glows, whose blur falls off slightly differently.
 
 Found while building: **WebKit misplaces `box-shadow` in html-to-image exports.** html-to-image rasterizes through an SVG foreignObject. A plain div with a 20, 30 box-shadow is drawn correctly on WebKit's live page, but in the exported image the shadow is not where it should be, and an inset box-shadow does not show either. Chromium and Firefox are exact. So no effect paints as box-shadow. Drop shadows are `filter: drop-shadow()`, which exports the same in all three engines, and inner shadows are blurred frames. The cost is that a drop shadow's `spread` is stored but not painted. The same bug would affect any future use of box-shadow in exported graphics.
 

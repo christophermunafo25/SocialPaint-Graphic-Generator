@@ -383,7 +383,9 @@ export function fitsAtSize(
 /** The largest whole-pixel size in [min, max] that fits, by binary search.
  * `max` alone may be tried in a box of its own (`atMax`). `overflows` means
  * even `min` doesn't fit — the caller warns, and the text is rendered at min
- * rather than disappearing. */
+ * rather than disappearing. With no whole size in the range (a set size of
+ * 17.8 whose floor rounds to 18) the text is rendered at the one below `max`,
+ * and `overflows` is measured there. */
 function largestFittingSize(
   measure: LineMeasurer,
   input: TextFitInput,
@@ -394,7 +396,10 @@ function largestFittingSize(
 ): TextFit {
   let lo = Math.ceil(Math.max(1, min));
   let hi = Math.floor(max);
-  if (hi < lo) return { fontSizePx: Math.max(1, Math.floor(max)), overflows: true };
+  if (hi < lo) {
+    const size = Math.max(1, hi);
+    return { fontSizePx: size, overflows: !fitsAtSize(measure, atMax, text, size) };
+  }
   if (fitsAtSize(measure, atMax, text, hi)) return { fontSizePx: hi, overflows: false };
   let best = -1;
   while (lo <= hi) {

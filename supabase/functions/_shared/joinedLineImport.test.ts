@@ -354,6 +354,10 @@ describe("what imports as layers, exactly as before", () => {
         [-1, 0, 376],
         [0, 1, 100],
       ],
+      [
+        [1, 0, 186],
+        [0, -1, 140],
+      ],
     ]) {
       const parts = roleParts();
       parts[2] = { ...parts[2], relativeTransform };
