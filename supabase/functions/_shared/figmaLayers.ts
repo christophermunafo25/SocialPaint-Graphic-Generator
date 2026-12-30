@@ -28,9 +28,11 @@ import {
   isRasterLeaf,
   liftDescends,
   subtreeHasImageFill,
+  textLines,
   transformOf,
   uniformStroke,
   type ImportWarning,
+  type TextLines,
 } from "./extract.ts";
 import { plainBlend, visible } from "./figmaVector.ts";
 
@@ -90,14 +92,21 @@ export interface LayerNode {
   fillGeometry?: Array<{ path?: string; windingRule?: string }>;
   hasFillGeometry?: boolean;
   /** What pillContainer reads of how a box and its text size themselves:
-   * the text layer's resizing, and the box's auto layout. */
-  style?: { textAutoResize?: string };
+   * how the text layer resizes and trims, its lines, and the box's auto
+   * layout. */
+  style?: { textAutoResize?: string; leadingTrim?: string };
+  /** Text only. Pruned trees keep the lines, and the copy they are counted
+   * from stays behind. */
+  characters?: string;
+  lines?: TextLines;
   layoutMode?: string;
   /** The first layer paints on top of the next, not under it. */
   itemReverseZIndex?: boolean;
   primaryAxisSizingMode?: string;
   counterAxisSizingMode?: string;
   layoutSizingHorizontal?: string;
+  paddingLeft?: number;
+  paddingRight?: number;
   children?: LayerNode[];
 }
 
@@ -674,11 +683,17 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.effects) out.effects = node.effects;
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
-  if (node.style) out.style = { textAutoResize: node.style.textAutoResize };
+  if (node.style) {
+    const { textAutoResize, leadingTrim } = node.style;
+    out.style = { textAutoResize, leadingTrim };
+  }
+  if (node.type === "TEXT") out.lines = textLines(node);
   if (node.layoutMode) out.layoutMode = node.layoutMode;
   if (node.primaryAxisSizingMode) out.primaryAxisSizingMode = node.primaryAxisSizingMode;
   if (node.counterAxisSizingMode) out.counterAxisSizingMode = node.counterAxisSizingMode;
   if (node.layoutSizingHorizontal) out.layoutSizingHorizontal = node.layoutSizingHorizontal;
+  if (node.paddingLeft) out.paddingLeft = node.paddingLeft;
+  if (node.paddingRight) out.paddingRight = node.paddingRight;
   if (node.children) out.children = node.children.map(pruneTree);
   return out;
 }

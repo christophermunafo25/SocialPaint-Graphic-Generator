@@ -5,11 +5,8 @@
 
 import type { TextGradient } from "../types";
 
-const pct = (v: number) => `${Math.round(v * 10000) / 100}%`;
-
-function stopsCss(g: Pick<TextGradient, "stops">): string {
-  return g.stops.map((s) => `${s.color} ${Math.round(s.position * 100)}%`).join(", ");
-}
+const round = (v: number, steps: number) => Math.round(v * steps) / steps;
+const pct = (share: number) => `${round(share * 100, 10000)}%`;
 
 /** The radial gradient's centre and radii as fractions of the box, with
  * the defaults filled in: centred, touching the box's sides. */
@@ -28,11 +25,21 @@ export function radialGeometry(g: Pick<TextGradient, "center" | "radius">): {
 }
 
 /** CSS for a gradient. Absent `kind` is linear, exactly the pre-radial
- * output. */
-export function gradientCss(g: TextGradient): string {
+ * output.
+ *
+ * `boxes` writes it for an image that many times the box's width and
+ * height, centred on it: the gradient still runs across the box, and the
+ * image has paint for what reaches past it. Only percentages, because
+ * Chromium and Firefox drop a radial gradient whose radius mixes in px. */
+export function gradientCss(g: TextGradient, boxes = 1): string {
+  const at = (share: number) => pct(0.5 + (share - 0.5) / boxes);
+  const stops = (place: (share: number) => string) =>
+    g.stops.map((s) => `${s.color} ${place(round(s.position, 100))}`).join(", ");
   if (g.kind === "radial") {
     const { cx, cy, rx, ry } = radialGeometry(g);
-    return `radial-gradient(${pct(rx)} ${pct(ry)} at ${pct(cx)} ${pct(cy)}, ${stopsCss(g)})`;
+    const radius = (share: number) => pct(round(share, 10000) / boxes);
+    const centre = (share: number) => at(round(share, 10000));
+    return `radial-gradient(${radius(rx)} ${radius(ry)} at ${centre(cx)} ${centre(cy)}, ${stops(pct)})`;
   }
-  return `linear-gradient(${g.angle}deg, ${stopsCss(g)})`;
+  return `linear-gradient(${g.angle}deg, ${stops(at)})`;
 }

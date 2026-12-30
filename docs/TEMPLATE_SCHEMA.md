@@ -137,7 +137,7 @@ Blend mode and constraints (component library J44, migration 0054):
   everything uniformly, where every constraint gives the same answer.
   Not yet read from Figma imports.
 
-Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where an outlined box also has to hug its width as a plate does (`pillContainer` in `supabase/functions/_shared/extract.ts`); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. A polygon with three sharp corners and a solid fill lands as a `triangle` the size of its outline, and a star with five sharp points and Figma's default depth as a `star`, unless it is mirrored and has a gradient. Both are read off the outline, because Figma sends no corner count (`polygonOf`). Anything else keeps a Figma render. A layer pasted alone that no field can hold lands as that render too. A rectangle, a frame or a group is the exception: it lands as a shape for each fill and border, an image for a photo fill, and a render of each layer in it, but only where those pieces look the same as one render of the whole (`decomposeUnclaimed` in `supabase/functions/_shared/figmaLayers.ts`).
+Figma import (brand-system Phase 4) maps onto these properties: Figma's DROP_SHADOW, INNER_SHADOW, LAYER_BLUR and MONOTONE NOISE land in `effects` (the frame's own in `canvasEffects`); a stroke keeps `strokeAlign` and its alpha; a box around one text lands as that text with a plate, the box's opacity and outline included, where that keeps its size (an outlined box has to hug its width, a filled one has to hug its width or come out at the size Figma drew: `pillContainer` in `supabase/functions/_shared/extract.ts`), and as a shape and its text where it doesn't (an outline with no fill stays with the background); GRADIENT_RADIAL lands as `kind: "radial"`; vector artwork lands as an `icon` field with `vector`; a masked or cropped photo lands with `imageRect`. A polygon with three sharp corners and a solid fill lands as a `triangle` the size of its outline, and a star with five sharp points and Figma's default depth as a `star`, unless it is mirrored and has a gradient. Both are read off the outline, because Figma sends no corner count (`polygonOf`). Anything else keeps a Figma render. A layer pasted alone that no field can hold lands as that render too. A rectangle, a frame or a group is the exception: it lands as a shape for each fill and border, an image for a photo fill, and a render of each layer in it, but only where those pieces look the same as one render of the whole (`decomposeUnclaimed` in `supabase/functions/_shared/figmaLayers.ts`).
 
 Import intent (Phase 1, `docs/import-intent/PHASE-1.md`) adds no property. It decides what an imported field starts as, from the frame itself:
 
@@ -164,7 +164,9 @@ Gradients: `textGradient` (and `backgroundGradient` on the canvas) is
 Absent `kind` is linear along `angle`. `kind: "radial"` ignores the angle
 and spreads from `center` (fractions of the box, default 0.5, 0.5) out to
 `radius` (fractions of the box's width and height, default 0.5, 0.5). No
-column is needed: the shape lives in the existing jsonb.
+column is needed: the shape lives in the existing jsonb. On text the box is
+the text's own, and letters that hang past it (tails and accents on a tight
+line) are painted whole, in a gradient and in grain.
 
 Effects (`effects`, migration 0048, `template_fields.effects`): depth,
 painted in list order (Figma's order, bottom to top). Effects never change

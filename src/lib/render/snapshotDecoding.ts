@@ -68,8 +68,8 @@ function readDecoding(snapshot: string, from: number): Decoding {
  * It reaches `<img>` elements only: a CSS image has no such attribute. The
  * one large bitmap the renderer paints as a CSS image is an image field's
  * alpha mask, which still decodes after the first draw. Grain tiles are CSS
- * backgrounds too, but at 128 px square they are under WebKit's line and
- * decode in the draw as they are.
+ * backgrounds too, but at 350 px square or less they are under WebKit's line
+ * and decode in the draw as they are.
  *
  * A tag that already has the attribute gets its value rewritten: html-to-image
  * writes `decoding="async"` on the image it makes of a canvas, and a second

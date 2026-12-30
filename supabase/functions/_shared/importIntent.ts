@@ -13,7 +13,13 @@ import {
   type ProposedTemplate,
 } from "./autobuildValidate.ts";
 import { slug, type ImportWarning, type SuggestedField } from "./extract.ts";
-import { makeMemberField, type CapTrim, type FieldIntent } from "./frameIntent.ts";
+import {
+  inReadingOrder,
+  makeMemberField,
+  type CapTrim,
+  type FieldIntent,
+  type TextBoxes,
+} from "./frameIntent.ts";
 import { DEFAULT_JOINER } from "./joinedLine.ts";
 import type { ParseReport } from "./recipe.ts";
 import type { AnthropicUsage } from "./usage.ts";
@@ -70,9 +76,13 @@ const round = (v: number) => Math.round(v);
 /** What the model is asked about: the text and image fields, text first,
  * each in reading order. Shapes and icons are drawn, not filled in, so they
  * stay as the walk landed them. */
-export function intentAsk(fields: SuggestedField[], intents: FieldIntent[]): IntentAsk {
+export function intentAsk(
+  fields: SuggestedField[],
+  intents: FieldIntent[],
+  boxes: TextBoxes,
+): IntentAsk {
   const intentById = new Map(intents.map((i) => [i.fieldId, i]));
-  const reading = (a: SuggestedField, b: SuggestedField) => a.y - b.y || a.x - b.x;
+  const reading = inReadingOrder(boxes);
   const candidates = [
     ...fields.filter(isText).sort(reading),
     ...fields.filter((f) => f.type === "image").sort(reading),
@@ -643,6 +653,7 @@ export function intentReport(opts: {
   intents: FieldIntent[];
   parse: ParseReport;
   capTrim: CapTrim[];
+  boxes: TextBoxes;
   filledBy: "model" | "keys";
   formOrder?: string[];
   cost: ModelCost;
@@ -651,7 +662,7 @@ export function intentReport(opts: {
   const landed = opts.intents.filter((i) => fieldById.has(i.fieldId));
   // Without the model's order, the form reads as a designer would lay it
   // out: the copy from the top down, then the pictures.
-  const reading = (a: SuggestedField, b: SuggestedField) => a.y - b.y || a.x - b.x;
+  const reading = inReadingOrder(opts.boxes);
   const fillable = opts.fields.filter((f) => !f.static && f.type !== "shape" && f.type !== "icon");
   const members = [
     ...fillable.filter((f) => f.type !== "image").sort(reading),
