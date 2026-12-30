@@ -69,11 +69,13 @@ Phase 4 (2026-10-27) carried the renderer's depth through the Figma importer (`d
 
 | Fixture                    | Chromium (exact / blurred) | Firefox       | WebKit        |
 | -------------------------- | -------------------------- | ------------- | ------------- |
-| `gtm-composer-import`      | 8.84 / 0.58                | 10.32 / 0.45  | 2.80 / 0.53   |
+| `gtm-composer-import`      | 3.18 / 0.56                | 4.90 / 0.44   | 2.80 / 0.53   |
 | `feature-highlight-import` | 4.70 / 9.74                | 4.58 / 9.86   | 5.04 / 10.74  |
 | `crop-matrix`              | 0.00 / 0.00                | 7.50 / 0.00   | 2.01 / 0.00   |
 
 The WebKit column was re-recorded on 2026-11-17 with CJ's approval. Since pull request 202 the export has WebKit decode a snapshot's photos whole, inside the draw, where it used to decode each at the size it was drawn (`test/fidelity/README.md`). Before it the three rows read 6.19 / 0.54, 6.04 / 10.74 and 11.58 / 0.09.
+
+The `gtm-composer-import` row was re-recorded on 2026-12-30 with CJ's approval, when grain finer than 1px became about as faint as Figma's (`test/fidelity/README.md`). Before it the row read 8.84 / 0.58, 10.32 / 0.45 and 2.80 / 0.53.
 
 Before the phase the GTM import scored 27.39 / 27.55 on Chromium and Feature Highlight 4.29 / 10.75. What an import now carries:
 
@@ -117,9 +119,11 @@ Phase 1 (2026-10-25) added grain, drop shadows and glows, inner shadows, layer b
 | Fixture                   | Chromium (exact / blurred) | Firefox       | WebKit        |
 | ------------------------- | -------------------------- | ------------- | ------------- |
 | `gtm-composer` (Phase 0)  | 22.67 / 18.97              | 26.23 / 23.70 | 26.23 / 23.70 |
-| `gtm-composer-depth`      | 11.28 / 0.45               | 11.21 / 0.69  | 6.18 / 0.69   |
+| `gtm-composer-depth`      | 6.86 / 0.34                | 6.12 / 0.68   | 6.16 / 0.69   |
 | `feature-highlight-depth` | 4.49 / 9.74                | 4.37 / 9.86   | 4.94 / 10.74  |
 | `effects-matrix`          | 0.00 / 0.00                | 0.41 / 0.40   | 2.12 / 2.05   |
+
+The `gtm-composer-depth` row was re-recorded on 2026-12-30 with CJ's approval, for the same change to fine grain. Before it the row read 11.28 / 0.45, 11.21 / 0.69 and 6.18 / 0.69.
 
 `gtm-composer-depth` maps Figma's values directly:
 
