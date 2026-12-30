@@ -2,6 +2,7 @@ import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
   NOISE_TILE_CELLS,
+  drawnTile,
   mulberry32,
   noiseLayerCss,
   noiseTile,
@@ -10,6 +11,26 @@ import {
 } from "./noise";
 
 const alphas = (data: Uint8ClampedArray) => data.filter((_, i) => i % 4 === 3);
+
+/** The tile one layer is painted with: its px a side, how large it is drawn,
+ * and each px's RGBA. */
+function tileOf(layer: Parameters<typeof noiseLayerCss>[0][number], options?: { onText: boolean }) {
+  const css = noiseLayerCss([layer], options)!;
+  const url = String(css.backgroundImage);
+  const png = Buffer.from(url.slice(url.indexOf(",") + 1, -2), "base64");
+  const side = png.readUInt32BE(16);
+  const parts: Record<string, Buffer> = {};
+  for (let o = 8; o < png.length; o += 12 + png.readUInt32BE(o)) {
+    const name = png.toString("latin1", o + 4, o + 8);
+    parts[name] = png.subarray(o + 8, o + 8 + png.readUInt32BE(o));
+  }
+  const raw = inflateSync(parts.IDAT);
+  const px = (x: number, y: number) => {
+    const i = raw[y * (1 + side) + 1 + x];
+    return [...parts.PLTE.subarray(i * 3, i * 3 + 3), parts.tRNS[i]];
+  };
+  return { side, drawn: parseFloat(String(css.backgroundSize)), px };
+}
 
 describe("mulberry32", () => {
   it("repeats exactly for a seed and differs between seeds", () => {
@@ -81,11 +102,11 @@ describe("noiseLayerCss", () => {
     const fine = { color: "#FFFFFF1A", density: 1, size: 0.5, seed: 1 };
     const coarse = { color: "#00000033", density: 0.5, size: 2, seed: 2 };
     const css = noiseLayerCss([fine, coarse])!;
-    const urls = String(css.backgroundImage).split(", ");
-    expect(urls).toHaveLength(2);
-    expect(urls[0]).toContain(noiseTileDataUrl(coarse));
-    expect(urls[1]).toContain(noiseTileDataUrl(fine));
-    expect(css.backgroundSize).toBe(`${NOISE_TILE_CELLS * 2}px, ${NOISE_TILE_CELLS * 0.5}px`);
+    const alone = (layer: typeof fine) => noiseLayerCss([layer])!.backgroundImage;
+    expect(alone(fine)).not.toBe(alone(coarse));
+    expect(css.backgroundImage).toBe(`${alone(coarse)}, ${alone(fine)}`);
+    // The fine one gets a whole px a grain, the finest an export has.
+    expect(css.backgroundSize).toBe(`${NOISE_TILE_CELLS * 2}px, ${NOISE_TILE_CELLS}px`);
     expect(css.imageRendering).toBe("pixelated");
   });
 
@@ -99,34 +120,21 @@ describe("noiseLayerCss", () => {
   });
 });
 
-describe("noiseLayerCss exact", () => {
+// Safari's export smooths a tile it has to both scale and repeat.
+describe("the tile noiseLayerCss paints", () => {
   const spec = { color: "#17FF7E99", density: 0.9, seed: 3 };
   const { data } = noiseTile(spec);
   const grain = (cell: number) => [...data.subarray(cell * 4, cell * 4 + 4)].join();
 
-  /** The tile's px a side, how large it is drawn, and each px's RGBA. */
-  function tileOf(size: number) {
-    const css = noiseLayerCss([{ ...spec, size }], { exact: true })!;
-    const url = String(css.backgroundImage);
-    const png = Buffer.from(url.slice(url.indexOf(",") + 1, -2), "base64");
-    const side = png.readUInt32BE(16);
-    const parts: Record<string, Buffer> = {};
-    for (let o = 8; o < png.length; o += 12 + png.readUInt32BE(o)) {
-      const name = png.toString("latin1", o + 4, o + 8);
-      parts[name] = png.subarray(o + 8, o + 8 + png.readUInt32BE(o));
-    }
-    const raw = inflateSync(parts.IDAT);
-    const at = (x: number, y: number) => {
-      const i = raw[y * (1 + side) + 1 + x];
-      return [...parts.PLTE.subarray(i * 3, i * 3 + 3), parts.tRNS[i]].join();
-    };
-    return { side, drawn: parseFloat(String(css.backgroundSize)), at };
-  }
+  const at = (tile: ReturnType<typeof tileOf>, x: number, y: number) => tile.px(x, y).join();
 
-  it.each([0.5, 0.7, 1, 1.5, 2.22, 3, 5, 8, 12.5, 16])(
-    "leaves nothing to scale at %d px a grain, in an image WebKit decodes at once",
-    (size) => {
-      const { side, drawn } = tileOf(size);
+  const ANYWHERE = [1, 1.5, 2, 2.22, 2.5, 3].map((size) => ({ size, onText: false }));
+  const ON_TEXT = [2.5, 5, 8, 12.5, 16].map((size) => ({ size, onText: true }));
+
+  it.each([...ANYWHERE, ...ON_TEXT])(
+    "leaves nothing to scale at $size px a grain, in an image WebKit decodes at once (on text: $onText)",
+    ({ size, onText }) => {
+      const { side, drawn } = tileOf({ ...spec, size }, { onText });
       expect(side).toBe(drawn);
       expect(side * side * 4).toBeLessThanOrEqual(500 * 1024);
       // Whole cells, each `size` px, or the tile would not repeat evenly.
@@ -135,43 +143,155 @@ describe("noiseLayerCss exact", () => {
     },
   );
 
-  it.each([1, 2, 5, 16])("holds the tile's own grains from its corner, %d px each", (size) => {
-    const { side, at } = tileOf(size);
+  it.each(ANYWHERE)(
+    "repeats about as late as all its cells do, at $size px a grain",
+    ({ size }) => {
+      expect(tileOf({ ...spec, size }).drawn).toBeGreaterThan(NOISE_TILE_CELLS * size * 0.9);
+    },
+  );
+
+  it.each([1, 2, 3, 5, 16])("holds the tile's own grains from its corner, %d px each", (size) => {
+    const tile = tileOf({ ...spec, size }, { onText: true });
     let wrong = 0;
-    for (let y = 0; y < side; y++) {
-      for (let x = 0; x < side; x++) {
+    for (let y = 0; y < tile.side; y++) {
+      for (let x = 0; x < tile.side; x++) {
         const cell = Math.floor(y / size) * NOISE_TILE_CELLS + Math.floor(x / size);
-        if (at(x, y) !== grain(cell)) wrong++;
+        if (at(tile, x, y) !== grain(cell)) wrong++;
       }
     }
     expect(wrong).toBe(0);
   });
 
   it("gives a px on the line between two grains to the first", () => {
-    const { at } = tileOf(1.5);
-    const row = Array.from({ length: 6 }, (_, x) => at(x, 0));
+    const tile = tileOf({ ...spec, size: 1.5 });
+    const row = Array.from({ length: 6 }, (_, x) => at(tile, x, 0));
     expect(row).toEqual([0, 0, 1, 2, 2, 3].map(grain));
   });
 
   it.each([{ color: "#FF2E6399" }, { density: 0.5 }, { seed: 4 }])(
-    "makes a tile of its own for grain that differs in %o",
+    "is its own for grain that differs in %o",
     (over) => {
-      const tile = (o = {}) =>
-        noiseLayerCss([{ ...spec, ...o, size: 2 }], { exact: true })!.backgroundImage;
+      const tile = (o = {}) => noiseLayerCss([{ ...spec, ...o, size: 2 }])!.backgroundImage;
       expect(tile(over)).not.toBe(tile());
     },
   );
 
-  // A template of 1080 x 1920 resized to 728 x 90 stores its 1 px as 0.05.
-  it.each([0.49, 0.05, 0.001])(
-    "doesn't shrink to a few px that repeat, at %d px a grain",
-    (size) => {
-      expect(tileOf(size).side).toBe(64);
+  it("is its own for each size, even two that come to as many px", () => {
+    const [fine, coarse] = [2.72, 3].map((size) => noiseLayerCss([{ ...spec, size }])!);
+    expect(fine.backgroundSize).toBe(coarse.backgroundSize);
+    expect(fine.backgroundImage).not.toBe(coarse.backgroundImage);
+  });
+
+  it.each([
+    { size: 3.1, onText: false },
+    { size: 17, onText: true },
+  ])(
+    "is the plain one over the limit, at $size px a grain (on text: $onText)",
+    ({ size, onText }) => {
+      const css = noiseLayerCss([{ ...spec, size }], { onText })!;
+      expect(css.backgroundImage).toBe(`url("${noiseTileDataUrl(spec)}")`);
+      expect(css.backgroundSize).toBe(`${NOISE_TILE_CELLS * size}px`);
     },
   );
+});
 
-  it("keeps the plain tile over 16 px, where the exact one would hold few grains", () => {
-    const layers = [{ ...spec, size: 17 }];
-    expect(noiseLayerCss(layers, { exact: true })).toEqual(noiseLayerCss(layers));
+// How strong Figma's own fine grain is, and how it was measured, is in
+// test/fidelity/README.md.
+describe("grain finer than 1 px", () => {
+  const spec = { color: "#FFFFFFCC", density: 1, seed: 3 };
+  const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+  const spread = (values: number[]) => {
+    const middle = mean(values);
+    return Math.sqrt(mean(values.map((v) => (v - middle) ** 2)));
+  };
+  /** The opacity of every px in part of a layer's tile. */
+  const opacities = (
+    layer: Parameters<typeof tileOf>[0],
+    inside: (x: number, y: number) => boolean = () => true,
+  ) => {
+    const { side, px } = tileOf(layer);
+    const all: number[] = [];
+    for (let y = 0; y < side; y++) {
+      for (let x = 0; x < side; x++) if (inside(x, y)) all.push(px(x, y)[3]);
+    }
+    return all;
+  };
+
+  it.each([
+    [0.5, 0.5],
+    [0.6, 0.52],
+    [0.75, 0.625],
+    [0.9, 0.82],
+  ])("at %d px is %d times as strong as at 1 px, on the same tone", (size, share) => {
+    for (const density of [1, 0.3]) {
+      const fine = opacities({ ...spec, density, size });
+      const whole = opacities({ ...spec, density, size: 1 });
+      expect(Math.abs(spread(fine) / spread(whole) - share)).toBeLessThan(0.015);
+      expect(Math.abs(mean(fine) / mean(whole) - 1)).toBeLessThan(0.015);
+    }
+  });
+
+  // An average of the grains under each px is crisp where the grid of grains
+  // meets the grid of px, and soft halfway between.
+  it.each([0.5, 0.9, 0.95, 0.98])("is as strong all over, with no bands, at %d px", (size) => {
+    const everywhere = spread(opacities({ ...spec, size }));
+    for (let from = 0; from < NOISE_TILE_CELLS; from += 8) {
+      const inBand = (v: number) => v >= from && v < from + 8;
+      for (const band of [(x: number) => inBand(x), (_: number, y: number) => inBand(y)]) {
+        const ratio = spread(opacities({ ...spec, size }, band)) / everywhere;
+        expect(Math.abs(ratio - 1)).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  it("becomes the 1 px tile's own grains, color and all, as it nears 1 px", () => {
+    const color = "#FF2E63CC";
+    const [near, whole] = [0.999, 1].map((size) => tileOf({ ...spec, color, size }));
+    let off = 0;
+    for (let y = 0; y < NOISE_TILE_CELLS; y++) {
+      for (let x = 0; x < NOISE_TILE_CELLS; x++) {
+        const grain = whole.px(x, y);
+        near.px(x, y).forEach((v, i) => (off = Math.max(off, Math.abs(v - grain[i]))));
+      }
+    }
+    expect(off).toBeLessThanOrEqual(1);
+  });
+
+  // Mixed from grains the px beside it also shows, a px would look like it, and
+  // the grain would come out in soft clumps.
+  it.each([0.5, 0.75])("mixes each px from grains of its own, at %d px", (size) => {
+    const all = opacities({ ...spec, size });
+    const middle = mean(all);
+    const at = (x: number, y: number) =>
+      all[(y % NOISE_TILE_CELLS) * NOISE_TILE_CELLS + (x % NOISE_TILE_CELLS)] - middle;
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+    ]) {
+      const likeness = mean(
+        all.map((v, i) => {
+          const x = i % NOISE_TILE_CELLS;
+          const y = Math.floor(i / NOISE_TILE_CELLS);
+          return (v - middle) * at(x + dx, y + dy);
+        }),
+      );
+      expect(Math.abs(likeness / spread(all) ** 2)).toBeLessThan(0.05);
+    }
+  });
+
+  // A template of 1080 x 1920 resized to 728 x 90 stores its 1 px as 0.05.
+  it.each([0.49, 0.05, 0.001])("gets no fainter under 0.5 px, and no weave, at %d px", (size) => {
+    expect(noiseLayerCss([{ ...spec, size }])).toEqual(noiseLayerCss([{ ...spec, size: 0.5 }]));
+  });
+
+  it("has one tile, with nothing to scale, on a box, on text and in a shape's pattern", () => {
+    for (const size of [0.05, 0.5, 0.9]) {
+      const layer = { ...spec, size };
+      const { url, side } = drawnTile(layer);
+      const css = { backgroundImage: `url("${url}")`, backgroundSize: `${side}px` };
+      expect(tileOf(layer).side).toBe(side);
+      expect(noiseLayerCss([layer])).toMatchObject(css);
+      expect(noiseLayerCss([layer], { onText: true })).toMatchObject(css);
+    }
   });
 });
