@@ -129,7 +129,7 @@ The second is a ring that is never painted. An inner shadow is a blurred ring wh
 | `effects-matrix`, a canvas inner shadow    | 15.11 / 14.66 | 1.46 / 1.13  | 2.12 / 2.05                   |
 | `builder-roundtrip`, a canvas inner shadow | 13.62 / 15.39 | 0.49 / 2.27  | 0.73 / 1.99                   |
 
-Those numbers are this harness's compare on exports made by the system WebKit of a Mac on Safari 18.6 (2026-11-17 and 18), driven by a helper kept outside the repo. No committed fixture has a crop under a layer blur, an unblurred inner shadow under a drop shadow or a blur, or an inner shadow on a box the canvas cuts off. Those were seen in temporary fixtures, wrong before and right with the fix. A change to how a field is clipped, filtered or given effects gets that check from the `webkit18` rows for what the fixtures hold, and needs a Safari before 26 for the rest.
+Those numbers are this harness's compare on exports made by the system WebKit of a Mac on Safari 18.6 (2026-11-17 and 18), driven by a helper kept outside the repo. Two of the baselines have moved since. Shadows got tighter on 2026-12-29 and their goldens were drawn again, which put `effects-matrix` at 2.73 / 2.73 and `builder-roundtrip` at 0.64 / 1.95 in WebKit 26. No committed fixture has a crop under a layer blur, an unblurred inner shadow under a drop shadow or a blur, or an inner shadow on a box the canvas cuts off. Those were seen in temporary fixtures, wrong before and right with the fix. A change to how a field is clipped, filtered or given effects gets that check from the `webkit18` rows for what the fixtures hold, and needs a Safari before 26 for the rest.
 
 Measured on 18.6 and not handled:
 
@@ -137,6 +137,7 @@ Measured on 18.6 and not handled:
 - A flipped field's drop shadow falls on the side it would without the flip.
 - A field with opacity under 100 and a drop shadow is darker inside its box.
 - The lower lines of a multiline paragraph sit about a pixel off.
+- A turned field's drop shadow falls where it would without the turn, and is cut off where the turned one would have ended (measured 2026-12-29). The flipped field's above is cut the same way. The cut shows as a straight edge on a half turn or a flip once the offset is about half the blur, and on a quarter turn once the two are about equal. `auto-layout-clip` holds three turned fields, at 10 to 20 degrees, so its `webkit18` row shows the wrong side and not the cut.
 
 ### webkit18, a WebKit from before the change
 
@@ -164,7 +165,7 @@ Before the two fixes it read three rows 11 to 14 points worse, and the other 21 
 
 Those are the numbers of the Mac they were measured on (macOS 15.6). On CI's runner (macOS 26) `builder-roundtrip` has read 0.48 / 2.27. `effects-matrix` read 0.81 / 1.10 in two runs and its baseline in a third. The other 22 rows have read the same there as here, to two decimals.
 
-Its 24 baselines were recorded on 2026-11-18 with CJ's approval, on the commit that has both fixes. A baseline records what this engine draws, not what is right: a fixture that held one of the first three things on the list above would hold the wrong picture as its `webkit18` baseline. A new fixture needs a `webkit18` baseline like any other.
+Its 24 baselines were recorded on 2026-11-18 with CJ's approval, on the commit that has both fixes. Several fixtures got new goldens and baselines on 2026-12-29, again with CJ's approval, when shadows got tighter: `effects-matrix` is at 1.03 / 1.27 in it since. A baseline records what this engine draws, not what is right: a fixture that held one of the first three things on the list above would hold the wrong picture as its `webkit18` baseline. A new fixture needs a `webkit18` baseline like any other.
 
 It is given WebKit's recorded fonts: its page asks Google for the same stylesheets, and with WebKit's answers it drew every fixture's text as Safari 18.6 drew it from Google itself. `fonts` leaves it out, and refuses it when it is named. A request only it made would fail its row and could not be recorded this way, which would be the day to give it a recording of its own.
 
