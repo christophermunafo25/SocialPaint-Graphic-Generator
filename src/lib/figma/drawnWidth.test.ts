@@ -691,24 +691,41 @@ describe("a text that says nothing sure", () => {
     expect((await land([layer])).width()).toBe("82.25%");
   });
 
-  it("is one turned on the canvas, unless it hugs its words", async () => {
-    const onEnd = (layer: FigmaNode): FigmaNode => {
-      const { width: long, height: tall } = layer.absoluteBoundingBox!;
-      return {
-        ...layer,
-        relativeTransform: [
-          [0, -1, 0],
-          [1, 0, 0],
-        ],
-        size: { x: long, y: tall },
-        absoluteBoundingBox: { x: 100, y: 60, width: tall, height: long },
-      } as FigmaNode;
-    };
-    expect((await land([onEnd(narrowed())])).untouched).toBe(true);
+  /** A layer stood on its end. */
+  const onEnd = (layer: FigmaNode): FigmaNode => {
+    const { width: long, height: tall } = layer.absoluteBoundingBox!;
+    return {
+      ...layer,
+      relativeTransform: [
+        [0, -1, 0],
+        [1, 0, 0],
+      ],
+      size: { x: long, y: tall },
+      absoluteBoundingBox: { x: 100, y: 60, width: tall, height: long },
+    } as FigmaNode;
+  };
+  /** The same, by the frame it stands upright in. */
+  const inOne = (layer: FigmaNode): FigmaNode => {
+    const { relativeTransform, ...turned } = onEnd(layer);
+    const { x, y, width, height } = turned.absoluteBoundingBox!;
+    return frame("1:9", [x, y, width, height], [turned as FigmaNode], {
+      relativeTransform,
+      size: turned.size,
+    });
+  };
+
+  it.each([
+    ["turned on the canvas", onEnd],
+    ["in a frame that is turned", inOne],
+  ])("is one %s, unless it hugs its words", async (_, turn) => {
+    expect((await land([turn(narrowed())])).untouched).toBe(true);
     const hugging = text({ copy: HEADLINE, percent: 82.25 });
-    const { width } = await land([onEnd(hugging)]);
+    const { fields, width } = await land([turn(hugging)]);
+    expect(fields[0].rotation).toBe(90);
     const drawn = glyphs(HEADLINE, 40, parseFloat(width()!));
     expect(Math.abs(drawn - hugging.absoluteBoundingBox!.width)).toBeLessThan(1);
+    const normal = text({ copy: HEADLINE });
+    expect((await land([turn(normal)])).untouched).toBe(true);
   });
 });
 
