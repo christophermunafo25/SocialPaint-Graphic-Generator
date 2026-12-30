@@ -20,10 +20,10 @@ import {
   cornerRadiusCss,
   DEFAULT_FILL_HEX,
   FieldBoxContent,
+  GrainOverlay,
 } from "../SchemaRenderer";
 import { clipPathFor } from "@/lib/render/clip";
 import { innerShadowFrames, noiseEffects, readEffects } from "@/lib/render/effects";
-import { noiseLayerCss } from "@/lib/render/noise";
 import type { FieldEffect } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "../ErrorBoundary";
 import { PALETTE_MIME, isTypingTarget, paintOrder, type BuilderTool } from "./fieldOps";
@@ -651,7 +651,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
   // selection box, marquee and guides.
   const canvasFx = useMemo(() => readEffects(canvasEffects), [canvasEffects]);
   const canvasInner = useMemo(() => innerShadowFrames(canvasFx), [canvasFx]);
-  const canvasNoise = useMemo(() => noiseLayerCss(noiseEffects(canvasFx)), [canvasFx]);
+  const canvasNoise = useMemo(() => noiseEffects(canvasFx), [canvasFx]);
   const canvasNoiseZ = Math.max(0, ...fields.map((f) => f.zIndex ?? 0)) + 3;
   const { kit } = useBrand();
   /** THE ARTBOARD — every pointer-to-canvas conversion measures against this
@@ -2795,22 +2795,20 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             );
           })}
 
-          {canvasNoise && (
+          {canvasNoise.length > 0 && (
             // Canvas grain over every field, as the export paints it. Never
             // hit-testable. It lies lightly over a single selection's handles
             // (they ride inside the field box); the multi-selection box is above.
-            <div
+            <GrainOverlay
+              layers={canvasNoise}
+              width={canvasWidth}
+              height={canvasHeight}
               style={{
                 width: canvasWidth,
                 height: canvasHeight,
                 transform: `scale(${scale})`,
                 transformOrigin: "top left",
-                position: "absolute",
-                top: 0,
-                left: 0,
-                pointerEvents: "none",
                 zIndex: canvasNoiseZ,
-                ...canvasNoise,
               }}
             />
           )}
