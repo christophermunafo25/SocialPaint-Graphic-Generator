@@ -8,10 +8,8 @@ import {
   CopyIcon,
   DownloadIcon,
   ImageIcon,
-  PaperclipIcon,
   PenIcon,
   ShareIcon,
-  UsersIcon,
 } from "@/app/components/icons";
 import { BrandLockup } from "../components/BrandMark";
 import { DetailField } from "../components/details/DetailsPanel";
@@ -112,11 +110,7 @@ export function PublicFillView({
   // no variation to choose the form's card would stand empty.
   const hasForm = !narrow || looks.length > 1 || formFields.length > 0;
   const spans = useMemo(() => fieldSpans(formFields, memberFields), [formFields, memberFields]);
-  const steps = howItWorks({
-    fields: formFields,
-    workspaceName: head.workspace?.name ?? null,
-    hasCaption: caption !== null,
-  });
+  const steps = howItWorks({ fields: formFields, hasCaption: caption !== null });
 
   return (
     <div
@@ -135,8 +129,8 @@ export function PublicFillView({
             <h1 className="t-title-display sp-pub__title">{head.heading}</h1>
             <p className="t-body-l sp-pub__lead">
               {formFields.length > 0
-                ? "Fill in the form, then download your graphic and post it to LinkedIn."
-                : "Download your graphic, then post it to LinkedIn."}
+                ? "Fill in the form, then download your graphic."
+                : "Your graphic is ready to download."}
             </p>
           </header>
 
@@ -275,9 +269,8 @@ const STEP_ICON: Record<HowStepId, IconComponent> = {
   photo: ImageIcon,
   details: PenIcon,
   download: DownloadIcon,
-  post: ShareIcon,
-  tag: UsersIcon,
-  attach: PaperclipIcon,
+  caption: CopyIcon,
+  share: ShareIcon,
 };
 
 /** How it works: one small card per step, three across and two on a phone,
