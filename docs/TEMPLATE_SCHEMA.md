@@ -64,7 +64,11 @@ Types:
   star; a "Line" is a thin rect). Fill reuses the text pipeline (`colorHex` /
   `textGradient`); rects honor `cornerRadius`; non-rects
   render as inline SVG so gradients survive the PNG export. Always
-  `static: true` — shapes never appear in the member form.
+  `static: true` — shapes never appear in the member form. A rect's side under
+  4px can hold a fraction, and it paints: a line of 1.5 draws and exports at
+  1.5px, and the builder and a resize keep two decimals of it
+  (`src/lib/render/thinRect.ts`). The fill of a thicker one paints on whole px,
+  and so does a thin one's under grain, an inner shadow or an outline.
 
 Brand binding (the rules engine — OPTIONAL, an opt-in reuse convenience;
 admins style fields freely and directly by default):

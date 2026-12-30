@@ -62,6 +62,7 @@ import {
   type NoiseLayer,
 } from "@/lib/render/noise";
 import { roundedBoxPath } from "@/lib/render/roundedBox";
+import { drawsAsThinRect } from "@/lib/render/thinRect";
 import { readVector } from "@/lib/render/vector";
 import { clipPathFor } from "@/lib/render/clip";
 import { imageRectStyle, readImageRect } from "@/lib/render/imageRect";
@@ -393,12 +394,22 @@ function boxStyle(field: TemplateField, rect?: Rect, clip?: Rect): React.CSSProp
   // (translate(-50%,-50%) for center anchors) covers only a caller with no
   // layout, and resolves to the same painted geometry.
   const transforms: string[] = [];
+  let [left, top] = rect ? [rect.x, rect.y] : [field.x, field.y];
+  // A box is painted from the nearest whole pixel, up to half a pixel off,
+  // which would pull an icon's lines apart. A transform is never rounded, so a
+  // thin rect's box sits on a whole pixel and is moved the rest of the way.
+  if (rect && drawsAsThinRect(field, rect)) {
+    [left, top] = [Math.floor(rect.x), Math.floor(rect.y)];
+    if (rect.x !== left || rect.y !== top) {
+      transforms.push(`translate(${rect.x - left}px, ${rect.y - top}px)`);
+    }
+  }
   if (!rect && field.anchor === "center") transforms.push("translate(-50%, -50%)");
   if (field.rotation) transforms.push(`rotate(${field.rotation}deg)`);
   return {
     position: "absolute",
-    left: rect ? rect.x : field.x,
-    top: rect ? rect.y : field.y,
+    left,
+    top,
     width: rect ? rect.width : field.width,
     height: rect ? rect.height : field.height,
     transform: transforms.join(" ") || undefined,
@@ -814,6 +825,9 @@ function SvgGrainImage({
   );
 }
 
+/** No corners at all, which roundedBoxPath would take for a pill. */
+const SQUARE: CornerRadius = { tl: 0, tr: 0, br: 0, bl: 0 };
+
 /** 5-point star, unit square. */
 const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
 
@@ -827,10 +841,11 @@ const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
  * outside are an outline offset to straddle or hug the edge, which grows
  * the corner radius outward exactly as those strokes do. Browsers round both
  * down to whole pixels, so a width with a fraction is OutlinedBox's to draw,
- * and whole ones keep the pixels they have. SVG shapes: inside
- * doubles the stroke and clips it to the shape; center draws it unclipped;
- * outside doubles it and masks the shape's interior away. Center and
- * outside paint beyond the box without moving it. */
+ * and whole ones keep the pixels they have. They round a box too, so a rect
+ * that is a line, with a fraction in its thickness, is ThinRect's to draw.
+ * SVG shapes: inside doubles the stroke and clips it to the shape; center
+ * draws it unclipped; outside doubles it and masks the shape's interior away.
+ * Center and outside paint beyond the box without moving it. */
 function ShapeFieldBox({
   field,
   boxWidth = field.width,
@@ -869,13 +884,31 @@ function ShapeFieldBox({
             fill={g ?? solid}
             outline={outline}
             // No corners are square ones here, where a plate's are a pill's.
-            radius={field.cornerRadius ?? { tl: 0, tr: 0, br: 0, bl: 0 }}
+            radius={field.cornerRadius ?? SQUARE}
             width={boxWidth}
             height={boxHeight}
           >
             {inside && overlay}
           </OutlinedBox>
           {!inside && overlay}
+        </div>
+      );
+    }
+    if (drawsAsThinRect(field, { width: boxWidth, height: boxHeight })) {
+      return (
+        <div
+          style={{
+            ...contentBaseStyle(field),
+            position: "relative",
+            ...(rectFilter ? { filter: rectFilter } : {}),
+          }}
+        >
+          <ThinRect
+            fill={g ?? solid}
+            radius={field.cornerRadius ?? SQUARE}
+            width={boxWidth}
+            height={boxHeight}
+          />
         </div>
       );
     }
@@ -1326,6 +1359,38 @@ function OutlinedBox({
         {line}
       </svg>
     </>
+  );
+}
+
+/** A rect shape that is a line: a path, which keeps a thickness of 1.5px where
+ * a box's background would be rounded to 2px or 1px (thinRect).
+ *
+ * The layer sits on whole pixels with one to spare on every side, because
+ * Safari trims what a see-through or blended element paints to that layer's
+ * box, rounded. The path ends in two parts that paint nothing, one at each end
+ * of the layer: Firefox trims what a stack clips to the path's own box, which
+ * thins the line's edges, and in an export Safari rounds a gradient whose path
+ * is one plain rectangle. */
+function ThinRect({
+  fill,
+  radius,
+  width,
+  height,
+}: {
+  fill: string | TextGradient;
+  radius: CornerRadius;
+  width: number;
+  height: number;
+}) {
+  const gradId = `sp-thin-grad-${useSvgId()}`;
+  const box = { x: 1, y: 1, width, height };
+  const layer = { width: Math.ceil(width) + 2, height: Math.ceil(height) + 2 };
+  const path = `${roundedBoxPath(box, radius)}M0 0ZM${layer.width} ${layer.height}Z`;
+  return (
+    <svg style={{ position: "absolute", left: -1, top: -1, ...layer }}>
+      {typeof fill !== "string" && <BoxGradientDef id={gradId} gradient={fill} box={box} />}
+      <path d={path} fill={typeof fill === "string" ? fill : `url(#${gradId})`} />
+    </svg>
   );
 }
 
