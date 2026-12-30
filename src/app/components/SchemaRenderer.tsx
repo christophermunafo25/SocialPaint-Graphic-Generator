@@ -574,6 +574,19 @@ export function FieldBoxContent({
 /** Above any field's zIndex: canvas noise covers the whole graphic. */
 const CANVAS_NOISE_Z = 2147483000;
 
+/** How far past the text's own box a gradient or grain is painted, in font
+ * sizes. A background is only painted inside its element's box, and letters
+ * reach past theirs: tails and accents on a tight line, swashes and slanted
+ * ends at the sides. Of 749 Google families measured down to a line height
+ * of 0, the 30 the app offers and nearly every script and display one, the
+ * furthest reaches 1.5. */
+const GLYPH_PAINT_ROOM = 2;
+
+/** The size of a text's fill image in boxes of that text, centred on it. An
+ * odd number, so whole boxes lie on each side: 20 cover the room down to a
+ * line height of 0.1. Past them the image repeats, so no letter goes bare. */
+const FILL_BOXES = 41;
+
 /** An absolutely placed layer filling its parent, never hit-testable. */
 const overlayBase: React.CSSProperties = {
   position: "absolute",
@@ -1085,29 +1098,43 @@ function TextFieldBox({
   // when there is one); inner shadows don't apply to text.
   const effects = readEffects(field.effects);
   const textFilter = filterCss(effects);
-  const textNoise = noiseLayerCss(noiseEffects(effects));
+  const grain = noiseEffects(effects);
+  const textNoise = noiseLayerCss(grain, { exact: true });
   const textColor = resolveColor(style.colorKey, style.colorHex, brandKit);
-  const gradient = style.textGradient?.stops.length ? gradientCss(style.textGradient) : null;
+  const gradient = style.textGradient?.stops.length ? style.textGradient : null;
   // A gradient, grain, or both, painted as backgrounds clipped to the
   // glyphs; the grain layers over the fill, the fill is the last layer.
   let glyphFill: React.CSSProperties = {};
-  if (textNoise) {
+  if (textNoise || gradient) {
+    const fill = gradient
+      ? gradientCss(gradient, FILL_BOXES)
+      : `linear-gradient(${textColor}, ${textColor})`;
+    // At least 1px tall, or a line height of 0 would have no image.
+    const fillSize = `${FILL_BOXES * 100}% max(${FILL_BOXES * 100}%, 1px)`;
+    // Padding makes the room and the margin takes it back, so the text and
+    // all that is placed by its box stay put. Whole px, so the paint lands
+    // on the pixels it would without the room.
+    const room = Math.ceil(fontSize * GLYPH_PAINT_ROOM);
     glyphFill = {
-      backgroundImage: `${textNoise.backgroundImage}, ${
-        gradient ?? `linear-gradient(${textColor}, ${textColor})`
-      }`,
-      backgroundSize: `${textNoise.backgroundSize}, 100% 100%`,
-      imageRendering: "pixelated",
+      ...(textNoise
+        ? {
+            backgroundImage: `${textNoise.backgroundImage}, ${fill}`,
+            backgroundSize: `${textNoise.backgroundSize}, ${fillSize}`,
+            // The grain starts at the text's own corner.
+            backgroundPosition: `${grain.map(() => "0 0").join(", ")}, 50% 50%`,
+            imageRendering: "pixelated",
+          }
+        : { backgroundImage: fill, backgroundSize: fillSize, backgroundPosition: "50% 50%" }),
+      // Said for each layer: in the copy of this style the export draws,
+      // WebKit 26 gives a value the layers share to the first one only. The
+      // clip can be shared, as the copy has it under its -webkit- name too.
+      backgroundOrigin: [...grain, fill].map(() => "content-box").join(", "),
       WebkitBackgroundClip: "text",
       backgroundClip: "text",
       color: "transparent",
-    };
-  } else if (gradient) {
-    glyphFill = {
-      backgroundImage: gradient,
-      WebkitBackgroundClip: "text",
-      backgroundClip: "text",
-      color: "transparent",
+      boxSizing: "content-box",
+      padding: room,
+      margin: -room,
     };
   }
   const content = (
@@ -1122,7 +1149,6 @@ function TextFieldBox({
         fontSize,
         color: textColor,
         opacity: atFullStrength ? 1 : 0.55, // placeholder shows the real styling, dimmed
-        ...glyphFill,
         textAlign: field.align ?? "left",
         textTransform: style.uppercase ? "uppercase" : undefined,
         letterSpacing: style.letterSpacingPx ? `${style.letterSpacingPx}px` : undefined,
@@ -1131,6 +1157,7 @@ function TextFieldBox({
         wordBreak: field.type === "multiline" ? "break-word" : undefined,
         width: field.type === "multiline" ? "100%" : undefined,
         margin: 0,
+        ...glyphFill,
       }}
     >
       {text}

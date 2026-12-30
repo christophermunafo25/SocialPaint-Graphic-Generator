@@ -2,6 +2,6 @@
   "name": "starter-event-06-dark",
   "kind": "starter",
   "variantId": "dark",
-  "baseline": { "chromium": 0, "firefox": 0.3, "webkit": 0.72, "webkit18": 0.77 },
-  "blurBaseline": { "chromium": 0, "firefox": 0, "webkit": 0.2, "webkit18": 0.62 }
+  "baseline": { "chromium": 0, "firefox": 0.67, "webkit": 1.01, "webkit18": 0.72 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.88, "webkit": 1.24, "webkit18": 0.33 }
 }

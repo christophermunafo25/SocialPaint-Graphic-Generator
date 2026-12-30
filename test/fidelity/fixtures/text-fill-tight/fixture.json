@@ -1,0 +1,207 @@
+{
+  "name": "text-fill-tight",
+  "kind": "synthetic",
+  "schema": {
+    "id": "text-fill-tight",
+    "companyId": "fixture",
+    "name": "Text fills on tight lines",
+    "description": "",
+    "category": "fixture",
+    "tags": [],
+    "status": "published",
+    "canvasWidth": 1080,
+    "canvasHeight": 1280,
+    "backgroundColor": "#9AA5B5",
+    "backgroundUrl": "",
+    "captionTemplate": "",
+    "createdAt": "2026-12-29T00:00:00.000Z",
+    "updatedAt": "2026-12-29T00:00:00.000Z",
+    "fields": [
+      {
+        "id": "tf-solid",
+        "fieldKey": "solid",
+        "label": "solid, for reference",
+        "type": "text",
+        "static": true,
+        "zIndex": 1,
+        "staticValue": "Épique jogging",
+        "x": 80,
+        "y": 70,
+        "width": 920,
+        "height": 84,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 120,
+        "lineHeight": 0.7,
+        "colorHex": "#3F4A5C",
+        "verticalAlign": "top"
+      },
+      {
+        "id": "tf-linear",
+        "fieldKey": "linear",
+        "label": "linear gradient",
+        "type": "text",
+        "static": true,
+        "zIndex": 2,
+        "staticValue": "Épique jogging",
+        "x": 80,
+        "y": 235,
+        "width": 920,
+        "height": 84,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 120,
+        "lineHeight": 0.7,
+        "colorHex": "#3D7BFF",
+        "verticalAlign": "top",
+        "textGradient": {
+          "angle": 180,
+          "stops": [
+            { "position": 0, "color": "#3D7BFF" },
+            { "position": 1, "color": "#FF2E63" }
+          ]
+        }
+      },
+      {
+        "id": "tf-radial",
+        "fieldKey": "radial",
+        "label": "radial gradient, tight tracking",
+        "type": "text",
+        "static": true,
+        "zIndex": 3,
+        "staticValue": "Épique jogging",
+        "x": 80,
+        "y": 400,
+        "width": 920,
+        "height": 84,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 120,
+        "lineHeight": 0.7,
+        "colorHex": "#3D7BFF",
+        "verticalAlign": "top",
+        "letterSpacingPx": -6,
+        "textGradient": {
+          "angle": 0,
+          "kind": "radial",
+          "center": { "x": 0, "y": 0 },
+          "radius": { "x": 1, "y": 1.5 },
+          "stops": [
+            { "position": 0, "color": "#7A2EFF" },
+            { "position": 0.5, "color": "#3D7BFF" },
+            { "position": 1, "color": "#0E9F6E" }
+          ]
+        }
+      },
+      {
+        "id": "tf-grain",
+        "fieldKey": "grain",
+        "label": "grain",
+        "type": "text",
+        "static": true,
+        "zIndex": 4,
+        "staticValue": "Épique jogging",
+        "x": 80,
+        "y": 565,
+        "width": 920,
+        "height": 84,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 120,
+        "lineHeight": 0.7,
+        "colorHex": "#3D7BFF",
+        "verticalAlign": "top",
+        "effects": [{ "type": "noise", "color": "#FFFFFF99", "size": 2, "density": 1, "seed": 3 }]
+      },
+      {
+        "id": "tf-grain-gradient",
+        "fieldKey": "grain-gradient",
+        "label": "grain on a gradient, half line height",
+        "type": "text",
+        "static": true,
+        "zIndex": 5,
+        "staticValue": "Épique jogging",
+        "x": 80,
+        "y": 740,
+        "width": 920,
+        "height": 60,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 120,
+        "lineHeight": 0.5,
+        "colorHex": "#3D7BFF",
+        "verticalAlign": "top",
+        "textGradient": {
+          "angle": 90,
+          "stops": [
+            { "position": 0, "color": "#3D7BFF" },
+            { "position": 1, "color": "#FF2E63" }
+          ]
+        },
+        "effects": [
+          { "type": "noise", "color": "#FFFFFF99", "size": 3, "density": 1, "seed": 5 },
+          { "type": "noise", "color": "#082A2366", "size": 1, "density": 1, "seed": 8 }
+        ]
+      },
+      {
+        "id": "tf-multiline",
+        "fieldKey": "multiline",
+        "label": "gradient on two lines, centered",
+        "type": "multiline",
+        "static": true,
+        "zIndex": 6,
+        "staticValue": "Épique jogging\nÉpique jogging",
+        "x": 80,
+        "y": 890,
+        "width": 920,
+        "height": 168,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 120,
+        "lineHeight": 0.7,
+        "colorHex": "#3D7BFF",
+        "verticalAlign": "top",
+        "align": "center",
+        "textGradient": {
+          "angle": 33,
+          "stops": [
+            { "position": 0, "color": "#7A2EFF" },
+            { "position": 1, "color": "#FF2E63" }
+          ]
+        }
+      },
+      {
+        "id": "tf-plate",
+        "fieldKey": "plate",
+        "label": "gradient on a plate",
+        "type": "text",
+        "static": true,
+        "zIndex": 7,
+        "staticValue": "Épique jogging",
+        "x": 80,
+        "y": 1140,
+        "width": 700,
+        "height": 62,
+        "fontFamily": "Inter",
+        "fontWeight": 800,
+        "fontSizePx": 88,
+        "lineHeight": 0.7,
+        "colorHex": "#3D7BFF",
+        "verticalAlign": "top",
+        "plateColor": "#4A5568",
+        "platePaddingX": 40,
+        "platePaddingY": 36,
+        "cornerRadius": { "tl": 30, "tr": 30, "br": 30, "bl": 30 },
+        "textGradient": {
+          "angle": 90,
+          "stops": [
+            { "position": 0, "color": "#17FF7E" },
+            { "position": 1, "color": "#FFFFFF" }
+          ]
+        }
+      }
+    ]
+  },
+  "baseline": { "chromium": 0, "firefox": 3.02, "webkit": 4.05, "webkit18": 3.34 },
+  "blurBaseline": { "chromium": 0, "firefox": 5.37, "webkit": 8.35, "webkit18": 3.92 }
+}
