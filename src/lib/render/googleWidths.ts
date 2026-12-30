@@ -5,8 +5,7 @@
  *
  * A row lets the app ask for the family at an exact width (fonts.ts), and an
  * import find the width a Figma text was drawn at (figma/drawnWidth.ts). It
- * does not offer the family in the font picker: that is GOOGLE_FONTS. Every
- * range takes in semi-condensed (87.5%), which fonts.ts loads it by.
+ * does not offer the family in the font picker: that is GOOGLE_FONTS.
  *
  * Google Sans Flex has the axis and is left out on purpose. The app and Figma
  * draw it apart at its normal width already (GOOGLE_OPTICAL_SIZE), so a

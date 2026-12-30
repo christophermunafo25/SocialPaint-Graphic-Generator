@@ -51,13 +51,10 @@ function browser({ foreign = "", lost = [] }: Pick<Setup, "foreign" | "lost">) {
   const tools: WidthTools = {
     ruler: () => ({
       width(text, font) {
-        const percent = percentOf(font);
+        const [percent, size] = [percentOf(font), sizeOf(font)];
         const held = (c: string) =>
-          loaded.has(`${c}${percent}`) || c === " " || (percent === 100 && c < "\u{100}");
-        return [...text].reduce(
-          (sum, c) => sum + glyphs(c, sizeOf(font), held(c) ? percent : 130),
-          0,
-        );
+          c === " " || (percent === 100 && c < "\u{100}") || loaded.has(`${c}${percent}`);
+        return [...text].reduce((sum, c) => sum + glyphs(c, size, held(c) ? percent : 130), 0);
       },
       room: (letter, font) => room(letter, sizeOf(font)) as [number, number],
     }),
@@ -273,6 +270,19 @@ describe("the width Figma drew a text at", () => {
     expect(await drawnIn(NOTE, 742, true)).toBe("82.25%");
   });
 
+  it.each([
+    "\u{201c}We shipped it!\u{201d} she said (all of it), \u{201c}and it\u{2019}s only the start\u{2026}\u{201d}",
+    "First- and second-day tickets ($5.00 or \u{20ac}4) are 50% off for ages 12+ at 10:30\u{a0}a.m.",
+    "\u{ab}Voil\u{e0}!\u{bb} \u{bf}Qu\u{e9}? #letters \u{2022} @library \u{2013} Q&A, R&B | guest(s) and more",
+    "\u{43a}\u{43d}\u{438}\u{433}\u{430} \u{3b2}\u{3b9}\u{3b2}\u{3bb}\u{3af}\u{3bf} ".repeat(7),
+  ])("is read off lines with the letters and marks people type (%#)", async (copy) => {
+    const { width } = await land([
+      text({ copy, percent: 82.25, box: 460 }),
+      text({ id: "1:3", copy, percent: 82.25, box: 620, at: [100, 500] }),
+    ]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", "82.25%"]);
+  });
+
   it.each([0, -2])("is read off lines that break after a hyphen (%spx apart)", async (spacing) => {
     const layer = text({ copy: HYPHENS, percent: 82.25, spacing, box: 460 });
     const long = (line: string) => glyphs(line, 40, 82.25) + spacing * (line.length - 1);
@@ -383,6 +393,10 @@ describe("text at its normal width", () => {
 
   it.each([
     ["after a hyphen", HYPHENS],
+    [
+      "after one that follows a mark",
+      "Members get 20%-off tickets, 50%-off lunch and a (free)-parking pass all week",
+    ],
     ["at a slash", "Bring a book and/or a friend, by train/bus or on foot, on Friday/Saturday"],
     [
       "inside a range",
@@ -474,6 +488,56 @@ describe("texts of one face and size", () => {
     expect([width(), width("1:3")]).toEqual(["82.25%", undefined]);
   });
 
+  it("keep the normal width, unless narrowed ones would look the same", async () => {
+    let kept = 0;
+    for (let box = 380; box <= 960; box += 40) {
+      const [normal, narrow] = [100, 82.25].map(
+        (percent) => text({ copy: NOTE, percent, box }).absoluteRenderBounds!,
+      );
+      const off = Math.abs(narrow.width - normal.width);
+      const alike = narrow.height === normal.height && off <= Math.max(1, 0.005 * normal.width);
+      const { width } = await land([
+        narrowed({ copy: PARAGRAPH, box: 2000 }),
+        text({ id: "1:3", copy: NOTE, box, at: [100, 500] }),
+      ]);
+      expect([box, width(), width("1:3")]).toEqual([box, "82.25%", alike ? "82.25%" : undefined]);
+      if (!alike) kept += 1;
+    }
+    expect(kept).toBeGreaterThan(10);
+  });
+
+  it("keep it when they come out a little off there, and further off narrowed", async () => {
+    const { width } = await land([
+      narrowed(),
+      text({ id: "1:3", copy: "Read the report", percent: 101, at: [100, 500] }),
+    ]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", undefined]);
+  });
+
+  it("take the width of the longest where they fit neither", async () => {
+    const inLines = [100, 91.75, 82.25].map(
+      (percent) => broken(PARAGRAPH, 400, (line) => glyphs(line, 40, percent)).length,
+    );
+    expect(inLines).toEqual([6, 5, 4]);
+    const { width } = await land([
+      narrowed(),
+      text({ id: "1:3", copy: PARAGRAPH, percent: 91.75, box: 400, at: [100, 500] }),
+    ]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", "82.25%"]);
+  });
+
+  it("take the width of the longest where that brings them nearer their own", async () => {
+    const beside = async (percent: number) => {
+      const { width } = await land([
+        narrowed(),
+        text({ id: "1:3", copy: "Read the report", percent, at: [100, 500] }),
+      ]);
+      return [width(), width("1:3")];
+    };
+    expect(await beside(87)).toEqual(["82.25%", "82.25%"]);
+    expect(await beside(94)).toEqual(["82.25%", undefined]);
+  });
+
   it("are narrowed together where one is too short to tell", async () => {
     // Within a pixel of its drawing at either width.
     const number = text({ id: "1:3", copy: "1", percent: 82.25, box: 100, size: 12 });
@@ -501,7 +565,13 @@ describe("a text that says nothing sure", () => {
     ["is justified", mute({ copy: PARAGRAPH, align: "JUSTIFIED" })],
     ["may break at a dash", mute({ copy: `${HEADLINE}\u{2014}and what comes next` })],
     ["may break at a slash", mute({ copy: `${HEADLINE} and/or a card` })],
-    ["may break at a tab", mute({ copy: `${HEADLINE}\tand what comes next` })],
+    ["may break after a mark", mute({ copy: `${HEADLINE}?yes` })],
+    ["may break before one", mute({ copy: `${HEADLINE}, at the neighbors\u{b4} hall` })],
+    ["may break between two", mute({ copy: `${HEADLINE}, at 50%(off)` })],
+    ["may break after the hyphen it starts with", mute({ copy: `-${HEADLINE}` })],
+    ["may break after one that a number follows", mute({ copy: `${HEADLINE}, from 9-5` })],
+    ["may break before a space that holds", mute({ copy: `${HEADLINE} -\u{a0}in full` })],
+    ["may break at a tab", mute({ copy: `${HEADLINE} \t and what comes next` })],
     ["is in a script with other rules", mute({ copy: "\u{e01}\u{e32}\u{e23} ".repeat(20) })],
   ];
 
@@ -601,10 +671,11 @@ describe("a text whose field is named by something else", () => {
   });
 
   /** A joined line, Figma's way: a row of its parts, a space apart. */
-  const joined = (parts: string[], more: Partial<Drawn> = {}) => {
+  const joined = (parts: string[], more: Partial<Drawn> = {}, percents: number[] = []) => {
     let x = 100;
     const layers = parts.map((copy, i) => {
-      const layer = text({ id: `2:${i}`, copy, percent: 82.25, ...more, at: [x, 100] });
+      const percent = percents[i] ?? 82.25;
+      const layer = text({ id: `2:${i}`, copy, percent, ...more, at: [x, 100] });
       x += layer.absoluteBoundingBox!.width + (parts[i + 1] === "," ? 0 : 9);
       return layer;
     });
@@ -627,6 +698,22 @@ describe("a text whose field is named by something else", () => {
     expect(fields).toHaveLength(1);
     expect(fields[0].entries).toHaveLength(2);
     expect(parseFloat(fields[0].fontStretch!)).toBeCloseTo(82.25, 0);
+  });
+
+  it("is as wide as all the parts of a joined line say, not the shortest", async () => {
+    const long = text({ copy: PARAGRAPH, percent: 82.25, at: [100, 300] });
+    const parts = ["Head of community programs", "NY", "NJ"];
+    const landed = async (percents: number[]) => {
+      const { fields } = await land([long, joined(parts, {}, percents)]);
+      return fields.map((f) => [f.entries?.length, f.fontStretch]);
+    };
+    const normal = [
+      [undefined, "82.25%"],
+      [3, undefined],
+    ];
+    expect(await landed([100, 100, 100])).toEqual(normal);
+    expect(await landed([100, 82.25, 82.25])).toEqual(normal);
+    expect(await landed([82.25, 100, 100])).toEqual([normal[0], [3, "82.25%"]]);
   });
 
   it("leaves out a part too long to have come over whole", async () => {

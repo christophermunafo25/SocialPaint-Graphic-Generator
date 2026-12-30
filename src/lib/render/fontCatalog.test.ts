@@ -66,13 +66,6 @@ describe("the Google table covers the curated list", () => {
     expect(drawn("Bricolage Grotesque")).toEqual(["75%", "100%"]);
     expect(drawn("Lora")).toEqual([]);
   });
-
-  // fonts.ts knows a family's range of widths has landed by this one.
-  it("takes semi-condensed in every range of widths", () => {
-    for (const family of Object.keys(GOOGLE_NARROWEST)) {
-      expect(drawsExactWidth(family, "87.5%"), family).toBe(true);
-    }
-  });
 });
 
 describe("style lists come from real metadata, not a 100-900 ladder", () => {

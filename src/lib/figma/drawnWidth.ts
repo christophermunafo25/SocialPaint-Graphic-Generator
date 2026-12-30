@@ -13,9 +13,10 @@
 // print so.
 //
 // A text that says nothing sure goes by the others of its face and size, and
-// stays at the normal width when there are none. An import without narrowed
-// text lands exactly as it arrived: text at its normal width comes out within
-// SAME of its drawing, or the search ends at normal.
+// stays at the normal width when there are none. So does one their width would
+// take further from its drawing. An import without narrowed text lands exactly
+// as it arrived: text at its normal width comes out within SAME of its
+// drawing, or the search ends at normal.
 
 import type { BrandAsset, BrandKit, TemplateField } from "../types";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
@@ -173,12 +174,36 @@ function textsByLayer(root: DrawnLayer): Map<string, Array<DrawnText | null>> {
  * justified one fills it at any width of the font, so its ink says nothing. */
 const STANDS_AT: Partial<Record<string, number>> = { left: 0, center: 0.5, right: 1 };
 
-/** Whether a text's lines break where linesOf breaks them: at a space, or
- * after a hyphen before a letter. Around other marks Figma and a browser
- * needn't agree, and other scripts have rules of their own. */
-const breaksPlainly = (text: string): boolean =>
-  /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}]*$/u.test(text) &&
-  !/\S(?:-(?!\p{L})|[\u{2010}-\u{2015}/!?|}\u{2026}\u{ad}\u{200b}])\S|[^\S \n\u{a0}]/u.test(text);
+/** Which characters hold to each other, so that no line breaks between them in
+ * Chromium, Firefox or Safari (every pair was tried, 2026-12-30): letters and
+ * digits to one another and to a JOINING mark on either side, an OPENING mark
+ * to whatever follows it, and anything but a hyphen to a CLOSING mark. */
+const LETTER = "\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\d\u{a0}";
+const OPENING = "'(\\[\u{a1}\u{ab}\u{bf}\u{2018}\u{201c}\u{201e}\u{2039}";
+const CLOSING = "'\".,:;!?)\\]\u{bb}\u{2019}\u{201d}\u{2026}\u{203a}";
+const JOINING =
+  '"-,.:->@\\[-`{~\u{a1}-\u{ac}\u{ae}-\u{b3}\u{b5}-\u{bf}\u{d7}\u{f7}' +
+  "\u{2018}-\u{201c}\u{201e}\u{2020}-\u{2022}\u{2030}-\u{2034}\u{2039}\u{203a}" +
+  "\u{20a0}-\u{20bf}\u{2122}\u{2190}-\u{2199}\u{2212}";
+
+/** Where else a line might break without a space, and Figma and a browser
+ * needn't agree. A hyphen inside a word is no such place: linesOf breaks after
+ * it, as they both do. */
+const MAY_BREAK = new RegExp(
+  [
+    // At a tab, or any space but the plain one and the one that holds.
+    `[^\\S \\n\u{a0}]`,
+    // Between two marks.
+    `[^${OPENING}${LETTER} \\n][^${CLOSING}${LETTER} \\n]`,
+    // Before a mark, and after one.
+    `[${LETTER}][^${JOINING}${CLOSING}${LETTER} \\n\\-]`,
+    `[^${JOINING}${LETTER} \\n\\-][${LETTER}]`,
+    // After a hyphen that isn't inside a word.
+    `-[^\\p{L} \\n]`,
+    `(?:^|[^\\p{L}\\d])-\\p{L}`,
+  ].join("|"),
+  "u",
+);
 
 /** Some words, and how wide Figma drew them. */
 interface Sample {
@@ -214,7 +239,7 @@ function sampleOf(
   const text = style.uppercase ? copy.toUpperCase() : copy;
   if (drawn.hugs) return [{ fieldId, text, width: drawn.width }];
   const align = STANDS_AT[drawn.align ?? aligned];
-  if (!drawn.ink?.width || align === undefined || !breaksPlainly(text)) return [];
+  if (!drawn.ink?.width || align === undefined || MAY_BREAK.test(text)) return [];
   // The first line's ink stands about 0.8 of the size tall, and every other
   // line adds a line height.
   const lineHeight = (style.lineHeight ?? DEFAULT_LINE_HEIGHT) * size;
@@ -402,11 +427,10 @@ function trial(setting: Setting, ruler: Ruler) {
     return Math.min(0, (reach + (ink ? 0 : 1)) / width - 1);
   };
 
-  /** Whether a text comes out as Figma drew it, to within a share of it or
-   * 1px. */
-  const asDrawn = (sample: Sample, percent: number, within: number): boolean => {
+  /** Whether a text comes out as Figma drew it, to within SAME of it or 1px. */
+  const asDrawn = (sample: Sample, percent: number): boolean => {
     const off = Math.abs(miss(sample, percent));
-    return off <= within || off * sample.width <= 1;
+    return off <= SAME || off * sample.width <= 1;
   };
 
   /** How much of what was drawn a rule accounts for. Every text speaks with
@@ -425,14 +449,15 @@ function trial(setting: Setting, ruler: Ruler) {
       return (sample.ink.full && more > 0) || (sample.ink.filled && more === 0);
     },
     /** Whether most of it comes out as drawn at the normal width. */
-    normal: (): boolean => share((sample) => (asDrawn(sample, 100, SAME) ? 1 : 0)) >= 0.5,
-    /** Whether one text keeps the normal width beside others at this one: it
-     * comes out as drawn there, and not here. */
+    normal: (): boolean => share((sample) => (asDrawn(sample, 100) ? 1 : 0)) >= 0.5,
+    /** Whether one text keeps the normal width beside others at this one:
+     * narrowing it would take it further from its drawing. One that comes out
+     * as drawn here too goes by the others. */
     keeps(id: string, percent: number): boolean {
       const own = samples.filter(({ fieldId }) => fieldId === id);
-      return (
-        own.length > 0 && own.every((s) => asDrawn(s, 100, SAME) && !asDrawn(s, percent, CLOSE))
-      );
+      const off = (at: number) =>
+        own.reduce((sum, sample) => sum + Math.abs(miss(sample, at)) * sample.width, 0);
+      return !own.every((sample) => asDrawn(sample, percent)) && off(100) < off(percent);
     },
     /** The width that draws most of it as Figma did. Null when that is the
      * normal one, or when none does. */
