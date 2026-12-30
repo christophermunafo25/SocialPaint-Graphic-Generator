@@ -32,14 +32,14 @@ export interface VectorArtwork {
 const MAX_TOTAL_CHARS = 500_000;
 const MAX_PATHS = 500;
 
-type Matrix = [number, number, number, number, number, number]; // a b c d e f
-const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+export type Matrix = [number, number, number, number, number, number]; // a b c d e f
+export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 /** Figma's relativeTransform rows [a, c, e] / [b, d, f] as a matrix. */
-const matrixOf = (m: number[][] | undefined): Matrix =>
+export const matrixOf = (m: number[][] | undefined): Matrix =>
   m ? [m[0][0], m[1][0], m[0][1], m[1][1], m[0][2], m[1][2]] : IDENTITY;
 
-const multiply = (p: Matrix, q: Matrix): Matrix => [
+export const multiply = (p: Matrix, q: Matrix): Matrix => [
   p[0] * q[0] + p[2] * q[1],
   p[1] * q[0] + p[3] * q[1],
   p[0] * q[2] + p[2] * q[3],

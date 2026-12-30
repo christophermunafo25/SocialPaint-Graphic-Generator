@@ -6,7 +6,15 @@
 // that common shape; the auto-build engine consumes it without knowing which
 // source produced it.
 
-import { cornersOf, vectorOf, type ImportedVector } from "./figmaVector.ts";
+import {
+  cornersOf,
+  IDENTITY,
+  matrixOf,
+  multiply,
+  vectorOf,
+  type ImportedVector,
+  type Matrix,
+} from "./figmaVector.ts";
 import type { JoinedEntry } from "./joinedLine.ts";
 
 export interface FigmaPaint {
@@ -22,6 +30,9 @@ export interface FigmaPaint {
   imageRef?: string;
   scaleMode?: string;
   imageTransform?: number[][];
+  /** How far an image is turned in its box, and Figma's changes to its colors. */
+  rotation?: number;
+  filters?: Record<string, number>;
   blendMode?: string;
 }
 
@@ -45,7 +56,8 @@ export interface FigmaNode extends SizeLimits {
   rectangleCornerRadii?: number[];
   effects?: FigmaEffect[];
   absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
-  /** 2×3 affine relative to the parent — the ONLY place rotation lives.
+  /** 2×3 affine relative to the parent — the ONLY place rotation lives, so a
+   * layer in a turned frame reads as upright here (aroundChildren).
    * Present when the tree is fetched with geometry=paths. */
   relativeTransform?: number[][];
   /** The node's true (unrotated) size. absoluteBoundingBox on a rotated
@@ -206,14 +218,25 @@ const visibleEffects = (node: { effects?: FigmaEffect[] }): FigmaEffect[] =>
 export const effectsRepresentable = (node: { effects?: FigmaEffect[] }): boolean =>
   visibleEffects(node).every((e) => CARRIED_EFFECTS.has(e.type));
 
+/** A shadow's offset on an element `turn` degrees round. Figma drops a shadow
+ * the same way on the page however its layer is turned, and the renderer turns
+ * it along with the element, so here it is turned back. */
+function shadowOffset(e: FigmaEffect, turn = 0): { x: number; y: number } {
+  const { x, y } = { x: e.offset?.x ?? 0, y: e.offset?.y ?? 0 };
+  if (!turn) return { x, y };
+  const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+  return { x: px(x * cos + y * sin) || 0, y: px(y * cos - x * sin) || 0 }; // never -0
+}
+
 /** The node's visible effects as field effects, in Figma's order, or
  * undefined when it has none. Effects that paint nothing (zero alpha, zero
  * radius) are dropped. `innerShadow` is false for fields whose renderer
- * ignores inner shadows (text, non-rect shapes), and those are said once. */
+ * ignores inner shadows (text, non-rect shapes), and those are said once.
+ * `turn` is how far the element that gets them is turned. */
 export function effectsOf(
   node: { effects?: FigmaEffect[] },
   warn: (issue: string, severity?: "info" | "degraded") => void,
-  opts: { innerShadow: boolean } = { innerShadow: true },
+  opts: { innerShadow?: boolean; turn?: number } = {},
 ): ImportedEffect[] | undefined {
   const out: ImportedEffect[] = [];
   let droppedInner = false;
@@ -225,14 +248,13 @@ export function effectsOf(
     const alpha = e.color?.a ?? 1;
     if (e.type === "DROP_SHADOW" || e.type === "INNER_SHADOW") {
       if (!e.color || alpha <= 0) continue;
-      if (e.type === "INNER_SHADOW" && !opts.innerShadow) {
+      if (e.type === "INNER_SHADOW" && opts.innerShadow === false) {
         droppedInner = true;
         continue;
       }
       out.push({
         type: e.type === "DROP_SHADOW" ? "dropShadow" : "innerShadow",
-        x: e.offset?.x ?? 0,
-        y: e.offset?.y ?? 0,
+        ...shadowOffset(e, opts.turn),
         blur: e.radius ?? 0,
         ...(e.spread ? { spread: e.spread } : {}),
         color: toHexAlpha(e.color),
@@ -410,24 +432,60 @@ export function cornerRadiusOf(node: {
 export const opacityOf = (node: FigmaNode): number | undefined =>
   node.opacity !== undefined && node.opacity < 1 ? Math.round(node.opacity * 100) : undefined;
 
+/** Whether a transform mirrors: a mirror flips the sign of the determinant. */
+const flips = ([a, b, c, d]: Matrix): boolean => a * d - c * b < 0;
+
+/** Mirrored by itself. */
+export const mirrored = ({ relativeTransform: m }: { relativeTransform?: number[][] }): boolean =>
+  !!m && flips(matrixOf(m));
+
+/** The turn in a transform's first column, in degrees, or undefined when there
+ * is none.
+ *
+ * Figma's matrix encodes its CCW-positive rotation (their own formula is
+ * atan2(-m10, m00)); TemplateField.rotation is CSS/canvas CW-positive (the
+ * Canva path already lands CW degrees), so the sign flips here: for a node
+ * Figma shows tilted A° counter-clockwise, m10 = -sin(A) and this yields
+ * -A — which CSS rotate() renders as A° counter-clockwise. Verified against
+ * both conventions; do not "simplify" the sign away. */
+function degreesOf(a: number, b: number): number | undefined {
+  const rotation = Math.atan2(b, a) * (180 / Math.PI);
+  return Math.abs(rotation) < 0.01 ? undefined : Math.round(rotation * 100) / 100;
+}
+
+/** What turns and flips the layers in a node: its own transform on top of
+ * what is `around` it. The API gives a layer's transform relative to the node
+ * that holds it, a group included, though Figma's plugin docs skip groups. */
+export const aroundChildren = (
+  node: { relativeTransform?: number[][] },
+  around: Matrix = IDENTITY,
+): Matrix => multiply(around, matrixOf(node.relativeTransform));
+
+/** Whether a transform leaves a layer as it is, neither turned nor flipped. */
+export const isUpright = ([a, b, c, d]: Matrix): boolean =>
+  degreesOf(a, b) === undefined && degreesOf(d, -c) === undefined;
+
+/** How far a transform turns a layer on the canvas, or undefined when it
+ * doesn't. Nothing lands mirrored, and a mirrored layer reads as turned one
+ * way or half round from that. The reading nearer upright keeps its words the
+ * right way up. */
+export function turnOf(m: Matrix): number | undefined {
+  const [a, b] = m;
+  return flips(m) && a < -1e-6 ? degreesOf(-a, -b) : degreesOf(a, b);
+}
+
 /** Rotation (degrees, renderer convention) and true unrotated size, read
- * from the relativeTransform the REST API exposes with geometry=paths.
+ * from the relativeTransform the REST API exposes with geometry=paths, and
+ * from what is `around` the layer when that is turned or flipped.
  * absoluteBoundingBox on a rotated node is the axis-aligned bounding box —
  * the wrong box — so rotated placement must come from here. */
-export function transformOf(node: {
-  relativeTransform?: number[][];
-  size?: { x: number; y: number };
-}): { rotation: number | undefined; size: { x: number; y: number } | undefined } {
-  const m = node.relativeTransform;
-  // Figma's matrix encodes its CCW-positive rotation (their own formula is
-  // atan2(-m10, m00)); TemplateField.rotation is CSS/canvas CW-positive (the
-  // Canva path already lands CW degrees), so the sign flips here: for a node
-  // Figma shows tilted A° counter-clockwise, m10 = -sin(A) and this yields
-  // -A — which CSS rotate() renders as A° counter-clockwise. Verified against
-  // both conventions; do not "simplify" the sign away.
-  const rotation = m ? Math.atan2(m[1][0], m[0][0]) * (180 / Math.PI) : 0;
+export function transformOf(
+  node: { relativeTransform?: number[][]; size?: { x: number; y: number } },
+  around: Matrix = IDENTITY,
+): { rotation: number | undefined; size: { x: number; y: number } | undefined } {
+  const [a, b] = matrixOf(node.relativeTransform);
   return {
-    rotation: Math.abs(rotation) < 0.01 ? undefined : Math.round(rotation * 100) / 100,
+    rotation: isUpright(around) ? degreesOf(a, b) : turnOf(aroundChildren(node, around)),
     size: node.size,
   };
 }
@@ -455,10 +513,6 @@ export function isRasterLeaf(node: {
   return false;
 }
 
-/** Mirrored: a mirror flips the sign of the transform's determinant. */
-export const mirrored = ({ relativeTransform: m }: { relativeTransform?: number[][] }): boolean =>
-  !!m && m[0][0] * m[1][1] - m[0][1] * m[1][0] < 0;
-
 /** How many lines a text layer holds, and how tall they stand in whole line
  * boxes, even where Figma trims the layer to its capitals. */
 export interface TextLines {
@@ -483,6 +537,25 @@ const lineHeightOf = (style: NonNullable<PredicateNode["style"]>): number | unde
       ? style.lineHeightPercentFontSize / 100
       : undefined;
 
+/** Turned on the canvas, by itself or with a frame around it, which only shows
+ * in a bounding box larger than the layer. */
+function turnedOnCanvas(node: PredicateNode): boolean {
+  const { rotation, size } = transformOf(node);
+  const box = node.absoluteBoundingBox;
+  const grown =
+    !!size && !!box && Math.max(Math.abs(size.x - box.width), Math.abs(size.y - box.height)) > 1;
+  return rotation !== undefined || grown;
+}
+
+/** How wide and tall a layer is itself. A turned one's bounding box is the
+ * axis-aligned one and lies about both, so its true size counts there. */
+function ownSize(node: PredicateNode): { width: number; height: number } {
+  const { width = 0, height = 0 } = node.absoluteBoundingBox ?? {};
+  return node.size && turnedOnCanvas(node)
+    ? { width: node.size.x, height: node.size.y }
+    : { width, height };
+}
+
 function linesOf(node: PredicateNode): TextLines {
   const style = node.style ?? {};
   const fontSize = style.fontSize ?? 16;
@@ -491,11 +564,7 @@ function linesOf(node: PredicateNode): TextLines {
     (style.lineHeightPercentFontSize
       ? (style.lineHeightPercentFontSize / 100) * fontSize
       : fontSize * 1.2);
-  // Rotated nodes: the bounding box is the axis-aligned one and lies about
-  // the height, so the true unrotated size counts there.
-  const { rotation, size } = transformOf(node);
-  const contentHeight =
-    rotation !== undefined && size ? size.y : (node.absoluteBoundingBox?.height ?? 0);
+  const contentHeight = ownSize(node).height;
   // A cap-trimmed box is (lines - 1) line heights plus one cap height.
   const count = Math.max(
     1,
@@ -544,7 +613,7 @@ function linesDiffer(text: PredicateNode, count: number, breaks: number): boolea
   if (breaks > 1 && (style.paragraphSpacing ?? 0) > 0) return true;
   // A layer at its smallest can be larger than its words, and one at its
   // tallest may have cut some off.
-  const { width = 0, height = 0 } = text.absoluteBoundingBox ?? {};
+  const { width, height } = ownSize(text);
   const at = (side: number, limit?: number) => limit !== undefined && Math.abs(side - limit) < 1;
   const hugs = style.textAutoResize === "WIDTH_AND_HEIGHT";
   if (hugs && at(width, text.minWidth)) return true;
@@ -749,14 +818,15 @@ function plateInset(gap: number, oneLine: boolean, boxWidth: number, layerWidth:
   return inset % 1 && short > 0 && short < 0.01 ? px(inset - 0.01) : inset;
 }
 
-/** Turned on the canvas, by itself or with a frame around it, which only shows
- * in a bounding box larger than the layer. */
-function turnedOnCanvas(node: PredicateNode): boolean {
-  const { rotation, size } = transformOf(node);
-  const box = node.absoluteBoundingBox;
-  const grown =
-    !!size && !!box && Math.max(Math.abs(size.x - box.width), Math.abs(size.y - box.height)) > 1;
-  return rotation !== undefined || grown;
+type Box = NonNullable<PredicateNode["absoluteBoundingBox"]>;
+
+/** A layer's box in the node that holds it, from before anything turns them.
+ * Undefined for a layer turned or flipped in there, and for one whose place
+ * the tree doesn't give. */
+function boxInParent(node: PredicateNode): Box | undefined {
+  const { relativeTransform: m, size } = node;
+  if (!m || !size || !isUpright(matrixOf(m))) return undefined;
+  return { x: m[0][2], y: m[1][2], width: size.x, height: size.y };
 }
 
 /** Whether a filled box is a pill: it hugs its words, or a plate comes out at
@@ -766,9 +836,9 @@ function turnedOnCanvas(node: PredicateNode): boolean {
  * to break inside those gaps where they broke in Figma. Either way the plate
  * is as tall as its lines and the room their layer leaves in the box. */
 function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
-  // Text that lands on its own takes neither its box's turn nor its opacity,
-  // so a turned box and a faded one stay whole at whatever size.
-  if (turnedOnCanvas(node) || (node.opacity ?? 1) < 1) return true;
+  // Text that lands on its own doesn't take its box's opacity, so a faded box
+  // stays whole at whatever size.
+  if ((node.opacity ?? 1) < 1) return true;
   // Nothing says how its lines stand, as in an import from when every filled
   // box was a pill.
   const lines = textLines(text);
@@ -776,9 +846,13 @@ function plateKeepsSize(node: PredicateNode, text: PredicateNode): boolean {
   // A plate can't turn its words, so turned ones land on their own. Mirrored
   // ones read as turned half round, and would land upside down.
   if (transformOf(text).rotation !== undefined) return mirrored(text);
-  const box = node.absoluteBoundingBox;
-  const inner = text.absoluteBoundingBox;
-  if (!box || !inner) return false;
+  // On the canvas a turned box and its text only have the boxes round them, so
+  // those are measured where the text sits in its box. With no such place in
+  // the tree, the box stays whole.
+  const turned = turnedOnCanvas(node);
+  const box = turned ? { x: 0, y: 0, ...ownSize(node) } : node.absoluteBoundingBox;
+  const inner = turned ? boxInParent(text) : text.absoluteBoundingBox;
+  if (!box || !inner) return turned;
   const near = (a: number, b: number) => Math.abs(a - b) <= 2;
   const oneLine = lines.count === 1;
   // A layer says how long its line is only when it hugs it, and how many
@@ -1007,29 +1081,55 @@ interface Placement {
   anchor?: "topLeft" | "center";
 }
 
-/** Field placement from the node's geometry. Unrotated nodes keep the exact
- * behavior that shipped (rounded AABB, top-left anchored). A rotated node
- * lands center-anchored at the AABB center with its TRUE size — the AABB is
- * the axis-aligned box around the rotated artwork, wrong on both counts. */
-function placementOf(node: FigmaNode, frame: { x: number; y: number }): Placement | null {
-  const box = node.absoluteBoundingBox;
+/** A box on the canvas as a field's place. */
+const boxIn = (box: Box, frame: { x: number; y: number }): Placement => ({
+  x: px(box.x - frame.x),
+  y: px(box.y - frame.y),
+  width: px(box.width),
+  height: px(box.height),
+});
+
+/** Field placement from the node's geometry and how far it is turned on the
+ * canvas. Unrotated nodes keep the exact behavior that shipped (rounded AABB,
+ * top-left anchored). A rotated node lands center-anchored at the AABB center
+ * with its TRUE size — the AABB is the axis-aligned box around the rotated
+ * artwork, wrong on both counts. */
+function placementOf(
+  node: FigmaNode,
+  frame: { x: number; y: number },
+  rotation: number | undefined,
+): Placement | null {
+  const { absoluteBoundingBox: box, size } = node;
   if (!box) return null;
-  const { rotation, size } = transformOf(node);
-  if (rotation !== undefined && size) {
-    return {
-      x: px(box.x - frame.x + box.width / 2),
-      y: px(box.y - frame.y + box.height / 2),
-      width: px(size.x),
-      height: px(size.y),
-      rotation,
-      anchor: "center",
-    };
-  }
+  if (rotation === undefined || !size) return boxIn(box, frame);
   return {
-    x: px(box.x - frame.x),
-    y: px(box.y - frame.y),
-    width: px(box.width),
-    height: px(box.height),
+    x: px(box.x - frame.x + box.width / 2),
+    y: px(box.y - frame.y + box.height / 2),
+    width: px(size.x),
+    height: px(size.y),
+    rotation,
+    anchor: "center",
+  };
+}
+
+/** A layer as Figma's own picture of it, for one in a turned frame that can't
+ * be turned as an element. The picture has the turn in its pixels already,
+ * with any flip, fade, rounded corners and effects, and it is as large as what
+ * the layer paints. */
+function pictureOf(
+  node: FigmaNode,
+  frame: { x: number; y: number },
+  taken: Set<string>,
+): SuggestedField {
+  return {
+    id: crypto.randomUUID(),
+    label: node.name,
+    fieldKey: slug(node.name, taken),
+    type: "image",
+    sourceNodeId: node.id,
+    ...boxIn(node.absoluteRenderBounds ?? node.absoluteBoundingBox!, frame),
+    objectFit: "cover",
+    static: true,
   };
 }
 
@@ -1065,24 +1165,6 @@ function pillOpacity(
   };
 }
 
-/** A layer inside a turned container, with the box it has before the turn:
- * its true size round the same middle. absoluteBoundingBox is the box of the
- * turned layer. */
-function straightened(node: FigmaNode): FigmaNode {
-  const box = node.absoluteBoundingBox;
-  if (!box || !node.size) return node;
-  const { x: width, y: height } = node.size;
-  return {
-    ...node,
-    absoluteBoundingBox: {
-      x: box.x + (box.width - width) / 2,
-      y: box.y + (box.height - height) / 2,
-      width,
-      height,
-    },
-  };
-}
-
 /** Which shape primitive a node maps to, or undefined when the renderer has
  * no matching primitive (leave it in the plate — the node render is exact).
  * A polygon or a star is polygonOf's to answer. */
@@ -1115,20 +1197,19 @@ const STAR_CUT = 0.382;
  * other, a rounded one included: Figma's own render of it is exact.
  *
  * Both shapes look the same from either side, so a flipped one needs no flip:
- * it is turned to where its tip points. */
+ * it is turned to where its tip points, by `onCanvas`, everything that turns
+ * and flips the layer. */
 function polygonOf(
   node: FigmaNode,
   frame: { x: number; y: number },
+  onCanvas: Matrix,
 ): { shape: "triangle" | "star"; place: Placement } | undefined {
   const layer = node.absoluteBoundingBox;
   if (!layer || (node.type !== "REGULAR_POLYGON" && node.type !== "STAR")) return undefined;
   const corners = cornersOf(node);
   if (!corners) return undefined;
   const size = node.size ?? { x: layer.width, y: layer.height };
-  const [[a, c], [b, d]] = node.relativeTransform ?? [
-    [1, 0],
-    [0, 1],
-  ];
+  const [, , c, d] = onCanvas;
   const gradient = visibleFills(node).some((f) => f.type !== "SOLID");
 
   // The star has the margins Figma leaves around one, so its box is the
@@ -1140,7 +1221,7 @@ function polygonOf(
     const cut = Math.min(...reach) / Math.max(...reach);
     if (corners.length !== 10 || Math.abs(cut - STAR_CUT) > 0.01) return undefined;
     // A gradient would have to flip.
-    if (gradient && a * d - b * c < 0) return undefined;
+    if (gradient && flips(onCanvas)) return undefined;
   } else {
     // A gradient runs over the layer's box, more than the triangle's own.
     if (corners.length !== 3 || gradient) return undefined;
@@ -1216,15 +1297,18 @@ function textCaseContent(
 /** The photo a mask group shows, when one image layer explains it: the
  * topmost image covers the whole mask, opaque, unrotated and plain, so
  * every layer under it is hidden. Its image ref and its image's rect inside
- * the mask's box; undefined otherwise (the group render stays). */
+ * the mask's box; undefined otherwise (the group render stays). In a `turned`
+ * group the two are compared where they sit in the group, because on the
+ * canvas each only has the box round it. */
 function maskedPhotoOf(
   mask: FigmaNode,
   layers: FigmaNode[],
+  turned: boolean,
 ): { imageRef: string; rect: ImportedRect } | undefined {
   const top = layers[layers.length - 1];
-  const m = mask.absoluteBoundingBox;
-  const b = top?.absoluteBoundingBox;
-  if (!top || !m || !b || m.width <= 0 || m.height <= 0) return undefined;
+  if (!top) return undefined;
+  const [m, b] = [mask, top].map((n) => (turned ? boxInParent(n) : n.absoluteBoundingBox));
+  if (!m || !b || m.width <= 0 || m.height <= 0) return undefined;
   if (transformOf(top).rotation !== undefined || transformOf(mask).rotation !== undefined) {
     return undefined;
   }
@@ -1262,6 +1346,8 @@ function maskedPhotoOf(
   };
 }
 
+/** Make a node and what it holds into elements. `around` is everything that
+ * turns and flips the node from outside, up to the page. */
 export function walk(
   node: FigmaNode,
   frame: { x: number; y: number; width: number; height: number },
@@ -1269,6 +1355,7 @@ export function walk(
   warnings: ImportWarning[],
   taken: Set<string>,
   seenIds: Set<string>,
+  around: Matrix = IDENTITY,
 ): void {
   if (node.visible === false) return;
   const warn = (issue: string, severity: "info" | "degraded" = "degraded") =>
@@ -1278,7 +1365,16 @@ export function walk(
     return;
   }
   seenIds.add(node.id);
-  const place = placementOf(node, frame);
+  const { rotation } = transformOf(node, around);
+  const place = placementOf(node, frame, rotation);
+  const inside = aroundChildren(node, around);
+  const descend = () => {
+    for (const child of node.children ?? []) {
+      walk(child, frame, out, warnings, taken, seenIds, inside);
+    }
+  };
+  // How far the layer is turned, when a frame around it has a part in that.
+  const turn = isUpright(around) ? undefined : rotation;
 
   if (place && node.type === "TEXT") {
     const style = node.style ?? {};
@@ -1286,10 +1382,13 @@ export function walk(
     // The renderer places whole line boxes, so a cap-trimmed box grows back
     // to its lines: the trim is split evenly above the cap and below the
     // baseline (exact for faces whose ascent above the cap height equals
-    // their descent, close for the rest). Rotated text keeps its box.
-    if (style.leadingTrim === "CAP_HEIGHT" && place.rotation === undefined) {
+    // their descent, close for the rest). Text turned by itself keeps its box.
+    if (
+      style.leadingTrim === "CAP_HEIGHT" &&
+      (place.rotation === undefined || turn !== undefined)
+    ) {
       const trim = Math.max(0, lines.height - place.height);
-      place.y = px(place.y - trim / 2);
+      if (place.anchor !== "center") place.y = px(place.y - trim / 2);
       place.height = px(lines.height);
     }
     const isMultiline = (node.characters ?? "").includes("\n") || lines.count >= 2;
@@ -1343,7 +1442,7 @@ export function walk(
       // colorHex carries no alpha, so a translucent ink folds its alpha (and
       // the paint's opacity) into the element opacity alongside the node's.
       opacity: fill?.type === "SOLID" ? foldedOpacity(node, fill) : opacityOf(node),
-      effects: effectsOf(node, warn, { innerShadow: false }),
+      effects: effectsOf(node, warn, { innerShadow: false, turn }),
       static: true,
       staticValue: content,
     });
@@ -1370,7 +1469,24 @@ export function walk(
     // into its pixels (it would paint twice) and its crop can't follow a
     // member's replacement. Otherwise the render stays, effects included.
     const crop = plainFill ? cropRectOf(imageFill) : undefined;
-    const effects = plainFill ? effectsOf(node, warn) : undefined;
+    const descends = liftDescends(node);
+    // A render of a layer in a turned frame has the turn in its pixels, so
+    // only the bare fill can turn as an element. Where the fill isn't all
+    // there is to the photo, or Figma mirrors it, the render stands as it is.
+    if (turn !== undefined && !descends) {
+      const asDrawn =
+        plainFill &&
+        crop !== null &&
+        !!imageFill.imageRef &&
+        !imageFill.rotation &&
+        !Object.values(imageFill.filters ?? {}).some(Boolean) &&
+        !flips(inside);
+      if (!asDrawn) {
+        out.push(pictureOf(node, frame, taken));
+        return;
+      }
+    }
+    const effects = plainFill ? effectsOf(node, warn, { turn }) : undefined;
     const field: SuggestedField = {
       id: crypto.randomUUID(),
       label: node.name,
@@ -1386,7 +1502,7 @@ export function walk(
     };
     out.push(field);
     if (crop) field.imageRect = crop;
-    if ((effects || crop) && !liftDescends(node)) {
+    if ((effects || crop || turn !== undefined) && !descends) {
       field.fillImageRef = visibleFills(node).find(
         (f) => f.type === "IMAGE" && f.imageRef,
       )?.imageRef;
@@ -1398,7 +1514,7 @@ export function walk(
     // a node render would include the lifted children twice. liftDescends is
     // the shared predicate: decompose skips an excluded container's children
     // exactly when this walk baked them.
-    if (liftDescends(node)) {
+    if (descends) {
       // The ref-bearing fill, which may not be the first image fill —
       // liftDescends guarantees one exists.
       field.fillImageRef = visibleFills(node).find(
@@ -1411,12 +1527,12 @@ export function walk(
       else if (fillCrop === null) {
         warn("the image's crop is approximated as a centered cover fit.", "info");
       }
-      for (const child of node.children ?? []) walk(child, frame, out, warnings, taken, seenIds);
+      descend();
     }
     return;
   }
 
-  const polygon = polygonOf(node, frame);
+  const polygon = polygonOf(node, frame, inside);
   const shape = polygon?.shape ?? shapeKindOf(node);
   if (place && shape && !imageFill && effectsRepresentable(node)) {
     const strokes = (node.strokes ?? []).filter((s) => s.visible !== false);
@@ -1426,7 +1542,10 @@ export function walk(
       sourceNodeId: node.id,
       static: true as const,
       // Inner shadows paint on rect shapes only.
-      effects: effectsOf(node, warn, { innerShadow: shape === "rect" && node.type !== "LINE" }),
+      effects: effectsOf(node, warn, {
+        innerShadow: shape === "rect" && node.type !== "LINE",
+        turn: polygon && !isUpright(around) ? polygon.place.rotation : turn,
+      }),
     };
     if (node.type === "LINE") {
       // A LINE's box has zero height; the stroke paints it, centered.
@@ -1510,9 +1629,13 @@ export function walk(
         colorHex: art.colorHex,
         textGradient: art.textGradient,
         opacity: opacityOf(node),
-        effects: effectsOf(node, warn, { innerShadow: false }),
+        effects: effectsOf(node, warn, { innerShadow: false, turn }),
         static: true,
       });
+      return;
+    }
+    if (turn !== undefined) {
+      out.push(pictureOf(node, frame, taken));
       return;
     }
     out.push({
@@ -1541,9 +1664,11 @@ export function walk(
   // a second time.
   if (place && pillContainer(node)) {
     const child = (node.children ?? []).filter((c) => c.visible !== false)[0];
-    const turned = place.rotation !== undefined;
+    // Its words say which way up a pill is, so one flipped by itself is read
+    // the way that keeps them the right way up.
+    const at = placementOf(node, frame, flips(inside) ? turnOf(inside) : rotation)!;
     const inner: SuggestedField[] = [];
-    walk(turned ? straightened(child) : child, frame, inner, warnings, taken, seenIds);
+    walk(child, frame, inner, warnings, taken, seenIds, inside);
     const t = inner[0];
     if (t && (t.type === "text" || t.type === "multiline")) {
       const box = node.absoluteBoundingBox!;
@@ -1552,17 +1677,17 @@ export function walk(
       const outline = outlineOf(node);
       // A turned pill's bounding boxes aren't its own, so its insets come
       // from the true sizes.
-      const inset = turned ? (place.width - t.width) / 2 : childBox.x - box.x;
+      const inset = at.rotation === undefined ? childBox.x - box.x : (at.width - t.width) / 2;
       out.push({
         ...t,
         label: node.name,
         sourceNodeId: node.id,
-        x: place.x,
-        y: place.y,
-        width: place.width,
-        height: place.height,
-        rotation: place.rotation,
-        anchor: place.anchor,
+        x: at.x,
+        y: at.y,
+        width: at.width,
+        height: at.height,
+        rotation: at.rotation,
+        anchor: at.anchor,
         // The plate shrink-wraps the text and the box places the plate: the
         // container's own centering is what these reproduce. Lines in an
         // outlined box keep the side they sit on.
@@ -1575,12 +1700,12 @@ export function walk(
           ? toHexAlpha(plate.color, plate.opacity ?? 1)
           : `${toHex(outline!.color!)}00`,
         ...(outline ? strokePropsOf(node, warn) : {}),
-        platePaddingX: plateInset(inset, t.type === "text", place.width, t.width),
+        platePaddingX: plateInset(inset, t.type === "text", at.width, t.width),
         // The plate hugs whole line boxes, so its padding is what is left
         // of the container around them: a cap-trimmed text box is shorter
         // than the lines the renderer paints, and padding measured from it
         // drew the pill taller than designed (93 for a 76 pill).
-        platePaddingY: Math.max(0, px((place.height - t.height) / 2)),
+        platePaddingY: Math.max(0, px((at.height - t.height) / 2)),
         // An UNSET radius on a plated field renders the pill default, so a
         // square container must store explicit zeros to stay square.
         cornerRadius: cornerRadiusOf(node) ?? { tl: 0, tr: 0, br: 0, bl: 0 },
@@ -1601,7 +1726,7 @@ export function walk(
       ...place,
       cornerRadius: cornerRadiusOf(node),
       ...strokePropsOf(node, warn),
-      effects: effectsOf(node, warn),
+      effects: effectsOf(node, warn, { turn }),
       static: true as const,
     };
     if (containerFill.type === "SOLID" && containerFill.color) {
@@ -1617,7 +1742,7 @@ export function walk(
         opacity: foldedOpacity(node, containerFill),
       });
     }
-    for (const child of node.children ?? []) walk(child, frame, out, warnings, taken, seenIds);
+    descend();
     return;
   }
 
@@ -1650,8 +1775,21 @@ export function walk(
         mask.maskType ?? (visibleFills(mask).some((f) => f.type === "IMAGE") ? "ALPHA" : "VECTOR");
       if (maskType !== "LUMINANCE") {
         const outlineRect = mask.type === "RECTANGLE" && maskType !== "ALPHA";
-        const maskPlace = placementOf(mask, frame);
-        const photo = maskPlace ? maskedPhotoOf(mask, rest) : undefined;
+        const { rotation: tilt } = transformOf(mask, inside);
+        const maskPlace = placementOf(mask, frame, tilt);
+        // How far the group and what is around it turn the mask.
+        const maskTurn = isUpright(inside) ? undefined : tilt;
+        const photo = maskPlace ? maskedPhotoOf(mask, rest, maskTurn !== undefined) : undefined;
+        // Rendered alone, a mask has the turn in its pixels too, so it can only
+        // clip a render that has it. The two are the same size when the photo
+        // covers the mask.
+        if (maskPlace && maskTurn !== undefined && !(photo && outlineRect && !flips(inside))) {
+          out.push({
+            ...pictureOf(node, frame, taken),
+            ...(photo && !outlineRect ? { maskNodeId: mask.id } : {}),
+          });
+          return;
+        }
         if (maskPlace && photo) {
           // The top photo covers the mask, so it is all that shows: land its
           // own fill with its position inside the mask, and the field stays
@@ -1668,7 +1806,7 @@ export function walk(
             imageRect: photo.rect,
             // The group render used to carry the group's own shadow; with the
             // bare fill it rides as an effect, following the mask's shape.
-            effects: effectsOf(node, warn),
+            effects: effectsOf(node, warn, { turn: maskTurn }),
             ...(outlineRect ? { cornerRadius: cornerRadiusOf(mask) } : { maskNodeId: mask.id }),
             opacity: opacityOf(node),
             static: true,
@@ -1719,7 +1857,7 @@ export function walk(
   if (imageFill) {
     warn("an image fill on this layer is baked into the background; members can't replace it.");
   }
-  for (const child of node.children ?? []) walk(child, frame, out, warnings, taken, seenIds);
+  descend();
 }
 
 // ---------------------------------------------------------------------------

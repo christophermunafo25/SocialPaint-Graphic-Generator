@@ -10,6 +10,7 @@ import {
   type ImportWarning,
   type SuggestedField,
 } from "./extract.ts";
+import { turned } from "./turnedFixtures.ts";
 
 const frame = { x: 100, y: 200, width: 1080, height: 1350 };
 
@@ -1495,50 +1496,41 @@ describe("container and vector object extraction", () => {
     expect(out[0]).toMatchObject({ width: 290, platePaddingX: 58 });
   });
 
-  it("leaves a turned box whole: its text would land upright beside it", () => {
-    const { out } = run({
-      ...holding({ x: 220, y: 1120, width: 306, height: 150 }, {}, { textAutoResize: "HEIGHT" }),
-      relativeTransform: DEG8,
-      size: { x: 292, y: 74 },
+  it("judges a turned box by its own size, not by the larger box round it", () => {
+    const inFrame = (node: FigmaNode): FigmaNode => ({
+      id: "7:0",
+      name: "Frame",
+      type: "FRAME",
+      absoluteBoundingBox: { x: 200, y: 1000, width: 800, height: 400 },
+      children: [node],
     });
-    expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ plateColor: "#FFFFFF14", width: 292, height: 74 });
-    expect(out[0].rotation).toBeDefined();
-    // Half round, its bounding box is the size it is.
-    const over: Partial<FigmaNode> = {
-      relativeTransform: [
-        [-1, 0, 829],
-        [0, -1, 1232],
-      ],
-      size: { x: 600, y: 74 },
-    };
-    const half = run({ ...holding({ width: 600 }), ...over }).out;
-    expect(half).toHaveLength(1);
-    expect(half[0]).toMatchObject({ plateColor: "#FFFFFF14", rotation: 180 });
+    for (const angle of [8, -30, 90, 180]) {
+      // Turned by itself, and with the frame it is in.
+      for (const id of ["7:20", "7:0"]) {
+        const landed = (node: FigmaNode) => run(turned(inFrame(node), { [id]: angle })).out;
+        const turn = { rotation: angle, anchor: "center" };
+        expect(landed(filled)).toMatchObject([{ ...turn, width: 292, height: 74 }]);
+        expect(landed(holding({ width: 600 }))).toMatchObject([
+          { type: "shape", ...turn, width: 600, height: 74 },
+          { type: "text", ...turn, width: 178, height: 30 },
+        ]);
+      }
+    }
   });
 
-  it("leaves a pill in a turned frame whole: its box is larger than it is", () => {
-    // 292 by 74 and 178 by 30 as they are, eight degrees round.
-    const turned = {
-      ...holding(
-        { width: 299.5, height: 113.9 },
-        {
-          size: { x: 178, y: 30 },
-          absoluteBoundingBox: { ...words, x: 288.5, width: 180.4, height: 54.5 },
-        },
-      ),
-      size: { x: 292, y: 74 },
-      paddingLeft: 57,
-      paddingRight: 57,
-    };
-    for (const layoutSizingHorizontal of ["HUG", "FIXED"]) {
-      const { out } = run({ ...turned, layoutSizingHorizontal });
+  it("leaves a turned box whole when nothing says where its text sits in it", () => {
+    // 292 by 74, eight degrees round by itself or with the frame it is in.
+    const box = holding({ width: 299.5, height: 113.9 }, {}, { textAutoResize: "HEIGHT" });
+    for (const relativeTransform of [DEG8, undefined]) {
+      const { out } = run({ ...box, relativeTransform, size: { x: 292, y: 74 } });
       expect(out).toHaveLength(1);
       expect(out[0].plateColor).toBe("#FFFFFF14");
     }
-    // Upright, both are the size they were drawn.
-    const upright = { ...holding({ width: 600 }), size: { x: 600, y: 74 } };
-    expect(run(upright).out).toHaveLength(2);
+    // A text that is mirrored in it sits where nothing else would.
+    const mirrored = turned(holding({ width: 600 }), { "7:20": 8, "7:21": 180 }, ["7:21"]);
+    expect(run(mirrored).out).toHaveLength(1);
+    // Upright, it is the size it was drawn.
+    expect(run({ ...holding({ width: 600 }), size: { x: 600, y: 74 } }).out).toHaveLength(2);
   });
 
   it("leaves a faded box whole: its text would land at full strength", () => {
