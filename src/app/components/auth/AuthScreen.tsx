@@ -15,6 +15,7 @@ export const AUTH_VIEWS: readonly AuthView[] = [
   "resetSent",
   "checkEmail",
   "setPassword",
+  "choosePassword",
 ];
 
 export interface AuthScreenProps {
@@ -42,6 +43,7 @@ const TITLE: Record<AuthView, string> = {
   resetSent: "Check your email",
   checkEmail: "Check your email",
   setPassword: "Choose a new password",
+  choosePassword: "Choose a password",
 };
 
 const SUBMIT: Partial<Record<AuthView, string>> = {
@@ -49,6 +51,7 @@ const SUBMIT: Partial<Record<AuthView, string>> = {
   signup: "Create account",
   forgot: "Send reset link",
   setPassword: "Save password",
+  choosePassword: "Save password",
 };
 
 /** The sign-in gate (Figma 194:2, PHASE-8B-SCREENS.md), from props alone:
@@ -100,6 +103,9 @@ export function AuthScreen({
     </Field>
   );
 
+  // Both open from a link that already signed the person in: no email here.
+  const passwordOnly = view === "setPassword" || view === "choosePassword";
+
   const passwordField = (
     <Field label={view === "setPassword" ? "New password" : "Password"} error={errors.password}>
       <Input
@@ -107,7 +113,7 @@ export function AuthScreen({
         type="password"
         value={password}
         autoComplete={view === "signin" ? "current-password" : "new-password"}
-        autoFocus={view === "setPassword"}
+        autoFocus={passwordOnly}
         onChange={(e) => onPasswordChange(e.target.value)}
       />
     </Field>
@@ -148,7 +154,7 @@ export function AuthScreen({
           }}
         >
           <div className="sp-auth-fields">
-            {view !== "setPassword" && emailField}
+            {!passwordOnly && emailField}
             {view === "signin" ? (
               <div className="sp-auth-password">
                 {passwordField}

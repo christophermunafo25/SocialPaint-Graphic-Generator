@@ -7,8 +7,8 @@ import { AuthScreen, type AuthView } from "./AuthScreen";
 
 /** The sign-in gate's controller: sign in, sign up and password reset
  * against Supabase (PHASE-8B). Rendered whenever the Supabase backend is
- * active and there is no session, and on New password while a reset is in
- * progress (recovery.ts). AuthScreen draws every view from the state held
+ * active and there is no session, on New password while a reset is in
+ * progress, and on Choose a password after an invite link (recovery.ts). AuthScreen draws every view from the state held
  * here (D8).
  *
  * The rules run on submit (D3). A failed call shows our words under the
@@ -36,7 +36,9 @@ export function AuthPage({ initialView = "signin" }: { initialView?: AuthView })
     signin: async () => {
       const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
-      // The session change re-renders the app; nothing else to do.
+      // The session change re-renders the app. They have a password, so an
+      // invite left open on this device has nothing more to ask.
+      endRecovery();
     },
     signup: async () => {
       const { data, error } = await supabase().auth.signUp({ email: email.trim(), password });
@@ -54,6 +56,17 @@ export function AuthPage({ initialView = "signin" }: { initialView?: AuthView })
       const { error } = await supabase().auth.updateUser({ password });
       if (error) throw error;
       // The reset link already signed them in: straight into the app (D5).
+      endRecovery();
+    },
+    choosePassword: async () => {
+      const { error } = await supabase().auth.updateUser({ password });
+      // A sign-in over a day old can be refused a password change. Holding
+      // them here would lock them out of a workspace they are already in.
+      // And `same_password` means it is already saved: from another device,
+      // or by a try whose answer never came back.
+      if (error && error.code !== "reauthentication_needed" && error.code !== "same_password") {
+        throw error;
+      }
       endRecovery();
     },
   };

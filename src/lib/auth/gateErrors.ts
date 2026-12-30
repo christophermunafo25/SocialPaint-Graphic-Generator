@@ -2,7 +2,8 @@
 // sits under the field it belongs to; Supabase's own text never reaches the
 // screen.
 
-export type GateView = "signin" | "signup" | "forgot" | "resetSent" | "checkEmail" | "setPassword";
+export type GateView =
+  "signin" | "signup" | "forgot" | "resetSent" | "checkEmail" | "setPassword" | "choosePassword";
 
 export interface GateErrors {
   email?: string;
@@ -18,7 +19,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validateGate(view: GateView, email: string, password: string): GateErrors {
   const errors: GateErrors = {};
   const usesEmail = view === "signin" || view === "signup" || view === "forgot";
-  const usesPassword = view === "signin" || view === "signup" || view === "setPassword";
+  const usesPassword =
+    view === "signin" || view === "signup" || view === "setPassword" || view === "choosePassword";
   if (usesEmail) {
     const value = email.trim();
     if (!value) errors.email = "Enter your email.";

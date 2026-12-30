@@ -173,6 +173,7 @@ const ROUTES = [
   ["auth-reset-sent", "/dev/auth?view=resetSent"],
   ["auth-check-email", "/dev/auth?view=checkEmail"],
   ["auth-new-password", "/dev/auth?view=setPassword"],
+  ["auth-choose-password", "/dev/auth?view=choosePassword"],
   // The page that approves an outside app, without Supabase (0057).
   ["connect-ready", "/dev/connect?view=ready"],
   ["connect-ready-local", "/dev/connect?view=ready&app=local"],

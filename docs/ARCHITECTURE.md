@@ -168,7 +168,11 @@ pass-through policies and activated production RLS:
   `src/lib/auth/gateErrors.ts`; Supabase's own text goes to the console
   and Sentry only. A reset link signs the person in, so
   `src/lib/auth/recovery.ts` keeps the gate on New password until it's
-  saved (App reads it alongside the session).
+  saved (App reads it alongside the session). An invite link does the
+  same for someone with no password yet: the gate shows Choose a password,
+  remembered per account on that device, until they save one.
+  These links open on `/` with the session in the hash, so the router
+  keeps the hash when it rewrites that address on first load.
 - **Provider selection**: `SupabaseAuthProvider` (session → memberships →
   company + role) when the Supabase backend is active; `DevAuthProvider`
   (tenant/role switcher) on the localStorage dev backend. Both implement the
