@@ -9,6 +9,7 @@ import {
 import { optionalEnum, parseBody, requireString, requireUuid } from "../_shared/validate.ts";
 import { warningStrings } from "../_shared/extract.ts";
 import { importResponse, runFigmaImport } from "../_shared/figmaImportRun.ts";
+import { importStream, type ReportProgress } from "../_shared/importStream.ts";
 import { NO_MODEL_COST, intentAsk, intentReport, unfilledIssue } from "../_shared/importIntent.ts";
 
 /** Import from Figma without the model pass. Two modes:
@@ -46,13 +47,14 @@ Deno.serve(async (req) => {
     const caller = await requireRole(req, companyId, "admin");
     if ("error" in caller) return json({ error: caller.error }, caller.status);
 
-    const run = await runFigmaImport({ db: serviceClient(), companyId, url, mode });
-    // A frame with no text or image has no form to fill in.
-    if (intentAsk(run.fields, run.intents).elements.length) {
-      run.details.push(unfilledIssue(run.frameName, mode));
-    }
-    return json(
-      importResponse(run, warningStrings, {
+    const importFigma = async (report?: ReportProgress) => {
+      const run = await runFigmaImport({ db: serviceClient(), companyId, url, mode, report });
+      report?.({ step: "fields", frameName: run.frameName });
+      // A frame with no text or image has no form to fill in.
+      if (intentAsk(run.fields, run.intents).elements.length) {
+        run.details.push(unfilledIssue(run.frameName, mode));
+      }
+      return importResponse(run, warningStrings, {
         frameName: run.frameName,
         intent: intentReport({
           fields: run.fields,
@@ -62,8 +64,11 @@ Deno.serve(async (req) => {
           filledBy: "keys",
           cost: NO_MODEL_COST,
         }),
-      }),
-    );
+      });
+    };
+    return body.progress === true
+      ? importStream(req, "figma-import", importFigma)
+      : json(await importFigma());
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.message }, e.status);
     logError("figma-import", e);

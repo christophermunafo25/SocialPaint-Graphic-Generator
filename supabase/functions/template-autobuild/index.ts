@@ -30,6 +30,7 @@ import {
 } from "../_shared/validate.ts";
 import { warningStrings, type ExtractionResult } from "../_shared/extract.ts";
 import { importResponse, runFigmaImport } from "../_shared/figmaImportRun.ts";
+import { importStream, type ReportProgress } from "../_shared/importStream.ts";
 import {
   applyIntentProposal,
   intentAsk,
@@ -539,48 +540,50 @@ Deno.serve(async (req) => {
 
     // A Figma source: the import, then the model pass over its fields.
     if (source.kind === "figma") {
-      const run = await runFigmaImport({ db, companyId, url: source.url, mode, modelImage: true });
-      const ask = intentAsk(run.fields, run.intents);
-      // The import never depends on the model: when the pass decides
-      // nothing, the fields stand exactly as the keys put them.
-      const pass = await runIntentPass({
-        mode,
-        frameName: run.frameName,
-        width: run.width,
-        height: run.height,
-        fields: run.fields,
-        intents: run.intents,
-        ask,
-        hint,
-        deps: {
-          brand: () => loadIntentBrand(db, companyId, mode),
-          picture: () =>
-            run.modelImageUrl ? fetchPngBase64(db, run.modelImageUrl) : Promise.resolve(null),
-          call: (imageBase64, userText) =>
-            callIntentModel(apiKey, imageBase64, userText, mode, (usage) =>
-              record("autobuild", usage),
-            ),
-        },
-      });
-      if (pass.failed) logError("template-autobuild", `model pass: ${pass.failed}`);
-      const outcome = pass.outcome;
-      if (outcome) run.details.push(...outcome.issues);
-      // A frame with no text or image has no form to fill in, so there is
-      // nothing to say about it.
-      if (!outcome && ask.elements.length) run.details.push(unfilledIssue(run.frameName, mode));
-      if (outcome && ask.skipped) run.details.push(skippedIssue(run.frameName, ask.skipped));
+      const { url } = source;
+      const importFigma = async (report?: ReportProgress) => {
+        const run = await runFigmaImport({ db, companyId, url, mode, modelImage: true, report });
+        report?.({ step: "fields", frameName: run.frameName });
+        const ask = intentAsk(run.fields, run.intents);
+        // The import never depends on the model: when the pass decides
+        // nothing, the fields stand exactly as the keys put them.
+        const pass = await runIntentPass({
+          mode,
+          frameName: run.frameName,
+          width: run.width,
+          height: run.height,
+          fields: run.fields,
+          intents: run.intents,
+          ask,
+          hint,
+          deps: {
+            brand: () => loadIntentBrand(db, companyId, mode),
+            picture: () =>
+              run.modelImageUrl ? fetchPngBase64(db, run.modelImageUrl) : Promise.resolve(null),
+            call: (imageBase64, userText) =>
+              callIntentModel(apiKey, imageBase64, userText, mode, (usage) =>
+                record("autobuild", usage),
+              ),
+          },
+        });
+        if (pass.failed) logError("template-autobuild", `model pass: ${pass.failed}`);
+        const outcome = pass.outcome;
+        if (outcome) run.details.push(...outcome.issues);
+        // A frame with no text or image has no form to fill in, so there is
+        // nothing to say about it.
+        if (!outcome && ask.elements.length) run.details.push(unfilledIssue(run.frameName, mode));
+        if (outcome && ask.skipped) run.details.push(skippedIssue(run.frameName, ask.skipped));
 
-      const intent = intentReport({
-        fields: run.fields,
-        intents: run.intents,
-        parse: run.parse,
-        capTrim: run.capTrim,
-        filledBy: outcome ? "model" : "keys",
-        formOrder: outcome?.formOrder,
-        cost: pass.cost,
-      });
-      return json(
-        importResponse(run, warningStrings, {
+        const intent = intentReport({
+          fields: run.fields,
+          intents: run.intents,
+          parse: run.parse,
+          capTrim: run.capTrim,
+          filledBy: outcome ? "model" : "keys",
+          formOrder: outcome?.formOrder,
+          cost: pass.cost,
+        });
+        return importResponse(run, warningStrings, {
           frameName: run.frameName,
           intent,
           ...(outcome
@@ -596,8 +599,11 @@ Deno.serve(async (req) => {
                 },
               }
             : {}),
-        }),
-      );
+        });
+      };
+      return body.progress === true
+        ? importStream(req, "template-autobuild", importFigma)
+        : json(await importFigma());
     }
 
     // 1. Extract.
