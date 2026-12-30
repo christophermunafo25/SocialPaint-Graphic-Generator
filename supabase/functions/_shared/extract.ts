@@ -471,6 +471,9 @@ export type Mirror = [across: 1 | -1, down: 1 | -1];
 
 const UNMIRRORED: Mirror = [1, 1];
 
+/** Said of a photo whose bare fill lands where Figma mirrors it. */
+export const UNMIRRORED_PHOTO = "a mirrored photo imported unmirrored.";
+
 /** The mirror in a transform. It can be read as either pair of sides, half a
  * turn apart. The reading nearer upright keeps words the right way up. */
 const mirrorOf = (m: Matrix): Mirror => (!flips(m) ? UNMIRRORED : m[0] < -1e-6 ? [-1, 1] : [1, -1]);
@@ -498,23 +501,32 @@ export function transformOf(
   };
 }
 
-/** The mirror a layer in a turned frame lands with. Outside of one, a mirrored
- * layer lands as it always has. */
+/** The mirror a layer lands with. Mirrored by itself in a level frame, or held
+ * as drawn by a frame that is only mirrored, it lands without, as it always
+ * has. */
 export function mirrorIn(node: { relativeTransform?: number[][] }, around: Matrix): Mirror {
-  const inside = aroundChildren(node, around);
-  const turned = !isUpright(around) && (turnOf(inside) ?? turnOf(around)) !== undefined;
-  return turned ? mirrorOf(inside) : UNMIRRORED;
+  const asDrawn = turnOf(around) === undefined && isUpright(matrixOf(node.relativeTransform));
+  return isUpright(around) || asDrawn ? UNMIRRORED : mirrorOf(aroundChildren(node, around));
 }
 
-/** A layer with its corners and gradients on the sides its mirror puts them,
- * because an element only gets the turn. */
+/** Where a text's words sit in their box, seen from behind. */
+const OTHER_END: Record<string, string> = {
+  LEFT: "RIGHT",
+  JUSTIFIED: "RIGHT",
+  RIGHT: "LEFT",
+  TOP: "BOTTOM",
+  BOTTOM: "TOP",
+};
+
+/** A layer with its corners, its gradients and the end its words sit at on the
+ * sides its mirror puts them, because an element only gets the turn. */
 export function withMirror<
-  T extends { rectangleCornerRadii?: number[]; fills?: FigmaPaint[]; strokes?: FigmaPaint[] },
+  T extends Pick<FigmaNode, "rectangleCornerRadii" | "fills" | "strokes" | "style">,
 >(node: T, [across, down]: Mirror): T {
   if (across > 0 && down > 0) return node;
   const [tl, tr, br, bl] = node.rectangleCornerRadii ?? [];
   const corners = across < 0 ? [tr, tl, bl, br] : [bl, br, tr, tl];
-  const mirrored = (paint: FigmaPaint): FigmaPaint => ({
+  const swapped = (paint: FigmaPaint): FigmaPaint => ({
     ...paint,
     gradientHandlePositions: paint.gradientHandlePositions?.map(({ x, y }) => ({
       x: across < 0 ? 1 - x : x,
@@ -529,11 +541,18 @@ export function withMirror<
         }
       : {}),
   });
+  // Figma's own ends are left and top.
+  const { textAlignHorizontal: side = "LEFT", textAlignVertical: end = "TOP" } = node.style ?? {};
+  const ends =
+    across < 0
+      ? { textAlignHorizontal: OTHER_END[side] ?? side }
+      : { textAlignVertical: OTHER_END[end] ?? end };
   return {
     ...node,
     ...(node.rectangleCornerRadii ? { rectangleCornerRadii: corners } : {}),
-    fills: node.fills?.map(mirrored),
-    strokes: node.strokes?.map(mirrored),
+    ...(node.style ? { style: { ...node.style, ...ends } } : {}),
+    fills: node.fills?.map(swapped),
+    strokes: node.strokes?.map(swapped),
   };
 }
 
@@ -1435,6 +1454,8 @@ export function walk(
   const turn = isUpright(around) ? undefined : rotation;
   // An element has no mirror, so there a mirrored layer's looks change sides.
   const mirror = mirrorIn(node, around);
+  // Figma's render of the layer has both in its pixels.
+  const changed = turn !== undefined || mirror !== UNMIRRORED;
   node = withMirror(node, mirror);
 
   if (place && node.type === "TEXT") {
@@ -1534,7 +1555,7 @@ export function walk(
     // A render of a layer in a turned frame has the turn in its pixels, so
     // only the bare fill can turn as an element. Where the fill isn't all
     // there is to the photo, or Figma mirrors it, the render stands as it is.
-    if (turn !== undefined && !descends) {
+    if (changed && !descends) {
       const asDrawn =
         plainFill &&
         crop !== null &&
@@ -1589,6 +1610,7 @@ export function walk(
       else if (fillCrop === null) {
         warn("the image's crop is approximated as a centered cover fit.", "info");
       }
+      if (mirror !== UNMIRRORED) warn(UNMIRRORED_PHOTO);
       descend();
     }
     return;
@@ -1696,7 +1718,7 @@ export function walk(
       });
       return;
     }
-    if (turn !== undefined) {
+    if (changed) {
       out.push(pictureOf(node, frame, taken, warn));
       return;
     }
@@ -1849,7 +1871,7 @@ export function walk(
         // Rendered alone, any other mask has the turn in its pixels too, so it
         // can only clip a render that has it. The two are the same size when
         // the photo covers the mask and no effect reaches past it.
-        if (maskPlace && maskTurn !== undefined && !turns) {
+        if (maskPlace && (changed || maskTurn !== undefined) && !turns) {
           const fits = photo && !outlineRect && !visibleEffects(node).length;
           out.push({
             ...pictureOf(node, frame, taken, warn),

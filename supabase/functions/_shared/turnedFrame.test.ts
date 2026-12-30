@@ -35,11 +35,21 @@ const linear = (width: number, height: number) => ({
  * one of these. */
 const ANGULAR = {
   type: "GRADIENT_ANGULAR",
-  gradientStops: STOPS,
+  gradientStops: [STOPS[0], { position: 0.2, color: { r: 1, g: 1, b: 1, a: 1 } }, STOPS[1]],
   gradientHandlePositions: [
     { x: 0.5, y: 0.5 },
     { x: 1, y: 1 },
     { x: 0, y: 1 },
+  ],
+};
+/** From a point left of the middle and over it. */
+const RADIAL = {
+  type: "GRADIENT_RADIAL",
+  gradientStops: STOPS,
+  gradientHandlePositions: [
+    { x: 0.2, y: 0.4 },
+    { x: 0.7, y: 0.4 },
+    { x: 0.2, y: 0.9 },
   ],
 };
 /** Straight down the page. */
@@ -94,8 +104,8 @@ const tilted = (rotation: number, x: number, y: number, width: number, height: n
 function importBoth(root: FigmaNode, mode: Mode) {
   const { leftover, ...made } = importFrame(root, mode);
   const claimed = claimedIdsOf(made.fields, made.lines);
-  const { units } = leftover ?? decomposeFrame(pruneTree(root as LayerNode), claimed);
-  return { ...made, units };
+  const rest = leftover ?? decomposeFrame(pruneTree(root as LayerNode), claimed);
+  return { ...made, units: rest.units, warnings: [...made.warnings, ...rest.warnings] };
 }
 
 /** The badge as it lands in a post, or pasted by itself, with every place
@@ -185,49 +195,105 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
 
   it("lands what a mirrored layer shows on the sides Figma draws it", () => {
     const fills = [linear(160, 80)];
-    const rectangleCornerRadii = [12, 0, 0, 0];
-    const outline = { strokes: fills, strokeGeometry: ARROW.fillGeometry };
+    const rectangleCornerRadii = [1, 2, 3, 4];
+    // An icon draws only a straight one the way a box does.
+    const straight = (...gradientHandlePositions: Array<{ x: number; y: number }>) => [
+      { ...fills[0], gradientHandlePositions },
+    ];
+    const across = straight({ x: 0, y: 0.5 }, { x: 1, y: 0.5 }, { x: 0, y: 1 });
+    const down = straight({ x: 0.5, y: 0 }, { x: 0.5, y: 1 }, { x: 0, y: 0 });
+    const outline = { strokes: down, strokeGeometry: ARROW.fillGeometry };
     const held = [
-      { ...ARROW, fills },
+      { ...ARROW, fills: across },
       { ...ARROW, id: "Outline", name: "Outline", fills: [], ...outline },
       { ...BOX, fills, rectangleCornerRadii },
+      { ...words("Title", 320, 320, 160, 80), fills },
       layer("FRAME", "Card", [520, 220, 160, 80], {
         ...{ fills, rectangleCornerRadii },
         children: [words("Note", 540, 230, 60), words("Name", 540, 260, 60)],
       }),
+      layer("ELLIPSE", "Dot", [620, 340, 40, 40], { fills: [RADIAL] }),
       layer("FRAME", "Panel", [520, 320, 160, 60], {
-        ...{ fills: [ANGULAR], rectangleCornerRadii },
+        ...{ fills: [ANGULAR], strokes: [NAVY], strokeWeight: 4, rectangleCornerRadii },
         children: [words("Date", 540, 330, 60)],
       }),
     ];
+    const all = held.map(({ id }) => id);
     const looks = (turns: Record<string, number>, flips: string[]) => {
       const { fields, units } = land(mode, held, turns, flips);
-      const shown = fields.slice(0, 4);
-      const [panel] = units;
-      expect(shown.map((f) => f.type)).toEqual(["icon", "icon", "shape", "shape"]);
-      expect(units).toHaveLength(1);
-      const round = (e: { cornerRadius?: object }) =>
-        Object.entries(e.cornerRadius ?? {}).flatMap(([corner, r]) => (r ? [corner] : []));
-      return [
-        [...shown, panel].map((e) => e.rotation),
-        shown.flatMap((f) => f.vector?.paths[0].d ?? []),
-        ...shown.map(({ textGradient: g, ...f }) => [g!.angle, g!.stops[0].color, ...round(f)]),
-        [panel.handles![1], panel.stops![0].color, ...round(panel)],
-      ];
+      const shown = fields.filter(({ sourceNodeId }) => all.includes(sourceNodeId!));
+      const [arrow, line, box, title, card, dot] = shown;
+      const [panel, border] = units;
+      return {
+        turns: [...shown, ...units].map((e) => e.rotation),
+        paths: [arrow, line].map((f) => f.vector!.paths[0].d),
+        angles: [arrow, line, box, title, card].map((f) => f.textGradient!.angle),
+        middle: dot.textGradient!.center,
+        corners: [box, card, panel, border].map((e) => Object.values(e.cornerRadius!)),
+        sweep: [panel.handles![1], ...panel.stops!.map((stop) => [stop.position, stop.color])],
+      };
     };
-    const drawn =
-      (path: string, angle: number, corner: string, end: object, first: string) =>
-      (turn?: number) => [
-        Array(5).fill(turn),
-        [path, path],
-        ...[[], [], [corner], [corner]].map((corners) => [angle, "#FF0000", ...corners]),
-        [end, first, corner],
-      ];
-    const [red, blue] = ["rgba(255, 0, 0, 1.000)", "rgba(0, 0, 255, 1.000)"];
-    const asDrawn = drawn("M0 40L80 0L40 40Z", 117, "tl", { x: 1, y: 1 }, red);
-    const sideToSide = drawn("M80 40L0 0L40 40Z", 243, "tr", { x: 0, y: 1 }, blue);
-    const topToBottom = drawn("M0 0L80 40L40 0Z", 63, "bl", { x: 1, y: 0 }, blue);
-    const all = ["Arrow", "Outline", "Box", "Card", "Panel"];
+    const [red, white, blue] = ["255, 0, 0", "255, 255, 255", "0, 0, 255"].map(
+      (rgb) => `rgba(${rgb}, 1.000)`,
+    );
+    const seen = (
+      path: string,
+      [arrow, line, box]: number[],
+      middle: object,
+      corners: number[],
+      sweep: unknown[],
+    ) => {
+      return (turn?: number) => ({
+        turns: Array(8).fill(turn),
+        paths: [path, path],
+        angles: [arrow, line, box, box, box],
+        middle,
+        corners: Array(4).fill(corners),
+        sweep,
+      });
+    };
+    const asDrawn = seen(
+      "M0 40L80 0L40 40Z",
+      [90, 180, 117],
+      { x: 0.2, y: 0.4 },
+      [1, 2, 3, 4],
+      [
+        { x: 1, y: 1 },
+        ...[
+          [0, red],
+          [0.2, white],
+          [1, blue],
+        ],
+      ],
+    );
+    const sideToSide = seen(
+      "M80 40L0 0L40 40Z",
+      [270, 180, 243],
+      { x: 0.8, y: 0.4 },
+      [2, 1, 4, 3],
+      [
+        { x: 0, y: 1 },
+        ...[
+          [0, blue],
+          [0.8, white],
+          [1, red],
+        ],
+      ],
+    );
+    const topToBottom = seen(
+      "M0 0L80 40L40 0Z",
+      [90, 0, 63],
+      { x: 0.2, y: 0.6 },
+      [4, 3, 2, 1],
+      [
+        { x: 1, y: 0 },
+        ...[
+          [0, blue],
+          [0.8, white],
+          [1, red],
+        ],
+      ],
+    );
     const each = (turn: number) => Object.fromEntries(all.map((id) => [id, turn]));
     expect(looks({ Badge: 20 }, [])).toEqual(asDrawn(20));
     // Of a mirror's two readings, the one nearer upright.
@@ -238,11 +304,38 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     // Turned back upright, and turned in a frame that is only mirrored.
     expect(looks({ Badge: 20, ...each(-20) }, all)).toEqual(sideToSide());
     expect(looks(each(20), ["Badge"])).toEqual(sideToSide(-20));
+    // With a mirror, half a turn reads as none.
+    expect(looks({ Badge: 180 }, all)).toEqual(topToBottom());
+    expect(looks(each(180), ["Badge"])).toEqual(topToBottom());
     // Mirrored twice they are as drawn. In a frame nobody turned they land as
     // they always have.
     expect(looks({ Badge: 20 }, ["Badge", ...all])).toEqual(asDrawn(20));
     expect(looks({}, ["Badge"])).toEqual(asDrawn());
     expect(looks(each(20), all)).toEqual(asDrawn(-160));
+  });
+
+  it("keeps words at the end of a wider box where Figma draws them", () => {
+    const set = (ends: [string?, string?], turn: number, flips: string[]) => {
+      const [textAlignHorizontal, textAlignVertical] = ends;
+      const style = { ...TITLE.style, textAlignHorizontal, textAlignVertical };
+      const [title] = land(mode, [{ ...TITLE, style }, NOTE], { Badge: turn }, flips).fields;
+      return [title.rotation, title.align, title.verticalAlign];
+    };
+    for (const flips of [["Title"], ["Badge"]]) {
+      expect(set(["LEFT", "TOP"], 20, flips)).toEqual([20, "right", "top"]);
+      expect(set(["RIGHT", "BOTTOM"], 20, flips)).toEqual([20, "left", "bottom"]);
+      expect(set(["LEFT", "TOP"], 160, flips)).toEqual([-20, "left", "bottom"]);
+      expect(set(["RIGHT", "BOTTOM"], 160, flips)).toEqual([-20, "right", "top"]);
+      expect(set(["CENTER", "CENTER"], 20, flips)).toEqual([20, "center", "middle"]);
+      expect(set(["CENTER", "CENTER"], 160, flips)).toEqual([-20, "center", "middle"]);
+      // Figma's own are left and top.
+      expect(set([], 20, flips)).toEqual([20, "right", undefined]);
+      expect(set([], 160, flips)).toEqual([-20, "left", "bottom"]);
+    }
+    // Not mirrored, mirrored twice, and in a frame nobody turned.
+    expect(set(["LEFT", "TOP"], 20, [])).toEqual([20, "left", "top"]);
+    expect(set(["LEFT", "TOP"], 20, ["Badge", "Title"])).toEqual([20, "left", "top"]);
+    expect(set(["LEFT", "TOP"], 0, ["Badge"])).toEqual([undefined, "left", "top"]);
   });
 
   it("grows a text trimmed to its capitals round its own middle", () => {
@@ -422,24 +515,31 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     ],
   ])("lands %s as Figma's picture of it, which has the turn in it", (_what, node, flips) => {
     const faded = { ...node, opacity: 0.5, cornerRadius: 12, effects: [SHADOW] };
-    const { fields, units } = land(mode, [faded, NOTE], { Badge: 90 }, flips);
-    // As large as what it paints. On its side, that is as tall as it was wide.
     const margin = node.absoluteRenderBounds ? 8 : 0;
-    expect(fields).toHaveLength(2);
-    expect(fields[0]).toEqual({
-      id: expect.any(String),
-      label: node.name,
-      fieldKey: node.name.toLowerCase(),
-      type: "image",
-      sourceNodeId: node.id,
-      x: near(460 - margin),
-      y: near(320 - margin),
-      width: 120 + 2 * margin,
-      height: 160 + 2 * margin,
-      objectFit: "cover",
-      static: true,
-    });
-    expect(units).toEqual([]);
+    // On its side it is as tall as it was wide. Half round and mirrored, it is
+    // turned as well, though no turn is left to read.
+    for (const [turn, mirrors, [x, y, width, height]] of [
+      [90, flips, [460, 320, 120, 160]],
+      [180, [node.id], [320, 260, 160, 120]],
+    ] as const) {
+      const { fields, units } = land(mode, [faded, NOTE], { Badge: turn }, [...(mirrors ?? [])]);
+      expect(fields).toHaveLength(2);
+      expect(fields[0]).toEqual({
+        id: expect.any(String),
+        label: node.name,
+        fieldKey: node.name.toLowerCase(),
+        type: "image",
+        sourceNodeId: node.id,
+        // As large as what it paints.
+        x: near(x - margin),
+        y: near(y - margin),
+        width: width + 2 * margin,
+        height: height + 2 * margin,
+        objectFit: "cover",
+        static: true,
+      });
+      expect(units).toEqual([]);
+    }
   });
 
   it("says what Figma's picture of a layer can't show", () => {
@@ -451,6 +551,18 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       const { fields, said } = land(mode, [card, NOTE], { Badge: turn });
       expect(fields.map((f) => f.fillImageRef)).toEqual([undefined, undefined]);
       expect(said).toEqual(["background blur isn't reproduced on this layer."]);
+    }
+  });
+
+  it("says so where a photo with layers on it lands unmirrored", () => {
+    for (const type of ["FRAME", "INSTANCE"]) {
+      const card = { ...PORTRAIT, type, children: [words("Name", 540, 240, 60)] };
+      const unmirrored = ({ said }: ReturnType<typeof land>) =>
+        said.filter((note) => note.includes("mirrored")).length;
+      expect(unmirrored(land(mode, [card], { Badge: 20 }, ["Badge"]))).toBe(1);
+      expect(unmirrored(land(mode, [card], { Badge: 20 }))).toBe(0);
+      // Nothing is said where nobody turned the frame, as always.
+      expect(unmirrored(land(mode, [card], {}, ["Badge"]))).toBe(0);
     }
   });
 
@@ -543,14 +655,19 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
 
     it("lands as Figma's picture alone where the photo doesn't fill the mask, or is mirrored", () => {
       const half = group({ type: "ELLIPSE" }, [520, 220, 80, 120]);
-      for (const { fields } of [
-        land(mode, [half], { Badge: 90 }),
-        land(mode, [group({})], { Badge: 90 }, ["Badge"]),
+      const onItsSide = { type: "image", width: 120, height: 160 };
+      for (const [{ fields }, shown] of [
+        [land(mode, [half], { Badge: 90 }), onItsSide],
+        [land(mode, [group({})], { Badge: 90 }, ["Badge"]), onItsSide],
         // Top to bottom, inside its mask.
-        land(mode, [group({})], { Badge: 90, Portrait: 180 }, ["Portrait"]),
-      ]) {
+        [land(mode, [group({})], { Badge: 90, Portrait: 180 }, ["Portrait"]), onItsSide],
+        // In a mask that is turned back upright.
+        [land(mode, [group({})], { Badge: 90, Mask: -90 }), onItsSide],
+        // Half round and mirrored, it is turned with no turn left to read.
+        [land(mode, [group({})], { Badge: 180 }, ["Cut out"]), { width: 160, height: 120 }],
+      ] as const) {
         expect(fields).toHaveLength(1);
-        expect(fields[0]).toMatchObject({ type: "image", width: 120, height: 160 });
+        expect(fields[0]).toMatchObject(shown);
         for (const key of ["rotation", "opacity", "maskNodeId", "fillImageRef"] as const) {
           expect(fields[0][key], key).toBeUndefined();
         }
@@ -735,7 +852,9 @@ describe("frames and groups in one another, turned and mirrored at random", () =
           return [point[4], point[5]];
         },
         mirrored: isMirrored(inside),
-        held: isTurned(around) || (isMirrored(around) && isTurned(inside)),
+        held:
+          isTurned(around) ||
+          (isMirrored(around) && (isTurned(inside) || isTurned(matrixOf(node.relativeTransform)))),
       });
       for (const child of node.children ?? []) visit(child, inside);
     };
@@ -789,7 +908,7 @@ describe("frames and groups in one another, turned and mirrored at random", () =
       const turns: Record<string, number> = {};
       const flips: string[] = [];
       const turn = (id: string) => {
-        if (pick() < 0.6) turns[id] = between(-180, 180);
+        if (pick() < 0.6) turns[id] = pick() < 0.3 ? 180 : between(-180, 180);
         if (pick() < 0.25) flips.push(id);
         return id;
       };
@@ -838,10 +957,13 @@ describe("frames and groups in one another, turned and mirrored at random", () =
         looks++;
         if (!piece && e.type === "text") {
           // Unmirrored, each corner of the words is the one Figma draws.
-          // Mirrored, they at least read the right way up.
+          // Mirrored, they read the right way up. Either way they start at
+          // the corner where Figma starts them.
           const words = cornersOf(at);
           const asDrawn = cornersOf(figma.at).every((p, i) => apart(p, words[i]) < room);
           check("words", figma.mirrored ? Math.abs(e.rotation ?? 0) <= 90 : asDrawn);
+          const start = at(Number(e.align === "right"), Number(e.verticalAlign === "bottom"));
+          check("start of the words", apart(start, figma.at(0, 0)) < room);
         } else if (!piece && e.vector) {
           const [, , x, y] = e.vector.paths[0].d.match(/[\d.]+/g)!.map(Number);
           check("tip", apart(at(x / 80, y / 40), figma.at(1, 0)) < room);

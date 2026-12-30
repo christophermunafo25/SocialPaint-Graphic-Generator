@@ -34,6 +34,7 @@ import {
   textLines,
   transformOf,
   uniformStroke,
+  UNMIRRORED_PHOTO,
   withMirror,
   type ImportWarning,
   type TextLines,
@@ -305,7 +306,8 @@ export function fillUnits(
 ): Unit[] {
   const box = node.absoluteBoundingBox;
   if (!box) return [];
-  node = withMirror(node, mirrorIn(node, around));
+  const mirror = mirrorIn(node, around);
+  node = withMirror(node, mirror);
   const base = unitGeometry(node, ctx, around);
   const cornerRadius = cornerRadiusOf(node);
   const nodeOpacity = node.opacity ?? 1;
@@ -358,6 +360,7 @@ export function fillUnits(
         transform: fill.imageTransform,
       });
       warnOfFit(node, fill, ctx);
+      if (mirror.includes(-1)) warn(ctx, node, UNMIRRORED_PHOTO);
     } else if (fill.type?.startsWith("GRADIENT")) {
       if (fill.gradientStops?.length) {
         units.push({
