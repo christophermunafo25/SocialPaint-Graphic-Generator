@@ -65,20 +65,14 @@ export async function openLinkedInComposer(caption: string): Promise<PostHandoff
 
 /** What the page says after a hand-off: what happened, then what is left
  * for the person to do. LinkedIn takes no file from here, so it always ends
- * in attaching the graphic. */
+ * in attaching the graphic, which they have: Post to LinkedIn is offered
+ * once a file exists. */
 export function postedMessage({
   opened,
   copied,
   caption,
-  downloaded,
-}: PostHandoff & {
-  caption: string;
-  /** They have the file already. */
-  downloaded: boolean;
-}): string {
-  const graphic = downloaded
-    ? "Attach the graphic from your downloads."
-    : "Download your graphic, then attach it to your post.";
+}: PostHandoff & { caption: string }): string {
+  const graphic = "Attach the graphic from your downloads.";
   if (opened) {
     const pasted = copied ? " Your caption is copied too, in case it didn't carry across." : "";
     return `LinkedIn is open in a new tab.${pasted} ${graphic}`;

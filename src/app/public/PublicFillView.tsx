@@ -1,23 +1,15 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { BrandKit, FieldValues, TemplateField, TemplateSchema } from "@/lib/types";
 import type { PublicWorkspace } from "@/lib/publicLink/client";
 import { fieldSpans } from "@/lib/publicLink/fieldSpans";
-import { howItWorks, type HowStep, type HowStepId } from "@/lib/publicLink/howItWorks";
-import { CheckIcon, CopyIcon, DownloadIcon, PenIcon, ShareIcon } from "@/app/components/icons";
+import { CheckIcon, CopyIcon } from "@/app/components/icons";
 import { BrandLockup } from "../components/BrandMark";
 import { DetailField } from "../components/details/DetailsPanel";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ErrorState } from "../components/ErrorState";
 import { ActionBar } from "../components/mobile/ActionBar";
 import { SchemaRenderer, type SchemaRendererHandle } from "../components/SchemaRenderer";
-import {
-  Button,
-  CONFIRM_MS,
-  FooterLinks,
-  SectionHeading,
-  TextArea,
-} from "../components/primitives";
-import type { IconComponent } from "../components/primitives/cx";
+import { Button, CONFIRM_MS, FooterLinks, TextArea } from "../components/primitives";
 
 /** Whose page it is and what it says at the top of the form. */
 export interface PublicHead {
@@ -25,6 +17,10 @@ export interface PublicHead {
   /** The link's heading, or the template's name when it has none. */
   heading: string;
 }
+
+/** Where the visitor is: filling in the details or, once a file exists, on
+ * the caption that goes with it (D53). */
+export type PublicStep = "details" | "caption";
 
 export interface PublicFillViewProps {
   head: PublicHead;
@@ -46,6 +42,8 @@ export interface PublicFillViewProps {
   onValueChange(fieldKey: string, value: string): void;
   maxLengthFor(field: TemplateField): number | undefined;
   errors: Record<string, string | undefined>;
+  step: PublicStep;
+  /** The second step's text, null on a template that has no caption. */
   caption: { value: string; onChange(next: string): void } | null;
   formRef: React.Ref<HTMLFormElement>;
   rendererRef: React.Ref<SchemaRendererHandle>;
@@ -54,23 +52,19 @@ export interface PublicFillViewProps {
   /** Over the form's button: the status line, "Saved on this device". */
   footerLead?: React.ReactNode;
   /** The page is laid out for a phone or a tablet: its buttons are the
-   * Action bar's (Phone/Fill, 2054:459), not the two cards'. */
+   * Action bar's (Phone/Fill, 2054:459), not the card's. */
   narrow: boolean;
-  /** At the foot of the form's card. */
-  formActions: React.ReactNode;
-  /** At the foot of the caption's card. */
-  captionActions: React.ReactNode;
-  /** In the Action bar, in place of both. */
-  barActions: React.ReactNode;
+  /** The step's buttons, at the foot of its card or in the Action bar. */
+  actions: React.ReactNode;
 }
 
-/** The public link's page (D48, D52), on the layout of CJ's Louisville AI
- * Week speaker generator. Two columns: on the left whose page it is, the
- * heading, How it works, the form on one card with Download last, and
- * under it the caption on its own card with Post to LinkedIn; on the
- * right, held in view while they scroll, the graphic as it fills. The
- * SocialPaint credit and the legal links run along the foot. Under 1024 it
- * is one column in the same order, with the buttons in the Action bar. */
+/** The public link's page (D53; IV0Ei0G7eO76SbISnMBT6S 5:2 and 8:800), in
+ * two steps. Two columns: on the left whose page it is, the heading, and
+ * one card, the form with Download last until a file exists and then the
+ * caption with Post to LinkedIn; on the right, held in view while the form
+ * scrolls, the graphic as it fills, on a card of its own. The SocialPaint
+ * credit and the legal links run along the foot. Under 1024 it is one
+ * column in the same order, with the step's buttons in the Action bar. */
 export function PublicFillView({
   head,
   template,
@@ -86,6 +80,7 @@ export function PublicFillView({
   onValueChange,
   maxLengthFor,
   errors,
+  step,
   caption,
   formRef,
   rendererRef,
@@ -93,9 +88,7 @@ export function PublicFillView({
   layoutWarning,
   footerLead,
   narrow,
-  formActions,
-  captionActions,
-  barActions,
+  actions,
 }: PublicFillViewProps) {
   const previewId = useId();
   const looks = template.variants ?? [];
@@ -103,7 +96,21 @@ export function PublicFillView({
   // no variation to choose the form's card would stand empty.
   const hasForm = !narrow || looks.length > 1 || formFields.length > 0;
   const spans = useMemo(() => fieldSpans(formFields, memberFields), [formFields, memberFields]);
-  const steps = howItWorks({ hasFields: formFields.length > 0 });
+
+  // Focus follows the step: the button that was pressed leaves with its
+  // card. The new card is as good as a new page, so its top comes into view
+  // where a visitor far down a form would land under it.
+  const captioning = step === "caption";
+  const detailsRef = useRef<HTMLElement>(null);
+  const captionTitleRef = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef(step);
+  useLayoutEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    const target = step === "caption" ? captionTitleRef.current : detailsRef.current;
+    target?.focus({ preventScroll: true });
+    showCard(target?.closest("section"));
+  }, [step]);
 
   return (
     <div
@@ -119,17 +126,21 @@ export function PublicFillView({
               </div>
             )}
             <h1 className="t-title-display sp-pub__title">{head.heading}</h1>
-            <p className="t-body-l sp-pub__lead">
-              {formFields.length > 0
-                ? "Fill in the form, then download your graphic."
-                : "Your graphic is ready to download."}
-            </p>
           </header>
 
-          <HowItWorks steps={steps} />
-
           {hasForm && (
-            <section className="ui-card sp-pub__card" aria-label="Details">
+            <section
+              ref={detailsRef}
+              className="ui-card sp-pub__card"
+              aria-label="Details"
+              // Only where a step hands it the focus: Safari gives a pressed
+              // button's to the nearest thing around it that takes one, and
+              // on a page of one step that has to stay free for Download again.
+              tabIndex={caption ? -1 : undefined}
+              // Hidden and not gone while the caption is up: a photo's file
+              // name and its uncropped original live in its field.
+              hidden={captioning}
+            >
               <form
                 ref={formRef}
                 className="sp-pub__form"
@@ -159,33 +170,33 @@ export function PublicFillView({
                           error={errors[field.fieldKey]}
                           edited={false}
                           uploadSize="lg"
+                          uploadPrompt={narrow ? "Upload image" : "Drag or upload image"}
                         />
                       </div>
                     ))}
                   </div>
                 )}
-                {narrow ? (
-                  footerLead && <div className="sp-pub__foot">{footerLead}</div>
-                ) : (
+                {(footerLead || !narrow) && (
                   <div className="sp-pub__foot">
                     {footerLead}
-                    <div className="sp-pub__actions">{formActions}</div>
+                    {!narrow && !captioning && <div className="sp-pub__actions">{actions}</div>}
                   </div>
                 )}
               </form>
             </section>
           )}
 
-          {caption && (
+          {caption && captioning && (
             <CaptionCard
+              titleRef={captionTitleRef}
               value={caption.value}
               onChange={caption.onChange}
-              actions={narrow ? null : captionActions}
+              actions={narrow ? null : actions}
             />
           )}
         </div>
 
-        <section className="sp-pub__preview" aria-labelledby={previewId}>
+        <section className="ui-card sp-pub__card sp-pub__preview" aria-labelledby={previewId}>
           <div className="sp-pub__live">
             <h2 id={previewId} className="t-label-m">
               Live preview
@@ -197,23 +208,22 @@ export function PublicFillView({
               {template.canvasWidth} × {template.canvasHeight} px
             </span>
           </div>
-          <div className="sp-pub__stage">
-            {/* Canvas boundary: the form beside it keeps working even if
-                the preview can't render this template. */}
-            <ErrorBoundary
-              level="canvas"
-              context={{ templateId: template.id }}
-              resetKeys={[template, values]}
-              fallback={(retry) => (
-                <div className="ui-card sp-pub__failed">
-                  <ErrorState
-                    title="We couldn't display this template."
-                    detail="Try again. If it keeps happening, tell whoever sent you this link."
-                    onRetry={retry}
-                  />
-                </div>
-              )}
-            >
+          {/* Canvas boundary: the form beside it keeps working even if the
+              preview can't render this template. The error takes the stage's
+              place in the card. */}
+          <ErrorBoundary
+            level="canvas"
+            context={{ templateId: template.id }}
+            resetKeys={[template, values]}
+            fallback={(retry) => (
+              <ErrorState
+                title="We couldn't display this template."
+                detail="Try again. If it keeps happening, tell whoever sent you this link."
+                onRetry={retry}
+              />
+            )}
+          >
+            <div className="sp-pub__stage">
               <div className="sp-pub__art">
                 <SchemaRenderer
                   ref={rendererRef}
@@ -226,8 +236,8 @@ export function PublicFillView({
                   emptyFields="hideOptional"
                 />
               </div>
-            </ErrorBoundary>
-          </div>
+            </div>
+          </ErrorBoundary>
           {layoutWarning && (
             <p role="status" className="t-caption-m sp-pub__note">
               {layoutWarning}
@@ -251,44 +261,17 @@ export function PublicFillView({
         </span>
         <FooterLinks className="sp-pub__legal" />
       </footer>
-      {narrow && <ActionBar label="Download">{barActions}</ActionBar>}
+      {narrow && <ActionBar label={captioning ? "Post" : "Download"}>{actions}</ActionBar>}
     </div>
   );
 }
 
-const STEP_ICON: Record<HowStepId, IconComponent> = {
-  details: PenIcon,
-  download: DownloadIcon,
-  post: ShareIcon,
-};
-
-/** How it works: one small card per step, side by side, with the step's
- * icon, its number and what it takes. */
-function HowItWorks({ steps }: { steps: HowStep[] }) {
-  const titleId = useId();
-  return (
-    <section className="sp-pub__how" aria-labelledby={titleId}>
-      <SectionHeading id={titleId} title="How it works" size="group" />
-      {/* Safari drops the list role from a list drawn without markers. */}
-      <ol role="list" className="sp-pub__steps">
-        {steps.map((step, i) => {
-          const Icon = STEP_ICON[step.id];
-          return (
-            <li key={step.id} className="sp-pub__step">
-              <span className="sp-pub__stephead" aria-hidden>
-                <span className="sp-pub__steptile">
-                  <Icon size={18} className="ui-icon" />
-                </span>
-                <span className="t-label-m sp-pub__stepcount">{i + 1}</span>
-              </span>
-              <span className="t-title-card sp-pub__steptitle">{step.title}</span>
-              <span className="t-body-s sp-pub__stepdetail">{step.detail}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
+/** Brings a card's top to the window's, unless enough of the card shows
+ * already: it starts in the window's upper half. */
+function showCard(card: HTMLElement | null | undefined) {
+  if (!card) return;
+  const { top } = card.getBoundingClientRect();
+  if (top < 0 || top > window.innerHeight / 2) card.scrollIntoView({ block: "start" });
 }
 
 /** Whose page this is (premium polish D19): the workspace's primary logo,
@@ -410,14 +393,16 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** The caption's card: its title with Copy caption at the end of the row,
- * the text, which the visitor can still edit, and Post to LinkedIn across
- * its foot. */
+/** The caption's card, the second step: its title with Copy caption at the
+ * end of the row, the text, which the visitor can still edit, and the
+ * step's buttons under it. The title takes the focus as the card arrives. */
 function CaptionCard({
+  titleRef,
   value,
   onChange,
   actions,
 }: {
+  titleRef: React.Ref<HTMLHeadingElement>;
   value: string;
   onChange(next: string): void;
   actions: React.ReactNode;
@@ -436,8 +421,8 @@ function CaptionCard({
   return (
     <section className="ui-card sp-pub__card" aria-labelledby={titleId}>
       <header className="ui-card__header">
-        <h2 id={titleId} className="t-title-card">
-          Caption
+        <h2 ref={titleRef} id={titleId} className="t-label-m" tabIndex={-1}>
+          Post caption
         </h2>
         <Button size="sm" icon={copied ? CheckIcon : CopyIcon} onClick={() => void copy()}>
           {copied ? "Copied" : "Copy caption"}

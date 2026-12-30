@@ -432,14 +432,14 @@
   text-underline-offset: 2px;
 }
 
-/* ── The public link's page (D48, D52; src/app/public/PublicFillView.tsx) ──
-   The layout of CJ's Louisville AI Week speaker generator, drawn in the
-   library's tokens, type and components. Two columns 40 apart on
-   surface/shell: on the left whose page it is and its heading, How it
-   works, the form's card and the caption's; on the right, held 48 from the
-   window's top while they scroll, the graphic. The credit and the legal
-   links run along the foot. Under 1024 it is one column in the same order,
-   with Download in the Action bar (mobile.css). */
+/* ── The public link's page (D53; src/app/public/PublicFillView.tsx) ──
+   Two steps, as drawn (IV0Ei0G7eO76SbISnMBT6S 5:2 and 8:800). Two columns
+   40 apart on surface/shell: on the left whose page it is, its heading and
+   one card, the form's and then the caption's; on the right, held 32 from
+   the window's top while the form scrolls, the live preview on a card of
+   its own. The credit and the legal links run along the foot. Under 1024
+   it is one column in the same order, with the step's buttons in the
+   Action bar (mobile.css). */
 .sp-pub {
   --_pub-gutter: var(--space-32);
   display: flex;
@@ -468,7 +468,7 @@
   gap: var(--space-32);
   min-width: 0;
 }
-/* Whose page it is, 24 over the heading, and what to do 16 under it. */
+/* Whose page it is, 24 over the heading. */
 .sp-pub__intro {
   display: flex;
   flex-direction: column;
@@ -480,16 +480,12 @@
   margin-bottom: var(--space-8);
 }
 .sp-pub__workspace,
-.sp-pub__title,
-.sp-pub__lead {
+.sp-pub__title {
   margin: 0;
 }
 .sp-pub__title {
   overflow-wrap: anywhere;
   text-wrap: balance;
-}
-.sp-pub__lead {
-  color: var(--text-secondary);
 }
 /* The workspace's logo, 48 tall (made bigger by CJ on 2026-12-11), up to
    280 wide. One made for a single ground sits on that ground's plate when
@@ -517,66 +513,21 @@
   background: var(--plate-light);
 }
 
-/* How it works: a card a step, side by side and 16 apart. */
-.sp-pub__how {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-.sp-pub__steps {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--space-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sp-pub__step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  box-sizing: border-box;
-  padding: var(--space-16);
-  border: solid var(--border-raised);
-  border-width: var(--stroke-thin) var(--stroke-hairline);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
-  box-shadow: var(--elevation-card);
-}
-.sp-pub__stephead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
-}
-.sp-pub__steptile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-tile);
-  background: var(--surface-soft);
-  color: var(--icon-default);
-}
-.sp-pub__stepcount,
-.sp-pub__stepdetail {
-  color: var(--text-secondary);
-}
-.sp-pub__stepcount {
-  font-variant-numeric: tabular-nums;
-}
-.sp-pub__steptitle,
-.sp-pub__stepdetail {
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-}
-
-/* The form's card and the caption's: a Card with its parts 16 apart. */
+/* The page's cards: a Card with its parts 16 apart. The form's hides while
+   the caption is up. Focus moves to the form's region and to the caption's
+   title as the step changes, and neither draws a ring: nothing on them can
+   be pressed. */
 .sp-pub__card.ui-card {
   gap: var(--space-16);
   min-width: 0;
+  scroll-margin-top: var(--space-16);
+}
+.sp-pub__card[hidden] {
+  display: none;
+}
+.sp-pub__card:focus,
+.sp-pub__card h2:focus {
+  outline: none;
 }
 .sp-pub__form {
   display: flex;
@@ -612,6 +563,31 @@
 /* A paragraph starts at two lines and grows with what is typed. */
 .sp-pub .ui-input[data-size="multiline"] {
   min-height: calc(2lh + 2 * var(--space-12));
+}
+/* The form's entries are outlined the way a Select is, on this page only
+   (D53): select/fill under a select/border hairline, and 12 in at the
+   sides, as the Selects are here. Focus and an error keep the edge they
+   have on every field, so the hairline is for one that has neither. */
+.sp-pub__form .ui-input {
+  padding-inline: var(--space-12);
+  --_fill: var(--select-fill);
+  --_hover: var(--select-fill);
+  --_pressed: var(--select-fill);
+}
+.sp-pub__form .ui-select {
+  padding-inline: var(--space-12);
+}
+.sp-pub__form .ui-input:not(:focus, [aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border);
+}
+@media (hover: hover) {
+  .sp-pub__form .ui-input:not(:focus, [aria-invalid="true"]):hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--select-border-hover);
+  }
+}
+/* A photo's label sits 16 over its drop zone: 8 more than a field's. */
+.sp-pub__form .ui-upload-field {
+  margin-top: var(--space-8);
 }
 @media (min-width: 1024px) and (pointer: fine) {
   .sp-pub .ui-input {
@@ -656,9 +632,9 @@
   aspect-ratio: var(--art-ratio, 1);
   pointer-events: none;
 }
-/* The form's last item: the status line 8 over Download. A card's one
-   button fills its width: Download, and Post to LinkedIn under it on the
-   caption's card. */
+/* The form's last item: the status line 8 over Download, which fills the
+   card. On the caption's card the buttons sit 40 under the text, and Post
+   to LinkedIn takes the room the one before it leaves. */
 .sp-pub__foot {
   display: flex;
   flex-direction: column;
@@ -671,6 +647,9 @@
 .sp-pub__actions > :only-child {
   flex: 1;
 }
+.sp-pub__card > .sp-pub__actions {
+  margin-top: calc(var(--space-40) - var(--space-16));
+}
 /* Alone in the foot, where Download is the Action bar's, the status line
    takes no room until it has something to say. */
 .sp-pub__foot:has(> .sp-fill__saved:only-child:empty) {
@@ -680,34 +659,34 @@
   min-height: 0;
 }
 
-/* The right column. From 1024 it stays in view while the left one scrolls
-   beside it. */
-.sp-pub__preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
-}
-/* What it is and the size it downloads at, centred over the graphic. */
+/* The live preview: what it is and the size it downloads at, over the
+   graphic on its stage. */
 .sp-pub__live {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-8) var(--space-4);
   color: var(--text-secondary);
 }
 .sp-pub__live > h2 {
   margin: 0;
 }
-/* The graphic whole at its own aspect and as large as the column lets it
-   be, with no well around it (J46). Its edge is a template card's: radius/xl
-   under a border/raised hairline (J50), on the shadow of the card under it,
-   so a white graphic keeps its shape on a white page. Its width is a
-   percentage and never 100cqw: with that beside a vh, Safari before 26
-   keeps the old layout when a window is dragged across 768. */
+/* The stage: surface/inverse at radius/xl, as on Generate's Result card
+   (21:311), and surface/stage in Dark, where surface/inverse turns white.
+   It hugs the graphic, 32 round it and 16 under 1024, so a wide graphic
+   gets a shorter stage.
+   The graphic is whole at its own aspect. Its edge is a template card's:
+   radius/xl under a border/raised hairline (J50), on Elevation/Card. Its
+   width is a percentage and never 100cqw: with that beside a vh, Safari
+   before 26 keeps the old layout when a window is dragged across 768. */
 .sp-pub__stage {
   display: flex;
   justify-content: center;
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+  background: var(--surface-inverse);
+}
+[data-theme="dark"] .sp-pub__stage {
+  background: var(--surface-stage);
 }
 .sp-pub__art {
   position: relative;
@@ -727,31 +706,29 @@
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
   pointer-events: none;
 }
-/* Where the graphic would be when it can't be drawn: a card as tall as the
-   message, which a wide graphic's shape has no room for. */
-.sp-pub__failed.ui-card {
-  flex: 1;
-  min-width: 0;
-  /* The message brings its own. */
-  padding: 0;
+/* While the link opens, a Skeleton about as tall as the stage will be. */
+.sp-pub__stage--loading.ui-skeleton {
+  height: min(550px, var(--_pub-tall, 400px));
+  border-radius: var(--radius-xl);
 }
 .sp-pub__note {
   margin: 0;
   color: var(--text-secondary);
-  text-align: center;
 }
 @media (min-width: 1024px) {
-  /* The margins grow with the window (D52), halfway between a page of one
-     width and a page that fills it: 48 in a small window, 80 at 1440, and
-     200 at 1920, where the page stops at 1520 wide. */
+  /* The margins grow with the window (D52, D53): 48 a side up to a 1248
+     wide one, then half the window plus 528 for the page, which is 96 at
+     1440, until it stops at 1520 wide. */
   .sp-pub {
     --_pub-gutter: var(--space-48);
     --_pub-window: 100vh;
-    /* The height a window leaves the graphic: less 48 at each end and the
-       line over it, and never under 296. */
+    /* The height a window leaves the stage: less 32 at each end, the card's
+       padding, and the line over the stage with its gap, and never under
+       360. */
     --_pub-tall: max(
-      296px,
-      var(--_pub-window) - 2 * var(--space-48) - var(--space-12) - var(--space-16)
+      360px,
+      var(--_pub-window) - 2 * var(--space-32) - 2 * var(--space-20) - var(--space-12) -
+        var(--space-16)
     );
   }
   @supports (height: 100dvh) {
@@ -761,31 +738,36 @@
   }
   .sp-pub__page,
   .sp-pub__credit {
-    max-width: calc(min(1520px, 50% + 560px) + 2 * var(--_pub-gutter));
+    max-width: calc(min(1520px, 50% + 528px) + 2 * var(--_pub-gutter));
   }
-  /* The graphic's column is as wide as the graphic comes out at that
-     height, from 320 to two fifths of the page, so what a tall one doesn't
-     use goes to the form. */
+  /* As drawn: 652 and 556 at 1440. */
   .sp-pub__page {
-    --_pub-fifths: calc((100% - var(--space-40)) * 2 / 5);
-    grid-template-columns:
-      minmax(0, 1fr)
-      clamp(320px, var(--_pub-tall) * var(--art-ratio, 1), var(--_pub-fifths));
-    padding-block: var(--space-48);
+    grid-template-columns: minmax(0, 652fr) minmax(0, 556fr);
   }
   .sp-pub__preview {
     position: sticky;
-    top: var(--space-48);
+    top: var(--space-32);
   }
+  .sp-pub__stage {
+    padding: var(--space-32);
+  }
+  /* The stage grows to the shape it is drawn in, 514 by 550, and in a
+     narrower column still to 550 tall, or to the height the window leaves
+     it, whichever is less. The graphic is what fits inside. */
   .sp-pub__art {
-    width: min(100%, var(--_pub-tall) * var(--art-ratio, 1));
+    --_pad: calc(2 * var(--space-32));
+    --_stage: min(max(550px, (100% + var(--_pad)) * 550 / 514), var(--_pub-tall));
+    width: min(100%, (var(--_stage) - var(--_pad)) * var(--art-ratio, 1));
   }
 }
-/* The caption's text starts at six lines and grows with what it holds, in
-   a browser that has field-sizing. In one that hasn't (Safari 18) a longer
-   one scrolls. */
+/* The caption's text starts 320 tall (8:800) and grows with what it holds.
+   A browser without field-sizing (Safari 18) scrolls a longer one, with the
+   grip every text area has there. It is 12 in at the sides, and 16 from the
+   box to the capitals of its first and last lines, as a text area counts
+   its own. */
 .sp-pub .sp-pub__caption.ui-input[data-size="multiline"] {
-  min-height: calc(6 * 20px + 2 * var(--space-12));
+  min-height: 320px;
+  padding: calc(var(--space-16) - (1lh - 1cap) / 2) var(--space-12);
 }
 
 /* The credit and the legal links, along the page's foot. */
@@ -820,36 +802,6 @@
   }
   .sp-pub__page {
     padding-block: var(--space-24) var(--space-32);
-  }
-  /* A step a row and 12 apart: its icon, what to do, and its number. */
-  .sp-pub__steps {
-    grid-auto-flow: row;
-    gap: var(--space-12);
-  }
-  .sp-pub__step {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .sp-pub__stephead {
-    display: contents;
-  }
-  .sp-pub__steptile,
-  .sp-pub__stepcount {
-    grid-row: 1 / span 2;
-  }
-  .sp-pub__stepcount {
-    grid-column: 3;
-  }
-  .sp-pub__steptitle,
-  .sp-pub__stepdetail {
-    grid-column: 2;
-  }
-  .sp-pub__steptitle {
-    align-self: end;
-  }
-  .sp-pub__stepdetail {
-    align-self: start;
   }
   .sp-pub__fields {
     grid-template-columns: minmax(0, 1fr);

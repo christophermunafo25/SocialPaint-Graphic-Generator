@@ -349,6 +349,7 @@ export function DetailField({
   optional: optionalProp,
   controlId,
   uploadSize,
+  uploadPrompt,
 }: {
   field: TemplateField;
   value: string;
@@ -362,6 +363,9 @@ export function DetailField({
   controlId?: string;
   /** A photo field's size: Large is a drop zone (the public link page). */
   uploadSize?: UploadSize;
+  /** What an empty photo field reads, in place of Add and its label ("Add a
+   * photo"). */
+  uploadPrompt?: string;
 }) {
   const optional = optionalProp ?? !isRequiredField(field);
   if (field.type === "image") {
@@ -375,6 +379,7 @@ export function DetailField({
         optional={optional}
         controlId={controlId}
         size={uploadSize}
+        prompt={uploadPrompt}
       />
     );
   }
@@ -428,6 +433,7 @@ function PhotoField({
   optional,
   controlId,
   size,
+  prompt,
 }: {
   field: TemplateField;
   value: string;
@@ -437,6 +443,7 @@ function PhotoField({
   optional: boolean;
   controlId?: string;
   size?: UploadSize;
+  prompt?: string;
 }) {
   // The picked file's or brand image's name. Not part of the values (a
   // value is the cropped picture itself), so a photo that arrived another
@@ -452,7 +459,7 @@ function PhotoField({
       onChange(image.dataUrl);
     },
   });
-  const placeholder = addPhotoPlaceholder(field.label);
+  const placeholder = prompt ?? addPhotoPlaceholder(field.label);
   const shownName = value ? name || field.label : "";
 
   const open = () => {

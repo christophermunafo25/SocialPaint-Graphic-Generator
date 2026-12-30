@@ -89,6 +89,35 @@ async function chooseStartPath(page, label) {
   await page.getByRole("button", name).last().click();
 }
 
+/** A photo for a scene that has to pick one: the render harness's own. */
+const SAMPLE_PHOTO = path.join(
+  root,
+  "test/fidelity/fixtures/feature-highlight-import/fill-d0a0cebeaac2.png",
+);
+
+/** A public link's page, from the empty form to its second step: the photo
+ * picked and cropped, every entry made and the graphic downloaded. The
+ * confetti and the toast are waited out, so the shot holds the page alone. */
+async function downloadFromPublicLink(page) {
+  await page.locator("input[type='file']").setInputFiles(SAMPLE_PHOTO);
+  await page.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  const entries = {
+    Kicker: "Acme Studios",
+    Eyebrow: "Out today",
+    Headline: "Meet Acme Pro",
+    Subhead: "One place for every post your team makes.",
+    "Call to action": "See what's new",
+  };
+  for (const [label, words] of Object.entries(entries))
+    await page.getByLabel(label, { exact: true }).fill(words);
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  await page.getByRole("heading", { name: "Post caption" }).waitFor({ timeout: 30_000 });
+  await page.waitForFunction(() => !document.querySelector("body > canvas, .ui-toast"), null, {
+    timeout: 30_000,
+  });
+}
+
 /** Below 1024 a template opens in Quick edit, not the builder, and Create
  * templates offers no New template (L13), so the acts that drive either run
  * at the desktop widths only. */
@@ -333,7 +362,7 @@ const ROUTES = [
   ["bulk-fill", `/templates/${firstTemplate}/bulk`],
   ["bulk-fill-error", `/templates/${firstTemplate}/bulk`, { stall: { "templates.*": "fail" } }],
   ["public-link", "/l/shots-link", { publicLink: "template" }],
-  // A visitor's entry kept on this device: the status line by Download PNG
+  // A visitor's entry kept on this device: the status line over Download
   // (premium polish D19).
   [
     "public-link-saved",
@@ -343,6 +372,8 @@ const ROUTES = [
       act: (page) => page.getByLabel("Headline", { exact: true }).fill("Meet Acme Pro"),
     },
   ],
+  // The second step (D53): the caption, once the graphic is downloaded.
+  ["public-link-caption", "/l/shots-link", { publicLink: "template", act: downloadFromPublicLink }],
   // The header with a logo, tagged for light surfaces (premium polish D19).
   ["public-link-logo", "/l/shots-link", { publicLink: "logo" }],
   // A link's own page (migration 0053): its words under the header, and its
