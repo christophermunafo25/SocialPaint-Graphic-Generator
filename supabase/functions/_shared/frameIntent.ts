@@ -5,9 +5,12 @@
 // Figma functions read a frame the same way.
 
 import {
+  aroundChildren,
   hugsWidth,
   slug,
   splitsForSize,
+  transformOf,
+  turnOf,
   type FigmaNode,
   type ImportWarning,
   type SuggestedField,
@@ -296,9 +299,11 @@ export function growthAnchorOf(
 }
 
 /** A group or bare frame that only wraps one layer, like the "Group 8"
- * Figma leaves around a headline: it adds nothing of its own. */
+ * Figma leaves around a headline: it adds nothing of its own, not a turn
+ * either. */
 const isWrapper = (node: FigmaNode): boolean =>
   (node.type === "GROUP" || (node.type === "FRAME" && !node.layoutMode)) &&
+  turnOf(aroundChildren(node)) === undefined &&
   visibleKids(node).length === 1 &&
   !(node.fills ?? []).some((f) => f.visible !== false) &&
   !(node.strokes ?? []).some((s) => s.visible !== false);
@@ -359,6 +364,9 @@ export function applyLayoutIntent(
     const entry = byId.get(field.sourceNodeId);
     if (!entry || field.rotation !== undefined) continue;
     const { node, parent } = entry;
+    // Upright, but turned back from what it lies in, whose box on the page
+    // isn't the room it has.
+    if (transformOf(node).rotation !== undefined) continue;
 
     if (field.type === "text" && field.plateColor && node.type !== "TEXT") {
       if (!hugsWidth(node)) continue;

@@ -16,6 +16,7 @@
 // 1080 × 1350.
 
 import {
+  aroundChildren,
   walk,
   warningStrings,
   type FigmaNode,
@@ -74,7 +75,7 @@ const warnings: ImportWarning[] = [];
 const taken = new Set<string>();
 const seenIds = new Set<string>();
 for (const child of root.children ?? []) {
-  walk(child as FigmaNode, frame, fields, warnings, taken, seenIds);
+  walk(child as FigmaNode, frame, fields, warnings, taken, seenIds, aroundChildren(root));
 }
 
 // What the recompose bakes into the background around the lifted fields.

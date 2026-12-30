@@ -6,6 +6,7 @@ import { at, pill, text } from "../../../supabase/functions/_shared/autoLayoutFi
 import type { FigmaNode } from "../../../supabase/functions/_shared/extract.ts";
 import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
 import { speakingPerson } from "../../../supabase/functions/_shared/joinedLineFixtures.ts";
+import { turned } from "../../../supabase/functions/_shared/turnedFixtures.ts";
 import type { FigmaLayerUnit, TemplateField } from "../types";
 import { assembleElementFields } from "./overlayFields";
 
@@ -229,6 +230,26 @@ describe("a layer pasted from Figma", () => {
       card([...portrait(), words("Title", 20, 20)], { fills: [PHOTO], effects: [SHADOW] }),
     );
     expect(names(landed)).toEqual(["image Card", "image Photo", "image Title"]);
+  });
+
+  it("lands what a turned card holds turned with it, its pieces too", () => {
+    const panel = layer("FRAME", "Panel", [200, 40, 160, 80], {
+      fills: [ANGULAR],
+      children: [words("Inside", 220, 60)],
+    });
+    const dot = layer("ELLIPSE", "Dot", [40, 200, 60, 40], { fills: [ANGULAR] });
+    const landed = land(turned(card([words("Title", 20, 20), panel, dot]), { Card: 90 }));
+    // The card's middle is at 500, 500. On its side it is 300 wide and 400 tall.
+    const middle = { rotation: 90, anchor: "center" };
+    expect(landed).toMatchObject([
+      { label: "Card", ...middle, x: 500, y: 500, width: 400, height: 300 },
+      { label: "Panel", rotation: 90, x: 490, y: 540, width: 160, height: 80 },
+      // Figma's picture of the dot is on its side already.
+      { label: "Dot", type: "image", x: 410, y: 340, width: 40, height: 60 },
+      { label: "Title", ...middle, x: 610, y: 380, width: 120, height: 40 },
+      { label: "Inside", ...middle, x: 570, y: 580, width: 120, height: 40 },
+    ]);
+    expect(landed[2].rotation).toBeUndefined();
   });
 
   it("says so when a photo lands cropped, and not when Figma drew it", () => {
