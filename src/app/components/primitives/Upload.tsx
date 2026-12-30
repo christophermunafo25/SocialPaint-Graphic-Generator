@@ -3,6 +3,9 @@ import { ImageIcon, UploadIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { useDelayedFlag } from "./motion";
 
+/** Default is one 56 row. Large is a drop zone as tall as a picture. */
+export type UploadSize = "md" | "lg";
+
 export interface UploadProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   "children" | "onDrop"
@@ -23,6 +26,9 @@ export interface UploadProps extends Omit<
    *  field/fill, the upload icon on a card tile and a second line under
    *  the text (`note`). The default is the plain Upload row (2211:278). */
   appearance?: "row" | "field";
+  /** Large, on a field: a 3:2 drop zone, its tile, prompt and formats
+   *  centred; filled, the photo whole in the same box over its name. */
+  size?: UploadSize;
   /** The field's second line: the formats empty, what was done filled. */
   note?: string;
   "data-demo-state"?: DemoStateAttr;
@@ -44,6 +50,7 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
     onDropFile,
     busy = false,
     appearance = "row",
+    size = "md",
     note,
     className,
     type = "button",
@@ -54,6 +61,7 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
 ) {
   const [dragging, setDragging] = useState(false);
   const filled = Boolean(thumbnail);
+  const large = appearance === "field" && size === "lg";
   const pulsing = useDelayedFlag(busy);
   // A photo picked or dropped after mount develops in once it has decoded
   // (PROMPT.md section 7.6); one there at first paint is simply there.
@@ -77,6 +85,7 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
       className={cx("ui-reset ui-fill ui-ring ui-upload", className)}
       data-value={filled ? "filled" : "empty"}
       data-appearance={appearance === "field" ? "field" : undefined}
+      data-size={large ? "lg" : undefined}
       data-demo-state={dragging ? "hover" : demoState}
       aria-busy={busy || undefined}
       onDragOver={(e) => {
@@ -125,7 +134,9 @@ export const Upload = React.forwardRef<HTMLButtonElement, UploadProps>(function 
             <UploadIcon size={18} className="ui-icon" />
           </span>
           <span className="ui-upload__text">
-            <span className="t-label-s ui-upload__placeholder">{placeholder}</span>
+            <span className={cx(large ? "t-label-m" : "t-label-s", "ui-upload__placeholder")}>
+              {placeholder}
+            </span>
             {note && <span className="t-caption-m ui-upload__note">{note}</span>}
           </span>
         </>

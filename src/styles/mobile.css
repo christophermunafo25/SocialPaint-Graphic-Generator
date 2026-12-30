@@ -525,16 +525,16 @@
 }
 
 /* The public link page (Phone/Fill, Kind=Public link 2054:459) has no app
-   shell, so it pads its own bottom while its Action bar is on screen, and
-   the status line stays in the page's flow. */
+   shell, so it pads its own bottom while its Action bar is on screen. The
+   toast and a field scrolled to by an error both clear the bar. */
 @media (max-width: 1023.98px) {
   .sp-pub:has(> .sp-action-bar) {
     padding-bottom: calc(var(--action-bar-h) + var(--dock-bottom) + var(--space-12));
   }
-  .sp-pub .sp-pub__foot {
-    position: static;
+  html:has(.sp-pub > .sp-action-bar) {
+    scroll-padding-bottom: calc(var(--action-bar-h) + var(--dock-bottom) + var(--space-12));
   }
-  html:has(.sp-pub) .sp-fill-toast {
+  html:has(.sp-pub > .sp-action-bar) .sp-fill-toast {
     bottom: calc(var(--action-bar-h) + var(--dock-bottom) + var(--space-12));
   }
 }
