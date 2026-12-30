@@ -82,6 +82,7 @@ Before the phase the GTM import scored 27.39 / 27.55 on Chromium and Feature Hig
 - **Effects as properties:** drop and inner shadows, layer blur and grain on lifted layers, and the root frame's effects as canvas effects. A container with one solid stroke and drawable effects lifts as a shape.
 - **Strokes keep their alignment and alpha** (`strokeAlign`, 8-digit hex) instead of growing the box.
 - **Radial gradients** land radial on fields and overlay units, and draw elliptically in the plate.
+- **Linear gradients** start and end where Figma's line does, with their bands of color slanted as Figma slants them, on fields, overlay units and the plate (2026-12-30). Before, fields and overlay units ran every one from edge to edge, and nothing read the slant.
 - **Vectors as icon fields:** a pure vector subtree is rebuilt from its fill and stroke geometry in the root's space, one colour per path. Masks, clipping, inner opacity, translucent or image paints, blend modes and mixed gradients keep the raster lift.
 - **Photos with their position:** a mask group whose top image covers the mask lands as that image's fill with `imageRect` and the mask render; a cropped fill lands as its fill with `imageRect`. Members can replace both.
 - **Placement and type:** positions keep two decimals, cap-trimmed text grows back to whole lines, and fixed text keeps its designed size (it shrinks once Fixed is turned off).
@@ -90,6 +91,8 @@ What is still approximated:
 
 - **Photo resampling.** A live photo is scaled by the browser, not pre-cut by Figma, so Firefox and WebKit differ on fine texture. WebKit's 6.04 on Feature Highlight was 1.1 points above the hand-built fixture, all in the photo, with the blurred share unchanged. It reads 5.04, 0.1 points above, now that the export has WebKit decode the photo whole and scale it in the draw.
 - **Cap trim** assumes a face's ascent above the cap height equals its descent; for other faces the line sits a pixel or two off.
+- **A linear gradient at an angle on a star or an icon.** Its line in the SVG is one unit of the box long at any angle. A star's tips can lie up to 8% of that past an end, and an icon's corners up to 21%, and the color out there stays what it is at the end.
+- **A gradient on turned text, or on text with an effect, in a layer wider or taller than its words.** Figma doesn't send where in the layer the words are. What they paint says it for plain text, but a turn or an effect spreads that, so the import takes the words to fill the layer and the gradient comes in squeezed onto them.
 - **The condensed headline width** (the font catalog), background blur, a drop shadow's spread, duo and multi noise, angular and diamond gradients, and a rotated radial's tilt.
 
 ## Since Phase 3

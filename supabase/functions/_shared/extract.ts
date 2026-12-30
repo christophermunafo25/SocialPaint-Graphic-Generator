@@ -8,6 +8,7 @@
 
 import { cornersOf, vectorOf, type ImportedVector } from "./figmaVector.ts";
 import type { JoinedEntry } from "./joinedLine.ts";
+import { movedGradient, type GradientSurface } from "./linearGradient.ts";
 
 export interface FigmaPaint {
   type: string;
@@ -938,17 +939,33 @@ export interface ImportedGradient {
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 /** A linear or radial Figma gradient as a field gradient, or undefined for
- * the kinds a field can't draw (angular, diamond). A radial's handles are
- * its centre and the ends of its two radii, normalized to the box; an
- * ellipse tilted off the box's axes keeps its radii but loses the tilt. */
+ * the kinds a field can't draw (angular, diamond). A linear one lands on
+ * `surface`, what the renderer will lay it over: the whole box when absent.
+ * A radial's handles are its centre and the ends of its two radii,
+ * normalized to the box; an ellipse tilted off the box's axes keeps its
+ * radii but loses the tilt. */
 export function gradientOf(
   fill: FigmaPaint,
   width: number,
   height: number,
   warn: (issue: string, severity?: "info" | "degraded") => void,
+  surface: GradientSurface = {
+    layer: { width, height },
+    box: { x: 0, y: 0, width, height },
+  },
 ): ImportedGradient | undefined {
   if (!fill.gradientStops?.length) return undefined;
-  if (fill.type === "GRADIENT_LINEAR") return linearGradientOf(fill, width, height);
+  if (fill.type === "GRADIENT_LINEAR") {
+    const moved = movedGradient(
+      fill.gradientHandlePositions,
+      fill.gradientStops,
+      surface,
+      mixColors,
+    );
+    return moved
+      ? { angle: moved.angle, stops: moved.stops.map(cssStop) }
+      : linearGradientOf(fill, width, height);
+  }
   if (fill.type !== "GRADIENT_RADIAL") return undefined;
   const [h0, h1, h2] = fill.gradientHandlePositions ?? [];
   const c = h0 ?? { x: 0.5, y: 0.5 };
@@ -968,17 +985,101 @@ export function gradientOf(
   };
 }
 
+type PaintStop = NonNullable<FigmaPaint["gradientStops"]>[number];
+
+const cssStop = ({ position, color }: PaintStop) => ({ position, color: toCssColor(color) });
+
+const mixColors = (from: PaintStop["color"], to: PaintStop["color"], share: number) => {
+  const part = (a: number, b: number) => a + (b - a) * share;
+  return {
+    r: part(from.r, to.r),
+    g: part(from.g, to.g),
+    b: part(from.b, to.b),
+    a: part(from.a ?? 1, to.a ?? 1),
+  };
+};
+
+/** A gradient's stops as they are, at the angle of its first two handles. */
 const linearGradientOf = (
   fill: FigmaPaint,
   width: number,
   height: number,
 ): { angle: number; stops: Array<{ position: number; color: string }> } => ({
   angle: gradientAngleOf(fill.gradientHandlePositions, width, height),
-  stops: (fill.gradientStops ?? []).map((s) => ({
-    position: s.position,
-    color: toCssColor(s.color),
-  })),
+  stops: (fill.gradientStops ?? []).map(cssStop),
 });
+
+/** What the renderer lays a shape's gradient over. A box's starts inside its
+ * border, which a browser rounds down to whole px. A star's runs across its
+ * points (STAR_POINTS in SchemaRenderer.tsx), which stop short of the layer
+ * on every side but the top. */
+function shapeSurface(
+  shape: NonNullable<SuggestedField["shape"]>,
+  { width, height }: { width: number; height: number },
+  stroke: Pick<SuggestedField, "strokeColor" | "strokeWidthPx" | "strokeAlign">,
+): GradientSurface {
+  const layer = { width, height };
+  if (shape === "star") {
+    return {
+      layer,
+      box: { x: width * 0.02, y: 0, width: width * 0.96, height: height * 0.91 },
+      svg: true,
+    };
+  }
+  if (shape !== "rect") return { layer, box: { x: 0, y: 0, ...layer }, svg: true };
+  const inside = stroke.strokeColor && !stroke.strokeAlign;
+  const border = inside ? Math.max(1, Math.floor(stroke.strokeWidthPx ?? 1)) : 0;
+  return {
+    layer,
+    box: { x: border, y: border, width: width - border * 2, height: height - border * 2 },
+  };
+}
+
+/** What the renderer lays a text's gradient over: its lines, as wide as the
+ * layer where the text can wrap, else as wide as its words. They lie where
+ * Figma has them in the layer, so the letters keep their colors wherever the
+ * field puts them. */
+function textSurface(
+  node: FigmaNode,
+  layer: { width: number; height: number },
+  lines: TextLines,
+  isMultiline: boolean,
+): GradientSurface {
+  const { fontSize = 16, leadingTrim, textAutoResize, ...style } = node.style ?? {};
+  // Figma doesn't send how much of a larger layer its words take. What they
+  // paint says it to a few px, unless a turn or an effect spreads that.
+  const spread = transformOf(node).rotation !== undefined || visibleEffects(node).length > 0;
+  const ink = spread ? undefined : node.absoluteRenderBounds;
+  const outer = node.absoluteBoundingBox;
+
+  // One line's letters are 0.5 to 1.2 of the size tall, from small ones alone
+  // to accents over capitals with tails below. Each more adds a line.
+  const hugsHeight = textAutoResize === "HEIGHT" || textAutoResize === "WIDTH_AND_HEIGHT";
+  const count =
+    ink && !hugsHeight
+      ? Math.max(1, Math.round((ink.height - fontSize * 0.85) / (lines.height / lines.count)) + 1)
+      : lines.count;
+  const height = (lines.drawn / lines.count) * count;
+  // A cap-trimmed layer stops short of its lines above and below alike.
+  const trim = leadingTrim === "CAP_HEIGHT" ? Math.max(0, lines.height - layer.height) : 0;
+  const spare = layer.height + trim - height;
+  const above = { CENTER: spare / 2, BOTTOM: spare }[style.textAlignVertical ?? ""] ?? 0;
+
+  let left = 0;
+  let right = 0;
+  if (ink && outer && !isMultiline && textAutoResize !== "WIDTH_AND_HEIGHT") {
+    const align = ALIGN[style.textAlignHorizontal ?? ""] ?? "left";
+    left = ink.x - outer.x;
+    right = outer.width - left - ink.width;
+    if (align === "center") left = right = Math.min(left, right);
+    else if (align === "left") left = 0;
+    else right = 0;
+  }
+  return {
+    layer,
+    box: { x: left, y: above - trim / 2, width: layer.width - left - right, height },
+  };
+}
 
 export function slug(name: string, taken: Set<string>): string {
   const base =
@@ -1067,7 +1168,7 @@ function pillOpacity(
 
 /** A layer inside a turned container, with the box it has before the turn:
  * its true size round the same middle. absoluteBoundingBox is the box of the
- * turned layer. */
+ * turned layer, and absoluteRenderBounds of what that paints. */
 function straightened(node: FigmaNode): FigmaNode {
   const box = node.absoluteBoundingBox;
   if (!box || !node.size) return node;
@@ -1080,6 +1181,7 @@ function straightened(node: FigmaNode): FigmaNode {
       width,
       height,
     },
+    absoluteRenderBounds: undefined,
   };
 }
 
@@ -1283,6 +1385,7 @@ export function walk(
   if (place && node.type === "TEXT") {
     const style = node.style ?? {};
     const lines = linesOf(node);
+    const layer = { width: place.width, height: place.height };
     // The renderer places whole line boxes, so a cap-trimmed box grows back
     // to its lines: the trim is split evenly above the cap and below the
     // baseline (exact for faces whose ascent above the cap height equals
@@ -1301,7 +1404,13 @@ export function walk(
     } else if (fill?.type === "IMAGE") {
       warn("an image fill on text can't be reproduced — imported with a solid ink.");
     } else if (fill?.type?.startsWith("GRADIENT") && fill.gradientStops?.length) {
-      textGradient = gradientOf(fill, place.width, place.height, warn);
+      textGradient = gradientOf(
+        fill,
+        place.width,
+        place.height,
+        warn,
+        textSurface(node, layer, lines, isMultiline),
+      );
       if (!textGradient) {
         textGradient = linearGradientOf(fill, place.width, place.height);
         warn(`${fill.type} on text approximated as a linear gradient.`, "info");
@@ -1470,7 +1579,13 @@ export function walk(
           });
           return;
         }
-        const gradient = gradientOf(fill, at.width, at.height, warn);
+        const gradient = gradientOf(
+          fill,
+          at.width,
+          at.height,
+          warn,
+          shapeSurface(shape, at, strokeProps),
+        );
         if (gradient) {
           out.push({
             ...base,
@@ -1613,7 +1728,13 @@ export function walk(
     } else {
       out.push({
         ...common,
-        textGradient: gradientOf(containerFill, place.width, place.height, warn),
+        textGradient: gradientOf(
+          containerFill,
+          place.width,
+          place.height,
+          warn,
+          shapeSurface("rect", place, common),
+        ),
         opacity: foldedOpacity(node, containerFill),
       });
     }

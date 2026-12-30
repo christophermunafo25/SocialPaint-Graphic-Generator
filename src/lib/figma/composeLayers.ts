@@ -1,5 +1,6 @@
 import type { FigmaLayerUnit, LayerRenderResult } from "../types";
 import { resolveImageUrl } from "../stores/supabase/signedUrls";
+import { canvasLineEnd } from "./linearGradient";
 
 /** Recompose a decomposed Figma frame into a single background PNG on a
  * browser canvas. Units arrive in paint order, frame-relative at scale 1;
@@ -107,7 +108,8 @@ function buildGradient(ctx: CanvasRenderingContext2D, u: FigmaLayerUnit): Canvas
     }
     g = ctx.createConicGradient(Math.atan2(y1 - y0, x1 - x0), x0, y0);
   } else {
-    g = ctx.createLinearGradient(x0, y0, x1, y1);
+    const end = canvasLineEnd(u.handles, u);
+    g = ctx.createLinearGradient(x0, y0, (u.x + end.x) * SCALE, (u.y + end.y) * SCALE);
   }
   for (const stop of stops) g.addColorStop(stop.position, stop.color);
   return g;

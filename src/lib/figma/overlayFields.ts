@@ -8,6 +8,7 @@ import type { FigmaLayerUnit, TemplateField, TextGradient } from "../types";
 import { newId } from "../stores/local/db";
 import { suggestFieldKey } from "../caption";
 import { landedEntries } from "./importLanding";
+import { movedGradient } from "./linearGradient";
 
 /** rgba(r, g, b, a) → { hex, alpha 0..1 }. Falls back to opaque black-ish
  * ink on anything unparsable, matching the renderer's default fill. */
@@ -59,12 +60,24 @@ export function radialGeometryOf(
   };
 }
 
+/** The color part of the way from one of a unit's stops to the next: they are
+ * all rgba(r, g, b, a). */
+function mixRgba(from: string, to: string, share: number): string {
+  const [a, b] = [from, to].map((color) => (color.match(/[\d.]+/g) ?? []).map(Number));
+  const [red, green, blue, alpha] = a.map((v, i) => v + (b[i] - v) * share);
+  return `rgba(${[red, green, blue].map(Math.round).join(", ")}, ${alpha.toFixed(3)})`;
+}
+
 const unitGradient = (u: FigmaLayerUnit): TextGradient => {
   const stops = (u.stops ?? []).map((s) => ({ position: s.position, color: s.color }));
   if (u.gradientType === "radial") {
     return { angle: 0, stops, kind: "radial", ...radialGeometryOf(u.handles, u.width, u.height) };
   }
-  return { angle: gradientAngle(u.handles, u.width, u.height), stops };
+  const layer = { width: u.width, height: u.height };
+  const moved =
+    u.gradientType !== "angular" &&
+    movedGradient(u.handles, stops, { layer, box: { x: 0, y: 0, ...layer } }, mixRgba);
+  return moved || { angle: gradientAngle(u.handles, u.width, u.height), stops };
 };
 
 /** One unit as a static field at the unit's own (frame-relative) geometry:
