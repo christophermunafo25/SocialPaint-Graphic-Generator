@@ -719,16 +719,17 @@
 /* The graphic whole at its own aspect and as large as the column lets it
    be, with no well around it (J46). Its edge is a template card's: radius/xl
    under a border/raised hairline (J50), on the shadow of the card under it,
-   so a white graphic keeps its shape on a white page. */
+   so a white graphic keeps its shape on a white page. Its width is a
+   percentage and never 100cqw: with that beside a vh, Safari before 26
+   keeps the old layout when a window is dragged across 768. */
 .sp-pub__stage {
   display: flex;
   justify-content: center;
-  container-type: inline-size;
 }
 .sp-pub__art {
   position: relative;
   flex: none;
-  width: min(100cqw, 480px, max(320px, 80vh) * var(--art-ratio, 1));
+  width: min(100%, 480px, max(320px, 80vh) * var(--art-ratio, 1));
   aspect-ratio: var(--art-ratio, 1);
   overflow: hidden;
   border-radius: var(--radius-xl);
@@ -787,7 +788,7 @@
     }
   }
   .sp-pub__art {
-    width: min(100cqw, var(--_pub-tall) * var(--art-ratio, 1));
+    width: min(100%, var(--_pub-tall) * var(--art-ratio, 1));
   }
   /* The graphic's column is as wide as the graphic comes out at that
      height, from 450 to two fifths of the page, so the caption's card under
