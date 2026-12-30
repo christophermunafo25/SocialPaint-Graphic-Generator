@@ -19,7 +19,7 @@ import {
   type IntentField,
   type KitTypeStyle,
 } from "./importIntent.ts";
-import { portraitWithPlate, UNKEYED_NAMES } from "./intentFixtures.ts";
+import { boxRow, portraitWithPlate, UNKEYED_NAMES } from "./intentFixtures.ts";
 import { speakingPerson } from "./joinedLineFixtures.ts";
 import type { ImportWarning, SuggestedField } from "./extract.ts";
 
@@ -35,7 +35,7 @@ const BRAND = {
 /** An import and the pass's view of it. */
 function setup(names?: Parameters<typeof portraitWithPlate>[0]) {
   const frame = importFrame(portraitWithPlate(names));
-  const ask = intentAsk(frame.fields, frame.intents);
+  const ask = intentAsk(frame.fields, frame.intents, frame.boxes);
   const elementOf = (label: string) => {
     const field = frame.fields.find((f) => f.label === label)!;
     return [...ask.fieldIdByElement].find(([, id]) => id === field.id)![0];
@@ -108,9 +108,17 @@ describe("what the model is asked", () => {
       fieldKey: `k${i}`,
       y: i,
     }));
-    const ask = intentAsk(many, []);
+    const ask = intentAsk(many, [], new Map());
     expect(ask.elements).toHaveLength(MAX_ASKED);
     expect(ask.skipped).toBe(5);
+  });
+
+  it("asks about a row of boxes as it reads, whichever of them land apart from their text", () => {
+    const { fields, intents, boxes } = importFrame(boxRow());
+    const { elements } = intentAsk(fields, intents, boxes);
+    expect(elements.map((e) => e.text)).toEqual(["Plan it", "Build it", "Ship it"]);
+    // Where its words are, not where they read from.
+    expect(elements[1]).toMatchObject({ x: 364, y: 145, width: 90 });
   });
 
   it("asks for template details only when a template lands", () => {
@@ -582,6 +590,14 @@ describe("the kit's logo", () => {
 });
 
 describe("the report", () => {
+  it("puts a row of boxes in the form as it reads, whichever land apart from their text", () => {
+    const { fields, intents, parse, capTrim, boxes } = importFrame(boxRow());
+    const read = { fields, intents, parse, capTrim, boxes };
+    const { formOrder } = intentReport({ ...read, filledBy: "keys", cost: NO_MODEL_COST });
+    const nodeOf = new Map(fields.map((f) => [f.id, f.sourceNodeId]));
+    expect(formOrder.map((id) => nodeOf.get(id))).toEqual(["1:1", "1:2t", "1:3"]);
+  });
+
   it("counts the keys, lists colour roles and limits, and carries the cost", () => {
     const frame = importFrame(portraitWithPlate());
     const report = intentReport({
@@ -589,6 +605,7 @@ describe("the report", () => {
       intents: frame.intents,
       parse: frame.parse,
       capTrim: frame.capTrim,
+      boxes: frame.boxes,
       filledBy: "keys",
       cost: NO_MODEL_COST,
     });
@@ -812,7 +829,7 @@ describe("joined lines", () => {
   /** CJ's Person: the Name and Role lines, and the pass's view of them. */
   const lines = () => {
     const frame = importFrame(speakingPerson());
-    const ask = intentAsk(frame.fields, frame.intents);
+    const ask = intentAsk(frame.fields, frame.intents, frame.boxes);
     const line = (id: string) => frame.fields.find((f) => f.sourceNodeId === id)!;
     const name = line("318:6821");
     const role = line("318:6824");

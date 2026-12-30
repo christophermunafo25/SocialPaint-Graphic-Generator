@@ -540,7 +540,7 @@ Deno.serve(async (req) => {
     // A Figma source: the import, then the model pass over its fields.
     if (source.kind === "figma") {
       const run = await runFigmaImport({ db, companyId, url: source.url, mode, modelImage: true });
-      const ask = intentAsk(run.fields, run.intents);
+      const ask = intentAsk(run.fields, run.intents, run.boxes);
       // The import never depends on the model: when the pass decides
       // nothing, the fields stand exactly as the keys put them.
       const pass = await runIntentPass({
@@ -575,6 +575,7 @@ Deno.serve(async (req) => {
         intents: run.intents,
         parse: run.parse,
         capTrim: run.capTrim,
+        boxes: run.boxes,
         filledBy: outcome ? "model" : "keys",
         formOrder: outcome?.formOrder,
         cost: pass.cost,

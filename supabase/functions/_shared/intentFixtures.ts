@@ -84,6 +84,7 @@ export function portraitWithPlate(opts: PortraitOptions = {}): FigmaNode {
           fontSize: 30,
           textAlignHorizontal: "LEFT",
           textAlignVertical: "TOP",
+          textAutoResize: "WIDTH_AND_HEIGHT",
           leadingTrim: "CAP_HEIGHT",
           letterSpacing: 0,
           lineHeightPx: 39,
@@ -257,6 +258,51 @@ export function portraitWithPlate(opts: PortraitOptions = {}): FigmaNode {
     ],
   };
   return root as unknown as FigmaNode;
+}
+
+/** Three keyed boxes in a row, each round one line. The words of the middle
+ * one sit at its left, where a plate would draw it narrower, so it lands as a
+ * box and a text between two pills. */
+export function boxRow(): FigmaNode {
+  const filled = (n: number, copy: string, textWidth: number, left: number) => ({
+    id: `1:${n}`,
+    name: "step · pill · fill=card · edit=fixed",
+    type: "FRAME",
+    fills: [solid(0.969, 0.749, 0.627)],
+    layoutMode: "HORIZONTAL",
+    layoutSizingHorizontal: "FIXED",
+    layoutSizingVertical: "FIXED",
+    absoluteBoundingBox: box(240 * n - 140, 100, 220, 120),
+    children: [
+      {
+        id: `1:${n}t`,
+        name: "step · text · edit=member",
+        type: "TEXT",
+        characters: copy,
+        fills: [solid(0, 0, 0)],
+        absoluteBoundingBox: box(240 * n - 140 + left, 145, textWidth, 30),
+        style: {
+          fontFamily: "Inter",
+          fontWeight: 600,
+          fontSize: 24,
+          lineHeightPx: 30,
+          textAutoResize: "WIDTH_AND_HEIGHT",
+        },
+      },
+    ],
+  });
+  return {
+    id: "0:1",
+    name: "Steps",
+    type: "FRAME",
+    fills: [solid(1, 1, 1)],
+    absoluteBoundingBox: box(0, 0, 1080, 1080),
+    children: [
+      filled(1, "Plan it", 80, 70),
+      filled(2, "Build it", 90, 24),
+      filled(3, "Ship it", 80, 70),
+    ],
+  };
 }
 
 /** The same frame with every layer named as Figma names it by default. */

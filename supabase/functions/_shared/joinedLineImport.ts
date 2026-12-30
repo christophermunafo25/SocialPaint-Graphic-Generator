@@ -15,7 +15,14 @@
 
 import { paints } from "./autoLayout.ts";
 import { MAX_ENTRY_LABEL, MAX_JOINER, reslug } from "./autobuildValidate.ts";
-import { hugsWidth, slug, transformOf, type FigmaNode, type SuggestedField } from "./extract.ts";
+import {
+  hugsWidth,
+  mirrored,
+  slug,
+  transformOf,
+  type FigmaNode,
+  type SuggestedField,
+} from "./extract.ts";
 import { growthAnchorOf } from "./frameIntent.ts";
 import { DEFAULT_JOINER, type JoinedEntry } from "./joinedLine.ts";
 import { parseLayerName, roleLabel } from "./recipe.ts";
@@ -57,14 +64,8 @@ const joinNames = (names: string[]): string =>
 const px = (v: number) => Math.round(v * 100) / 100;
 const visible = (n: FigmaNode) => n.visible !== false;
 
-/** Turned or mirrored: a mirror flips the sign of the transform's
- * determinant. */
-const turned = (n: FigmaNode): boolean => {
-  const m = n.relativeTransform;
-  return (
-    transformOf(n).rotation !== undefined || (!!m && m[0][0] * m[1][1] - m[0][1] * m[1][0] < 0)
-  );
-};
+/** Turned or mirrored. */
+const turned = (n: FigmaNode): boolean => transformOf(n).rotation !== undefined || mirrored(n);
 
 /** A frame a line reads through: horizontal auto layout that draws nothing
  * of its own, at full opacity, upright. */
