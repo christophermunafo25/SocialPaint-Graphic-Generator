@@ -39,7 +39,7 @@ Everything sits on `surface/shell`; only the editor stage and the member preview
 | `/settings/:section` (workspace, people, sharing, integrations, usage, account, advanced) | Settings | Sidebar and sub nav | [Settings nav](components/patterns.md#settings-nav), [Settings card](components/patterns.md#settings-card)s with Setting rows, Workspace rows, Member rows, Invite bar, Link table rows | | L11 |
 | `/onboarding`, sign in | Onboarding and sign in | Focused | Field, Button and Select at `size/control-lg` (40), the logo at 24 | | L11 |
 | `/oauth/consent` | Approving a connected app | Focused | The sign in layout, with Button at `size/control-lg` (40) | | |
-| `/l/:token` | Public link page | Its own frame | [Public link page](components/patterns.md#public-link-page): How it works, the form on a [Card](components/organisms.md#card) with Field and [Upload field](components/molecules.md#upload-field) Large, the graphic through `SchemaRenderer`, the caption on a Card (D48) | | L5 |
+| `/l/:token` | Public link page | Its own frame | [Public link page](components/patterns.md#public-link-page): How it works, the form on a [Card](components/organisms.md#card) with Field and [Upload field](components/molecules.md#upload-field) Large, the caption on a Card, the graphic through `SchemaRenderer` (D48, D52) | | L5 |
 
 The `/dev/*` routes are internal tools and follow the system without a pattern of their own.
 
