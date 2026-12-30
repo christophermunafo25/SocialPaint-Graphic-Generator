@@ -567,10 +567,11 @@ fail without it (test/fidelity/README.md).
 Two things still depend on the second draw coming 150 ms after the first. A
 CSS image has no such attribute, and the one large bitmap the renderer paints
 as a CSS image is an image field's alpha mask: until it is decoded WebKit
-paints nothing of the masked photo. (Grain tiles are CSS backgrounds too, but
-at 350 px square or less they are small enough that WebKit decodes them in the
-draw.) And before Safari 26 the snapshot's load does not wait for the images
-inside it to load, so an image can still arrive after the first draw.
+paints nothing of the masked photo. (Grain tiles are CSS backgrounds or SVG
+images, but at 350 px square or less they are small enough that WebKit decodes
+them in the draw. Coarse grain is one larger image, so it is an `<img>`.) And
+before Safari 26 the snapshot's load does not wait for the images inside it to
+load, so an image can still arrive after the first draw.
 
 ## The way in: the gate and onboarding
 

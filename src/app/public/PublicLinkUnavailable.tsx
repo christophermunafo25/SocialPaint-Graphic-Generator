@@ -8,7 +8,7 @@ import { Button } from "../components/primitives";
  * Expired, revoked, used up, unpublished, and never-existed are ONE message,
  * because the server refuses them identically and the page must not invent a
  * distinction it cannot know. That constraint turns out to be the right copy
- * anyway: a speaker cannot act on "revoked" versus "expired". They can act
+ * anyway: a visitor cannot act on "revoked" versus "expired". They can act
  * on "ask the person who sent this for a new one", which is what the message
  * says. No error codes, and nothing that reads like a system talking to
  * itself.
@@ -58,7 +58,7 @@ const MESSAGES: Record<PublicLinkFailure, { title: string; detail: string; retry
   unavailable: {
     title: "This link isn't working anymore.",
     detail:
-      "Links get switched off or expire after an event. Ask whoever sent it for a fresh one. It takes them seconds to make.",
+      "Links can expire or get switched off. Ask whoever sent it for a fresh one. It takes them seconds to make.",
     retryable: false,
   },
   "rate-limited": {

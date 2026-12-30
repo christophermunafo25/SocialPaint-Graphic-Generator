@@ -1,11 +1,16 @@
 // The steps a public link's page lists under How it works (D48): what this
 // visitor does on this link, in order. They come from the template, so the
 // page never lists a photo nobody asks for or a caption it does not have.
+//
+// They read the same whatever the graphic is for (D50): a speaker's
+// announcement, a product launch, a job, a quote. No step says who is
+// filling it in, what it announces or which network it goes to. What is
+// particular to a link comes from its template, as the photo's name does.
 
 import { addPhotoPlaceholder } from "../templates/fieldCopy";
 import type { TemplateField } from "../types";
 
-export type HowStepId = "photo" | "details" | "download" | "post" | "tag" | "attach";
+export type HowStepId = "photo" | "details" | "download" | "caption" | "share";
 
 export interface HowStep {
   id: HowStepId;
@@ -15,13 +20,10 @@ export interface HowStep {
 
 export function howItWorks({
   fields,
-  workspaceName,
   hasCaption,
 }: {
   /** The form's fields, as the visitor is asked for them. */
   fields: TemplateField[];
-  /** Whose page it is, where the link says. */
-  workspaceName: string | null;
   /** The template writes a caption for the post. */
   hasCaption: boolean;
 }): HowStep[] {
@@ -44,38 +46,28 @@ export function howItWorks({
   if (fields.length > photos.length) {
     steps.push({
       id: "details",
-      title: "Fill in your details",
-      detail: "The preview updates as you type.",
+      title: "Fill in the details",
+      detail: "The preview updates as you go.",
     });
   }
-  steps.push(
-    {
-      id: "download",
-      title: "Download your graphic",
-      detail: "You get a PNG, ready to post.",
-    },
-    {
-      id: "post",
-      title: "Post to LinkedIn",
-      detail: hasCaption
-        ? "LinkedIn opens and your caption is copied."
-        : "LinkedIn opens in a new tab.",
-    },
-  );
-  const name = workspaceName?.trim();
-  if (name) {
+  steps.push({
+    id: "download",
+    title: "Download your graphic",
+    detail: "You get a full-size PNG.",
+  });
+  if (hasCaption) {
     steps.push({
-      id: "tag",
-      title: `Tag ${name}`,
-      detail: `Type @${name} in your post so they can reshare it.`,
+      id: "caption",
+      title: "Copy the caption",
+      detail: "Change anything you like, then paste it into your post.",
     });
   }
-  // LinkedIn takes no picture from a link (lib/share/linkedin), so the
+  // No network takes a picture from a link (lib/share/linkedin), so the
   // visitor adds the file they downloaded.
   steps.push({
-    id: "attach",
-    title: "Attach your graphic",
-    detail: "Add the file you downloaded, then post it.",
+    id: "share",
+    title: "Share your graphic",
+    detail: "Attach the file to a post, a message or an email.",
   });
   return steps;
 }

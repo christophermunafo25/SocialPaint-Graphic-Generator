@@ -193,13 +193,16 @@ describe("grain on the builder's canvas", () => {
     const canvasEffects: FieldEffect[] = [
       { type: "noise", color: DEFAULT_FILL_HEX, size, density: 1, seed: 1 },
     ];
-    /** How the one element that paints grain paints it. */
+    /** How the one element that paints grain paints it: a background, or
+     * an image laid from the canvas's corner and cut at its edge. */
     const grainOf = (root: HTMLElement) => {
-      const painted = [...root.querySelectorAll<HTMLElement>("*")]
-        .map(({ style }) => style)
-        .filter((style) => style.backgroundImage.startsWith("url("));
+      const painted = [...root.querySelectorAll<HTMLElement>("*")].filter(
+        (el) => el.tagName === "IMG" || el.style.backgroundImage.startsWith("url("),
+      );
       expect(painted).toHaveLength(1);
-      const { backgroundImage, backgroundSize, backgroundRepeat, imageRendering } = painted[0];
+      const [el] = painted;
+      if (el.tagName === "IMG") return [el.outerHTML, el.parentElement!.style.overflow];
+      const { backgroundImage, backgroundSize, backgroundRepeat, imageRendering } = el.style;
       return { backgroundImage, backgroundSize, backgroundRepeat, imageRendering };
     };
     const graphic = {
