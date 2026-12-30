@@ -201,7 +201,7 @@ export function TemplateFill({
   /** A public link with a caption asks for the details first, and brings the
    * caption in once a file exists (D53). Without one it is the form alone,
    * as the fill page is. */
-  const twoSteps = place === "public" && Boolean(template.captionTemplate);
+  const twoSteps = place === "public" && template.captionTemplate.trim() !== "";
   const [step, setStep] = useState<PublicStep>("details");
   // n tells a repeat of the same message from the last one, so the Toast
   // restarts its time (PROMPT.md section 7.2).
@@ -275,7 +275,12 @@ export function TemplateFill({
    * it (LinkedIn takes no image from a URL), so the person attaches the
    * file they downloaded; the toast says so. */
   const handlePostToLinkedIn = async () => {
-    if (sendToMissing()) return;
+    if (sendToMissing()) {
+      // Emptied while the file was being made. The field is on the form, and
+      // in two steps that is off the page until the step brings it back.
+      if (twoSteps) setStep("details");
+      return;
+    }
     const handoff = openLinkedInComposer(shownCaption);
     onShared?.();
     const { opened, copied } = await handoff;
@@ -385,9 +390,7 @@ export function TemplateFill({
       {toastRegion}
 
       <div className="sp-fill" data-place={place}>
-        {/* The stage (2322:931), with Terms and Privacy under it, here and
-            on the public link page, which renders this form outside the
-            app frame. */}
+        {/* The stage (2322:931), with Terms and Privacy under it. */}
         <div className="sp-fill__preview">
           <div className="sp-fill__stage">
             <div

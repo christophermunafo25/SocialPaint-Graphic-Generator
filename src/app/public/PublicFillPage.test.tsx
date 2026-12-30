@@ -413,6 +413,18 @@ describe("PublicFillPage", () => {
     expect(document.activeElement).toBe(again);
   });
 
+  it("takes a caption of only spaces for none", async () => {
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(
+      payload({ template: { ...TEMPLATE, captionTemplate: " \n " } }),
+    );
+    render(<PublicFillPage token="tok" />);
+    await userEvent.type(await screen.findByLabelText("Headline"), "Meet Acme Pro");
+    await userEvent.click(downloadButton());
+    expect(await screen.findByRole("button", { name: "Download again" })).toBeTruthy();
+    expect(captionCard()).toBeNull();
+    expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
+  });
+
   it("hands the focus to Download again where the browser took it from the pressed button", async () => {
     let release!: () => void;
     exportGate.wait = new Promise<void>((resolve) => (release = resolve));
@@ -546,6 +558,36 @@ describe("PublicFillPage", () => {
     expect(open).not.toHaveBeenCalled();
     expect(headline.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(headline);
+  });
+
+  it("gives the form back from the caption when a required field was emptied while the file was being made", async () => {
+    const { open } = handoff();
+    let release!: () => void;
+    exportGate.wait = new Promise<void>((resolve) => (release = resolve));
+    vi.mocked(fetchPublicTemplate).mockResolvedValue(payload());
+    render(<PublicFillPage token="tok" />);
+    const headline = await screen.findByLabelText("Headline");
+    await userEvent.type(headline, "Meet Acme Pro");
+    await userEvent.click(downloadButton());
+    await userEvent.clear(headline);
+    await act(async () => release());
+    expect(captionCard()).toBeTruthy();
+    // The field isn't on the page, so a press that only marked it would look
+    // like a press that did nothing.
+    await userEvent.click(postButton());
+    expect(open).not.toHaveBeenCalled();
+    expect(recordPublicShare).not.toHaveBeenCalled();
+    expect(captionCard()).toBeNull();
+    expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
+    expect(headline.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(headline);
+    // Filled in again, the way on is the same as the first time.
+    exportGate.wait = null;
+    await userEvent.type(headline, "Meet Acme Max");
+    await userEvent.click(downloadButton());
+    await screen.findByRole("region", { name: "Post caption" });
+    await userEvent.click(postButton());
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it("counts every post, each after the download it follows", async () => {

@@ -338,14 +338,12 @@
   }
 }
 
-/* ── The fill page and the public link page (new brand, 2322:918) ─────────
+/* ── The fill page (new brand, 2322:918) ─────────────────────────────────
    The graphic on its stage on the left, Terms and Privacy 16 under it, and
    the Details panel (380) on the right, 24 apart. In the app frame (1024
    and wider, "self" in layout/Page.tsx) the page holds to the window: the
    stage takes the height Main leaves and the graphic is as large as the
-   stage allows either way, while the panel's fields scroll. The public
-   link page scrolls, and its graphic takes the stage's width up to the
-   window's height. */
+   stage allows either way, while the panel's fields scroll. */
 .sp-fill {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;

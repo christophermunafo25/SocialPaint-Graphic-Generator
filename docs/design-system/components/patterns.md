@@ -1383,7 +1383,7 @@ The page a public link opens: a visitor fills the template in, downloads the gra
 **Use**
 
 - Two steps (D53). The details: the form alone, with Download across its foot. The caption, once a download or a share finishes: the caption's Card in the form's place, with Edit details, then Post to LinkedIn. An empty required field, a closed share sheet or a failed export stays on the details.
-- Edit details gives the form back with every entry, the photo and its crop. Download there makes a new file and opens the caption again, with whatever the visitor wrote in it.
+- Edit details gives the form back with every entry, the photo and its crop. Download there makes a new file and opens the caption again, with whatever the visitor wrote in it. Post to LinkedIn gives it back too, at the field, when a required one was emptied while the file was being made.
 - From 1024, two columns 40 apart, 652 to 556, centred: 48 in at the sides up to a 1248 wide window, then half the window plus 528 wide, up to 1520, and 32 over and under. Left, the workspace's logo or name, the link's heading, and the step's Card. Right, held 32 from the window's top while they scroll, Live preview on a Card: its label with the size the graphic downloads at, over the graphic on its stage.
 - Its words fit any graphic (D50). What is particular to a link comes from its heading and its template, as a photo's name does. The browser tab repeats the heading, and a pasted link previews as SocialPaint (D51).
 - Neighbouring short answers (text and dropdowns) sit two across, and so do neighbouring photos; an odd one leads at full width, as a name does over a job title and a company. A paragraph takes the row. A joined line's entries stay together.
@@ -1434,7 +1434,7 @@ The post as the visitor's network will see it, on the public link page's stage.
 
 **Tokens.** surface/raised, border/strong, surface/soft, radius/lg, Label/M, Caption/M, Body/M, space/16, space/12, space/6.
 
-**Code notes.** Not in code since D48 (2026-12-29): the Public link page shows the graphic on its own, with its caption on a Card under it.
+**Code notes.** Not in code since D48 (2026-12-29): the Public link page shows the graphic on its own, and its caption on a Card in the form's place once a file exists (D53).
 
 ## Insights
 
