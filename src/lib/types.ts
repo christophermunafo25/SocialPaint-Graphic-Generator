@@ -452,7 +452,9 @@ export interface TemplateField {
    * complete it. Absent means normal, so a field saved with only fontWeight
    * renders exactly as it did before these existed. */
   fontStyle?: "normal" | "italic";
-  fontStretch?: string; // CSS font-stretch keyword; see FontStretch in render/fontCatalog
+  /** CSS font-stretch: a keyword, or a percentage of the normal width when it
+   * is between the named ones ("82.25%"); see FontWidth in render/fontCatalog. */
+  fontStretch?: string;
   fontSizePx?: number;
   /** Absolute shrink floor in canvas px. Older templates carry this; new
    * fields use minFontScale. Read through minFontSizeFor (render/autoFit). */

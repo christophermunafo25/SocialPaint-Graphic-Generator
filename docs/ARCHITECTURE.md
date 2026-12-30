@@ -1174,7 +1174,9 @@ builder always works without it. Client code talks ONLY to our Edge Functions:
   tree: TEXT nodes → suggested text fields (position, font, size, alignment,
   characters as placeholder); image-filled rects/frames → image fields.
   Coordinates are normalized to the frame origin; canvas size comes from the
-  frame's bounding box.
+  frame's bounding box. The pruned tree rides along: `figma-layers` composes
+  the background from it, and the browser reads a narrowed font's width off it
+  (`src/lib/figma/drawnWidth.ts`), which the API doesn't send.
 
 Known caveats (handled with `warnings` + graceful fallback): duplicated node
 ids from component instances are skipped; masks/effects don't map; if the

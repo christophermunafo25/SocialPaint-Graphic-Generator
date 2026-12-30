@@ -269,6 +269,43 @@ describe("a color picked from the swatches", () => {
   });
 });
 
+describe("a font width between the named ones", () => {
+  const narrowed = field({
+    fontFamily: "Bricolage Grotesque",
+    fontWeight: 600,
+    fontStretch: "82.25%",
+  });
+  const style = () => screen.getByRole("combobox", { name: "Font style" });
+  const pick = async (name: string) => {
+    await userEvent.click(style());
+    fireEvent.pointerDown(screen.getByRole("option", { name }));
+  };
+
+  it("is named in the style, and stays when another weight is picked", async () => {
+    const { now } = setup(narrowed);
+    expect(style().textContent).toBe("SemiBold 82.25%");
+    await pick("Bold 82.25%");
+    expect(now.field).toMatchObject({ fontWeight: 700, fontStretch: "82.25%" });
+    expect(style().textContent).toBe("Bold 82.25%");
+  });
+
+  it("gives way to the normal one when that is picked", async () => {
+    const { now } = setup(narrowed);
+    await pick("Bold");
+    expect(now.field).toMatchObject({ fontWeight: 700, fontStretch: undefined });
+  });
+
+  it.each([
+    ["Open Sans", "82.25%"],
+    ["Lora", undefined],
+  ])("goes to %s as %s", async (family, fontStretch) => {
+    const { now } = setup(narrowed);
+    await userEvent.click(screen.getByRole("combobox", { name: "Font family" }));
+    fireEvent.pointerDown(screen.getByRole("option", { name: family }));
+    expect(now.field).toMatchObject({ fontFamily: family, fontWeight: 600, fontStretch });
+  });
+});
+
 describe("a shape's stroke", () => {
   it("starts and shows as it did", async () => {
     const { patches } = setup(shape());

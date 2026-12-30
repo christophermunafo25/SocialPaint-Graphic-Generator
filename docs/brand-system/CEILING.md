@@ -22,6 +22,7 @@ What an import now carries:
 - **A pill at its designed height.** Its vertical padding comes from the container's height, so a cap-trimmed label no longer makes the pill taller than it was drawn. Since 2026-12-29 a filled box that a pill would draw at another size lands as a box and its text instead (`docs/design/auto-layout/PANEL.md`).
 - **Member text takes its band.** Inside a fixed-height auto layout parent, a member text box takes the height the layout leaves it, anchored as drawn, so `shrink` has the room the design gives it.
 - **Cap trim from the face's own metrics.** When the import lands in the browser, text on a cap-trimmed layer is re-placed from the loaded face's ascent and descent and the cap height Figma trimmed to (`src/lib/figma/importPrepare.ts`). The fixture's Newsreader headline moves 8.6 px. A face whose rise above its capitals equals its descent, as Inter's does, stays where it was.
+- **A narrowed font's width** (2026-12-30). A designer can turn a variable font's width axis down, and Figma's API doesn't say so, so that text came in 7 to 28% wider than drawn. The browser now looks for the width at which it sets the same words as wide as Figma drew them (`src/lib/figma/drawnWidth.ts`) and stores it as the field's `fontStretch`, to a quarter of a percent. Four files with 489 graphics hold 508 narrowed texts. The 116 that hug their words land within 1% of Figma's width in every engine, where none did, and of the 392 with a set width one breaks its lines elsewhere, where 219 did. Every Google family whose width axis goes below normal is covered (`src/lib/render/googleWidths.ts`).
 - **Measured limits.** Each member text field's `maxLength` is measured in the browser from the designer's own copy at the field's shrink floor, inside `lines` when the layer names them. A field with no floor of its own shrinks to the 18px default, so its limit is measured at three quarters of its set size instead; the field still shrinks as far as before. A pill hugs its copy at its designed size, so its limit is the most of its own copy that fits the room the measurement gives it (`plateRoom`): to the next element in its way or the margin it keeps, the same room bulk fill, Edit details and Publish hold a value to. A keyed `max` that is lower wins, and one that can't fit is lowered. Canva and image imports are measured the same way, in place of the estimate of 0.55 of the font size per character.
 - **The model pass.** One forced tool call per import, in `template-autobuild`, validated before use: labels, Fixed on unkeyed layers, a select, a type style only when the layer is drawn in it exactly, and the template's name, description, category, tags and caption. It never moves, resizes or recolors anything, and a declared `edit` or `max` is never overturned. If the call fails, times out, is declined or is cut off, the import lands on its keys.
 - **The kit's logo.** A logo keyed `variant=primary` with a `surface` takes the kit's primary logo for that surface, contained in the Figma logo's box. A logo drawn as vectors becomes a picture of the kit's.
@@ -41,6 +42,7 @@ A keyed frame needs one edit without the model: its caption. "Before" is a floor
 What is still approximated or open:
 
 - **The model pass is unmeasured.** The eval's model half was not run (CJ, 2026-11-15). Edits on unkeyed frames with the model, and calls, tokens and seconds per import, are still to be read from live imports. Every import's response carries them in `intent`.
+- **Font widths a drawing can't settle.** A width within 3 points of normal stays normal, because Figma's copy of a font and Google's can be that far apart. A wrapped text can fit two widths, one on either side of a line break: it takes the wider, which was within a point of the designer's in 31 of the 32 that had no other text to go by. No text in the four files is wider than normal, so that isn't read.
 - **Stacks and containers that hug.** A plate doesn't grow with its headline, and a row is not a stack. Both need new properties.
 - **Colour roles** (`fill=accent`, `text=on-card`) are parsed and reported, not stored. That waits for Phase 6.
 - **A swapped logo** is contained and centred in the Figma logo's box, so one narrower than the Figma logo doesn't sit on the edge its row holds.
@@ -90,7 +92,7 @@ What is still approximated:
 
 - **Photo resampling.** A live photo is scaled by the browser, not pre-cut by Figma, so Firefox and WebKit differ on fine texture. WebKit's 6.04 on Feature Highlight was 1.1 points above the hand-built fixture, all in the photo, with the blurred share unchanged. It reads 5.04, 0.1 points above, now that the export has WebKit decode the photo whole and scale it in the draw.
 - **Cap trim** assumes a face's ascent above the cap height equals its descent; for other faces the line sits a pixel or two off.
-- **The condensed headline width** (the font catalog), background blur, a drop shadow's spread, duo and multi noise, angular and diamond gradients, and a rotated radial's tilt.
+- **The condensed headline width** of Bricolage Grotesque Heading, which Google doesn't serve (the widths of a font it does serve come in since 2026-12-30), background blur, a drop shadow's spread, duo and multi noise, angular and diamond gradients, and a rotated radial's tilt.
 
 ## Since Phase 3
 
@@ -137,7 +139,7 @@ Found while building: **WebKit misplaces `box-shadow` in html-to-image exports.*
 
 Still not expressible after Phase 1, in the order they now cost:
 
-- **The condensed headline width:** a font catalog gap, about 2 points on `feature-highlight`.
+- **The condensed headline width:** about 2 points on `feature-highlight`, whose Bricolage Grotesque Heading Google doesn't serve. The widths of a font it does serve come in since 2026-12-30.
 - **Image placement inside the box:** the photo is pre-cropped.
 - **Icons that recolor and vector paths:** done in Phase 3.
 - **The importer carrying effects:** Phase 4.
@@ -309,6 +311,8 @@ Ordered by visual impact on these fixtures. Every shape is a proposal: `Template
    Drop shadows paint as CSS `box-shadow` on rects and `filter: drop-shadow()` on SVG shapes and images. Glow is a drop shadow at 0, 0 with the brand colour, so it needs no separate type. Each one needs the export check on Firefox and WebKit, since html-to-image rasterizes filters in an isolated SVG context.
 
 3. **Condensed and expanded Google cuts (about 2 points on feature-highlight).** This needs no type change: `fontStretch` already exists. The catalog needs width axes for the families brands use (Bricolage Grotesque at least) in `GOOGLE_FAMILY_AXES`, so `requestableStyles` stops dropping the width (`fonts.ts:125-127`). The importer also has to map Figma's "Bricolage Grotesque Heading" onto the Google family plus its width and optical size.
+
+   Done for the widths an import finds (2026-12-30): the field stores a percentage, and a family needs no row in `GOOGLE_FAMILY_AXES` to be drawn at one. Still open: widths above normal, named widths in the font picker for families without a row, and "Bricolage Grotesque Heading".
 
 4. **Image placement inside the box (about 0.6 points on feature-highlight).** The pre-crop workaround bakes the crop, so a member can't swap the photo:
 
