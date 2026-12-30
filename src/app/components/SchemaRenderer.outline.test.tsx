@@ -274,6 +274,12 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
     expect([shape.style.border, shape.style.outline, shape.style.background]).toEqual(["", "", ""]);
   });
 
+  it.each([1.01, 1.25, 1.75, 1.99])("draws a line of %spx at that width", (strokeWidthPx) => {
+    const [outer, inner] = edges({ strokeWidthPx }, rect).lineAt;
+    expect(outer).toEqual(PLATE_BOX);
+    expect(inner[0]).toBeCloseTo(strokeWidthPx, 5);
+  });
+
   it("draws the line of a box with a round corner as a pill's", () => {
     const cornerRadius = { tl: 0, tr: 0, br: 20, bl: 0 };
     const { line, clip } = drawing(rect({ strokeAlign: "outside", cornerRadius }));
@@ -324,8 +330,9 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
     expect(fill.getAttribute("fill")).toBe("transparent");
   });
 
-  // CSS starts a gradient past a border, and an import reckons with that
-  // (shapeSurface in extract.ts). The box is 200 by 60, `room` into the layer.
+  // CSS starts a gradient past a border, and the ones an import moves are laid
+  // out from there (shapeSurface in extract.ts). The box is 200 by 60, `room`
+  // into the layer.
   it.each<[TemplateField["strokeAlign"], number, number, number]>([
     ["inside", 1.5, 1, 1],
     ["inside", 2.5, 1, 2],
@@ -408,6 +415,26 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
     expect(overlay.style.inset).toBe(inset);
     expect(overlay.style.borderRadius).toBe("20px 0px 20px 8px");
     expect(shape.style.filter).toContain("drop-shadow(");
+  });
+
+  // Fine grain is a background and coarse grain an image as large as the
+  // shape, which is wide enough here for a wrong size to show.
+  it.each([2, 5])("keeps the %dpx grain it has beside a line of whole pixels", (size) => {
+    const grain = (strokeWidthPx: number) => {
+      const shape = draw(
+        rect({
+          width: 1032,
+          strokeWidthPx,
+          effects: [{ type: "noise", color: SOLID, size, density: 0.5 }],
+        }),
+      ).firstElementChild!;
+      const overlay = [...shape.children].find((el) => el.tagName === "DIV") as HTMLElement;
+      const { inset } = overlay.style;
+      overlay.style.inset = "";
+      return { inset, painted: overlay.outerHTML };
+    };
+    const { painted } = grain(2);
+    expect(grain(2.5)).toEqual({ inset: "2px", painted });
   });
 
   it("is drawn at the size the layout gives the shape", () => {

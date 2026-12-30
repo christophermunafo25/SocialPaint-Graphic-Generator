@@ -1261,7 +1261,8 @@ function OutlinedBox({
   const layer = { width: width + 2 * room, height: height + 2 * room };
   const box = { x: room, y: room, width, height };
   // A gradient starts where CSS starts one, past the whole pixels of a line
-  // inside the box. An import counts on that (shapeSurface in extract.ts).
+  // inside the box, so it lies as it does beside a border. The gradients an
+  // import moves are laid out from there (shapeSurface in extract.ts).
   const under = outline.align === "inside" ? Math.floor(outline.width) : 0;
   const lit = {
     x: room + under,
