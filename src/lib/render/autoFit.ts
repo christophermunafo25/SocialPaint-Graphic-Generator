@@ -8,7 +8,8 @@
 //  - "shrink": the box is fixed; the font size decreases until content fits.
 //    The set size is a CEILING — text never grows, so a short entry leaves
 //    the rest of the box empty. Both axes constrain: a line that fits the
-//    width but not the height still shrinks.
+//    width but not the height still shrinks. What rounding takes off a box
+//    doesn't count (BOX_ROUNDING_PX).
 //  - "fill":   the box is fixed and the text is sized to FILL it — growing
 //    as well as shrinking, so the block is as large as both axes allow.
 //    The set size is ignored (the box decides); the floor (minFontSizeFor)
@@ -20,6 +21,13 @@ export type TextSizingMode = "free" | "shrink" | "fill";
 /** Ceiling for "fill": text can never need to be taller than the box it is
  * filling, and this keeps the search bounded when a box is enormous. */
 const FILL_MAX_FONT_SIZE = 800;
+
+/** What rounding can take off a box: under a pixel. The builder saves boxes
+ * in whole pixels and most text boxes come from Figma that way, but a line
+ * rarely is one: 44px at a line height of 1.3 is a 57.2px line in a box
+ * drawn 57 tall. Letters vary by as much: now and then Google sends a build
+ * of a font a fraction wider. */
+const BOX_ROUNDING_PX = 0.99;
 
 /** Style subset measurement needs. Structural — ResolvedFieldStyle
  * satisfies it, so callers can spread a resolved style straight in. */
@@ -310,6 +318,15 @@ export interface TextFit {
   overflows: boolean;
 }
 
+/** The box before rounding took its fraction, for trying the set size in: a
+ * text drawn at that size keeps it. A multiline box keeps its width, because
+ * the browser breaks a word that is any wider. */
+const unroundedBox = (input: TextFitInput): TextFitInput => ({
+  ...input,
+  width: input.multiline ? input.width : input.width + BOX_ROUNDING_PX,
+  height: input.height + BOX_ROUNDING_PX,
+});
+
 /** The font size a text field renders at, with the measurement injected.
  * Free returns the set size untouched; shrink searches downward from it. */
 export function fitTextWith(measure: LineMeasurer, input: TextFitInput, text: string): TextFit {
@@ -322,7 +339,7 @@ export function fitTextWith(measure: LineMeasurer, input: TextFitInput, text: st
     return largestFittingSize(measure, input, text, min, FILL_MAX_FONT_SIZE);
   }
   const min = Math.min(minFontSizeFor(input, base), base);
-  return largestFittingSize(measure, input, text, min, base);
+  return largestFittingSize(measure, input, text, min, base, unroundedBox(input));
 }
 
 /** Single-line shrink: the box width is the constraint. Glyph width scales
@@ -364,19 +381,21 @@ export function fitsAtSize(
 }
 
 /** The largest whole-pixel size in [min, max] that fits, by binary search.
- * `overflows` means even `min` doesn't fit — the caller warns, and the text
- * is rendered at min rather than disappearing. */
+ * `max` alone may be tried in a box of its own (`atMax`). `overflows` means
+ * even `min` doesn't fit — the caller warns, and the text is rendered at min
+ * rather than disappearing. */
 function largestFittingSize(
   measure: LineMeasurer,
   input: TextFitInput,
   text: string,
   min: number,
   max: number,
+  atMax: TextFitInput = input,
 ): TextFit {
   let lo = Math.ceil(Math.max(1, min));
   let hi = Math.floor(max);
   if (hi < lo) return { fontSizePx: Math.max(1, Math.floor(max)), overflows: true };
-  if (fitsAtSize(measure, input, text, hi)) return { fontSizePx: hi, overflows: false };
+  if (fitsAtSize(measure, atMax, text, hi)) return { fontSizePx: hi, overflows: false };
   let best = -1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;

@@ -27,7 +27,7 @@ import {
   cornerRadiusOf,
   isRasterLeaf,
   liftDescends,
-  pillContainer,
+  subtreeHasImageFill,
   transformOf,
   type ImportWarning,
 } from "./extract.ts";
@@ -244,6 +244,14 @@ function unitGeometry(
   return relBox(box, ctx.frame);
 }
 
+/** STRETCH carries the exact crop in imageTransform; FILL is the cover
+ * behavior the client draws by default. Anything else is approximate. */
+function warnOfFit(node: LayerNode, fill: Paint, ctx: DecomposeCtx): void {
+  if (fill.scaleMode && fill.scaleMode !== "FILL" && fill.scaleMode !== "STRETCH") {
+    warn(ctx, node, `image fill uses ${fill.scaleMode} — approximated as cover.`);
+  }
+}
+
 export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[] {
   const box = node.absoluteBoundingBox;
   if (!box) return [];
@@ -298,11 +306,7 @@ export function fillUnits(node: LayerNode, ctx: DecomposeCtx, clip?: Box): Unit[
             : undefined,
         transform: fill.imageTransform,
       });
-      // STRETCH carries the exact crop in imageTransform; FILL is the cover
-      // behavior the client draws by default. Anything else is approximate.
-      if (fill.scaleMode && fill.scaleMode !== "FILL" && fill.scaleMode !== "STRETCH") {
-        warn(ctx, node, `image fill uses ${fill.scaleMode} — approximated as cover.`);
-      }
+      warnOfFit(node, fill, ctx);
     } else if (fill.type?.startsWith("GRADIENT")) {
       if (fill.gradientStops?.length) {
         units.push({
@@ -446,11 +450,52 @@ function descendChildren(node: LayerNode, ctx: DecomposeCtx, clip?: Box): void {
   }
 }
 
+/** What is left of a pasted layer that lifted as an element. Most elements
+ * paint the whole layer, so all that can be left is inside it, when the walk
+ * descended. A photo's element can paint less:
+ *
+ *  - One image fill of the layer. Its other fills and its border come through
+ *    under and over the photo, in Figma's order, and the layers inside go on
+ *    top.
+ *  - The photo inside a mask. The fills and border of the frame around the
+ *    mask come through under it.
+ *
+ * Nothing is clipped to the layer, because these pieces land as elements and
+ * an element can't be clipped. */
+function decomposeLiftedRoot(root: LayerNode, ctx: DecomposeCtx, photoRef?: string): void {
+  const fills = root.fills ?? [];
+  const isPhoto = (f: Paint) => f.type === "IMAGE" && f.visible !== false;
+  // The one fill the element draws, when it draws no more than that.
+  const drawn = photoRef ? fills.findIndex((f) => isPhoto(f) && f.imageRef === photoRef) : -1;
+  // A layer that holds a mask lifts only as the photo in it or as vector art.
+  const cutToMask =
+    !fills.some(isPhoto) &&
+    (root.children ?? []).some((c) => c.isMask) &&
+    subtreeHasImageFill(root);
+  if (cutToMask) ctx.units.push(...fillUnits(root, ctx));
+  if (drawn > 0) {
+    ctx.units.push(...fillUnits({ ...root, fills: fills.slice(0, drawn), strokes: [] }, ctx));
+  }
+  const under = ctx.units.length;
+  ctx.passedExcluded.push(relBox(root.absoluteBoundingBox!, ctx.frame));
+  if (drawn >= 0) {
+    warnOfFit(root, fills[drawn], ctx);
+    ctx.units.push(...fillUnits({ ...root, fills: fills.slice(drawn + 1) }, ctx));
+  }
+  if (drawn >= 0 || liftDescends(root)) descendChildren(root, ctx);
+  // The rest paints over the element, even a layer that sits outside its box.
+  for (const unit of ctx.units.slice(under)) unit.afterExcluded ??= 1;
+}
+
 /** Decompose a full frame: the frame's own background fills first (always
- * background — nothing has painted yet), then children in paint order. */
+ * background — nothing has painted yet), then children in paint order. A
+ * layer pasted on its own is the frame here and may itself have lifted; a
+ * template's frame never does. `photoRef` is the image fill the pasted layer's
+ * element draws, when that is all it draws. */
 export function decomposeFrame(
   root: LayerNode,
   excludeNodeIds: string[],
+  photoRef?: string,
 ): { units: Unit[]; warnings: ImportWarning[] } {
   const frame = root.absoluteBoundingBox!;
   const ctx: DecomposeCtx = {
@@ -460,10 +505,12 @@ export function decomposeFrame(
     warnings: [],
     passedExcluded: [],
   };
-  // A pasted pill is one field: its fill, its outline and its text.
-  if (ctx.excluded.has(root.id) && pillContainer(root)) return { units: [], warnings: [] };
-  ctx.units.push(...fillUnits(root, ctx));
-  descendChildren(root, ctx, undefined);
+  if (ctx.excluded.has(root.id)) {
+    decomposeLiftedRoot(root, ctx, photoRef);
+  } else {
+    ctx.units.push(...fillUnits(root, ctx));
+    descendChildren(root, ctx, undefined);
+  }
   return { units: ctx.units, warnings: ctx.warnings };
 }
 

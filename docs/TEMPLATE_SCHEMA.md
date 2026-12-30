@@ -165,7 +165,9 @@ Gradients: `textGradient` (and `backgroundGradient` on the canvas) is
 Absent `kind` is linear along `angle`. `kind: "radial"` ignores the angle
 and spreads from `center` (fractions of the box, default 0.5, 0.5) out to
 `radius` (fractions of the box's width and height, default 0.5, 0.5). No
-column is needed: the shape lives in the existing jsonb.
+column is needed: the shape lives in the existing jsonb. On text the box is
+the text's own, and letters that hang past it (tails and accents on a tight
+line) are painted whole, in a gradient and in grain.
 
 Effects (`effects`, migration 0048, `template_fields.effects`): depth,
 painted in list order (Figma's order, bottom to top). Effects never change
@@ -252,7 +254,9 @@ Guardrails:
   - `free` (or absent): the font size is fixed and the box grows taller as
     lines wrap.
   - `shrink`: the box is exactly as drawn; the font shrinks from the set size
-    until the text fits, never below its floor.
+    until the text fits, never below its floor. The set size also counts as
+    fitting when the text is under a pixel too tall, or a single line under a
+    pixel too wide: most boxes are whole pixels and lines of text are not.
   - `fill`: the box is exactly as drawn; the font is the largest size that
     fits, growing up from its floor.
 - `minFontScale` — the floor for `shrink` and `fill`, as a fraction of the
