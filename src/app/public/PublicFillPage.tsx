@@ -26,31 +26,7 @@ export function PublicFillPage({ token }: { token: string }) {
   const state = useAsync(() => load(token), [token]);
 
   if (state.status === "loading") {
-    return (
-      <div className="sp-pub" role="status" aria-busy="true" aria-label="Opening your template">
-        {/* The page's shape (decision 13): the panel's bones and the stage. */}
-        <div className="sp-pub__panel">
-          <div className="sp-pub__brand">
-            <Skeleton width={112} height={32} radius="sm" />
-          </div>
-          <div className="sp-pub__scroll">
-            <div className="sp-pub__intro">
-              <Skeleton width="80%" height={24} />
-              <hr className="sp-pub__divider" />
-            </div>
-            <div className="sp-pub__fields">
-              {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} width="100%" height="var(--size-control-md)" radius="control" />
-              ))}
-            </div>
-          </div>
-          <div className="sp-pub__foot">
-            <Skeleton width="100%" height="var(--size-control-lg)" radius="control" />
-          </div>
-        </div>
-        <div className="sp-pub__stage" />
-      </div>
-    );
+    return <PublicFillBones />;
   }
 
   if (state.status === "error") {
@@ -64,6 +40,69 @@ export function PublicFillPage({ token }: { token: string }) {
   }
 
   return <PublicFill token={token} data={state.data} />;
+}
+
+/** The page's shape while the link opens (decision 13): the heading, the
+ * steps and the form on the left, the graphic and its caption on the
+ * right. */
+function PublicFillBones() {
+  return (
+    <div
+      className="sp-pub"
+      data-caption=""
+      role="status"
+      aria-busy="true"
+      aria-label="Opening your template"
+    >
+      <div className="sp-pub__page">
+        <div className="sp-pub__main">
+          <div className="sp-pub__intro">
+            <div className="sp-pub__brand">
+              <Skeleton width={144} height={48} radius="sm" />
+            </div>
+            <Skeleton width="80%" height={24} />
+            <Skeleton width="60%" />
+          </div>
+          <div className="sp-pub__how">
+            <div className="ui-section-heading">
+              <Skeleton width={112} />
+            </div>
+            <div className="sp-pub__steps">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="sp-pub__step">
+                  <Skeleton width={36} height={36} radius="sm" />
+                  <Skeleton width="72%" />
+                  <Skeleton height={28} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="ui-card sp-pub__card">
+            <div className="sp-pub__form">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} height="var(--size-control)" radius="control" />
+              ))}
+              <Skeleton height="var(--size-control-lg)" radius="control" />
+            </div>
+          </div>
+        </div>
+        <div className="sp-pub__side">
+          <div className="sp-pub__preview">
+            <div className="sp-pub__live">
+              <Skeleton width={160} />
+            </div>
+            <div className="sp-pub__stage">
+              <div className="sp-pub__art" />
+            </div>
+          </div>
+          <div className="ui-card sp-pub__card">
+            <Skeleton width={72} />
+            <Skeleton height={128} radius="control" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Fetch the template, then register the uploaded typefaces it renders with

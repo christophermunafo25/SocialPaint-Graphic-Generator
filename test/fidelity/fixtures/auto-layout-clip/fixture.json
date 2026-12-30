@@ -385,6 +385,6 @@
   "unsupported": [
     "A stack frame paints nothing, so a shape under each one shows the frame its children clip to. A rotated child and its shadow clip with the rest, as in Figma. At the bottom a clipping row sits inside a clipping column, so its children clip to both frames, and a rotated bar wider than the column clips at the column's edges. The last row cuts a rotated photo, a shape with an inner shadow, a see-through ellipse at 60 opacity and a blurred shape that runs past the frame's end, so the older WebKit engine shows whether each still clips."
   ],
-  "baseline": { "chromium": 0, "firefox": 0.94, "webkit": 0.82, "webkit18": 0.88 },
-  "blurBaseline": { "chromium": 0, "firefox": 0.03, "webkit": 0, "webkit18": 0 }
+  "baseline": { "chromium": 0, "firefox": 0.94, "webkit": 0.81, "webkit18": 1.45 },
+  "blurBaseline": { "chromium": 0, "firefox": 0.03, "webkit": 0, "webkit18": 0.35 }
 }

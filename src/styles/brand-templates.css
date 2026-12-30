@@ -432,51 +432,73 @@
   text-underline-offset: 2px;
 }
 
-/* ── The public link's page (Public Link Reimagined, 11:80;
-   src/app/public/PublicFillView.tsx) ──
-   The fill panel, 480 wide (the frame's 400, widened by CJ on
-   2026-12-11) on surface/shell with border/strong at its end, held to the
-   window: whose page it is (22 over it, 24 in), the heading
-   and a divider 24 apart, then Style and the fields, which scroll, and
-   Download in a footer under border/strong. The stage takes the rest, a
-   dark ground in both themes (#181818 in the frame, gray 870 here): the
-   post 480 wide, 80 from the top, and the credit and legal links 24 in
-   from its foot. Under 1024 it is one column: the heading, the post on
-   its stage, the fields, and Download held to the window's foot. */
+/* ── The public link's page (D48; src/app/public/PublicFillView.tsx) ──
+   The layout of CJ's Louisville AI Week speaker generator, drawn in the
+   library's tokens, type and components. Two columns on surface/shell,
+   672 and 450 wide and 40 apart, centred: on the left whose page it is
+   and its heading, How it works and the form's card, 32 apart; on the
+   right, held 32 from the window's top while the form scrolls, the
+   graphic on its stage and the caption's card. The credit and the legal
+   links run along the foot. Under 1024 it is one column in the same
+   order, with Download in the Action bar (mobile.css). */
 .sp-pub {
-  --_pub-stage: var(--gray-870);
+  --_pub-gutter: var(--space-32);
+  --_pub-max: 1162px; /* 672 + 40 + 450 */
+  /* The caption's text: six lines. */
+  --_pub-text: calc(6 * 20px + 2 * var(--space-12));
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--surface-shell);
   font-family: var(--font-sans);
   color: var(--text-primary);
 }
-.sp-pub__panel {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: 480px;
-  height: 100vh;
-  height: 100dvh;
+.sp-pub__page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 672fr) minmax(0, 450fr);
+  align-content: start;
+  align-items: start;
+  gap: var(--space-32) var(--space-40);
   box-sizing: border-box;
-  border-right: var(--stroke-hairline) solid var(--border-strong);
-  background: var(--surface-shell);
+  width: 100%;
+  max-width: calc(var(--_pub-max) + 2 * var(--_pub-gutter));
+  margin: 0 auto;
+  padding: var(--space-48) var(--_pub-gutter);
+}
+.sp-pub__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  min-width: 0;
+}
+/* Whose page it is, 24 over the heading, and what to do 16 under it. */
+.sp-pub__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
 }
 .sp-pub__brand {
   display: flex;
   align-items: center;
-  min-height: 48px;
-  padding: var(--space-20) var(--space-24) var(--space-6);
+  margin-bottom: var(--space-8);
 }
-.sp-pub__workspace {
+.sp-pub__workspace,
+.sp-pub__title,
+.sp-pub__lead {
   margin: 0;
 }
-/* The workspace's logo, 48 tall (the frame's 33, made bigger by CJ on
-   2026-12-11), up to 280 wide. One made for a single ground sits on
-   that ground's plate when the panel is the other. */
+.sp-pub__title {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.sp-pub__lead {
+  color: var(--text-secondary);
+}
+/* The workspace's logo, 48 tall (made bigger by CJ on 2026-12-11), up to
+   280 wide. One made for a single ground sits on that ground's plate when
+   the page is the other. */
 .sp-pub__logo {
   display: inline-flex;
   align-items: center;
@@ -499,124 +521,118 @@
 [data-theme="dark"] .sp-pub__logo[data-surfaces="light"] {
   background: var(--plate-light);
 }
-.sp-pub__scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-32) var(--space-24) var(--space-24);
-}
-.sp-pub__intro {
+
+/* How it works: a card a step, three across and 16 apart. Four steps sit
+   two and two, and the last two of five share their row, so no row ends
+   in a gap. */
+.sp-pub__how {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
-  margin-bottom: var(--space-24);
+  gap: var(--space-16);
 }
-.sp-pub__title {
+.sp-pub__steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-16);
   margin: 0;
-  font-weight: 600;
+  padding: 0;
+  list-style: none;
+}
+.sp-pub__step {
+  display: flex;
+  grid-column: span 2;
+  flex-direction: column;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  padding: var(--space-16);
+  border: solid var(--border-raised);
+  border-width: var(--stroke-thin) var(--stroke-hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+}
+.sp-pub__steps[data-count="4"] > .sp-pub__step,
+.sp-pub__steps[data-count="5"] > .sp-pub__step:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+.sp-pub__stephead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.sp-pub__steptile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-tile);
+  background: var(--surface-soft);
+  color: var(--icon-default);
+}
+.sp-pub__stepcount,
+.sp-pub__stepdetail {
+  color: var(--text-secondary);
+}
+.sp-pub__stepcount {
+  font-variant-numeric: tabular-nums;
+}
+.sp-pub__steptitle,
+.sp-pub__stepdetail {
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
-.sp-pub__divider {
-  width: 100%;
-  height: var(--stroke-hairline);
-  margin: 0;
-  border: 0;
-  background: var(--border-subtle);
+
+/* The form's card and the caption's: a Card with its parts 16 apart. */
+.sp-pub__card.ui-card {
+  gap: var(--space-16);
+  min-width: 0;
 }
 .sp-pub__form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-40);
-}
-.sp-pub__fields {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-24);
 }
-.sp-pub .ui-field__row {
-  justify-content: space-between;
+/* Two across where neighbours pair up (lib/publicLink/fieldSpans). */
+.sp-pub__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-24) var(--space-16);
 }
-/* The form's type, as the frame sets it (7:117), on this page only: field
-   labels 16 semibold on text/item, 12 apart from their control; entries
-   and placeholders 14 on a 20 line (the frame's 12, made bigger by CJ on
-   2026-12-11), entries on text/item, lighter than text/primary (CJ, the
-   same day; the face loads 400 to 600, so lighter is the colour); inputs
-   40 tall. The
-   frame's text/tertiary and field/fill have no token here, so placeholders
-   keep text/secondary and the wells take surface/page (the same F5 gray in
-   Light). */
+.sp-pub__field {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.sp-pub__field[data-span="half"] {
+  grid-column: span 1;
+}
+/* Field labels are Label/M on this page, as they are on Touch, and entries
+   14 on a 20 line on text/item, lighter than text/primary (CJ, 2026-12-11;
+   the face loads 400 to 600, so lighter is the colour). Under 1024 and
+   with a coarse pointer the entries are Touch/Value at 16 (mobile.css),
+   so iOS never zooms. */
 .sp-pub .ui-field__label {
-  font: 600 16px/16px var(--font-sans);
-  letter-spacing: var(--type-label-l-tracking);
-  color: var(--text-item);
-  text-box: trim-both cap alphabetic;
+  font: var(--type-label-m);
+  letter-spacing: var(--type-label-m-tracking);
 }
 .sp-pub .ui-input {
-  font: 400 14px/20px var(--font-sans);
-  letter-spacing: var(--type-body-m-tracking);
   --_fg: var(--text-item);
 }
-.sp-pub .ui-input:not([data-size="multiline"]) {
-  height: 40px;
-  padding: 0 var(--space-12);
-}
+/* A paragraph starts at two lines and grows with what is typed. */
 .sp-pub .ui-input[data-size="multiline"] {
-  field-sizing: content;
-  min-height: 40px;
-  resize: none;
+  min-height: calc(2lh + 2 * var(--space-12));
 }
-/* Caption: its text on text/item in a filled well with no edge, 8 under
-   its label row. */
-.sp-pub__caption-field {
-  gap: var(--space-8);
+@media (min-width: 1024px) and (pointer: fine) {
+  .sp-pub .ui-input {
+    font: 400 14px/20px var(--font-sans);
+    letter-spacing: var(--type-label-m-tracking);
+  }
 }
-.sp-pub .sp-details__caption.ui-input[data-size="multiline"] {
-  min-height: 96px;
-  padding: var(--space-12);
-  --_fill: var(--surface-page);
-  --_hover: var(--surface-page);
-  --_pressed: var(--surface-page);
-  --_fg: var(--text-item);
-  box-shadow: none;
-}
-/* Its focus keeps the field's focus/ring hairline, which the rest state's
-   box-shadow: none would otherwise remove. */
-.sp-pub .sp-details__caption.ui-input[data-size="multiline"]:focus {
-  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--focus-ring);
-}
-/* A photo field: a dashed border/card outline on the filled well, the
-   tile on surface/raised, and its action in Label/M as the frame sets it
-   (13 medium on text/primary). */
-.sp-pub .ui-upload {
-  --_fill: var(--surface-page);
-  --_hover: var(--surface-page);
-  --_pressed: var(--surface-page);
-  box-shadow: none;
-  outline: var(--stroke-hairline) dashed var(--border-card);
-  outline-offset: calc(-1 * var(--stroke-hairline));
-}
-.sp-pub .ui-upload[aria-invalid="true"] {
-  outline-color: var(--feedback-error);
-  outline-style: solid;
-}
-.sp-pub .ui-upload:focus-visible {
-  outline: var(--stroke-focus) solid var(--border-focus);
-  outline-offset: var(--focus-offset);
-}
-.sp-pub .ui-upload__tile {
-  background: var(--surface-raised);
-}
-.sp-pub .ui-upload__placeholder,
-.sp-pub .ui-upload__name {
-  font: 500 13px/18px var(--font-sans);
-  letter-spacing: -0.016em;
-  color: var(--text-primary);
-  padding-block: 0.5em;
-  margin-block: -0.5em;
-}
-/* Style: one tile per look, 72 by 88 at radius 10 with 4 inside (the
-   frame's 3, on the scale), the chosen one ringed in text/primary. Each draws the visitor's graphic in
-   its look, whole, on surface/stage. */
+/* Variation: one tile per variation, 72 by 88 at radius 11 with 4 inside,
+   the chosen one ringed in text/primary. Each draws the visitor's graphic
+   in it, whole, on surface/stage. */
 .sp-pub__looks {
   display: flex;
   flex-wrap: wrap;
@@ -651,166 +667,162 @@
   aspect-ratio: var(--art-ratio, 1);
   pointer-events: none;
 }
+/* The form's last item: the status line 8 over Download, which fills the
+   card's width. */
 .sp-pub__foot {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  padding: var(--space-16) var(--space-24);
-  border-top: var(--stroke-hairline) solid var(--border-strong);
-  background: var(--surface-shell);
 }
 .sp-pub__actions {
   display: flex;
   gap: var(--space-8);
 }
+.sp-pub__actions > :only-child {
+  flex: 1;
+}
+/* Alone in the foot, where Download is the Action bar's, the status line
+   takes no room until it has something to say. */
+.sp-pub__foot:has(> .sp-fill__saved:only-child:empty) {
+  margin-top: calc(-1 * var(--space-24));
+}
+.sp-pub__foot > .sp-fill__saved:only-child:empty {
+  min-height: 0;
+}
 
+/* The right column. From 1024 it stays 32 from the window's top while the
+   form scrolls beside it. */
+.sp-pub__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.sp-pub__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+/* What it is and the size it downloads at, centred over the graphic. */
+.sp-pub__live {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8) var(--space-4);
+  color: var(--text-secondary);
+}
+.sp-pub__live > h2 {
+  margin: 0;
+}
+/* The graphic whole at its own aspect and as large as the column lets it
+   be, with no well around it (J46). Its edge is a template card's: radius/xl
+   under a border/raised hairline (J50), on the shadow of the card under it,
+   so a white graphic keeps its shape on a white page. */
 .sp-pub__stage {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  padding: calc(var(--space-64) + var(--space-16)) var(--space-24) var(--space-24);
-  background: var(--_pub-stage);
-}
-/* From 1024 the stage is held to the window and never scrolls (CJ,
-   2026-12-11): the post sits in the room between the stage's top and the
-   credit, and its width is whatever lets the whole graphic show. That is
-   the smallest of 480, the room's width, and the room's height less the
-   post's chrome (the author row, three caption lines and the hairlines),
-   times the graphic's ratio. */
-@media (min-width: 1024px) {
-  .sp-pub__stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100dvh;
-    box-sizing: border-box;
-    overflow: hidden;
-    padding-top: var(--space-64);
-  }
-  .sp-pub__fit {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    align-self: stretch;
-    min-height: 0;
-    container-type: size;
-  }
-  .sp-pub__fit .sp-pub__post {
-    --_post-chrome: calc(
-      var(--space-16) + 40px + var(--space-12) + 3 * 20px + var(--space-12) + 2 *
-        var(--stroke-hairline)
-    );
-    width: min(480px, 100cqw, (100cqh - var(--_post-chrome)) * var(--art-ratio));
-    max-width: none;
-  }
-  .sp-pub__stage .sp-pub__credit {
-    margin-top: 0;
-    padding-top: var(--space-24);
-  }
-}
-.sp-pub__fit {
-  display: flex;
   justify-content: center;
-  width: 100%;
-}
-/* The post, as the visitor's network will see it: their photo, name and
-   title, the caption to three lines, and the graphic edge to edge. */
-.sp-pub__post {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 480px;
-  overflow: hidden;
-  border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-card);
-  background: var(--surface-raised);
-}
-.sp-pub__author {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-16) var(--space-16) var(--space-12);
-}
-.sp-pub__avatar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-}
-.sp-pub__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.sp-pub__who {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-}
-/* One line each, cut with an ellipsis. The text is trimmed to its
-   capitals, so the clip box reaches past the ascenders and descenders
-   (a "y" or "g" in a name) without moving the line. */
-.sp-pub__name,
-.sp-pub__role {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-block: 0.3em;
-  margin-block: -0.3em;
-}
-.sp-pub__role {
-  color: var(--text-secondary);
-}
-.sp-pub__name[data-empty],
-.sp-pub__role[data-empty] {
-  color: var(--text-secondary);
-}
-/* Three lines at most. The clamp's clip is the padding box, so the space
-   under the caption is margin: as padding, the top of a fourth line showed
-   in it under the ellipsis. */
-.sp-pub__caption {
-  display: -webkit-box;
-  margin: 0 0 var(--space-12);
-  padding: 0 var(--space-16);
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  white-space: pre-line;
-  text-box: none;
-  line-height: 20px;
+  container-type: inline-size;
 }
 .sp-pub__art {
-  width: 100%;
+  position: relative;
+  flex: none;
+  width: min(100cqw, 480px, max(320px, 80vh) * var(--art-ratio, 1));
   aspect-ratio: var(--art-ratio, 1);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-card);
+}
+.sp-pub__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-raised);
+  pointer-events: none;
+}
+/* Where the graphic would be when it can't be drawn: a card as tall as the
+   message, which a wide graphic's shape has no room for. */
+.sp-pub__failed.ui-card {
+  flex: 1;
+  min-width: 0;
+  /* The message brings its own. */
+  padding: 0;
 }
 .sp-pub__note {
-  max-width: 480px;
-  margin: var(--space-16) 0 0;
+  margin: 0;
   color: var(--text-secondary);
+  text-align: center;
 }
-/* The credit and the legal links, on the stage's own dark ground in both
-   themes: 24 from the stage's foot, across its width. */
+@media (min-width: 1024px) {
+  .sp-pub__side {
+    position: sticky;
+    top: var(--space-32);
+  }
+  /* The graphic gives way so the caption's card stays in view with it:
+     what the window has left, less 32 at each end, the line over the
+     graphic and the card with the gap over it. That never leaves it under
+     296, which a 650 tall window still holds whole. A wide graphic is
+     lower than that, as the column's width makes it. */
+  .sp-pub {
+    --_pub-window: 100vh;
+    --_pub-caption: 0px;
+    --_pub-around: calc(
+      2 * var(--space-32) + var(--space-12) + var(--space-16) + var(--_pub-caption)
+    );
+  }
+  .sp-pub[data-caption] {
+    --_pub-caption: calc(
+      var(--space-16) + 2 * var(--space-20) + var(--size-control-sm) + var(--space-16) +
+        var(--_pub-text) + var(--space-16) + var(--space-16) + var(--size-control-lg) +
+        var(--space-4)
+    );
+  }
+  @supports (height: 100dvh) {
+    .sp-pub {
+      --_pub-window: 100dvh;
+    }
+  }
+  .sp-pub__art {
+    width: min(100cqw, max(296px, var(--_pub-window) - var(--_pub-around)) * var(--art-ratio, 1));
+  }
+}
+/* A low window, a small laptop's: three lines of caption. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .sp-pub {
+    --_pub-text: calc(3 * 20px + 2 * var(--space-12));
+  }
+}
+/* The caption's text beside the form, where a longer one scrolls. Under
+   1024 it grows with what it holds, in a browser that has field-sizing; in
+   one that hasn't (Safari 18) it scrolls there too. */
+.sp-pub .sp-pub__caption.ui-input[data-size="multiline"] {
+  field-sizing: fixed;
+  height: var(--_pub-text);
+}
+/* Post to LinkedIn, at the card's end under a divider. */
+.sp-pub__post {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-16);
+  border-top: var(--stroke-hairline) solid var(--border-subtle);
+}
+.sp-pub__post > .sp-details__grow {
+  flex: none;
+}
+
+/* The credit and the legal links, along the page's foot. */
 .sp-pub__credit {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
-  align-self: stretch;
-  margin-top: auto;
-  padding-top: var(--space-48);
-  background: transparent;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--_pub-max) + 2 * var(--_pub-gutter));
+  margin: 0 auto;
+  padding: 0 var(--_pub-gutter) var(--space-32);
   color: var(--text-secondary);
 }
 .sp-pub__made {
@@ -827,49 +839,43 @@
 }
 
 @media (max-width: 1023.98px) {
+  .sp-pub__page {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-32);
+  }
+  .sp-pub .sp-pub__caption.ui-input[data-size="multiline"] {
+    field-sizing: content;
+    height: auto;
+    min-height: var(--_pub-text);
+  }
+}
+@media (max-width: 767.98px) {
   .sp-pub {
-    flex-direction: column;
+    --_pub-gutter: var(--space-16);
   }
-  .sp-pub__panel,
-  .sp-pub__scroll {
-    display: contents;
+  .sp-pub__page {
+    padding-block: var(--space-24) var(--space-32);
   }
-  .sp-pub__brand {
-    order: 1;
-    padding: var(--space-20) var(--space-16) var(--space-6);
+  /* Two across and 12 apart, an odd last step across the row. */
+  .sp-pub__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
   }
-  .sp-pub__intro {
-    order: 2;
-    margin: 0;
-    padding: var(--space-24) var(--space-16);
+  .sp-pub__steps[data-count] > .sp-pub__step,
+  .sp-pub__steps[data-count] > .sp-pub__step:nth-last-child(-n + 2) {
+    grid-column: span 1;
   }
-  .sp-pub__stage {
-    order: 3;
-    padding: var(--space-24) var(--space-16);
-  }
-  .sp-pub__credit {
-    padding-top: var(--space-24);
-  }
-  .sp-pub__form {
-    order: 4;
-    padding: var(--space-24) var(--space-16) var(--space-32);
+  .sp-pub__steps[data-count] > .sp-pub__step:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .sp-pub__fields {
-    order: 4;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .sp-pub__foot {
-    position: sticky;
-    bottom: var(--dev-banner-h, 0px);
-    z-index: 1;
-    order: 5;
-    padding: var(--space-12) var(--space-16)
-      calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+  .sp-pub__field[data-span="half"] {
+    grid-column: 1 / -1;
   }
-  html:has(.sp-pub) {
-    scroll-padding-bottom: calc(var(--size-control-lg) + var(--space-64));
-  }
-  html:has(.sp-pub) .sp-fill-toast {
-    bottom: calc(var(--size-control-lg) + var(--space-48) + var(--dev-banner-h, 0px));
+  .sp-pub__credit {
+    justify-content: center;
   }
 }
 /* Today's export messages, at the foot of the viewport. */
@@ -880,11 +886,15 @@
   bottom: calc(var(--space-32) + var(--dev-banner-h, 0px));
   z-index: var(--z-sticky);
   transform: translateX(-50%);
+  /* Its own width: at left 50% it would otherwise be held to the half of
+     the window on its right. */
+  width: max-content;
   max-width: min(560px, calc(100vw - var(--space-32)));
 }
 /* The public link's status line by Download PNG (premium polish D19, CJ,
-   2026-11-25): Caption/M on text/secondary. It holds its trimmed line while
-   it has nothing to say, so the panel does not move when it speaks. */
+   2026-11-25): Caption/M on text/secondary. Over Download it holds its
+   trimmed line while it has nothing to say, so the button does not move
+   when it speaks. */
 .sp-fill__saved {
   margin: 0;
   min-height: 1cap;
