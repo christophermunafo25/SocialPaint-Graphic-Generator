@@ -366,6 +366,24 @@ describe("runChat", () => {
     expect(h.turn().warnings).toEqual([overflowingDesignWarning("Far too long")]);
   });
 
+  it("keeps a new design whose smallest text fits, and drops one whose doesn't", async () => {
+    // The smallest text the server stores on a 1200 wide canvas: 17.8px with
+    // a floor at all of it, which rounds to 18. It is drawn at 17, where 47
+    // characters fit the 400px box.
+    const label = { ...HEADLINE, fontSizePx: 17.8, minFontScale: 1, textSizing: "shrink" as const };
+    const wide = (name: string, value: string): GeneratedProposal => {
+      const base = designProposal(name, value);
+      const canvas = { canvasWidth: 1200, canvasHeight: 627 };
+      return { ...base, design: { ...base.design!, ...canvas, fields: [label] } };
+    };
+    const proposals = [wide("Fits", "Free for teams"), wide("Too long", "x".repeat(60))];
+    const h = harness({ generate: vi.fn(() => Promise.resolve(result(proposals))) });
+    await h.start();
+    expect(h.turn().drafts.map((d) => d.proposal.templateName)).toEqual(["Fits"]);
+    expect(h.turn().drafts[0].schema?.fields).toEqual([label]);
+    expect(h.turn().warnings).toEqual([overflowingDesignWarning("Too long")]);
+  });
+
   it("keeps a new design whose pill paints wider than the box the model drew", async () => {
     // The model sizes a box to its copy (ten characters at 40px, 200 wide)
     // and the plate paints its paddings around that: 248. Centred with

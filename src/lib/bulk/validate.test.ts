@@ -141,6 +141,22 @@ describe("checkRows", () => {
     expect(p.kind === "overflows" && p.characterBudget).toBe(39);
   });
 
+  it("measures text whose floor rounds above its set size where it is drawn", () => {
+    // 17.8 with a floor of 18 is drawn at 17: 47 characters on one line, and
+    // 42 once the budget backs off.
+    const out = checkRows(
+      schema([headline({ fontSizePx: 17.8 })]),
+      null,
+      [["x".repeat(47)], ["x".repeat(48)]],
+      ["headline"],
+      measure,
+    );
+    expect(out[0].ok).toBe(true);
+    expect(out[1].problems).toEqual([
+      { kind: "overflows", fieldKey: "headline", label: "Headline", characterBudget: 42 },
+    ]);
+  });
+
   it("collects every problem on a row rather than stopping at the first", () => {
     const out = checkRows(
       schema([name({ required: true }), headline({ maxLength: 10 })]),
