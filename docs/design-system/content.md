@@ -6,7 +6,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 
 - **Plain and calm.** Short sentences in everyday words. The interface states what is, what happened and what to do next; it does not sell, joke or cheer. SocialPaint's marketing voice (fun and casual) lives on the marketing site, not in the product.
 - **Second person, present tense.** "Your templates", "You can't change your own role". The product never says "I" or "we" except in legal text.
-- **Built right, so nothing needs explaining** (principle 5). No helper lines, hints or explainer sublines under titles, fields or settings. If a label needs a sentence, change the control. The public link page is the one exception, for the line under its heading and How it works (D48).
+- **Built right, so nothing needs explaining** (principle 5). No helper lines, hints or explainer sublines under titles, fields or settings. If a label needs a sentence, change the control.
 - **Honest.** Copy never presents sample data as real, never promises what the product does not do, and never claims a result the data does not show.
 
 ## 2. Mechanics
@@ -69,7 +69,7 @@ The product's words. Use these and only these.
 - **Tooltips** name an icon-only control in two or three words ("Duplicate", "Hide layer"). They never explain how something works.
 - **Status words** are Badges of one to three words: Published, Draft, Active, Invited, Expiring, Revoked, Current, Ends in 3 days.
 - **Placeholders** come from the template the admin built. The product adds no placeholder copy of its own to member fields.
-- **The public link page** speaks to any visitor about any graphic (D50): "your graphic", "the details", "a post". Nothing on it says who fills it in or what it announces. What is particular to a link comes from its heading and its template ("Add a product image"), and only Post to LinkedIn names a network, because it opens LinkedIn. The browser tab repeats the page's heading; every other tab, and a pasted link's preview, says SocialPaint (D51).
+- **The public link page** speaks to any visitor about any graphic (D50). Its own words are few: "Drag or upload image" in an empty drop zone ("Upload image" under 1024), "Post caption", "Edit details". Nothing on it says who fills it in or what it announces. What is particular to a link comes from its heading and its template (a photo field named "Product image"), and only Post to LinkedIn names a network, because it opens LinkedIn. The browser tab repeats the page's heading; every other tab, and a pasted link's preview, says SocialPaint (D51).
 - **Keep the strings an area already has.** When a phase restyles a screen, its existing strings stay unless the library shows a different one or they break a rule above. A rule break is fixed and listed in the pull request.
 
 ## 5. Proposed copy

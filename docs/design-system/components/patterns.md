@@ -848,7 +848,7 @@ The visitor's page, as it will look, at device size beside the link's settings.
 
 **Properties.** Device Phone | Desktop.
 
-**States and look.** The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Each window holds the Public link page as it is laid out at that width. Content uses the tenant logo, colors and fonts.
+**States and look.** The window sits at radius/xl on surface/page with a border/raised hairline, centered in the preview column on surface/stage (64 top, 40 at the sides and bottom, the switch 24 above it). Each window holds the Public link page as it is laid out at that width, at its first step, since the preview takes no clicks. Content uses the tenant logo, colors and fonts.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
@@ -1376,36 +1376,38 @@ The last step of Bulk fill: graphics rendering one row at a time, then what came
 
 ### Public link page
 
-**Spec** · Figma: not drawn, code and docs only (D48) · Code `PublicFillView` in `src/app/public/PublicFillView.tsx` · Route `/l/:token`
+**Spec** · Figma `5:2` and `8:800` in SocialPaint · Public Link Page (`IV0Ei0G7eO76SbISnMBT6S`), not in the library (D53) · Code `PublicFillView` in `src/app/public/PublicFillView.tsx` · Route `/l/:token`
 
-The page a public link opens: a visitor fills the template, downloads the graphic and shares it, with no account.
+The page a public link opens: a visitor fills the template in, downloads the graphic and posts it, with no account.
 
 **Use**
 
-- From 1024, two columns 40 apart, centred: 48 in from every side up to a 1312 wide window, then half the window plus 560 wide, up to 1520 (D52). Left, its parts 32 apart: the workspace's logo or name, the link's heading over one line on what to do, How it works, the form on one Card with Download across its foot, then the caption's Card with Copy caption on its title row and Post to LinkedIn across its foot. Right, held 48 from the window's top while they scroll: Live preview with the size it downloads at, then the graphic.
-- How it works is three steps: Fill in details, Download your graphic, Post to socials (D52). A link with nothing to fill in drops the first.
-- Its words fit any graphic (D50): your graphic, the details, a post. What is particular to a link comes from its heading and its template, as a photo's name does. The browser tab repeats the heading, and a pasted link previews as SocialPaint (D51).
+- Two steps (D53). The details: the form alone, with Download across its foot. The caption, once a download or a share finishes: the caption's Card in the form's place, with Edit details, then Post to LinkedIn. An empty required field, a closed share sheet or a failed export stays on the details.
+- Edit details gives the form back with every entry, the photo and its crop. Download there makes a new file and opens the caption again, with whatever the visitor wrote in it.
+- From 1024, two columns 40 apart, 652 to 556, centred: 48 in at the sides up to a 1248 wide window, then half the window plus 528 wide, up to 1520, and 32 over and under. Left, the workspace's logo or name, the link's heading, and the step's Card. Right, held 32 from the window's top while they scroll, Live preview on a Card: its label with the size the graphic downloads at, over the graphic on its stage.
+- Its words fit any graphic (D50). What is particular to a link comes from its heading and its template, as a photo's name does. The browser tab repeats the heading, and a pasted link previews as SocialPaint (D51).
 - Neighbouring short answers (text and dropdowns) sit two across, and so do neighbouring photos; an odd one leads at full width, as a name does over a job title and a company. A paragraph takes the row. A joined line's entries stay together.
-- A template with no caption has no caption Card, and Post to LinkedIn joins Download once a file exists.
-- Under 1024, one column in the same order, with Download, then Download again and Post to LinkedIn, in the Action bar. With nothing to fill in and no variation to choose, the form's Card goes.
+- A template with no caption has one step: once a file exists, Download turns into Download again with Post to LinkedIn beside it. A link with nothing to edit (no fields and one variation) has Download again in the caption's step, where Edit details would be.
+- Under 1024, one column in the same order, with the step's buttons in the Action bar. With nothing to fill in and no variation to choose, the form's Card goes.
 
 **Avoid**
 
-- An explanation anywhere else. How it works and the line under the heading are the one exception to principle 5 (D48).
+- A line that explains the page. The steps and their buttons say it (principle 5).
 - A line that assumes an event, a speaker or a network. Only Post to LinkedIn names one, because it opens LinkedIn.
-- A well or a mock post around the graphic.
+- A mock post around the graphic.
+- Unmounting the form while the caption is up: a photo's file name and its uncropped original live in its field.
 
-**Properties.** No properties: the variations, the fields and the caption come from the template and the link.
+**Properties.** No properties: the variations, the fields and the caption come from the template and the link. The step is the page's own state, with no address and no history entry.
 
-**States and look.** Loading is the page's shape in Skeletons; a link that no longer opens is an Error state on its own, and a graphic that can't be drawn leaves one on a Card in its place. A step is a card at 16 padding: its icon on a 36 surface/soft tile across from its number, then its title and one sentence. They sit across, 16 apart; on phones each is a row, 12 apart, with its icon before the words and its number after. The graphic keeps its own aspect at radius/xl under a border/raised hairline with Elevation/Card. From 1024 it is as tall as the window allows, 48 clear above and below, and at least 296, unless its column is narrower than that makes it; the column follows its width, from 320 to two fifths of the page. Under 1024 it stops at 480 wide. The caption shows at least six lines and grows with its text where the browser has field-sizing. Post to LinkedIn is Secondary until a file exists, then Primary while Download turns into a Secondary Download again.
+**States and look.** Loading is the page's shape in Skeletons; a link that no longer opens is an Error state on its own. A graphic that can't be drawn leaves an Error state on the preview's Card, in the stage's place. The stage is surface/inverse at radius/xl, as on the Result card, and surface/stage in Dark, where surface/inverse turns white. It hugs the graphic, 32 round it (16 under 1024), so a wide graphic gets a shorter stage. It grows to the shape it is drawn in, 514 by 550, and still to 550 tall in a narrower column, or to the height the window leaves, never under 360, whichever is less. The graphic keeps its own aspect at radius/xl under a border/raised hairline with Elevation/Card, and stops at 480 wide under 1024. The form's Inputs and Text areas are outlined here and nowhere else: select/fill under a select/border hairline, select/border-hover on hover, with focus and errors as on every Input, and 12 at the sides, as its Selects have. A photo's label sits 16 over its drop zone. The caption's Text area stays filled, starts 320 tall and grows with its text, 12 in at the sides and 16 from the box to the capitals of its first and last lines, with the buttons 40 under it. Edit details and Download again are Secondary and hug their words; the Primary beside them takes the rest.
 
-**Accessibility.** One h1, then an h2 for How it works, Caption and Live preview, each naming its region; the form sits in a region named Details. The steps are an ordered list. An error sits under its field, and the first field with one takes focus and scrolls into view whole, clear of the Action bar. Download again keeps the focus Download had.
+**Accessibility.** One h1, then an h2 for Live preview and for Post caption, each naming its region; the form sits in a region named Details. Focus follows the step, to the caption's title and back to the Details region, with no ring on either, since neither can be pressed, and the card comes into view when it is out of it. Under 1024 the Action bar is a region named for its step, Download or Post. An error sits under its field, and the first field with one takes focus and scrolls into view whole, clear of the Action bar. In one step, Download again keeps the focus Download had.
 
-**Tokens.** surface/shell, surface/card, surface/soft, border/raised, border/subtle, Elevation/Card, radius/card, radius/xl, radius/tile, Title/Display, Title/Group, Title/Card, Label/M, Body/L, Body/S, space/48, space/40, space/32, space/24, space/16, space/12.
+**Tokens.** surface/shell, surface/card, surface/inverse, surface/stage, select/fill, select/border, select/border-hover, field/fill, border/raised, border/subtle, Elevation/Card, radius/card, radius/xl, Title/Display, Label/M, Caption/M, space/48, space/40, space/32, space/24, space/16, space/12, space/8.
 
-**Built from.** [Section heading](molecules.md#section-heading), [Card](organisms.md#card), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Text area](atoms.md#text-area), [Button](atoms.md#button), [Action bar](molecules.md#action-bar), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
+**Built from.** [Card](organisms.md#card), [Field](molecules.md#field), [Upload field](molecules.md#upload-field), [Text area](atoms.md#text-area), [Button](atoms.md#button), [Action bar](molecules.md#action-bar), [Skeleton](atoms.md#skeleton), [Error state](molecules.md#error-state)
 
-**Code notes.** TemplateFill (variant="public") holds the state and passes the buttons in. howItWorks.ts and fieldSpans.ts in src/lib/publicLink hold the steps and pair the fields. PublicFillPage names the browser tab.
+**Code notes.** TemplateFill (variant="public") holds the state, the step included, and passes the buttons in. fieldSpans.ts in src/lib/publicLink pairs the fields. PublicFillPage names the browser tab.
 
 <a id="post-preview"></a>
 
@@ -1575,8 +1577,8 @@ Filling a template on a phone, signed in or from a public link.
 **Use**
 
 - Member: the graphic in a surface/stage well, then Variation as 24 Color dots 20 apart, Size as a Touch Select, then every field as a Touch Field and the Caption box. Phone header Pushed with More (Bulk fill, Public link) in a Sheet.
-- Public link: the Public link page's one column (D48), its heading and How it works first, then the form, the caption and the live preview, with the workspace's logo or name instead of Back.
-- Download stays fixed in the Action bar; the page pads its bottom so no field sits under it.
+- Public link: the Public link page's one column (D53), its heading first, then the form and the live preview, with the workspace's logo or name instead of Back. A finished download brings the caption in where the form was.
+- Download stays fixed in the Action bar; the page pads its bottom so no field sits under it. On a public link the bar holds the step's buttons: Download, then Edit details and Post to LinkedIn.
 
 **Avoid**
 
@@ -1587,7 +1589,7 @@ Filling a template on a phone, signed in or from a public link.
 
 **States and look.** No preview toggle: the graphic updates as fields change, and tapping it opens it full screen.
 
-**Accessibility.** A labelled region (aria-labelledby its title).
+**Accessibility.** A labelled region (aria-labelledby its title). The Action bar is named Download, and Post on a public link's caption.
 
 **Tokens.** surface/stage, radius/card, space/16, space/20.
 
