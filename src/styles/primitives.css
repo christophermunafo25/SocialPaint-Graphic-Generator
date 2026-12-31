@@ -995,7 +995,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Search field (50:62): a round button that opens into a pill (J74).
-   Large is 46, 40 plus the hairline on each side; Medium is size/control,
+   Large is 42, 40 plus the hairline on each side; Medium is size/control,
    so it takes its row's height (.sp-bar). Hover is a fill of its own. Open, the field is 440
    or 280 wide with 16 or 12 before the glyph and 8 or 4 after the clear,
    which is a ghost Small Icon Button. The glyph stays 20. ── */

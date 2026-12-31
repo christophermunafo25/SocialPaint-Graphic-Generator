@@ -962,20 +962,23 @@
   padding: var(--space-4) var(--space-8);
   overflow-y: auto;
 }
-/* Multiline fields hug their text, with no resize grip. One line of text is
-   as tall as the Input beside it, 44 on touch, and sits where an Input's
-   does (J74). The caption opens 96 tall (2308:3596). */
+/* Multiline fields hug their text: no resize grip, and no floor above a
+   Medium input's height. The caption opens 96 tall (2308:3596). */
 .sp-details .ui-input[data-size="multiline"] {
   field-sizing: content;
+  min-height: var(--size-control-md);
   resize: none;
 }
-.sp-details .ui-input[data-size="multiline"]:not(.sp-details__caption) {
+/* One line of text is as tall as the Input beside it, 44 on touch, and sits
+   where an Input's does (J74). The editor's Preview keeps the rule above. */
+.sp-details .ui-input[data-size="multiline"]:not(.sp-details__caption, [data-context="editor"] *) {
   --_line-box: var(--size-control);
   min-height: var(--_line-box);
   padding-block: calc((var(--_line-box) - 1lh) / 2);
 }
 @media (max-width: 1023.98px), (pointer: coarse) {
-  .sp-details .ui-input[data-size="multiline"]:not(.sp-details__caption) {
+  .sp-details
+    .ui-input[data-size="multiline"]:not(.sp-details__caption, [data-context="editor"] *) {
     --_line-box: var(--size-touch);
   }
 }

@@ -142,7 +142,7 @@ export function CanvasSizePicker({
           style={{
             maxHeight: 368,
             overflowY: "auto",
-            margin: "var(--space-4) calc(-1 * var(--space-4)) calc(-1 * var(--space-4))",
+            margin: "calc(-1 * var(--space-4))",
             padding: "var(--space-4) var(--space-6) var(--space-4) var(--space-4)",
           }}
         >
