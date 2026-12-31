@@ -443,8 +443,8 @@ For CJ: none, or the question with options and your pick
 
 | Phase | State | Pull request |
 |---|---|---|
-| 0 Baseline | | |
-| 1 Type | | |
+| 0 Baseline | Done 2026-12-31, read only | None |
+| 1 Type | In review | [#351](https://github.com/christophermunafo25/SocialPaint-Graphic-Generator/pull/351) |
 | 2 Shapes | | |
 | 3 Shell, top bar and sidebar | | |
 | 4 Library | | |
