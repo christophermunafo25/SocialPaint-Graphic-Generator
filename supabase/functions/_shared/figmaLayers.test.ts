@@ -1111,6 +1111,38 @@ describe("boxed text through both passes", () => {
     expect(paste(boxed("1:1", 0, look))).toEqual([["1:1"], []]);
   });
 
+  it("says when a part of a text may be in another cut of its font", () => {
+    const bold = { fontStyle: "Bold", fontPostScriptName: "Roboto-Bold", fontWeight: 700 };
+    const mixed = (part: object, set = [0, 0, 7, 7]) => {
+      const text = {
+        characters: "Doors at six",
+        style: { ...stretched.style, ...bold },
+        characterStyleOverrides: set,
+        styleOverrideTable: { 7: part, 8: { fontStyle: "Condensed Bold" } },
+      };
+      return pruneTree(boxed("4:4", 0, {}, text as object) as LayerNode).children![0].style;
+    };
+    const cut = { textAutoResize: "HEIGHT", mixedCuts: true };
+    expect(mixed({ fontStyle: "Condensed Bold" })).toEqual(cut);
+    expect(mixed({ ...bold, fontPostScriptName: "Roboto-CondensedBold" })).toEqual(cut);
+    // The API leaves out the width of a font, so it may be that.
+    expect(mixed({})).toEqual(cut);
+    expect(mixed(bold)).toEqual(cut);
+    // What it is a part of its own for is said, and isn't its font.
+    const red = [{ type: "SOLID", color: { r: 1, g: 0, b: 0 } }];
+    for (const why of [
+      { fills: red },
+      { hyperlink: { type: "URL", url: "https://example.com" } },
+      { opentypeFlags: { SS01: 1 } },
+      { textDecoration: "UNDERLINE" },
+      { fontVariantPosition: "SUPER" },
+    ]) {
+      expect(mixed({ ...bold, ...why })?.mixedCuts).toBeUndefined();
+      expect(mixed({ ...bold, ...why, fontStyle: "Condensed Bold" })?.mixedCuts).toBe(true);
+    }
+    // The table can name a style that no letter is set in.
+    expect(mixed({ fontStyle: "Condensed Bold" }, [])).toEqual({ textAutoResize: "HEIGHT" });
+  });
   it("lands a pasted box a plate would resize as a shape and its text, each once", () => {
     expect(paste(boxed("1:1", 0, plain, stretched))).toEqual([["1:1", "1:1t"], []]);
     // With its line too, which the shape draws.
