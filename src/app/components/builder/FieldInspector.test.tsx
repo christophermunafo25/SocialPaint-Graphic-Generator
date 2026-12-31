@@ -307,12 +307,19 @@ describe("a font width between the named ones", () => {
 });
 
 describe("a shape's stroke", () => {
-  it("starts and shows as it did", async () => {
+  it("starts as it did", async () => {
     const { patches } = setup(shape());
     await userEvent.click(screen.getByRole("button", { name: "Add stroke" }));
     expect(patches).toEqual([{ strokeColor: "#111111", strokeWidthPx: 2 }]);
-    await commit(screen.getByRole("textbox", { name: "Stroke width" }), "3.4");
-    expect(patches[1]).toEqual({ strokeWidthPx: 3 });
+  });
+
+  it("shows and takes a width with decimals", async () => {
+    const { patches } = setup(shape({ strokeColor: INK, strokeWidthPx: 1.5 }));
+    const width = screen.getByRole("textbox", { name: "Stroke width" });
+    expect(width).toHaveProperty("value", "1.5");
+    await commit(width, "2.25");
+    await commit(width, "0.4");
+    expect(patches).toEqual([{ strokeWidthPx: 2.25 }, { strokeWidthPx: 1 }]);
   });
 });
 

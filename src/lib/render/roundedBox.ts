@@ -1,4 +1,5 @@
-// A rounded box as SVG path data, for the edges drawn round a plate.
+// A rounded box as SVG path data, for the edges drawn round a plate or a
+// rect shape.
 
 import type { CornerRadius } from "../types";
 

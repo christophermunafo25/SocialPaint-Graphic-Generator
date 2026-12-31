@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" font-family="Inter">
+  <!-- Every layer of figma-node.json at its own size, in its own transform, inside the layer that holds it. golden.png is this file as Chromium draws it. -->
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@700;800&amp;display=swap");
+  </style>
+  <defs>
+    <linearGradient id="panel-fill" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#4a5db0" /><stop offset="1" stop-color="#222d5e" /></linearGradient>
+    <clipPath id="photo-corners"><rect width="300" height="340" rx="48" /></clipPath>
+    <linearGradient id="sticker-fill" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45" /><stop offset="1" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+    <linearGradient id="tag-fill" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.6" /><stop offset="1" stop-color="#ffffff" stop-opacity="0" /></linearGradient>
+  </defs>
+  <g id="Post" transform="matrix(1 0 0 1 0 0)">
+    <rect width="1080" height="1080" fill="#f5efe4" />
+    <g id="Heading" transform="matrix(1 0 0 1 84 84)">
+      <text y="54.3711" font-weight="800" font-size="56" fill="#18224a">What's on this month</text>
+    </g>
+    <g id="Card" transform="matrix(0.981627 -0.190809 0.190809 0.981627 91.060473 411.743579)">
+      <rect width="800" height="590" rx="44" fill="#18224a" />
+      <g id="Panel" transform="matrix(-1 0 0 1 776 28)">
+        <path d="M28 0H376A28 28 0 0 1 404 28V280A96 96 0 0 1 308 376H28A28 28 0 0 1 0 348V28A28 28 0 0 1 28 0Z" fill="url(#panel-fill)" />
+      </g>
+      <g id="photo · image · edit=member" transform="matrix(1 0 0 1 48 48)">
+        <image href="photo.png" width="300" height="340" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo-corners)" />
+      </g>
+      <g id="Words" transform="matrix(1 0 0 1 396 52)">
+        <g id="title · text · edit=member" transform="matrix(1 0 0 1 0 0)">
+          <text y="57.8262" font-weight="800" font-size="60" fill="#ffffff">Open studio</text>
+          <text y="129.8262" font-weight="800" font-size="60" fill="#ffffff">night</text>
+        </g>
+        <g id="Detail" transform="matrix(1 0 0 1 0 172)">
+          <text y="31.6406" font-weight="700" font-size="32" fill="#ffffff">Thursday at six</text>
+        </g>
+        <g id="Button" transform="matrix(1 0 0 1 0 240)">
+          <rect width="227" height="68" rx="34" fill="#f2b632" />
+          <g id="Label" transform="matrix(1 0 0 1 30 16)">
+            <text y="28.9131" font-weight="700" font-size="30" fill="#18224a">Save a seat</text>
+          </g>
+        </g>
+      </g>
+      <g id="Strip" transform="matrix(1 0 0 1 48 436)">
+        <rect width="704" height="106" rx="28" fill="#ee6a4f" />
+        <g id="Place" transform="matrix(1 0 0 1 40 36)">
+          <text y="27.1855" font-weight="700" font-size="28" fill="#18224a">Room two, second floor</text>
+        </g>
+      </g>
+      <g id="Arrow" transform="matrix(-1 0 0 1 712 457)">
+        <path d="M32 0L43 11L27 27H96V37H27L43 53L32 64L0 32Z" fill="#18224a" />
+      </g>
+      <g id="Star" transform="matrix(1 0 0 1 656 284)">
+        <path d="M48 0L58.7776 33.1659L93.6507 33.1672L65.4386 53.6661L76.2137 86.8328L48 66.336L19.7863 86.8328L30.5614 53.6661L2.3493 33.1672L37.2224 33.1659Z" fill="#f2b632" />
+      </g>
+      <g id="Sticker" transform="matrix(0.898794 0.438371 -0.438371 0.898794 772.468283 -109.287389)">
+        <rect width="150" height="150" rx="36" fill="#ee6a4f" />
+        <rect width="150" height="150" rx="36" fill="url(#sticker-fill)" />
+        <g id="Sticker label" transform="matrix(1 0 0 1 37 54)">
+          <text y="33.3682" font-weight="800" font-size="34" fill="#18224a">New</text>
+        </g>
+      </g>
+    </g>
+    <g id="Entry" transform="matrix(0.990268 0.139173 -0.139173 0.990268 723.813093 918.267569)">
+      <g id="Tag" transform="matrix(1 0 0 1 58 4)">
+        <rect width="232" height="84" rx="20" fill="#f2b632" />
+        <rect width="232" height="84" rx="20" fill="url(#tag-fill)" />
+        <g id="Tag words" transform="matrix(1 0 0 1 52 24)">
+          <text y="28.9131" font-weight="700" font-size="30" fill="#18224a">Free entry</text>
+        </g>
+      </g>
+      <g id="Hexagon" transform="matrix(1 0 0 1 0 0)">
+        <path d="M46 0L92 23V69L46 92L0 69V23Z" fill="#ee6a4f" />
+      </g>
+    </g>
+  </g>
+</svg>

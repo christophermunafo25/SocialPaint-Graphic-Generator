@@ -73,17 +73,20 @@ describe("rescaleTemplate — uniform scale", () => {
     expect(f.lineHeight).toBe(1.2);
   });
 
-  it("keeps a pill's outline to the hundredth and a shape's stroke to the pixel", () => {
-    const pill = baseField({ type: "text", plateColor: "#FFFFFF14", strokeWidthPx: 1.5 });
-    const shape = baseField({ type: "shape", strokeWidthPx: 1.5 });
+  it("keeps an outline to the hundredth, a pill's and a shape's", () => {
+    const outlined = [
+      baseField({ type: "text", plateColor: "#FFFFFF14", strokeWidthPx: 1.5 }),
+      baseField({ type: "shape", strokeWidthPx: 1.5 }),
+      baseField({ type: "shape", strokeWidthPx: 4 }),
+    ];
     const widths = (side: number) =>
-      rescaleTemplate(baseDraft({ fields: [pill, shape] }), {
+      rescaleTemplate(baseDraft({ fields: outlined }), {
         width: side,
         height: side,
       }).draft.fields.map((field) => field.strokeWidthPx);
-    expect(widths(1440)).toEqual([2, 2]);
-    expect(widths(1350)).toEqual([1.88, 2]); // 1.5 × 1.25
-    expect(widths(540)).toEqual([1, 1]); // never thinner than 1px
+    expect(widths(1440)).toEqual([2, 2, 5.33]);
+    expect(widths(1350)).toEqual([1.88, 1.88, 5]); // 1.5 × 1.25
+    expect(widths(540)).toEqual([1, 1, 2]); // never thinner than 1px
   });
 
   it("emits no warnings for a uniform scale", () => {

@@ -45,7 +45,7 @@ Images and fonts are referenced by root-relative URLs (`/test/fidelity/fixtures/
 
 - figma: `node scripts/fidelity/goldens.mjs fetch <name>` (needs `FIGMA_TOKEN`). `goldens.mjs asset <name> <nodeId> <file.png>` exports another node of the same file beside the fixture.
 - starter: `node scripts/fidelity/fidelity.mjs bless <name>`.
-- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
+- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). `turned-card-import` has no frame in Figma: its golden is drawn from the numbers in its made-up tree (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
 
 Only CJ approves a new golden or baseline.
 
@@ -69,6 +69,31 @@ Its words sit up to 2px from where Figma puts them. Each row reads as one line, 
 
 `auto-layout-person-wrap-import` goes the other way, as a member filling in the design would. It imports the short design (`joined-line-import`'s tree with the two name layers keyed, on a frame 260 tall), whose name row has one line, fills in the long name and compares with `auto-layout-person-long`'s golden. One line shows no space between lines, so the import works out the line gap instead of reading it, and only this fixture sees it: left at Figma's 16, everything after the first line lands 17px low.
 
+## `turned-card-import` holds what lies in a turned frame
+
+The import of a made-up post, so no client's file is in it. A card turned 11 degrees to the left holds a photo, a panel, a column with a title, a line and a button, a strip with words, an arrow, a star, and a sticker turned 26 degrees to the right inside it. Beside the card, a group turned 8 degrees holds a label and a hexagon. The panel and the arrow are mirrored too.
+
+Figma gives a layer's place and turn inside the frame or group that holds it, so the import adds them up. It does that in two places, and the post has layers for both. The sticker's and the label's boxes have two fills each, which no element holds, so `figmaLayers.ts` paints them, one over the card and one into the background. The hexagon is Figma's own picture, which shows its turn already and must not be turned again.
+
+Its golden is `golden.svg` as Chromium draws it. That file is not our render: it draws each layer of `figma-node.json` at its own `size`, in its own `relativeTransform`, inside the layer that holds it, so the browser adds up the turns and none of our code does. The photo is a drawing, and `hexagon.png` is that layer drawn alone at twice its size, as Figma sends one.
+
+What the render still differs by is under a pixel. A box lands on whole pixels before it is turned: the browser rounds an element's, and the import rounds a painted one's. So a layer sits up to 0.6px from the golden, and its words, which each engine rounds again, up to 0.9px. The card's box falls on whole pixels, and the card sits where the golden has it. The star's inner points are about 1px low, as `STAR_POINTS` rounds them to whole percents.
+
+Changed and blurred share against the golden, measured on 2026-12-30:
+
+| The import                                     | Chromium     | Firefox      | WebKit       | `webkit18`   |
+| ---------------------------------------------- | ------------ | ------------ | ------------ | ------------ |
+| as it is                                       | 1.85, 5.11   | 2.08, 5.10   | 2.04, 5.39   | 2.13, 5.24   |
+| before it added up the turns                   | 14.12, 22.99 | 14.30, 22.96 | 14.29, 23.07 | 14.30, 23.11 |
+| with only a painted box's own turn             | 3.69, 7.67   | 3.90, 7.65   | 3.86, 7.96   | 3.95, 7.81   |
+| with the mirrored panel's corners as they were | 2.15, 5.61   | 2.38, 5.60   | 2.35, 5.88   | 2.44, 5.74   |
+| with the arrow not mirrored                    | 2.02, 5.54   | 2.25, 5.54   | 2.21, 5.82   | 2.30, 5.68   |
+| with only the star's own turn                  | 1.96, 5.46   | 2.19, 5.45   | 2.16, 5.74   | 2.25, 5.59   |
+
+The import in the second row also asked Figma for a picture of the photo. The fixture lists none, so a replay of it stops there with an error, and the row was measured with one made for it. The arrow and the star are too small for the changed share, so the blurred one is what fails on them.
+
+One fault is too small for both: a button whose padding is measured on the boxes around it comes out 6px wider. `extract.test.ts` holds that.
+
 ## `text-fill-tight` holds letters that hang past their line
 
 A gradient or grain on text is a background clipped to the letters, and a browser paints a background only inside its element's box. On a tight line, tails and accents reach past that box, so `TextFieldBox` (`src/app/components/SchemaRenderer.tsx`) gives the paragraph padding for them and takes it back with an equal margin. The fixture holds that and two things that go wrong only in WebKit's export, never on screen:
@@ -86,6 +111,14 @@ Changed share against the golden, measured on 2026-12-29:
 | an origin each layer | 0.00     | 3.02    | 6.77   | 3.34       |
 
 Its colors sit close to the ground on purpose. On white, the letters' edges alone put 14 to 19% of the picture over the blurred share's threshold outside Chromium.
+
+## `outlined-shapes` holds a line's fraction of a pixel
+
+Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are drawn as SVG instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.7 to 2.9 changed on the four engines, against 0.6 at most (2026-12-30).
+
+A rect outlined in whole pixels keeps its CSS line. `builder-roundtrip`, `effects-matrix`, `feature-highlight-depth` and `gtm-composer-depth` hold those.
+
+One fault is too small for either fixture to fail on. WebKit rounds a clip path that is one plain rectangle to whole pixels, so a stroke clipped to a square box painted a 1.5px line between 1 and 2px wide on one side, by the fraction in the box's size. `OutlinedBox` draws a square box's line, when it has a fraction, as the ring between two of its edges, with no clip, which `SchemaRenderer.outline.test.tsx` holds.
 
 ## `grain-wide` holds grain wider than its tile, and finer than 1px
 

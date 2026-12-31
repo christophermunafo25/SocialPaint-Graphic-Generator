@@ -109,4 +109,37 @@ describe("AuthPage", () => {
     expect(auth.updateUser).toHaveBeenCalledWith({ password: "newpassword" });
     await vi.waitFor(() => expect(endRecovery).toHaveBeenCalled());
   });
+
+  it("asks someone invited for a password, held to the same rule", async () => {
+    const user = userEvent.setup();
+    render(<AuthPage initialView="choosePassword" />);
+    expect(screen.getByRole("heading", { name: "Choose a password" })).toBeTruthy();
+    expect(screen.queryByLabelText(/^email$/i)).toBeNull();
+    await user.type(screen.getByLabelText("Password"), "short{Enter}");
+    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(endRecovery).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText("Password"), "enough{Enter}");
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: "shortenough" });
+    await vi.waitFor(() => expect(endRecovery).toHaveBeenCalled());
+  });
+
+  it("keeps someone invited at the gate when saving fails", async () => {
+    auth.updateUser.mockResolvedValue({ error: { code: "weak_password" } });
+    const user = userEvent.setup();
+    render(<AuthPage initialView="choosePassword" />);
+    await user.type(screen.getByLabelText("Password"), "password{Enter}");
+    expect(await screen.findByText("Use at least 8 characters.")).toBeTruthy();
+    expect(endRecovery).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Supabase wants a fresh sign-in first", "reauthentication_needed"],
+    ["that password is already saved", "same_password"],
+  ])("lets someone invited in when %s", async (_, code) => {
+    auth.updateUser.mockResolvedValue({ error: { code } });
+    const user = userEvent.setup();
+    render(<AuthPage initialView="choosePassword" />);
+    await user.type(screen.getByLabelText("Password"), "longenough{Enter}");
+    await vi.waitFor(() => expect(endRecovery).toHaveBeenCalled());
+  });
 });

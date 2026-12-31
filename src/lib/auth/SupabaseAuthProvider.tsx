@@ -5,7 +5,7 @@ import { stores } from "../stores";
 import { supabase } from "../stores/supabase/client";
 import { COMPANY_COLUMNS, toCompany, type CompanyRow } from "../stores/supabase/rows";
 import { AuthContext, LS_COMPANY, type AuthState } from "./AuthContext";
-import { beginRecovery } from "./recovery";
+import { beginRecovery, noteInvite } from "./recovery";
 import { nextSession } from "./sessionChurn";
 
 interface MembershipRow {
@@ -72,7 +72,9 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     void supabase()
       .auth.getSession()
       .then(({ data }) => {
-        if (!cancelled) setSession(data.session);
+        if (cancelled) return;
+        noteInvite(data.session);
+        setSession(data.session);
       })
       .finally(() => {
         if (!cancelled) setAuthReady(true);
@@ -81,6 +83,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       // The reset link signs the person in; the gate stays on New password
       // until they save it (recovery.ts, PHASE-8B §9 D5).
       if (event === "PASSWORD_RECOVERY") beginRecovery();
+      noteInvite(next);
       // Same-user churn keeps the previous object; an email change goes
       // through (sessionChurn.ts).
       setSession((prev) => nextSession(prev, next));
