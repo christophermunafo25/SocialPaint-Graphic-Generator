@@ -162,10 +162,12 @@ optgroup {
 }
 
 /* Focus: a 2 px ring, 2 px outside the element, on every interactive
-   control in both modes, text fields included. */
+   control in both modes, text fields included. A scroller that brings a
+   control into view brings its ring too, since it would clip it. */
 :focus-visible {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
+  scroll-margin: calc(var(--focus-offset) + var(--stroke-focus));
 }
 
 /* ── Colour control (ColorControl.tsx): the swatch, its popover and the

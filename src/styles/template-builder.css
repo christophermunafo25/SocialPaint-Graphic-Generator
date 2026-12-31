@@ -178,6 +178,7 @@
 .sp-tbrow:has(.sp-tbcard__open:focus-visible) {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
+  scroll-margin: calc(var(--focus-offset) + var(--stroke-focus));
 }
 .sp-tbcard__open {
   max-width: 100%;
@@ -611,7 +612,7 @@
 }
 
 /* Narrower than the dialog's two columns: the categories run across the
-   top as a row that scrolls. */
+   top as a row that scrolls, with the ring's room inside it. */
 @media (max-width: 767.98px) {
   .sp-size {
     flex-direction: column;
@@ -620,6 +621,8 @@
   .sp-size__categories {
     flex-direction: row;
     width: auto;
+    margin: calc(-1 * var(--space-4));
+    padding: var(--space-4);
     overflow-x: auto;
   }
   .sp-size__categories > .ui-nav-item {
@@ -778,6 +781,11 @@
   overflow-y: auto;
   padding: var(--space-12);
 }
+/* The inspector's head stays pinned over the sections, 64 tall, so a control
+   the keyboard scrolls to stops under it. */
+.sp-builder__rail-body:has(.sp-insp-head) {
+  scroll-padding-top: calc(var(--space-32) + 2 * var(--space-16));
+}
 /* The left panel's headers (Add panel 39:2147, Layers panel 11:795, Form
    panel 39:2267): Compact/Section on a 24 line, 12 in from the rows' edge
    less the rows' own 4, an action or the count at the end. */
@@ -837,11 +845,15 @@
   border-radius: var(--radius-sm);
   background: var(--surface-raised);
 }
+/* The items scroll sideways inside the bar's own 4 of padding, which is the
+   room their ring needs: a scroller clips it. */
 .sp-stage-bar__items {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   min-width: 0;
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
   overflow-x: auto;
 }
 /* Variation item (18:340) and Size item (18:351): 30 tall, 8 in on the
@@ -1278,14 +1290,15 @@
 }
 
 /* Publish template (326:1233): the graphic on a sunken well, then the
-   details, 24 apart. */
+   details, 24 apart. It keeps its height in a short window, so the dialog
+   scrolls to its own padding and not to the last button's edge. */
 .ui-modal.sp-publish-dialog {
   width: 880px; /* as drawn */
 }
 .sp-publish {
   display: flex;
+  flex: none;
   gap: var(--space-24);
-  min-height: 0;
 }
 .sp-publish__preview {
   display: flex;
@@ -1424,6 +1437,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* The name is a button that ends in its own ellipsis, so the title stops
+   clipping and its ring shows whole. */
+.sp-insp-head__title:has(> .sp-insp-head__rename) {
+  overflow: visible;
 }
 .sp-insp-head__rename {
   display: block;

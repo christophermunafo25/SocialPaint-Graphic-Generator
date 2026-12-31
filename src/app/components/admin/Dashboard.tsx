@@ -28,6 +28,7 @@ import { routeToUrl, useRouter, type Route } from "../../router";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
 import { Button, IconButton, PageHeader, Skeleton } from "../primitives";
+import { revealFocused } from "../primitives/revealFocused";
 import { usePhoneHeader } from "../mobile/phoneChrome";
 import { useLinkClick } from "./brand/useLinkClick";
 import { isLinkLive } from "./LinkTable";
@@ -253,7 +254,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   // Insights filters (41:2657): four Selects 160 wide, 8 apart, then Export
   // CSV at the end of the row.
   const filterRow = (
-    <div className="sp-bar sp-in-filters" role="group" aria-label="Filters">
+    <div className="sp-bar sp-in-filters" onFocus={revealFocused} role="group" aria-label="Filters">
       <FilterMenu
         name="Date range"
         value={activeRange}

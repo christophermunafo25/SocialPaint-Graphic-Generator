@@ -23,6 +23,7 @@
     max(env(safe-area-inset-bottom, 0px), var(--space-12)) + var(--dev-banner-h, 0px)
   );
   --action-bar-h: calc(var(--size-touch) + 2 * var(--space-12));
+  --phone-header-h: 56px; /* as drawn (2052:155) */
 }
 
 /* ── Phone header (2052:155) ──
@@ -42,8 +43,12 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  height: 56px; /* as drawn (2052:155) */
+  height: var(--phone-header-h);
   padding: 0 var(--space-8) 0 var(--space-16);
+}
+/* A control the keyboard scrolls to stops under the header. */
+html:has(.sp-phone-header) {
+  scroll-padding-top: calc(var(--phone-header-h) + env(safe-area-inset-top, 0px));
 }
 .sp-phone-header[data-kind="pushed"] .sp-phone-header__row {
   padding-left: var(--space-8);

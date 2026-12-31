@@ -3,6 +3,7 @@ import type { TemplateSchema } from "@/lib/types";
 import { editedAgo, exportsLine, templateMetaLine } from "@/lib/templates/builderMeta";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { Badge, RowMenu, Skeleton, type RowMenuGroup } from "../primitives";
+import { revealCard } from "../primitives/revealFocused";
 
 /** The variations' own background colors, for the card's dots (Studio
  * 01): at most three, the default first. A variation with no color of its
@@ -69,7 +70,7 @@ function GridCard({ template, exports, menu, onOpen }: CardProps) {
   const dots = variationDots(template);
   const meta = templateMetaLine(template);
   return (
-    <article className="sp-tbcard" aria-labelledby={nameId}>
+    <article className="sp-tbcard" aria-labelledby={nameId} onFocus={revealCard}>
       <div className="sp-tbcard__meta">
         <div className="sp-tbcard__text">
           <h3 className="t-label-m sp-tbcard__name">

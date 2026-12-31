@@ -38,6 +38,7 @@ import {
   SegmentedControl,
   Select,
 } from "../primitives";
+import { revealFocused } from "../primitives/revealFocused";
 
 type LibraryRoute = Extract<Route, { name: "adminTemplates" }>;
 type SortKey = "recent" | LibrarySort;
@@ -321,7 +322,7 @@ export function AdminTemplates() {
           )}
 
           <section className="sp-tb-section" aria-label="All templates">
-            <div className="sp-bar sp-tb-filterbar">
+            <div className="sp-bar sp-tb-filterbar" onFocus={revealFocused}>
               <div className="sp-tb-filterbar__filters">
                 <LibrarySearch
                   value={query}

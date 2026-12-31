@@ -1172,6 +1172,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   z-index: 500; /* the popover layer; z-index is not a Figma token */
   max-height: 320px;
   overflow-y: auto;
+  /* A row scrolled to keeps the panel's padding past it, where its ring
+     is drawn. */
+  scroll-padding-block: var(--_menu-pad);
 }
 .ui-menu--popover {
   z-index: 500; /* the popover layer; z-index is not a Figma token */
