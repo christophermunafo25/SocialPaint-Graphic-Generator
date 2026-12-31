@@ -29,17 +29,20 @@ describe("platform fonts", () => {
     }
   });
 
-  it("leads the sans stack with a Platform family", () => {
-    const sheet = (file: string) => sheets.find((s) => s.file === file)!.css;
-    const declared = (css: string, name: string) =>
-      new RegExp(`${name}:\\s*([^;]+);`).exec(css)?.[1].trim() ?? "";
-    const stacks = [
-      // The generated token. Figma holds the public family name and the
-      // generator writes the private stack (scripts/build-tokens.mjs).
-      ["--font-sans", declared(sheet("tokens.css"), "--font-sans")],
-    ];
-    for (const [name, stack] of stacks) {
-      expect(/^["']([^"']+)["']/.exec(stack)?.[1], name).toMatch(/ Platform$/);
-    }
+  // The generated tokens. Figma holds the public family names and the generator
+  // writes the private stacks (scripts/design-system/library-css.mjs).
+  const tokens = sheets.find((s) => s.file === "tokens.css")!.css;
+  const stackOf = (name: string) =>
+    new RegExp(`${name}:\\s*([^;]+);`).exec(tokens)?.[1].trim() ?? "";
+
+  it.each(["--font-sans", "--font-label"])("names only Platform families in %s", (name) => {
+    const stack = stackOf(name);
+    expect(stack).toMatch(/^["']/);
+    const named = [...stack.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
+    for (const face of named) expect(face).toMatch(/ Platform$/);
+    // Buvera's file is not in the repo while it is public, so the labels need
+    // a face behind it that is.
+    const registered = new Set(faces.map(({ body }) => family(body)));
+    expect(named.some((face) => registered.has(face))).toBe(true);
   });
 });
