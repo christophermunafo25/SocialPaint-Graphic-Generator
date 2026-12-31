@@ -269,6 +269,13 @@ const land = (children: FigmaNode[], setup?: Setup) =>
 /** One layer pasted on its own. */
 const paste = (layer: FigmaNode) => landRoot(layer, "elements");
 
+/** A layer whose first word is too long for it, broken in two after this many
+ * of its letters. */
+const split = (word: string, at: number, rest: string, more: Omit<Drawn, "copy">) => ({
+  ...text({ ...more, copy: `${word.slice(0, at)}\n${word.slice(at)} ${rest}` }),
+  characters: `${word} ${rest}`,
+});
+
 const HEADLINE = "Everything we shipped this year, in one page";
 const PARAGRAPH = `${HEADLINE}, with the numbers behind it and what comes next`;
 const NOTE = "Doors open at six, and the first of the talks starts at seven on the dot";
@@ -304,6 +311,27 @@ describe("the width Figma drew a text at", () => {
       expect([width(), width("1:3")]).toEqual([`${percent}%`, `${percent}%`]);
     },
   );
+
+  it("is the one at which its longest word fits the layer", async () => {
+    // Any wider it would break in two, and its lines can be as many and as long.
+    for (let box = 335; box <= 380; box += 5) {
+      const layer = text({ copy: "Internationalization of news", percent: 82.25, box });
+      expect([box, (await land([layer])).width()]).toEqual([box, "82.25%"]);
+    }
+    const drawn = async (copy: string, box: number, spacing = 0) =>
+      (await land([text({ copy, percent: 82.25, box, spacing })])).width();
+    expect(await drawn("Internationalization for everyone here", 370)).toBe("82.25%");
+    expect(await drawn("Internationalization\nof news", 340)).toBe("82.25%");
+    // A line can break after a hyphen, and no word is any longer for it.
+    expect(await drawn("An on-again-off-again-romance in three parts", 340)).toBe("82.25%");
+    expect(await drawn("A neighborhood-wide picnic", 316, 8)).toBe("82.25%");
+  });
+
+  it("isn't taken for evened out lines when the normal width takes more of them", async () => {
+    // Evened out there, they would reach as far as these do.
+    const layer = text({ copy: PARAGRAPH, percent: 82.25, box: 560 });
+    expect((await land([layer])).width()).toBe("82.25%");
+  });
 
   it.each(["LEFT", "CENTER", "RIGHT"] as const)(
     "is read off lines aligned %s, whether or not the tree says so",
@@ -512,6 +540,16 @@ describe("text at its normal width", () => {
     expect(await disturbed({ copy })).toEqual([]);
   });
 
+  it("is told from one in a text with a word that breaks in two", async () => {
+    for (const [box, at] of [
+      [346, 17],
+      [404, 19],
+    ]) {
+      const layer = split("Internationalization", at, "of news", { box });
+      expect((await land([layer])).untouched).toBe(true);
+    }
+  });
+
   const EVENED = ["BALANCE", "EVENEST", "PRETTY"] as const;
 
   it.each(EVENED)("is told from one's in a text whose lines are evened out (%s)", async (wrap) => {
@@ -591,6 +629,7 @@ describe("text at its normal width", () => {
 
   it("is what it keeps when a file never comes, and the import waits no longer", async () => {
     vi.useFakeTimers();
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       let landed: Awaited<ReturnType<typeof land>> | undefined;
       void land([narrowed()], { stalls: true }).then((out) => (landed = out));
@@ -599,10 +638,13 @@ describe("text at its normal width", () => {
       await vi.advanceTimersByTimeAsync(2_000);
       expect(landed?.asked).toHaveLength(1);
       expect(landed?.untouched).toBe(true);
+      expect(warned).toHaveBeenCalledOnce();
       expect(vi.getTimerCount()).toBe(0);
       expect((await land([narrowed()])).width()).toBe("82.25%");
+      expect(warned).toHaveBeenCalledOnce();
       expect(vi.getTimerCount()).toBe(0);
     } finally {
+      warned.mockRestore();
       vi.useRealTimers();
     }
   });
@@ -644,8 +686,12 @@ describe("texts of one face and size", () => {
   it("all keep the normal width when most of what they say is drawn at it", async () => {
     const short = { copy: "Read the report", percent: 82.25 };
     expect((await land([text(short)])).untouched).toBe(false);
-    for (const box of [undefined, 640]) {
-      const long = text({ id: "1:3", copy: PARAGRAPH, box, at: [100, 500] });
+    const at: [number, number] = [100, 500];
+    for (const long of [
+      text({ id: "1:3", copy: PARAGRAPH, at }),
+      text({ id: "1:3", copy: PARAGRAPH, at, box: 640 }),
+      split("Electroencephalographers", 17, "news", { id: "1:3", at, box: 346 }),
+    ]) {
       expect((await land([text(short), long])).untouched).toBe(true);
     }
   });
@@ -658,6 +704,41 @@ describe("texts of one face and size", () => {
     const drawn = glyphs("Read the report", 40, parseFloat(width()!));
     expect(Math.abs(drawn - short.absoluteBoundingBox!.width)).toBeLessThan(1);
     expect(width("1:3")).toBeUndefined();
+  });
+
+  it("are told apart by one whose lines may be evened out, when two widths fit the rest", async () => {
+    const plain = text({ copy: PARAGRAPH, percent: 82.25, box: 620 });
+    const maybe = text({ id: "1:3", copy: NOTE, percent: 82.25, box: 540, at: [100, 500] });
+    expect((await land([plain])).width()).toBe("92.25%");
+    expect((await land([maybe])).untouched).toBe(true);
+    const { width } = await land([plain, maybe]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", "82.25%"]);
+  });
+
+  it("keep the normal width when that is the widest of them", async () => {
+    const plain = text({ copy: PARAGRAPH, percent: 98.25, box: 650 });
+    const even = text({ id: "1:3", copy: NOTE, box: 540, wrap: "BALANCE", at: [100, 500] });
+    expect((await land([plain, even])).untouched).toBe(true);
+  });
+
+  it("go by the widest of the widths that fit them about as well", async () => {
+    // A little narrower than this fits one of them better, by chance.
+    const { width } = await land([
+      text({ copy: PARAGRAPH, percent: 91.75, box: 850 }),
+      text({ id: "1:3", copy: HEADLINE, percent: 92.35, box: 460, at: [100, 500] }),
+    ]);
+    expect([width(), width("1:3")]).toEqual(["91.75%", "91.75%"]);
+  });
+
+  it("keep the normal width when a word breaks in two at theirs as well", async () => {
+    // A letter sooner than a browser breaks it.
+    const layer = split("Electroencephalographers", 16, "news", {
+      id: "1:3",
+      box: 346,
+      at: [100, 500],
+    });
+    const { width } = await land([narrowed(), layer]);
+    expect([width(), width("1:3")]).toEqual(["82.25%", undefined]);
   });
 
   it("keep the normal width on a line that fills its layer, too", async () => {
@@ -778,14 +859,6 @@ describe("a text that says nothing sure", () => {
         styleOverrideTable: { 1: {} },
       } as Partial<FigmaNode>),
     ],
-    [
-      "has a word too long for its layer",
-      {
-        // Cut a letter sooner than a browser cuts it.
-        ...mute({ copy: "Internationaliz\nation of news", percent: 100, box: 340 }),
-        characters: "Internationalization of news",
-      },
-    ],
     ["is justified", mute({ copy: PARAGRAPH, align: "JUSTIFIED" })],
     ["looks like one evened out at the normal width", mute({ copy: DATE, box: 740 })],
     ["may break at a dash", mute({ copy: `${HEADLINE}\u{2014}and what comes next` })],
@@ -836,13 +909,6 @@ describe("a text that says nothing sure", () => {
     const effects = [{ type: "DROP_SHADOW", visible: false }];
     const plain = { style: { textDecoration: "NONE", fontVariantPosition: "NORMAL" } };
     expect((await land([narrowed(plain, { effects } as object)])).width()).toBe("82.25%");
-  });
-
-  it("isn't one with a word too long at the normal width alone, or with one that may break", async () => {
-    const drawn = async (copy: string, box: number) =>
-      (await land([text({ copy, percent: 82.25, box })])).width();
-    expect(await drawn("Internationalization for everyone here", 370)).toBe("82.25%");
-    expect(await drawn("An on-again-off-again-romance in three parts", 340)).toBe("82.25%");
   });
 
   it("isn't one with a part in another color", async () => {

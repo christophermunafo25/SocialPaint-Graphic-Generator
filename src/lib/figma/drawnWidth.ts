@@ -18,8 +18,9 @@
 //
 // An import without narrowed text lands as it arrived: text at its normal width
 // comes out as drawn there, or does once its lines are evened out, or else the
-// search ends at normal. Only evened lines that Figma breaks by some other rule
-// than the two here can pass for narrowed ones, now and then.
+// search ends at normal. What can still pass for narrowed text now and then,
+// lines that Figma breaks by some other rule for one, is in
+// docs/brand-system/CEILING.md.
 
 import type { BrandAsset, BrandKit, TemplateField } from "../types";
 import { resolveFieldStyle, type ResolvedFieldStyle } from "../brand/resolveStyle";
@@ -57,7 +58,8 @@ const LEAST = 2 * COPIES;
 /** How far a width can miss a text by and still say something for itself. */
 const CLOSE = 0.02;
 /** Two widths can fit a wrapped text, one on either side of a line break.
- * Fits this near each other are equally good, and the wider one wins. */
+ * Fits this near each other are equally good, and the wider one wins, unless
+ * another text of the setting tells them apart. */
 const EVEN = 0.15;
 
 interface Rect {
@@ -507,11 +509,17 @@ function trial(setting: Setting, ruler: Ruler) {
   };
 
   /** The same of a text at a width. Infinite when it takes another number of
-   * lines. */
+   * lines, or when a word of it is too long for the layer at a narrow width: a
+   * font is narrowed to make its words fit. */
   const miss = (sample: Sample, percent: number): number => {
     if (sample.evened && percent === 100) return 0;
+    const { ink, text } = sample;
     const lines = linesOf(sample, percent);
-    if (sample.ink && lines.length !== sample.ink.lines) return Infinity;
+    if (ink) {
+      const fits = (word: string) => longOf(unmarked(word), percent) <= ink.wrap;
+      const whole = () => percent === 100 || marked(text).split(/[ \n]/).every(fits);
+      if (lines.length !== ink.lines || !whole()) return Infinity;
+    }
     return missBy(reachOf(lines, sample, percent), sample);
   };
 
@@ -583,15 +591,12 @@ function trial(setting: Setting, ruler: Ruler) {
     /** Whether a text's ink says nothing sure after all. At the normal width
      * it takes more lines than its full layer shows, so Figma may have cut it
      * short. Or it takes as many as Figma drew, and they fill their layer, so
-     * they may be justified, or one breaks inside a word that is too long for
-     * it, and Figma's needn't break at the same letter. */
+     * they may be justified. */
     unsure(sample: Sample): boolean {
-      const { ink, text } = sample;
+      const { ink } = sample;
       if (!ink) return false;
       const more = linesOf(sample, 100).length - ink.lines;
-      const words = marked(text).split(/[ \n]/).map(unmarked);
-      const cut = words.some((word) => longOf(word, 100) > ink.wrap);
-      return (ink.full && more > 0) || ((ink.filled || cut) && more === 0);
+      return (ink.full && more > 0) || (ink.filled && more === 0);
     },
     /** Whether most of it comes out as drawn at the normal width, or none of
      * it says so for sure. */
@@ -618,21 +623,27 @@ function trial(setting: Setting, ruler: Ruler) {
       const best = Math.max(...fits);
       // With nothing left to measure, its files having failed, that is NaN.
       if (!(best >= 0.5)) return null;
-      const first = fits.findIndex(
-        (fit, i) => fit >= best - EVEN && fit >= (fits[i - 1] ?? 0) && fit >= (fits[i + 1] ?? 0),
+      const peaks = fits.flatMap((fit, i) =>
+        fit >= best - EVEN && fit >= (fits[i - 1] ?? 0) && fit >= (fits[i + 1] ?? 0) ? [i] : [],
       );
-      let last = first;
-      while (last + 1 < fits.length && fits[last + 1] >= fits[first] - 1e-9) last += 1;
-      // Rounding leaves a few widths that fit alike. One the font is drawn at
-      // is the likeliest, and the middle one is the nearest otherwise.
-      const alike = steps.slice(first, last + 1);
-      const likely = alike.find((percent) => DRAWN_AT.includes(percent));
-      const percent = likely ?? alike[alike.length >> 1];
+      const [widest, ...others] = peaks.map((first) => {
+        let last = first;
+        while (last + 1 < fits.length && fits[last + 1] >= fits[first] - 1e-9) last += 1;
+        // Rounding leaves a few widths that fit alike. One the font is drawn at
+        // is the likeliest, and the middle one is the nearest otherwise.
+        const alike = steps.slice(first, last + 1);
+        return alike.find((percent) => DRAWN_AT.includes(percent)) ?? alike[alike.length >> 1];
+      });
       const drawn = share(({ text }) => {
         const words = text.replace(/\n/g, " ");
-        return glyphs(percent)(words) / glyphs(100)(words);
+        return glyphs(widest)(words) / glyphs(100)(words);
       });
-      return drawn > 1 - LEAST ? null : percent;
+      if (drawn > 1 - LEAST) return null;
+      // A text that may be evened out can't say that it was narrowed. It can
+      // still tell two widths apart, coming out as drawn at only one of them.
+      const backed = (percent: number) =>
+        samples.filter((sample) => sample.evened && asDrawn(sample, percent)).length;
+      return others.reduce((a, b) => (backed(b) > backed(a) ? b : a), widest);
     },
   };
 }
@@ -661,7 +672,10 @@ export async function matchDrawnWidths(
   if (!tree) return fields;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const given = new Promise<TemplateField[]>((resolve) => {
-    timer = setTimeout(resolve, PATIENCE, fields);
+    timer = setTimeout(() => {
+      console.warn("Font widths not read: the narrow fonts took too long");
+      resolve(fields);
+    }, PATIENCE);
   });
   const matched = widthsMatched(fields, tree as DrawnLayer, kit, fontAssets, tools);
   return Promise.race([matched, given]).finally(() => clearTimeout(timer));
