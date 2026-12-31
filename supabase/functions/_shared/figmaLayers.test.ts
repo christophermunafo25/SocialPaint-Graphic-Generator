@@ -1032,6 +1032,7 @@ describe("boxed text through both passes", () => {
     const read = {
       textAlignHorizontal: "JUSTIFIED",
       textDecoration: "UNDERLINE",
+      fontVariantPosition: "SUB",
       opentypeFlags: { PNUM: 1 },
     };
     const styled = boxed("4:2", 0, {}, { style: { ...stretched.style, ...read } });
@@ -1039,16 +1040,30 @@ describe("boxed text through both passes", () => {
       textAutoResize: "HEIGHT",
       ...read,
     });
-    // Superscript in one part of a text and not in the rest.
+    // Raised letters with a line under them in one part of a text, and
+    // neither in the rest.
     const parts = {
       characters: "21st of May",
       characterStyleOverrides: [0, 0, 7, 7],
-      styleOverrideTable: { 7: { opentypeFlags: { SUPS: 1 } }, 8: { opentypeFlags: { FRAC: 1 } } },
+      styleOverrideTable: {
+        7: {
+          opentypeFlags: { SS01: 1 },
+          textDecoration: "UNDERLINE",
+          fontVariantPosition: "SUPER",
+        },
+        8: { opentypeFlags: { FRAC: 1 }, textDecoration: "STRIKETHROUGH" },
+      },
     };
-    const styledIn = (style: object) =>
-      pruneTree(boxed("4:3", 0, {}, { ...parts, style } as object) as LayerNode).children![0].style;
-    expect(styledIn(stretched.style)?.opentypeFlags).toEqual({ SUPS: 1 });
-    expect(styledIn({ opentypeFlags: { PNUM: 1 } })?.opentypeFlags).toEqual({ PNUM: 1, SUPS: 1 });
+    const plain = { textDecoration: "NONE", fontVariantPosition: "NORMAL" };
+    const styledIn = (style: object, more: object = parts) =>
+      pruneTree(boxed("4:3", 0, {}, { ...more, style } as object) as LayerNode).children![0].style;
+    expect(styledIn(plain)).toEqual({
+      opentypeFlags: { SS01: 1 },
+      textDecoration: "UNDERLINE",
+      fontVariantPosition: "SUPER",
+    });
+    expect(styledIn({ opentypeFlags: { PNUM: 1 } })?.opentypeFlags).toEqual({ PNUM: 1, SS01: 1 });
+    expect(styledIn(plain, {})).toEqual({});
     const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
     expect(stretch.children![0].lines).toEqual({ count: 1, height: 30, drawn: 30 });

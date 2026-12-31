@@ -12,6 +12,9 @@ const COPY = "Doors";
  * unpainted on either side of it. */
 const LETTER = 24;
 const ROOM = { before: 5.5, after: 3.5 };
+/** How long a line is. An accent typed after its letter takes no room of its
+ * own, and nor does a character that doesn't show. */
+const lengthOf = (line: string) => line.replace(/[\p{Mn}\p{Cf}]/gu, "").length * LETTER;
 /** The width its designer narrowed the text to. */
 const DRAWN = 82.25;
 
@@ -28,7 +31,7 @@ function canvas(noise = false) {
     canvas: { width: 0, height: 0 },
     measureText: (line: string) => {
       const next = ctx.font.slice(ctx.font.lastIndexOf(" ") + 1);
-      if (line !== lacks || !brought.has(next)) return { width: line.length * LETTER };
+      if (line !== lacks || !brought.has(next)) return { width: lengthOf(line) };
       // Safari before 26 thickens the 600 these tests ask for by itself.
       return { width: brought.get(next) === "1 1000" ? 0 : 0.7 };
     },
@@ -95,7 +98,7 @@ function page(stretch: string) {
     this: HTMLElement,
   ) {
     const percent = stretch === "100%" ? 99.9 : parseFloat(this.style.fontStretch);
-    return new DOMRect(0, 0, (this.textContent!.length * LETTER * percent) / 100, 0);
+    return new DOMRect(0, 0, (lengthOf(this.textContent!) * percent) / 100, 0);
   });
 }
 
@@ -103,7 +106,7 @@ function page(stretch: string) {
  * that hugs them. */
 async function land(fontFamily: string, percent: number, copy = COPY, hugs = false) {
   const { matchDrawnWidths } = await import("./drawnWidth");
-  const long = copy.length * LETTER;
+  const long = lengthOf(copy);
   const ink = ((long - ROOM.before - ROOM.after) * percent) / 100;
   const width = hugs ? Math.ceil((long * percent) / 100) : 640;
   const field = {
@@ -151,6 +154,37 @@ it("leaves text alone when the font's file is without one of its letters", async
   bring((face) => new Promise((done) => setTimeout(done, 500, face)));
   expect(await land("Fredoka", DRAWN, "Do\u{142}ors")).toBeUndefined();
   expect(await land("Cabin", DRAWN)).toBe("82.25%");
+});
+
+/** A layer that hugs its words, so that where a line may break is no matter. */
+const landHugging = (copy: string) => land("Cabin", DRAWN, `${copy} open at six`, true);
+
+it("takes for the font's own what has no room of its own in any font", async () => {
+  canvas();
+  expect(await landHugging("Do\u{301}ors")).toBe("82.25%");
+  expect(await landHugging("Do\u{200b}ors")).toBe("82.25%");
+});
+
+it("leaves text alone when no file of the font has one of its accents", async () => {
+  canvas();
+  const [file] = await document.fonts.load("");
+  vi.mocked(document.fonts.load).mockImplementation(async (_, text) =>
+    text === "\u{301}" ? [] : [file],
+  );
+  expect(await landHugging("Do\u{301}ors")).toBeUndefined();
+  expect(await landHugging("Doors")).toBe("82.25%");
+});
+
+it("leaves text alone when one of its accents stands on no letter", async () => {
+  canvas();
+  expect(await landHugging("\u{301}Doors")).toBeUndefined();
+});
+
+it("leaves text alone when the font's file is without a mark around a letter", async () => {
+  canvas();
+  expect(await landHugging("Do\u{20dd}ors")).toBe("82.25%");
+  lacks = "\u{20dd}";
+  expect(await landHugging("Do\u{20dd}ors")).toBeUndefined();
 });
 
 it("lands an import in a browser that won't load the app's own font", async () => {

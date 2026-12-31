@@ -22,9 +22,9 @@ const glyph = (letter: string) => (letter.match(NO_ROOM) ? 0 : /[A-Z]/.test(lett
 const glyphs = (text: string, size: number, percent: number) =>
   ([...text].reduce((sum, letter) => sum + glyph(letter), 0) * size * percent) / 100;
 /** How much of that is clear before and after a letter, which some letters
- * have a lot more of than others. */
+ * have a lot more of than others. A J reaches out before its own. */
 const room = (letter: string, size: number) => [
-  (/[bdehnr]/.test(letter) ? 0.14 : 0.03) * size,
+  (letter === "J" ? -0.15 : /[bdehnr]/.test(letter) ? 0.14 : 0.03) * size,
   (/[acert]/.test(letter) ? 0.02 : 0.12) * size,
 ];
 
@@ -39,6 +39,26 @@ function broken(copy: string, width: number, widthOf: (line: string) => number):
       else lines.push(piece);
     }
     return lines;
+  });
+}
+
+/** The same, set to Figma's Balance: each paragraph as in the narrowest layer
+ * that takes no more lines for it. Or to its Pretty: no last word alone. */
+function evened(copy: string, width: number, widthOf: (line: string) => number, wrap: string) {
+  return copy.split("\n").flatMap((paragraph) => {
+    let lines = broken(paragraph, width, widthOf);
+    if (wrap === "BALANCE") {
+      for (let less = width - 1; less > 0; less -= 1) {
+        const next = broken(paragraph, less, widthOf);
+        if (next.length > lines.length) break;
+        lines = next;
+      }
+      return lines;
+    }
+    const [before = "", last] = lines.slice(-2);
+    const at = before.trimEnd().lastIndexOf(" ") + 1;
+    if (lines.length < 2 || last.trimEnd().includes(" ") || at === 0) return lines;
+    return [...lines.slice(0, -2), before.slice(0, at), before.slice(at) + last];
   });
 }
 
@@ -64,9 +84,10 @@ function browser({ foreign = "", lost = [] }: Pick<Setup, "foreign" | "lost">) {
     load: async (usage) => void asked.push(usage),
     async holds(_family, { stretch }, character) {
       const percent = widthPercent(stretch);
-      if (foreign.includes(character) || lost.includes(percent)) return false;
+      const each = [...character];
+      if (each.some((c) => foreign.includes(c)) || lost.includes(percent)) return false;
       if (percent < 100 && asked.length === 0) return false;
-      loaded.add(`${character}${percent}`);
+      each.forEach((c) => loaded.add(`${c}${percent}`));
       return true;
     },
   };
@@ -89,6 +110,8 @@ interface Drawn {
   shown?: number;
   /** How many its layer has room for, when that isn't how many it shows. */
   rows?: number;
+  /** What Figma's Wrap setting does to them. Its API doesn't say. */
+  wrap?: "BALANCE" | "PRETTY";
   spacing?: number;
   align?: "LEFT" | "CENTER" | "RIGHT" | "JUSTIFIED";
   at?: [x: number, y: number];
@@ -101,7 +124,8 @@ function text(d: Drawn, extra: Partial<FigmaNode> = {}): FigmaNode {
   const painted = d.style?.textCase === "UPPER" ? d.copy.toUpperCase() : d.copy;
   const long = (line: string) =>
     glyphs(line, size, percent) + spacing * Math.max(0, line.replace(NO_ROOM, "").length - 1);
-  const all = d.box ? broken(painted, d.box, long) : painted.split("\n");
+  const breaks = d.wrap ? evened : broken;
+  const all = d.box ? breaks(painted, d.box, long, d.wrap ?? "") : painted.split("\n");
   // A space at the end of a line takes no room.
   const lines = all.slice(0, d.shown).map((line) => line.trimEnd());
   // Figma rounds a layer that hugs its words up to a whole pixel.
@@ -214,6 +238,7 @@ const HEADLINE = "Everything we shipped this year, in one page";
 const PARAGRAPH = `${HEADLINE}, with the numbers behind it and what comes next`;
 const NOTE = "Doors open at six, and the first of the talks starts at seven on the dot";
 const HYPHENS = "A hands-on course in letter-writing for first-time and part-time authors";
+const DATE = "Save the date for our annual gala on the last Friday of May";
 const WIDTHS = [75, 78.25, 82.25, 85.5, 87.5, 91.75, 94];
 /** One line in a layer with room to spare, so its ink says how wide it is. */
 const narrowed = (more: Partial<Drawn> = {}, extra?: Partial<FigmaNode>) =>
@@ -333,11 +358,22 @@ describe("the width Figma drew a text at", () => {
     expect((await land([narrowed({ copy: `${HEADLINE} ` })])).width()).toBe("82.25%");
   });
 
+  it("is read off lines that break at two spaces, which take no room there", async () => {
+    const copy = "Everything we made to date  and what comes next";
+    const drawn = broken(copy, 460, (line) => glyphs(line, 40, 82.25));
+    expect(drawn[0]).toBe("Everything we made to date  ");
+    expect((await land([text({ copy, percent: 82.25, box: 460 })])).width()).toBe("82.25%");
+  });
+
   it("is measured on capitals when that is how the text is painted", async () => {
     const style = { textCase: "UPPER" };
     const { fields, width } = await land([narrowed({ copy: "Everything we shipped", style })]);
     expect(fields[0].uppercase).toBe(true);
     expect(width()).toBe("82.25%");
+  });
+
+  it("is read off a layer whose box is a hair off its size", async () => {
+    expect((await land([narrowed({}, { size: { x: 1000.4, y: 47.8 } })])).width()).toBe("82.25%");
   });
 
   it("takes a named width's name where the font's own list has it", async () => {
@@ -424,6 +460,16 @@ describe("text at its normal width", () => {
     expect(await disturbed({ copy })).toEqual([]);
   });
 
+  it.each(["BALANCE", "PRETTY"] as const)(
+    "is told from one's in a text whose lines are evened out (%s)",
+    async (wrap) => {
+      for (const copy of [PARAGRAPH, `${PARAGRAPH}\n${NOTE}`, HYPHENS]) {
+        expect(await disturbed({ wrap, copy })).toEqual([]);
+        expect(await disturbed({ wrap, copy, align: "CENTER", spacing: -1 })).toEqual([]);
+      }
+    },
+  );
+
   it("is told from one when Figma's copy of the font runs a little wide", async () => {
     const wide = await disturbed({ percent: 100.9 });
     expect(wide.filter(({ untouched }) => !untouched)).toEqual([]);
@@ -499,6 +545,25 @@ describe("texts of one face and size", () => {
     ]);
   });
 
+  it("all keep the normal width when most of what they say is drawn at it", async () => {
+    const short = { copy: "Read the report", percent: 82.25 };
+    expect((await land([text(short)])).untouched).toBe(false);
+    for (const box of [undefined, 640]) {
+      const long = text({ id: "1:3", copy: PARAGRAPH, box, at: [100, 500] });
+      expect((await land([text(short), long])).untouched).toBe(true);
+    }
+  });
+
+  it("aren't held back by a longer one whose lines may be evened out", async () => {
+    const short = text({ copy: "Read the report", percent: 82.25 });
+    const long = text({ id: "1:3", copy: NOTE, box: 700, wrap: "BALANCE", at: [100, 500] });
+    expect(long.absoluteRenderBounds!.width).toBeGreaterThan(2 * short.absoluteBoundingBox!.width);
+    const { width } = await land([short, long]);
+    const drawn = glyphs("Read the report", 40, parseFloat(width()!));
+    expect(Math.abs(drawn - short.absoluteBoundingBox!.width)).toBeLessThan(1);
+    expect(width("1:3")).toBeUndefined();
+  });
+
   it("keep the normal width on a line that fills its layer, too", async () => {
     const said = { id: "1:3", copy: "Read the report", at: [100, 500] as [number, number] };
     const { width: box } = text(said).absoluteBoundingBox!;
@@ -506,23 +571,23 @@ describe("texts of one face and size", () => {
     expect([width(), width("1:3")]).toEqual(["82.25%", undefined]);
   });
 
-  it("keep the normal width, unless narrowed ones would look the same", async () => {
-    let kept = 0;
-    for (let box = 380; box <= 960; box += 40) {
-      const [normal, narrow] = [100, 82.25].map(
-        (percent) => text({ copy: NOTE, percent, box }).absoluteRenderBounds!,
-      );
-      const off = Math.abs(narrow.width - normal.width);
-      const alike = narrow.height === normal.height && off <= Math.max(1, 0.005 * normal.width);
-      const { width } = await land([
-        narrowed({ copy: PARAGRAPH, box: 2000 }),
-        text({ id: "1:3", copy: NOTE, box, at: [100, 500] }),
-      ]);
-      expect([box, width(), width("1:3")]).toEqual([box, "82.25%", alike ? "82.25%" : undefined]);
-      if (!alike) kept += 1;
-    }
-    expect(kept).toBeGreaterThan(10);
-  });
+  it.each([undefined, "BALANCE", "PRETTY"] as const)(
+    "keep the normal width, unless narrowed ones would look the same (%s)",
+    async (wrap) => {
+      let kept = 0;
+      for (let box = 380; box <= 960; box += 40) {
+        const layer = text({ id: "1:3", copy: NOTE, box, wrap, at: [100, 500] });
+        const normal = layer.absoluteRenderBounds!;
+        const narrow = text({ copy: NOTE, percent: 82.25, box }).absoluteRenderBounds!;
+        const off = Math.abs(narrow.width - normal.width);
+        const alike = narrow.height === normal.height && off <= Math.max(1, 0.005 * normal.width);
+        const { width } = await land([narrowed({ copy: PARAGRAPH, box: 2000 }), layer]);
+        expect([box, width(), width("1:3")]).toEqual([box, "82.25%", alike ? "82.25%" : undefined]);
+        if (!alike) kept += 1;
+      }
+      expect(kept).toBeGreaterThan(10);
+    },
+  );
 
   it("keep it when they come out a little off there, and further off narrowed", async () => {
     const { width } = await land([
@@ -588,7 +653,23 @@ describe("a text that says nothing sure", () => {
     ["has a shadow in its ink", mute({}, { effects: [{ type: "DROP_SHADOW" }] } as object)],
     ["has an outline in it", mute({}, { strokes: paint(0) } as object)],
     ["has a line under it", mute({ style: { textDecoration: "UNDERLINE" } })],
+    [
+      "has a line under a part of it",
+      mute({}, {
+        characterStyleOverrides: [0, 0, 1, 1],
+        styleOverrideTable: { 1: { textDecoration: "UNDERLINE" } },
+      } as Partial<FigmaNode>),
+    ],
+    ["has raised letters", mute({ style: { fontVariantPosition: "SUPER" } as object })],
+    [
+      "has a part of it lowered",
+      mute({}, {
+        characterStyleOverrides: [0, 0, 1, 1],
+        styleOverrideTable: { 1: { fontVariantPosition: "SUB" } },
+      } as Partial<FigmaNode>),
+    ],
     ["is justified", mute({ copy: PARAGRAPH, align: "JUSTIFIED" })],
+    ["looks like one evened out at the normal width", mute({ copy: DATE, box: 740 })],
     ["may break at a dash", mute({ copy: `${HEADLINE}\u{2014}and what comes next` })],
     ["may break at a slash", mute({ copy: `${HEADLINE} and/or a card` })],
     ["may break after a mark", mute({ copy: `${HEADLINE}?yes` })],
@@ -599,8 +680,18 @@ describe("a text that says nothing sure", () => {
     ["may break before a space that holds", mute({ copy: `${HEADLINE} -\u{a0}in full` })],
     ["may break at a tab", mute({ copy: `${HEADLINE} \t and what comes next` })],
     ["hangs a quote outside of its layer", hung(mute({ copy: quoted }), 16, 0)],
+    ["hangs a thin one", hung(mute({ copy: quoted }), 3.5, 0)],
+    [
+      "hangs one at the start of its second line",
+      hung(
+        mute({ copy: "Everything we shipped \u{201c}this year\u{201d}, in one page", box: 460 }),
+        16,
+        0,
+      ),
+    ],
     ["starts with a space", mute({ copy: ` ${HEADLINE}` })],
     ["starts with one that holds", mute({ copy: `\u{a0}${HEADLINE}` })],
+    ["may start a line with one that holds", mute({ copy: `${HEADLINE} \u{a0}in full` })],
     ["picks other figures of the font", mute({ style: { opentypeFlags: { PNUM: 1 } } as object })],
     ["is in a script with other rules", mute({ copy: "\u{e01}\u{e32}\u{e23} ".repeat(20) })],
   ];
@@ -625,7 +716,7 @@ describe("a text that says nothing sure", () => {
 
   it("isn't one whose shadow is switched off, or whose line is none", async () => {
     const effects = [{ type: "DROP_SHADOW", visible: false }];
-    const plain = { style: { textDecoration: "NONE" } };
+    const plain = { style: { textDecoration: "NONE", fontVariantPosition: "NORMAL" } };
     expect((await land([narrowed(plain, { effects } as object)])).width()).toBe("82.25%");
   });
 
@@ -640,7 +731,26 @@ describe("a text that says nothing sure", () => {
     const short = "\u{201c}Sold out\u{201d}";
     expect((await land([hung(text({ copy: short }), 20, 20)])).untouched).toBe(true);
     expect((await land([hung(text({ copy: short.slice(1) }), 0, 20)])).untouched).toBe(true);
+    expect((await land([hung(text({ copy: short.slice(0, -1) }), 20, 0)])).untouched).toBe(true);
     expect((await land([narrowed({ copy: quoted })])).width()).toBe("82.25%");
+    // An italic one that stands inside leans out a little.
+    expect((await land([hung(narrowed({ copy: quoted }), 2.5, 0)])).width()).toBe("82.25%");
+  });
+
+  it("is one in quotes with a shadow, which hides whether they hang", async () => {
+    const shadow = { effects: [{ type: "DROP_SHADOW" }] } as object;
+    const set = (copy: string, percent: number) => text({ copy, percent }, shadow);
+    const [short, inside] = ["\u{201c}Sold out\u{201d}", `The \u{201c}sold out\u{201d} sign`];
+    expect((await land([hung(set(short, 100), 20, 20)])).untouched).toBe(true);
+    expect((await land([set(short, 82.25)])).untouched).toBe(true);
+    expect((await land([set(inside, 82.25)])).untouched).toBe(false);
+    expect((await land([set(HEADLINE, 82.25)])).width()).toBe("82.25%");
+  });
+
+  it("isn't one that starts with a letter that reaches out of its layer", async () => {
+    const copy = "Join us, we're open late, and stay for the talks";
+    expect((await land([text({ copy, percent: 82.25 })])).width()).toBe("82.25%");
+    expect((await land([narrowed({ copy })])).width()).toBe("82.25%");
   });
 
   it.each([
@@ -693,7 +803,8 @@ describe("a text that says nothing sure", () => {
 
   /** A layer stood on its end. */
   const onEnd = (layer: FigmaNode): FigmaNode => {
-    const { width: long, height: tall } = layer.absoluteBoundingBox!;
+    const { x, y, width: long, height: tall } = layer.absoluteBoundingBox!;
+    const ink = layer.absoluteRenderBounds!;
     return {
       ...layer,
       relativeTransform: [
@@ -702,6 +813,12 @@ describe("a text that says nothing sure", () => {
       ],
       size: { x: long, y: tall },
       absoluteBoundingBox: { x: 100, y: 60, width: tall, height: long },
+      absoluteRenderBounds: {
+        x: 100 + y + tall - ink.y - ink.height,
+        y: 60 + ink.x - x,
+        width: ink.height,
+        height: ink.width,
+      },
     } as FigmaNode;
   };
   /** The same, by the frame it stands upright in. */
@@ -726,6 +843,16 @@ describe("a text that says nothing sure", () => {
     expect(Math.abs(drawn - hugging.absoluteBoundingBox!.width)).toBeLessThan(1);
     const normal = text({ copy: HEADLINE });
     expect((await land([turn(normal)])).untouched).toBe(true);
+    // In a square layer it may take as many lines as it has room for on its
+    // side, and nothing but the turn tells it from a narrowed one.
+    const copy = "Read about everything we made this year in print";
+    const square = turn(text({ copy, box: 240 }));
+    expect((await land([square])).untouched).toBe(true);
+    const upright = [
+      [1, 0, 0],
+      [0, 1, 0],
+    ];
+    expect((await land([{ ...square, relativeTransform: upright }])).untouched).toBe(false);
   });
 });
 
@@ -818,6 +945,38 @@ describe("a layer pasted on its own", () => {
     expect((await paste(narrowed())).width()).toBe("82.25%");
     const row = frame("2:1", [90, 90, 1020, 80], [narrowed()], { fills: paint(1) });
     expect((await paste(row)).width()).toBe("82.25%");
+  });
+
+  it("is as wide as it says, out of a frame that is turned", async () => {
+    // Nothing in what was pasted is turned. Only its boxes on the canvas are
+    // bigger than it is.
+    const out = (node: FigmaNode): FigmaNode => {
+      const { width, height, ...at } = node.absoluteBoundingBox!;
+      const [cos, sin] = [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)];
+      const box = { width: width * cos + height * sin, height: width * sin + height * cos };
+      return {
+        ...node,
+        relativeTransform: [
+          [1, 0, 0],
+          [0, 1, 0],
+        ],
+        size: { x: width, y: height },
+        absoluteBoundingBox: { ...at, ...box },
+        absoluteRenderBounds: { ...at, ...box },
+        children: node.children?.map(out),
+      } as FigmaNode;
+    };
+    const row = (layer: FigmaNode) =>
+      frame("2:1", [90, 90, 1020, 80], [layer], { fills: paint(1) });
+    for (const copy of ["Sold out", HEADLINE]) {
+      const [normal, narrow] = [100, 82.25].map((percent) => text({ copy, percent }));
+      expect((await paste(out(normal))).untouched).toBe(true);
+      expect((await paste(out(row(normal)))).untouched).toBe(true);
+      for (const { width } of [await paste(out(narrow)), await paste(out(row(narrow)))]) {
+        const drawn = glyphs(copy, 40, parseFloat(width()!));
+        expect(Math.abs(drawn - narrow.absoluteBoundingBox!.width)).toBeLessThan(1);
+      }
+    }
   });
 
   it("is cut where its own ink ends, by a frame that didn't come with it", async () => {

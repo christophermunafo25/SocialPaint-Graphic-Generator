@@ -68,6 +68,8 @@ export interface Paint {
 
 /** What sets a part of a text off from the rest of it. */
 type PartStyle = NonNullable<PredicateNode["styleOverrideTable"]>[string] & {
+  textDecoration?: string;
+  fontVariantPosition?: string;
   opentypeFlags?: Record<string, number>;
 };
 
@@ -106,13 +108,14 @@ export interface LayerNode {
   /** What pillContainer reads of how a box and its text size themselves:
    * how the text layer resizes and trims, its lines, and the box's auto
    * layout. The browser reads the rest (src/lib/figma/drawnWidth.ts): how the
-   * text is aligned, whether it is underlined, and the OpenType features
-   * switched on in it or in a part of it. */
+   * text is aligned, and whether it or a part of it is underlined, raised or
+   * lowered, or has any OpenType features switched on. */
   style?: {
     textAutoResize?: string;
     leadingTrim?: string;
     textAlignHorizontal?: string;
     textDecoration?: string;
+    fontVariantPosition?: string;
     opentypeFlags?: Record<string, number>;
   };
   /** Text only. Pruned trees keep the lines, and the copy they are counted
@@ -731,12 +734,19 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
   if (node.style) {
-    const { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration } = node.style;
-    const parts = [...new Set(node.characterStyleOverrides)].map(
-      (id) => node.styleOverrideTable?.[id]?.opentypeFlags,
-    );
-    const flags: Record<string, number> = Object.assign({}, node.style.opentypeFlags, ...parts);
-    out.style = { textAutoResize, leadingTrim, textAlignHorizontal, textDecoration };
+    const { textAutoResize, leadingTrim, textAlignHorizontal } = node.style;
+    const overrides = [...new Set(node.characterStyleOverrides)];
+    const styles = [node.style, ...overrides.map((id) => node.styleOverrideTable?.[id])];
+    const setOn = (key: "textDecoration" | "fontVariantPosition", off: string) =>
+      styles.map((style) => style?.[key]).find((value) => value && value !== off);
+    const flags = Object.assign({}, ...styles.map((style) => style?.opentypeFlags));
+    out.style = {
+      textAutoResize,
+      leadingTrim,
+      textAlignHorizontal,
+      textDecoration: setOn("textDecoration", "NONE"),
+      fontVariantPosition: setOn("fontVariantPosition", "NORMAL"),
+    };
     if (Object.keys(flags).length > 0) out.style.opentypeFlags = flags;
   }
   if (node.type === "TEXT") out.lines = textLines(node);
