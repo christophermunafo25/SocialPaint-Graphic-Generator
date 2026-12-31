@@ -1360,6 +1360,9 @@ export type ImportedGroupChild =
       /** Auto width or auto height text in Figma (D3), which lands Free
        * once the stack is kept. */
       textSizing?: "free";
+      /** A LINE, which Figma gives no room in an auto layout: the side of its
+       * path it paints on. */
+      line?: "above" | "below";
     }
   | {
       groupId: string;
@@ -1461,7 +1464,9 @@ export interface FigmaLayerUnit {
   /** Degrees about the unit's center (fills of a rotated node — node
    * renders bake their rotation into the PNG). */
   rotation?: number;
-  /** Rounded corners for rect fills, strokes, and image fills. */
+  /** Rounded corners for rect fills, strokes, and image fills. A stroke's are
+   * its path's, and one under 0 is a corner the line is more than twice as
+   * thick as. */
   cornerRadius?: CornerRadius;
   /** Frame-relative clip rect (mask or clipsContent ancestor). */
   clip?: { x: number; y: number; width: number; height: number };

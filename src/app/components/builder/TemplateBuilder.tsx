@@ -166,7 +166,14 @@ import {
 import { ConfirmDialog } from "../ConfirmDialog";
 import { linkState, TemplateLinksDialog } from "../admin/TemplateLinksDialog";
 import type { CanvasSize } from "@/lib/templates/platforms";
-import { rescaleTemplate, sameAspect, type RescaleWarning } from "@/lib/templates/rescale";
+import {
+  keepLinesOnEdges,
+  movedPlace,
+  rescaleTemplate,
+  sameAspect,
+  savedBox,
+  type RescaleWarning,
+} from "@/lib/templates/rescale";
 import { reflowTemplate, versionName } from "@/lib/templates/reflow";
 import { CanvasSizePicker } from "./CanvasSizePicker";
 import {
@@ -1053,24 +1060,17 @@ export function TemplateBuilder({
           all,
         );
         const patches = new Map(move.fields.map((p) => [p.id, p]));
+        const fields = d.fields.map((f) => {
+          const patch = patches.get(f.id);
+          if (patch) {
+            const merged = { ...f, ...patch };
+            return { ...merged, ...savedBox(f, merged) };
+          }
+          return freeFieldKeys.has(f.fieldKey) ? { ...f, ...movedPlace(f, dx, dy) } : f;
+        });
         return {
           ...d,
-          fields: d.fields.map((f) => {
-            const patch = patches.get(f.id);
-            if (patch) {
-              const merged = { ...f, ...patch };
-              return {
-                ...merged,
-                x: Math.round(merged.x),
-                y: Math.round(merged.y),
-                width: Math.round(merged.width),
-                height: Math.round(merged.height),
-              };
-            }
-            return freeFieldKeys.has(f.fieldKey)
-              ? { ...f, x: Math.round(f.x + dx), y: Math.round(f.y + dy) }
-              : f;
-          }),
+          fields: keepLinesOnEdges(d.fields, fields),
           layoutGroups: subtree.size ? all.map((x) => (subtree.has(x.id) ? shifted(x) : x)) : all,
         };
       }, coalesceKey);
@@ -1081,40 +1081,43 @@ export function TemplateBuilder({
   /** Commit a multi-selection transform. Field geometry and any stack
    * anchors that travelled are written in ONE setDraft, so however mixed the
    * selection was the whole gesture is a single undo entry. Geometry rounds
-   * to whole canvas px here and only here, exactly as commitOverrides does
-   * for a single element — and fontSizePx is never in the patch, because a
-   * resize changes the box and only the box. */
+   * here and only here (savedBox), exactly as commitOverrides does for a
+   * single element — and fontSizePx is never in the patch, because a resize
+   * changes the box and only the box. */
   const transformSelection = useCallback(
     (next: {
       fields: Array<{ id: string } & Partial<TemplateField>>;
       groups: Array<{ id: string } & Partial<LayoutGroup>>;
+      /** Where each field was to go, when they don't all move alike. */
+      now?: Map<string, TemplateField>;
     }) => {
       const fieldPatches = new Map(next.fields.map((p) => [p.id, p]));
       const groupPatches = new Map(next.groups.map((p) => [p.id, p]));
       if (!fieldPatches.size && !groupPatches.size) return;
-      setDraft((d) => ({
-        ...d,
-        fields: d.fields.map((f) => {
+      setDraft((d) => {
+        const fields = d.fields.map((f) => {
           const patch = fieldPatches.get(f.id);
           if (!patch) return f;
           const merged: TemplateField = { ...f, ...patch };
-          merged.x = Math.round(merged.x);
-          merged.y = Math.round(merged.y);
-          merged.width = Math.round(merged.width);
-          merged.height = Math.round(merged.height);
+          Object.assign(merged, savedBox(f, merged));
           if (merged.rotation !== undefined) {
             const deg = Math.round(merged.rotation) % 360;
             merged.rotation = deg === 0 ? undefined : deg;
           }
           return merged;
-        }),
-        layoutGroups: (d.layoutGroups ?? []).map((g) => {
-          const patch = groupPatches.get(g.id);
-          return patch
-            ? { ...g, ...patch, x: Math.round(patch.x ?? g.x), y: Math.round(patch.y ?? g.y) }
-            : g;
-        }),
-      }));
+        });
+        const now = next.now && d.fields.map((f) => next.now?.get(f.id) ?? f);
+        return {
+          ...d,
+          fields: keepLinesOnEdges(d.fields, fields, now),
+          layoutGroups: (d.layoutGroups ?? []).map((g) => {
+            const patch = groupPatches.get(g.id);
+            return patch
+              ? { ...g, ...patch, x: Math.round(patch.x ?? g.x), y: Math.round(patch.y ?? g.y) }
+              : g;
+          }),
+        };
+      });
     },
     [setDraft],
   );
@@ -1190,8 +1193,10 @@ export function TemplateBuilder({
     (passes: Array<{ deltas: Map<string, number>; axis: Axis }>) => {
       const fieldPatch = new Map<string, { id: string } & Partial<TemplateField>>();
       const groupPatch = new Map<string, { id: string } & Partial<LayoutGroup>>();
+      const now = new Map<string, TemplateField>();
       for (const { deltas, axis } of passes) {
         if (!deltas.size) continue;
+        const along = (at: { x: number; y: number }) => (axis === "h" ? { x: at.x } : { y: at.y });
         for (const entry of alignEntries.entries) {
           const d = deltas.get(entry.box.key);
           if (d === undefined || d === 0) continue;
@@ -1199,9 +1204,13 @@ export function TemplateBuilder({
             const f = draft.fields.find((x) => x.id === id);
             if (!f) continue;
             const prev = fieldPatch.get(id) ?? { id };
+            const from = now.get(id) ?? f;
+            const to = { x: from.x + d, y: from.y + d };
+            now.set(id, { ...from, ...along(to) });
+            // What travels in a group goes the way a drag takes it.
             fieldPatch.set(id, {
               ...prev,
-              ...(axis === "h" ? { x: (prev.x ?? f.x) + d } : { y: (prev.y ?? f.y) + d }),
+              ...along(entry.groupIds.length ? movedPlace({ ...f, ...prev }, d, d) : to),
             });
           }
           for (const gid of entry.groupIds) {
@@ -1216,7 +1225,11 @@ export function TemplateBuilder({
         }
       }
       if (!fieldPatch.size && !groupPatch.size) return;
-      transformSelection({ fields: [...fieldPatch.values()], groups: [...groupPatch.values()] });
+      transformSelection({
+        fields: [...fieldPatch.values()],
+        groups: [...groupPatch.values()],
+        now,
+      });
     },
     [alignEntries, draft.fields, groups, transformSelection],
   );

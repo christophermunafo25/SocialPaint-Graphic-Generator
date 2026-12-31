@@ -44,6 +44,8 @@ import {
   withWeight,
 } from "@/lib/icons/lucide";
 import { hasStrokePaths } from "@/lib/render/vector";
+import { isFineLine, isThinSide } from "@/lib/render/thinRect";
+import { roundPx, roundTracking, savedSize } from "@/lib/templates/rescale";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
@@ -343,6 +345,9 @@ export function FieldInspector(props: FieldInspectorProps) {
   // moves on, so re-selecting a field never opens it.
 
   const centered = field.anchor === "center";
+  // A place is in whole pixels, but for a line with a fraction to keep: from
+  // Figma it is often half a pixel off one.
+  const placed = isFineLine(field) ? roundTracking : roundPx;
 
   /** Align the box against the canvas bounds (anchor-aware). */
   const alignBoxH = (pos: "start" | "center" | "end") => {
@@ -352,7 +357,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         : pos === "center"
           ? (canvasWidth - field.width) / 2
           : canvasWidth - field.width;
-    onChange({ x: Math.round(centered ? left + field.width / 2 : left) });
+    onChange({ x: placed(centered ? left + field.width / 2 : left) });
   };
   const alignBoxV = (pos: "start" | "center" | "end") => {
     const top =
@@ -361,7 +366,7 @@ export function FieldInspector(props: FieldInspectorProps) {
         : pos === "center"
           ? (canvasHeight - field.height) / 2
           : canvasHeight - field.height;
-    onChange({ y: Math.round(centered ? top + field.height / 2 : top) });
+    onChange({ y: placed(centered ? top + field.height / 2 : top) });
   };
 
   // A plated field hugs its content — the box derives from text + padding,
@@ -378,7 +383,8 @@ export function FieldInspector(props: FieldInspectorProps) {
   const commitW = (v: number | undefined) => {
     const width = Math.max(1, v ?? field.width);
     if (constrain && field.width > 0) {
-      onChange({ width, height: Math.max(1, Math.round(width * (field.height / field.width))) });
+      const { height } = savedSize(field, { width, height: width * (field.height / field.width) });
+      onChange({ width, height: Math.max(1, height) });
     } else {
       onChange({ width });
     }
@@ -386,11 +392,16 @@ export function FieldInspector(props: FieldInspectorProps) {
   const commitH = (v: number | undefined) => {
     const height = Math.max(1, v ?? field.height);
     if (constrain && field.height > 0) {
-      onChange({ height, width: Math.max(1, Math.round(height * (field.width / field.height))) });
+      const { width } = savedSize(field, { width: height * (field.width / field.height), height });
+      onChange({ height, width: Math.max(1, width) });
     } else {
       onChange({ height });
     }
   };
+  // Whole pixels, but for a line's thickness: a line is a thin rect, and one
+  // from Figma is often 1.5px.
+  const sidePrecision = (px: number) => (isThinSide(field, px) ? 2 : 0);
+  const placePrecision = isFineLine(field) ? 2 : 0;
 
   // --- Typography ----------------------------------------------------------
   // Same resolved-face logic the previous inspector used: the pickers show
@@ -536,14 +547,14 @@ export function FieldInspector(props: FieldInspectorProps) {
     if (anchor === "center") {
       onChange({
         anchor: "center",
-        x: Math.round(field.x + field.width / 2),
-        y: Math.round(field.y + field.height / 2),
+        x: placed(field.x + field.width / 2),
+        y: placed(field.y + field.height / 2),
       });
     } else {
       onChange({
         anchor: "topLeft",
-        x: Math.round(field.x - field.width / 2),
-        y: Math.round(field.y - field.height / 2),
+        x: placed(field.x - field.width / 2),
+        y: placed(field.y - field.height / 2),
       });
     }
   };
@@ -919,14 +930,14 @@ export function FieldInspector(props: FieldInspectorProps) {
               <NumericField
                 label="X"
                 ariaLabel="X position"
-                precision={0}
+                precision={placePrecision}
                 value={field.x}
                 onCommit={(v) => onChange({ x: v ?? field.x })}
               />
               <NumericField
                 label="Y"
                 ariaLabel="Y position"
-                precision={0}
+                precision={placePrecision}
                 value={field.y}
                 onCommit={(v) => onChange({ y: v ?? field.y })}
               />
@@ -993,7 +1004,7 @@ export function FieldInspector(props: FieldInspectorProps) {
             <NumericField
               label="W"
               ariaLabel="Width"
-              precision={0}
+              precision={sidePrecision}
               min={1}
               value={field.width}
               onCommit={commitW}
@@ -1009,7 +1020,7 @@ export function FieldInspector(props: FieldInspectorProps) {
             <NumericField
               label="H"
               ariaLabel="Height"
-              precision={0}
+              precision={sidePrecision}
               min={1}
               value={field.height}
               onCommit={commitH}

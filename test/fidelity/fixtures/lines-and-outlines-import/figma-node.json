@@ -1,0 +1,2073 @@
+{
+  "nodes": {
+    "0:1": {
+      "document": {
+        "id": "0:1",
+        "name": "Lines and outlines",
+        "type": "FRAME",
+        "blendMode": "PASS_THROUGH",
+        "clipsContent": true,
+        "fills": [
+          {
+            "blendMode": "NORMAL",
+            "type": "SOLID",
+            "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+          }
+        ],
+        "strokes": [],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE",
+        "absoluteBoundingBox": { "x": 240, "y": -1200, "width": 600, "height": 600 },
+        "relativeTransform": [
+          [1, 0, 0],
+          [0, 1, 0]
+        ],
+        "size": { "x": 600, "y": 600 },
+        "effects": [],
+        "children": [
+          {
+            "id": "1:1",
+            "name": "Background inside 1.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "INSIDE",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": { "x": 282, "y": -910, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 42],
+              [0, 1, 290]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:2",
+                "name": "Background inside 1.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 302, "y": -874, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:3",
+            "name": "Background center 1.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "cornerRadius": 8,
+            "absoluteBoundingBox": { "x": 358, "y": -910, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 118],
+              [0, 1, 290]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:4",
+                "name": "Background center 1.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 378, "y": -874, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:5",
+            "name": "Background outside 1.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "OUTSIDE",
+            "absoluteBoundingBox": { "x": 434.25, "y": -909.5, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 194.25],
+              [0, 1, 290.5]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:6",
+                "name": "Background outside 1.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 454, "y": -873, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 19.75],
+                  [0, 1, 36.5]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:7",
+            "name": "Background inside 2.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2.5,
+            "strokeAlign": "INSIDE",
+            "rectangleCornerRadii": [18, 0, 18, 0],
+            "absoluteBoundingBox": { "x": 510.5, "y": -909.5, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 270.5],
+              [0, 1, 290.5]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:8",
+                "name": "Background inside 2.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 531, "y": -873, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20.5],
+                  [0, 1, 36.5]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:9",
+            "name": "Background outside 3",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 3,
+            "strokeAlign": "OUTSIDE",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": { "x": 586, "y": -910, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 346],
+              [0, 1, 290]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:10",
+                "name": "Background outside 3 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 606, "y": -874, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:11",
+            "name": "Background inside 1",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "INSIDE",
+            "cornerRadius": 10,
+            "absoluteBoundingBox": { "x": 662, "y": -910, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 422],
+              [0, 1, 290]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:12",
+                "name": "Background inside 1 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 682, "y": -874, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:13",
+            "name": "Background turned",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "INSIDE",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": {
+              "x": 734.983916,
+              "y": -911.527033,
+              "width": 66.032168,
+              "height": 83.054067
+            },
+            "relativeTransform": [
+              [0.990268, -0.139173, 505.561072],
+              [0.139173, 0.990268, 288.472967]
+            ],
+            "size": { "x": 56, "y": 76 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:14",
+                "name": "Background turned mark",
+                "type": "ELLIPSE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 763, "y": -875, "width": 10, "height": 10 },
+                "relativeTransform": [
+                  [0.990268, 0.139173, 22.352794],
+                  [-0.139173, 0.990268, 33.744525]
+                ],
+                "size": { "x": 10, "y": 10 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:15",
+            "name": "Panel",
+            "type": "RECTANGLE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.137, "g": 0.259, "b": 0.294, "a": 1 }
+              }
+            ],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "INSIDE",
+            "absoluteBoundingBox": { "x": 260, "y": -780, "width": 560, "height": 150 },
+            "relativeTransform": [
+              [1, 0, 20],
+              [0, 1, 420]
+            ],
+            "size": { "x": 560, "y": 150 },
+            "effects": []
+          },
+          {
+            "id": "1:16",
+            "name": "Over inside 1.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "INSIDE",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": { "x": 282, "y": -745, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 42],
+              [0, 1, 455]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:17",
+                "name": "Over inside 1.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 302, "y": -709, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:18",
+            "name": "Over center 1.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "cornerRadius": 8,
+            "absoluteBoundingBox": { "x": 358, "y": -745, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 118],
+              [0, 1, 455]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:19",
+                "name": "Over center 1.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 378, "y": -709, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:20",
+            "name": "Over outside 1.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "OUTSIDE",
+            "absoluteBoundingBox": { "x": 434.25, "y": -744.5, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 194.25],
+              [0, 1, 455.5]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:21",
+                "name": "Over outside 1.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 454, "y": -708, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 19.75],
+                  [0, 1, 36.5]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:22",
+            "name": "Over inside 2.5",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2.5,
+            "strokeAlign": "INSIDE",
+            "rectangleCornerRadii": [18, 0, 18, 0],
+            "absoluteBoundingBox": { "x": 510.5, "y": -744.5, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 270.5],
+              [0, 1, 455.5]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:23",
+                "name": "Over inside 2.5 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 531, "y": -708, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20.5],
+                  [0, 1, 36.5]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:24",
+            "name": "Over outside 3",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 3,
+            "strokeAlign": "OUTSIDE",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": { "x": 586, "y": -745, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 346],
+              [0, 1, 455]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:25",
+                "name": "Over outside 3 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 606, "y": -709, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:26",
+            "name": "Over inside 1",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "INSIDE",
+            "cornerRadius": 10,
+            "absoluteBoundingBox": { "x": 662, "y": -745, "width": 60, "height": 80 },
+            "relativeTransform": [
+              [1, 0, 422],
+              [0, 1, 455]
+            ],
+            "size": { "x": 60, "y": 80 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:27",
+                "name": "Over inside 1 mark",
+                "type": "RECTANGLE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 682, "y": -709, "width": 20, "height": 8 },
+                "relativeTransform": [
+                  [1, 0, 20],
+                  [0, 1, 36]
+                ],
+                "size": { "x": 20, "y": 8 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:28",
+            "name": "Over turned",
+            "type": "FRAME",
+            "blendMode": "PASS_THROUGH",
+            "clipsContent": false,
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.957, "g": 0.945, "b": 0.918, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "INSIDE",
+            "cornerRadius": 12,
+            "absoluteBoundingBox": {
+              "x": 734.983916,
+              "y": -746.527033,
+              "width": 66.032168,
+              "height": 83.054067
+            },
+            "relativeTransform": [
+              [0.990268, -0.139173, 505.561072],
+              [0.139173, 0.990268, 453.472967]
+            ],
+            "size": { "x": 56, "y": 76 },
+            "effects": [],
+            "children": [
+              {
+                "id": "1:29",
+                "name": "Over turned mark",
+                "type": "ELLIPSE",
+                "blendMode": "PASS_THROUGH",
+                "fills": [
+                  {
+                    "blendMode": "NORMAL",
+                    "type": "SOLID",
+                    "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "INSIDE",
+                "absoluteBoundingBox": { "x": 763, "y": -710, "width": 10, "height": 10 },
+                "relativeTransform": [
+                  [0.990268, 0.139173, 22.352794],
+                  [-0.139173, 0.990268, 33.744525]
+                ],
+                "size": { "x": 10, "y": 10 },
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "1:30",
+            "name": "Level",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1160, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 40]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:31",
+            "name": "Level at a quarter",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1145.75, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 54.25]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:32",
+            "name": "Level at a half",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1131.5, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 68.5]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:33",
+            "name": "Level at three quarters",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1117.25, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 82.75]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:34",
+            "name": "Level 1",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1103, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 97]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:35",
+            "name": "Level 2",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1089, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 111]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:36",
+            "name": "Level 3",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 3,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1074, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 126]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:37",
+            "name": "Level 2.5",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1059.5, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 140.5]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:38",
+            "name": "Level 1.2",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.2,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270.5, "y": -1045.4, "width": 249.5, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30.5],
+              [0, 1, 154.6]
+            ],
+            "size": { "x": 249.5, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:39",
+            "name": "See-through",
+            "type": "LINE",
+            "opacity": 0.4,
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1032, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 168]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:40",
+            "name": "Shadow",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1017.5, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, 1, 182.5]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": [
+              {
+                "type": "DROP_SHADOW",
+                "visible": true,
+                "color": { "r": 0.851, "g": 0.373, "b": 0.231, "a": 1 },
+                "blendMode": "NORMAL",
+                "offset": { "x": 0, "y": 4 },
+                "radius": 0,
+                "showShadowBehindNode": false
+              }
+            ]
+          },
+          {
+            "id": "1:41",
+            "name": "Flipped",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -1000, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 30],
+              [0, -1, 200]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:42",
+            "name": "Backwards",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -986, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [-1, 0, 280],
+              [0, -1, 214]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:43",
+            "name": "Down 1",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 550, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, -1, 310],
+              [1, 0, 40]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:44",
+            "name": "Down 2",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 564.25, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, -1, 324.25],
+              [1, 0, 40]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:45",
+            "name": "Down 3",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 578.5, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, -1, 338.5],
+              [1, 0, 40]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:46",
+            "name": "Down 4",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 592.75, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, -1, 352.75],
+              [1, 0, 40]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:47",
+            "name": "Up 1",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 612, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, 1, 372],
+              [-1, 0, 215]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:48",
+            "name": "Up 2",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 626.25, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, 1, 386.25],
+              [-1, 0, 215]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:49",
+            "name": "Up 3",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 640.5, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, 1, 400.5],
+              [-1, 0, 215]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:50",
+            "name": "Up 4",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 654.75, "y": -1160, "width": 0, "height": 175 },
+            "relativeTransform": [
+              [0, 1, 414.75],
+              [-1, 0, 215]
+            ],
+            "size": { "x": 175, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:51",
+            "name": "Backwards 1",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 270, "y": -970, "width": 250, "height": 0 },
+            "relativeTransform": [
+              [-1, 0, 280],
+              [0, -1, 230]
+            ],
+            "size": { "x": 250, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:52",
+            "name": "Backwards 2",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 269, "y": -956, "width": 251, "height": 0 },
+            "relativeTransform": [
+              [-1, 0, 280],
+              [0, -1, 244]
+            ],
+            "size": { "x": 251, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:53",
+            "name": "Down 1px",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 550, "y": -974, "width": 0, "height": 50 },
+            "relativeTransform": [
+              [0, -1, 310],
+              [1, 0, 226]
+            ],
+            "size": { "x": 50, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:54",
+            "name": "Up 1px",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 612, "y": -974, "width": 0, "height": 50 },
+            "relativeTransform": [
+              [0, 1, 372],
+              [-1, 0, 276]
+            ],
+            "size": { "x": 50, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:55",
+            "name": "Down 2px",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 564, "y": -974, "width": 0, "height": 51 },
+            "relativeTransform": [
+              [0, -1, 324],
+              [1, 0, 226]
+            ],
+            "size": { "x": 51, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:56",
+            "name": "Up 2px",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 2,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 626, "y": -974, "width": 0, "height": 51 },
+            "relativeTransform": [
+              [0, 1, 386],
+              [-1, 0, 277]
+            ],
+            "size": { "x": 51, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:57",
+            "name": "Down 3px",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 3,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 578, "y": -974, "width": 0, "height": 50 },
+            "relativeTransform": [
+              [0, -1, 338],
+              [1, 0, 226]
+            ],
+            "size": { "x": 50, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:58",
+            "name": "Up 3px",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 3,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 640, "y": -974, "width": 0, "height": 50 },
+            "relativeTransform": [
+              [0, 1, 400],
+              [-1, 0, 276]
+            ],
+            "size": { "x": 50, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:59",
+            "name": "Ray 1",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 772, "y": -1072, "width": 52, "height": 0 },
+            "relativeTransform": [
+              [1, 0, 532],
+              [0, 1, 128]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:60",
+            "name": "Ray 2",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 771.114071,
+              "y": -1065.270705,
+              "width": 50.228143,
+              "height": 13.45859
+            },
+            "relativeTransform": [
+              [0.965926, -0.258819, 531.114071],
+              [0.258819, 0.965926, 134.729295]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:61",
+            "name": "Ray 3",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 768.51666, "y": -1059, "width": 45.033321, "height": 26 },
+            "relativeTransform": [
+              [0.866025, -0.5, 528.51666],
+              [0.5, 0.866025, 141]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:62",
+            "name": "Ray 4",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 764.384776,
+              "y": -1053.615224,
+              "width": 36.769553,
+              "height": 36.769553
+            },
+            "relativeTransform": [
+              [0.707107, -0.707107, 524.384776],
+              [0.707107, 0.707107, 146.384776]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:63",
+            "name": "Ray 5",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 759, "y": -1049.48334, "width": 26, "height": 45.033321 },
+            "relativeTransform": [
+              [0.5, -0.866025, 519],
+              [0.866025, 0.5, 150.51666]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:64",
+            "name": "Ray 6",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 752.729295,
+              "y": -1046.885929,
+              "width": 13.45859,
+              "height": 50.228143
+            },
+            "relativeTransform": [
+              [0.258819, -0.965926, 512.729295],
+              [0.965926, 0.258819, 153.114071]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:65",
+            "name": "Ray 7",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 746, "y": -1046, "width": 0, "height": 52 },
+            "relativeTransform": [
+              [0, -1, 506],
+              [1, 0, 154]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:66",
+            "name": "Ray 8",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 725.812114,
+              "y": -1046.885929,
+              "width": 13.45859,
+              "height": 50.228143
+            },
+            "relativeTransform": [
+              [-0.258819, -0.965926, 499.270705],
+              [0.965926, -0.258819, 153.114071]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:67",
+            "name": "Ray 9",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 707, "y": -1049.48334, "width": 26, "height": 45.033321 },
+            "relativeTransform": [
+              [-0.5, -0.866025, 493],
+              [0.866025, -0.5, 150.51666]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:68",
+            "name": "Ray 10",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 690.845671,
+              "y": -1053.615224,
+              "width": 36.769553,
+              "height": 36.769553
+            },
+            "relativeTransform": [
+              [-0.707107, -0.707107, 487.615224],
+              [0.707107, -0.707107, 146.384776]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:69",
+            "name": "Ray 11",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 678.450019,
+              "y": -1059,
+              "width": 45.033321,
+              "height": 26
+            },
+            "relativeTransform": [
+              [-0.866025, -0.5, 483.48334],
+              [0.5, -0.866025, 141]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:70",
+            "name": "Ray 12",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 670.657786,
+              "y": -1065.270705,
+              "width": 50.228143,
+              "height": 13.45859
+            },
+            "relativeTransform": [
+              [-0.965926, -0.258819, 480.885929],
+              [0.258819, -0.965926, 134.729295]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:71",
+            "name": "Ray 13",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 668, "y": -1072, "width": 52, "height": 0 },
+            "relativeTransform": [
+              [-1, 0, 480],
+              [0, -1, 128]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:72",
+            "name": "Ray 14",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 670.657786,
+              "y": -1092.187886,
+              "width": 50.228143,
+              "height": 13.45859
+            },
+            "relativeTransform": [
+              [-0.965926, 0.258819, 480.885929],
+              [-0.258819, -0.965926, 121.270705]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:73",
+            "name": "Ray 15",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 678.450019,
+              "y": -1111,
+              "width": 45.033321,
+              "height": 26
+            },
+            "relativeTransform": [
+              [-0.866025, 0.5, 483.48334],
+              [-0.5, -0.866025, 115]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:74",
+            "name": "Ray 16",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 690.845671,
+              "y": -1127.154329,
+              "width": 36.769553,
+              "height": 36.769553
+            },
+            "relativeTransform": [
+              [-0.707107, 0.707107, 487.615224],
+              [-0.707107, -0.707107, 109.615224]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:75",
+            "name": "Ray 17",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 707,
+              "y": -1139.549981,
+              "width": 26,
+              "height": 45.033321
+            },
+            "relativeTransform": [
+              [-0.5, 0.866025, 493],
+              [-0.866025, -0.5, 105.48334]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:76",
+            "name": "Ray 18",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 725.812114,
+              "y": -1147.342214,
+              "width": 13.45859,
+              "height": 50.228143
+            },
+            "relativeTransform": [
+              [-0.258819, 0.965926, 499.270705],
+              [-0.965926, -0.258819, 102.885929]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:77",
+            "name": "Ray 19",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 746, "y": -1150, "width": 0, "height": 52 },
+            "relativeTransform": [
+              [0, 1, 506],
+              [-1, 0, 102]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:78",
+            "name": "Ray 20",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 752.729295,
+              "y": -1147.342214,
+              "width": 13.45859,
+              "height": 50.228143
+            },
+            "relativeTransform": [
+              [0.258819, 0.965926, 512.729295],
+              [-0.965926, 0.258819, 102.885929]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:79",
+            "name": "Ray 21",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 759,
+              "y": -1139.549981,
+              "width": 26,
+              "height": 45.033321
+            },
+            "relativeTransform": [
+              [0.5, 0.866025, 519],
+              [-0.866025, 0.5, 105.48334]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:80",
+            "name": "Ray 22",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 764.384776,
+              "y": -1127.154329,
+              "width": 36.769553,
+              "height": 36.769553
+            },
+            "relativeTransform": [
+              [0.707107, 0.707107, 524.384776],
+              [-0.707107, 0.707107, 109.615224]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:81",
+            "name": "Ray 23",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": { "x": 768.51666, "y": -1111, "width": 45.033321, "height": 26 },
+            "relativeTransform": [
+              [0.866025, 0.5, 528.51666],
+              [-0.5, 0.866025, 115]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          },
+          {
+            "id": "1:82",
+            "name": "Ray 24",
+            "type": "LINE",
+            "blendMode": "PASS_THROUGH",
+            "fills": [],
+            "strokes": [
+              {
+                "blendMode": "NORMAL",
+                "type": "SOLID",
+                "color": { "r": 0.106, "g": 0.133, "b": 0.169, "a": 1 }
+              }
+            ],
+            "strokeWeight": 1.5,
+            "strokeAlign": "CENTER",
+            "absoluteBoundingBox": {
+              "x": 771.114071,
+              "y": -1092.187886,
+              "width": 50.228143,
+              "height": 13.45859
+            },
+            "relativeTransform": [
+              [0.965926, 0.258819, 531.114071],
+              [-0.258819, 0.965926, 121.270705]
+            ],
+            "size": { "x": 52, "y": 0 },
+            "effects": []
+          }
+        ]
+      }
+    }
+  }
+}

@@ -369,21 +369,128 @@ describe("shape field extraction", () => {
     });
   });
 
-  it("turns a LINE into a thin rect painted by its stroke", () => {
-    const { out } = run({
+  describe("a LINE", () => {
+    const line = (weight: number, extra: Partial<FigmaNode> = {}): FigmaNode => ({
       id: "3:3",
       name: "Divider",
       type: "LINE",
-      strokeWeight: 4,
+      strokeWeight: weight,
+      strokeAlign: "CENTER",
+      // Its path alone, with no height: 300 down the frame.
       absoluteBoundingBox: { x: 100, y: 500, width: 400, height: 0 },
       strokes: [{ type: "SOLID", color: { r: 1, g: 0, b: 0 } }],
+      ...extra,
     });
-    expect(out[0]).toMatchObject({
-      type: "shape",
-      shape: "rect",
-      y: 298, // centered on the zero-height line
-      height: 4,
-      colorHex: "#FF0000",
+
+    it("lands as a thin rect on the side of its path that Figma paints", () => {
+      expect(run(line(4)).out[0]).toMatchObject({
+        type: "shape",
+        shape: "rect",
+        x: 0,
+        y: 296,
+        width: 400,
+        height: 4,
+        colorHex: "#FF0000",
+      });
+    });
+
+    it("keeps a fraction of its thickness, and of where it sits", () => {
+      expect(run(line(1.5)).out[0]).toMatchObject({ y: 298.5, height: 1.5 });
+      // Figma's numbers are 32-bit, so 1.2 comes as 1.2000000476837158.
+      expect(run(line(1.2000000476837158)).out[0]).toMatchObject({ y: 298.8, height: 1.2 });
+      const between = { x: 100.4, y: 500.25, width: 400, height: 0 };
+      expect(run(line(1.5, { absoluteBoundingBox: between })).out[0]).toMatchObject({
+        x: 0.4,
+        y: 298.75,
+        height: 1.5,
+      });
+    });
+
+    it("is never thinner than 1px", () => {
+      expect(run(line(0.5)).out[0]).toMatchObject({ y: 299, height: 1 });
+    });
+
+    it("comes without its inner shadow, which would paint it in whole pixels", () => {
+      const color = { r: 0, g: 0, b: 0, a: 0.5 };
+      const inner = { type: "INNER_SHADOW", color, offset: { x: 0, y: 4 }, radius: 8 };
+      const { out, warnings } = run(line(1.5, { effects: [inner] }));
+      expect(out[0]).toMatchObject({ height: 1.5, effects: undefined });
+      expect(warnings.map((w) => w.issue)).toEqual([
+        "inner shadows on this layer aren't reproduced.",
+      ]);
+    });
+
+    describe("turned or flipped", () => {
+      /** One 200 long with its middle at 300, 300 in the frame. Its axes are
+       * as Figma sends them: where `along` and `down` it point. */
+      const landed = (
+        weight: number,
+        along: [number, number],
+        down: [number, number],
+        extra: Partial<FigmaNode> = {},
+      ) => {
+        const [width, height] = [Math.abs(along[0]) * 200, Math.abs(along[1]) * 200];
+        const { out } = run(
+          line(weight, {
+            relativeTransform: [
+              [along[0], down[0], 0],
+              [along[1], down[1], 0],
+            ],
+            size: { x: 200, y: 0 },
+            absoluteBoundingBox: { x: 400 - width / 2, y: 500 - height / 2, width, height },
+            ...extra,
+          }),
+        );
+        const { x, y, width: across, height: thick, rotation, anchor, effects } = out[0];
+        return { box: [x, y, across, thick], rotation, anchor, effects };
+      };
+      const level = (weight: number, y: number) => ({ box: [200, y, 200, weight] });
+      const upright = (weight: number, x: number) => ({ box: [x, 200, weight, 200] });
+
+      it.each([1.5, 1, 2])("paints on the same side of itself, with no turn: %d px", (weight) => {
+        expect(landed(weight, [1, 0], [0, 1])).toEqual(level(weight, 300 - weight));
+        expect(landed(weight, [0, 1], [-1, 0])).toEqual(upright(weight, 300));
+        expect(landed(weight, [-1, 0], [0, -1])).toEqual(level(weight, 300));
+        expect(landed(weight, [0, -1], [1, 0])).toEqual(upright(weight, 300 - weight));
+        // Flipped top to bottom, then left to right.
+        expect(landed(weight, [1, 0], [0, -1])).toEqual(level(weight, 300));
+        expect(landed(weight, [-1, 0], [0, 1])).toEqual(level(weight, 300 - weight));
+      });
+
+      it("keeps the turn of a slanted one, about the middle of what it paints", () => {
+        const r = Math.SQRT1_2;
+        const slanted = (rotation: number, x: number, y: number) => ({
+          box: [x, y, 200, 1.5],
+          rotation,
+          anchor: "center",
+        });
+        expect(landed(1.5, [r, r], [-r, r])).toEqual(slanted(45, 300.53, 299.47));
+        expect(landed(1.5, [-r, -r], [r, -r])).toEqual(slanted(-135, 299.47, 300.53));
+      });
+
+      const black = { r: 0, g: 0, b: 0, a: 0.5 };
+      const shadow = { type: "DROP_SHADOW", color: black, offset: { x: 0, y: 4 }, radius: 8 };
+
+      it("has no turn with a shadow either, which falls down the page", () => {
+        expect(landed(2, [0, 1], [-1, 0], { effects: [shadow] })).toEqual({
+          ...upright(2, 300),
+          effects: [{ type: "dropShadow", x: 0, y: 4, blur: 8, color: "#00000080" }],
+        });
+      });
+
+      it("has the shadow of a box turned as far when it is slanted by itself", () => {
+        const r = Math.SQRT1_2;
+        const slanted = landed(2, [r, r], [-r, r], { effects: [shadow] });
+        const box = landed(2, [r, r], [-r, r], {
+          type: "RECTANGLE",
+          fills: [{ type: "SOLID", color: black }],
+          strokes: [],
+          size: { x: 200, y: 100 },
+          effects: [shadow],
+        });
+        expect([slanted.rotation, box.rotation]).toEqual([45, 45]);
+        expect(slanted.effects).toEqual(box.effects);
+      });
     });
   });
 
