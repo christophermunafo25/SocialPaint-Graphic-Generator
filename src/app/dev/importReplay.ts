@@ -8,6 +8,7 @@
 import type { FigmaLayerUnit, TemplateField, TemplateSchema } from "@/lib/types";
 import { suggestFieldKey } from "@/lib/caption";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
+import { matchDrawnWidths } from "@/lib/figma/drawnWidth";
 import { inFormOrder, stackImported } from "@/lib/figma/importLanding";
 import { rekeyGroups } from "@/lib/figma/importGroups";
 import { createFaceMeasurer, prepareImport } from "@/lib/figma/importPrepare";
@@ -81,15 +82,18 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
   };
   await landImageAssets(fields, sources, async (url) => url, warnings);
 
-  // The builder's share: once the faces are in, cap-trimmed text is
-  // re-placed from their metrics and the limits are measured. No model
-  // answers offline, so the fields stand on their keys.
+  // The builder's share: once the faces are in, text Figma narrowed takes the
+  // width it was drawn at, cap-trimmed text is re-placed from their metrics
+  // and the limits are measured. No model answers offline, so the fields stand
+  // on their keys.
   const frame = root.absoluteBoundingBox;
   const canvasWidth = Math.round(frame.width);
   const canvasHeight = Math.round(frame.height);
   const usage = fieldsFontUsage(fields as TemplateField[]);
   loadGoogleFonts(usage);
   await fontUsageLoaded(usage);
+  const tree = pruneTree(root as unknown as LayerNode);
+  const drawn = await matchDrawnWidths(fields as TemplateField[], tree, null);
   const report = intentReport({
     fields,
     intents,
@@ -99,7 +103,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
     filledBy: "keys",
     cost: NO_MODEL_COST,
   });
-  const prepared = prepareImport(fields as TemplateField[], {
+  const prepared = prepareImport(drawn, {
     intent: report,
     kit: null,
     measure: createCanvasMeasurer(),
@@ -119,7 +123,7 @@ export async function replayImport(spec: ImportReplaySpec): Promise<TemplateSche
   const lifted = imported.filter((f) => Boolean(f.sourceNodeId));
   const layoutGroups = rekeyGroups(prepared.groups, prepared.fields, imported);
   const { units } = decomposeFrame(
-    pruneTree(root as unknown as LayerNode),
+    tree,
     lifted.map((f) => f.sourceNodeId!),
   );
   for (const u of units) {

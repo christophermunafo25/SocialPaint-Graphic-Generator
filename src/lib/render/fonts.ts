@@ -9,12 +9,17 @@ import { resolveFieldStyle } from "../brand/resolveStyle";
 import {
   GOOGLE_OPTICAL_SIZE,
   STRETCH_PERCENT,
+  drawsExactWidth,
   familyStyles,
+  isExactWidth,
   nearestStyle,
   styleKey,
   toFontStyle,
+  widthPercent,
   type FontStyle,
+  type FontWidth,
 } from "./fontCatalog";
+import { GOOGLE_NARROWEST } from "./googleWidths";
 import { canvasFontShorthand } from "./autoFit";
 import { resolveImageUrl } from "@/lib/stores/supabase/signedUrls";
 import { styleFaces } from "../brand/fontRoles";
@@ -80,7 +85,8 @@ const familyParam = (family: string): string => encodeURIComponent(family).repla
 
 /** A FontStyle as the CSS font shorthand, for document.fonts.load — the same
  * composer the canvas measurement uses, so what we wait for is exactly what
- * gets measured and drawn. */
+ * gets measured and drawn. It has no word for an exact width, and leaves one
+ * out. */
 const faceShorthand = (family: string, style: FontStyle, sizePx = 16): string =>
   canvasFontShorthand({
     fontFamily: family,
@@ -99,24 +105,34 @@ const faceShorthand = (family: string, style: FontStyle, sizePx = 16): string =>
  *
  * `opticalSize` is the family's optical size range (GOOGLE_OPTICAL_SIZE).
  * It goes out as the whole range, `opsz,wght@6..72,500`, so the browser
- * picks the cut from the font size, as Figma does. */
+ * picks the cut from the font size, as Figma does.
+ *
+ * `narrowest` is how narrow the family goes (GOOGLE_NARROWEST). css2 serves
+ * a width between the named ones only as part of a range, so one exact width
+ * asks for every width up to normal, or up to the widest one here, and the
+ * browser draws each from that one file. */
 export function googleAxisQuery(
   styles: FontStyle[],
   opticalSize?: readonly [min: number, max: number],
+  narrowest?: number,
 ): string {
   const useItal = styles.some((s) => s.italic);
-  const useWdth = styles.some((s) => s.stretch !== "normal");
+  const exact = narrowest !== undefined && styles.some((s) => isExactWidth(s.stretch));
+  const widths = exact
+    ? `${narrowest}..${Math.max(100, ...styles.map((s) => widthPercent(s.stretch)))}`
+    : undefined;
+  const useWdth = !exact && styles.some((s) => s.stretch !== "normal");
   const axes = [
     ...(useItal ? ["ital"] : []),
     ...(opticalSize ? ["opsz"] : []),
-    ...(useWdth ? ["wdth"] : []),
+    ...(useWdth || widths ? ["wdth"] : []),
     "wght",
   ];
-  // The numbers a tuple sorts by. The optical size is the same range in
-  // every tuple, so it takes no part in the order.
+  // The numbers a tuple sorts by. A range is the same in every tuple, so it
+  // takes no part in the order.
   const tuples = styles.map((s) => [
     ...(useItal ? [s.italic ? 1 : 0] : []),
-    ...(useWdth ? [STRETCH_PERCENT[s.stretch]] : []),
+    ...(useWdth ? [widthPercent(s.stretch)] : []),
     s.weight,
   ]);
   const sorted = [...new Set(tuples.map((t) => t.join(",")))].sort((a, b) => {
@@ -124,11 +140,13 @@ export function googleAxisQuery(
     for (let i = 0; i < x.length; i += 1) if (x[i] !== y[i]) return x[i] - y[i];
     return 0;
   });
-  const range = opticalSize ? `${opticalSize[0]}..${opticalSize[1]}` : undefined;
+  const ranges = [
+    ...(opticalSize ? [`${opticalSize[0]}..${opticalSize[1]}`] : []),
+    ...(widths ? [widths] : []),
+  ];
   const written = sorted.map((t) => {
-    if (!range) return t;
     const parts = t.split(",");
-    parts.splice(useItal ? 1 : 0, 0, range);
+    parts.splice(useItal ? 1 : 0, 0, ...ranges);
     return parts.join(",");
   });
   return `${axes.join(",")}@${written.join(";")}`;
@@ -142,15 +160,30 @@ export function googleAxisQuery(
  * catch swallows it into "no font at all". `Bebas Neue:wght@700` and
  * `Oswald:ital,wght@1,400` are both 400s today. */
 function requestableStyles(family: string, styles: FontStyle[]): FontStyle[] {
-  const known = familyStyles(family);
   const mapped = styles.map((s) => {
+    const known = familyStyles(family, [], s);
     // An unverified family has no table to check against; drop the width,
-    // which is the part we cannot guess, and keep weight and italic.
-    if (!known.verified) return { ...s, stretch: "normal" as const };
+    // which is the part we cannot guess, and keep weight and italic. An exact
+    // width has a table of its own.
+    if (!known.verified) {
+      const drawn = isExactWidth(s.stretch) && drawsExactWidth(family, s.stretch);
+      return drawn ? s : { ...s, stretch: "normal" as const };
+    }
     return nearestStyle(s, known.styles) ?? s;
   });
   return [...new Map(mapped.map((s) => [styleKey(s), s])).values()];
 }
+
+/** What a face is downloaded as. Every exact width of a weight comes in the
+ * same file. */
+const fileKey = (s: FontStyle): string =>
+  isExactWidth(s.stretch) ? `${s.weight}:${s.italic ? "i" : "n"}:any` : styleKey(s);
+
+const css2Url = (family: string, styles: FontStyle[]): string =>
+  "https://fonts.googleapis.com/css2?family=" +
+  `${familyParam(family)}:` +
+  googleAxisQuery(styles, GOOGLE_OPTICAL_SIZE[family], GOOGLE_NARROWEST[family]) +
+  "&display=swap";
 
 /** Every face a family offers at normal width, upright — what a bare family
  * request (a font picker preview) loads. Callers that know which faces they
@@ -180,16 +213,13 @@ export function loadGoogleFonts(request: string[] | FontUsage): void {
   for (const [family, styles] of usage) {
     if (!family || customFaceCss.has(family)) continue;
     const already = loadedGoogleStyles.get(family) ?? new Set<string>();
-    const fresh = requestableStyles(family, styles).filter((s) => !already.has(styleKey(s)));
+    const fresh = requestableStyles(family, styles).filter((s) => !already.has(fileKey(s)));
     if (fresh.length === 0) continue;
-    for (const s of fresh) already.add(styleKey(s));
+    for (const s of fresh) already.add(fileKey(s));
     loadedGoogleStyles.set(family, already);
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=" +
-      `${familyParam(family)}:${googleAxisQuery(fresh, GOOGLE_OPTICAL_SIZE[family])}` +
-      "&display=swap";
+    link.href = css2Url(family, fresh);
     const sheet = new Promise<void>((resolve) => {
       link.onload = () => resolve();
       link.onerror = () => resolve();
@@ -203,20 +233,69 @@ export function loadGoogleFonts(request: string[] | FontUsage): void {
   }
 }
 
+/** Whether a file is the one that draws a face. A browser that lacks it makes
+ * do with the nearest it has. */
+const draws = (file: FontFace, { italic, stretch, weight }: FontStyle): boolean => {
+  const widths = file.stretch.split(" ").map((width) => widthPercent(width as FontWidth));
+  const percent = widthPercent(stretch);
+  return (
+    file.weight === `${weight}` &&
+    (file.style === "italic") === italic &&
+    Math.min(...widths) <= percent &&
+    percent <= Math.max(...widths)
+  );
+};
+
+/** Whether a file has any of a text's characters, by the ranges it declares. */
+const covers = ({ unicodeRange }: FontFace, text: string): boolean =>
+  [...unicodeRange.matchAll(/U\+([\da-f]+)(?:-([\da-f]+))?/gi)].some(([, first, last = first]) =>
+    [...text].some((character) => {
+      const code = character.codePointAt(0)!;
+      return parseInt(first, 16) <= code && code <= parseInt(last, 16);
+    }),
+  );
+
+/** Loads the files a face draws `text` from, once its stylesheet is in, and
+ * says which they are. None: it has no such character, or a file failed. As
+ * with document.fonts.load, `text` left out is a space.
+ *
+ * The browser finds them by the font shorthand, which can't say an exact
+ * width. Asked for the name nearest it, a browser that has been drawing that
+ * name from a file of its own answers with that file, and nothing waits for
+ * the one that holds every width (googleAxisQuery). So for an exact width that
+ * one is found by the widths it declares. */
+export async function loadFace(
+  family: string,
+  style: FontStyle,
+  ...text: [string?]
+): Promise<FontFace[]> {
+  const [face] = requestableStyles(family, [style]);
+  const files: FontFace[] = [];
+  if (isExactWidth(face.stretch)) {
+    document.fonts.forEach((file) => {
+      if (bareFamily(file.family) === bareFamily(family) && draws(file, face)) files.push(file);
+    });
+  }
+  const loading =
+    files.length > 0
+      ? Promise.all(files.filter((file) => covers(file, text[0] ?? " ")).map((file) => file.load()))
+      : document.fonts.load(faceShorthand(family, style), ...text);
+  return (await loading.catch(() => [])).filter((file) => draws(file, face));
+}
+
 /** Settles once every face in `usage` has loaded (or definitively failed):
- * first the family's injected css2 stylesheets, then a document.fonts.load
- * per face. This is the moment text measured with these faces stops
- * changing. It never rejects. */
+ * first the family's injected css2 stylesheets, then each face's own file.
+ * This is the moment text measured with these faces stops changing. It never
+ * rejects. */
 export async function fontUsageLoaded(usage: FontUsage): Promise<void> {
   await Promise.all([...usage.keys()].map((family) => googleStylesheets.get(family)));
   await Promise.all(
-    [...usage].flatMap(([family, styles]) =>
-      styles.map((style) =>
-        document.fonts.load(faceShorthand(family, style)).catch(() => undefined),
-      ),
-    ),
+    [...usage].flatMap(([family, styles]) => styles.map((style) => loadFace(family, style))),
   );
 }
+
+/** A family's name as either side writes it: some browsers quote it. */
+const bareFamily = (name: string): string => name.replace(/^["']|["']$/g, "").toLowerCase();
 
 /** Whether a family has a face loaded in this document right now, for a
  * caller that cannot wait for one. `document.fonts.check` alone also says
@@ -225,11 +304,10 @@ export async function fontUsageLoaded(usage: FontUsage): Promise<void> {
  * therefore answers no. */
 export function familyLoadedNow(family: string | undefined): boolean {
   if (!family || typeof document === "undefined" || !document.fonts) return false;
-  const bare = (name: string) => name.replace(/^["']|["']$/g, "").toLowerCase();
-  const want = bare(family);
+  const want = bareFamily(family);
   let loaded = false;
   document.fonts.forEach((face) => {
-    if (face.status === "loaded" && bare(face.family) === want) loaded = true;
+    if (face.status === "loaded" && bareFamily(face.family) === want) loaded = true;
   });
   return loaded;
 }
@@ -375,21 +453,16 @@ const blobToDataUrl = (blob: Blob): Promise<string> =>
     reader.readAsDataURL(blob);
   });
 
-/** family:faces → css2 @font-face blocks with binaries inlined as data URLs.
- * The key covers style and width as well as weight: keyed on weights alone,
- * a Regular and an Italic of the same family collided and the second one
- * served the first one's cached CSS. */
+/** css2 address → its @font-face blocks with binaries inlined as data URLs.
+ * The address covers style and width as well as weight: keyed on weights
+ * alone, a Regular and an Italic of the same family collided and the second
+ * one served the first one's cached CSS. */
 const googleEmbedCss = new Map<string, string | null>();
 
 async function buildGoogleEmbedCss(family: string, styles: FontStyle[]): Promise<string | null> {
-  const usable = requestableStyles(family, styles);
-  const key = `${family}:${usable.map(styleKey).sort().join(",")}`;
-  if (googleEmbedCss.has(key)) return googleEmbedCss.get(key)!;
+  const cssUrl = css2Url(family, requestableStyles(family, styles));
+  if (googleEmbedCss.has(cssUrl)) return googleEmbedCss.get(cssUrl)!;
   try {
-    const cssUrl =
-      "https://fonts.googleapis.com/css2?family=" +
-      `${familyParam(family)}:${googleAxisQuery(usable, GOOGLE_OPTICAL_SIZE[family])}` +
-      "&display=swap";
     const res = await fetch(cssUrl);
     if (!res.ok) throw new Error(`css2 ${res.status}`);
     let css = await res.text();
@@ -400,11 +473,11 @@ async function buildGoogleEmbedCss(family: string, styles: FontStyle[]): Promise
         css = css.split(u).join(dataUrl);
       }),
     );
-    googleEmbedCss.set(key, css);
+    googleEmbedCss.set(cssUrl, css);
     return css;
   } catch (e) {
     console.error("Google font embed failed", family, e);
-    googleEmbedCss.set(key, null); // unknown family (e.g. a system font) — don't refetch
+    googleEmbedCss.set(cssUrl, null); // unknown family (e.g. a system font) — don't refetch
     return null;
   }
 }

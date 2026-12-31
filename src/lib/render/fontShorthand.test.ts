@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canvasFontShorthand } from "@/lib/render/autoFit";
+import { canvasFontShorthand, measuredFont } from "@/lib/render/autoFit";
 import { googleAxisQuery } from "@/lib/render/fonts";
 import { toFontStyle, type FontStyle } from "@/lib/render/fontCatalog";
 
@@ -86,6 +86,21 @@ describe("the canvas font shorthand composes in the correct order", () => {
   });
 });
 
+describe("the font a measurer is asked about", () => {
+  it("is the canvas shorthand, word for word, for any face a canvas can name", () => {
+    for (const fontStretch of [undefined, "normal", "condensed", "sideways"]) {
+      const input = { fontStyle: "italic", fontWeight: 700, fontStretch, fontSizePx: 45 };
+      expect(measuredFont(input)).toBe(canvasFontShorthand(input));
+    }
+  });
+
+  it("keeps an exact width, which the shorthand has no word for", () => {
+    const input = { fontWeight: 600, fontStretch: "82.4%", fontSizePx: 45, fontFamily: "X" };
+    expect(measuredFont(input)).toBe('600 82.4% 45px "X", sans-serif');
+    expect(canvasFontShorthand(input)).toBe('600 45px "X", sans-serif');
+  });
+});
+
 describe("the css2 axis query", () => {
   it("asks for weights alone when nothing else varies", () => {
     expect(googleAxisQuery([face(400), face(700)])).toBe("wght@400;700");
@@ -123,5 +138,31 @@ describe("the css2 axis query", () => {
     expect(googleAxisQuery([face(400, true, "semi-condensed")], [18, 144])).toBe(
       "ital,opsz,wdth,wght@1,18..144,87.5,400",
     );
+  });
+
+  it("asks for a range of widths only for an exact one", () => {
+    expect(googleAxisQuery([face(600, false, "82.4%")], [12, 96], 75)).toBe(
+      "opsz,wdth,wght@12..96,75..100,600",
+    );
+    // Several widths of one weight come in the one file, normal width too.
+    expect(
+      googleAxisQuery(
+        [face(600), face(600, false, "82.4%"), face(600, false, "91%")],
+        undefined,
+        75,
+      ),
+    ).toBe("wdth,wght@75..100,600");
+    expect(googleAxisQuery([face(700, true, "82.4%"), face(500)], undefined, 62.5)).toBe(
+      "ital,wdth,wght@0,62.5..100,500;1,62.5..100,700",
+    );
+    // A wider face in the same request is inside the range as well.
+    expect(
+      googleAxisQuery([face(500, false, "82.4%"), face(500, false, "expanded")], undefined, 62),
+    ).toBe("wdth,wght@62..125,500");
+  });
+
+  it("asks a family that can go narrower for nothing more until one is", () => {
+    const faces = [face(400), face(700, true), face(500, false, "condensed")];
+    expect(googleAxisQuery(faces, [9, 40], 75)).toBe(googleAxisQuery(faces, [9, 40]));
   });
 });

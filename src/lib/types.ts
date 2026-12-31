@@ -452,7 +452,9 @@ export interface TemplateField {
    * complete it. Absent means normal, so a field saved with only fontWeight
    * renders exactly as it did before these existed. */
   fontStyle?: "normal" | "italic";
-  fontStretch?: string; // CSS font-stretch keyword; see FontStretch in render/fontCatalog
+  /** CSS font-stretch: a keyword, or a percentage of the normal width
+   * ("82.25%"); see FontWidth in render/fontCatalog. */
+  fontStretch?: string;
   fontSizePx?: number;
   /** Absolute shrink floor in canvas px. Older templates carry this; new
    * fields use minFontScale. Read through minFontSizeFor (render/autoFit). */
@@ -1440,6 +1442,10 @@ export interface ElementImportResult {
   intent?: ImportIntentReport;
   /** Stacks the pasted layer's auto layout proposes, relative to its box. */
   groups?: ImportedLayoutGroup[];
+  /** The (pruned) layers the fields were read from. Absent from a function
+   * deployed before it sent them, and then text Figma narrowed lands at its
+   * normal width. */
+  tree?: unknown;
 }
 
 /** One paintable unit of a decomposed Figma frame (frame-relative, scale 1). */

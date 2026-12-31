@@ -147,6 +147,23 @@ describe("the resolved face is one the family can actually draw", () => {
     expect(resolveFieldStyle(field, null).fontStretch).toBe("expanded");
   });
 
+  it("keeps an exact width the family draws, and the nearest one where it doesn't", () => {
+    const at = (fontFamily: string, style?: BrandTypeStyle) =>
+      resolveFieldStyle(
+        { ...legacyField, fontFamily, fontStretch: "82.4%", typeStyleKey: style?.key },
+        style ? withStyles([style]) : null,
+      ).fontStretch;
+    expect(at("Bricolage Grotesque")).toBe("82.4%");
+    expect(at("Open Sans")).toBe("82.4%");
+    expect(at("Merriweather")).toBe("semi-condensed");
+    expect(at("Inter")).toBe("normal");
+    // A type style that says nothing about width leaves the field its own.
+    expect(at("Open Sans", { key: "h", name: "Heading", weight: 700 })).toBe("82.4%");
+    expect(at("Open Sans", { key: "c", name: "Condensed", fontStretch: "condensed" })).toBe(
+      "condensed",
+    );
+  });
+
   it("leaves an unverified family exactly as authored", () => {
     // No table and no uploaded metadata — guessing here would be worse than
     // passing the author's value through.

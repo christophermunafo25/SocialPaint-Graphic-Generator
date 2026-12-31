@@ -10,11 +10,12 @@ import { vi } from "vitest";
  * fonts.ts remembers what it has asked for, so each test needs a family of
  * its own. */
 export function stubWebfonts() {
+  const files: FontFace[] = [];
   const fonts = Object.assign(new EventTarget(), {
     ready: Promise.resolve(),
-    load: vi.fn(async () => []),
+    load: vi.fn(async (_font: string): Promise<FontFace[]> => []),
     check: () => true,
-    forEach: () => {},
+    forEach: (each: (file: FontFace) => void) => files.forEach(each),
   });
   Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
   const listen = vi.spyOn(fonts, "addEventListener");
@@ -29,6 +30,24 @@ export function stubWebfonts() {
   });
 
   return {
+    /** The css2 addresses asked for so far. */
+    asked: () => sheets.map((l) => l.href),
+    /** The font strings waited for so far. */
+    waited: () => fonts.load.mock.calls.map(([font]) => font as string),
+    /** A stylesheet names a font file. Hands back what loads it. */
+    declare(file: Partial<FontFace>) {
+      const load = vi.fn(async () => declared);
+      const declared = {
+        weight: "400",
+        style: "normal",
+        stretch: "normal",
+        unicodeRange: "U+0-10FFFF",
+        ...file,
+        load,
+      } as unknown as FontFace;
+      files.push(declared);
+      return load;
+    },
     /** Every stylesheet asked for so far for this family arrives, and with
      * it the faces. */
     async land(family: string) {

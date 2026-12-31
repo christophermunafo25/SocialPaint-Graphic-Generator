@@ -38,6 +38,7 @@ import {
   UNMIRRORED_PHOTO,
   withMirror,
   type ImportWarning,
+  type PredicateNode,
   type TextLines,
 } from "./extract.ts";
 import { IDENTITY, plainBlend, visible, type Matrix } from "./figmaVector.ts";
@@ -65,6 +66,13 @@ export interface Paint {
   filters?: Record<string, number>;
   blendMode?: string;
 }
+
+/** What sets a part of a text off from the rest of it. */
+type PartStyle = NonNullable<PredicateNode["styleOverrideTable"]>[string] & {
+  textDecoration?: string;
+  fontVariantPosition?: string;
+  opentypeFlags?: Record<string, number>;
+};
 
 export interface LayerNode {
   id: string;
@@ -100,11 +108,24 @@ export interface LayerNode {
   hasFillGeometry?: boolean;
   /** What pillContainer reads of how a box and its text size themselves:
    * how the text layer resizes and trims, its lines, and the box's auto
-   * layout. */
-  style?: { textAutoResize?: string; leadingTrim?: string };
+   * layout. The browser reads the rest (src/lib/figma/drawnWidth.ts): how the
+   * text is aligned, whether it or a part of it is underlined, raised or
+   * lowered, or has any OpenType features switched on, and whether a part of
+   * it may be in another cut of the font. */
+  style?: {
+    textAutoResize?: string;
+    leadingTrim?: string;
+    textAlignHorizontal?: string;
+    textDecoration?: string;
+    fontVariantPosition?: string;
+    opentypeFlags?: Record<string, number>;
+    mixedCuts?: boolean;
+  };
   /** Text only. Pruned trees keep the lines, and the copy they are counted
-   * from stays behind. */
+   * from stays behind, with the styles its parts are set in. */
   characters?: string;
+  characterStyleOverrides?: number[];
+  styleOverrideTable?: Record<string, PartStyle>;
   lines?: TextLines;
   layoutMode?: string;
   /** The first layer paints on top of the next, not under it. */
@@ -701,6 +722,25 @@ export function decomposeFrame(
   return { units: ctx.units, warnings: ctx.warnings };
 }
 
+/** What can set a part of a text off and leave its font as it was. */
+const NOT_ITS_FONT = [
+  "fills",
+  "hyperlink",
+  "opentypeFlags",
+  "textDecoration",
+  "fontVariantPosition",
+];
+
+/** Whether a part of a text may be in another cut of its font than the rest,
+ * such as a condensed one. When nothing the API says sets it off, it can be
+ * the font's width that does, which the API leaves out. */
+function mayBeRecut(part: PartStyle, whole: LayerNode["style"]): boolean {
+  const [its, own] = [part, whole] as Array<Record<string, unknown>>;
+  const setsOff = (key: string) =>
+    its[key] !== undefined && JSON.stringify(its[key]) !== JSON.stringify(own[key]);
+  return setsOff("fontStyle") || setsOff("fontPostScriptName") || !NOT_ITS_FONT.some(setsOff);
+}
+
 /** Strip a fetched node tree down to what decomposition reads, so the tree
  * can ride along in the import response (one Figma fetch, one tree, shared
  * by both walks) without shipping megabytes of vector path data. Geometry
@@ -731,8 +771,22 @@ export function pruneTree(node: LayerNode): LayerNode {
   if (node.isMask !== undefined) out.isMask = node.isMask;
   if (node.fillGeometry?.length || node.hasFillGeometry) out.hasFillGeometry = true;
   if (node.style) {
-    const { textAutoResize, leadingTrim } = node.style;
-    out.style = { textAutoResize, leadingTrim };
+    const { textAutoResize, leadingTrim, textAlignHorizontal } = node.style;
+    const overrides = [...new Set(node.characterStyleOverrides)];
+    const parts = overrides.flatMap((id) => node.styleOverrideTable?.[id] ?? []);
+    const styles = [node.style, ...parts];
+    const setOn = (key: "textDecoration" | "fontVariantPosition", off: string) =>
+      styles.map((style) => style[key]).find((value) => value && value !== off);
+    const flags = Object.assign({}, ...styles.map((style) => style.opentypeFlags));
+    out.style = {
+      textAutoResize,
+      leadingTrim,
+      textAlignHorizontal,
+      textDecoration: setOn("textDecoration", "NONE"),
+      fontVariantPosition: setOn("fontVariantPosition", "NORMAL"),
+    };
+    if (Object.keys(flags).length > 0) out.style.opentypeFlags = flags;
+    if (parts.some((part) => mayBeRecut(part, node.style))) out.style.mixedCuts = true;
   }
   if (node.type === "TEXT") out.lines = textLines(node);
   if (node.layoutMode) out.layoutMode = node.layoutMode;

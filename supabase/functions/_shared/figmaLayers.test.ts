@@ -1076,7 +1076,42 @@ describe("boxed text through both passes", () => {
     expect(decomposeFrame(uncounted(sent), before).units.map((u) => u.name)).toEqual(["Post"]);
   });
 
-  it("keeps how a box and its text size themselves, and nothing else of the style", () => {
+  it("keeps of a style how the box and its text size themselves, and how the text is set", () => {
+    const read = {
+      textAlignHorizontal: "JUSTIFIED",
+      textDecoration: "UNDERLINE",
+      fontVariantPosition: "SUB",
+      opentypeFlags: { PNUM: 1 },
+    };
+    const styled = boxed("4:2", 0, {}, { style: { ...stretched.style, ...read } });
+    expect(pruneTree(styled as LayerNode).children![0].style).toEqual({
+      textAutoResize: "HEIGHT",
+      ...read,
+    });
+    // Raised letters with a line under them in one part of a text, and
+    // neither in the rest.
+    const parts = {
+      characters: "21st of May",
+      characterStyleOverrides: [0, 0, 7, 7],
+      styleOverrideTable: {
+        7: {
+          opentypeFlags: { SS01: 1 },
+          textDecoration: "UNDERLINE",
+          fontVariantPosition: "SUPER",
+        },
+        8: { opentypeFlags: { FRAC: 1 }, textDecoration: "STRIKETHROUGH" },
+      },
+    };
+    const plain = { textDecoration: "NONE", fontVariantPosition: "NORMAL" };
+    const styledIn = (style: object, more: object = parts) =>
+      pruneTree(boxed("4:3", 0, {}, { ...more, style } as object) as LayerNode).children![0].style;
+    expect(styledIn(plain)).toEqual({
+      opentypeFlags: { SS01: 1 },
+      textDecoration: "UNDERLINE",
+      fontVariantPosition: "SUPER",
+    });
+    expect(styledIn({ opentypeFlags: { PNUM: 1 } })?.opentypeFlags).toEqual({ PNUM: 1, SS01: 1 });
+    expect(styledIn(plain, {})).toEqual({});
     const [pill, , stretch, set] = pruneTree(root as LayerNode).children!;
     expect(stretch.children![0].style).toEqual({ textAutoResize: "HEIGHT" });
     expect(stretch.children![0].lines).toEqual({ count: 1, height: 30, drawn: 30 });
@@ -1124,6 +1159,43 @@ describe("boxed text through both passes", () => {
     expect(paste(boxed("1:1", 0, look))).toEqual([["1:1"], []]);
   });
 
+  it("says when a part of a text may be in another cut of its font", () => {
+    const bold = { fontStyle: "Bold", fontPostScriptName: "Roboto-Bold", fontWeight: 700 };
+    const mixed = (part: object, set = [0, 0, 7, 7], other: object = {}) => {
+      const text = {
+        characters: "Doors at six",
+        style: { ...stretched.style, ...bold },
+        characterStyleOverrides: set,
+        styleOverrideTable: { 7: part, 8: { fontStyle: "Condensed Bold" }, 9: other },
+      };
+      return pruneTree(boxed("4:4", 0, {}, text as object) as LayerNode).children![0].style;
+    };
+    const cut = { textAutoResize: "HEIGHT", mixedCuts: true };
+    expect(mixed({ fontStyle: "Condensed Bold" })).toEqual(cut);
+    expect(mixed({ ...bold, fontPostScriptName: "Roboto-CondensedBold" })).toEqual(cut);
+    // The API leaves out the width of a font, so it may be that.
+    expect(mixed({})).toEqual(cut);
+    expect(mixed(bold)).toEqual(cut);
+    // What it is a part of its own for is said, and isn't its font.
+    const red = [{ type: "SOLID", color: { r: 1, g: 0, b: 0 } }];
+    for (const why of [
+      { fills: red },
+      { hyperlink: { type: "URL", url: "https://example.com" } },
+      { opentypeFlags: { SS01: 1 } },
+      { textDecoration: "UNDERLINE" },
+      { fontVariantPosition: "SUPER" },
+    ]) {
+      expect(mixed({ ...bold, ...why })?.mixedCuts).toBeUndefined();
+      expect(mixed(why)?.mixedCuts).toBeUndefined();
+      expect(mixed({ ...bold, ...why, fontStyle: "Condensed Bold" })?.mixedCuts).toBe(true);
+      const byName = { ...bold, ...why, fontPostScriptName: "Roboto-CondensedBold" };
+      expect(mixed(byName)?.mixedCuts).toBe(true);
+      // One such part among others is enough.
+      expect(mixed(why, [0, 7, 9, 9], { fontStyle: "Condensed Bold" })?.mixedCuts).toBe(true);
+    }
+    // The table can name a style that no letter is set in.
+    expect(mixed({ fontStyle: "Condensed Bold" }, [])).toEqual({ textAutoResize: "HEIGHT" });
+  });
   it("lands a pasted box a plate would resize as a shape and its text, each once", () => {
     expect(paste(boxed("1:1", 0, plain, stretched))).toEqual([["1:1", "1:1t"], []]);
     // With its line too, which the shape draws.

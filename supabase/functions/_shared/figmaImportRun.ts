@@ -42,13 +42,17 @@ export interface FigmaImportRun {
   boxes: TextBoxes;
   /** The stacks the frame's auto layout proposes (autoLayout.ts). */
   groups: ImportedLayoutGroup[];
+  /** The layers the fields were read from, pruned (figmaLayers.ts): what the
+   * recompose step decomposes, and what the browser reads a font's width off.
+   * One snapshot for all of them, so nothing fetches a tree that may have
+   * drifted. */
+  tree: LayerNode;
   /** Every issue so far. The caller adds its own, then responds. */
   details: ImportWarning[];
   sourceUrl: string;
   /** Template mode. */
   backgroundUrl?: string;
   canvasEffects?: ImportedEffect[];
-  tree?: LayerNode;
   /** Elements mode: what the walk didn't claim, in paint order. */
   units?: Array<Omit<Unit, "nodeId">>;
   /** A render at scale 1 for the model's eyes, when asked for and when
@@ -207,6 +211,7 @@ export async function runFigmaImport(opts: {
     capTrim,
     boxes,
     groups,
+    tree: pruneTree(root as LayerNode),
     details,
     sourceUrl: url,
   };
@@ -326,10 +331,6 @@ export async function runFigmaImport(opts: {
     ...base,
     backgroundUrl,
     canvasEffects,
-    // The tree the recompose step should decompose, pruned to paint
-    // properties so the client round-trips one consistent snapshot instead
-    // of figma-layers re-fetching (and possibly drifting).
-    tree: pruneTree(root as LayerNode),
     // The 2x render stands in when the scale 1 one didn't come: the API
     // downsizes it.
     modelImageUrl: opts.modelImage ? ((await modelImage)?.url ?? render.url) : undefined,
@@ -354,6 +355,7 @@ export function importResponse(
       ...(run.groups.length ? { groups: run.groups } : {}),
       ...issues,
       sourceUrl: run.sourceUrl,
+      tree: run.tree,
       ...extra,
     };
   }

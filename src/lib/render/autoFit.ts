@@ -16,6 +16,8 @@
 //    still holds, and the result is reported back to the inspector as
 //    computed.
 
+import { isExactWidth } from "./fontCatalog";
+
 export type TextSizingMode = "free" | "shrink" | "fill";
 
 /** Ceiling for "fill": text can never need to be taller than the box it is
@@ -66,8 +68,7 @@ export const DEFAULT_LINE_HEIGHT = 1.1;
  *
  *  - a font-stretch PERCENTAGE. `italic 700 125% 45px X` is rejected outright
  *    and the context keeps its previous font. Only keywords are legal here,
- *    which is why the app stores keywords rather than the percentages css2
- *    hands back in its @font-face descriptors.
+ *    so an exact width ("82.4%") is left out. measuredFont keeps it.
  *  - anything appearing after the size. Style, weight and stretch are an
  *    order-independent set in the CSS grammar, but all of them must precede
  *    the size, and the family comes last.
@@ -75,25 +76,38 @@ export const DEFAULT_LINE_HEIGHT = 1.1;
  * Reading `ctx.font` back is not a check: canvas accepts the stretch keyword
  * and measures with it, but drops it from the serialized value. Only a width
  * measurement proves it took. */
-export function canvasFontShorthand(input: {
+export const canvasFontShorthand = (input: FontInput): string =>
+  // "normal" is the default and adds nothing; a percentage would poison it.
+  composeFont(
+    input,
+    isStretchKeyword(input.fontStretch) && input.fontStretch !== "normal" ? input.fontStretch : "",
+  );
+
+/** The font a LineMeasurer is asked about: the canvas shorthand, with an exact
+ * width where a width keyword would stand. */
+export const measuredFont = (input: FontInput): string =>
+  isExactWidth(input.fontStretch)
+    ? composeFont(input, input.fontStretch)
+    : canvasFontShorthand(input);
+
+interface FontInput {
   fontStyle?: string;
   fontWeight?: number;
   fontStretch?: string;
   fontSizePx: number;
   fontFamily?: string;
-}): string {
-  const family = input.fontFamily ? `"${input.fontFamily}", sans-serif` : "sans-serif";
-  return [
+}
+
+const composeFont = (input: FontInput, width: string): string =>
+  [
     input.fontStyle === "italic" ? "italic" : "",
     input.fontWeight ?? 400,
-    // "normal" is the default and adds nothing; a percentage would poison it.
-    isStretchKeyword(input.fontStretch) && input.fontStretch !== "normal" ? input.fontStretch : "",
+    width,
     `${input.fontSizePx}px`,
-    family,
+    input.fontFamily ? `"${input.fontFamily}", sans-serif` : "sans-serif",
   ]
     .filter((part) => part !== "")
     .join(" ");
-}
 
 const STRETCH_KEYWORDS = new Set([
   "ultra-condensed",
@@ -110,12 +124,55 @@ const STRETCH_KEYWORDS = new Set([
 const isStretchKeyword = (v: string | undefined): v is string =>
   v !== undefined && STRETCH_KEYWORDS.has(v);
 
-/** Width in px of one line of glyphs drawn with the given canvas font
- * shorthand — letter-spacing excluded, callers add it per gap. Injectable so
- * the layout engine stays pure and unit-testable without a DOM. */
+/** Width in px of one line of glyphs drawn with the given font (measuredFont)
+ * — letter-spacing excluded, callers add it per gap. Injectable so the layout
+ * engine stays pure and unit-testable without a DOM. */
 export type LineMeasurer = (text: string, font: string) => number;
 
 let measureCtx: CanvasRenderingContext2D | null = null;
+/** The element pageWidth measures in, and the font it is set in now. */
+let probe: { span: HTMLSpanElement; font: string } | null = null;
+
+/** The width a measuredFont names, ahead of its size. */
+const NAMED_WIDTH = /^(?:italic )?[\d.]+ ([\d.]+%|[a-z]+(?:-[a-z]+)?) /;
+
+/** A line's width as the page draws it. */
+function pageWidth(text: string, font: string, width: string): number {
+  if (!probe) {
+    const span = document.createElement("span");
+    span.setAttribute("aria-hidden", "true");
+    // Unseen, out of the flow, and with nothing inherited from the page.
+    span.style.cssText =
+      "all:initial;position:fixed;top:0;left:0;visibility:hidden;white-space:pre;" +
+      "-webkit-text-size-adjust:100%;text-size-adjust:100%";
+    probe = { span, font: "" };
+  }
+  const { span } = probe;
+  if (!span.isConnected) document.documentElement.append(span);
+  if (probe.font !== font) {
+    probe.font = font;
+    span.style.font = font.replace(/ [\d.]+% /, " ");
+    span.style.fontStretch = width;
+  }
+  // A canvas measures a tab or a line break as the space a single line shows
+  // for it.
+  span.textContent = text.replace(/[\t\n\f\r]/g, " ");
+  return span.getBoundingClientRect().width;
+}
+
+/** A line's width in real glyphs. The canvas is the quick way to it, and has
+ * two blind spots: no canvas can be asked for an exact width, and WebKit's
+ * draws a face at its normal width whatever the shorthand says (it has no
+ * `fontStretch` either, which is how it is told apart). Those are measured
+ * on the page, where the text is drawn. */
+function glyphWidth(ctx: CanvasRenderingContext2D, text: string, font: string): number {
+  const width = NAMED_WIDTH.exec(font)?.[1];
+  if (width && (isExactWidth(width) || !("fontStretch" in ctx))) {
+    return pageWidth(text, font, width);
+  }
+  ctx.font = font;
+  return ctx.measureText(text).width;
+}
 
 /** The real measurer: a shared offscreen canvas context, with a memo — the
  * live preview re-measures on every keystroke, and identical (font, text)
@@ -131,8 +188,7 @@ export function createCanvasMeasurer(): LineMeasurer {
     if (hit !== undefined) return hit;
     measureCtx ??= document.createElement("canvas").getContext("2d");
     if (!measureCtx) return text.length * 0.58 * (parseFloat(font) || 16);
-    measureCtx.font = font;
-    const w = measureCtx.measureText(text).width;
+    const w = glyphWidth(measureCtx, text, font);
     if (cache.size > 4000) cache.clear();
     cache.set(key, w);
     return w;
@@ -148,7 +204,7 @@ export function lineWidth(
   measure: LineMeasurer,
 ): number {
   if (!line) return 0;
-  const font = canvasFontShorthand({ ...style, fontSizePx });
+  const font = measuredFont({ ...style, fontSizePx });
   const spacing = (style.letterSpacingPx ?? 0) * Math.max(0, line.length - 1);
   return measure(line, font) + spacing;
 }
@@ -361,7 +417,7 @@ export function fitsAtSize(
 ): boolean {
   const lineH = input.lineHeight ?? DEFAULT_LINE_HEIGHT;
   const sample = input.uppercase ? text.toUpperCase() : text;
-  const font = canvasFontShorthand({ ...input, fontSizePx: size });
+  const font = measuredFont({ ...input, fontSizePx: size });
   const perGap = input.letterSpacingPx ?? 0;
   if (!input.multiline) {
     const width = measure(sample, font) + perGap * Math.max(0, sample.length - 1);
@@ -423,10 +479,7 @@ export function fitText(input: TextFitInput, text: string): TextFit {
   measureCtx ??= document.createElement("canvas").getContext("2d");
   const ctx = measureCtx;
   const measure: LineMeasurer = ctx
-    ? (t, font) => {
-        ctx.font = font;
-        return ctx.measureText(t).width;
-      }
+    ? (t, font) => glyphWidth(ctx, t, font)
     : (t, font) => t.length * 0.58 * (parseFloat(font) || 16);
   return fitTextWith(measure, input, text);
 }

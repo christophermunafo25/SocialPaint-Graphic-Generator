@@ -3,11 +3,11 @@ import { LockIcon } from "@/app/components/icons";
 import type { BrandTypeStyle, FontRef } from "@/lib/types";
 import { GOOGLE_FONTS, loadGoogleFonts } from "@/lib/render/fonts";
 import {
-  STRETCH_ORDER,
   familyStyles,
   parseStyleKey,
   styleKey,
   toFontStyle,
+  widthPercent,
   type FontStyle,
 } from "@/lib/render/fontCatalog";
 import { ruleSentences } from "@/lib/brand/resolveStyle";
@@ -388,7 +388,7 @@ function StyleEditor({
   const ordered = [...cuts].sort(
     (a, b) =>
       a.weight - b.weight ||
-      STRETCH_ORDER.indexOf(a.stretch) - STRETCH_ORDER.indexOf(b.stretch) ||
+      widthPercent(a.stretch) - widthPercent(b.stretch) ||
       Number(a.italic) - Number(b.italic),
   );
   const weightOptions = [

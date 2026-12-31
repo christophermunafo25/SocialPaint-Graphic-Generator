@@ -117,6 +117,7 @@ import {
   renamedEntryKeys,
 } from "./fieldOps";
 import { composeFigmaBackground } from "@/lib/figma/composeLayers";
+import { matchDrawnWidths } from "@/lib/figma/drawnWidth";
 import { assembleElementFields, mergeOverlayFields, pasteOrigin } from "@/lib/figma/overlayFields";
 import { keptStacksNote, offsetImportedGroups, rekeyGroups } from "@/lib/figma/importGroups";
 import {
@@ -1848,6 +1849,7 @@ export function TemplateBuilder({
         result.frameName ?? "Pasted layer",
         current.fields,
         proposed,
+        result.tree,
       );
       setDraft((d) => {
         const landed = landOnTop(fields, d.fields);
@@ -2449,6 +2451,8 @@ export function TemplateBuilder({
     context: TemplateField[] = [],
     /** The stacks the import proposes. */
     groups?: ImportedLayoutGroup[],
+    /** The Figma layers the fields were read from. */
+    tree?: unknown,
   ): Promise<{
     fields: TemplateField[];
     issues: ImportIssue[];
@@ -2456,14 +2460,16 @@ export function TemplateBuilder({
     groups: LayoutGroup[];
   }> => {
     try {
-      const missingFonts = await verifyMissingFamilies(
-        fields,
-        brandAssets.filter((a) => a.kind === "font"),
-      );
+      const fontAssets = brandAssets.filter((a) => a.kind === "font");
+      const missingFonts = await verifyMissingFamilies(fields, fontAssets);
       const usage = fieldsFontUsage(fields, kit);
       loadGoogleFonts(usage);
       await fontUsageLoaded(usage);
-      const prepared = prepareImport(fields, {
+      const drawn = await matchDrawnWidths(fields, tree, kit, fontAssets).catch((e: unknown) => {
+        console.error("Font widths not read", e);
+        return fields;
+      });
+      const prepared = prepareImport(drawn, {
         intent,
         kit,
         // A fresh measurer: the shared one may hold widths from before
@@ -2651,6 +2657,7 @@ export function TemplateBuilder({
       result.frameName ?? "This frame",
       [],
       result.suggestedGroups,
+      result.tree,
     );
     landImport({
       backgroundUrl: result.backgroundUrl,
