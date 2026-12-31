@@ -87,7 +87,7 @@ export function LogosDetail({ brand, surface }: { brand: BrandDraft; surface?: L
         options={segments}
         selectedId={surface ?? "all"}
         onSelect={(id) => setFilter(id === "all" ? undefined : (id as LogoSurface))}
-        className="sp-bs-logos-filter"
+        className="sp-bar sp-bs-logos-filter"
       />
 
       <div className="sp-bs-assets" role="region" aria-label="Logos">
