@@ -660,6 +660,54 @@ describe("fills, strokes, and gradients", () => {
     expect(warningStrings(warnings).some((w) => w.includes("border"))).toBe(false);
   });
 
+  it("runs the stroke's path down the middle of the border, its corners with it", () => {
+    const path = (strokeWeight: number, strokeAlign: string, cornerRadius: number) => {
+      const { units } = decomposeFrame(
+        withChild({
+          strokes: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }],
+          strokeWeight,
+          strokeAlign,
+          cornerRadius,
+        }),
+        ["1:3"],
+      );
+      const u = units.find((unit) => unit.kind === "stroke")!;
+      expect(u.strokeWeight).toBe(strokeWeight);
+      expect([u.y, u.height]).toEqual([u.x, u.width - 100]);
+      return [u.x, u.width, u.cornerRadius?.tl ?? 0];
+    };
+    expect(path(1.5, "INSIDE", 12)).toEqual([100.75, 198.5, 11.25]);
+    expect(path(1.5, "CENTER", 12)).toEqual([100, 200, 12]);
+    expect(path(1.5, "OUTSIDE", 12)).toEqual([99.25, 201.5, 12.75]);
+    expect(path(1, "INSIDE", 12)).toEqual([100.5, 199, 11.5]);
+    // A square corner stays square, and a round one is never 0, which would be
+    // square: past its center it goes under.
+    expect(path(5, "OUTSIDE", 0)).toEqual([97.5, 205, 0]);
+    expect(path(24, "INSIDE", 0)[2]).toBe(0);
+    expect(path(24, "INSIDE", 8)[2]).toBe(-4);
+    expect(path(16, "INSIDE", 8)[2]).toBe(-0.001);
+  });
+
+  it("keeps the box of an outline on its own, and lays one around a fill on the fill", () => {
+    const between = {
+      absoluteBoundingBox: { x: 100.4, y: 100.6, width: 200.3, height: 100.2 },
+      strokes: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }],
+      strokeWeight: 2,
+      strokeAlign: "INSIDE",
+    };
+    const boxes = (over: Partial<LayerNode>) =>
+      decomposeFrame(withChild({ ...between, ...over }), ["1:3"]).units.map((u) => {
+        const past = u.kind === "stroke" ? u.strokeWeight! / 2 : 0;
+        const edges = [u.x - past, u.y - past, u.width + past * 2, u.height + past * 2];
+        return [u.kind, ...edges.map((v) => Math.round(v * 1000) / 1000)];
+      });
+    expect(boxes({})).toEqual([["stroke", 100.4, 100.6, 200.3, 100.2]]);
+    expect(boxes({ fills: [{ type: "SOLID", color: { r: 1, g: 1, b: 1 } }] })).toEqual([
+      ["solid", 100, 101, 200, 100],
+      ["stroke", 100, 101, 200, 100],
+    ]);
+  });
+
   it("builds radial and angular gradients as gradient units, diamond as flat + warning", () => {
     const stops = [
       { position: 0, color: { r: 1, g: 0, b: 0 } },

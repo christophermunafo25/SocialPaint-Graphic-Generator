@@ -153,18 +153,72 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
     expect(units).toEqual([]);
   });
 
+  const RULE = layer("LINE", "Rule", [320, 240, 200, 0], { strokes: [NAVY], strokeWeight: 4 });
+  const RULE_BETWEEN = { ...RULE, ...at(320, 280, 200, 0) };
+
   it("lands a line turned, as long as it is and as thick as its stroke", () => {
-    const line = layer("LINE", "Rule", [320, 240, 200, 0], { strokes: [NAVY], strokeWeight: 4 });
-    const [rule] = land(mode, [line, NOTE]).fields;
-    expect(rule).toMatchObject({ type: "shape", ...tilted(20, 445.35, 216.26, 200, 4) });
+    const [rule] = land(mode, [RULE, NOTE]).fields;
+    expect(rule).toMatchObject({ type: "shape", ...tilted(20, 446.03, 214.38, 200, 4) });
+    // Mirrored, it paints on the other side of its path.
+    const [mirrored] = land(mode, [RULE, NOTE], { Badge: 160 }, ["Badge"]).fields;
+    expect(mirrored).toMatchObject(tilted(-20, 446.03, 385.62, 200, 4));
+  });
+
+  // Figma paints a line above its path, as the line is turned or mirrored by
+  // everything around it. A level or an upright one lands with no turn.
+  it.each<[string, Record<string, number>, string[], Box]>([
+    ["a quarter", { Badge: 90 }, [], [560, 120, 4, 200]],
+    ["a quarter the other way", { Badge: -90 }, [], [436, 280, 4, 200]],
+    ["upside down", { Badge: 180 }, [], [480, 360, 200, 4]],
+    ["a quarter in two steps", { Badge: 20, Rule: 70 }, [], [445.35, 116.26, 4, 200]],
+    ["mirrored", {}, ["Badge"], [480, 236, 200, 4]],
+    ["mirrored and upside down", { Badge: 180 }, ["Badge"], [320, 360, 200, 4]],
+  ])("lands a line on the side of its path Figma paints, %s", (_name, turns, flips, box) => {
+    const [rule] = land(mode, [RULE, NOTE], turns, flips).fields;
+    const [x, y, width, height] = box;
+    expect(rule).toMatchObject({ type: "shape", x: near(x), y: near(y), width, height });
+    expect(rule.rotation).toBeUndefined();
+  });
+
+  // Left to right and then half a turn is top to bottom.
+  it.each<[string, string[], "above" | "below"]>([
+    ["level", [], "above"],
+    ["in a frame mirrored top to bottom", ["Badge"], "below"],
+    ["mirrored top to bottom with its column", ["Column"], "below"],
+    ["in a column that is mirrored back", ["Badge", "Column"], "above"],
+  ])("knows the side of its path a line in a column paints on, %s", (_name, flips, side) => {
+    const column = layer("FRAME", "Column", [320, 220, 200, 120], {
+      layoutMode: "VERTICAL",
+      itemSpacing: 20,
+      children: [words("One", 320, 220, 100), RULE_BETWEEN, words("Two", 320, 300, 100)],
+    });
+    const turns = Object.fromEntries(flips.map((id) => [id, 180]));
+    const { groups } = land(mode, [column, NOTE], turns, flips);
+    expect(groups).toHaveLength(1);
+    expect(groups![0].children).toContainEqual({ nodeId: "Rule", line: side });
+  });
+
+  it("drops the shadow of a line down the page, with a turn and without", () => {
+    const lands = (turn: number) =>
+      land(mode, [{ ...RULE, effects: [SHADOW] }, NOTE], { Badge: turn }).fields[0];
+    const upright = lands(90);
+    expect(upright).toMatchObject({ x: near(560), y: near(120), width: 4, height: 200 });
+    expect(upright.rotation).toBeUndefined();
+    expect(upright.effects).toMatchObject([{ type: "dropShadow", x: 0, y: 10 }]);
+    // The renderer turns a shadow with its element.
+    expect(lands(30)).toMatchObject({ rotation: 30, effects: [{ x: 5, y: 8.66 }] });
   });
 
   it.each(["FRAME", "GROUP"])(
     "adds up the turns of a %s in a frame and the layer in it",
     (type) => {
-      const inner = layer(type, "Inner", [300, 200, 400, 200], { children: [BOX] });
-      const { fields } = land(mode, [inner], { Badge: 20, Inner: -50, Box: 10 });
-      expect(fields).toMatchObject([tilted(-20, 393.4, 315.36, 160, 80)]);
+      const inner = layer(type, "Inner", [300, 200, 400, 200], { children: [BOX, RULE] });
+      const { fields } = land(mode, [inner], { Badge: 20, Inner: -50, Box: 10, Rule: 30 });
+      expect(fields).toMatchObject([
+        tilted(-20, 393.4, 315.36, 160, 80),
+        { x: near(300.72), y: near(284.04), width: 200, height: 4 },
+      ]);
+      expect(fields[1].rotation).toBeUndefined();
     },
   );
 
@@ -777,6 +831,25 @@ describe.each(MODES)("what a turned frame holds, %s", (_, mode) => {
       { kind: "node", name: "Dot", width: 67, height: 49 },
     ]);
     expect(units[2].rotation).toBeUndefined();
+  });
+
+  it.each<[string, string[], number, number, string]>([
+    ["turned", [], 336.65, 196.5, "tl"],
+    ["turned and mirrored", ["Badge"], 486.53, 251.06, "tr"],
+  ])("leaves an outline with no fill where Figma draws it, %s", (_name, flips, x, y, round) => {
+    const card = layer("FRAME", "Card", [320.25, 220.5, 200, 100], {
+      strokes: [NAVY],
+      strokeWeight: 3,
+      strokeAlign: "INSIDE",
+      rectangleCornerRadii: [12, 0, 0, 0],
+      children: [words("Title", 340, 230, 122)],
+    });
+    const { units } = land(mode, [card], { Badge: 20 }, flips);
+    // A piece's box runs along the middle of its line, 1.5px in.
+    expect(units).toMatchObject([
+      { kind: "stroke", rotation: 20, x: near(x), y: near(y), width: 197, height: 97 },
+    ]);
+    expect(units[0].cornerRadius).toEqual({ tl: 0, tr: 0, br: 0, bl: 0, [round]: 10.5 });
   });
 
   it("keeps a piece over the element it covers, and not over one beside it", () => {

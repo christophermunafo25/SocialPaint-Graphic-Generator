@@ -1238,7 +1238,7 @@ export function slug(name: string, taken: Set<string>): string {
 /** Canvas px kept to two decimals: Figma places layers on half pixels (a
  * 110px card centred in a 1021px frame), and rounding them shifts edges a
  * pixel off the design. */
-const px = (v: number) => Math.round(v * 100) / 100;
+export const px = (v: number) => Math.round(v * 100) / 100;
 
 interface Placement {
   x: number;
@@ -1426,6 +1426,26 @@ function polygonOf(
       ? { ...place, rotation: turn === -180 ? 180 : turn, anchor: "center" }
       : { ...place, x: px(x - box.width / 2), y: px(y - box.height / 2) },
   };
+}
+
+/** The box a LINE paints. Its own box is its path, with no height, and all of
+ * the stroke is on one side of that: above it as the layer is turned or
+ * flipped by everything around it, though Figma calls it centered.
+ *
+ * A level or an upright one lands with no turn. Turned by the renderer it would
+ * blur, because a browser puts a box on whole pixels before it turns it, and
+ * that is up to half a pixel off. */
+function lineBoxOf(node: FigmaNode, path: Placement, [, , downX, downY]: Matrix): Placement {
+  const weight = Math.max(1, px(node.strokeWeight ?? 1));
+  const { rotation, width: length } = path;
+  const x = path.x + (rotation === undefined ? length / 2 : 0) - (weight / 2) * downX;
+  const y = path.y - (weight / 2) * downY;
+  if (rotation !== undefined && rotation % 90 !== 0) {
+    return { ...path, x: px(x), y: px(y), height: weight };
+  }
+  const upright = Math.abs(downX) > Math.abs(downY);
+  const [width, height] = upright ? [weight, length] : [length, weight];
+  return { x: px(x - width / 2), y: px(y - height / 2), width, height };
 }
 
 /** A node's one visible solid stroke as shape-field stroke properties, or
@@ -1729,6 +1749,8 @@ export function walk(
   const shape = polygon?.shape ?? shapeKindOf(node);
   if (place && shape && !imageFill && effectsRepresentable(node)) {
     const strokes = (node.strokes ?? []).filter((s) => s.visible !== false);
+    const isLine = node.type === "LINE";
+    const at = isLine ? lineBoxOf(node, place, inside) : (polygon?.place ?? place);
     const base = {
       id: crypto.randomUUID(),
       label: node.name,
@@ -1736,23 +1758,19 @@ export function walk(
       static: true as const,
       // Inner shadows paint on rect shapes only.
       effects: effectsOf(node, warn, {
-        innerShadow: shape === "rect" && node.type !== "LINE",
-        turn: polygon && !isUpright(around) ? polygon.place.rotation : turn,
+        innerShadow: shape === "rect" && !isLine,
+        turn: isUpright(around) ? undefined : at.rotation,
       }),
     };
-    if (node.type === "LINE") {
-      // A LINE's box has zero height; the stroke paints it, centered.
+    if (isLine) {
       const stroke = strokes[0];
       if (stroke?.type === "SOLID" && stroke.color) {
-        const weight = Math.max(1, Math.round(node.strokeWeight ?? 1));
         out.push({
           ...base,
           fieldKey: slug(node.name, taken),
           type: "shape",
           shape: "rect",
-          ...place,
-          y: place.anchor === "center" ? place.y : place.y - Math.round(weight / 2),
-          height: weight,
+          ...at,
           colorHex: toHex(stroke.color),
           opacity: foldedOpacity(node, stroke),
         });
@@ -1767,7 +1785,6 @@ export function walk(
         strokes.length === 1 && strokes[0].type === "SOLID" && uniformStroke(node);
       if (fills.length === 1 && (!strokes.length || solidStroke) && !isRasterLeaf(node)) {
         const strokeProps = strokePropsOf(node, warn);
-        const at = polygon?.place ?? place;
         if (fill.type === "SOLID" && fill.color) {
           out.push({
             ...base,

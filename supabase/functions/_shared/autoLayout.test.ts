@@ -32,6 +32,84 @@ describe("auto layout imports as stacks (D4)", () => {
     expect(issuesOf(out)).toEqual([]);
   });
 
+  describe("a line, which Figma gives no room", () => {
+    const line = (id: string, weight: number, x: number, y: number): FigmaNode => ({
+      id,
+      name: "Rule",
+      type: "LINE",
+      strokes: [{ type: "SOLID", color: { r: 0, g: 0, b: 0, a: 1 } }],
+      strokeWeight: weight,
+      ...at(x, y, 60, 0),
+    });
+
+    const order = (frame: FigmaNode) =>
+      stacksOf(canvas([frame])).groups[0].children.map((c) => ("nodeId" in c ? c.nodeId : ""));
+
+    it("is named, with the side of its path it paints on", () => {
+      const flipped = {
+        relativeTransform: [
+          [1, 0, 0],
+          [0, -1, 0],
+        ],
+      };
+      const kids = [
+        pill("3:1", "Full Time", 123, 186, 122),
+        line("3:2", 6, 257, 134),
+        { ...line("3:3", 6, 329, 134), ...flipped },
+      ];
+      const [g] = stacksOf(canvas([row("2:1", kids, [123, 107, 266, 54])])).groups;
+      expect(g.children).toEqual([
+        { nodeId: "3:1" },
+        { nodeId: "3:2", line: "above" },
+        { nodeId: "3:3", line: "below" },
+      ]);
+    });
+
+    it("comes in the order of its path, not of what it paints", () => {
+      // From 98 to 102 is drawn the second, over the first at 99 to 100.
+      const kids = [line("3:1", 1, 40, 100), line("3:2", 4, 40, 102)];
+      const column = row("2:1", kids, [40, 100, 60, 2], {
+        layoutMode: "VERTICAL",
+        counterAxisAlignItems: "MIN",
+        itemSpacing: 2,
+      });
+      expect(order(column)).toEqual(["3:1", "3:2"]);
+    });
+
+    describe("in a column with no gap", () => {
+      const box = (id: string, top: number, height: number): FigmaNode => ({
+        id,
+        name: "Box",
+        type: "RECTANGLE",
+        fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 0, a: 1 } }],
+        ...at(40, top, 60, height),
+      });
+      const column = (kids: FigmaNode[], height: number) =>
+        row("2:1", kids, [40, 40, 60, height], {
+          layoutMode: "VERTICAL",
+          counterAxisAlignItems: "MIN",
+          itemSpacing: 0,
+        });
+
+      it("comes before what follows it, on a fraction Figma can't hold", () => {
+        const y = Math.fround(68.8); // 68.80000305, and the layer after it is read as 68.8
+        const kids = [box("3:1", 40, Math.fround(28.8)), line("3:2", 1, 40, y), box("3:3", y, 40)];
+        expect(order(column(kids, y))).toEqual(["3:1", "3:2", "3:3"]);
+      });
+
+      it("comes after what follows it once the column is flipped top to bottom", () => {
+        // A hair thick, as Figma can send a turned line's path.
+        const rule = { ...line("3:2", 1, 40, 80), ...at(40, 80, 60, 5e-6) };
+        const kids = [box("3:1", 80, 40), rule, box("3:3", 40, 40)];
+        const relativeTransform = [
+          [1, 0, 40],
+          [0, -1, 120],
+        ];
+        expect(order({ ...column(kids, 80), relativeTransform })).toEqual(["3:3", "3:2", "3:1"]);
+      });
+    });
+  });
+
   it("leaves the fields exactly as the walk made them", () => {
     const withStack = stacksOf(pillRow());
     const without = stacksOf(pillRow({ layoutMode: undefined }));

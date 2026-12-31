@@ -290,6 +290,38 @@ describe("a rect shape whose outline has a fraction of a pixel", () => {
     expect(clip!.getAttribute("d")).toBe(`M0 0H206V66H0Z${edge}`);
   });
 
+  // With nothing in it, it is painted on its own fraction of a pixel, where two
+  // browsers clip a line twice over and thin it. The path ends in two parts that
+  // paint nothing, without which Firefox thins one that a stack clips.
+  it("draws a line with no fill between two edges too, round corners and all", () => {
+    // One corner is as tall as the box, where the line could thin.
+    const cornerRadius = { tl: 60, tr: 0, br: 1, bl: 0 };
+    const drawn = (strokeAlign: TemplateField["strokeAlign"]) =>
+      drawing(rect({ colorHex: undefined, cornerRadius, strokeAlign }));
+    const edge = (room: number, past: number, asIs?: boolean) =>
+      roundedBoxPath({ x: room, y: room, width: 200, height: 60 }, cornerRadius, past, asIs);
+    const [inside, center, outside] = [drawn("inside"), drawn("center"), drawn("outside")];
+    expect(inside.line.getAttribute("d")).toBe(edge(1, 0) + edge(1, -1.5, true) + "M0 0ZM202 62Z");
+    expect(outside.line.getAttribute("d")).toBe(edge(3, 1.5) + edge(3, 0) + "M0 0ZM206 66Z");
+    for (const { line, clip } of [inside, outside]) {
+      expect(clip).toBeNull();
+      expect([line.getAttribute("fill"), line.getAttribute("fill-rule")]).toEqual([
+        LINE,
+        "evenodd",
+      ]);
+    }
+    // One down the middle was never clipped.
+    expect(center.line.getAttribute("d")).toBe(edge(2, 0));
+    expect(center.line.getAttribute("stroke-width")).toBe("1.5");
+  });
+
+  it("adds nothing to the path of a line round a fill", () => {
+    const { line } = drawing(rect({ strokeAlign: "inside" }));
+    const edge = (past: number) =>
+      roundedBoxPath({ x: 1, y: 1, width: 200, height: 60 }, { tl: 0, tr: 0, br: 0, bl: 0 }, past);
+    expect(line.getAttribute("d")).toBe(edge(0) + edge(-1.5));
+  });
+
   it("gives a square pill's fraction the same line", () => {
     const over = { strokeColor: LINE, strokeWidthPx: 1.5 };
     expect(edges(over).line.outerHTML).toBe(edges(over, rect).line.outerHTML);

@@ -23,6 +23,8 @@ import {
   GrainOverlay,
 } from "../SchemaRenderer";
 import { clipPathFor } from "@/lib/render/clip";
+import { isFineLine, isThinSide } from "@/lib/render/thinRect";
+import { movedPlace, savedBox, savedSize } from "@/lib/templates/rescale";
 import { innerShadowFrames, noiseEffects, readEffects } from "@/lib/render/effects";
 import type { FieldEffect } from "@/lib/types";
 import { ErrorBoundary, FieldCrashFallback } from "../ErrorBoundary";
@@ -178,6 +180,17 @@ const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(naviga
  * (computed from the start rect, so the cursor picks the edge back up on the
  * way out — no jump at release). */
 const MIN_SIZE = 16;
+/** How short a drag can make a side that is `px` long. One already under the
+ * minimum, a line's thickness, can go down to a pixel and never has to grow:
+ * held to the minimum, a line became a bar when its end was dragged. */
+const leastSide = (px: number): number => (px < MIN_SIZE ? Math.min(px, 1) : MIN_SIZE);
+/** How far down a drag can scale these sides together. The shortest decides,
+ * but one already under the minimum doesn't hold the others back. */
+const leastScale = (sides: number[]): number => {
+  const held = sides.filter((px) => px >= MIN_SIZE);
+  const px = held.length ? Math.min(...held) : Math.max(...sides);
+  return leastSide(px) / px;
+};
 /** Snap capture distance in screen px (converted per-frame to canvas px). */
 const SNAP_SCREEN_PX = 6;
 /** Movement below this many screen px is a click, not a drag. */
@@ -1211,9 +1224,9 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     return { v, h };
   };
 
-  /** One commit per gesture = one undo entry. Geometry rounds to whole
-   * canvas px here and only here — frames stay fractional so slow drags
-   * don't stair-step. */
+  /** One commit per gesture = one undo entry. Geometry rounds here and only
+   * here (savedBox) — frames stay fractional so slow drags don't
+   * stair-step. */
   const commitOverrides = (
     overrides: Map<string, Partial<TemplateField>>,
     extra?: Map<string, Partial<TemplateField>>,
@@ -1222,10 +1235,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
       const o = overrides.get(f.id);
       if (!o) return f;
       const merged: TemplateField = { ...f, ...o, ...extra?.get(f.id) };
-      merged.x = Math.round(merged.x);
-      merged.y = Math.round(merged.y);
-      merged.width = Math.round(merged.width);
-      merged.height = Math.round(merged.height);
+      Object.assign(merged, savedBox(f, merged));
       if (merged.rotation !== undefined) {
         const deg = Math.round(merged.rotation) % 360;
         merged.rotation = deg === 0 ? undefined : deg;
@@ -1319,6 +1329,15 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     const targets = snapTargets(new Set([...dragSet, ...memberIds]));
     let latest: Map<string, Partial<TemplateField>> | null = null;
     let latestDelta = { dx: 0, dy: 0 };
+    let snapped = { x: false, y: false };
+    /** Where the release leaves a box. A line keeps the fraction of its place
+     * (movedPlace), unless it moves alone and a guide says where it stops. */
+    const alone = !movingGroups.length && startRects.every(({ f }) => isFineLine(f));
+    const released = (f: TemplateField): Partial<TemplateField> => {
+      const at = latest!.get(f.id)!;
+      const kept = movedPlace(f, latestDelta.dx, latestDelta.dy);
+      return { x: alone && snapped.x ? at.x : kept.x, y: alone && snapped.y ? at.y : kept.y };
+    };
 
     startDrag(e.nativeEvent, containerRef.current!, {
       threshold: DRAG_THRESHOLD_PX,
@@ -1361,6 +1380,10 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
         }
         latest = overrides;
         latestDelta = { dx: ddx, dy: ddy };
+        snapped = {
+          x: guides.some((g) => g.axis === "v"),
+          y: guides.some((g) => g.axis === "h"),
+        };
         setFrame({
           kind: "move",
           overrides,
@@ -1376,7 +1399,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
         // Fields and groups commit TOGETHER — one draft write, one undo entry,
         // however mixed the selection was.
         onMoveSelectionRef.current({
-          fields: [...latest].map(([id, patch]) => ({ id, ...patch })),
+          fields: startRects.map(({ f }) => ({ id: f.id, ...released(f) })),
           groupIds: movingGroups.map((g) => g.id),
           dx: latestDelta.dx,
           dy: latestDelta.dy,
@@ -1684,7 +1707,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             }
           }
           let sc = driveX ? w1 / w0 : h1 / h0;
-          sc = Math.max(sc, MIN_SIZE / w0, MIN_SIZE / h0);
+          sc = Math.max(sc, leastScale([w0, h0]));
           w1 = w0 * sc;
           h1 = h0 * sc;
         } else {
@@ -1702,12 +1725,15 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
               guides.push({ axis: "h", pos: hit.guide });
             }
           }
-          // The box stops at the minimum while the cursor keeps going, and —
-          // because every frame recomputes from the start rect — picks back
-          // up the moment the cursor returns. No jump at release.
-          w1 = Math.max(MIN_SIZE, w1);
-          h1 = Math.max(MIN_SIZE, h1);
         }
+        // The box stops at the minimum while the cursor keeps going, and —
+        // because every frame recomputes from the start rect — picks back
+        // up the moment the cursor returns. No jump at release.
+        w1 = Math.max(leastSide(w0), w1);
+        h1 = Math.max(leastSide(h0), h1);
+        // What the save rounds off a line's length would move its middle, and
+        // with it a line that is upright or turned, so it comes off here.
+        if (isFineLine(f)) ({ width: w1, height: h1 } = savedSize(f, { width: w1, height: h1 }));
 
         // The fixed point is the center (alt) or the corner/edge opposite
         // the handle, held in world space; the new center falls out of it.
@@ -1980,8 +2006,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
   } => {
     const overrides = new Map<string, Partial<TemplateField>>();
     for (const m of set.fields) {
-      const w = m.w * sx;
-      const h = m.h * sy;
+      const w = Math.max(leastSide(m.w), m.w * sx);
+      const h = Math.max(leastSide(m.h), m.h * sy);
       const tlx = ax + (m.tlx - ax) * sx;
       const tly = ay + (m.tly - ay) * sy;
       overrides.set(m.id, { ...toAnchorSpace(m.field, tlx, tly, w, h), width: w, height: h });
@@ -2015,8 +2041,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
     if (w0 <= 0 || h0 <= 0) return;
     // The smallest member decides how far down the whole selection can go —
     // no element may collapse below the same minimum a single resize honours.
-    const minW = Math.min(...set.fields.map((m) => m.w), w0);
-    const minH = Math.min(...set.fields.map((m) => m.h), h0);
+    const leastX = leastScale([w0, ...set.fields.map((m) => m.w)]);
+    const leastY = leastScale([h0, ...set.fields.map((m) => m.h)]);
     const targets = snapTargets(new Set(set.fields.map((m) => m.id)));
     let latest: {
       overrides: Map<string, Partial<TemplateField>>;
@@ -2064,8 +2090,8 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
           sx = dirX !== 0 || dirY !== 0 ? f : 1;
           sy = sx;
         }
-        sx = Math.max(sx, MIN_SIZE / minW);
-        sy = Math.max(sy, MIN_SIZE / minH);
+        sx = Math.max(sx, leastX);
+        sy = Math.max(sy, leastY);
         // The fixed point is the centre (alt) or the corner/edge opposite the
         // handle — recomputed from the START box every frame, so nothing
         // accumulates and nothing drifts.
@@ -2473,7 +2499,14 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
               (isText &&
                 (resolveFieldStyle(f, kit).textSizing !== "shrink" ||
                   (stackChild && groupVertical)));
+            // A line is dragged by its ends alone. Its corners lie on one
+            // another, and there a wobble of the hand, or a guide, would change
+            // its thickness, which the panel sets.
+            const [thinW, thinH] = [isThinSide(f, f.width), isThinSide(f, f.height)];
+            const lineAcross = thinH && !thinW;
+            const lineDown = thinW && !thinH;
             const allowDir = (dx: number, dy: number): boolean => {
+              if ((dy !== 0 && lineAcross) || (dx !== 0 && lineDown)) return false;
               if (!isText) return true;
               if (dy !== 0 && hugsHeight) return false;
               if (dx !== 0 && plated && f.type !== "multiline") return false;
@@ -2483,7 +2516,9 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
             const handleDirs = RESIZE_DIRS.filter(
               ({ dx, dy }) =>
                 allowDir(dx, dy) &&
-                ((dx !== 0 && dy !== 0) ||
+                (lineAcross ||
+                  lineDown ||
+                  (dx !== 0 && dy !== 0) ||
                   (dy === 0
                     ? box.height * scale >= HANDLE_CROWD_PX
                     : box.width * scale >= HANDLE_CROWD_PX)),
@@ -2504,6 +2539,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                 ? cornerRadiusCss(f, scale)
                 : undefined;
             // Name chip, transform handles and size pill.
+            const size = savedSize(f, box);
             const chrome = (
               <>
                 {/* Name chip: wayfinding while the pointer is involved — hover,
@@ -2590,7 +2626,7 @@ export function FieldOverlayEditor(props: FieldOverlayEditorProps) {
                   >
                     {frame?.kind === "rotate"
                       ? `${Math.round(v.rotation ?? 0)}°`
-                      : `${Math.round(box.width)} × ${Math.round(box.height)}`}
+                      : `${size.width} × ${size.height}`}
                   </span>
                 )}
               </>

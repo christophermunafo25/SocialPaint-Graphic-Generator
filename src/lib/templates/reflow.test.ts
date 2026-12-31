@@ -84,6 +84,41 @@ describe("reflowTemplate — anchor inference", () => {
     expect(out.fields[0].letterSpacingPx).toBe(2.67);
     expect(out.fields[0].lineHeight).toBe(1.2);
   });
+
+  it("keeps the fraction of a line's thickness, on its own and in a stack", () => {
+    const line = (id: string): TemplateField =>
+      field({ id, fieldKey: id, type: "shape", shape: "rect", height: 1.5 });
+    const stack: LayoutGroup = {
+      id: "g",
+      name: "G",
+      direction: "vertical",
+      gap: 24,
+      anchor: "start",
+      align: "start",
+      x: 60,
+      y: 60,
+      crossSize: 300,
+      children: ["b"],
+    };
+    const d = draft({ fields: [line("a"), line("b")], layoutGroups: [stack] });
+    const heights = (size: typeof STORY) =>
+      reflowTemplate(d, size).draft.fields.map((f) => f.height);
+    expect(heights(STORY)).toEqual([1.5, 1.5]);
+    expect(heights({ width: 2160, height: 1920 })).toEqual([2.67, 2.67]); // u = 16/9
+  });
+
+  it("keeps such a line on the edge of its card", () => {
+    const rect = (id: string, y: number, height: number): TemplateField =>
+      field({ id, fieldKey: id, type: "shape", shape: "rect", y, height });
+    const d = draft({ fields: [rect("line", 98.5, 1.5), rect("card", 100, 200)] });
+    expect(reflowTemplate(d, STORY).draft.fields.map((f) => f.y)).toEqual([98.5, 100]);
+    // Where the card is on a fraction it is rounded, and the line goes along.
+    const off = draft({ fields: [rect("line", 98.75, 1.5), rect("card", 100.25, 200)] });
+    expect(reflowTemplate(off, STORY).draft.fields.map((f) => f.y)).toEqual([98.5, 100]);
+    // This card is in the middle of the canvas and its line at the top of it.
+    const apart = draft({ fields: [rect("line", 338.5, 1.5), rect("card", 340, 200)] });
+    expect(reflowTemplate(apart, STORY).draft.fields.map((f) => f.y)).toEqual([338.5, 682]);
+  });
 });
 
 describe("reflowTemplate — warnings", () => {

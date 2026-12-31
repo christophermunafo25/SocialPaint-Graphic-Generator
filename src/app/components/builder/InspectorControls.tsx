@@ -213,8 +213,9 @@ interface NumericFieldProps {
    * first committed value applies to all (caller's concern). */
   mixed?: boolean;
   placeholder?: string;
-  /** Decimals shown and stored — enforced on commit, not just display. */
-  precision?: number;
+  /** Decimals shown and stored — enforced on commit, not just display. A
+   * function sets them by the number, where a small one needs more. */
+  precision?: number | ((n: number) => number);
   /** Arrow/scrub increment. Shift multiplies by 10. */
   step?: number;
   min?: number;
@@ -271,15 +272,16 @@ export function NumericField({
   } | null>(null);
   const scrubRaf = useRef(0);
 
+  // toFixed enforces the precision; Number() drops the trailing zeros it
+  // pads with — "45", not "45.00", exactly as a design tool displays it.
+  const round = (n: number): number =>
+    Number(n.toFixed(typeof precision === "function" ? precision(n) : precision));
   const clamp = (n: number): number => {
     if (min !== undefined) n = Math.max(min, n);
     if (max !== undefined) n = Math.min(max, n);
-    return Number(n.toFixed(precision));
+    return round(n);
   };
-  // toFixed enforces the precision; Number() drops the trailing zeros it
-  // pads with — "45", not "45.00", exactly as a design tool displays it.
-  const format = (n: number | undefined): string =>
-    n === undefined ? "" : String(Number(n.toFixed(precision)));
+  const format = (n: number | undefined): string => (n === undefined ? "" : String(round(n)));
 
   const shown = draft ?? (mixed ? "" : format(value));
 

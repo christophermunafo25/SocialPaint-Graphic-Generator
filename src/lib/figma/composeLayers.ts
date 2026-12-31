@@ -43,23 +43,47 @@ async function loadBitmap(url: string): Promise<LayerImage | null> {
   }
 }
 
-/** Trace the unit's box as a path, rounded when the unit carries corners.
- * roundRect is in every target browser; the rect fallback keeps ancient
- * engines drawing something rather than throwing. */
-function boxPath(ctx: CanvasRenderingContext2D, u: FigmaLayerUnit): void {
-  ctx.beginPath();
-  const x = u.x * SCALE;
-  const y = u.y * SCALE;
-  const w = u.width * SCALE;
-  const h = u.height * SCALE;
+/** Add the unit's box to the path, its edges `out` px further out, rounded
+ * when the unit carries corners. roundRect is in every target browser; the
+ * rect fallback keeps ancient engines drawing something rather than throwing. */
+function addBox(ctx: CanvasRenderingContext2D, u: FigmaLayerUnit, out = 0): void {
+  const x = (u.x - out) * SCALE;
+  const y = (u.y - out) * SCALE;
+  const w = (u.width + out * 2) * SCALE;
+  const h = (u.height + out * 2) * SCALE;
   const cr = u.cornerRadius;
   if (cr && typeof ctx.roundRect === "function") {
     const cap = Math.min(w, h) / 2;
-    const r = (v: number) => Math.max(0, Math.min(cap, v * SCALE));
+    const r = (v: number) => Math.max(0, Math.min(cap, v && (v + out) * SCALE));
     ctx.roundRect(x, y, w, h, [r(cr.tl), r(cr.tr), r(cr.br), r(cr.bl)]);
   } else {
     ctx.rect(x, y, w, h);
   }
+}
+
+/** Trace the unit's box as a path. */
+function boxPath(ctx: CanvasRenderingContext2D, u: FigmaLayerUnit): void {
+  ctx.beginPath();
+  addBox(ctx, u);
+}
+
+/** Paint an outline along the unit's box. A canvas rounds a line's outer
+ * corner by half its thickness at the least, so one with a corner less round
+ * than that is the ring between its two edges. */
+function drawOutline(ctx: CanvasRenderingContext2D, u: FigmaLayerUnit): void {
+  const weight = u.strokeWeight!;
+  if (Object.values(u.cornerRadius ?? {}).some((v) => v < 0)) {
+    ctx.fillStyle = u.color!;
+    ctx.beginPath();
+    addBox(ctx, u, weight / 2);
+    if (Math.min(u.width, u.height) > weight) addBox(ctx, u, -weight / 2);
+    ctx.fill("evenodd");
+    return;
+  }
+  ctx.strokeStyle = u.color!;
+  ctx.lineWidth = weight * SCALE;
+  boxPath(ctx, u);
+  ctx.stroke();
 }
 
 /** Run `draw` inside the unit's clip rect and rotation (about the unit's
@@ -219,12 +243,7 @@ export async function composeFigmaBackground(result: LayerRenderResult): Promise
         ctx.fill();
       });
     } else if (unit.kind === "stroke" && unit.color && unit.strokeWeight) {
-      withUnitTransform(ctx, unit, () => {
-        ctx.strokeStyle = unit.color!;
-        ctx.lineWidth = unit.strokeWeight! * SCALE;
-        boxPath(ctx, unit);
-        ctx.stroke();
-      });
+      withUnitTransform(ctx, unit, () => drawOutline(ctx, unit));
     } else if (unit.kind === "gradient") {
       withUnitTransform(ctx, unit, () => drawGradient(ctx, unit));
     } else if ((unit.kind === "node" || unit.kind === "imageFill") && unit.url) {

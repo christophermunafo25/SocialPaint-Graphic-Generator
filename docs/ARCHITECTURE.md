@@ -815,7 +815,10 @@ from `prepareImport`): Figma's numbers first, then the same settings fitted
 to the painted extents (`src/lib/figma/fitStack.ts`), then a plain stack
 around them, kept only when nothing moves past `STACK_ASK_PX`
 (`src/lib/templates/stackShift.ts`, the check Shift A asks with); otherwise
-the layers keep their fixed positions and an info line says so. Auto width
+the layers keep their fixed positions and an info line says so. A LINE takes
+no room in Figma's auto layout and its own thickness in ours, so the lines are
+read where they paint and with their path in the middle of them, and what
+moves the other layers least is kept. Auto width
 and auto height text in a kept stack lands Free (D3), and the stack's pills
 and Free lines get limits measured together in it, with the stacks around it
 in place, capped at each layer's `max`. Here a limit can come down as well,

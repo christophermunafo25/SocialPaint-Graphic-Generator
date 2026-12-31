@@ -10,6 +10,10 @@ import { widthPercent } from "../render/fontCatalog";
 import type { FontUsage } from "../render/fonts";
 import { matchDrawnWidths, type WidthTools } from "./drawnWidth";
 
+// These break and measure a lot of text, and on a busy computer one of them has
+// outrun Vitest's own 5 seconds.
+vi.setConfig({ testTimeout: 60_000 });
+
 const FONT = "Bricolage Grotesque";
 const LINE_HEIGHT = 1.2;
 

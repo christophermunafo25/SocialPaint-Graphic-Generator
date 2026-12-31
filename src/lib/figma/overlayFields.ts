@@ -80,6 +80,9 @@ const unitGradient = (u: FigmaLayerUnit): TextGradient => {
   return moved || { angle: gradientAngle(u.handles, u.width, u.height), stops };
 };
 
+/** Canvas px kept to two decimals, as the import keeps them. */
+const px = (v: number) => Math.round(v * 100) / 100;
+
 /** One unit as a static field at the unit's own (frame-relative) geometry:
  * node renders and image fills become fixed images, solid and gradient
  * fills become fixed rects. Null when the unit has nothing paintable. */
@@ -132,20 +135,18 @@ function unitField(u: FigmaLayerUnit, label: string): TemplateField | null {
     // it (outer radius = path radius + half the weight). No fill: a
     // stroke-only shape renders transparent inside the outline.
     const { hex, alpha } = parseRgba(u.color);
-    const w = Math.max(1, Math.round(u.strokeWeight));
-    const grow = Math.round(w / 2);
+    const half = u.strokeWeight / 2;
     const r = u.cornerRadius;
+    const outer = (v: number) => (v ? px(v + half) : 0);
     return {
       ...base,
-      x: u.x - grow,
-      y: u.y - grow,
-      width: u.width + grow * 2,
-      height: u.height + grow * 2,
-      cornerRadius: r
-        ? { tl: r.tl + grow, tr: r.tr + grow, br: r.br + grow, bl: r.bl + grow }
-        : undefined,
+      x: px(u.x - half),
+      y: px(u.y - half),
+      width: px(u.width + half * 2),
+      height: px(u.height + half * 2),
+      cornerRadius: r && { tl: outer(r.tl), tr: outer(r.tr), br: outer(r.br), bl: outer(r.bl) },
       strokeColor: hex,
-      strokeWidthPx: w,
+      strokeWidthPx: Math.max(1, px(u.strokeWeight)),
       opacity: alpha < 1 ? Math.round(alpha * 100) : undefined,
     };
   }
