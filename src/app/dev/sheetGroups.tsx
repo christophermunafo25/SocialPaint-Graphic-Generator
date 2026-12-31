@@ -71,6 +71,7 @@ import {
   Select,
   SendButton,
   SettingsCard,
+  Skeleton,
   SettingsRailItem,
   Stat,
   Stepper,
@@ -92,6 +93,7 @@ import {
   type ButtonKind,
   type ButtonSize,
 } from "@/app/components/primitives";
+import { UiContextProvider } from "@/app/components/primitives/UiContext";
 
 export interface SheetGroup {
   title: string;
@@ -108,6 +110,10 @@ export const SHEET_GROUPS: SheetGroup[] = [
   {
     title: "Focus",
     render: () => <FocusGroup />,
+  },
+  {
+    title: "Shapes",
+    render: () => <ShapesGroup />,
   },
   {
     title: "Buttons",
@@ -254,6 +260,117 @@ function OnboardingGroup() {
             brand: { colors: ["#0F4C5C", "#2EC4B6", "#FFBF69", "#F7F4EC"], font: "Manrope" },
           }}
         />
+      </div>
+    </>
+  );
+}
+
+/** Corners by context (J74): the same parts with the app's values and, under
+ * data-context="editor", with the template editor's. Under them a filter
+ * row, where every control has one height (J75), and the skeletons a field,
+ * a button and a line of text wait behind. */
+function ShapesGroup() {
+  const [query, setQuery] = React.useState("");
+  const [look, setLook] = React.useState("moss");
+  const [platform, setPlatform] = React.useState("instagram");
+  const [count, setCount] = React.useState(2);
+  const platforms = [
+    { id: "instagram", label: "Instagram" },
+    { id: "linkedin", label: "LinkedIn" },
+  ];
+  return (
+    <>
+      <div className="dev-ui-sheet__panel">
+        {(["app", "editor"] as const).map((context) => (
+          <UiContextProvider key={context} value={context}>
+            <div
+              className="dev-ui-w-288 dev-ui-sheet__stack"
+              data-context={context === "editor" ? "editor" : undefined}
+            >
+              <span className="t-label-m">{context === "editor" ? "Editor" : "App"}</span>
+              <div className="dev-ui-sheet__line">
+                <Button>Button</Button>
+                <Button kind="neutral" size="sm">
+                  Button
+                </Button>
+                <IconButton icon={PlusIcon} label="Add" />
+                <IconButton variant="ghost" size="sm" icon={MoreIcon} label="More actions" />
+              </div>
+              <Input aria-label="Headline" placeholder="Creative Director" />
+              <Select ariaLabel="Variation" value={look} options={LOOKS} onSelect={setLook} />
+              <Search
+                label="Search templates"
+                placeholder="Search templates"
+                value={query}
+                onChange={setQuery}
+              />
+              <Stepper
+                label="Variations"
+                kind="outlined"
+                value={count}
+                min={1}
+                max={3}
+                onChange={setCount}
+              />
+              <TextArea
+                aria-label="Description"
+                placeholder="What the role is and who it is for."
+              />
+              <Upload placeholder="Add a photo" />
+              <SegmentedControl
+                aria-label="Platform"
+                options={platforms}
+                selectedId={platform}
+                onSelect={setPlatform}
+              />
+              <div className="dev-ui-sheet__line">
+                <Chip>Logos</Chip>
+                <PlatformChip platform="instagram">Instagram</PlatformChip>
+              </div>
+              <NavItem icon={GenerateIcon} selected>
+                Generate
+              </NavItem>
+              <MenuPanel>
+                <MenuLabelStatic>Template</MenuLabelStatic>
+                <MenuItemStatic icon={PenIcon} data-demo-state="hover">
+                  Rename
+                </MenuItemStatic>
+                <MenuItemStatic icon={TrashIcon}>Delete</MenuItemStatic>
+              </MenuPanel>
+              <Toast message="Link copied" />
+            </div>
+          </UiContextProvider>
+        ))}
+      </div>
+      <div className="sp-bar dev-ui-sheet__line">
+        <PlatformChip platform="instagram" selected>
+          Instagram
+        </PlatformChip>
+        <Chip>Drafts</Chip>
+        <Select hug ariaLabel="Variation" value={look} options={LOOKS} onSelect={setLook} />
+        <SegmentedControl
+          aria-label="Platform"
+          options={platforms}
+          selectedId={platform}
+          onSelect={setPlatform}
+        />
+        <Button kind="neutral">Export CSV</Button>
+        <SearchField
+          open
+          size="md"
+          onOpenChange={() => {}}
+          value={query}
+          onChange={setQuery}
+          onClear={() => setQuery("")}
+          label="Search templates"
+          placeholder="Search templates"
+          focusOnOpen={false}
+        />
+      </div>
+      <div className="dev-ui-sheet__line">
+        <Skeleton width={200} height={40} radius="pill" />
+        <Skeleton width={96} height={40} radius="control" />
+        <Skeleton width={200} />
       </div>
     </>
   );

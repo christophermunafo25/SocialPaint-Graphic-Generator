@@ -54,6 +54,7 @@ Start from the role, never from the color you see.
 | The 8px label above a rail control | `text/field-label` |
 | An icon | `icon/default`, `icon/active` when its control is hovered, pressed, focused or selected, `icon/disabled` |
 | A divider | `border/subtle` (`menu/border` inside menus) |
+| A corner | By what the part holds: one line, or an icon alone, `radius/pill`; several lines or a file `radius/area`; a menu `radius/menu`; a text button, nav row or Toast `radius/control`; a card or dialog `radius/card` (`foundations.md` section 4) |
 | An error or warning | `feedback/error*` or `feedback/warning*` with an icon and words |
 | A badge that names a state | The Badge tone: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other |
 | A chart bar or trend line | `accent/green` for the hovered or only series and `tint/green` for the rest, then `accent/blue`, `accent/purple`, `accent/pink`, `accent/warm` for further series |

@@ -136,39 +136,42 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Rail section | `space/12` top and bottom, `space/16` at the sides, rows `space/12` apart |
 | Controls in a row; icon to label | `space/8` |
 | Sidebar | `space/12` padding, `space/24` between groups, `space/16` inside the nav, rows `space/2` apart |
-| Menu | `space/4` padding, items `space/2` apart, `space/8` inside an item |
+| Menu | `space/6` padding, rows `space/2` apart, text `space/16` in from the menu's edge and `space/8` after its icon. In the editor `space/4` padding, and text `space/12` in |
 | Empty state | `space/32` top and bottom, `space/24` sides, `space/12` between parts |
 | Generate home | `space/96` above the question, `space/32` between blocks |
 
 ## 4. Radius
 
-Corners are crisp and follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
+Outside the template editor a corner says what the part holds (J74): one line is a pill, an icon a circle, and several lines or an upload a box at 20. A text button keeps a corner of its own, 10, so it never reads as a field or a chip. The editor keeps its crisp 7 and 9. Everywhere, corners follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
 
 | Token | Value | Use |
 |---|---|---|
-| `radius/xs` | 7 | 24 icon buttons, checkboxes, Kbd, tags in rails, skeleton lines, Tooltips |
+| `radius/xs` | 7 | Checkboxes, Kbd, tags in rails, skeleton lines, Tooltips |
 | `radius/tag` | 999 (`radius/full`) | Tags |
-| `radius/sm` | 7 | Nav items, menu rows, segmented tracks; the editor's Compact fields and 30 icon buttons |
-| `radius/chip` | 7 (`radius/sm`) | Chips and option tiles |
-| `radius/md` | 7 | Wells, thumbnails and tiles inside a card, alerts, Toasts, the selection toolbar |
+| `radius/sm` | 7 | Swatches, logos and small tiles; in the editor, its Compact fields and its layer and form rows |
+| `radius/chip` | 7 (`radius/sm`) | The Progress segments |
+| `radius/md` | 7 | Wells, thumbnails and tiles inside a card; the editor's selection toolbar |
 | `radius/tile` | 7 (`radius/md`) | Icon tiles inside option tiles and rows |
-| `radius/lg` | 9 | Frames inset inside a card (a result stage, a skeleton body), segmented tracks; in the editor, cards, panels and pop-ups through `radius/card` |
-| `radius/xl` | 12 | Touch rows inside a 16 phone group, the chat bubble |
+| `radius/lg` | 9 | Alerts, option tiles, and frames inset inside a card; in the editor, menu rows, and cards, panels and pop-ups through `radius/card` |
+| `radius/xl` | 12 | The preview inside a card (the card's 20 less its 8 of padding), Touch rows, the chat bubble; in the editor, menus through `radius/menu` |
 | `radius/composer` | 12 | The Generate and New template composers |
 | `radius/glass` | 20 | Floating glass bars: the Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
-| `radius/control` | 9 (7 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
+| `radius/control` | 10 (7 in the editor) | Buttons at every size, nav rows, the account dropdown, menu rows and Toasts (J74) |
+| `radius/pill` | 999 (7 in the editor) | What holds one line: Input, Select, Search field, the outlined Stepper, segments and chips. Icon buttons too, which makes them circles. A segmented track is this plus its `space/2` of padding (J74) |
+| `radius/area` | 20 (7 in the editor) | What holds several lines or a file: Text area, the Caption box, the Upload field. The tile or photo in an Upload field is this less its `space/8` of padding, 12 (J74) |
+| `radius/menu` | 16 (12 in the editor) | Menus, open Selects and the Add a detail popover, `space/6` around rows at `radius/control` (J74) |
 | `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
 
-`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 7 and its panels and pop-ups at 9. The dialogs it opens sit above it and round like every dialog, 20 with controls at 9 (J51). In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
+`radius/control`, `radius/pill`, `radius/area`, `radius/menu` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields, buttons and chips stay at 7, its menus at 12 around rows at 9, and its panels and pop-ups at 9. The dialogs it opens sit above it and round like every other dialog (J51). In code the editor's root carries `data-context="editor"`. A menu or a pop-up leaves that root for the page body, so it carries the attribute itself (`useUiContextAttr`), and a Modal sets the context back to the app. `/dev/ui` draws the two side by side under Shapes.
 
 ## 5. Borders and elevation
 
 **Meaning.** Surfaces are flat and separated by hairlines. Only things that float cast a shadow.
 
 - Hairlines are `stroke/hairline` (1): `border/raised` around cards, thumbnails and panels, `border/subtle` for dividers, `border/strong` around Secondary buttons and chips.
-- Focus is a `focus/ring` of `stroke/focus` (2), `focus/offset` (2) outside the control, on every interactive element. Fields show a 1px `focus/ring` edge inside instead, since they have no border at rest.
+- Focus is a `focus/ring` of `stroke/focus` (2), `focus/offset` (2) outside the control, on every interactive element, so it reaches 4 out (J84). A scroller, or a row that clips, keeps 4 of room inside its edge for it, and a row that scrolls sideways brings in the control the keyboard lands on (`revealFocused`). Fields show a 1px `focus/ring` edge inside instead, since they have no border at rest.
 - Effect styles, and nothing else casts a shadow:
 
 | Style | Layers | Use |
@@ -225,7 +228,7 @@ Three densities, never mixed in one surface (D28, J29).
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
 | Touch | `size/touch` 44, `space/control-y-touch` 14 around the content line, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 
-Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), Button L on phones hugs to 44 like the Touch fields (J55), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
+Other sizes: `size/control-bar` 36, 44 on touch (every control in a filter row, through `.sp-bar`, J75), `size/control-md` 32 (nav rows, menu rows, icon buttons), `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips outside a filter row, the editor's menu rows), Button L on phones hugs to 44 like the Touch fields (J55), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
 
 ## 8. Motion
 
