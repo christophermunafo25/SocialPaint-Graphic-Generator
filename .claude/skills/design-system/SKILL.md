@@ -31,7 +31,7 @@ Read values from Figma through the MCP server (`get_design_context`, `get_variab
 - Type-in fields are filled (`field/fill`) with no border, lighter than the surface in Dark. Selects are outlined and keep only the border in Dark.
 - Menus, pop-ups, sheets and dialogs are solid `surface/raised` under `Elevation/Overlay` with a `border/raised` edge (D45); only the floating bars are glass. Tooltips and Toasts stay dark (J40).
 - Cards are flat and lead with their thumbnail: the preview carries the `border/raised` hairline at `radius/lg`. Shadows only on what floats, through the `--elevation-*` styles.
-- Inter only, through the `.t-*` classes: titles Semi Bold, body 13. Tracking by size, -2% at the smallest, never 0%.
+- Inter Tight through the `.t-*` classes, and Buvera in Label/Eyebrow alone (D56): titles SemiBold from 28 up and Medium below, body 13 Regular. Letter spacing comes with the style.
 - Text never clips: no `overflow: hidden`, fixed height or line clamp that cuts a glyph; truncation keeps its full text in a Tooltip.
 - Solar icons from `@/app/components/icons`. No Lucide, sparkles or emoji.
 - Spacing from `foundations.md` section 3, every value a `space/*` token. No hex in TSX.

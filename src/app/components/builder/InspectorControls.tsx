@@ -13,8 +13,8 @@ import { parseHexInput } from "./inspectorValues";
 /** The fill picker's own labels (FillPicker), its radial Center and Size
  * included, on text/secondary. Every label in the inspector is the library's
  * rail row label (Compact/Row label) under Compact/Section headings, a
- * switch's name and the canvas gradient's Center and Size included. Label/XS
- * is uppercase since 2026-12-14 and stays for badges and group labels. */
+ * switch's name and the canvas gradient's Center and Size included. Badges
+ * take Label/XS caps and group labels Label/Eyebrow (J85). */
 export const inspectorLabelStyle: React.CSSProperties = {
   font: "var(--type-compact-row-label)",
   letterSpacing: "var(--type-compact-row-label-tracking)",

@@ -68,37 +68,41 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 ## 2. Typography
 
-**Meaning.** One family, Inter, in Regular, Medium and Semi Bold. Hierarchy comes from weight before size: titles are Semi Bold and small, body text is 13. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
+**Meaning.** Two families (D56). Inter Tight sets everything you read or press, in Regular, Medium and SemiBold. Buvera Regular, in capitals, sets the labels that name a group or give a count. Titles of 28 and up are SemiBold, smaller titles and controls are Medium, and body text is 13 Regular. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
 
 | Style | Size / line | Weight | Tracking | Use | Class |
 |---|---|---|---|---|---|
-| Title/Display | 32 / 38 | Semi Bold | -3.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
-| Title/Metric | 32 / 38 | Semi Bold | -3.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
-| Title/Page | 28 / 34 | Semi Bold | -3.3% | The page title in Page header, Manager header and the phone header on a tab root (28 since D42) | `.t-title-page` |
-| Title/Section | 18 / 24 | Semi Bold | -2.7% | A section title inside a long page | `.t-title-section` |
-| Title/Group | 16 / 22 | Semi Bold | -2.5% | Group titles; Section heading on long pages | `.t-title-group` |
-| Title/Card | 14 / 20 | Semi Bold | -2.3% | Card, Settings card and dialog titles; titles track by size (J57) | `.t-title-card` |
-| Label/L | 14 / 20 | Semi Bold | -2.3% | Section heading titles and emphasized row labels | `.t-label-l` |
-| Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: a Modal body, composer text | `.t-body-l` |
-| Body/M | 13 / 20 | Regular | -2.2% | Default body text, field values, menu items | `.t-body-m` |
-| Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
-| Label/M | 14 / 18 | Medium | -2.3% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
-| Label/S | 12 / 16 | Medium | -2.1% | Field labels in Default density, small buttons | `.t-label-s` |
-| Label/XS | 11 / 14 | Medium, uppercase | 0% | Badges, tags, counts, nav and menu group labels, table headers, eyebrows, avatar initials (J58) | `.t-label-xs` |
-| Caption/M | 11 / 16 | Regular | -2% | Captions, comparison text, keyboard hints | `.t-caption-m` |
-| Caption/S | 11 / 14 | Regular | -2% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
-| Compact/Section | 11 / 16 | Semi Bold | -2% | Rail section titles. Rails only | `.t-compact-section` |
-| Compact/Row label | 11 / 16 | Regular | -2% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
-| Compact/Field label | 8 / 12 | Medium | -2% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
-| Compact/Value | 11 / 16 | Regular | -2% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
-| Compact/Value strong | 11 / 16 | Medium | -2% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
+| Title/Display | 32 / 37 | SemiBold | -1.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
+| Title/Metric | 32 / 37 | SemiBold | -1.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
+| Title/Page | 28 / 32 | SemiBold | -1% | The page title in Page header, Manager header and the phone header on a tab root (28 since D42) | `.t-title-page` |
+| Title/Section | 18 / 22 | Medium | -0.25% | A section title inside a long page | `.t-title-section` |
+| Title/Group | 16 / 20 | Medium | -0.25% | Group titles; Section heading on long pages | `.t-title-group` |
+| Title/Card | 14 / 18 | Medium | 0 | Card, Settings card and dialog titles | `.t-title-card` |
+| Label/L | 14 / 18 | Medium | 0 | Section heading titles and emphasized row labels | `.t-label-l` |
+| Body/L | 14 / 21 | Regular | 0 | Lead paragraphs: a Modal body, composer text | `.t-body-l` |
+| Body/M | 13 / 20 | Regular | 0 | Default body text, field values, menu items | `.t-body-m` |
+| Body/S | 12 / 18 | Regular | 0 | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
+| Label/M | 14 / 18 | Medium | 0 | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
+| Label/S | 12 / 16 | Medium | 0 | Field labels in Default density, small buttons | `.t-label-s` |
+| Label/XS | 11 / 14 | Medium | +1% | Small labels in sentence case. Nothing in the app reads it today | `.t-label-xs` |
+| Label/XS caps | 11 / 14 | Medium, uppercase | +1% | Labels that state something: badges, tags, delta pills, avatar initials (J85) | `.t-label-xs-caps` |
+| Label/Eyebrow | 11 / 13 | Buvera Regular, uppercase | +9% | Labels that name a group or give a count: nav and menu group labels, table headers, eyebrows, chip counts (J85) | `.t-label-eyebrow` |
+| Caption/M | 11 / 16 | Regular | +1% | Captions, comparison text, keyboard hints | `.t-caption-m` |
+| Caption/S | 11 / 14 | Regular | +1% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
+| Compact/Section | 11 / 16 | Medium | +1% | Rail section titles. Rails only | `.t-compact-section` |
+| Compact/Row label | 11 / 16 | Regular | +1% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
+| Compact/Field label | 8 / 12 | Medium | +1% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
+| Compact/Value | 11 / 16 | Regular | +1% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
+| Compact/Value strong | 11 / 16 | Medium | +1% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
+| Touch/Value | 16 / 24 | Regular | -0.25% | Values in Touch fields, Selects and text areas (section 12) | `.t-touch-value` |
 
 **Rules**
 
-- Tracking is set by size and is never a flat 0% (D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20. Every Title style is -4% whatever its size (D41). A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
+- Letter spacing goes by size (D56): +1% at 8 and 11, 0 from 12 to 14, -0.25% at 16 and 18, -1% at 28 and -1.5% at 32. Label/Eyebrow is the one exception, at +9%. A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
+- Buvera is a commercial font and this repo is public, so its file is not in it. Until it goes in, Label/Eyebrow draws in Inter Tight capitals (`src/styles/socialpaint.css`).
 - Body text is 13 (Body/M) and rail field labels are 8 (Compact/Field label); CJ kept both on 2026-12-11 (D22). Outside the rails nothing is smaller than 11.
 - Numbers that line up or change (metrics, counts in tables, the Stepper) use tabular figures.
-- Text is sentence case everywhere, including labels, badges and table headers.
+- Copy is sentence case everywhere, including labels, badges and table headers. Label/XS caps and Label/Eyebrow draw it in capitals.
 - Compact styles are for the editor rails only (Inspector, Layers panel, Form panel, Pop-ups). A page never uses them.
 - Template artwork, font specimens and brand previews use the tenant's fonts and are content, never a text style.
 

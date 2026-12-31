@@ -72,7 +72,7 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 | `design/tokens/library/export.js` | Plain Plugin API code that reads the library file and returns one section of `library.tokens.json` | By hand, rarely |
 | `src/styles/tokens.css` | What the app loads today, from the Studio export. Phase L1 regenerates it from the library JSON | `npm run tokens` |
 
-`font/sans` holds the public family name, Inter. The generators write the private stack `"Inter Platform"` that the chrome registers its self-hosted Inter under (J14), so template content that names Inter still loads its own copy.
+`font/sans` and `font/label` hold the public family names, Inter Tight and Buvera. The generators write private stacks in their place: `"Inter Tight Platform"`, the name the chrome registers its self-hosted Inter Tight under, and `"Buvera Platform"` in front of it for labels (D56). Template content that names Inter Tight still loads its own copy. Buvera's file is not in the repo while the repo is public, so its labels draw in Inter Tight.
 
 ## 5. How a token changes
 
@@ -82,7 +82,7 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 4. `npm run ds:tokens:check` (and `tokens:check` after L1, both in `npm run verify`) keeps the outputs in step with the JSON.
 5. The pull request lists every token added, changed or removed, its old and new values in both modes, and what reads it (`grep` the CSS name in `src`).
 
-Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 73 primitives, 116 colors, 68 scale values, 4 context values, 21 text styles and 8 effect styles on 2026-12-13. A different count is a change to list, not a failure to hide.
+Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 73 primitives, 116 colors, 69 scale values, 4 context values, 23 text styles and 7 effect styles on 2026-12-31. A different count is a change to list, not a failure to hide.
 
 ## 6. What the library changes in code (Phase L1)
 
@@ -163,6 +163,28 @@ Phase L1 changes these names in one pull request so `npm run verify` stays green
 | `Elevation/Card`, `shadow/card` | Added again | Cards carry the glass edge and highlights with a slight 1 2 6 shadow on a solid fill and drop their border (J49), which ends D12 |
 | `Elevation/Card hover`, `shadow/card-hover` | Added; `border/card-hover` no longer drawn | A linked card lifts on hover instead of gaining a hairline (J54) |
 | The six Title styles, `type/size/28` | Titles to -4% (D41); Title/Page to 28/34 on the new `type/size/28` (D42) | CJ, 2026-12-13, resolving the library against main |
+
+### 2026-12-31 · the portfolio's type (D56)
+
+Sizes and colors did not change. Every value is the same in Light and Dark.
+
+| Token | Change | Reason |
+|---|---|---|
+| `font/sans` | Inter to Inter Tight | CJ's portfolio is set in it |
+| `font/label` | Added, Buvera | Label/Eyebrow's family |
+| Title/Display, Title/Metric | 32/38 Semi Bold -3.5% to 32/37 SemiBold -1.5% | SemiBold is for 28 and up |
+| Title/Page | 28/34 Semi Bold -3.3% to 28/32 SemiBold -1% | The same |
+| Title/Section | 18/24 Semi Bold -2.7% to 18/22 Medium -0.25% | Smaller titles are Medium |
+| Title/Group | 16/22 Semi Bold -2.5% to 16/20 Medium -0.25% | The same |
+| Title/Card, Label/L | 14/20 Semi Bold -2.3% to 14/18 Medium 0 | The same |
+| Body/L | 14/22 -2.3% to 14/21 0 | Letter spacing goes by size |
+| Body/M, Body/S, Label/M, Label/S | -2.2, -2.1, -2.3 and -2.1% to 0 | The same |
+| Caption/M, Caption/S, Compact/Row label, Compact/Field label, Compact/Value, Compact/Value strong | -2% to +1% | The same |
+| Compact/Section | Semi Bold -2% to Medium +1% | The same |
+| Touch/Value | 16/22 -2.5% to 16/24 -0.25% | The same |
+| Label/XS | Uppercase at 0% to sentence case at +1% | The library file had already split it in two; the export follows |
+| Label/XS caps | Added to the export: 11/14 Medium +1%, uppercase | Labels that state something (J85) |
+| Label/Eyebrow | Added: Buvera Regular 11/13 +9%, uppercase | Labels that name a group or give a count (J85) |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.
 
