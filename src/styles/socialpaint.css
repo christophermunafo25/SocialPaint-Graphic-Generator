@@ -162,8 +162,9 @@ optgroup {
 }
 
 /* Focus: a 2 px ring, 2 px outside the element, on every interactive
-   control in both modes, text fields included. A scroller that brings a
-   control into view brings its ring too, since it would clip it. */
+   control in both modes. Text fields show a 1 px edge inside instead
+   (primitives.css). A scroller that brings a control into view brings its
+   ring too, since it would clip it. */
 :focus-visible {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
