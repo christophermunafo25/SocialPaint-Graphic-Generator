@@ -1143,9 +1143,20 @@
   margin: calc(var(--space-8) - var(--space-20)) 0 0;
   color: var(--text-secondary);
 }
+/* Below 1024 the fill page scrolls as one document, so its fields (and its
+   loading panel's) don't scroll on their own. Generate's editor is a fixed
+   sheet there, with no page behind it to scroll, so its fields still do. */
 @media (max-width: 1023.98px) {
-  .sp-details__fields {
+  .sp-fill .sp-details__fields {
     overflow: visible;
+  }
+}
+/* The sheet's height is set, so its fields start from nothing and the stage
+   keeps its 290. A short phone would leave them no room at all, so there
+   they start from their own height and the stage gives up its share. */
+@media (max-width: 1023.98px) and (max-height: 760px) {
+  .sp-tchat-details[data-presentation="sheet"] .sp-details__fields {
+    flex-basis: auto;
   }
 }
 
