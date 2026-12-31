@@ -45,7 +45,7 @@ Images and fonts are referenced by root-relative URLs (`/test/fidelity/fixtures/
 
 - figma: `node scripts/fidelity/goldens.mjs fetch <name>` (needs `FIGMA_TOKEN`). `goldens.mjs asset <name> <nodeId> <file.png>` exports another node of the same file beside the fixture.
 - starter: `node scripts/fidelity/fidelity.mjs bless <name>`.
-- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). `turned-card-import` has no frame in Figma: its golden is drawn from the numbers in its made-up tree (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
+- import: none of its own when a figma fixture draws the same frame, which `goldenFrom` names. Otherwise the golden is Figma's: `portrait-plate-import`'s is the export of its frame, and `joined-line-import`'s and `auto-layout-person-reflow-import`'s are made from a render (below). `turned-card-import` and `lines-and-outlines-import` have no frame in Figma: their goldens are drawn from their made-up trees, the first from its numbers and the second by the rules Figma draws by (below). A replay that lacks a render or fill fails and names each one; fetch them with `goldens.mjs asset <name> <nodeId> <file.png>` and `goldens.mjs fill <name> <imageRef> <file>`, and list them under `assets`.
 
 Only CJ approves a new golden or baseline.
 
@@ -79,7 +79,7 @@ Its golden is `golden.svg` as Chromium draws it. That file is not our render: it
 
 What the render still differs by is under a pixel. A box lands on whole pixels before it is turned: the browser rounds an element's, and the import rounds a painted one's. So a layer sits up to 0.6px from the golden, and its words, which each engine rounds again, up to 0.9px. The card's box falls on whole pixels, and the card sits where the golden has it.
 
-Changed and blurred share against the golden, measured on 2026-12-30. Stars got Figma's exact points later that day, which moved the first row by 0.01 at most:
+Changed and blurred share against the golden, measured on 2026-12-30. The star has had Figma's exact points since, which moved the first row by 0.01 at most:
 
 | The import                                     | Chromium     | Firefox      | WebKit       | `webkit18`   |
 | ---------------------------------------------- | ------------ | ------------ | ------------ | ------------ |
@@ -192,6 +192,16 @@ Changed share against the golden, measured on 2026-12-29. The last column is Saf
 | over 2.7px, an SVG image instead of an `<img>` | 0.00     | 0.08    | 0.20   | 0.20       | 12.61       |
 
 No engine here shows the last row's fault. Safari 18.6 smooths an SVG image at any size but its own, and `webkit18` does not. The tests in `src/app/components/SchemaRenderer.effects.test.tsx` hold that markup.
+
+## `lines-and-outlines-import` holds where Figma draws a thin line
+
+A made-up frame, so no client's file is in it: 53 lines and 14 outlines with no fill, imported. The lines are level, upright and in a burst, at whole and fractional places and weights, one see-through, one with a shadow, one flipped. The outlines come twice, once painted into the background and once as shapes over a box: inside, center and outside, 1 to 3px, round, square and mixed corners, one turned.
+
+Its golden is `golden.svg` as Chromium draws it. That file is not our render: it draws each layer from the numbers in `figma-node.json` by two rules, read from Figma's own exports. A line's weight is all on one side of its path, above it as the layer is turned or flipped, though Figma calls it centered. An outline is the ring between the box, moved out by what lies outside it, and that edge moved in by the weight.
+
+What it still differs by is how each engine smooths a curve or a turned edge, Chromium's smoothing in the golden included. The level and upright ones are where the golden has them in all four engines, but for the one 1.2px line, which Chromium and Firefox paint 1px thick: they place an edge to a quarter of a pixel.
+
+The importer and the drawing as they were read 6.6 to 7.0 changed on the four engines, against 0.63 at most now (2026-12-30). One fault is too small for it to fail on: an outline held to its box by a clip loses part of its outer edge in Chromium and Firefox when it starts on a fraction of a pixel, which `SchemaRenderer.outline.test.tsx` holds.
 
 ## Firefox's one changed setting
 

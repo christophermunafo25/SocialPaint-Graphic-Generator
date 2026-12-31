@@ -188,6 +188,8 @@ const KINDS: Record<string, Kind> = {
     size: { width: 60, height: 40 },
     node: { type: "RECTANGLE", ...BORDER, strokeWeight: 1.5, strokeAlign: "OUTSIDE" },
   },
+  "a line of 1.5px": { size: { width: 300, height: 1.5 }, node: { type: "RECTANGLE" } },
+  "an upright line of 1.5px": { size: { width: 1.5, height: 300 }, node: { type: "RECTANGLE" } },
   "a frame with a border behind other layers": {
     size: { width: 300, height: 500 },
     node: {

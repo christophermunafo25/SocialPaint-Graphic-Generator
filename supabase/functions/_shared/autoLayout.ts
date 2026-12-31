@@ -36,6 +36,9 @@ export type ImportedGroupChild =
       /** D3: auto width or auto height text in Figma, which lands Free once
        * the stack is kept. */
       textSizing?: "free";
+      /** A LINE, which Figma gives no room in an auto layout: the side of its
+       * path it paints on. */
+      line?: "above" | "below";
     }
   | {
       groupId: string;
@@ -268,9 +271,17 @@ export function proposeStacks(
         !f.plateColor &&
         c.type === "TEXT" &&
         AUTO_WIDTH.has(c.style?.textAutoResize ?? "");
+      const isLine = c.type === "LINE";
+      const [, , , down] = aroundChildren(c, aroundChildren(n, around));
       placed.push({
-        child: free ? { nodeId: c.id, textSizing: "free" } : { nodeId: c.id },
-        box: { x: f.x, y: f.y, width: f.width, height: f.height },
+        child: {
+          nodeId: c.id,
+          ...(free && { textSizing: "free" as const }),
+          ...(isLine && { line: down < 0 ? ("below" as const) : ("above" as const) }),
+        },
+        // A line is in the order its path is: a thick one can paint past a
+        // thin one before it.
+        box: (isLine && relBox(c)) || { x: f.x, y: f.y, width: f.width, height: f.height },
       });
     }
 
@@ -294,8 +305,13 @@ export function proposeStacks(
     // Lines run in Figma's own order, which position along the stack alone
     // would mix up.
     if (!wrap) {
-      const lead = (b: Box) => (vertical ? b.y : b.x);
-      placed.sort((a, b) => lead(a.box) - lead(b.box));
+      // To the hundredth, as a field's place is: a LINE's path is as Figma sent
+      // it, which can be a hair past the layer that follows it.
+      const lead = (b: Box) => px(vertical ? b.y : b.x);
+      // With no gap it starts where that layer does. Figma gives it no room
+      // along the stack, so it comes first, flipped or not.
+      const room = (b: Box) => Number(px(vertical ? b.height : b.width) > 0);
+      placed.sort((a, b) => lead(a.box) - lead(b.box) || room(a.box) - room(b.box));
     }
     const anchor = fixedMain ? fromMin(n.primaryAxisAlignItems) : hugAnchor(n, parent, direction);
     const start = vertical ? box.y : box.x;

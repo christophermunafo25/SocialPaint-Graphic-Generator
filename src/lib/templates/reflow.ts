@@ -12,6 +12,7 @@ import {
   rescaleTemplate,
   roundPx,
   sameAspect,
+  savedFields,
   scaleFieldType,
   scaleStackFrame,
   uniformOnlyReason,
@@ -145,7 +146,7 @@ export function reflowTemplate(
       .flatMap((g) => g.children.filter((c) => parseGroupChildRef(c) === null)),
   );
 
-  const fields = draft.fields.map((f): TemplateField => {
+  const now = draft.fields.map((f): TemplateField => {
     const reason = uniformOnlyReason(f);
     if (reason) {
       warnings.push({
@@ -166,10 +167,10 @@ export function reflowTemplate(
       // Position comes from the stack; only the size (and type) matter.
       return {
         ...f,
-        x: roundPx(f.x * u),
-        y: roundPx(f.y * u),
-        width: roundPx(newW),
-        height: roundPx(newH),
+        x: f.x * u,
+        y: f.y * u,
+        width: newW,
+        height: newH,
         ...scaleFieldType(f, u),
       };
     }
@@ -205,13 +206,14 @@ export function reflowTemplate(
     const newH = vt.size;
     return {
       ...f,
-      x: roundPx(f.anchor === "center" ? newLeft + newW / 2 : newLeft),
-      y: roundPx(f.anchor === "center" ? newTop + newH / 2 : newTop),
-      width: roundPx(newW),
-      height: roundPx(newH),
+      x: f.anchor === "center" ? newLeft + newW / 2 : newLeft,
+      y: f.anchor === "center" ? newTop + newH / 2 : newTop,
+      width: newW,
+      height: newH,
       ...scaleFieldType(f, u),
     };
   });
+  const fields = savedFields(draft.fields, now);
 
   const scaledGroups = draft.layoutGroups?.map((g): LayoutGroup => {
     if (isFreeGroup(g)) {

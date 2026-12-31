@@ -30,6 +30,7 @@ import {
   isUpright,
   liftDescends,
   mirrorIn,
+  px,
   subtreeHasImageFill,
   textLines,
   transformOf,
@@ -147,7 +148,9 @@ export interface Unit {
    * is rotated, by itself or by what is around it. Node-render units never
    * carry this: Figma bakes the whole rotation into the PNG. */
   rotation?: number;
-  /** Rounded corners for solid/gradient/stroke rect units and image fills. */
+  /** Rounded corners for solid/gradient/stroke rect units and image fills. A
+   * stroke's are its path's, and one under 0 is a corner the line is more than
+   * twice as thick as. */
   cornerRadius?: CornerRadii;
   /** Frame-relative clip rect: the unit draws only inside it (mask or
    * clipsContent ancestor). */
@@ -223,11 +226,11 @@ const newCtx = (root: LayerNode, excludeNodeIds: string[] = []): DecomposeCtx =>
   passedExcluded: [],
 });
 
-const relBox = (box: Box, frame: { x: number; y: number }): Box => ({
-  x: Math.round(box.x - frame.x),
-  y: Math.round(box.y - frame.y),
-  width: Math.round(box.width),
-  height: Math.round(box.height),
+const relBox = (box: Box, frame: { x: number; y: number }, round = Math.round): Box => ({
+  x: round(box.x - frame.x),
+  y: round(box.y - frame.y),
+  width: round(box.width),
+  height: round(box.height),
 });
 
 const warn = (
@@ -261,6 +264,7 @@ function unitGeometry(
   node: LayerNode,
   ctx: DecomposeCtx,
   around: Matrix,
+  round = Math.round,
 ): { x: number; y: number; width: number; height: number; rotation?: number } {
   const box = node.absoluteBoundingBox!;
   const { rotation, size } = transformOf(node, around);
@@ -268,15 +272,24 @@ function unitGeometry(
     const cx = box.x - ctx.frame.x + box.width / 2;
     const cy = box.y - ctx.frame.y + box.height / 2;
     return {
-      x: Math.round(cx - size.x / 2),
-      y: Math.round(cy - size.y / 2),
-      width: Math.round(size.x),
-      height: Math.round(size.y),
+      x: round(cx - size.x / 2),
+      y: round(cy - size.y / 2),
+      width: round(size.x),
+      height: round(size.y),
       rotation,
     };
   }
-  return relBox(box, ctx.frame);
+  return relBox(box, ctx.frame, round);
 }
+
+/** Corners with their edge moved out by `by` px, or in when negative. A square
+ * one stays square. A round one is never 0, and is under it where the edge goes
+ * in further than the corner is round, so moving it back out gives the corner
+ * Figma has. */
+const cornersMoved = (r: CornerRadii, by: number): CornerRadii => {
+  const moved = (v: number) => (v > 0 ? v + by || -0.001 : 0);
+  return { tl: moved(r.tl), tr: moved(r.tr), br: moved(r.br), bl: moved(r.bl) };
+};
 
 /** STRETCH carries the exact crop in imageTransform; FILL is the cover
  * behavior the client draws by default. Anything else is approximate. */
@@ -377,6 +390,9 @@ export function fillUnits(
   // Uniform solid strokes survive the plate as real outline units instead of
   // vanishing (or warning) — anything fancier still warns.
   const weight = node.strokeWeight ?? 0;
+  // One around a fill keeps to the fill's edge, which is on whole pixels. On
+  // its own it keeps the box Figma drew.
+  const edge = units.length ? base : unitGeometry(node, ctx, around, px);
   for (const stroke of node.strokes ?? []) {
     if (stroke.visible === false) continue;
     if (stroke.type === "SOLID" && stroke.color && weight > 0) {
@@ -391,12 +407,12 @@ export function fillUnits(
       units.push({
         kind: "stroke",
         name: node.name,
-        x: Math.round(base.x + shift),
-        y: Math.round(base.y + shift),
-        width: Math.round(base.width - shift * 2),
-        height: Math.round(base.height - shift * 2),
-        rotation: base.rotation,
-        cornerRadius,
+        x: edge.x + shift,
+        y: edge.y + shift,
+        width: edge.width - shift * 2,
+        height: edge.height - shift * 2,
+        rotation: edge.rotation,
+        cornerRadius: cornerRadius && cornersMoved(cornerRadius, -shift),
         strokeWeight: weight,
         color: rgba(stroke.color, (stroke.opacity ?? 1) * nodeOpacity),
       });
