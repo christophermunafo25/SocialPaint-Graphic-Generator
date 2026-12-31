@@ -97,6 +97,12 @@ function filledBox(shape: Element): Box {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
+const stopsOf = (gradient: Element): Stop[] =>
+  [...gradient.querySelectorAll("stop")].map((s) => ({
+    position: parseFloat(s.getAttribute("offset")!) / 100,
+    color: hex(s.getAttribute("stop-color")!),
+  }));
+
 /** The color of an SVG gradient, whose line is one unit of its shape's box
  * long at any angle. That is as far as an ellipse reaches. On a slant, the
  * tips of a star and the corners of an icon lie past its ends, where the
@@ -107,10 +113,7 @@ function inSvg(svg: Element, offset: Point): Paint {
   const gradient = svg.querySelector("linearGradient")!;
   const turn = /rotate\(([-\d.]+), 0.5, 0.5\)/.exec(gradient.getAttribute("gradientTransform")!)!;
   const angle = (Number(turn[1]) * Math.PI) / 180;
-  const stops = [...gradient.querySelectorAll("stop")].map((s) => ({
-    position: parseFloat(s.getAttribute("offset")!) / 100,
-    color: hex(s.getAttribute("stop-color")!),
-  }));
+  const stops = stopsOf(gradient);
   return (p) => {
     const x = (p.x - offset.x - box.x) / box.width - 0.5;
     const y = (p.y - offset.y - box.y) / box.height - 0.5;
@@ -118,6 +121,26 @@ function inSvg(svg: Element, offset: Point): Paint {
     const outside = shape.tagName === "ellipse" ? Math.hypot(x, y) > 0.5 : Math.abs(along) > 0.5;
     return outside ? null : colorAt(stops, 0.5 + along);
   };
+}
+
+/** The color of a gradient an SVG lays over a box in its own px, along a line
+ * from one point to another. */
+function inOwnPx(svg: SVGElement, box: Box): Paint {
+  const gradient = svg.querySelector("linearGradient")!;
+  const [x1, y1, x2, y2] = ["x1", "y1", "x2", "y2"].map((end) =>
+    Number(gradient.getAttribute(end)),
+  );
+  const from = {
+    x: box.x + parseFloat(svg.style.left) + x1,
+    y: box.y + parseFloat(svg.style.top) + y1,
+  };
+  const way = { x: x2 - x1, y: y2 - y1 };
+  const stops = stopsOf(gradient);
+  return (p) =>
+    colorAt(
+      stops,
+      ((p.x - from.x) * way.x + (p.y - from.y) * way.y) / (way.x * way.x + way.y * way.y),
+    );
 }
 
 interface Kind {
@@ -156,6 +179,14 @@ const KINDS: Record<string, Kind> = {
   "a box with a border around it": {
     size: { width: 60, height: 40 },
     node: { type: "RECTANGLE", ...BORDER, strokeAlign: "OUTSIDE" },
+  },
+  "a box with a border of 1.5px": {
+    size: { width: 60, height: 40 },
+    node: { type: "RECTANGLE", ...BORDER, strokeWeight: 1.5 },
+  },
+  "a box with a border of 1.5px around it": {
+    size: { width: 60, height: 40 },
+    node: { type: "RECTANGLE", ...BORDER, strokeWeight: 1.5, strokeAlign: "OUTSIDE" },
   },
   "a frame with a border behind other layers": {
     size: { width: 300, height: 500 },
@@ -355,6 +386,13 @@ function linesBox(field: SuggestedField, words: NonNullable<Kind["words"]>, box:
   };
 }
 
+const within = (box: Box, by: number): Box => ({
+  x: box.x + by,
+  y: box.y + by,
+  width: box.width - by * 2,
+  height: box.height - by * 2,
+});
+
 /** The part of the layer the element paints on, in the layer's px, and its
  * color there. */
 function painted(kind: Kind, field: SuggestedField): { area: Box; paint: Paint } {
@@ -372,6 +410,11 @@ function painted(kind: Kind, field: SuggestedField): { area: Box; paint: Paint }
     height: field.height,
   };
   const svg = container.querySelector("svg");
+  if (svg?.querySelector('[gradientUnits="userSpaceOnUse"]')) {
+    // What lies under a line inside the box doesn't show.
+    const line = field.strokeColor && !field.strokeAlign ? field.strokeWidthPx! : 0;
+    return { area: within(box, line), paint: inOwnPx(svg, box) };
+  }
   if (svg) return { area: box, paint: inSvg(svg, box) };
   if (kind.words) {
     const area = linesBox(field, kind.words, box);
@@ -380,13 +423,7 @@ function painted(kind: Kind, field: SuggestedField): { area: Box; paint: Paint }
   }
   // A background starts inside the border.
   const { background, border } = (container.firstElementChild as HTMLElement).style;
-  const inset = parseFloat(border) || 0;
-  const area = {
-    x: box.x + inset,
-    y: box.y + inset,
-    width: box.width - inset * 2,
-    height: box.height - inset * 2,
-  };
+  const area = within(box, parseFloat(border) || 0);
   return { area, paint: inCss(background, area) };
 }
 

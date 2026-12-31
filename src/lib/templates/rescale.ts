@@ -20,9 +20,10 @@ export interface RescaleWarning {
 }
 
 /** Rounding shared by rescale and reflow. Positions and box sizes land on
- * whole pixels; tracking keeps two decimals because sub-pixel letter spacing
- * is meaningful and a 0.5px value rounded to an integer would double or
- * vanish; an extreme downscale must not round a small font to zero. */
+ * whole pixels; tracking and strokes keep two decimals because a fraction of
+ * a pixel is meaningful there and a 0.5px value rounded to an integer would
+ * double or vanish; an extreme downscale must not round a small font to
+ * zero. */
 export const roundPx = (v: number): number => Math.round(v);
 export const roundTracking = (v: number): number => Math.round(v * 100) / 100;
 export const roundFont = (v: number): number => Math.max(1, Math.round(v));
@@ -58,14 +59,11 @@ export function scaleFieldType(f: TemplateField, u: number): Partial<TemplateFie
     ...(f.fontSizePx != null && { fontSizePx: roundFont(f.fontSizePx * u) }),
     ...(f.minFontSizePx != null && { minFontSizePx: roundFont(f.minFontSizePx * u) }),
     ...(f.letterSpacingPx != null && { letterSpacingPx: roundTracking(f.letterSpacingPx * u) }),
-    // A stroke is a px length like a radius; the font floor keeps an extreme
-    // downscale from rounding a hairline to zero (invisible outline). A
-    // plate's outline paints its fractions, so a 1.5px one stays 1.5px.
+    // A stroke is a px length like a radius, and it paints its fractions, so a
+    // 1.5px one stays 1.5px. It is never thinner than a pixel, so an extreme
+    // downscale leaves a hairline to see.
     ...(f.strokeWidthPx != null && {
-      strokeWidthPx:
-        f.type === "shape"
-          ? roundFont(f.strokeWidthPx * u)
-          : Math.max(1, roundTracking(f.strokeWidthPx * u)),
+      strokeWidthPx: Math.max(1, roundTracking(f.strokeWidthPx * u)),
     }),
     // Plate paddings are px lengths too; zero is a legitimate padding.
     ...(f.platePaddingX != null && { platePaddingX: roundPx(f.platePaddingX * u) }),
