@@ -471,6 +471,12 @@ function trial(setting: Setting, ruler: Ruler) {
   const longOf = (line: string, percent: number): number =>
     lineWidth(line.trimEnd(), { letterSpacingPx }, size, glyphs(percent));
 
+  /** How wide a text's words are at a width, as a share of the normal one. */
+  const ofNormal = ({ text }: Sample, percent: number): number => {
+    const words = text.replace(/\n/g, " ");
+    return glyphs(percent)(words) / glyphs(100)(words);
+  };
+
   /** A text's lines at a width: as they were typed in a layer that hugs its
    * words, and as they fit in any other. */
   const linesOf = ({ text, ink }: Sample, percent: number): string[] => {
@@ -510,15 +516,17 @@ function trial(setting: Setting, ruler: Ruler) {
 
   /** The same of a text at a width. Infinite when it takes another number of
    * lines, or when a word of it is too long for the layer at a narrow width: a
-   * font is narrowed to make its words fit. */
+   * font is narrowed to make its words fit. Not so where the normal width
+   * could come out as wide, in a copy of the font that is a little off. */
   const miss = (sample: Sample, percent: number): number => {
     if (sample.evened && percent === 100) return 0;
     const { ink, text } = sample;
     const lines = linesOf(sample, percent);
     if (ink) {
       const fits = (word: string) => longOf(unmarked(word), percent) <= ink.wrap;
-      const whole = () => percent === 100 || marked(text).split(/[ \n]/).every(fits);
-      if (lines.length !== ink.lines || !whole()) return Infinity;
+      const whole = () => marked(text).split(/[ \n]/).every(fits);
+      const narrow = () => ofNormal(sample, percent) < 1 - COPIES - SAME;
+      if (lines.length !== ink.lines || (narrow() && !whole())) return Infinity;
     }
     return missBy(reachOf(lines, sample, percent), sample);
   };
@@ -634,11 +642,7 @@ function trial(setting: Setting, ruler: Ruler) {
         const alike = steps.slice(first, last + 1);
         return alike.find((percent) => DRAWN_AT.includes(percent)) ?? alike[alike.length >> 1];
       });
-      const drawn = share(({ text }) => {
-        const words = text.replace(/\n/g, " ");
-        return glyphs(widest)(words) / glyphs(100)(words);
-      });
-      if (drawn > 1 - LEAST) return null;
+      if (share((sample) => ofNormal(sample, widest)) > 1 - LEAST) return null;
       // A text that may be evened out can't say that it was narrowed. It can
       // still tell two widths apart, coming out as drawn at only one of them.
       const backed = (percent: number) =>
@@ -673,7 +677,7 @@ export async function matchDrawnWidths(
   let timer: ReturnType<typeof setTimeout> | undefined;
   const given = new Promise<TemplateField[]>((resolve) => {
     timer = setTimeout(() => {
-      console.warn("Font widths not read: the narrow fonts took too long");
+      console.warn("Font widths not read: the fonts took too long");
       resolve(fields);
     }, PATIENCE);
   });

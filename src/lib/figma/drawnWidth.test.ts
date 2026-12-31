@@ -103,6 +103,7 @@ function browser({ foreign = "", lost = [], stalls }: Setup) {
   const tools: WidthTools = {
     ruler: () => ({
       width(text, font) {
+        if (text.includes("\n")) throw new Error("A ruler measures one line.");
         const [percent, size] = [percentOf(font), sizeOf(font)];
         const held = (c: string) =>
           c === " " || (percent === 100 && c < "\u{100}") || loaded.has(`${c}${percent}`);
@@ -321,6 +322,8 @@ describe("the width Figma drew a text at", () => {
     const drawn = async (copy: string, box: number, spacing = 0) =>
       (await land([text({ copy, percent: 82.25, box, spacing })])).width();
     expect(await drawn("Internationalization for everyone here", 370)).toBe("82.25%");
+    // At 98% it would break, with lines as long.
+    expect(await drawn("Counterrevolutionaries at sea", 418)).toBe("82.25%");
     expect(await drawn("Internationalization\nof news", 340)).toBe("82.25%");
     // A line can break after a hyphen, and no word is any longer for it.
     expect(await drawn("An on-again-off-again-romance in three parts", 340)).toBe("82.25%");
@@ -546,6 +549,17 @@ describe("text at its normal width", () => {
       [404, 19],
     ]) {
       const layer = split("Internationalization", at, "of news", { box });
+      expect((await land([layer])).untouched).toBe(true);
+    }
+  });
+
+  it("is told from one there when Figma's copy of the font fits a letter more", async () => {
+    // The whole word fits these layers at 84.5% and 89%, and looks the same.
+    for (const [box, at] of [
+      [343, 17],
+      [362, 18],
+    ]) {
+      const layer = split("Internationalization", at, "of news", { box, percent: 99 });
       expect((await land([layer])).untouched).toBe(true);
     }
   });
