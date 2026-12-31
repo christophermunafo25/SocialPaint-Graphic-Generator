@@ -116,15 +116,15 @@ export interface AvatarProps {
 }
 
 const AVATAR_TEXT = {
-  sm: "t-label-xs",
-  md: "t-label-xs",
+  sm: "t-label-xs-caps",
+  md: "t-label-xs-caps",
   lg: "t-label-m",
   xl: "t-title-section",
 } as const;
 
 /** Avatar (Figma 7:287): initials on surface/sunken with a hairline edge,
- * in Label/XS at 24 and 30, Label/M at 36 and Title/Section at 64. A photo
- * fills the circle inside the edge; until it loads, or if it fails, the
+ * in Label/XS caps at 24 and 30, Label/M at 36 and Title/Section at 64. A
+ * photo fills the circle inside the edge; until it loads, or if it fails, the
  * initials show. */
 export function Avatar({
   initials,

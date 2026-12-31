@@ -148,7 +148,7 @@
   padding-inline: var(--_lib-gutter);
 }
 
-/* The result line (2308:538): what the page shows in Label/XS, and
+/* The result line (2308:538): what the page shows in Label/S, and
    Clear, 12 apart. */
 .sp-lib-resultline {
   display: flex;
@@ -161,8 +161,8 @@
   color: var(--text-secondary);
 }
 
-/* A result group (6010:2457): its label and its count (Label/XS on
-   text/secondary) at either end, 32 tall and 8 in from the content's sides,
+/* A result group (6010:2457): its label (Title/Group) and its count
+   (Label/M) at either end, 32 tall and 8 in from the content's sides,
    16 above the grid; three columns of cards 16 apart both ways (RULES.md
    section 10; the frame's 17 between rows is off the scale). */
 .sp-lib-group {

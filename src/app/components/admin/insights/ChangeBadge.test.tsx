@@ -23,7 +23,7 @@ describe("ChangeBadge (Delta pill)", () => {
 
   it("shows the value with no sign and reads the direction in words", () => {
     const { container } = render(<ChangeBadge change={{ direction: "up", percent: 18 }} />);
-    const shown = container.querySelector(".t-label-xs") as HTMLElement;
+    const shown = container.querySelector(".t-label-xs-caps") as HTMLElement;
     expect(shown.textContent).toBe("18%");
     expect(shown.getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelector(".sr-only")?.textContent).toBe("Up 18%");
@@ -31,7 +31,7 @@ describe("ChangeBadge (Delta pill)", () => {
 
   it("shows an absolute delta as a bare number", () => {
     const { container } = render(<ChangeBadge change={{ direction: "down", delta: 5 }} />);
-    expect(container.querySelector(".t-label-xs")?.textContent).toBe("5");
+    expect(container.querySelector(".t-label-xs-caps")?.textContent).toBe("5");
     expect(container.querySelector(".sr-only")?.textContent).toBe("Down 5");
   });
 });

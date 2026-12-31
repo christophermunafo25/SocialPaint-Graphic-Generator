@@ -1842,9 +1842,15 @@
     "font": {
       "sans": {
         "$type": "fontFamily",
-        "$value": "Inter",
+        "$value": "Inter Tight",
         "$extensions": { "ai.socialpaint.css": "--font-sans" },
-        "$description": "Inter, the only interface face (decision D19). Template content uses the tenant’s fonts."
+        "$description": "Inter Tight, the interface’s one face for text (D56, 2026-12-31, in place of Inter). Group labels and counts take font/label. Template content uses the tenant’s fonts."
+      },
+      "label": {
+        "$type": "fontFamily",
+        "$value": "Buvera",
+        "$extensions": { "ai.socialpaint.css": "--font-label" },
+        "$description": "Buvera, for the labels that name a group or give a count (D56, 2026-12-31). Only Label/Eyebrow reads it, in capitals."
       }
     },
     "motion": {
@@ -1951,73 +1957,73 @@
       "Display": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 600,
           "fontSize": "32px",
-          "lineHeight": "38px",
-          "letterSpacing": "-3.5%"
+          "lineHeight": "37px",
+          "letterSpacing": "-1.5%"
         },
-        "$description": "The one hero line on a page (Generate's question). At most one per page. 32/38 at -3.5%.",
+        "$description": "The one hero line on a page (Generate’s question). At most one per page. 32/37 SemiBold at -1.5%.",
         "$extensions": { "ai.socialpaint.class": ".t-title-display" }
       },
       "Metric": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 600,
           "fontSize": "32px",
-          "lineHeight": "38px",
-          "letterSpacing": "-3.5%"
+          "lineHeight": "37px",
+          "letterSpacing": "-1.5%"
         },
-        "$description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display; always tabular figures.",
+        "$description": "Headline numbers in Stat cards and Metrics. Same metrics as Title/Display, 32/37 SemiBold at -1.5%; always tabular figures.",
         "$extensions": { "ai.socialpaint.class": ".t-title-metric" }
       },
       "Page": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 600,
           "fontSize": "28px",
-          "lineHeight": "34px",
-          "letterSpacing": "-3.3%"
+          "lineHeight": "32px",
+          "letterSpacing": "-1%"
         },
-        "$description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28/34 at -3.3%, so it clearly outranks section and group titles.",
+        "$description": "The page title in the Page header, the Manager header and the phone header on a tab root. One per page. 28/32 SemiBold at -1%, so it clearly outranks section and group titles.",
         "$extensions": { "ai.socialpaint.class": ".t-title-page" }
       },
       "Section": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
-          "fontWeight": 600,
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
           "fontSize": "18px",
-          "lineHeight": "24px",
-          "letterSpacing": "-2.7%"
+          "lineHeight": "22px",
+          "letterSpacing": "-0.25%"
         },
-        "$description": "A section title inside a long page.",
+        "$description": "A section title inside a long page. 18/22 Medium at -0.25%.",
         "$extensions": { "ai.socialpaint.class": ".t-title-section" }
       },
       "Group": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
-          "fontWeight": 600,
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
           "fontSize": "16px",
-          "lineHeight": "22px",
-          "letterSpacing": "-2.5%"
+          "lineHeight": "20px",
+          "letterSpacing": "-0.25%"
         },
-        "$description": "Group titles and Section heading on long pages.",
+        "$description": "Group titles and Section heading on long pages. 16/20 Medium at -0.25%.",
         "$extensions": { "ai.socialpaint.class": ".t-title-group" }
       },
       "Card": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
-          "fontWeight": 600,
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
           "fontSize": "14px",
-          "lineHeight": "20px",
-          "letterSpacing": "-2.3%"
+          "lineHeight": "18px",
+          "letterSpacing": "0%"
         },
-        "$description": "The title of a Card, Settings card or dialog. Same size and weight as Label/L, at -2.3%; titles track by size, from -3.5% at 32 to -2.3% at 14 (J57).",
+        "$description": "The title of a Card, Settings card or dialog. 14/18 Medium at 0%, the same metrics as Label/L; pick by role. SemiBold is for titles of 28 and up (D56).",
         "$extensions": { "ai.socialpaint.class": ".t-title-card" }
       }
     },
@@ -2025,87 +2031,111 @@
       "L": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
-          "fontWeight": 600,
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
           "fontSize": "14px",
-          "lineHeight": "20px",
-          "letterSpacing": "-2.3%"
+          "lineHeight": "18px",
+          "letterSpacing": "0%"
         },
-        "$description": "Section heading titles and emphasized row labels. Same metrics as Title/Card; pick by role.",
+        "$description": "Section heading titles and emphasized row labels. 14/18 Medium at 0%, the same metrics as Title/Card; pick by role.",
         "$extensions": { "ai.socialpaint.class": ".t-label-l" }
       },
       "M": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 500,
           "fontSize": "14px",
           "lineHeight": "18px",
-          "letterSpacing": "-2.3%"
+          "letterSpacing": "0%"
         },
-        "$description": "Buttons, nav items, chips, tabs, segments, row names. 14/18 Medium at -2.3%.",
+        "$description": "Buttons, nav items, chips, tabs, segments, row names. 14/18 Medium at 0%.",
         "$extensions": { "ai.socialpaint.class": ".t-label-m" }
       },
       "S": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 500,
           "fontSize": "12px",
           "lineHeight": "16px",
-          "letterSpacing": "-2.1%"
+          "letterSpacing": "0%"
         },
-        "$description": "Field labels in Default density, small buttons, emphasized meta.",
+        "$description": "Field labels in Default density, small buttons, emphasized meta. 12/16 Medium at 0%.",
         "$extensions": { "ai.socialpaint.class": ".t-label-s" }
       },
       "XS": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 500,
           "fontSize": "11px",
           "lineHeight": "14px",
-          "letterSpacing": "0%"
+          "letterSpacing": "1%"
         },
-        "$description": "Badges, nav group labels, table headers.",
+        "$description": "Small labels in sentence case. 11/14 Medium at +1%. A label that states something (a badge, a tag, initials) takes Label/XS caps, and one that names a group or gives a count takes Label/Eyebrow (J85).",
         "$extensions": { "ai.socialpaint.class": ".t-label-xs" }
+      },
+      "XS caps": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
+          "fontSize": "11px",
+          "lineHeight": "14px",
+          "letterSpacing": "1%"
+        },
+        "$description": "Labels that state something, in capitals: badges, tags, status and delta pills, initials. 11/14 Medium at +1% (J85). A group label or a count takes Label/Eyebrow.",
+        "$extensions": { "ai.socialpaint.class": ".t-label-xs-caps" }
+      },
+      "Eyebrow": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Buvera",
+          "fontWeight": 400,
+          "fontSize": "11px",
+          "lineHeight": "13px",
+          "letterSpacing": "9%"
+        },
+        "$description": "Labels that name a group or give a count, in capitals: nav and menu group labels, table headers, eyebrows, filter counts. Buvera Regular 11/13 at +9% (D56, J85).",
+        "$extensions": { "ai.socialpaint.class": ".t-label-eyebrow" }
       }
     },
     "Body": {
       "L": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "14px",
-          "lineHeight": "22px",
-          "letterSpacing": "-2.3%"
+          "lineHeight": "21px",
+          "letterSpacing": "0%"
         },
-        "$description": "Lead paragraphs: the Insights summary, a Modal body, the composer text.",
+        "$description": "Lead paragraphs: a Modal body, the composer text. 14/21 Regular at 0%.",
         "$extensions": { "ai.socialpaint.class": ".t-body-l" }
       },
       "M": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "13px",
           "lineHeight": "20px",
-          "letterSpacing": "-2.2%"
+          "letterSpacing": "0%"
         },
-        "$description": "Default body text, input and select values, menu items.",
+        "$description": "Default body text, input and select values, menu items. 13/20 Regular at 0%.",
         "$extensions": { "ai.socialpaint.class": ".t-body-m" }
       },
       "S": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "12px",
           "lineHeight": "18px",
-          "letterSpacing": "-2.1%"
+          "letterSpacing": "0%"
         },
-        "$description": "Meta lines, breadcrumbs, secondary row text.",
+        "$description": "Meta lines, breadcrumbs, secondary row text. 12/18 Regular at 0%.",
         "$extensions": { "ai.socialpaint.class": ".t-body-s" }
       }
     },
@@ -2113,25 +2143,25 @@
       "M": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "Captions, comparison text, keyboard hints.",
+        "$description": "Captions, comparison text, keyboard hints. 11/16 Regular at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-caption-m" }
       },
       "S": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "14px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "The tightest meta: chart axes, timestamps under thumbnails.",
+        "$description": "The tightest meta: chart axes, timestamps under thumbnails. 11/14 Regular at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-caption-s" }
       }
     },
@@ -2139,61 +2169,61 @@
       "Section": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
-          "fontWeight": 600,
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "Rail section titles (Position, Layout, Typography). Rails only.",
+        "$description": "Rail section titles (Position, Layout, Typography). Rails only. 11/16 Medium at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-section" }
       },
       "Row label": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "Rail row labels beside a toggle or action. Rails only.",
+        "$description": "Rail row labels beside a toggle or action. Rails only. 11/16 Regular at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-row-label" }
       },
       "Field label": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 500,
           "fontSize": "8px",
           "lineHeight": "12px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "The 8px label above a rail control, always on text/field-label. Rails only. Tracking -2%, the start of the Inter scale (CJ, 2026-12-11).",
+        "$description": "The 8px label above a rail control, always on text/field-label. Rails only. 8/12 Medium at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-field-label" }
       },
       "Value": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "Values inside rail inputs and selects. Rails only.",
+        "$description": "Values inside rail inputs and selects. Rails only. 11/16 Regular at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-value" }
       },
       "Value strong": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 500,
           "fontSize": "11px",
           "lineHeight": "16px",
-          "letterSpacing": "-2%"
+          "letterSpacing": "1%"
         },
-        "$description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only.",
+        "$description": "Emphasized rail values and suffixes (Hug, Fixed). Rails only. 11/16 Medium at +1%.",
         "$extensions": { "ai.socialpaint.class": ".t-compact-value-strong" }
       }
     },
@@ -2201,13 +2231,13 @@
       "Value": {
         "$type": "typography",
         "$value": {
-          "fontFamily": "Inter",
+          "fontFamily": "Inter Tight",
           "fontWeight": 400,
           "fontSize": "16px",
-          "lineHeight": "22px",
-          "letterSpacing": "-2.5%"
+          "lineHeight": "24px",
+          "letterSpacing": "-0.25%"
         },
-        "$description": "Values in Touch fields, selects and text areas, and the phone composer. 16 keeps iOS from zooming the page when a field takes focus.",
+        "$description": "Values in Touch fields, selects and text areas, and the phone composer. 16/24 Regular at -0.25%. 16 keeps iOS from zooming the page when a field takes focus.",
         "$extensions": { "ai.socialpaint.class": ".t-touch-value" }
       }
     }

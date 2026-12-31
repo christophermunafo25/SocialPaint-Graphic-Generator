@@ -174,11 +174,13 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Label/XS (J58). */
+/** A group's heading inside a menu, in Label/Eyebrow (J85). */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
   if (useSheetMenu())
-    return <div className="ui-menu-label t-label-xs sp-sheet__label">{children}</div>;
-  return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
+    return <div className="ui-menu-label t-label-eyebrow sp-sheet__label">{children}</div>;
+  return (
+    <DropdownMenu.Label className="ui-menu-label t-label-eyebrow">{children}</DropdownMenu.Label>
+  );
 }
 
 /** The hairline between a menu's groups. */
@@ -220,7 +222,7 @@ export function MenuItemStatic({
   );
 }
 export function MenuLabelStatic({ children }: { children: React.ReactNode }) {
-  return <div className="ui-menu-label t-label-xs">{children}</div>;
+  return <div className="ui-menu-label t-label-eyebrow">{children}</div>;
 }
 export function MenuDividerStatic() {
   return <div className="ui-menu-divider" />;
@@ -272,7 +274,7 @@ function RowMenuItems({
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <kit.Separator className="ui-menu-divider" />}
-          {g.label && <kit.Label className="ui-menu-label t-label-xs">{g.label}</kit.Label>}
+          {g.label && <kit.Label className="ui-menu-label t-label-eyebrow">{g.label}</kit.Label>}
           {g.items.map((item) => (
             <kit.Item
               key={item.label}
@@ -309,7 +311,9 @@ function SheetRowMenuItems({ groups }: { groups: RowMenuGroup[] }) {
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <div className="ui-menu-divider" role="separator" />}
-          {g.label && <div className="ui-menu-label t-label-xs sp-sheet__label">{g.label}</div>}
+          {g.label && (
+            <div className="ui-menu-label t-label-eyebrow sp-sheet__label">{g.label}</div>
+          )}
           {g.items.map((item) => (
             <TouchRow
               key={item.label}
