@@ -253,7 +253,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   // Insights filters (41:2657): four Selects 160 wide, 8 apart, then Export
   // CSV at the end of the row.
   const filterRow = (
-    <div className="sp-in-filters" role="group" aria-label="Filters">
+    <div className="sp-bar sp-in-filters" role="group" aria-label="Filters">
       <FilterMenu
         name="Date range"
         value={activeRange}
@@ -401,7 +401,7 @@ function InsightsSkeleton() {
   return (
     <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
       <div className="sp-in-content" role="status" aria-busy="true" aria-label="Loading Insights">
-        <div className="sp-in-filters">
+        <div className="sp-bar sp-in-filters">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="sp-in-filter" height="var(--size-control)" radius="pill" />
           ))}

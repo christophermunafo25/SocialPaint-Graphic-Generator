@@ -589,10 +589,7 @@
   }
 }
 @media (max-width: 1023.98px) {
-  /* The Touch Input (44, value at 16) so iOS never zooms. */
-  .sp-lib-search--row .ui-search--open {
-    height: var(--size-touch);
-  }
+  /* The value at 16, as a Touch Input's, so iOS never zooms. */
   .sp-lib-search--row .ui-search--open input {
     font: var(--type-touch-value);
   }

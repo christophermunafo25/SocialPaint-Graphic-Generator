@@ -400,7 +400,7 @@ export function GenerateHistoryPage() {
       }
     >
       {!noChats && (
-        <div className="sp-lib-filterbar">
+        <div className="sp-bar sp-lib-filterbar">
           <LibrarySearch
             value={rawQuery}
             onChange={(q) => setFilter({ q }, true)}

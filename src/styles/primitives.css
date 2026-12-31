@@ -995,8 +995,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Search field (50:62): a round button that opens into a pill (J74).
-   Large is 46, the control height plus the hairline on each side; Medium is
-   32, beside other controls. Hover is a fill of its own. Open, the field is 440
+   Large is 46, 40 plus the hairline on each side; Medium is size/control,
+   so it takes its row's height (.sp-bar). Hover is a fill of its own. Open, the field is 440
    or 280 wide with 16 or 12 before the glyph and 8 or 4 after the clear,
    which is a ghost Small Icon Button. The glyph stays 20. ── */
 .ui-search {
@@ -1015,8 +1015,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   height: calc(var(--size-control-lg) + 2 * var(--stroke-hairline));
 }
 .ui-search[data-size="md"] {
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: var(--size-control);
+  height: var(--size-control);
 }
 /* Collapsed, the button fills the box, and the box draws its ring. */
 .ui-search__trigger {
@@ -1757,8 +1757,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Platform chip (53:96): a pill (J74) 32 tall, its hairline edge
-   inside; in a filter row it takes the row's height (.sp-bar). It keeps its container (CJ,
-   2026-11-26): action/neutral with a border/strong hairline at rest and
+   inside. It keeps its container (CJ, 2026-11-26): action/neutral with a border/strong hairline at rest and
    action/neutral-hover on hover. The mark at 16 with no tile, the label in
    Label/S in sentence case (CJ, 2026-12-14), 8 apart, 12 in from the edge. Selected, it takes state/selected
    under text/primary with its edge in its own fill. No chevron, since a
@@ -2157,6 +2156,25 @@ button.ui-detail-tag__value {
   padding-block: 0.3em;
   margin-block: -0.3em;
   color: var(--text-primary);
+}
+
+/* ── Bar (J75): a row of controls has one height, 36, and 44 on touch. It
+   resets size/control and the Button's padding for what it holds, so
+   Buttons, Selects, segments and a Medium Search field follow. A chip takes
+   the height too, 16 in like a Select (CJ, 2026-12-15). Every filter row is
+   one. ── */
+.sp-bar {
+  --size-control: var(--size-control-bar);
+  --space-control-y: calc((var(--size-control) - var(--size-control-line)) / 2);
+}
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .sp-bar {
+    --size-control: var(--size-touch);
+  }
+}
+.sp-bar :is(.ui-chip, .ui-platform-chip) {
+  height: var(--size-control);
+  padding: 0 var(--space-16);
 }
 
 /* ── Page header (patterns.md section 2): at the top of the page's content.

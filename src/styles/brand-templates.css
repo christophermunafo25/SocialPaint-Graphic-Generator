@@ -11,31 +11,18 @@
    2308:739) ───────────────────────────────────────────────────────────────── */
 
 /* The filter bar scrolls with the page (CJ, 2026-11-16: nothing sticks).
-   The search button, then the chips, 8 apart, in a 40 row, the height of
-   Insights' filters (CJ, 2026-12-15, replacing the 32 row of 2026-11-25). */
+   The search button, then the chips, 8 apart, at the bar's one height
+   (.sp-bar, J75), which it keeps while its chips load. */
 .sp-lib-filterbar {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  min-height: var(--size-control-lg);
+  min-height: var(--size-control);
 }
-/* The chips here match Insights' filter Selects: 40 tall, 16 in from the
-   edge. The mark and its Label/S stay as they are. */
-.sp-lib-filterbar .ui-platform-chip {
-  height: var(--size-control-lg);
-  padding: 0 var(--space-16);
-}
-/* The search (50:62) at Medium, raised to a 40 square to match the chips;
-   open it is still the 280 field. */
+/* The search (50:62) at Medium; open it is the 280 field. */
 .sp-lib-search {
   flex: none;
   display: flex;
-}
-.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"] {
-  height: var(--size-control-lg);
-}
-.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"]:not(.ui-search--open) {
-  width: var(--size-control-lg);
 }
 
 /* A rail that scrolls sideways. The chips' rail fades out at its right
@@ -974,12 +961,22 @@
   padding: var(--space-4);
   overflow-y: auto;
 }
-/* Multiline fields hug their text: no resize grip, and no floor above a
-   Medium input's height. The caption opens 96 tall (2308:3596). */
+/* Multiline fields hug their text, with no resize grip. One line of text is
+   as tall as the Input beside it, 44 on touch, and sits where an Input's
+   does (J74). The caption opens 96 tall (2308:3596). */
 .sp-details .ui-input[data-size="multiline"] {
   field-sizing: content;
-  min-height: var(--size-control-md);
   resize: none;
+}
+.sp-details .ui-input[data-size="multiline"]:not(.sp-details__caption) {
+  --_line-box: var(--size-control);
+  min-height: var(--_line-box);
+  padding-block: calc((var(--_line-box) - 1lh) / 2);
+}
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .sp-details .ui-input[data-size="multiline"]:not(.sp-details__caption) {
+    --_line-box: var(--size-touch);
+  }
 }
 .sp-details .sp-details__caption.ui-input[data-size="multiline"] {
   min-height: 96px;

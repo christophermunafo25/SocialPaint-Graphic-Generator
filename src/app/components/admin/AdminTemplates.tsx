@@ -321,7 +321,7 @@ export function AdminTemplates() {
           )}
 
           <section className="sp-tb-section" aria-label="All templates">
-            <div className="sp-tb-filterbar">
+            <div className="sp-bar sp-tb-filterbar">
               <div className="sp-tb-filterbar__filters">
                 <LibrarySearch
                   value={query}

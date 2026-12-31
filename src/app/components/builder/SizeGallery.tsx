@@ -368,7 +368,7 @@ export function SizeGallery({
           />
         ) : (
           <>
-            <div className="sp-size__filters">
+            <div className="sp-bar sp-size__filters">
               <PlatformFilter
                 facets={chipEntries}
                 selected={platform}
