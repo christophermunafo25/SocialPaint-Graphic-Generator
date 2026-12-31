@@ -78,6 +78,7 @@
   --alpha-white-5: rgb(255 255 255 / 0.05);
   --alpha-gray-900-50: rgb(15 15 15 / 0.5);
   --green-moss-wash: #122a25;
+  --alpha-white-72: rgb(255 255 255 / 0.72);
   /* Scale: spacing, radius, sizes, strokes, type, fonts and motion. */
   --space-2: 2px;
   --space-4: 4px;
@@ -119,7 +120,7 @@
   --stroke-focus: 2px;
   --stroke-icon: 1.1px;
   --stroke-shell-edge: 0;
-  --focus-offset: 1px;
+  --focus-offset: 2px;
   --layout-sidebar-width: 240px;
   --layout-shell-inset: 0;
   --type-size-8: 8px;
@@ -148,11 +149,15 @@
   --space-control-y-touch: 14px;
   --size-control-line: 16px;
   --font-label: "Buvera Platform", "Inter Tight Platform", system-ui, -apple-system, sans-serif;
+  --size-control-bar: 36px;
   /* Context: App values. The editor overrides them below. */
-  --radius-control: 9px;
+  --radius-control: 10px;
   --radius-card: 20px;
   --size-control: 40px;
   --space-control-y: var(--space-12);
+  --radius-pill: var(--radius-full);
+  --radius-area: 20px;
+  --radius-menu: 16px;
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
   --type-title-display: var(--type-weight-semibold) var(--type-size-32)/37px var(--font-sans);
   --type-title-display-tracking: -0.015em;
@@ -218,6 +223,9 @@
   --radius-card: var(--radius-lg); /* radius/card */
   --size-control: 30px; /* size/control */
   --space-control-y: 7px; /* space/control-y */
+  --radius-pill: var(--radius-sm); /* radius/pill */
+  --radius-area: var(--radius-sm); /* radius/area */
+  --radius-menu: var(--radius-xl); /* radius/menu */
 }
 
 [data-theme="light"] {
@@ -337,6 +345,8 @@
   --shadow-composer-near: var(--alpha-black-5); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-black-3); /* shadow/composer-far */
   --surface-wash: var(--green-mint); /* surface/wash */
+  --control-soft: var(--alpha-black-5); /* control/soft */
+  --text-inverse-secondary: var(--alpha-white-72); /* text/inverse-secondary */
 }
 
 [data-theme="dark"] {
@@ -456,6 +466,8 @@
   --shadow-composer-near: var(--alpha-black-30); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-transparent); /* shadow/composer-far */
   --surface-wash: var(--green-moss-wash); /* surface/wash */
+  --control-soft: var(--alpha-white-5); /* control/soft */
+  --text-inverse-secondary: var(--alpha-ink-72); /* text/inverse-secondary */
 }
 
 [data-theme] {

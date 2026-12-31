@@ -6,10 +6,10 @@ The token model, how to pick a token, how tokens move from Figma to code, and ex
 
 | Collection | Modes | Count | Holds |
 |---|---|---|---|
-| Primitives | Value | 73 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
-| Color | Light, Dark | 116 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
-| Scale | Value | 69 | Space, radius, size, stroke, focus, layout, type sizes and weights, the two type families, motion durations and easings |
-| Context | App, Editor | 4 | Values that change with where they are used: `radius/control`, `radius/card`, `size/control` and `space/control-y`. Each mode holds a number or aliases a Scale token. The template editor sets Editor (D38) |
+| Primitives | Value | 74 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
+| Color | Light, Dark | 118 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
+| Scale | Value | 70 | Space, radius, size, stroke, focus, layout, type sizes and weights, the two type families, motion durations and easings |
+| Context | App, Editor | 7 | Values that change with where they are used: `radius/control`, `radius/pill`, `radius/area`, `radius/menu`, `radius/card`, `size/control` and `space/control-y`. Each mode holds a number or aliases a Scale token. The template editor sets Editor (D38) |
 
 Plus 23 text styles bound to `type/size/*`, `type/weight/*` and `font/sans` or `font/label`, and 7 effect styles whose colors are bound to `shadow/*` and `glass/*` tokens. `Elevation/Glass` also carries Figma's Glass effect, exported as its `backdrop` and written to CSS as `--elevation-glass-backdrop`.
 
@@ -82,7 +82,7 @@ If no row fits, do not pick the nearest-looking color. Flag the gap in the pull 
 4. `npm run ds:tokens:check` (and `tokens:check` after L1, both in `npm run verify`) keeps the outputs in step with the JSON.
 5. The pull request lists every token added, changed or removed, its old and new values in both modes, and what reads it (`grep` the CSS name in `src`).
 
-Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 73 primitives, 116 colors, 69 scale values, 4 context values, 23 text styles and 7 effect styles on 2026-12-31. A different count is a change to list, not a failure to hide.
+Never edit `library.tokens.json`, either `tokens.css` or `tokens.dtcg.json` by hand. The export is checked by its counts: 74 primitives, 118 colors, 70 scale values, 7 context values, 23 text styles and 7 effect styles on 2026-12-31. A different count is a change to list, not a failure to hide.
 
 ## 6. What the library changes in code (Phase L1)
 
@@ -98,7 +98,7 @@ Measured on 2026-12-11 by comparing `src/styles/tokens.css` (the Studio export) 
 | Text and icons | `--text-tertiary`, `--text-field-label`, `--icon-default`, `--icon-active`, `--icon-disabled`, `--focus-ring` |
 | Scale | `--size-control-compact` (30), `--stroke-icon` (1.1), `--type-size-8`, `--type-weight-semibold` (600) |
 | Primitives | `--gray-500`, `--alpha-white-10`, `--alpha-white-60` |
-| Context | `--radius-control` (9, 7 in the editor) and `--radius-card` (20, 9 in the editor), set by `[data-context="editor"]` (D38) |
+| Context | `--radius-control` (10, 7 in the editor) and `--radius-card` (20, 9 in the editor), set by `[data-context="editor"]` (D38, J74) |
 | Text styles | `--type-compact-section`, `--type-compact-row-label`, `--type-compact-field-label`, `--type-compact-value`, `--type-compact-value-strong` (each with `-tracking`), and the five `.t-compact-*` classes |
 | Effects | `--elevation-overlay`, `--elevation-floating` |
 
@@ -185,6 +185,22 @@ Sizes and colors did not change. Every value is the same in Light and Dark.
 | Label/XS | Uppercase at 0% to sentence case at +1% | The library file had already split it in two; the export follows |
 | Label/XS caps | Added to the export: 11/14 Medium +1%, uppercase | Labels that state something (J85) |
 | Label/Eyebrow | Added: Buvera Regular 11/13 +9%, uppercase | Labels that name a group or give a count (J85) |
+
+### 2026-12-31 · the portfolio's shapes (J74, J75, J84)
+
+No existing color changed. The two new ones are made from the white, black and ink the library already had.
+
+| Token | Change | Reason |
+|---|---|---|
+| `radius/control` | App 9 to 10. Editor stays `radius/sm` (7) | Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74) |
+| `radius/pill` | Added: App `radius/full`, Editor `radius/sm` | One-line fields, Selects, search, chips, segments and Icon buttons (J74) |
+| `radius/area` | Added: App 20, Editor `radius/sm` | Text areas and upload boxes (J74) |
+| `radius/menu` | Added: App 16, Editor `radius/xl` (12) | Menus, open Selects and small popovers (J74) |
+| `size/control-bar` | Added, 36 | Every control in a filter row, and in the top bar once it lands (J75) |
+| `focus/offset` | 1 to 2 | A focus ring sits 2 away from its control (J84) |
+| `alpha/white-72` | Added: white at 72% | `text/inverse-secondary` in Light |
+| `control/soft` | Added: Light `alpha/black-5`, Dark `alpha/white-5` | The soft fill of a round control. The library reads it first (D61, D62) |
+| `text/inverse-secondary` | Added: Light `alpha/white-72`, Dark `alpha/ink-72` | Quiet text on `surface/inverse`, such as a count in the chosen filter name (D61) |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.
 

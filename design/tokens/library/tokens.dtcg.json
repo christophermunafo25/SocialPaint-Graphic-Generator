@@ -48,7 +48,8 @@
       "black-35": { "$type": "color", "$value": "#00000059" },
       "transparent": { "$type": "color", "$value": "#FFFFFF00" },
       "white-5": { "$type": "color", "$value": "#FFFFFF0D" },
-      "gray-900-50": { "$type": "color", "$value": "#0F0F0F80" }
+      "gray-900-50": { "$type": "color", "$value": "#0F0F0F80" },
+      "white-72": { "$type": "color", "$value": "#FFFFFFB8" }
     },
     "green": {
       "slime": { "$type": "color", "$value": "#2BFFA3" },
@@ -344,6 +345,18 @@
           "ai.socialpaint.css": "--text-field-label"
         },
         "$description": "Field labels in rails (Compact/Field label). Aliases text/secondary for 5.3:1 instead of the 3.3:1 of text/tertiary (CJ, 2026-12-11)."
+      },
+      "inverse-secondary": {
+        "$type": "color",
+        "$value": "{primitive.alpha.white-72}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.white-72}",
+            "dark": "{primitive.alpha.ink-72}"
+          },
+          "ai.socialpaint.css": "--text-inverse-secondary"
+        },
+        "$description": "Quiet text on surface/inverse, such as the count in the chosen filter name."
       }
     },
     "border": {
@@ -869,6 +882,18 @@
           "ai.socialpaint.css": "--control-on-mark"
         },
         "$description": "The check or dot inside a checked control."
+      },
+      "soft": {
+        "$type": "color",
+        "$value": "{primitive.alpha.black-5}",
+        "$extensions": {
+          "ai.socialpaint.modes": {
+            "light": "{primitive.alpha.black-5}",
+            "dark": "{primitive.alpha.white-5}"
+          },
+          "ai.socialpaint.css": "--control-soft"
+        },
+        "$description": "The soft fill of a round control: the library's search, the arrow on a library card and the phone's menu button."
       }
     },
     "menu": {
@@ -1699,6 +1724,12 @@
         "$value": "16px",
         "$extensions": { "ai.socialpaint.css": "--size-control-line" },
         "$description": "16. The content line inside a control: labels and values sit centered in it, beside 16 icons and chevrons, so every control hugs to the same height with or without an icon (J55)."
+      },
+      "control-bar": {
+        "$type": "dimension",
+        "$value": "36px",
+        "$extensions": { "ai.socialpaint.css": "--size-control-bar" },
+        "$description": "36. Every control in the top bar and in a filter row, so a row has one height. On touch they take size/touch (J75)."
       }
     },
     "stroke": {
@@ -1736,9 +1767,9 @@
     "focus": {
       "offset": {
         "$type": "dimension",
-        "$value": "1px",
+        "$value": "2px",
         "$extensions": { "ai.socialpaint.css": "--focus-offset" },
-        "$description": "1. Gap between a control and its focus ring."
+        "$description": "2. Gap between a control and its focus ring (J84)."
       }
     },
     "layout": {
@@ -1912,12 +1943,12 @@
     "radius": {
       "control": {
         "$type": "dimension",
-        "$value": "9px",
+        "$value": "10px",
         "$extensions": {
-          "ai.socialpaint.modes": { "app": "9px", "editor": "{scale.radius.sm}" },
+          "ai.socialpaint.modes": { "app": "10px", "editor": "{scale.radius.sm}" },
           "ai.socialpaint.css": "--radius-control"
         },
-        "$description": "9 in the app, 7 (radius/sm) in the template editor. Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box) and Buttons and Icon buttons at 28 and up."
+        "$description": "10 in the app, 7 (radius/sm) in the template editor. Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74). One-line fields and Icon buttons take radius/pill."
       },
       "card": {
         "$type": "dimension",
@@ -1927,6 +1958,33 @@
           "ai.socialpaint.css": "--radius-card"
         },
         "$description": "20 in the app, 9 (radius/lg) in the template editor. Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, and the phone list groups and graphic wells."
+      },
+      "pill": {
+        "$type": "dimension",
+        "$value": "{scale.radius.full}",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "{scale.radius.full}", "editor": "{scale.radius.sm}" },
+          "ai.socialpaint.css": "--radius-pill"
+        },
+        "$description": "A pill in the app (radius/full), 7 (radius/sm) in the template editor. One-line fields, Selects, search, chips, segments and Icon buttons (J74)."
+      },
+      "area": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "20px", "editor": "{scale.radius.sm}" },
+          "ai.socialpaint.css": "--radius-area"
+        },
+        "$description": "20 in the app, 7 (radius/sm) in the template editor. Text areas and upload boxes (J74)."
+      },
+      "menu": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": {
+          "ai.socialpaint.modes": { "app": "16px", "editor": "{scale.radius.xl}" },
+          "ai.socialpaint.css": "--radius-menu"
+        },
+        "$description": "16 in the app, 12 (radius/xl) in the template editor. Menus, open Selects and small popovers (J74)."
       }
     },
     "size": {

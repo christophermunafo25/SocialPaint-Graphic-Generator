@@ -298,6 +298,11 @@
     "green/moss-wash": {
       "css": "--green-moss-wash",
       "value": "#122A25"
+    },
+    "alpha/white-72": {
+      "css": "--alpha-white-72",
+      "value": "#FFFFFFB8",
+      "description": "White at 72%, for quiet text on a near black fill."
     }
   },
   "color": {
@@ -2040,6 +2045,36 @@
       },
       "scopes": ["FRAME_FILL", "SHAPE_FILL"],
       "description": "The soft green at the top of the Generate home (Option B): green/mint in Light; in Dark, deep moss mixed about halfway into surface/shell (#122A25) so it reads as a tint, not a field. Fades into surface/shell. Interface ground only, never template content."
+    },
+    "control/soft": {
+      "css": "--control-soft",
+      "light": "alpha/black-5",
+      "dark": "alpha/white-5",
+      "resolved": {
+        "light": "#0000000D",
+        "dark": "#FFFFFF0D"
+      },
+      "primitive": {
+        "light": "alpha/black-5",
+        "dark": "alpha/white-5"
+      },
+      "scopes": ["FRAME_FILL", "SHAPE_FILL"],
+      "description": "The soft fill of a round control: the library's search, the arrow on a library card and the phone's menu button."
+    },
+    "text/inverse-secondary": {
+      "css": "--text-inverse-secondary",
+      "light": "alpha/white-72",
+      "dark": "alpha/ink-72",
+      "resolved": {
+        "light": "#FFFFFFB8",
+        "dark": "#0B0B0CB8"
+      },
+      "primitive": {
+        "light": "alpha/white-72",
+        "dark": "alpha/ink-72"
+      },
+      "scopes": ["SHAPE_FILL", "TEXT_FILL", "STROKE_COLOR"],
+      "description": "Quiet text on surface/inverse, such as the count in the chosen filter name."
     }
   },
   "scale": {
@@ -2329,9 +2364,9 @@
     "focus/offset": {
       "css": "--focus-offset",
       "type": "FLOAT",
-      "value": 1,
+      "value": 2,
       "scopes": [],
-      "description": "1. Gap between a control and its focus ring."
+      "description": "2. Gap between a control and its focus ring (J84)."
     },
     "layout/sidebar-width": {
       "css": "--layout-sidebar-width",
@@ -2528,15 +2563,22 @@
       "value": "Buvera",
       "scopes": ["FONT_FAMILY"],
       "description": "Buvera, for the labels that name a group or give a count (D56, 2026-12-31). Only Label/Eyebrow reads it, in capitals."
+    },
+    "size/control-bar": {
+      "css": "--size-control-bar",
+      "type": "FLOAT",
+      "value": 36,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "36. Every control in the top bar and in a filter row, so a row has one height. On touch they take size/touch (J75)."
     }
   },
   "context": {
     "radius/control": {
       "css": "--radius-control",
-      "app": 9,
+      "app": 10,
       "editor": "radius/sm",
       "scopes": ["CORNER_RADIUS"],
-      "description": "9 in the app, 7 (radius/sm) in the template editor. Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box) and Buttons and Icon buttons at 28 and up."
+      "description": "10 in the app, 7 (radius/sm) in the template editor. Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74). One-line fields and Icon buttons take radius/pill."
     },
     "radius/card": {
       "css": "--radius-card",
@@ -2558,6 +2600,27 @@
       "editor": 7,
       "scopes": ["GAP"],
       "description": "Above and below the content line in buttons, dropdowns and fields: 12 in the app (40 controls), 7 in the template editor (30) (J55)."
+    },
+    "radius/pill": {
+      "css": "--radius-pill",
+      "app": "radius/full",
+      "editor": "radius/sm",
+      "scopes": ["CORNER_RADIUS"],
+      "description": "A pill in the app (radius/full), 7 (radius/sm) in the template editor. One-line fields, Selects, search, chips, segments and Icon buttons (J74)."
+    },
+    "radius/area": {
+      "css": "--radius-area",
+      "app": 20,
+      "editor": "radius/sm",
+      "scopes": ["CORNER_RADIUS"],
+      "description": "20 in the app, 7 (radius/sm) in the template editor. Text areas and upload boxes (J74)."
+    },
+    "radius/menu": {
+      "css": "--radius-menu",
+      "app": 16,
+      "editor": "radius/xl",
+      "scopes": ["CORNER_RADIUS"],
+      "description": "16 in the app, 12 (radius/xl) in the template editor. Menus, open Selects and small popovers (J74)."
     }
   },
   "textStyles": {
