@@ -144,7 +144,7 @@ function TemplateListRow({ template, exports, menu, onOpen }: CardProps) {
   const edited = ago ? `Edited ${ago}` : "";
   const dots = variationDots(template);
   return (
-    <article className="sp-tbrow" aria-labelledby={nameId}>
+    <article className="sp-tbrow" aria-labelledby={nameId} onFocus={revealCard}>
       <span className="sp-tbrow__thumb" aria-hidden>
         <Art template={template} />
       </span>

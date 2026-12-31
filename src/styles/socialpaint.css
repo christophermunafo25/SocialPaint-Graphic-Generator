@@ -771,11 +771,14 @@ input[type="radio"] {
 .sp-chat-page[data-state="thread"] {
   flex: 1 0 auto;
 }
-/* A turn's head, and a control focus scrolls to, stop 24 under the top,
-   ring and all, and clear of the docked composer at the foot. */
+/* A turn's head, and a control focus scrolls to, stop 24 under the top, or
+   under a phone's header, ring and all, and clear of the docked composer at
+   the foot. */
 html:has(.sp-chat-page[data-state="thread"]),
 .sp-frame:has(.sp-chat-page[data-state="thread"]) {
-  scroll-padding-top: calc(var(--space-24) + var(--focus-offset) + var(--stroke-focus));
+  scroll-padding-top: calc(
+    var(--pinned-top, 0px) + var(--space-24) + var(--focus-offset) + var(--stroke-focus)
+  );
   scroll-padding-bottom: calc(
     200px + var(--dev-banner-h, 0px)
   ); /* the docked composer and its 24 */

@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React, { useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createPortal } from "react-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { trackInputModality } from "./inputModality";
 import { revealCard, revealFocused } from "./revealFocused";
 import { SegmentedControl } from "./Toggles";
 
@@ -17,7 +19,13 @@ function watchScrolls() {
   return seen;
 }
 
+// `:focus-visible` is true of whatever has the focus here, a pointer's press
+// included, as it is in a browser once a menu opens. How the member last
+// acted is what tells the two apart.
+beforeEach(() => trackInputModality());
 afterEach(() => vi.restoreAllMocks());
+
+const nearest = { block: "nearest", inline: "nearest" };
 
 describe("revealFocused", () => {
   const row = () =>
@@ -28,42 +36,56 @@ describe("revealFocused", () => {
       </div>,
     );
 
-  it("brings in a control the keyboard lands on", () => {
+  it("brings in each control the keyboard lands on", async () => {
     const seen = watchScrolls();
     row();
-    const last = screen.getByRole("button", { name: "Last" });
-    vi.spyOn(last, "matches").mockImplementation((s) => s === ":focus-visible");
-    last.focus();
-    expect(seen).toEqual([{ text: "Last", options: { block: "nearest", inline: "nearest" } }]);
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(document.activeElement?.textContent).toBe("Last");
+    expect(seen).toEqual([
+      { text: "First", options: nearest },
+      { text: "Last", options: nearest },
+    ]);
   });
 
-  it("leaves the row still under a pointer's press", () => {
+  it("leaves the row still under a pointer's press", async () => {
     const seen = watchScrolls();
     row();
-    const last = screen.getByRole("button", { name: "Last" });
-    vi.spyOn(last, "matches").mockReturnValue(false);
-    last.focus();
-    expect(document.activeElement).toBe(last);
+    await userEvent.click(screen.getByRole("button", { name: "Last" }));
+    expect(document.activeElement?.textContent).toBe("Last");
+    expect(document.activeElement?.matches(":focus-visible")).toBe(true);
     expect(seen).toEqual([]);
   });
 });
 
 describe("revealCard", () => {
-  it("brings in the whole card when the keyboard lands on its name", () => {
-    const seen = watchScrolls();
+  /** A card whose menu is drawn in the page's body, as every menu is. */
+  const card = () =>
     render(
       <article onFocus={revealCard}>
         <button type="button">Spring sale</button> edited today
+        {createPortal(<button type="button">Delete</button>, document.body)}
       </article>,
     );
-    const name = screen.getByRole("button", { name: "Spring sale" });
-    const keyboard = vi.spyOn(name, "matches").mockReturnValue(false);
-    name.focus();
+
+  it("brings in the whole card when the keyboard lands on its name", async () => {
+    const seen = watchScrolls();
+    card();
+    await userEvent.tab();
+    expect(seen).toEqual([{ text: "Spring sale edited today", options: nearest }]);
+  });
+
+  it("stays put when the focus goes to its menu, however it got there", async () => {
+    const seen = watchScrolls();
+    card();
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(document.activeElement?.textContent).toBe("Delete");
     expect(seen).toEqual([]);
-    name.blur();
-    keyboard.mockImplementation((s) => s === ":focus-visible");
-    name.focus();
-    expect(seen.map((s) => s.text)).toEqual(["Spring sale edited today"]);
+    screen.getByRole("button", { name: "Delete" }).blur();
+    await userEvent.keyboard("{Enter}");
+    screen.getByRole("button", { name: "Delete" }).focus();
+    expect(document.activeElement?.textContent).toBe("Delete");
+    expect(seen).toEqual([]);
   });
 });
 

@@ -464,7 +464,7 @@ function BulkFill({
               </div>
             )}
 
-            <div className="overflow-x-auto">
+            <div className="sp-bulk-rows">
               <table className="t-body-s w-full" style={{ minWidth: 480 }}>
                 <thead>
                   <tr

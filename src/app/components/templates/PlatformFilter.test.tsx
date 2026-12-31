@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { buildPlatformFacets } from "@/lib/templates/groups";
 import { platformById, type PlatformId } from "@/lib/templates/platforms";
+import { trackInputModality } from "../primitives/inputModality";
 import { PlatformFilter } from "./PlatformFilter";
 
 const facets = (["linkedin", "instagram"] as PlatformId[]).map((id) => ({
@@ -16,7 +17,20 @@ function Harness() {
   return <PlatformFilter facets={facets} selected={selected} onSelect={setSelected} />;
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("PlatformFilter", () => {
+  it("brings in the chip the keyboard lands on", async () => {
+    trackInputModality();
+    render(<Harness />);
+    const seen: Element[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      seen.push(this);
+    });
+    await userEvent.tab();
+    expect(seen).toEqual([screen.getByRole("radio", { name: "All" })]);
+  });
+
   it("is a radio group with one tab stop that arrows select through", async () => {
     render(<Harness />);
     const all = screen.getByRole("radio", { name: "All" });

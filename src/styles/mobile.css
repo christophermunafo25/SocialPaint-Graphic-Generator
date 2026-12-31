@@ -46,9 +46,11 @@
   height: var(--phone-header-h);
   padding: 0 var(--space-8) 0 var(--space-16);
 }
-/* A control the keyboard scrolls to stops under the header. */
+/* A control the keyboard scrolls to stops under the header. A chat adds its
+   own 24 to that (socialpaint.css). */
 html:has(.sp-phone-header) {
-  scroll-padding-top: calc(var(--phone-header-h) + env(safe-area-inset-top, 0px));
+  --pinned-top: calc(var(--phone-header-h) + env(safe-area-inset-top, 0px));
+  scroll-padding-top: var(--pinned-top);
 }
 .sp-phone-header[data-kind="pushed"] .sp-phone-header__row {
   padding-left: var(--space-8);
