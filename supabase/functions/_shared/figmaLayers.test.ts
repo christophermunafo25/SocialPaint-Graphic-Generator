@@ -1113,12 +1113,12 @@ describe("boxed text through both passes", () => {
 
   it("says when a part of a text may be in another cut of its font", () => {
     const bold = { fontStyle: "Bold", fontPostScriptName: "Roboto-Bold", fontWeight: 700 };
-    const mixed = (part: object, set = [0, 0, 7, 7]) => {
+    const mixed = (part: object, set = [0, 0, 7, 7], other: object = {}) => {
       const text = {
         characters: "Doors at six",
         style: { ...stretched.style, ...bold },
         characterStyleOverrides: set,
-        styleOverrideTable: { 7: part, 8: { fontStyle: "Condensed Bold" } },
+        styleOverrideTable: { 7: part, 8: { fontStyle: "Condensed Bold" }, 9: other },
       };
       return pruneTree(boxed("4:4", 0, {}, text as object) as LayerNode).children![0].style;
     };
@@ -1138,7 +1138,12 @@ describe("boxed text through both passes", () => {
       { fontVariantPosition: "SUPER" },
     ]) {
       expect(mixed({ ...bold, ...why })?.mixedCuts).toBeUndefined();
+      expect(mixed(why)?.mixedCuts).toBeUndefined();
       expect(mixed({ ...bold, ...why, fontStyle: "Condensed Bold" })?.mixedCuts).toBe(true);
+      const byName = { ...bold, ...why, fontPostScriptName: "Roboto-CondensedBold" };
+      expect(mixed(byName)?.mixedCuts).toBe(true);
+      // One such part among others is enough.
+      expect(mixed(why, [0, 7, 9, 9], { fontStyle: "Condensed Bold" })?.mixedCuts).toBe(true);
     }
     // The table can name a style that no letter is set in.
     expect(mixed({ fontStyle: "Condensed Bold" }, [])).toEqual({ textAutoResize: "HEIGHT" });
