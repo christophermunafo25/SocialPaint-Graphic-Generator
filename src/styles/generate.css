@@ -266,7 +266,7 @@
 }
 .sp-attach--detail {
   width: 280px;
-  border-radius: var(--radius-xl); /* a popover, not the Composer menu */
+  border-radius: var(--radius-menu); /* a popover, not the Composer menu */
   gap: var(--space-12);
   padding: var(--space-12);
 }

@@ -3,6 +3,7 @@ import { CheckIcon, ChevronDownIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { fieldTextClass, type FieldDensity } from "./Field";
 import { trackInputModality } from "./inputModality";
+import { useUiContextAttr } from "./UiContext";
 import { useSheetMenus } from "@/lib/viewport";
 import { Sheet } from "../mobile/Sheet";
 import { TouchRow } from "../mobile/TouchRow";
@@ -108,6 +109,7 @@ export function Select<T extends string>({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   useEffect(trackInputModality, []);
+  const uiContext = useUiContextAttr();
 
   const close = useCallback(() => {
     setOpen(false);
@@ -296,6 +298,7 @@ export function Select<T extends string>({
       </button>
       {open && rect && (
         <div
+          {...uiContext}
           ref={surfaceRef}
           id={`${id}-list`}
           role="listbox"

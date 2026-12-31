@@ -5,6 +5,7 @@ import { CheckIcon, ChevronRightIcon, MoreIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { trackInputModality } from "./inputModality";
+import { useUiContextAttr } from "./UiContext";
 import { useSheetMenus } from "@/lib/viewport";
 import { SheetMenu, useSheetMenu } from "../mobile/SheetMenu";
 import { TouchRow } from "../mobile/TouchRow";
@@ -39,6 +40,8 @@ export function Menu({
   "aria-label": ariaLabel,
 }: MenuProps) {
   useEffect(trackInputModality, []);
+  // The portal takes the panel out of the editor's subtree.
+  const uiContext = useUiContextAttr();
   // On a phone with a coarse pointer the menu rises as a Sheet of Touch
   // rows (PHASE-L13 step 3).
   const sheet = useSheetMenus();
@@ -59,6 +62,7 @@ export function Menu({
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          {...uiContext}
           className="ui-menu ui-menu--popover"
           align={align}
           side={side}
@@ -367,6 +371,7 @@ export function RowMenu({
 }) {
   const chosen = useRef<RowMenuAction | null>(null);
   useEffect(trackInputModality, []);
+  const uiContext = useUiContextAttr();
   const sheet = useSheetMenus();
   if (sheet && !disabled) {
     return (
@@ -400,6 +405,7 @@ export function RowMenu({
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          {...uiContext}
           className="ui-menu ui-menu--popover"
           align="end"
           sideOffset={4}
@@ -434,6 +440,7 @@ export function RowContextMenu({
 }) {
   const chosen = useRef<RowMenuAction | null>(null);
   useEffect(trackInputModality, []);
+  const uiContext = useUiContextAttr();
   return (
     <ContextMenu.Root modal={false}>
       <ContextMenu.Trigger asChild disabled={disabled}>
@@ -441,6 +448,7 @@ export function RowContextMenu({
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content
+          {...uiContext}
           className="ui-menu ui-menu--popover"
           collisionPadding={8}
           aria-label={label}

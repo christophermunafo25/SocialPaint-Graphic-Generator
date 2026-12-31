@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckIcon, ChevronDownIcon, LockIcon } from "@/app/components/icons";
-import { Input } from "../primitives";
+import { Input, useUiContextAttr } from "../primitives";
 import { step, useDismiss, useScrollActiveIntoView } from "../primitives/Select";
 
 // ---------------------------------------------------------------------------
@@ -35,6 +35,7 @@ export function MenuSurface({
    * menu whose rows need more room than the trigger occupies. */
   minWidth?: number;
 }) {
+  const uiContext = useUiContextAttr();
   // autoFocus is not honoured on a div — focus it explicitly, or the menu's
   // arrow/Enter/Escape handling never receives a key.
   useEffect(() => {
@@ -47,6 +48,7 @@ export function MenuSurface({
   const flip = below < 160 && rect && rect.top > below;
   return (
     <div
+      {...uiContext}
       ref={surfaceRef}
       role={role}
       id={id}

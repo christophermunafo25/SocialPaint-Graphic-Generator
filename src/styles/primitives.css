@@ -1136,22 +1136,36 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 /* ── Menu (10:214): solid surface/raised under Elevation/Overlay, with
    the card's edge drawn as a border (border/raised, stroke/thin at the top
    and bottom, a hairline at the sides) in place of glass and its inner
-   shadows (CJ, 2026-12-14). 4 around its rows and 2 between them, at
-   radius/xl as drawn. ── */
+   shadows (CJ, 2026-12-14). At radius/menu, 6 around its rows and 2 between
+   them; a row is 32 tall at radius/control and 10 in, so its text starts 16
+   from the panel's edge (J74). The template editor keeps 4 around rows 28
+   tall at radius/lg and 8 in. A portal takes a menu out of the editor's
+   subtree, so its panel carries data-context itself (useUiContextAttr). ── */
 .ui-menu {
+  --_menu-pad: var(--space-6);
+  --_menu-row: var(--size-control-md);
+  --_menu-corner: var(--radius-control);
+  --_menu-inset: calc(var(--space-16) - var(--space-6));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 200px;
-  padding: var(--space-4);
+  padding: var(--_menu-pad);
   border: solid var(--border-raised);
   border-width: var(--stroke-thin) var(--stroke-hairline);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-menu);
   background: var(--surface-raised);
   box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
   outline: none;
+}
+.ui-menu[data-context="editor"],
+[data-context="editor"] .ui-menu {
+  --_menu-pad: var(--space-4);
+  --_menu-row: var(--size-control-sm);
+  --_menu-corner: var(--radius-lg);
+  --_menu-inset: var(--space-8);
 }
 .ui-menu--floating {
   position: fixed;
@@ -1164,22 +1178,23 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-menu__caption {
   margin: 0;
-  padding: var(--space-8) var(--space-8) var(--space-4);
+  padding: var(--space-8) var(--_menu-inset, var(--space-8)) var(--space-4);
   color: var(--text-secondary);
   white-space: normal;
 }
-/* ── Menu item (8:243): 28 tall, 8 in and 8 between the 16 icon and the
-   Body/M label on text/primary, at radius/lg. Hover and the keyboard's item
-   take state/hover; Selected is the check on the right, with no fill. ── */
+/* ── Menu item (8:243): the panel's row height, corner and inset, with 8
+   between the 16 icon and the Body/M label on text/primary. Hover and the
+   keyboard's item take state/hover; Selected is the check on the right, with
+   no fill. ── */
 .ui-menu-item {
   box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-sm);
-  padding: 0 var(--space-8);
+  height: var(--_menu-row, var(--size-control-md));
+  padding: 0 var(--_menu-inset, calc(var(--space-16) - var(--space-6)));
   gap: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--_menu-corner, var(--radius-control));
   color: var(--text-primary);
   cursor: pointer;
   outline: none;
@@ -1232,21 +1247,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
-/* A Menu row rounds at radius/sm, as drawn (36:807). */
-.ui-menu-row {
-  border-radius: var(--radius-sm);
-}
 .ui-menu-item:not([data-disabled]) .ui-menu-item__meta,
 .ui-menu-item:not([data-disabled]) .ui-menu-item__chevron {
   color: var(--text-secondary);
 }
 /* ── Menu label (36:808): Label/Eyebrow on text/secondary, 28 tall with
-   the label 8 from the top and the sides. ── */
+   the label 8 from the top, over the rows' text. ── */
 .ui-menu-label {
   box-sizing: border-box;
   flex: none;
   min-height: var(--size-control-sm);
-  padding: var(--space-8) var(--space-8) 0;
+  padding: var(--space-8) var(--_menu-inset, var(--space-8)) 0;
   color: var(--text-secondary);
 }
 .ui-menu-divider {

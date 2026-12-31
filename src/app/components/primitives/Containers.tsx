@@ -6,6 +6,7 @@ import { IconButton } from "./IconButton";
 import { RollDigits } from "./RollDigits";
 import { Skeleton } from "./Skeleton";
 import type { SegmentDot } from "./Toggles";
+import { UiContextProvider } from "./UiContext";
 
 export interface CardProps {
   title: React.ReactNode;
@@ -310,7 +311,8 @@ export function Modal({
     if (open) returnTo.current = document.activeElement as HTMLElement | null;
   }, [open]);
   // A dialog opens above the editor, outside its corner context, and rounds
-  // like every other dialog (J51), so it carries no data-context.
+  // like every other dialog (J51), so it carries no data-context, and a
+  // Select or a menu inside it opens the app's list.
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -327,28 +329,30 @@ export function Modal({
             target.focus();
           }}
         >
-          <ModalInside
-            title={title}
-            icon={icon}
-            heading={(t) => (
-              <Dialog.Title className={cx(titleClass(titleStyle), "ui-modal__title")}>
-                {t}
-              </Dialog.Title>
-            )}
-            close={
-              <Dialog.Close asChild>
-                <IconButton
-                  variant="filled"
-                  size="md"
-                  icon={CloseIcon}
-                  label={closeLabel}
-                  className="ui-modal__close"
-                />
-              </Dialog.Close>
-            }
-          >
-            {children}
-          </ModalInside>
+          <UiContextProvider value="app">
+            <ModalInside
+              title={title}
+              icon={icon}
+              heading={(t) => (
+                <Dialog.Title className={cx(titleClass(titleStyle), "ui-modal__title")}>
+                  {t}
+                </Dialog.Title>
+              )}
+              close={
+                <Dialog.Close asChild>
+                  <IconButton
+                    variant="filled"
+                    size="md"
+                    icon={CloseIcon}
+                    label={closeLabel}
+                    className="ui-modal__close"
+                  />
+                </Dialog.Close>
+              }
+            >
+              {children}
+            </ModalInside>
+          </UiContextProvider>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
