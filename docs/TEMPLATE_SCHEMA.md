@@ -68,7 +68,9 @@ Types:
   4px can hold a fraction, and it paints: a line of 1.5 draws and exports at
   1.5px, and the builder and a resize keep two decimals of it
   (`src/lib/render/thinRect.ts`). The fill of a thicker one paints on whole px,
-  and so does a thin one's under grain, an inner shadow or an outline.
+  and so does a thin one's under grain, an inner shadow or an outline. The
+  star is Figma's: its tips lie on the ellipse that fills the box, so only the
+  top one touches an edge.
 
 Brand binding (the rules engine — OPTIONAL, an opt-in reuse convenience;
 admins style fields freely and directly by default):

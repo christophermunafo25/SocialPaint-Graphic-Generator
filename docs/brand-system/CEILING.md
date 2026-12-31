@@ -91,7 +91,7 @@ What is still approximated:
 
 - **Photo resampling.** A live photo is scaled by the browser, not pre-cut by Figma, so Firefox and WebKit differ on fine texture. WebKit's 6.04 on Feature Highlight was 1.1 points above the hand-built fixture, all in the photo, with the blurred share unchanged. It reads 5.04, 0.1 points above, now that the export has WebKit decode the photo whole and scale it in the draw.
 - **Cap trim** assumes a face's ascent above the cap height equals its descent; for other faces the line sits a pixel or two off.
-- **A linear gradient at an angle on a star or an icon.** Its line in the SVG is one unit of the box long at any angle. A star's tips can lie up to 8% of that past an end, and an icon's corners up to 21%, and the color out there stays what it is at the end.
+- **A linear gradient at an angle on a star or an icon.** Its line in the SVG is one unit of the box long at any angle. A star's tips can lie up to 9% of that past an end, and an icon's corners up to 21%, and the color out there stays what it is at the end.
 - **A gradient on turned text, or on text with an effect, in a layer wider or taller than its words.** Figma doesn't send where in the layer the words are. What they paint says it for plain text, but a turn or an effect spreads that, so the import takes the words to fill the layer and the gradient comes in squeezed onto them.
 - **The condensed headline width** (the font catalog), background blur, a drop shadow's spread, duo and multi noise, angular and diamond gradients, and a rotated radial's tilt.
 

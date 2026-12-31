@@ -77,9 +77,9 @@ Figma gives a layer's place and turn inside the frame or group that holds it, so
 
 Its golden is `golden.svg` as Chromium draws it. That file is not our render: it draws each layer of `figma-node.json` at its own `size`, in its own `relativeTransform`, inside the layer that holds it, so the browser adds up the turns and none of our code does. The photo is a drawing, and `hexagon.png` is that layer drawn alone at twice its size, as Figma sends one.
 
-What the render still differs by is under a pixel. A box lands on whole pixels before it is turned: the browser rounds an element's, and the import rounds a painted one's. So a layer sits up to 0.6px from the golden, and its words, which each engine rounds again, up to 0.9px. The card's box falls on whole pixels, and the card sits where the golden has it. The star's inner points are about 1px low, as `STAR_POINTS` rounds them to whole percents.
+What the render still differs by is under a pixel. A box lands on whole pixels before it is turned: the browser rounds an element's, and the import rounds a painted one's. So a layer sits up to 0.6px from the golden, and its words, which each engine rounds again, up to 0.9px. The card's box falls on whole pixels, and the card sits where the golden has it.
 
-Changed and blurred share against the golden, measured on 2026-12-30:
+Changed and blurred share against the golden, measured on 2026-12-30. The star has had Figma's exact points since, which moved the first row by 0.01 at most:
 
 | The import                                     | Chromium     | Firefox      | WebKit       | `webkit18`   |
 | ---------------------------------------------- | ------------ | ------------ | ------------ | ------------ |

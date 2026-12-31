@@ -846,8 +846,11 @@ const NO_FILL = "transparent";
 const emptyEnds = (layer: { width: number; height: number }): string =>
   `M0 0ZM${layer.width} ${layer.height}Z`;
 
-/** 5-point star, unit square. */
-const STAR_POINTS = "50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35";
+/** Figma's five-pointed star, in hundredths of the box. Its tips lie on the
+ * ellipse that fills the box, so only the top one touches an edge. The import
+ * holds the same box round them (shapeSurface in extract.ts). */
+const STAR_POINTS =
+  "50,0 61.2257,34.5492 97.5528,34.5492 68.1636,55.9017 79.3893,90.4508 50,69.0983 20.6107,90.4508 31.8364,55.9017 2.4472,34.5492 38.7743,34.5492";
 
 /** Decorative shape: fill = gradient → hex. Rects render
  * as plain divs (corner radius applies); ellipse/triangle/star render as
