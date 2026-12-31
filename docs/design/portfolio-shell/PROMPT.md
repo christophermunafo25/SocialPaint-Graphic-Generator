@@ -146,6 +146,8 @@ Every corner here comes from a token, and the Editor value of each keeps the edi
 | Toast | 7 | 10 | `--radius-control` |
 | Skeleton standing in for a one-line field (`TemplateUsePage.tsx` 95, `TemplateLinksDialog.tsx` 255, `TemplateLinkPage.tsx` 86 and 87, `PublicFillPage.tsx` 61) | 9 | A pill | A `pill` value on `Skeleton`'s `radius`. The ones standing in for a button or a nav row keep `control` |
 
+**CJ changed this table on 2026-12-31 (D65).** A field with a name above it isn't round: Input, Text area, Select and Upload field take `--radius-control`, with 7 for the tile or photo, and so do the Skeletons that stand in for them. A Select in a filter row is still a pill, and so is search.
+
 These keep their corners: Card, Settings card, Modal, Sheet, Composer and the Attach panel (20), Badge and Tag (pills), Tooltip, Kbd, Checkbox, Alert, Option tile, swatches, and the icon tiles in rows. The preview inside a card stays at 12, which is the card's 20 less its 8 of padding.
 
 - **Menus need the editor's context.** Menus and Select lists are portaled to the page body, so they lose `data-context="editor"`, and only `ColorControl.tsx` (line 85) carries it today. Spread `useUiContextAttr()` onto the portaled element in `Menu.tsx` (lines 62, 399 and 440), `Select.tsx` (306) and `InspectorSelect.tsx` (55). Drive the padding, row height, row corner and row inset from private custom properties on `.ui-menu`, with today's 4, 28, 9 and 8 under `[data-context="editor"]`, and give the row the app's values as fallbacks for `/dev/ui`, which draws rows with no panel. The Attach panel keeps its 20 and its padding, and its rows take the new height and corner.

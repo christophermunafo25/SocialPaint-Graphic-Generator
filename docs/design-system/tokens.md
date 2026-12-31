@@ -54,7 +54,7 @@ Start from the role, never from the color you see.
 | The 8px label above a rail control | `text/field-label` |
 | An icon | `icon/default`, `icon/active` when its control is hovered, pressed, focused or selected, `icon/disabled` |
 | A divider | `border/subtle` (`menu/border` inside menus) |
-| A corner | By what the part holds: one line, or an icon alone, `radius/pill`; several lines or a file `radius/area`; a menu `radius/menu`; a text button, nav row or Toast `radius/control`; a card or dialog `radius/card` (`foundations.md` section 4) |
+| A corner | By what the part is: search, a filter, a chip, a segment or an icon alone `radius/pill`; a text button, a field with a name above it, a nav row or a Toast `radius/control`; a menu `radius/menu`; a card or dialog `radius/card` (`foundations.md` section 4) |
 | An error or warning | `feedback/error*` or `feedback/warning*` with an icon and words |
 | A badge that names a state | The Badge tone: `status/positive-*` or `status/active-*` for a good state, `status/neutral-surface` for any other |
 | A chart bar or trend line | `accent/green` for the hovered or only series and `tint/green` for the rest, then `accent/blue`, `accent/purple`, `accent/pink`, `accent/warm` for further series |
@@ -187,15 +187,15 @@ Sizes and colors did not change. Every value is the same in Light and Dark.
 | Label/XS caps | Added to the export: 11/14 Medium +1%, uppercase | Labels that state something (J85) |
 | Label/Eyebrow | Added: Buvera Regular 11/13 +9%, uppercase | Labels that name a group or give a count (J85) |
 
-### 2026-12-31 · the portfolio's shapes (J74, J75, J84)
+### 2026-12-31 · the portfolio's shapes (J74, J75, J84, D65)
 
 No existing color changed. The two new ones are made from the white, black and ink the library already had.
 
 | Token | Change | Reason |
 |---|---|---|
-| `radius/control` | App 9 to 10. Editor stays `radius/sm` (7) | Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74) |
-| `radius/pill` | Added: App `radius/full`, Editor `radius/sm` | One-line fields, Selects, search, chips, segments and Icon buttons (J74) |
-| `radius/area` | Added: App 20, Editor `radius/sm` | Text areas and upload boxes (J74) |
+| `radius/control` | App 9 to 10. Editor stays `radius/sm` (7) | Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74), and fields with a name above them (D65) |
+| `radius/pill` | Added: App `radius/full`, Editor `radius/sm` | Search, the Selects in a filter row, chips, segments, the outlined Stepper and Icon buttons (J74) |
+| `radius/area` | Added: App 20, Editor `radius/sm` | Text areas and upload boxes were to take it (J74). Nothing does since D65 |
 | `radius/menu` | Added: App 16, Editor `radius/xl` (12) | Menus, open Selects and small popovers (J74) |
 | `size/control-bar` | Added, 36 | Every control in a filter row, and in the top bar once it lands (J75) |
 | `focus/offset` | 1 to 2 | A focus ring sits 2 away from its control (J84) |

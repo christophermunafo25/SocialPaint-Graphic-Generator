@@ -1948,7 +1948,7 @@
           "ai.socialpaint.modes": { "app": "10px", "editor": "{scale.radius.sm}" },
           "ai.socialpaint.css": "--radius-control"
         },
-        "$description": "10 in the app, 7 (radius/sm) in the template editor. Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74). One-line fields and Icon buttons take radius/pill."
+        "$description": "10 in the app, 7 (radius/sm) in the template editor. Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74), and every field with a name above it: Input, Text area, Select and Upload field (CJ, 2026-12-31, D65)."
       },
       "card": {
         "$type": "dimension",
@@ -1966,7 +1966,7 @@
           "ai.socialpaint.modes": { "app": "{scale.radius.full}", "editor": "{scale.radius.sm}" },
           "ai.socialpaint.css": "--radius-pill"
         },
-        "$description": "A pill in the app (radius/full), 7 (radius/sm) in the template editor. One-line fields, Selects, search, chips, segments and Icon buttons (J74)."
+        "$description": "A pill in the app (radius/full), 7 (radius/sm) in the template editor. Search, the Selects in a filter row, chips, segments, the outlined Stepper and Icon buttons (J74). A field with a name above it takes radius/control (D65)."
       },
       "area": {
         "$type": "dimension",
@@ -1975,7 +1975,7 @@
           "ai.socialpaint.modes": { "app": "20px", "editor": "{scale.radius.sm}" },
           "ai.socialpaint.css": "--radius-area"
         },
-        "$description": "20 in the app, 7 (radius/sm) in the template editor. Text areas and upload boxes (J74)."
+        "$description": "20 in the app, 7 (radius/sm) in the template editor. Nothing uses it: text areas and upload boxes were to take it (J74), and CJ gave them radius/control on 2026-12-31 (D65)."
       },
       "menu": {
         "$type": "dimension",

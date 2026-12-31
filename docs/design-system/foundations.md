@@ -142,7 +142,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 ## 4. Radius
 
-Outside the template editor a corner says what the part holds (J74): one line is a pill, an icon a circle, and several lines or an upload a box at 20. A text button keeps a corner of its own, 10, so it never reads as a field or a chip. The editor keeps its crisp 7 and 9. Everywhere, corners follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
+Outside the template editor a corner says what the part is (J74): search, filters, chips and segments are pills, and an icon button is a circle. A field with a name above it rounds at 10 like a text button, so its name starts at the field's edge and not over a curve (D65). The editor keeps its crisp 7 and 9. Everywhere, corners follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
 
 | Token | Value | Use |
 |---|---|---|
@@ -153,16 +153,16 @@ Outside the template editor a corner says what the part holds (J74): one line is
 | `radius/md` | 7 | Wells, thumbnails and tiles inside a card; the editor's selection toolbar |
 | `radius/tile` | 7 (`radius/md`) | Icon tiles inside option tiles and rows |
 | `radius/lg` | 9 | Alerts, option tiles, and frames inset inside a card; in the editor, menu rows, and cards, panels and pop-ups through `radius/card` |
-| `radius/xl` | 12 | The preview inside a card (the card's 20 less its 8 of padding), Touch rows, the chat bubble; in the editor, menus through `radius/menu` |
+| `radius/xl` | 12 | The preview inside a card (the card's 20 less its 8 of padding), Touch rows; in the editor, menus through `radius/menu` |
 | `radius/composer` | 12 | The Generate and New template composers |
 | `radius/glass` | 20 | Floating glass bars: the Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
-| `radius/control` | 10 (7 in the editor) | Buttons at every size, nav rows, the account dropdown, menu rows and Toasts (J74) |
-| `radius/pill` | 999 (7 in the editor) | What holds one line: Input, Select, Search field, the outlined Stepper, segments and chips. Icon buttons too, which makes them circles. A segmented track is this plus its `space/2` of padding (J74) |
-| `radius/area` | 20 (7 in the editor) | What holds several lines or a file: Text area, the Caption box, the Upload field. The tile or photo in an Upload field is this less its `space/8` of padding, 12 (J74) |
+| `radius/control` | 10 (7 in the editor) | Buttons at every size, nav rows, the account dropdown, menu rows and Toasts (J74). Every field with a name above it: Input, Text area, Select, the Upload field and the Caption box (D65). The tile or photo in an Upload field is at `radius/xs` |
+| `radius/pill` | 999 (7 in the editor) | Search, the Selects in a filter row, chips, segments and the outlined Stepper. Icon buttons too, which makes them circles. A segmented track is this plus its `space/2` of padding (J74) |
+| `radius/area` | 20 (7 in the editor) | Nothing. Text areas and upload boxes were to take it (J74), and D65 gave them `radius/control` |
 | `radius/menu` | 16 (12 in the editor) | Menus, open Selects and the Add a detail popover, `space/6` around rows at `radius/control` (J74) |
-| `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
+| `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups, graphic wells and the chat bubble (D38) |
 
 `radius/control`, `radius/pill`, `radius/area`, `radius/menu` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields, buttons and chips stay at 7, its menus at 12 around rows at 9, and its panels and pop-ups at 9. The dialogs it opens sit above it and round like every other dialog (J51). In code the editor's root carries `data-context="editor"`. A menu or a pop-up leaves that root for the page body, so it carries the attribute itself (`useUiContextAttr`), and a Modal sets the context back to the app. `/dev/ui` draws the two side by side under Shapes.
 

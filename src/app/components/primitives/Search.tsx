@@ -40,7 +40,7 @@ export const Search = React.forwardRef<HTMLInputElement, SearchProps>(function S
   // input. The clear button inside it keeps its own click.
   return (
     <label
-      className={cx("ui-fill ui-ring ui-input ui-input--box", className)}
+      className={cx("ui-fill ui-ring ui-input ui-input--box ui-input--search", className)}
       data-density="default"
       data-demo-state={demoState}
     >

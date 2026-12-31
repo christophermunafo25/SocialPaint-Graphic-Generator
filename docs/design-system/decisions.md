@@ -70,6 +70,7 @@ Every decision that shapes the system, in the order it was made, with who made i
 | D62 | 2026-12-31 | A library card shows its name, its size and a round arrow, gray at rest, black with a white arrow on hover. It never says how many variations it has. Ends premium polish D9 (no go arrow, and the count in the size line) | Template card; Phase 4 |
 | D63 | 2026-12-31 | Create templates filters by status with the same names and counts. Ends the status Select in D36 | Filter bar; Phase 5 |
 | D64 | 2026-12-31 | The template editor keeps the whole window, its dense panels and its own corners. It takes the new type and nothing else | Every part under `data-context="editor"`, the menus it opens; every phase |
+| D65 | 2026-12-31 | A field with a name above it isn't round. In a pill the text starts past the curve, so the name would have to move in to line up with it, and CJ didn't want that. Input, Text area, Select and Upload field keep a text button's corner, 10. Search, filter rows, chips, segments and icon buttons stay round: none of them holds text that a name above it would line up with. Ends the pills and the 20 in J74 for those fields | Input, Text area, Select outside a filter row, Upload field, their Skeletons, Brand Studio's rename field, the caption on a template's page; `radius/control`, `radius/pill`, and `radius/area`, which nothing uses now; Phase 2 |
 
 ## Judgement calls
 

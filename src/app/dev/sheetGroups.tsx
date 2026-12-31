@@ -267,8 +267,8 @@ function OnboardingGroup() {
 
 /** Corners by context (J74): the same parts with the app's values and, under
  * data-context="editor", with the template editor's. Under them a filter
- * row, where every control has one height (J75), and the skeletons a field,
- * a button and a line of text wait behind. */
+ * row, where every control has one height (J75) and a Select is a pill (D65),
+ * and the skeletons a filter, a field and a line of text wait behind. */
 function ShapesGroup() {
   const [query, setQuery] = React.useState("");
   const [look, setLook] = React.useState("moss");
@@ -368,8 +368,8 @@ function ShapesGroup() {
         />
       </div>
       <div className="dev-ui-sheet__line">
-        <Skeleton width={200} height={40} radius="pill" />
-        <Skeleton width={96} height={40} radius="control" />
+        <Skeleton width={96} height={36} radius="pill" />
+        <Skeleton width={200} height={40} radius="control" />
         <Skeleton width={200} />
       </div>
     </>

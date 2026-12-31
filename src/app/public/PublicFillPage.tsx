@@ -58,7 +58,7 @@ function PublicFillBones() {
           <div className="ui-card sp-pub__card">
             <div className="sp-pub__form">
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} height="var(--size-control)" radius="pill" />
+                <Skeleton key={i} height="var(--size-control)" radius="control" />
               ))}
               <Skeleton height="var(--size-control-lg)" radius="control" />
             </div>

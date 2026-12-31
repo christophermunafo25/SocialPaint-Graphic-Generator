@@ -2,8 +2,8 @@ import React from "react";
 import { cx } from "./cx";
 
 /** The corner of what a skeleton stands in for, when it is not the shape's
- * own: a one-line field's radius/pill, a button's or a nav row's
- * radius/control, a badge's radius/full. */
+ * own: a field's, a button's or a nav row's radius/control, a filter's or a
+ * switch's radius/pill, a badge's radius/full. */
 export type SkeletonRadius = "xs" | "sm" | "md" | "lg" | "control" | "pill" | "full";
 
 export interface SkeletonProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
