@@ -3,6 +3,7 @@
 // rect shapes and text fills. SVG shapes build their own element from the
 // same fields (radialGeometry).
 
+import { parseHex, type RGBA } from "../color";
 import type { TextGradient } from "../types";
 
 const round = (v: number, steps: number) => Math.round(v * steps) / steps;
@@ -22,6 +23,67 @@ export function radialGeometry(g: Pick<TextGradient, "center" | "radius">): {
     rx: g.radius?.x ?? 0.5,
     ry: g.radius?.y ?? 0.5,
   };
+}
+
+/** The line a linear gradient runs along when an SVG paints it over `box`, in
+ * the box's own units. It is CSS's: through the centre at the gradient's
+ * angle, just long enough for the end colors to meet the corners. */
+export function linearGeometry(
+  g: Pick<TextGradient, "angle">,
+  box: { x: number; y: number; width: number; height: number },
+): { x1: number; y1: number; x2: number; y2: number } {
+  const turn = (g.angle * Math.PI) / 180;
+  const [dx, dy] = [Math.sin(turn), -Math.cos(turn)];
+  const half = (Math.abs(box.width * dx) + Math.abs(box.height * dy)) / 2;
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+  return { x1: cx - half * dx, y1: cy - half * dy, x2: cx + half * dx, y2: cy + half * dy };
+}
+
+/** A stop's color: #RRGGBB(AA), or the rgba() an import writes for a
+ * see-through one. */
+function stopColor(color: string): RGBA | null {
+  const m = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(color);
+  if (!m) return parseHex(color);
+  const [r, g, b, a] = m.slice(1).map(Number);
+  return { r, g, b, a };
+}
+
+/** Steps between two stops that follow CSS's mix (svgStops). Sixteen stay
+ * within 4 levels in 255 of it whatever the colors. */
+const MIX_STEPS = 16;
+
+/** The stops for an SVG gradient that is to paint what gradientCss paints,
+ * offsets in percent.
+ *
+ * CSS weighs each color by its opacity as it mixes two stops, and SVG
+ * doesn't, so a fade from orange to a clear black would turn brown on the
+ * way. Where color and opacity change together, stops in between follow
+ * CSS. */
+export function svgStops(g: Pick<TextGradient, "stops">): Array<{ offset: number; color: string }> {
+  // A stop behind the one it follows paints at that one, in CSS too. The
+  // gradient editor sends them so while a stop is dragged past the next.
+  let reached = -Infinity;
+  const stops = g.stops.map(({ position, color }) => {
+    reached = Math.max(reached, round(position * 100, 100));
+    return { offset: reached, color };
+  });
+  return stops.flatMap((to, i) => {
+    const from = stops[i - 1];
+    const a = from ? stopColor(from.color) : null;
+    const b = stopColor(to.color);
+    if (!a || !b || a.a === b.a || (a.r === b.r && a.g === b.g && a.b === b.b)) return [to];
+    return Array.from({ length: MIX_STEPS + 1 }, (_, step) => {
+      const t = step / MIX_STEPS;
+      const alpha = a.a + (b.a - a.a) * t;
+      // A clear end has the color it fades from, or to.
+      const share = alpha > 0 ? (b.a * t) / alpha : 1 - t;
+      const mixed = (["r", "g", "b"] as const).map((c) => Math.round(a[c] + (b[c] - a[c]) * share));
+      return {
+        offset: from.offset + (to.offset - from.offset) * t,
+        color: `rgba(${mixed.join(", ")}, ${Math.round(alpha * 1000) / 1000})`,
+      };
+    });
+  });
 }
 
 /** CSS for a gradient. Absent `kind` is linear, exactly the pre-radial

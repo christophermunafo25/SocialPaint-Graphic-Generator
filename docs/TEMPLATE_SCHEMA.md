@@ -94,11 +94,12 @@ Shape, plate and mask (migrations 0034 to 0036):
 
 - `strokeColor` + `strokeWidthPx` — an outline: a shape's, or the one on the
   plate behind a text field. `#RRGGBB` or `#RRGGBBAA`, the last two digits its
-  opacity; px, at least 1, and 1 when only the color is set. On text it needs
-  a `plateColor` and paints nothing without one, so taking the plate away
-  takes the outline with it. It follows the plate's corners, and it takes no
-  room: the box, the text in it and the gaps of a stack are the same with an
-  outline and without.
+  opacity; px, at least 1, and 1 when only the color is set. A fraction paints:
+  1.5 draws and exports at 1.5px, not 1px, and the builder and a resize keep
+  two decimals. On text it needs a `plateColor` and paints nothing without one,
+  so taking the plate away takes the outline with it. It follows the plate's
+  corners, and it takes no room: the box, the text in it and the gaps of a
+  stack are the same with an outline and without.
 - `strokeAlign` — where that outline sits (migration 0048): `inside`
   (default, the painted size never exceeds the box), `center` or `outside`
   (painted beyond the box without moving it, the radius growing with it).

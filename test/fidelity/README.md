@@ -112,6 +112,14 @@ Changed share against the golden, measured on 2026-12-29:
 
 Its colors sit close to the ground on purpose. On white, the letters' edges alone put 14 to 19% of the picture over the blurred share's threshold outside Chromium.
 
+## `outlined-shapes` holds a line's fraction of a pixel
+
+Browsers round a CSS border or outline down to whole pixels, so a 1.5px line drawn as one exports at 1px. A pill's outline, and a rect shape's when its width has a fraction, are drawn as SVG instead (`OutlinedBox`, `src/app/components/SchemaRenderer.tsx`). `outlined-pills` covers the first. `outlined-shapes` covers the second, on 42 rects: the three positions, square, round and mixed corners, gradients and fades, inner shadows, noise, a drop shadow, a blur, rects turned, flipped and blended, and rects that sit off whole pixels. Drawn with CSS lines it reads 2.7 to 2.9 changed on the four engines, against 0.6 at most (2026-12-30).
+
+A rect outlined in whole pixels keeps its CSS line. `builder-roundtrip`, `effects-matrix`, `feature-highlight-depth` and `gtm-composer-depth` hold those.
+
+One fault is too small for either fixture to fail on. WebKit rounds a clip path that is one plain rectangle to whole pixels, so a stroke clipped to a square box painted a 1.5px line between 1 and 2px wide on one side, by the fraction in the box's size. `OutlinedBox` draws a square box's line, when it has a fraction, as the ring between two of its edges, with no clip, which `SchemaRenderer.outline.test.tsx` holds.
+
 ## `grain-wide` holds grain wider than its tile, and finer than 1px
 
 Grain is one small tile, repeated. WebKit smooths a tile it has to both scale and repeat, and only in the export, so people saw crisp grain and downloaded soft grain. The tile is therefore stored at the size it is drawn (`exactTile` in `src/lib/render/noise.ts`). Grain finer than 1px has a tile of its own, as faint as Figma's (`fineTile`, below). The fixture holds boxes and photos 400px wide with grain of 0.05, 0.5, 1, 2 and 3px, and an ellipse and an icon with 0.5px. The canvas's own 0.5px grain lies over all of them. A small copy of a large template can store 0.05px.
