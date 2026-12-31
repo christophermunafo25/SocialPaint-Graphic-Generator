@@ -571,7 +571,7 @@ input[type="radio"] {
 }
 
 /* Containers and controls that mark their corner role in markup: a card
-   or pop-up takes radius/card, a field or button radius/control (D38).
+   or pop-up takes radius/card, a button radius/control (D38).
    Inside the template editor both resolve to its tighter values. */
 [data-radius-card] {
   border-radius: var(--radius-card);

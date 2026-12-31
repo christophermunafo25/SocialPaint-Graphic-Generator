@@ -1135,7 +1135,7 @@ label.sp-bs-add:focus-within {
 .sp-bs-inline__edit[data-stacked] .sp-bs-inline__input {
   flex-basis: 100%;
 }
-/* The field (2175:1426): Small control height on field/fill, Body S unless
+/* The field (2175:1426): a pill at Small control height on field/fill, Body S unless
    the row's own look (a type style's specimen) is set on it, a lighter fill
    on hover, and the focus ring. */
 .sp-bs-inline__input {
@@ -1145,7 +1145,7 @@ label.sp-bs-add:focus-within {
   min-height: var(--size-control-sm);
   padding: 0 var(--space-8);
   border: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   background: var(--field-fill);
   color: var(--text-primary);
   font: var(--type-body-s);

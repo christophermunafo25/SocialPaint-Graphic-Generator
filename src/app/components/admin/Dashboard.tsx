@@ -403,7 +403,7 @@ function InsightsSkeleton() {
       <div className="sp-in-content" role="status" aria-busy="true" aria-label="Loading Insights">
         <div className="sp-in-filters">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="sp-in-filter" height="var(--size-control)" />
+            <Skeleton key={i} className="sp-in-filter" height="var(--size-control)" radius="pill" />
           ))}
         </div>
         <div className="sp-in-results">

@@ -27,7 +27,7 @@ export interface SearchFieldProps {
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Search field (Figma 50:62), for a filter bar. Collapsed it is a square
+/** Search field (Figma 50:62), for a filter bar. Collapsed it is a round
  * button, 32 at Medium (every filter bar's, CJ, 2026-11-25) and 46 at Large; open it is the field (440 or 280),
  * with a ghost Small clear button while it holds a query, and the ring sits
  * around the whole field. One box stays mounted in both states, so its

@@ -212,7 +212,7 @@ export interface SegmentProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 /** Segment (Figma 7:239): one option on a segment/track, 4 shorter than
- * the track at radius/md. Selected rides segment/thumb under
+ * the track and a pill like it (J74). Selected rides segment/thumb under
  * Elevation/Thumb. SegmentedControl
  * gives it its role and keyboard; on its own it is only a look. */
 export const Segment = React.forwardRef<HTMLButtonElement, SegmentProps>(function Segment(

@@ -19,7 +19,7 @@ export interface ChipProps extends ButtonAttrs {
   count?: React.ReactNode;
 }
 
-/** Chip (Figma 7:265): a 28 chip at radius/chip on action/neutral with a
+/** Chip (Figma 7:265): a 28 pill (J74) on action/neutral with a
  * border/strong hairline, the label in Label/M, for a suggestion or one
  * option in a set of choices. Selected takes state/selected (CJ,
  * 2026-11-25). The file's chip with a remove button is DetailTag, which
@@ -68,7 +68,7 @@ export interface PlatformChipProps extends ButtonAttrs {
   selected?: boolean;
 }
 
-/** Platform chip (Figma 53:96): 32 tall at radius/sm, hugging its label,
+/** Platform chip (Figma 53:96): a pill (J74) 32 tall, hugging its label,
  * on action/neutral with its hairline edge (it keeps its container, CJ,
  * 2026-11-26), with the platform's mark at 16 and no tile (CJ, 2026-11-25).
  * No chevron: a chip opens no menu (CJ, 2026-11-26). The caller gives it

@@ -1044,7 +1044,7 @@
 }
 
 /* ── Caption box (2329:46529): at rest no fill and a border/subtle
-   hairline at radius/control, the words from the fields on text/primary
+   hairline at the Text area's corner, the words from the fields on text/primary
    and the template's own on text/secondary (J63), drawn by a copy of the
    text under the Text area's own, which turns clear while it rests.
    Pointing at it gives field/fill-hover; focus gives the field look with

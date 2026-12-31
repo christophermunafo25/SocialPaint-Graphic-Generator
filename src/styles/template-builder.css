@@ -2109,7 +2109,7 @@
   height: var(--space-64);
   padding: var(--space-12);
   box-sizing: border-box;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-lg);
   background: var(--surface-stage);
   container-type: size;
 }
@@ -2341,13 +2341,14 @@
 .sp-hub-field__need[data-need="required"] {
   color: var(--text-primary);
 }
-/* The caption on surface/stage, each field token a chip of its name. */
+/* The caption, rounded like the Text area members fill it in (J74), each
+   field token a chip of its name. */
 .sp-hub-caption {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-area);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-subtle);
 }
 .sp-hub-caption__label {

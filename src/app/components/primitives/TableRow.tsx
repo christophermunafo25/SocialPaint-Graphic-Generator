@@ -98,7 +98,7 @@ export function TableRow(props: TableRowProps) {
         ))}
         {action && (
           <span role="cell" className="ui-table-row__action">
-            <Skeleton width={72} height={28} radius="sm" />
+            <Skeleton width={72} height={28} radius="control" />
           </span>
         )}
       </div>

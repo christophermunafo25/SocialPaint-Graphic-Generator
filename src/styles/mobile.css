@@ -86,7 +86,8 @@
   z-index: 201;
   background: var(--surface-scrim);
 }
-/* The menu button, size/control-lg (40), outlined. */
+/* The menu button, size/control-lg (40), outlined and round like every icon
+   button (J74). */
 .sp-mobilebar__toggle {
   position: relative;
   display: flex;
@@ -97,7 +98,7 @@
   height: var(--size-control-lg);
   padding: 0;
   border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;

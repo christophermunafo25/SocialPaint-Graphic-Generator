@@ -194,7 +194,7 @@ export function BrandOverview({ brand, companyId }: { brand: BrandDraft; company
               </div>
               <Skeleton width={296} height={4} radius="full" />
             </div>
-            <Skeleton width={120} height="var(--size-control-sm)" radius="sm" />
+            <Skeleton width={120} height="var(--size-control-sm)" radius="control" />
           </div>
         )}
 
