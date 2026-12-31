@@ -69,6 +69,15 @@ describe("AttachMenu", () => {
     expect(screen.getByTestId("open").textContent).toBe("true");
   });
 
+  it("is as tall as its rows, up to the room it opens into", async () => {
+    render(<Harness />);
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    // 8 under Attach and 16 off the window's foot; nothing else holds it.
+    expect(screen.getByRole("menu").style.getPropertyValue("--_room")).toBe(
+      `${window.innerHeight - 24}px`,
+    );
+  });
+
   it("adds a detail from its row, edits it from its tag, and keeps one per kind", async () => {
     render(<Harness />);
     const plus = screen.getByRole("button", { name: "Add" });

@@ -247,7 +247,12 @@
   padding: var(--space-2) var(--space-6) var(--space-6);
   border-radius: var(--radius-glass);
   max-width: calc(100vw - 16px);
+  max-height: var(--_room); /* what it opens into: AttachMenu measures it */
   overflow-y: auto;
+}
+/* The platforms are a list of choices, as tall as a Select's. */
+.sp-attach--list {
+  max-height: min(var(--_room), var(--_menu-list));
 }
 .sp-attach__section {
   display: flex;

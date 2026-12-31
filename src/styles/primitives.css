@@ -467,8 +467,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
    a pill and a text area rounds at radius/area, 20; both are 7 in the
    template editor (J74). Default is size/control (40, 30 in the editor)
    with 16 sides and Body/M; Compact is 30 with 8 sides and Compact/Value,
-   for the editor rails; Touch is 44 with Touch/Value, so iOS never zooms
-   (J55).
+   for the editor rails, and 12 sides outside them, clear of a pill's round
+   ends; Touch is 44 with Touch/Value, so iOS never zooms (J55).
 
    An input's and a text area's type is set here from the style's variables,
    not with a .t-* class. The classes trim to cap height: Chromium applies
@@ -489,6 +489,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-input[data-density="compact"] {
   height: var(--size-control-compact);
+  padding: 0 var(--space-12);
+}
+/* :where keeps the rail's own number fields winning over it. */
+:where([data-context="editor"]) .ui-input[data-density="compact"] {
   padding: 0 var(--space-8);
 }
 .ui-input[data-density="touch"] {
@@ -1146,6 +1150,13 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   --_menu-row: var(--size-control-md);
   --_menu-corner: var(--radius-control);
   --_menu-inset: calc(var(--space-16) - var(--space-6));
+  /* How tall a list of choices gets. It stops half way down a row, so it
+     reads as one that scrolls: 330, and 320 in the template editor. */
+  --_menu-rows: 9.5;
+  --_menu-list: calc(
+    var(--_menu-rows) * (var(--_menu-row) + var(--space-2)) + var(--_menu-pad) +
+      var(--stroke-hairline)
+  );
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1166,11 +1177,12 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   --_menu-row: var(--size-control-sm);
   --_menu-corner: var(--radius-lg);
   --_menu-inset: var(--space-8);
+  --_menu-rows: 10.5;
 }
 .ui-menu--floating {
   position: fixed;
   z-index: 500; /* the popover layer; z-index is not a Figma token */
-  max-height: 320px;
+  max-height: var(--_menu-list);
   overflow-y: auto;
   /* A row scrolled to keeps the panel's padding past it, where its ring
      is drawn. */
