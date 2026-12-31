@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ImportedLayoutGroup as ServerGroup } from "../../../supabase/functions/_shared/autoLayout.ts";
+import type { FigmaNode } from "../../../supabase/functions/_shared/extract.ts";
 import { importFrame } from "../../../supabase/functions/_shared/importFrame.ts";
 import {
   at,
@@ -579,7 +580,7 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     layoutSizingHorizontal: "FIXED",
   };
 
-  const land = (tree: ReturnType<typeof row>) => {
+  const land = (tree: ReturnType<typeof row>, sent = (groups: ServerGroup[]) => groups) => {
     const out = importFrame(canvas([tree]));
     const members = (out.fields as TemplateField[]).map((f) => ({
       ...f,
@@ -587,7 +588,7 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
       placeholder: f.staticValue ?? f.placeholder,
       staticValue: undefined,
     }));
-    const landed = prepared(members, out.groups);
+    const landed = prepared(members, sent(out.groups));
     const schema = { fields: landed.fields, layoutGroups: landed.groups, ...CANVAS };
     const keyOf = (node: string) => landed.fields.find((f) => f.sourceNodeId === node)!.fieldKey;
     const idOf = (node: string) => landed.fields.find((f) => f.sourceNodeId === node)!.id;
@@ -713,6 +714,189 @@ describe("a frame with settings, from Figma to a stack that keeps them", () => {
     expect(longer("3:1")[1]).toBe(rest("3:1")[1]);
     expect(longer("3:2")[1] - rest("3:2")[1]).toBe(39);
     expect(longer("3:3")[1] - rest("3:3")[1]).toBe(39);
+  });
+
+  // Figma gives a line no height in an auto layout and paints it above its
+  // path. A stack gives it its own thickness.
+  describe("with a line in it", () => {
+    const line = (thickness: number, x: number, y: number, width: number) => ({
+      id: "3:2",
+      name: "Rule",
+      type: "LINE",
+      strokes: [{ type: "SOLID", color: { r: 0, g: 0, b: 0, a: 1 } }],
+      strokeWeight: thickness,
+      strokeAlign: "CENTER",
+      ...at(x, y, width, 0),
+    });
+    const title = text("3:1", FULL, 40, 40, 122, 40, "WIDTH_AND_HEIGHT");
+    const copy = text("3:3", FULL, 40, 112, 122, 40, "WIDTH_AND_HEIGHT");
+    /** A column with 16 between its layers. */
+    const column = (kids: FigmaNode[], y: number, height: number) =>
+      row("4:1", kids, [40, y, 500, height], {
+        layoutMode: "VERTICAL",
+        counterAxisAlignItems: "MIN",
+        itemSpacing: 16,
+        layoutSizingHorizontal: "FIXED",
+      });
+    /** The top and the bottom of each layer, once every auto layout is kept. */
+    const kept = (tree: FigmaNode, sent?: Parameters<typeof land>[1]) => {
+      const { fields, groups, issues, schema } = land(tree, sent);
+      expect(issues).toEqual([]);
+      expect(groups).toHaveLength(importFrame(canvas([tree])).groups.length);
+      const { fieldRects } = computeLayout(schema, {}, null, measure);
+      return fields.map((f) => fieldRects.get(f.id)!).map((r) => [r.y, r.y + r.height]);
+    };
+
+    it("keeps a thin one between two layers, and all of its thickness", () => {
+      const tree = column([title, line(1.5, 40, 96, 500), copy], 40, 112);
+      expect(land(tree).fields[1]).toMatchObject({ y: 94.5, width: 500, height: 1.5 });
+      expect(land(tree).groups).toMatchObject([{ direction: "vertical", gap: 16 }]);
+      // It and what follows it sit 1.5 low.
+      expect(kept(tree)).toEqual([
+        [40, 80],
+        [96, 97.5],
+        [113.5, 153.5],
+      ]);
+    });
+
+    it.each([3, 4, 6, 12])("keeps one of %dpx there, half its thickness low", (thickness) => {
+      expect(kept(column([title, line(thickness, 40, 96, 500), copy], 40, 112))).toEqual([
+        [40, 80],
+        [96 - thickness / 2, 96 + thickness / 2],
+        [112, 152],
+      ]);
+    });
+
+    it.each([3, 6, 12])(
+      "leaves one of %dpx that ends or opens a column where it is",
+      (thickness) => {
+        expect(kept(column([title, line(thickness, 40, 96, 500)], 40, 56))).toEqual([
+          [40, 80],
+          [96 - thickness, 96],
+        ]);
+        expect(kept(column([line(thickness, 40, 96, 500), copy], 96, 56))).toEqual([
+          [96 - thickness, 96],
+          [112, 152],
+        ]);
+      },
+    );
+
+    it.each([2, 6, 12])("lines one of %dpx up with the middle of its row", (thickness) => {
+      const middle = [
+        [40, 80],
+        [60 - thickness / 2, 60 + thickness / 2],
+      ];
+      const beside = (rule: FigmaNode) => row("4:1", [title, rule], [40, 40, 334, 40]);
+      expect(kept(beside(line(thickness, 174, 60, 200)))).toEqual(middle);
+      // Flipped, it paints under its path in Figma.
+      const flipped = [
+        [1, 0, 0],
+        [0, -1, 0],
+      ];
+      const under = { ...line(thickness, 174, 60, 200), relativeTransform: flipped };
+      expect(kept(beside(under))).toEqual(middle);
+    });
+
+    describe("leaves the layers beside it where they are", () => {
+      it("in a row that lines up on its bottom edge", () => {
+        const tree = row("4:1", [title, line(5, 174, 80, 200)], [40, 40, 334, 40], {
+          counterAxisAlignItems: "MAX",
+        });
+        expect(kept(tree)).toEqual([
+          [40, 80],
+          [75, 80],
+        ]);
+      });
+
+      it("between two lines", () => {
+        const under = { ...line(2, 40, 96, 500), id: "3:4" };
+        expect(kept(column([line(2, 40, 24, 500), title, under], 24, 72))).toEqual([
+          [23, 25],
+          [40, 80],
+          [95, 97],
+        ]);
+      });
+
+      it("when it ends a column after two of them", () => {
+        const under = { ...line(3, 40, 152, 500), id: "3:4" };
+        // Its thickness starts where its path is.
+        expect(kept(column([title, { ...copy, ...at(40, 96, 122, 40) }, under], 40, 112))).toEqual([
+          [40, 80],
+          [96, 136],
+          [152, 155],
+        ]);
+      });
+
+      it("as nearly as can be, where no reading does it exactly", () => {
+        const first = { ...line(4, 40, 24, 500), id: "3:4" };
+        const kids = [first, title, line(1, 40, 96, 500), copy];
+        // With their paths in the middle of them, the title would go down by 1.
+        expect(kept(column(kids, 24, 128))).toEqual([
+          [20, 24],
+          [39.67, 79.67],
+          [95.34, 96.34],
+          [112.01, 152.01],
+        ]);
+      });
+
+      it("but not where its frame would leave the canvas for that", () => {
+        // Its path is the canvas's lower edge. The copy goes up instead, and the
+        // line keeps the place it paints in.
+        const end = CANVAS.canvasHeight;
+        const kids = [
+          { ...title, ...at(40, end - 112, 122, 40) },
+          { ...copy, ...at(40, end - 56, 122, 40) },
+          { ...line(3, 40, end, 500), id: "3:4" },
+        ];
+        expect(kept(column(kids, end - 112, 112))).toEqual([
+          [end - 112, end - 72],
+          [end - 57.5, end - 17.5],
+          [end - 3, end],
+        ]);
+      });
+    });
+
+    it("reads the line in a row apart from one in the column around it", () => {
+      const inner = row("5:0", [title, { ...line(6, 174, 60, 200), id: "5:2" }], [40, 40, 334, 40]);
+      expect(kept(column([{ ...line(4, 40, 24, 500), id: "3:4" }, inner], 24, 56))).toEqual([
+        [20, 24], // where it paints
+        [40, 80],
+        [57, 63], // with its path in the middle of it
+      ]);
+    });
+
+    it("leaves a row of nothing but lines where they paint", () => {
+      const next = { ...line(3, 280, 60, 200), id: "3:4" };
+      expect(kept(row("4:1", [line(3, 40, 60, 200), next], [40, 60, 440, 0]))).toEqual([
+        [57, 60],
+        [57, 60],
+      ]);
+    });
+
+    it("lines one up with its row where Figma's own numbers don't hold", () => {
+      // The title is 8 narrower here than in Figma, and the gap 8 wider.
+      const wide = text("3:1", FULL, 40, 40, 130, 40, "WIDTH_AND_HEIGHT");
+      const tree = row("4:1", [wide, line(6, 182, 60, 200)], [40, 40, 342, 40]);
+      const lined = [
+        [40, 80],
+        [57, 63],
+      ];
+      expect(kept(tree)).toEqual(lined);
+      // As from a function that doesn't say where the frame sat.
+      expect(kept(tree, (gs) => gs.map((g) => ({ ...g, frame: undefined })))).toEqual(lined);
+    });
+
+    it("keeps a column with one between its layers and a row with one in it", () => {
+      const label = text("5:1", FULL, 40, 112, 122, 40, "WIDTH_AND_HEIGHT");
+      const dash = { ...line(6, 174, 132, 200), id: "5:2" };
+      const inner = row("5:0", [label, dash], [40, 112, 334, 40]);
+      expect(kept(column([title, line(6, 40, 96, 500), inner], 40, 112))).toEqual([
+        [40, 80],
+        [93, 99],
+        [112, 152],
+        [129, 135],
+      ]);
+    });
   });
 
   it("holds the limits of what a frame clips to what it shows", () => {

@@ -2,7 +2,26 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FigmaLayerUnit } from "../types";
 import { composeFigmaBackground } from "./composeLayers";
 
-const unit: FigmaLayerUnit = {
+/** Paint one unit into a background, on a stand-in for its canvas. The canvas
+ * is drawn at twice the frame's size. */
+async function paintOn(context: object, unit: FigmaLayerUnit): Promise<void> {
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      getContext: () => context,
+      toBlob: (done: (png: Blob) => void) => done(new Blob()),
+    }),
+  });
+  await composeFigmaBackground({
+    canvasWidth: 1080,
+    canvasHeight: 1080,
+    units: [unit],
+    warnings: [],
+  });
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+const gradient: FigmaLayerUnit = {
   kind: "gradient",
   gradientType: "linear",
   x: 30,
@@ -16,7 +35,7 @@ const unit: FigmaLayerUnit = {
 };
 
 /** The line the canvas is given for a gradient with these handles, in px of
- * the frame. The canvas is drawn at twice that. */
+ * the frame. */
 async function lineOf(...handles: number[][]): Promise<number[]> {
   const lines: number[][] = [];
   const createLinearGradient = (...line: number[]) => {
@@ -30,23 +49,10 @@ async function lineOf(...handles: number[][]): Promise<number[]> {
       set: () => true,
     },
   );
-  vi.stubGlobal("document", {
-    createElement: () => ({
-      getContext: () => context,
-      toBlob: (done: (png: Blob) => void) => done(new Blob()),
-    }),
-  });
-  await composeFigmaBackground({
-    canvasWidth: 1080,
-    canvasHeight: 1080,
-    units: [{ ...unit, handles: handles.map(([x, y]) => ({ x, y })) }],
-    warnings: [],
-  });
+  await paintOn(context, { ...gradient, handles: handles.map(([x, y]) => ({ x, y })) });
   expect(lines).toHaveLength(1);
   return lines[0].map((v) => v / 2);
 }
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("a linear gradient in the background", () => {
   it("runs from the first handle to the second", async () => {
@@ -62,5 +68,66 @@ describe("a linear gradient in the background", () => {
     expect([x0, y0]).toEqual([30, 20]);
     expect(x1).toBeCloseTo(80, 8);
     expect(y1).toBeCloseTo(70, 8);
+  });
+});
+
+const outline: FigmaLayerUnit = {
+  kind: "stroke",
+  x: 100,
+  y: 100,
+  width: 60,
+  height: 40,
+  color: "rgba(0, 0, 0, 1)",
+  strokeWeight: 2,
+};
+
+/** What the canvas is asked to draw for an outline, in its own px. */
+async function drawn(over: Partial<FigmaLayerUnit>): Promise<unknown[][]> {
+  const calls: unknown[][] = [];
+  const note =
+    (name: string) =>
+    (...args: unknown[]) =>
+      void calls.push([name, ...args]);
+  const context = {
+    save: () => {},
+    restore: () => {},
+    beginPath: note("path"),
+    rect: note("rect"),
+    roundRect: note("roundRect"),
+    fill: note("fill"),
+    stroke: () => calls.push(["stroke", context.lineWidth]),
+    lineWidth: 1,
+  };
+  await paintOn(context, { ...outline, ...over });
+  return calls;
+}
+
+const round = (v: number) => ({ tl: v, tr: v, br: v, bl: v });
+
+describe("an outline in the background", () => {
+  it("is stroked along its path", async () => {
+    expect(await drawn({})).toEqual([["path"], ["rect", 200, 200, 120, 80], ["stroke", 4]]);
+    expect(await drawn({ cornerRadius: { ...round(5), bl: 0 } })).toEqual([
+      ["path"],
+      ["roundRect", 200, 200, 120, 80, [10, 10, 10, 0]],
+      ["stroke", 4],
+    ]);
+  });
+
+  it("is a ring where it is more than twice as thick as its corners are round", async () => {
+    // Figma's corners are 4 and 20, and the line inside them 12: its path is 6 in.
+    const cornerRadius = { tl: -2, tr: 14, br: -2, bl: 0 };
+    expect(await drawn({ strokeWeight: 12, cornerRadius })).toEqual([
+      ["path"],
+      ["roundRect", 188, 188, 144, 104, [8, 40, 8, 0]],
+      ["roundRect", 212, 212, 96, 56, [0, 16, 0, 0]],
+      ["fill", "evenodd"],
+    ]);
+    // Thicker than the box is wide, it leaves no hole.
+    expect(await drawn({ strokeWeight: 40, cornerRadius: round(-2) })).toEqual([
+      ["path"],
+      ["roundRect", 160, 160, 200, 160, [36, 36, 36, 36]],
+      ["fill", "evenodd"],
+    ]);
   });
 });

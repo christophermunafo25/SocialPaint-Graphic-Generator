@@ -36,7 +36,22 @@ export interface ResolvedStack {
   source: ImportedLayoutGroup;
   /** Fields that land Free once the stack is kept (D3). */
   freeIds: string[];
+  /** Fields that are a line in Figma, each with the side of its path it
+   * paints on. */
+  lines: Array<{ id: string; side: "above" | "below" }>;
 }
+
+/** Settings a tree of stacks holds still with: how far the furthest layer that
+ * isn't a line goes, and whether one of them leaves the canvas. */
+interface Held {
+  groups: LayoutGroup[];
+  moved: number;
+  overflows: boolean;
+}
+
+/** Whether `a` is the better of the two. One that stays on the canvas always is. */
+const movesLess = (a: Held, b: Held): boolean =>
+  a.overflows === b.overflows ? a.moved < b.moved : b.overflows;
 
 /** Each proposal's children as fieldKeys (`{ nodeId }`, through the one
  * landed field that came from that node) and `group:<id>` refs. A proposal
@@ -76,10 +91,12 @@ export function resolveImportedGroups(
   for (const p of proposed) {
     if (bad.has(p.id)) continue;
     const freeIds: string[] = [];
+    const lines: ResolvedStack["lines"] = [];
     const children = p.children.map((c) => {
       if ("groupId" in c) return groupChildRef(c.groupId);
       const f = bySource.get(c.nodeId)![0];
       if (c.textSizing === "free") freeIds.push(f.id);
+      if (c.line) lines.push({ id: f.id, side: c.line });
       return f.fieldKey;
     });
     const fill = p.children.flatMap((c) =>
@@ -87,7 +104,7 @@ export function resolveImportedGroups(
     );
     const { sourceNodeId: _source, frame: _frame, children: _children, ...rest } = p;
     const group: LayoutGroup = { ...rest, children, ...(fill.length ? { fill } : {}) };
-    stacks.push({ group, source: p, freeIds });
+    stacks.push({ group, source: p, freeIds, lines });
   }
   return { stacks, dropped: proposed.filter((p) => bad.has(p.id)) };
 }
@@ -189,37 +206,46 @@ export function settleImportedGroups(
     return out;
   };
 
+  const lineIds = new Set(stacks.flatMap((s) => s.lines.map((l) => l.id)));
+  /** The lines read with their path in the middle of them, and how far below
+   * where each paints that is, as a share of its thickness (`settle`). */
+  let lower = new Map<string, number>();
+
   /** Where each field of the tree paints without it: the extent a stack in
    * its own stack's direction places (memberExtents), at rest. */
   const restingExtent = (f: TemplateField, vertical: boolean): Rect => {
     const ext = memberExtents(f, opts.kit, opts.measure);
-    return vertical ? ext.v : ext.h;
+    const at = vertical ? ext.v : ext.h;
+    return { ...at, y: at.y + at.height * (lower.get(f.id) ?? 0) };
   };
 
   /** What laying the tree out as `groups` does: the furthest any corner of
-   * its fields travels, and whether one of its stacks leaves the canvas. */
+   * its fields travels, the same for all but its lines (`moved`), and whether
+   * one of its stacks leaves the canvas. */
   const tryOut = (tree: ResolvedStack[], groups: LayoutGroup[], trial: TemplateField[]) => {
     const after = layout(trial, [...kept, ...groups]);
     const overflows = groups.some((g) => after.groupRects.get(g.id)?.overflows);
     let shift = 0;
+    let moved = 0;
     for (const s of tree) {
       const vertical = s.group.direction === "vertical";
       for (const ref of s.group.children) {
         if (parseGroupChildRef(ref) !== null) continue;
         const f = byKey.get(ref);
         const placed = f && after.fieldRects.get(f.id);
-        if (!f || !placed) return { shift: Infinity, overflows };
+        if (!f || !placed) return { shift: Infinity, moved: Infinity, overflows };
         const from = restingExtent(f, vertical);
-        shift = Math.max(
-          shift,
+        const by = Math.max(
           Math.abs(from.x - placed.x),
           Math.abs(from.y - placed.y),
           Math.abs(from.x + from.width - (placed.x + placed.width)),
           Math.abs(from.y + from.height - (placed.y + placed.height)),
         );
+        shift = Math.max(shift, by);
+        if (!lineIds.has(f.id)) moved = Math.max(moved, by);
       }
     }
-    return { shift, overflows };
+    return { shift, moved: Math.round(moved * 100) / 100, overflows };
   };
 
   /** Figma's settings fitted to what the tree's fields paint. Nothing when
@@ -293,29 +319,49 @@ export function settleImportedGroups(
     if (unmeasurable(tree)) return;
     const free = new Set(tree.flatMap((s) => s.freeIds));
     const trial = current.map((f) => (free.has(f.id) ? { ...f, textSizing: "free" as const } : f));
-    const fitted = fittedTree(tree);
-    // A row drawn on one line holds still whatever its line gap is, so the
-    // gap comes from the fit in Figma's own numbers too.
-    const figmas = syncFills(
-      tree.map(({ group: g }, i) => (g.wrap && fitted ? { ...g, lineGap: fitted[i].lineGap } : g)),
-    );
-    // The first reading that holds still, or failing that the first that
-    // does it with its frame off the canvas: the builder flags such a stack,
-    // and every check reads its text as too long.
-    let settled: LayoutGroup[] | undefined;
-    for (const groups of [figmas, fitted, derivedTree(tree)]) {
-      if (!groups) continue;
-      const { shift, overflows } = tryOut(tree, groups, trial);
-      if (asksBeforeStacking(shift)) continue;
-      if (!overflows) {
-        settled = groups;
-        break;
+    const held = (centered: ResolvedStack[]): Held | undefined => {
+      lower = new Map(
+        centered.flatMap((s) => s.lines.map((l) => [l.id, l.side === "above" ? 0.5 : -0.5])),
+      );
+      const fitted = fittedTree(tree);
+      // A row drawn on one line holds still whatever its line gap is, so the
+      // gap comes from the fit in Figma's own numbers too.
+      const figmas = syncFills(
+        tree.map(({ group: g }, i) =>
+          g.wrap && fitted ? { ...g, lineGap: fitted[i].lineGap } : g,
+        ),
+      );
+      // The first reading that holds still, or failing that the first that
+      // does it with its frame off the canvas: the builder flags such a stack,
+      // and every check reads its text as too long.
+      let settled: Held | undefined;
+      for (const groups of [figmas, fitted, derivedTree(tree)]) {
+        if (!groups) continue;
+        const { shift, moved, overflows } = tryOut(tree, groups, trial);
+        if (asksBeforeStacking(shift)) continue;
+        if (!overflows) return { groups, moved, overflows };
+        settled ??= { groups, moved, overflows };
       }
-      settled ??= groups;
+      return settled;
+    };
+    // Figma gives a line no room in an auto layout and paints it on one side of
+    // its path. A stack gives it its thickness, so in most rows, and between two
+    // layers of a column, its path ends up in the middle of it. On the edge a
+    // row lines up on, or at the end of a column, it can stay where it paints.
+    // The tree is read with its lines where they paint, then with that path in
+    // the middle of those in its rows, then of all of them. The first of these
+    // that moves the other layers least is kept.
+    const lined = tree.filter((s) => s.lines.length);
+    const rows = lined.filter((s) => s.group.direction === "horizontal");
+    let settled: Held | undefined;
+    for (const centered of lined.length ? [[], rows, lined] : [[]]) {
+      const found = held(centered);
+      if (found && (!settled || movesLess(found, settled))) settled = found;
+      if (settled && !settled.moved && !settled.overflows) break;
     }
     if (settled) {
       current = trial;
-      kept.push(...settled);
+      kept.push(...settled.groups);
       return;
     }
     issues.push({
