@@ -56,7 +56,7 @@ function BubbleContent({ label, value }: Pick<TooltipProps, "label" | "value">) 
   return (
     <>
       <span className="t-caption-m ui-tooltip__label">{label}</span>
-      {value !== undefined && <span className="t-label-xs ui-tooltip__value">{value}</span>}
+      {value !== undefined && <span className="t-label-xs-caps ui-tooltip__value">{value}</span>}
     </>
   );
 }
@@ -174,9 +174,9 @@ function Hint({
 }
 
 /** Tooltip (Figma 7:299): a 24 dark bubble on menu/surface, the label in
- * Caption/M on menu/text and an optional value in Label/XS. Around a control it
- * is that control's hint. On its own it is the bubble alone, which a chart
- * places over the point it reads out. */
+ * Caption/M on menu/text and an optional value in Label/XS caps. Around a
+ * control it is that control's hint. On its own it is the bubble alone, which a
+ * chart places over the point it reads out. */
 export function Tooltip(props: TooltipProps) {
   if (props.children) return <Hint {...props}>{props.children}</Hint>;
   return (

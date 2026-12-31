@@ -2213,7 +2213,7 @@
 
 /* Sizes and variations: a column per size and a row per variation, each
    cell a real render fitted on surface/stage, the column header in
-   Label/XS with its ratio on text/secondary. */
+   Label/XS caps with its ratio on text/secondary. */
 .sp-hub-matrix {
   display: grid;
   grid-template-columns: minmax(0, 140px);

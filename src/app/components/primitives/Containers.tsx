@@ -126,7 +126,7 @@ export function Stat({
   }
   return (
     <div className="ui-stat">
-      <span className="t-label-xs ui-stat__label">{label}</span>
+      <span className="t-label-eyebrow ui-stat__label">{label}</span>
       <span className="t-body-m">{value}</span>
     </div>
   );

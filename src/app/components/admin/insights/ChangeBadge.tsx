@@ -49,7 +49,7 @@ export function ChangeBadge({ change }: { change: InsightChange }) {
       {direction !== "flat" && (
         <ArrowUpIcon size={12} className="ui-icon sp-in-delta__arrow" aria-hidden />
       )}
-      <span className="t-label-xs" aria-hidden>
+      <span className="t-label-xs-caps" aria-hidden>
         {pillText(change)}
       </span>
       <span className="sr-only">{changeCopy(change)}</span>

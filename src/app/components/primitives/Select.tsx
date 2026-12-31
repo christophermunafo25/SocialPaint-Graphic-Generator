@@ -232,7 +232,7 @@ export function Select<T extends string>({
           {options.map((o, i) => (
             <React.Fragment key={o.value}>
               {o.group && o.group !== options[i - 1]?.group && (
-                <div className="ui-menu-label t-label-xs">{o.group}</div>
+                <div className="ui-menu-label t-label-eyebrow">{o.group}</div>
               )}
               <TouchRow
                 data-dimmed={o.dimmed || undefined}
@@ -316,7 +316,7 @@ export function Select<T extends string>({
             lastGroup = group;
             return (
               <React.Fragment key={o.value}>
-                {header && <div className="ui-menu-label t-label-xs">{group}</div>}
+                {header && <div className="ui-menu-label t-label-eyebrow">{group}</div>}
                 <div
                   id={`${id}-opt-${i}`}
                   role="option"

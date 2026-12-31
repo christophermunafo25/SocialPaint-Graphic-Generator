@@ -265,7 +265,7 @@ function NavGroups({
             {...(labelled && !collapsed ? { "aria-labelledby": labelId } : { "aria-label": name })}
           >
             {labelled && !collapsed && (
-              <div id={labelId} className="t-label-xs sp-shell-nav__group">
+              <div id={labelId} className="t-label-eyebrow sp-shell-nav__group">
                 {name}
               </div>
             )}

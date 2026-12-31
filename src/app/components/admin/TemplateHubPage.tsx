@@ -297,8 +297,8 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
             <div className="sp-hub-matrix" data-rows={rows ? "" : undefined}>
               {rows && <span aria-hidden />}
               <p className="sp-hub-matrix__size">
-                <span className="t-label-xs">{sizeLabel}</span>
-                <span className="t-label-xs sp-hub-matrix__ratio">{ratio}</span>
+                <span className="t-label-xs-caps">{sizeLabel}</span>
+                <span className="t-label-xs-caps sp-hub-matrix__ratio">{ratio}</span>
               </p>
               {rows
                 ? rows.map((v) => (

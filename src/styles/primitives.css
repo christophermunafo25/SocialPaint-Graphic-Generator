@@ -1785,8 +1785,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--state-selected);
 }
 
-/* ── Tag (2212:143): a 24 tag at radius/tag in Label/XS. A tag is text and paints its
-   own fill. Given something to do it is a button, and the shared state rules
+/* ── Tag (2212:143): a 24 tag at radius/tag in Label/XS caps. A tag is text and
+   paints its own fill. Given something to do it is a button, and the shared state rules
    paint it: an Outline one hovers like a ghost control. ── */
 .ui-tag {
   display: inline-flex;
@@ -1880,7 +1880,7 @@ button.ui-detail-tag__value {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Badge (7:280): a 20 pill at radius/full in Label/XS naming a state.
+/* ── Badge (7:280): a 20 pill at radius/full in Label/XS caps naming a state.
    ── */
 .ui-badge {
   box-sizing: border-box;
@@ -2544,7 +2544,7 @@ button.ui-detail-tag__value {
 }
 
 /* ── Stat (6095:1451): a label over its value, 8 apart, the label in
-   Label/XS on text/secondary and the value in Body/M. Large is the Metric
+   Label/Eyebrow on text/secondary and the value in Body/M. Large is the Metric
    (9:370): the label in Body/S on text/secondary, the value in Title/Metric
    and a Body/S line on text/secondary, 8 apart. ── */
 .ui-stat {

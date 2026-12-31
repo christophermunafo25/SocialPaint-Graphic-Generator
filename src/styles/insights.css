@@ -142,7 +142,7 @@
 }
 
 /* ── Delta pill (32:265): 20 tall, 4 before the arrow and 6 after the
-   value (6 both sides on Flat), Label/XS. ── */
+   value (6 both sides on Flat), Label/XS caps. ── */
 .sp-in-delta {
   display: inline-flex;
   align-items: center;

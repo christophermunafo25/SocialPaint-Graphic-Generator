@@ -14,7 +14,7 @@ export interface ChipProps extends ButtonAttrs {
   selected?: boolean;
   /** A leading icon, drawn at 16. */
   icon?: IconComponent;
-  /** How many things the option holds, after the label in Label/XS on
+  /** How many things the option holds, after the label in Label/Eyebrow on
    * text/secondary. */
   count?: React.ReactNode;
 }
@@ -39,7 +39,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(function Chip
     >
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
       <span className="t-label-m">{children}</span>
-      {count !== undefined && <span className="t-label-xs ui-chip__count">{count}</span>}
+      {count !== undefined && <span className="t-label-eyebrow ui-chip__count">{count}</span>}
     </button>
   );
 });
@@ -103,7 +103,7 @@ export interface TagProps extends ButtonAttrs {
   icon?: IconComponent;
 }
 
-/** Tag (Figma 16:174): a 24 pill in Label/XS. A tag is text, not a
+/** Tag (Figma 16:174): a 24 pill in Label/XS caps. A tag is text, not a
  * control. With onClick it is a button (a field the template still needs,
  * in Outline with a plus), which hovers and takes the ring. */
 export const Tag = React.forwardRef<HTMLButtonElement, TagProps>(function Tag(
@@ -113,7 +113,7 @@ export const Tag = React.forwardRef<HTMLButtonElement, TagProps>(function Tag(
   const content = (
     <>
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
-      <span className="t-label-xs">{children}</span>
+      <span className="t-label-xs-caps">{children}</span>
     </>
   );
   if (!rest.onClick) {
@@ -244,13 +244,13 @@ export interface BadgeProps {
   className?: string;
 }
 
-/** Badge (Figma 7:280): a 20 pill in Label/XS naming a state. Text, not a
- * control. */
+/** Badge (Figma 7:280): a 20 pill in Label/XS caps naming a state. Text, not
+ * a control. */
 export function Badge({ tone, icon: Icon, children, className }: BadgeProps) {
   return (
     <span className={cx("ui-badge", className)} data-tone={tone}>
       {Icon && <Icon size={16} className="ui-icon" aria-hidden />}
-      <span className="t-label-xs">{children}</span>
+      <span className="t-label-xs-caps">{children}</span>
     </span>
   );
 }

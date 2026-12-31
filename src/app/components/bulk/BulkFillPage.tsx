@@ -348,7 +348,7 @@ function BulkFill({
                   style={{ borderBottom: "1px solid var(--border-subtle)" }}
                 >
                   {["Column", "First row", "Fills"].map((h) => (
-                    <th key={h} className="t-label-xs px-3 py-2" style={secondary}>
+                    <th key={h} className="t-label-eyebrow px-3 py-2" style={secondary}>
                       {h}
                     </th>
                   ))}
@@ -472,7 +472,7 @@ function BulkFill({
                     style={{ borderBottom: "1px solid var(--border-subtle)" }}
                   >
                     {["Row", identifierField?.label ?? "Value", "Status"].map((h) => (
-                      <th key={h} className="t-label-xs px-3 py-2" style={secondary}>
+                      <th key={h} className="t-label-eyebrow px-3 py-2" style={secondary}>
                         {h}
                       </th>
                     ))}
