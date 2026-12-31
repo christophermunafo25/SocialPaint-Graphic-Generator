@@ -14,6 +14,10 @@ interface BrandState {
    * (with `retry`) instead of rendering against a missing brand kit. */
   error: Error | null;
   kit: BrandKit | null;
+  /** The workspace the last load was for, so `kit` is that workspace's, and
+   * null there means it has no kit. A switch moves `company` at once and
+   * this only when the new load lands. */
+  kitFor: string | null;
   assets: BrandAsset[];
   primaryLogoUrl: string | null;
   refresh(): Promise<void>;
@@ -28,6 +32,7 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [kit, setKit] = useState<BrandKit | null>(null);
+  const [kitFor, setKitFor] = useState<string | null>(null);
   const [assets, setAssets] = useState<BrandAsset[]>([]);
   const [tick, setTick] = useState(0);
   const retry = useCallback(() => setTick((t) => t + 1), []);
@@ -35,6 +40,7 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     if (!company) {
       setKit(null);
+      setKitFor(null);
       setAssets([]);
       applyBrandTheme(null);
       return;
@@ -44,6 +50,7 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
       stores.brandAssets.list(company.id),
     ]);
     setKit(nextKit);
+    setKitFor(company.id);
     setAssets(nextAssets);
     applyBrandTheme(nextKit);
     if (nextKit) {
@@ -77,8 +84,8 @@ export function BrandProvider({ children }: { children: React.ReactNode }) {
   }, [assets, kit]);
 
   const value = useMemo<BrandState>(
-    () => ({ loading, error, kit, assets, primaryLogoUrl, refresh, retry }),
-    [loading, error, kit, assets, primaryLogoUrl, refresh, retry],
+    () => ({ loading, error, kit, kitFor, assets, primaryLogoUrl, refresh, retry }),
+    [loading, error, kit, kitFor, assets, primaryLogoUrl, refresh, retry],
   );
 
   return <BrandContext.Provider value={value}>{children}</BrandContext.Provider>;
