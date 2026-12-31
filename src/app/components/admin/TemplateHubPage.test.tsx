@@ -125,6 +125,18 @@ describe("A template's hub (Studio 03)", () => {
     expect(screen.getByText("1 size · 2 variations")).toBeTruthy();
   });
 
+  it("counts its family's sizes", async () => {
+    const member = { ...template, familyId: "fam" };
+    stores.templates.get.mockResolvedValue(member);
+    stores.templates.listAll.mockResolvedValue([
+      member,
+      { ...member, id: "t2", canvasHeight: 1920 },
+      { ...template, id: "t3" },
+    ]);
+    renderHub();
+    expect(await screen.findByText("2 sizes · 2 variations")).toBeTruthy();
+  });
+
   it("lists what members fill, and the caption with its field as a chip", async () => {
     renderHub();
     expect(await screen.findByText("2 fields")).toBeTruthy();
@@ -161,7 +173,7 @@ describe("A template's hub (Studio 03)", () => {
       await screen.findByRole("button", { name: "More actions for Now hiring" }),
     );
     const items = (await screen.findAllByRole("menuitem")).map((i) => i.textContent);
-    expect(items).toEqual(["Duplicate", "Make another size", "Unpublish", "Delete"]);
+    expect(items).toEqual(["Duplicate", "Make another size", "Sizes", "Unpublish", "Delete"]);
   });
 
   it("offers a retry when the template fails to load", async () => {

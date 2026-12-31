@@ -28,6 +28,7 @@ import { TemplateThumbnail } from "../TemplateThumbnail";
 import { BUILDER_MIN_VIEWPORT_PX, useViewportAtLeast } from "../builder/useViewportAtLeast";
 import { BuilderTemplateCard, BuilderTemplateCardSkeleton } from "./BuilderTemplateCard";
 import { useTemplateActions } from "./useTemplateActions";
+import { familyOf } from "./SizesDialog";
 import {
   Button,
   EmptyState,
@@ -148,7 +149,7 @@ export function AdminTemplates() {
 
   const newButton = useRef<HTMLButtonElement>(null);
   const actions = useTemplateActions({
-    names: templates.map((t) => t.name),
+    templates,
     onChanged: reload,
     onDeleted: reload,
     returnFocus: newButton,
@@ -391,6 +392,7 @@ export function AdminTemplates() {
                     template={t}
                     view={view}
                     exports={exportsOf(t.id)}
+                    sizes={familyOf(t, templates).length}
                     menu={actions.menuFor(t)}
                     onOpen={() => openHub(t)}
                   />

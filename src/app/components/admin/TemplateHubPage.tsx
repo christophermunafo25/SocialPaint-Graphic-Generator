@@ -27,6 +27,7 @@ import { linkState } from "./TemplateLinksDialog";
 import { rememberLinkPageReturn } from "./TemplateLinkPage";
 import { openInForm } from "../builder/startHandoff";
 import { useTemplateActions } from "./useTemplateActions";
+import { familyOf } from "./SizesDialog";
 import {
   Badge,
   Button,
@@ -107,9 +108,12 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   const [version, setVersion] = useState(0);
   const reload = () => setVersion((v) => v + 1);
   const templateState = useAsync(() => stores.templates.get(templateId), [templateId, version]);
-  const namesState = useAsync(
+  // A link or removal in Sizes reloads the list alone, so the page and the
+  // open dialog stay put.
+  const [listVersion, setListVersion] = useState(0);
+  const listState = useAsync(
     () => (company ? stores.templates.listAll(company.id) : Promise.resolve([])),
-    [company, version],
+    [company, version, listVersion],
   );
   const usageState = useAsync<UsageSummary | null>(
     () => (company ? stores.usage.getUsageSummary(company.id) : Promise.resolve(null)),
@@ -121,10 +125,15 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
     [company, linksReady],
   );
 
+  const loadedList = useRef<TemplateSchema[]>([]);
+  if (listState.status === "ready") loadedList.current = listState.data;
+  const templates = loadedList.current;
+
   const editButton = useRef<HTMLButtonElement>(null);
   const actions = useTemplateActions({
-    names: namesState.status === "ready" ? namesState.data.map((t) => t.name) : [],
+    templates,
     onChanged: reload,
+    onSizesChanged: () => setListVersion((v) => v + 1),
     onDeleted: () => navigate({ name: "adminTemplates" }),
     returnFocus: editButton,
     edit: false,
@@ -251,6 +260,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
     />
   );
 
+  const sizes = familyOf(templates.find((t) => t.id === template.id) ?? template, templates).length;
   const sizeLabel = sizeName(template.canvasWidth, template.canvasHeight);
   const ratio = aspectRatioOf(template.canvasWidth, template.canvasHeight);
   const cell = (variantId?: string) => (
@@ -278,7 +288,10 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
               <h2 id="sp-hub-sizes" className="sp-hub-card__title">
                 <span className="t-label-l">Sizes and variations</span>
                 <span className="t-label-m sp-hub-card__count">
-                  {["1 size", rows ? plural(rows.length, "variation") : null]
+                  {[
+                    plural(Math.max(sizes, 1), "size"),
+                    rows ? plural(rows.length, "variation") : null,
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>

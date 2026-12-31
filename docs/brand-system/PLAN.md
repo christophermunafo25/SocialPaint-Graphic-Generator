@@ -69,7 +69,8 @@ One phase is one prompt, one branch and one pull request. Gates are where the se
 - 0048: Phase 1 (`template_fields.effects`, `template_fields.stroke_align`, `templates.canvas_effects`). 0046 and 0047 are promised to new-look Phase 9; 0039 is taken in production by `admin_storage_writes`.
 - 0049: Phase 3 (`'icon'` on the `field_type` enum, `template_fields.vector`).
 - 0050: Phase 4 (`template_fields.image_rect`).
-- 0052: Phase 5 (`brand_kits.system`). 0051 is left for the size-families program, whose open PR also numbered a migration 0049.
+- 0051: line breaks and size families, Phase 2 (`templates.family_id`; `docs/design/line-breaks-and-size-families/PROMPT.md`), outside this program. Renumbered from 0049, which Phase 3 took first.
+- 0052: Phase 5 (`brand_kits.system`).
 - 0053: public link pages, outside this program (`template_links.heading`, `.message` and `.page_style`, CJ, 2026-12-08).
 - 0054: blend modes and constraints, outside this program (`template_fields.blend_mode`, `template_fields.constraints`; component library J44, CJ, 2026-12-13).
 - 0055: joined lines, outside this program (`template_fields.entries`, `template_fields.joiner`; CJ, 2026-12-16).
