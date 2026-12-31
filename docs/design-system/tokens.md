@@ -6,12 +6,12 @@ The token model, how to pick a token, how tokens move from Figma to code, and ex
 
 | Collection | Modes | Count | Holds |
 |---|---|---|---|
-| Primitives | Value | 70 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
-| Color | Light, Dark | 112 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
-| Scale | Value | 64 | Space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion durations and easings |
-| Context | App, Editor | 2 | Values that change with where they are used: `radius/control` and `radius/card`. App holds a number; Editor aliases a Scale token. The template editor sets Editor (D38) |
+| Primitives | Value | 73 | Raw colors: `gray/0` to `gray/950` (with the 750, 870, 880 and 890 steps the dark surfaces need), `neutral/*` (the wordmark's warm neutrals), the five brand families (green, blue, pink, warm, purple), `red/*`, `amber/*`, `blue/selection`, `alpha/black-*`, `alpha/white-*`, `alpha/ink-*`, `alpha/transparent`. Scopes are empty, so they never appear in a picker, and no component reads one |
+| Color | Light, Dark | 116 | Semantic colors. Every value is an alias to a primitive in both modes, directly or through another Color token (`segment/track` aliases `field/fill`) |
+| Scale | Value | 69 | Space, radius, size, stroke, focus, layout, type sizes and weights, the two type families, motion durations and easings |
+| Context | App, Editor | 4 | Values that change with where they are used: `radius/control`, `radius/card`, `size/control` and `space/control-y`. Each mode holds a number or aliases a Scale token. The template editor sets Editor (D38) |
 
-Plus 21 text styles bound to `type/size/*`, `type/weight/*` and `font/sans`, and 5 effect styles whose colors are bound to `shadow/*` and `glass/*` tokens. `Elevation/Glass` also carries Figma's Glass effect, exported as its `backdrop` and written to CSS as `--elevation-glass-backdrop`.
+Plus 23 text styles bound to `type/size/*`, `type/weight/*` and `font/sans` or `font/label`, and 7 effect styles whose colors are bound to `shadow/*` and `glass/*` tokens. `Elevation/Glass` also carries Figma's Glass effect, exported as its `backdrop` and written to CSS as `--elevation-glass-backdrop`.
 
 - **Names carry purpose.** Semantic names say what a token is for (`field/fill`), never what it looks like. Primitive names follow their ramp (`gray/600`).
 - **References are controlled.** Semantic tokens alias primitives and never repeat a raw value. Components read semantic tokens only.

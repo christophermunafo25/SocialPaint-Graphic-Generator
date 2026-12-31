@@ -18,6 +18,7 @@
 //   tracking  Inter Tight text whose letter spacing is off the size scale in
 //             docs/design-system/foundations.md section 2, or Buvera text
 //             (Label/Eyebrow) off +9% (D56)
+//   face      text with a face that is neither of those two
 //
 // Why the clones: absoluteRenderBounds is already cut by every clipping
 // ancestor, so comparing it with those ancestors finds nothing. The audit
@@ -44,6 +45,7 @@ const TRACKING = {
 };
 // Buvera sets Label/Eyebrow and nothing else.
 const LABEL_TRACKING = 9;
+const FACES = ["Inter Tight", "Buvera"];
 
 // findAllWithCriteria can skip layers inside instances that have not been
 // materialized yet, so the audit walks children by hand, which loads them.
@@ -75,6 +77,7 @@ async function auditText() {
       overflow: 0,
       stale: 0,
       tracking: 0,
+      face: 0,
     };
     for (const t of textsOf(page)) {
       if (!t.visible) continue;
@@ -157,6 +160,13 @@ async function auditText() {
       if (t.textAutoResize === "WIDTH_AND_HEIGHT" && rb.width > t.width + 1.5) {
         counts.stale++;
         note(`stale ${label}`);
+      }
+      const other = t
+        .getRangeAllFontNames(0, t.characters.length)
+        .find((f) => !FACES.includes(f.family));
+      if (other) {
+        counts.face++;
+        note(`face ${label} has ${other.family}`);
       }
       const font = t.fontName;
       const size = t.fontSize;

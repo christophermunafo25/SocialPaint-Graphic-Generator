@@ -1068,8 +1068,9 @@
   flex-direction: column;
   gap: var(--space-12);
 }
-/* Add (322:194): Label/XS 8 over the tiles, and the tiles three across, 8
-   apart, on the scale (spacing audit finding 8; the file drew 10 and 9). */
+/* Add and Import (322:194): Import's title 8 over its tiles, in
+   Compact/Section, and the tiles three across, 8 apart, on the scale
+   (spacing audit finding 8; the file drew 10 and 9). */
 .sp-palette {
   display: flex;
   flex-direction: column;
@@ -1519,8 +1520,8 @@
   font: var(--type-compact-value);
   letter-spacing: var(--type-compact-value-tracking);
 }
-/* A field: Label/XS over its control, 8 apart, as every form's; a row of
-   controls 8 apart. */
+/* A field: Compact/Field label over its control, 8 apart, as every form's;
+   a row of controls 8 apart. */
 .sp-insp-row {
   display: flex;
   flex-direction: column;
@@ -1811,8 +1812,8 @@
   padding-bottom: var(--space-4);
 }
 /* Team fills in, Optional (2289:4772): the name, then the switch at the
-   end of a 20 row. The name is a field label: Label/XS on text/secondary
-   (premium polish D19, CJ, 2026-11-25). */
+   end of a 20 row. The name is Compact/Row label on text/secondary (premium
+   polish D19, CJ, 2026-11-25). */
 .sp-insp-switch.ui-switch {
   display: flex;
   flex-direction: row-reverse;

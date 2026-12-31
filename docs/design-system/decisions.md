@@ -177,7 +177,7 @@ Each gets a row here with a default that holds until CJ answers, so no phase wai
 
 ## Earlier decisions that still stand
 
-These came from the programs before this one and live in their own folders. The decisions above win where they disagree, and the later of two rows wins (D23 replaces D5, D26 replaces the label in D11, D33 sets the values D21 asks for and D35 tightens them).
+These came from the programs before this one and live in their own folders. The decisions above win where they disagree, and the later of two rows wins (D23 replaces D5, D26 replaces the label in D11, and D56 ends the letter spacing D21, D33 and D35 set).
 
 - Radii follow nesting: wells and controls at 8 inside cards (premium polish D18, CJ, 2026-11-25). `docs/design/premium-polish/`.
 - The page is `gray/100` in Light, the sidebar and cards white on it, and hover, selected and pressed states are translucent so they read on both (CJ, 2026-11-30). The token descriptions carry it.

@@ -134,9 +134,10 @@ html {
 
 /* The document tracks at 0, and the text styles carry the interface's
    tracking, which goes by size (D56): +1% at 11 and under, 0 from 12 to 14,
-   -0.25% at 16 and 18, -1% at 28 and -1.5% at 32. Graphics never take it: the
-   SchemaRenderer root resets to 0, so a template field with no
-   letter-spacing of its own stays at 0 wherever the graphic sits. */
+   -0.25% at 16 and 18, -1% at 28 and -1.5% at 32. Label/Eyebrow is the one
+   exception, at +9%. Graphics never take it: the SchemaRenderer root resets
+   to 0, so a template field with no letter-spacing of its own stays at 0
+   wherever the graphic sits. */
 html {
   font-family: var(--font-sans);
   letter-spacing: 0;

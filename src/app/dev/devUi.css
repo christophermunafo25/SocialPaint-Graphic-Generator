@@ -21,7 +21,7 @@
 .dev-board p {
   margin: 0;
 }
-/* The file rounds a trimmed line to whole pixels (Label/XS caps 9 at 12,
+/* The file rounds a trimmed line to whole pixels (Label/XS caps 9,
    Title/Section 17, Title/Card 13, a line of Body/M 10). The browser keeps
    the fraction, which would push every set off the file's pixel grid, so
    the board's own text takes the file's heights. The specimens are left

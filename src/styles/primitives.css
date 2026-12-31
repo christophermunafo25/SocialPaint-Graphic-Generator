@@ -1251,8 +1251,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-menu-item:not([data-disabled]) .ui-menu-item__chevron {
   color: var(--text-secondary);
 }
-/* ── Menu label (36:808): Caption/S on text/secondary, 28 tall with the
-   label 8 from the top and the sides. ── */
+/* ── Menu label (36:808): Label/Eyebrow on text/secondary, 28 tall with
+   the label 8 from the top and the sides. ── */
 .ui-menu-label {
   box-sizing: border-box;
   flex: none;

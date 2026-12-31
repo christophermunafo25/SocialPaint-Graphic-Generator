@@ -190,8 +190,8 @@ interface ElementPaletteProps {
   onAutoBuild?(): void;
 }
 
-/** The rail's Add section (322:194): Label/XS over the tiles, 10
- * apart, then Import when the workspace can import. */
+/** The rail's Add section (322:194): the tiles, then Import with its title
+ * in Compact/Section when the workspace can import. */
 export function ElementPalette({
   onAdd,
   onAddIcon,
