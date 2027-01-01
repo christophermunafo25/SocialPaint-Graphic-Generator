@@ -1,32 +1,37 @@
 /* ==========================================================================
-   The shell (new brand, Phase 3; docs/design/new-brand/PHASE-3.md): the app
-   frame and Main (layout/Page.tsx), the sidebar, page headers and the
-   compositions inside Settings. Measurements are RULES.md section 10's.
-   Tokens and .t-* classes only, plus the two measures the shell owns
-   (below); nothing here declares a token. z-index is not a Figma token,
-   so the mobile bar's layer is a number, as in primitives.css.
+   The shell (portfolio shell, Phase 3; docs/design/portfolio-shell/PROMPT.md
+   section 5): the app frame and its panel (layout/Page.tsx), the top bar,
+   the sidebar and the compositions inside Settings. Tokens and .t-* classes
+   only, plus the measures the shell owns (below); nothing here declares a
+   token. z-index is not a Figma token, so a layer is a number, as in
+   primitives.css.
    ========================================================================== */
 
-/* ── The shell's own measures (BRIDGE.md section 2) ──
-   --page-pad, the page gutter: 48 from 1280, 32 from 1024, 24 below it and
-   16 below 768. Main sets 32 at 1024 and wider, where Generate's thread
-   and History reach into it. --chrome-top, the mobile bar's height below
-   1024 (0 beside the rail): sticky page chrome and Generate's editor sheet
-   offset from it. The frame caps nothing; the public link page's column
-   caps itself (.sp-public__column). */
+/* ── The shell's own measures ──
+   --page-pad, the page's sides (J79): 64, 48 under 1440, 40 under 1280, 24
+   under 1024 and 16 under 768. Generate's thread, History and the library's
+   rails reach through it to the panel's edges. --chrome-top, the phone
+   header's height below 1024 (0 beside the sidebar): sticky page chrome and
+   Generate's editor sheet offset from it. The frame caps nothing; the public
+   link page's column caps itself (.sp-public__column). */
 :root {
-  --page-pad: var(--space-48);
+  --page-pad: var(--space-64);
   --chrome-top: 0px;
 }
-@media (max-width: 1279px) {
+@media (max-width: 1439.98px) {
   :root {
-    --page-pad: var(--space-32);
+    --page-pad: var(--space-48);
+  }
+}
+@media (max-width: 1279.98px) {
+  :root {
+    --page-pad: var(--space-40);
   }
 }
 @media (max-width: 1023.98px) {
   :root {
     --page-pad: var(--space-24);
-    /* The bar's 56 row and the notch inset it carries as padding. */
+    /* The header's 56 row and the notch inset it carries as padding. */
     --chrome-top: calc(56px + env(safe-area-inset-top, 0px));
   }
 }
@@ -36,15 +41,13 @@
   }
 }
 
-/* ── The app frame (every product frame, e.g. Brand Templates 6010:2064) ──
-   At 1024 and wider the window is the frame: the Sidebar flush against
-   its top, left and bottom with a border/subtle hairline on its right,
-   then Main, the whole frame on surface/shell (24:1943; no gray page
-   behind the app), with no inset around or between them
-   (--layout-shell-inset, 0). It stops above the
-   local backend's banner, and the document does not scroll: Main's
-   content does. Below 1024 the mobile bar sits on top and the document
-   scrolls, as before. */
+/* ── The app frame (D54; patterns.md section 1) ──
+   At 1024 and wider the window is one gray canvas, surface/page: the sidebar
+   straight on it, then the page in one panel, layout/shell-inset off the
+   window's top, right and foot. Nothing separates the two but the sidebar's
+   own padding. The frame stops above the local backend's banner, and the
+   document does not scroll: the page does, inside its panel. Below 1024 the
+   phone header sits on top and the document scrolls. */
 .sp-appshell {
   display: flex;
   flex-direction: column;
@@ -72,40 +75,48 @@
   }
   .sp-appshell {
     flex-direction: row;
-    gap: var(--layout-shell-inset);
     box-sizing: border-box;
     height: calc(100dvh - var(--dev-banner-h, 0px));
     min-height: 0;
-    padding: var(--layout-shell-inset);
+    padding: var(--layout-shell-inset) var(--layout-shell-inset) var(--layout-shell-inset) 0;
+    background: var(--surface-page);
   }
   .sp-main {
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
-  /* The editor fills the window (Studio 04 `13:970`): while its own top bar
-     is on screen, and only then, the Sidebar steps out. A member sent to
-     the gallery, a crash, a load error or the opening skeleton keep it. */
-  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) > .sp-shell-sidebar {
+  /* The editor fills the window (D64), and so does a public link's own page:
+     while its bar is on screen, and only then, the sidebar, the panel's
+     inset, edge and corner, and the top bar step out. A member sent to the
+     library, a crash, a load error or the opening skeleton keep them. */
+  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) {
+    padding: 0;
+  }
+  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) .sp-shell-sidebar,
+  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) .sp-frame__head,
+  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) .sp-frame::after {
     display: none;
+  }
+  .sp-appshell:has(.sp-builder__bar, .sp-linkpage__bar) .sp-frame {
+    border-radius: 0;
   }
 }
 
-/* ── Main: one page (Studio 01 `10:2`, patterns.md section 2) ──
-   The page header sits in the content's inset, 32 from the top and 40 in
-   from the sides (D16), with no header row or hairline above it; the
-   content follows 32 under it, 40 in, and the footer links keep 16 under
-   them so they never meet the window's edge. The gutters are the
-   content's own padding, so a card's shadow is never cut by its edge.
-   "scroll": the header, the content and the footer links scroll inside
-   the frame as one page, and nothing sticks. "self": the content is a
-   column as tall as Main allows and the page scrolls its own region
-   inside it. "bare": the builder editor fills Main. */
+/* ── The panel: one page (D54; patterns.md section 2) ──
+   The top bar over the page's scroller, which holds the content and the
+   footer links. The gutters are the content's own padding, so a card's
+   shadow is never cut by its edge. "scroll": the content and the links
+   scroll under the bar as one page. "self": the content is a column as tall
+   as the panel allows and the page scrolls its own region inside it. "bare":
+   the template editor fills the panel. */
 .sp-frame[data-kind="bare"] .sp-frame__body > .sp-page {
   padding: 0;
 }
-/* Below 1024 the header row keeps the earlier page's place: 24 under the
-   mobile bar, in the page's gutters, with the content 24 under it. The
+/* Below 1024 the scroller is no box of its own: the document scrolls, and
+   the content and the links lay out in the frame as they always have. The
+   header row keeps the earlier page's place, 24 under the phone header in the
+   page's gutters, with the content 24 under it. The
    footer links follow the content, and on a short page they sit at the
    window's foot: the frame is at least the window under the bar (the
    bar's 56, its inset and its hairline), and a page's own column can fill
@@ -113,6 +124,9 @@
    home-indicator inset, so a page's content above it takes none
    (--frame-inset-bottom, read by the pages' bottom padding). */
 @media (max-width: 1023.98px) {
+  .sp-frame__scroll {
+    display: contents;
+  }
   .sp-frame__head {
     padding: var(--space-24) var(--page-pad) 0;
   }
@@ -172,43 +186,59 @@
   }
 }
 @media (min-width: 1024px) {
+  /* The panel. Its edge is drawn over the content (the ::after ring, which
+     takes no pointer), so it uses no room and nothing that scrolls or docks
+     paints over it: 3 is above the docked composer (2) and the scroll fades
+     (1). The frame itself opens no layer, so Generate's editor sheet, which
+     is fixed inside it, still covers the sidebar. --frame-scroll-h is how
+     tall the scroller is, for what has to fit inside it (the Edit panel,
+     Bulk fill's preview). */
   .sp-frame {
+    --frame-scroll-h: calc(
+      100dvh - var(--dev-banner-h, 0px) - 2 * var(--layout-shell-inset) - var(--layout-top-bar)
+    );
+    position: relative;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     box-sizing: border-box;
     min-height: 0;
+    overflow: clip;
+    border-radius: var(--radius-shell);
+    background: var(--surface-shell);
   }
-  /* The frame is the scroller: the header row and the footer links move
-     with the content. The body keeps its content's height, and on a short
-     page takes what is left, so the links sit at Main's foot. */
-  .sp-frame[data-kind="scroll"] {
+  .sp-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 var(--stroke-shell-edge) var(--border-strong);
+    pointer-events: none;
+  }
+  /* The scroller. The body keeps its content's height, and on a short page
+     takes what is left, so the links sit at the panel's foot. */
+  .sp-frame__scroll {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sp-frame[data-kind="scroll"] > .sp-frame__scroll {
     overflow-y: auto;
   }
   .sp-frame[data-kind="scroll"] .sp-frame__body {
     flex: 1 0 auto;
   }
-  /* The page header sits in the content's inset (D16, J8): 32 from the
-     top, 40 in from the sides, and the content 32 under it. */
   .sp-frame__head {
     display: flex;
     flex: none;
     box-sizing: border-box;
-    padding: var(--space-32) var(--space-40) 0;
+    padding: var(--space-32) var(--page-pad) 0;
   }
   .sp-frame__head > * {
     flex: 1 1 auto;
     min-width: 0;
-  }
-  /* Footer Links (4015:750) at the foot of the page, 24 under the content.
-     On a scrolling page that 24 is the content's own bottom padding. A
-     page that scrolls its own region takes it as a margin. */
-  .sp-frame__foot {
-    flex: none;
-    padding: 0 var(--space-40) var(--space-16);
-  }
-  .sp-frame[data-kind="self"] .sp-frame__foot {
-    margin-top: var(--space-24);
   }
   .sp-frame__body {
     position: relative;
@@ -217,31 +247,39 @@
     flex-direction: column;
     min-height: 0;
   }
-  /* Three classes, so a page's own `.sp-page.sp-x` padding or height loses
-     to the frame's at this width. Generate's thread and History reach
-     into the gutters by --page-pad. Positioned, so an absolute child (a
-     screen-reader-only label) anchors to the content. */
+  /* The content starts 40 under the bar, and the footer links sit 48 under
+     it and 32 over the panel's foot (J79). Three classes, so a page's own
+     `.sp-page.sp-x` padding or height loses to the frame's at this width.
+     Positioned, so an absolute child (a screen-reader-only label) anchors to
+     the content. */
   .sp-frame .sp-frame__body > .sp-page {
-    --page-pad: var(--space-40);
     position: relative;
     flex: 1 1 auto;
     box-sizing: border-box;
     max-width: none;
     min-height: 0;
     margin: 0;
-    padding: var(--space-32) var(--space-40) var(--space-40);
+    padding: var(--space-40) var(--page-pad) var(--space-48);
   }
   .sp-frame[data-kind="scroll"] .sp-frame__body > .sp-page {
     flex: 1 0 auto;
   }
+  .sp-frame__foot {
+    flex: none;
+    padding: 0 var(--page-pad) var(--space-32);
+  }
+  /* A page that scrolls its own region keeps its foot for it, so the links
+     bring the 48 with them. */
   .sp-frame[data-kind="self"] .sp-frame__body > .sp-page {
     padding-bottom: 0;
   }
-  /* A page that scrolls its own region and sets its own links (the fill
-     page, Generate beside its inline editor) keeps the 16 Main used to
-     hold under it, so its panel never meets the window's edge. */
-  .sp-frame[data-kind="self"]:not([data-foot]) .sp-frame__body > .sp-page {
-    padding-bottom: var(--space-16);
+  .sp-frame[data-kind="self"] .sp-frame__foot {
+    margin-top: var(--space-48);
+  }
+  /* A page with no links of its own here (a template, Generate beside its
+     editor) ends 32 over the panel's foot. */
+  .sp-frame:not([data-foot]) .sp-frame__body > .sp-page {
+    padding-bottom: var(--space-32);
   }
   .sp-frame[data-kind="bare"] .sp-frame__body > .sp-page {
     padding: 0;

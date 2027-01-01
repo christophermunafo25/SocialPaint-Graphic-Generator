@@ -484,10 +484,10 @@ input[type="radio"] {
 }
 
 /* The page's content (layout/Page.tsx) and the public link page's column.
-   In the app frame at desktop width Main's rules in shell.css take over
-   (no cap, 32 gutters, 24 above and below); below --bp-lg the content
-   keeps the earlier column, 24 under the mobile bar (the responsive block)
-   with the --page-pad tiers. */
+   In the app's panel at desktop width the rules in shell.css take over (no
+   cap, 40 under the top bar, the --page-pad sides); below --bp-lg the
+   content keeps the earlier column, 24 under the phone header (the
+   responsive block) with the same --page-pad. */
 .sp-page {
   margin-inline: auto;
   padding: 48px var(--page-pad) 64px;
@@ -737,10 +737,10 @@ input[type="radio"] {
 /* ── Generate chat: the page (Figma "Generate · Chat", frames 01 to 05 and
    07; PROMPT §8.1) ─────────────────────────────────────────────────────────
    Every state is the page's content (.sp-page) laid out as a flex column.
-   At desktop width the app frame holds it (layout/Page.tsx): Start scrolls
-   in the frame and centres its 760 column in the content, and the thread
-   states and History are its "self" pages, as tall as Main, scrolling
-   their own region. The header row and the legal links are the frame's.
+   At desktop width the app's panel holds it (layout/Page.tsx): Start and the
+   thread scroll in it under the top bar, and History is its "self" page, as
+   tall as the panel allows, scrolling its own region. The bar and the legal
+   links are the frame's.
 
    Below --bp-lg Start is the normal document page, at least one viewport
    tall, and the thread states and History take the viewport
@@ -765,9 +765,8 @@ input[type="radio"] {
   height: 100%;
   min-height: 0;
 }
-/* The thread scrolls with the page (CJ, 2026-12-14): the header scrolls
-   away, and the page is at least the window's height so a short thread
-   still sits on the dock. */
+/* The thread scrolls with the page (CJ, 2026-12-14), and the page is at
+   least the height it is given, so a short thread still sits on the dock. */
 .sp-chat-page[data-state="thread"] {
   flex: 1 0 auto;
 }
@@ -776,7 +775,7 @@ input[type="radio"] {
    none of the one before shows. Both keep clear of the docked composer at
    the foot. */
 html:has(.sp-chat-page[data-state="thread"]),
-.sp-frame:has(.sp-chat-page[data-state="thread"]) {
+.sp-frame:has(.sp-chat-page[data-state="thread"]) > .sp-frame__scroll {
   scroll-padding-top: calc(var(--pinned-top, 0px) + var(--space-24));
   scroll-padding-bottom: calc(
     200px + var(--dev-banner-h, 0px)
@@ -803,10 +802,11 @@ html:has(.sp-chat-page[data-state="thread"]),
 }
 
 /* ── Generate chat: the thread (frames 04 and 05, "Thread") ──────────────
-   The page scrolls as one, with no fades (CJ, 2026-12-14): the header
-   scrolls away with the thread, and the composer docks at the window's foot
-   over it. The 720 column is anchored to the bottom (margin-top: auto), so
-   a short thread sits on the dock, and its messages stand 24 apart.
+   The page scrolls as one, with no fades (CJ, 2026-12-14), under the top bar
+   from 1024 and under the phone header below it, and the composer docks at
+   the foot over it. The 720 column is anchored to the bottom (margin-top:
+   auto), so a short thread sits on the dock, and its messages stand 24
+   apart.
 
    useThreadScroll owns the scroll position, following the latest turn on
    the page's own scroller. */
@@ -835,8 +835,8 @@ html:has(.sp-chat-page[data-state="thread"]),
 }
 
 /* ── Generate chat: the dock (13:2985) ─────────────────────────────────────
-   Sticks to the window's foot, 24 above it, so the glass composer floats
-   over the thread as it scrolls under (D39). 12 over the chat box, which
+   Sticks to the foot of what scrolls, 24 above it, so the glass composer
+   floats over the thread as it scrolls under (D39). 12 over the chat box, which
    with the thread's 12 under its last row makes the frame's 24. A full
    chat's note sits 8 over the chat box, in Caption/M. The dock itself lets
    the pointer through to the thread beside the composer. */
@@ -866,6 +866,16 @@ html:has(.sp-chat-page[data-state="thread"]),
   margin: 0;
   color: var(--text-secondary);
   text-align: center;
+}
+/* In the app's panel the scroller already ends over the banner, and the
+   dock's own 24 is half of the 48 between the composer and the links. */
+@media (min-width: 1024px) {
+  .sp-chat-dock {
+    bottom: 0;
+  }
+  .sp-frame[data-foot] .sp-frame__body > .sp-chat-page[data-state="thread"] {
+    padding-bottom: var(--space-24);
+  }
 }
 
 /* ── Generate chat: the Edit state (frame 06 "Edit", 287:176 light /
@@ -908,15 +918,16 @@ html:has(.sp-chat-page[data-state="thread"]),
 .sp-chat-split[data-editor="inline"] {
   gap: var(--space-24);
 }
-/* The panel stays in view beside the chat as the page scrolls, 24 under
-   the top and 24 over the foot. */
+/* The panel stays in view beside the chat as the page scrolls: 24 under the
+   top bar, where a turn's head stops too, and 32 over the foot, where the
+   page ends (--frame-scroll-h, shell.css). */
 .sp-chat-split[data-editor="inline"] .sp-tchat-details {
   position: sticky;
   top: var(--space-24);
-  max-height: calc(100dvh - 2 * var(--space-24));
+  max-height: calc(var(--frame-scroll-h, 100dvh) - var(--space-24) - var(--space-32));
 }
-/* The links under the chat column, 24 under the composer, as the page's
-   own footer sits. */
+/* The links under the chat column: 24 here and the dock's own 24 make the
+   48 the page's footer keeps. */
 .sp-chat-split__foot {
   flex: none;
   margin-top: var(--space-24);

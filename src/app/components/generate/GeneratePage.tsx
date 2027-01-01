@@ -82,6 +82,7 @@ import { UserMessage } from "../chat/Messages";
 import { requestComposerFocus, requestHistoryFocus, takeComposerFocus } from "./composerFocus";
 import { useChatController } from "./useChatController";
 import { useDraftDownload } from "./useDraftDownload";
+import { useSheetInert } from "./useSheetInert";
 import { useThreadPersistence } from "./useThreadPersistence";
 import { useThreadScroll } from "./useThreadScroll";
 
@@ -156,19 +157,19 @@ type SaveState =
  *  - Start (no message yet, 13:1453): a centred 720 column holds the
  *    greeting, the chat box (Attach, whose menu holds the platform and the
  *    details, the Variations stepper and Send) and Recent. The legal links
- *    sit at Main's foot.
- *  - Thread (a message sent, 13:2985): the page header (breadcrumb with the
- *    chat's title, History, New chat), the thread as the only scrolling
- *    region, and the dock: the chat box over the footnote row. The thread
+ *    sit at the panel's foot.
+ *  - Thread (a message sent, 13:2985): the top bar (Generate, the chat's
+ *    title, History, New chat), the thread as the only scrolling region, and
+ *    the dock: the chat box over the footnote row. The thread
  *    is a log of user messages and assistant turns, 24 apart in a 720
  *    column anchored to the bottom (short threads sit on the dock, as chats
  *    do); it follows new content while the member is at the latest turn,
  *    never scrolling that turn's head (status and progress) off the top.
- *    The page scrolls as one with no fades: the header scrolls away and the
- *    composer docks at the window's foot (CJ, 2026-12-14).
+ *    The page scrolls as one with no fades, under the top bar, and the
+ *    composer docks at the panel's foot (CJ, 2026-12-14; D54).
  *  - Edit (13:3150): a card's Edit, a Fill in tag or Try next's fill chip
  *    opens the editor panel on that turn. The chat column fills and the 380
- *    panel sits 24 to its right, running to Main's foot, with the legal
+ *    panel sits 24 to its right, running to the page's foot, with the legal
  *    links under the chat column; the turn's card shows the draft the
  *    editor is on. Below 1180px the panel lays over the chat as a sheet on
  *    a scrim instead. Edits go through the controller, one call per
@@ -844,44 +845,10 @@ export function GenerateChat({
     }
   }, [editorOpen]);
 
-  // The sheet is modal (aria-modal): everything outside it goes inert while
-  // it is up, which is the page's header and chat column under the scrim,
-  // the frame's footer links, and the app's own chrome beside the page (the
-  // sidebar, or below 1024px the top bar the sheet starts under, whose menu
-  // would otherwise open over it). The chrome is found as the app shell's
-  // children that do not
-  // hold the page, and found again if the shell swaps them (the sidebar
-  // becomes the top bar as the window narrows). Dialogs opened from the
-  // sheet portal to <body>, outside the shell, and stay live. The panel
-  // keeps Tab inside itself too.
-  const headerRef = useRef<HTMLElement | null>(null);
+  // The sheet is modal: the chat under it, the page's bar and links, and the
+  // app's chrome beside the page go inert while it is up.
   const chatRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!sheet) return;
-    const page = chatRef.current;
-    const shell = page?.closest(".sp-appshell") ?? null;
-    const made = new Set<HTMLElement>();
-    // The frame's footer links sit beside the page, outside the chat.
-    const footer = page?.closest(".sp-frame")?.querySelector(":scope > .sp-frame__foot") ?? null;
-    const apply = () => {
-      const chrome = shell
-        ? Array.from(shell.children).filter((el) => !page || !el.contains(page))
-        : [];
-      for (const el of [headerRef.current, chatRef.current, footer, ...chrome]) {
-        if (el instanceof HTMLElement && !el.inert) {
-          el.inert = true;
-          made.add(el);
-        }
-      }
-    };
-    apply();
-    const swaps = shell ? new MutationObserver(apply) : null;
-    if (shell) swaps?.observe(shell, { childList: true });
-    return () => {
-      swaps?.disconnect();
-      for (const el of made) el.inert = false;
-    };
-  }, [sheet]);
+  useSheetInert(sheet, chatRef);
 
   // The editor's switch moves the card's with it.
   const editorTurnKey = editor?.turnId ?? null;
@@ -1206,7 +1173,6 @@ export function GenerateChat({
     // A template chat's header (13:7138, 13:8222): the breadcrumb and
     // its actions on the new look's Buttons.
     <PageHeader
-      ref={headerRef}
       currentId={titleId}
       crumbs={
         editView
@@ -1251,7 +1217,6 @@ export function GenerateChat({
     />
   ) : (
     <GenerateHeader
-      ref={headerRef}
       title={thread.title}
       titleId={titleId}
       onNewChat={startNewChat}
@@ -1267,7 +1232,7 @@ export function GenerateChat({
         // Below 1024 the Phone header holds the title and its action.
         header={narrow ? undefined : threadHeader}
         // Beside the inline editor the links sit under the chat column and
-        // the panel runs to Main's foot, 16 short of the window (13:3150).
+        // the editor runs to the page's foot, 32 over the panel's (13:3150).
         footer={editorPresentation !== "inline"}
       >
         <div

@@ -1,5 +1,5 @@
 /* GENERATED FILE. Do not edit.
-   Source: design/tokens/library/library.tokens.json, exported 2026-12-31 from the
+   Source: design/tokens/library/library.tokens.json, exported 2027-01-01 from the
    Figma file "SocialPaint · Component Library (Copy)" (8K6iN4Sdy9B7CeXeyPFm73).
    Rebuild: npm run ds:tokens. ds:tokens:check fails if this file and the JSON disagree. */
 
@@ -104,7 +104,7 @@
   --radius-tag: 999px;
   --radius-composer: 12px;
   --radius-glass: 20px;
-  --radius-shell: 0;
+  --radius-shell: 28px;
   --size-control-xs: 24px;
   --size-control-sm: 28px;
   --size-control-md: 32px;
@@ -119,10 +119,10 @@
   --stroke-thin: 0.5px;
   --stroke-focus: 2px;
   --stroke-icon: 1.1px;
-  --stroke-shell-edge: 0;
+  --stroke-shell-edge: 1px;
   --focus-offset: 2px;
-  --layout-sidebar-width: 240px;
-  --layout-shell-inset: 0;
+  --layout-sidebar-width: 252px;
+  --layout-shell-inset: 8px;
   --type-size-8: 8px;
   --type-size-11: 11px;
   --type-size-12: 12px;
@@ -150,6 +150,8 @@
   --size-control-line: 16px;
   --font-label: "Buvera Platform", "Inter Tight Platform", system-ui, -apple-system, sans-serif;
   --size-control-bar: 36px;
+  --layout-sidebar-width-collapsed: 72px;
+  --layout-top-bar: 56px;
   /* Context: App values. The editor overrides them below. */
   --radius-control: 10px;
   --radius-card: 20px;

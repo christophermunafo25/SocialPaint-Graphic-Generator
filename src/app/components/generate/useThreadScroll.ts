@@ -25,10 +25,10 @@ function pageScroller(el: Element): HTMLElement {
  * for content the member asked for themselves (a send, a Try next chip, Try
  * again), so their own message never lands out of view.
  *
- * The page scrolls as one (CJ, 2026-12-14): the header scrolls away and the
- * composer docks at the window's foot, so the scroller is the page's own,
- * the app frame at desktop width or the document below it. `scrollRef` is
- * the thread itself; the hook finds the scroller round it.
+ * The page scrolls as one (CJ, 2026-12-14) and the composer docks at its
+ * foot, so the scroller is the page's own: the panel's at desktop width, or
+ * the document below it. `scrollRef` is the thread itself; the hook finds
+ * the scroller round it.
  *
  * Following never scrolls the head of the latest turn (the byline, the
  * status sentence and the progress row) off the top: when a turn grows

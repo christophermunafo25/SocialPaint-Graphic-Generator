@@ -1653,9 +1653,9 @@
       },
       "shell": {
         "$type": "dimension",
-        "$value": "0px",
+        "$value": "28px",
         "$extensions": { "ai.socialpaint.css": "--radius-shell" },
-        "$description": "0. The shell runs flush to the window."
+        "$description": "28. The panel that holds the page, from 1024 up (D54). The template editor fills the window and has none."
       }
     },
     "size": {
@@ -1759,9 +1759,9 @@
       },
       "shell-edge": {
         "$type": "dimension",
-        "$value": "0px",
+        "$value": "1px",
         "$extensions": { "ai.socialpaint.css": "--stroke-shell-edge" },
-        "$description": "Top, left and bottom edges of the sidebar. 0, so only the right edge shows."
+        "$description": "1. The edge of the panel that holds the page, on border/strong, drawn over its content so it takes no room (D54)."
       }
     },
     "focus": {
@@ -1775,15 +1775,27 @@
     "layout": {
       "sidebar-width": {
         "$type": "dimension",
-        "$value": "240px",
+        "$value": "252px",
         "$extensions": { "ai.socialpaint.css": "--layout-sidebar-width" },
-        "$description": "240. The expanded sidebar. Collapsed is 68."
+        "$description": "252. The open sidebar. Closed it is layout/sidebar-width-collapsed (D54)."
       },
       "shell-inset": {
         "$type": "dimension",
-        "$value": "0px",
+        "$value": "8px",
         "$extensions": { "ai.socialpaint.css": "--layout-shell-inset" },
-        "$description": "Gap around and between the sidebar and the main area. 0, so the panels sit flush."
+        "$description": "8. The gray canvas over the panel that holds the page, at its right and under it, from 1024 up. There is none at the left, where the sidebar sits (D54)."
+      },
+      "sidebar-width-collapsed": {
+        "$type": "dimension",
+        "$value": "72px",
+        "$extensions": { "ai.socialpaint.css": "--layout-sidebar-width-collapsed" },
+        "$description": "72. The closed sidebar, icons alone: 40 rows with 16 at each side (D54)."
+      },
+      "top-bar": {
+        "$type": "dimension",
+        "$value": "56px",
+        "$extensions": { "ai.socialpaint.css": "--layout-top-bar" },
+        "$description": "56. The bar along the top of the panel: the page's name, its buttons and the theme switch. It never scrolls (D54)."
       }
     },
     "type": {

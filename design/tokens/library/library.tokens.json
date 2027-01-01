@@ -3,7 +3,7 @@
   "source": {
     "figmaFile": "8K6iN4Sdy9B7CeXeyPFm73",
     "name": "SocialPaint · Component Library (Copy)",
-    "exported": "2026-12-31"
+    "exported": "2027-01-01"
   },
   "primitives": {
     "neutral/0": {
@@ -2252,9 +2252,9 @@
     "radius/shell": {
       "css": "--radius-shell",
       "type": "FLOAT",
-      "value": 0,
+      "value": 28,
       "scopes": ["CORNER_RADIUS"],
-      "description": "0. The shell runs flush to the window."
+      "description": "28. The panel that holds the page, from 1024 up (D54). The template editor fills the window and has none."
     },
     "size/control-xs": {
       "css": "--size-control-xs",
@@ -2357,9 +2357,9 @@
     "stroke/shell-edge": {
       "css": "--stroke-shell-edge",
       "type": "FLOAT",
-      "value": 0,
+      "value": 1,
       "scopes": ["STROKE_FLOAT"],
-      "description": "Top, left and bottom edges of the sidebar. 0, so only the right edge shows."
+      "description": "1. The edge of the panel that holds the page, on border/strong, drawn over its content so it takes no room (D54)."
     },
     "focus/offset": {
       "css": "--focus-offset",
@@ -2371,16 +2371,16 @@
     "layout/sidebar-width": {
       "css": "--layout-sidebar-width",
       "type": "FLOAT",
-      "value": 240,
+      "value": 252,
       "scopes": ["WIDTH_HEIGHT"],
-      "description": "240. The expanded sidebar. Collapsed is 68."
+      "description": "252. The open sidebar. Closed it is layout/sidebar-width-collapsed (D54)."
     },
     "layout/shell-inset": {
       "css": "--layout-shell-inset",
       "type": "FLOAT",
-      "value": 0,
+      "value": 8,
       "scopes": ["GAP"],
-      "description": "Gap around and between the sidebar and the main area. 0, so the panels sit flush."
+      "description": "8. The gray canvas over the panel that holds the page, at its right and under it, from 1024 up. There is none at the left, where the sidebar sits (D54)."
     },
     "type/size/8": {
       "css": "--type-size-8",
@@ -2570,6 +2570,20 @@
       "value": 36,
       "scopes": ["WIDTH_HEIGHT"],
       "description": "36. Every control in the top bar and in a filter row, so a row has one height. On touch they take size/touch (J75)."
+    },
+    "layout/sidebar-width-collapsed": {
+      "css": "--layout-sidebar-width-collapsed",
+      "type": "FLOAT",
+      "value": 72,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "72. The closed sidebar, icons alone: 40 rows with 16 at each side (D54)."
+    },
+    "layout/top-bar": {
+      "css": "--layout-top-bar",
+      "type": "FLOAT",
+      "value": 56,
+      "scopes": ["WIDTH_HEIGHT"],
+      "description": "56. The bar along the top of the panel: the page's name, its buttons and the theme switch. It never scrolls (D54)."
     }
   },
   "context": {
