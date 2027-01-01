@@ -607,6 +607,17 @@
 .sp-shell-account__detail {
   color: var(--text-secondary);
 }
+/* Over a fill on the gray canvas text/secondary falls short of 4.5 to 1 in
+   Light, so the role steps up with the gear, and stays quieter than the
+   name. */
+.sp-shell-account__open:is([data-selected], :active) .sp-shell-account__detail {
+  color: var(--text-item);
+}
+@media (hover: hover) {
+  .sp-shell-account__open:hover .sp-shell-account__detail {
+    color: var(--text-item);
+  }
+}
 /* A workspace's or a person's name is one line, and a long one ends in an
    ellipsis with the whole name in its title. The text is trimmed to its
    capitals, so the clip box is widened past the descenders without moving
