@@ -2292,10 +2292,10 @@ Legal links at the bottom of every scrolling page.
 
 **Properties.** No properties.
 
-**States and look.** Body/S links on text/secondary, 24 apart and centered, 48 under the content and 32 over the panel's foot.
+**States and look.** Body/S links on text/secondary, 24 apart and centered, 48 under the content and 32 over the panel's foot. Small: Caption/M, 16 apart, at every width below 1024 and on the public link page, where they share a line with Made using.
 
 **Accessibility.** <footer> with links.
 
-**Tokens.** text/secondary, Body/S.
+**Tokens.** text/secondary, Body/S, Caption/M.
 
-**Code notes.** layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own.
+**Code notes.** layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own. Small is the small prop, and every width below 1024.

@@ -354,7 +354,7 @@
       },
       "purpose": "A person, shown as a photo or initials.",
       "use": [
-        "36 in the Sidebar's profile row and in member rows, 30 when inviting people, 24 in dense lists, 64 for your photo in Settings, Account."
+        "36 in the Sidebar's profile row and in member rows, 30 in onboarding's preview of a workspace, 24 in dense lists, 64 for your photo in Settings, Account."
       ],
       "avoid": [
         "Workspaces: use the square initials mark (Workspace row, Workspace switcher)."
@@ -2278,13 +2278,13 @@
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Body/S links on text/secondary, 24 apart and centered, 48 under the content and 32 over the panel's foot.",
+      "states": "Body/S links on text/secondary, 24 apart and centered, 48 under the content and 32 over the panel's foot. Small: Caption/M, 16 apart, at every width below 1024 and on the public link page, where they share a line with Made using.",
       "accessibility": "<footer> with links.",
-      "tokens": "text/secondary, Body/S.",
+      "tokens": "text/secondary, Body/S, Caption/M.",
       "code": {
         "component": "FooterLinks",
         "file": "src/app/components/primitives/PageHeader.tsx",
-        "notes": "layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own."
+        "notes": "layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own. Small is the small prop, and every width below 1024."
       },
       "composedOf": []
     },
@@ -6045,7 +6045,7 @@
         "Layout controls; members never drag on a canvas."
       ],
       "api": "No properties.",
-      "states": "340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Library.",
+      "states": "340 wide on surface/raised at radius/card. Save to Library confirms in place, with Saved to Library. and Open in the builder where the button was.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "surface/raised, border/raised, radius/card, Title/Card.",
       "code": {

@@ -78,14 +78,14 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 |---|---|---|---|---|---|
 | Title/Display | 32 / 37 | SemiBold | -1.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
 | Title/Metric | 32 / 37 | SemiBold | -1.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
-| Title/Page | 28 / 32 | SemiBold | -1% | The phone header on a root (28 since D42). No page inside the shell has a big title (D55) | `.t-title-page` |
+| Title/Page | 28 / 32 | SemiBold | -1% | The phone header on a root (28 since D42), and the one title on a page outside the shell: sign in, connecting an app, onboarding, a public link that has ended. No page inside the shell has a big title (D55) | `.t-title-page` |
 | Title/Section | 18 / 22 | Medium | -0.25% | A section title inside a long page | `.t-title-section` |
 | Title/Group | 16 / 20 | Medium | -0.25% | Group titles; Section heading on long pages | `.t-title-group` |
 | Title/Card | 14 / 18 | Medium | 0 | Card, Settings card and dialog titles | `.t-title-card` |
 | Label/L | 14 / 18 | Medium | 0 | Section heading titles and emphasized row labels | `.t-label-l` |
 | Body/L | 14 / 21 | Regular | 0 | Lead paragraphs: a Modal body, composer text | `.t-body-l` |
 | Body/M | 13 / 20 | Regular | 0 | Default body text, field values, menu items | `.t-body-m` |
-| Body/S | 12 / 18 | Regular | 0 | Meta lines, footer links, secondary row text | `.t-body-s` |
+| Body/S | 12 / 18 | Regular | 0 | Meta lines, footer links in the panel, secondary row text | `.t-body-s` |
 | Label/M | 14 / 18 | Medium | 0 | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
 | Label/S | 12 / 16 | Medium | 0 | Field labels in Default density, small buttons | `.t-label-s` |
 | Label/XS | 11 / 14 | Medium | +1% | Small labels in sentence case. Nothing in the app reads it today | `.t-label-xs` |
@@ -124,7 +124,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 | Where | Value |
 |---|---|
-| The page in its panel | `space/40` under the top bar. `space/64` at the sides, `space/48` under 1440 and `space/40` under 1280 (J79). The footer links `space/48` under the content and `space/32` over the panel's foot |
+| The page in its panel | `space/40` under the top bar. `space/64` at the sides, `space/48` under 1440 and `space/40` under 1280 (J79). The footer links `space/24` apart, `space/48` under the content and `space/32` over the panel's foot. Small ones are `space/16` apart: below 1024, and on the public link page |
 | Between page sections | `space/32` |
 | Section heading to its content | `space/16` |
 | Top bar | `space/12` in at both ends. The parent, its chevron and the name `space/8` apart, a Badge `space/12` after the name, buttons `space/8` apart, and `space/12` on each side of the line before the theme switch |
@@ -213,7 +213,7 @@ The Sidebar, Tooltips, tiles and the New template composer cast no shadow.
 
 - **Shell** (D54). From 1024 up the window is one gray canvas, `surface/page`. The Sidebar sits straight on it, `layout/sidebar-width` (252) open and `layout/sidebar-width-collapsed` (72) closed. The page is one panel on `surface/shell` at `radius/shell`, `layout/shell-inset` (8) from the window's top, right and foot, with a `border/strong` edge drawn over its content so it takes no room. The page scrolls inside the panel; the Sidebar and the top bar stay. Below 1024 the Phone header replaces both, its menu opening the Sidebar's parts as a drawer (section 12, D46).
 - **Top bar.** `layout/top-bar` (56) tall, along the top of the panel on every page, its loading, empty and error states included (J81). Expand while the Sidebar is closed, the page's parent as a link (one level up only), its name in Body/L, a Badge, then the Save status, the page's buttons with the Primary last, and the theme switch (D58, D59).
-- **Page.** 1052 wide at 1440 with the Sidebar open, 1232 with it closed. Grids: four template cards across at 1440, three at 1280 and two at 1024; Brand Studio tiles three across; asset grids five across at 1440; Stat cards four across.
+- **Page.** 1052 wide at 1440 with the Sidebar open, 1232 with it closed. Grids with the Sidebar open: four template cards across at 1440, three at 1280 and two at 1024 (closed, four at 1280 and three at 1024); Brand Studio tiles three across; asset grids five across at 1440; Stat cards four across.
 - **Template page (member).** Live preview on `surface/stage` filling the width, the Fill panel 380 on the right, `space/24` apart.
 - **Editor.** It fills the window, with no Sidebar, panel or page's top bar (D64). A 48 top bar of its own, a 264 left panel (Add, Layers, Form), the stage on `surface/stage`, a 300 inspector. Pop-ups open 256 wide beside the rail.
 - **Public link page** (`/l/:token`). No shell and no Main column: it is centred, `space/48` in at the sides up to a 1248 wide window, then half the window plus 528 wide, up to 1520, with `space/32` over and under it. Its columns share it as 652 to 556, `space/40` apart (D53). Tablets are `space/32` in and phones `space/16`.
@@ -250,7 +250,7 @@ Solar, Linear style: a 24 grid drawn at 1.5, which renders about 1.1 at 16 and 1
 ## 10. Logo
 
 - The lockup is the mark beside the wordmark. The mark reads `logo/mark` (Slime, both themes) and the wordmark `logo/ink` (near-black in Light, off-white in Dark).
-- The lockup is 122 wide in the Sidebar and 24 tall on sign in. The mark alone sits in the closed Sidebar (20), Generate's byline and the public link page's footer (D8).
+- The lockup is 122 wide in the Sidebar and 24 tall on sign in. The mark alone sits in the closed Sidebar (20) and Generate's byline (D8). The public link page's footer shows the whole lockup, 17 tall, after "Made using".
 - On a Slime or Mint ground the mark takes `logo/ink`. On a photo the lockup sits on a plate (`plate/dark` or `plate/light`). The workspace tile is the mark on `plate/dark`.
 - Keep clear space of half the mark's height. Never recolor, stretch or outline it. The lockup's accessible name is SocialPaint.
 - The favicon is the Slime mark at 20 on a 32 black tile (`plate/dark`, 8 corners), with no grain (D17).

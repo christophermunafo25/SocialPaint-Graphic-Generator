@@ -184,7 +184,7 @@ The Auto layout panel in the group inspector (2026-12-17, `docs/design/auto-layo
 
 ## 4. Local glyphs
 
-`local.tsx` draws twelve glyphs on the Solar grid, each a path, never rotated primitives. Solar has none for the first ten: a 24 viewBox, 1.5 stroke, round caps and joins, no fill, `currentColor`, with the same 2 unit margin Solar keeps around its outlines. The last two are the theme switch's sun and moon. They are filled, because the set's own `sun` and `moon` are outlines and the switch shows which half is lit by its fill (their paths are in `docs/design/portfolio-shell/PROMPT.md`, Phase 3). Check them beside their Solar neighbours at 16 and 18 before the pull request.
+`local.tsx` draws twelve glyphs on the Solar grid, each a path (the sun's disc is a circle), never rotated primitives. Solar has none for the first ten: a 24 viewBox, 1.5 stroke, round caps and joins, no fill, `currentColor`, with the same 2 unit margin Solar keeps around its outlines. The last two are the theme switch's sun and moon. They are filled, because the set's own `sun` and `moon` are outlines and the switch shows which half is lit by its fill (their paths are in `docs/design/portfolio-shell/PROMPT.md`, Phase 3). Check them beside their Solar neighbours at 16 and 18 before the pull request.
 
 | Role | Draw | Sits beside |
 |---|---|---|

@@ -2,8 +2,8 @@
 // have: a 24 viewBox, a 1.5 stroke, round caps and joins, no fill,
 // currentColor, and the 2 unit margin Solar keeps around its outlines. The
 // other two are the theme switch's sun and moon, which are filled, where the
-// set's own are outlines. Each is a path, never rotated primitives
-// (docs/design-system/icons.md section 4).
+// set's own are outlines. Each is a path (the sun's disc is a circle), never
+// rotated primitives (docs/design-system/icons.md section 4).
 import { solarIcon } from "./solarIcon";
 
 const line = {

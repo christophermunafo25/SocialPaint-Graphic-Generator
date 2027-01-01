@@ -1177,7 +1177,7 @@ Change a Generate result's details without opening the editor, then save or down
 
 **Properties.** No properties.
 
-**States and look.** 340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Library.
+**States and look.** 340 wide on surface/raised at radius/card. Save to Library confirms in place, with Saved to Library. and Open in the builder where the button was.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 

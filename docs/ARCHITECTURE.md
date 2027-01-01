@@ -420,15 +420,16 @@ along its top and never scrolls: Expand while the sidebar is closed, the page's 
 and the theme switch (`layout/ThemeSwitch.tsx`). A page that passes no header takes its name
 from its route (`phoneChromeFor` in `mobile/phoneChrome.tsx`), so loading, empty and error
 states have a bar too. Under it `.sp-frame__scroll` holds the content, 40 below the bar, and
-Footer Links at the foot. Most pages scroll there as one page ("scroll"); the Generate thread
-and History scroll their own region ("self"). The template editor ("bare") and a public
-link's own page fill the window: while their bar is on screen the sidebar, the panel's inset
-and the top bar step out. Page Up and Down, Home and End reach the content from the sidebar,
-the top bar or the page itself, and Space does where no control has the focus
-(`layout/useFrameKeys.ts`). The content returns to the top when the route's path changes. The shell reads tokens and the three measures it defines
-itself in `src/styles/shell.css`: the page's sides `--page-pad`, the phone header's height
-`--chrome-top` and the scroller's height `--frame-scroll-h`; tenant brand kits never re-color
-it.
+Footer Links at the foot. Most pages scroll there as one page ("scroll"), a Generate chat
+among them. A template a member fills in, History, and a chat that can't open scroll their
+own region ("self"). The template editor ("bare") and a public link's own page fill the
+window: while their bar is on screen the sidebar, the panel's inset and the top bar step
+out. Page Up and Down, Home and End reach the content from the sidebar, the top bar or the
+page itself, and Space does where no control has the focus (`layout/useFrameKeys.ts`). The
+content returns to the top when the route's path changes. The shell reads tokens and the
+three measures it defines itself in `src/styles/shell.css`: the page's sides `--page-pad`,
+the phone header's height `--chrome-top` and the scroller's height `--frame-scroll-h`; tenant
+brand kits never re-color it.
 
 ## Theming
 

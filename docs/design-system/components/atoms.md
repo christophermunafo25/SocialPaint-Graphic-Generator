@@ -483,7 +483,7 @@ A person, shown as a photo or initials.
 
 **Use**
 
-- 36 in the Sidebar's profile row and in member rows, 30 when inviting people, 24 in dense lists, 64 for your photo in Settings, Account.
+- 36 in the Sidebar's profile row and in member rows, 30 in onboarding's preview of a workspace, 24 in dense lists, 64 for your photo in Settings, Account.
 
 **Avoid**
 

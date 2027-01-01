@@ -22,7 +22,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 | No "it's not X, it's Y" and no "From X to Y" | Templates for every size | From one size to every size |
 | Never "ship" or "shipped" | Published, Live | Shipped |
 | Numbers carry their unit and use numerals | 1080 × 1350 px, 3 sizes, 12 exports | three sizes |
-| Meta joins facts with a middle dot | 21 templates · 18 published | 21 templates, 18 published |
+| A card's meta joins facts with a middle dot. A page's own facts stand apart (J78) | 1080 × 1350 · 2 variations | 1080 × 1350, 2 variations |
 | Dates are short and relative when recent | Edited 2 days ago, Ends Dec 20 | Last edited on 12/09/2026 at 14:02 |
 | Truncate with an ellipsis and keep the full text in a Tooltip | Holiday open house for… | Holiday open house fo |
 
