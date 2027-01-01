@@ -56,7 +56,7 @@ Rows, fields and items built only from atoms. 83 components. Read `../components
 | [Tabs](#tabs) | Navigation | Spec | `Tabs` |
 | [Nav item](#nav-item) | Navigation | Spec | `NavItem` |
 | [Nav group label](#nav-group-label) | Navigation | Spec | `Sidebar` |
-| [Breadcrumb](#breadcrumb) | Navigation | Spec | `Breadcrumb` |
+| [Breadcrumb](#breadcrumb) | Navigation | Spec | `PageHeader` |
 | [Account row](#account-row) | Navigation | Spec | `Sidebar` |
 | [Workspace switcher](#workspace-switcher) | Navigation | Spec | `Sidebar` |
 | [Progress segments](#progress-segments) | Onboarding | Spec | `ProgressSegments` |
@@ -473,7 +473,7 @@ Heads a section of a page.
 
 **Use**
 
-- Size groups on Home, Recent in Generate, In progress.
+- Size groups in the Library, Recent in Generate, In progress.
 - An optional count and section actions on the right.
 
 **Avoid**
@@ -625,7 +625,7 @@ Picks a platform.
 
 **Use**
 
-- Home and History filters; All first.
+- Library and History filters; All first.
 
 **Avoid**
 
@@ -1093,7 +1093,7 @@ Autosave status with Undo.
 
 **Use**
 
-- Top right of every Brand Studio manager and any page that saves as you go.
+- In the top bar, before the theme switch, on every Brand Studio manager and any page that saves as you go.
 
 **Avoid**
 
@@ -1109,7 +1109,7 @@ Autosave status with Undo.
 
 **Built from.** [Button](atoms.md#button)
 
-**Code notes.** state saved | saving | unsaved | failed, message, action; BrandDetailHeader. Undo is disabled after save today; keep it live (L9).
+**Code notes.** state saved | saving | unsaved | failed, message, action; BrandDetailHeader passes it to PageHeader as status. Undo is disabled after save today; keep it live (L9).
 
 <a id="error-state"></a>
 
@@ -1262,8 +1262,7 @@ Search with its shortcut hint.
 
 **Use**
 
-- Library search (opens from the search icon on Home and Create templates), History search.
-- In the Sidebar it opens command search (Roadmap R5).
+- Library search (opens from the search icon on Library and Create templates), History search.
 
 **Avoid**
 
@@ -1646,7 +1645,7 @@ The top of a phone screen.
 
 **Use**
 
-- Root on a destination the menu drawer lists (Home, Generate, Create templates, Brand Studio, Insights, Settings): Title/Page.
+- Root on a destination the menu drawer lists (Library, Generate, Create templates, Brand Studio, Insights, Settings): Title/Page.
 - Pushed on a screen opened from one (a template, a chat, a Settings section): Back, then Title/Group.
 - At most two icon actions, 12 apart so each keeps a 44 target, then the menu button (D46).
 
@@ -1763,7 +1762,7 @@ A destination in the Sidebar or Settings nav.
 
 **Use**
 
-- Expanded with icon and label; Collapsed as a 32 square with the label in a Tooltip.
+- Expanded with icon and label; Collapsed as the icon alone, 40 wide, with the label in a Tooltip.
 
 **Avoid**
 
@@ -1772,13 +1771,13 @@ A destination in the Sidebar or Settings nav.
 
 **Properties.** Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).
 
-**States and look.** Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, 8 in, radius/lg as drawn, Label/M, icon 18 12 from the label.
+**States and look.** The icon and label on text/secondary at rest. Hover state/hover and selected state/selected (J41), both under text/primary. 32 tall, 12 in, radius/control, an 18 icon, then Body/L 8 after it.
 
 **Accessibility.** <nav> with aria-label. The current item has aria-current=page.
 
-**Tokens.** text/item, text/primary, state/hover, state/selected, radius/lg, Label/M.
+**Tokens.** text/secondary, text/primary, state/hover, state/selected, radius/control, Body/L.
 
-**Code notes.** selected, icon, children; showLabel={false} when collapsed; SettingsRailItem in Settings.
+**Code notes.** selected, icon, children; showLabel={false} in the closed Sidebar; SettingsRailItem in Settings.
 
 <a id="nav-group-label"></a>
 
@@ -1790,7 +1789,7 @@ Heads a group of Nav items.
 
 **Use**
 
-- Content, Studio in the Sidebar; group labels in Sub navs.
+- Studio in the Sidebar; group labels in Sub navs.
 
 **Avoid**
 
@@ -1798,21 +1797,21 @@ Heads a group of Nav items.
 
 **Properties.** Label (text).
 
-**States and look.** Label/XS caps on text/secondary (J58), 6 above and below and 8 in, on the Nav items' icon edge.
+**States and look.** Label/Eyebrow on text/secondary (J85), 12 in on the Nav items' icon edge and 12 above them.
 
-**Accessibility.** Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.
+**Accessibility.** Names its group: the group is role=group, aria-labelledby the label. A group with no label on screen (Content, and every group of the closed Sidebar) keeps its name as aria-label.
 
-**Tokens.** text/secondary, Label/XS.
+**Tokens.** text/secondary, Label/Eyebrow.
 
-**Code notes.** Drawn only when more than one group shows; a member's lone Content group has none.
+**Code notes.** NavGroups. Library and Generate read without a heading, so their Content group draws none.
 
 <a id="breadcrumb"></a>
 
 ### Breadcrumb
 
-**Spec** · Figma `8:252` · Code `Breadcrumb` in `src/app/components/primitives/PageHeader.tsx`
+**Spec** · Figma `8:252` · Code `PageHeader` in `src/app/components/primitives/PageHeader.tsx`
 
-One level up, above the page title.
+One level up, before the page's name in the top bar.
 
 **Use**
 
@@ -1824,11 +1823,13 @@ One level up, above the page title.
 
 **Properties.** Parent (text).
 
-**States and look.** Body/S on text/secondary and a chevron; hover text/primary.
+**States and look.** The parent in Body/L on text/secondary, text/primary on hover, then a 16 chevron 8 from the words on each side. It shortens after the page's name does, down to 64.
 
 **Accessibility.** Native <a> or router link; Enter activates. Never a <button> for navigation.
 
-**Tokens.** text/secondary, Body/S.
+**Tokens.** text/secondary, text/primary, Body/L.
+
+**Code notes.** PageHeader draws it from crumbs. The Breadcrumb primitive, a whole trail in Body/S, is on no screen.
 
 <a id="account-row"></a>
 
@@ -1836,11 +1837,12 @@ One level up, above the page title.
 
 **Spec** · Figma `8:256` · Code `Sidebar` in `src/app/components/Sidebar.tsx`
 
-The signed-in person at the foot of the Sidebar.
+The signed-in person at the foot of the Sidebar, and the way into Settings (D60).
 
 **Use**
 
-- Expanded Sidebar only; Settings is selected while a Settings page shows.
+- One button that opens Settings, selected while a Settings page shows.
+- In the closed Sidebar, the picture alone with a Settings Tooltip.
 
 **Avoid**
 
@@ -1848,15 +1850,15 @@ The signed-in person at the foot of the Sidebar.
 
 **Properties.** Name, Role (text).
 
-**States and look.** 42 tall, 6 in (2 on the right). Avatar 30, name Label/M over the role Caption/M on text/secondary 6 apart, Settings Icon button (Ghost, 28).
+**States and look.** 44 tall, with no box at rest. Avatar 36, 8, the name in Label/M over the role in Body/S on text/secondary 6 apart, and the 18 settings icon at the end on text/secondary. Hover state/hover and selected state/selected, at radius/control, reach 4 past the row on each side; on that fill the icon takes text/primary and the role text/item (J87).
 
-**Accessibility.** The settings button is labelled Settings; the name is text.
+**Accessibility.** A button named by the person, their role and Settings, with aria-current=page while Settings shows. A long name ends in an ellipsis with the whole name in title.
 
-**Tokens.** text/primary, text/secondary.
+**Tokens.** text/primary, text/secondary, text/item, state/hover, state/selected, radius/control, Label/M, Body/S.
 
-**Built from.** [Avatar](atoms.md#avatar), [Icon button](atoms.md#icon-button)
+**Built from.** [Avatar](atoms.md#avatar)
 
-**Code notes.** SidebarAccount. Collapsed, Settings alone, under the theme toggle.
+**Code notes.** ProfileRow. The phone's menu drawer draws the same one.
 
 <a id="workspace-switcher"></a>
 
@@ -1876,13 +1878,13 @@ Shows and switches the current workspace.
 
 **Properties.** State Default | Hover. Workspace (text).
 
-**States and look.** 32 tall, outlined like a Select (border/strong at radius/lg), 12 in; the name in Body/S and a 16 chevron, 8 apart. Opens the dark Menu of workspaces with Current checked and Workspace settings last. Collapsed, the square 30 initials mark on surface/inverse at radius/md.
+**States and look.** 36 tall on surface/field under a border/strong hairline at radius/control: the name in Body/L 12 in, and a 16 chevron on text/secondary 8 from the end. Hover lays state/hover over the fill. Opens the Menu of workspaces with Current checked and Workspace settings last. In the closed Sidebar, a tile 40 wide with the workspace's initials in Label/XS caps.
 
-**Accessibility.** Button with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus. Collapsed, the mark is labelled Workspace: name.
+**Accessibility.** A button labelled Workspace: name, with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus.
 
-**Tokens.** action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.
+**Tokens.** surface/field, border/strong, state/hover, size/control-bar, radius/control, Body/L, Label/XS caps.
 
-**Code notes.** WorkspaceSwitcher. Below 1024 the Profile tab's workspace card opens the switch as a Sheet (L13).
+**Code notes.** WorkspaceSwitcher, one button open and closed. The phone's menu drawer draws the same one.
 
 <a id="sub-nav-item"></a>
 
@@ -2290,10 +2292,10 @@ Legal links at the bottom of every scrolling page.
 
 **Properties.** No properties.
 
-**States and look.** Caption/M links on text/secondary, centered under the main column.
+**States and look.** Body/S links on text/secondary, 24 apart and centered, 48 under the content and 32 over the panel's foot.
 
 **Accessibility.** <footer> with links.
 
-**Tokens.** text/secondary, Caption/M.
+**Tokens.** text/secondary, Body/S.
 
 **Code notes.** layout/Page.tsx draws it under every Sidebar page; the fill page and Generate place their own.

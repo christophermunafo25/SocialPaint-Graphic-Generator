@@ -354,13 +354,13 @@
       },
       "purpose": "A person, shown as a photo or initials.",
       "use": [
-        "30 in the account row, 36 in member rows, 24 in dense lists, 64 for your photo in Settings, Account."
+        "36 in the Sidebar's profile row and in member rows, 30 when inviting people, 24 in dense lists, 64 for your photo in Settings, Account."
       ],
       "avoid": [
         "Workspaces: use the square initials mark (Workspace row, Workspace switcher)."
       ],
       "api": "Size 24 | 30 | 36 | 64. Initials (text). Photo (optional).",
-      "states": "Initials Label/XS at 24 and 30, Label/M at 36, Title/Section at 64, on surface/sunken; a photo fills the circle inside the edge and replaces them. The initials show while the photo loads and if it fails.",
+      "states": "Initials Label/XS caps, and Title/Section at 64, on surface/sunken; a photo fills the circle inside the edge and replaces them. The initials show while the photo loads and if it fails. In the Sidebar the circle is surface/field with a border/strong edge.",
       "accessibility": "Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.",
       "tokens": "surface/sunken, text/primary, radius/full.",
       "code": {
@@ -766,7 +766,7 @@
       },
       "purpose": "The SocialPaint lockup: the mark and the wordmark.",
       "use": [
-        "Sidebar header, sign in, public pages."
+        "Sidebar header (122 wide), sign in (24 tall), public pages (17 tall)."
       ],
       "avoid": [
         "Recoloring it; the mark reads logo/mark, the wordmark logo/ink."
@@ -793,7 +793,7 @@
       },
       "purpose": "The SocialPaint mark alone.",
       "use": [
-        "Collapsed Sidebar, favicon (Slime mark on a black square)."
+        "The closed Sidebar (20), favicon (Slime mark on a black square)."
       ],
       "avoid": [
         "A Slime mark on a Slime or Mint ground: there the mark takes logo/ink."
@@ -911,8 +911,7 @@
       },
       "purpose": "Search with its shortcut hint.",
       "use": [
-        "Library search (opens from the search icon on Home and Create templates), History search.",
-        "In the Sidebar it opens command search (Roadmap R5)."
+        "Library search (opens from the search icon on Library and Create templates), History search."
       ],
       "avoid": [
         "Filtering a short list that fits on screen."
@@ -941,20 +940,20 @@
       },
       "purpose": "A destination in the Sidebar or Settings nav.",
       "use": [
-        "Expanded with icon and label; Collapsed as a 32 square with the label in a Tooltip."
+        "Expanded with icon and label; Collapsed as the icon alone, 40 wide, with the label in a Tooltip."
       ],
       "avoid": [
         "Actions: Nav items only navigate.",
         "Changing the icon when selected."
       ],
       "api": "Layout Expanded | Collapsed. State Default | Hover | Selected. Icon (swap). Label (text).",
-      "states": "Rest text/item; hover state/hover; selected state/selected (J41) under text/primary. 32 tall, 8 in, radius/lg as drawn, Label/M, icon 18 12 from the label.",
+      "states": "The icon and label on text/secondary at rest. Hover state/hover and selected state/selected (J41), both under text/primary. 32 tall, 12 in, radius/control, an 18 icon, then Body/L 8 after it.",
       "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "text/item, text/primary, state/hover, state/selected, radius/lg, Label/M.",
+      "tokens": "text/secondary, text/primary, state/hover, state/selected, radius/control, Body/L.",
       "code": {
         "component": "NavItem",
         "file": "src/app/components/primitives/Navigation.tsx",
-        "notes": "selected, icon, children; showLabel={false} when collapsed; SettingsRailItem in Settings."
+        "notes": "selected, icon, children; showLabel={false} in the closed Sidebar; SettingsRailItem in Settings."
       },
       "composedOf": []
     },
@@ -969,19 +968,19 @@
       },
       "purpose": "Heads a group of Nav items.",
       "use": [
-        "Content, Studio in the Sidebar; group labels in Sub navs."
+        "Studio in the Sidebar; group labels in Sub navs."
       ],
       "avoid": [
         "Showing it when the Sidebar is collapsed."
       ],
       "api": "Label (text).",
-      "states": "Label/XS caps on text/secondary (J58), 6 above and below and 8 in, on the Nav items' icon edge.",
-      "accessibility": "Names its group: the group is role=group, aria-labelledby the label. Collapsed, the label leaves and the group keeps its name as aria-label.",
-      "tokens": "text/secondary, Label/XS.",
+      "states": "Label/Eyebrow on text/secondary (J85), 12 in on the Nav items' icon edge and 12 above them.",
+      "accessibility": "Names its group: the group is role=group, aria-labelledby the label. A group with no label on screen (Content, and every group of the closed Sidebar) keeps its name as aria-label.",
+      "tokens": "text/secondary, Label/Eyebrow.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "Drawn only when more than one group shows; a member's lone Content group has none."
+        "notes": "NavGroups. Library and Generate read without a heading, so their Content group draws none."
       },
       "composedOf": []
     },
@@ -1076,7 +1075,7 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "8:252"
       },
-      "purpose": "One level up, above the page title.",
+      "purpose": "One level up, before the page's name in the top bar.",
       "use": [
         "Every page below an area root."
       ],
@@ -1084,13 +1083,13 @@
         "Repeating the current page; it is the title."
       ],
       "api": "Parent (text).",
-      "states": "Body/S on text/secondary and a chevron; hover text/primary.",
+      "states": "The parent in Body/L on text/secondary, text/primary on hover, then a 16 chevron 8 from the words on each side. It shortens after the page's name does, down to 64.",
       "accessibility": "Native <a> or router link; Enter activates. Never a <button> for navigation.",
-      "tokens": "text/secondary, Body/S.",
+      "tokens": "text/secondary, text/primary, Body/L.",
       "code": {
-        "component": "Breadcrumb",
+        "component": "PageHeader",
         "file": "src/app/components/primitives/PageHeader.tsx",
-        "notes": ""
+        "notes": "PageHeader draws it from crumbs. The Breadcrumb primitive, a whole trail in Body/S, is on no screen."
       },
       "composedOf": []
     },
@@ -1103,25 +1102,25 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "8:256"
       },
-      "purpose": "The signed-in person at the foot of the Sidebar.",
+      "purpose": "The signed-in person at the foot of the Sidebar, and the way into Settings (D60).",
       "use": [
-        "Expanded Sidebar only; Settings is selected while a Settings page shows."
+        "One button that opens Settings, selected while a Settings page shows.",
+        "In the closed Sidebar, the picture alone with a Settings Tooltip."
       ],
       "avoid": [
         "Workspace switching: that is the Workspace switcher at the top."
       ],
       "api": "Name, Role (text).",
-      "states": "42 tall, 6 in (2 on the right). Avatar 30, name Label/M over the role Caption/M on text/secondary 6 apart, Settings Icon button (Ghost, 28).",
-      "accessibility": "The settings button is labelled Settings; the name is text.",
-      "tokens": "text/primary, text/secondary.",
+      "states": "44 tall, with no box at rest. Avatar 36, 8, the name in Label/M over the role in Body/S on text/secondary 6 apart, and the 18 settings icon at the end on text/secondary. Hover state/hover and selected state/selected, at radius/control, reach 4 past the row on each side; on that fill the icon takes text/primary and the role text/item (J87).",
+      "accessibility": "A button named by the person, their role and Settings, with aria-current=page while Settings shows. A long name ends in an ellipsis with the whole name in title.",
+      "tokens": "text/primary, text/secondary, text/item, state/hover, state/selected, radius/control, Label/M, Body/S.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "SidebarAccount. Collapsed, Settings alone, under the theme toggle."
+        "notes": "ProfileRow. The phone's menu drawer draws the same one."
       },
       "composedOf": [
-        "Avatar",
-        "Icon button"
+        "Avatar"
       ]
     },
     {
@@ -1141,13 +1140,13 @@
         "Putting it in the footer; switching changes everything below it."
       ],
       "api": "State Default | Hover. Workspace (text).",
-      "states": "32 tall, outlined like a Select (border/strong at radius/lg), 12 in; the name in Body/S and a 16 chevron, 8 apart. Opens the dark Menu of workspaces with Current checked and Workspace settings last. Collapsed, the square 30 initials mark on surface/inverse at radius/md.",
-      "accessibility": "Button with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus. Collapsed, the mark is labelled Workspace: name.",
-      "tokens": "action/neutral, border/strong, radius/lg, Body/S, surface/inverse, text/inverse, radius/md.",
+      "states": "36 tall on surface/field under a border/strong hairline at radius/control: the name in Body/L 12 in, and a 16 chevron on text/secondary 8 from the end. Hover lays state/hover over the fill. Opens the Menu of workspaces with Current checked and Workspace settings last. In the closed Sidebar, a tile 40 wide with the workspace's initials in Label/XS caps.",
+      "accessibility": "A button labelled Workspace: name, with aria-haspopup=menu and aria-expanded; the list is a menu of menuitems. Arrow keys move, Enter picks, Escape closes and returns focus.",
+      "tokens": "surface/field, border/strong, state/hover, size/control-bar, radius/control, Body/L, Label/XS caps.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "WorkspaceSwitcher. Below 1024 the Profile tab's workspace card opens the switch as a Sheet (L13)."
+        "notes": "WorkspaceSwitcher, one button open and closed. The phone's menu drawer draws the same one."
       },
       "composedOf": []
     },
@@ -1525,7 +1524,7 @@
       },
       "purpose": "Picks a platform.",
       "use": [
-        "Home and History filters; All first."
+        "Library and History filters; All first."
       ],
       "avoid": [
         "Use-case filters: use Chip."
@@ -1581,7 +1580,7 @@
       },
       "purpose": "Heads a section of a page.",
       "use": [
-        "Size groups on Home, Recent in Generate, In progress.",
+        "Size groups in the Library, Recent in Generate, In progress.",
         "An optional count and section actions on the right."
       ],
       "avoid": [
@@ -2217,7 +2216,7 @@
       },
       "purpose": "Autosave status with Undo.",
       "use": [
-        "Top right of every Brand Studio manager and any page that saves as you go."
+        "In the top bar, before the theme switch, on every Brand Studio manager and any page that saves as you go."
       ],
       "avoid": [
         "A Save button beside it."
@@ -2229,7 +2228,7 @@
       "code": {
         "component": "SaveStatus",
         "file": "src/app/components/primitives/SaveStatus.tsx",
-        "notes": "state saved | saving | unsaved | failed, message, action; BrandDetailHeader. Undo is disabled after save today; keep it live (L9)."
+        "notes": "state saved | saving | unsaved | failed, message, action; BrandDetailHeader passes it to PageHeader as status. Undo is disabled after save today; keep it live (L9)."
       },
       "composedOf": [
         "Button"
@@ -2279,9 +2278,9 @@
       ],
       "avoid": [],
       "api": "No properties.",
-      "states": "Caption/M links on text/secondary, centered under the main column.",
+      "states": "Body/S links on text/secondary, 24 apart and centered, 48 under the content and 32 over the panel's foot.",
       "accessibility": "<footer> with links.",
-      "tokens": "text/secondary, Caption/M.",
+      "tokens": "text/secondary, Body/S.",
       "code": {
         "component": "FooterLinks",
         "file": "src/app/components/primitives/PageHeader.tsx",
@@ -2736,7 +2735,7 @@
       },
       "purpose": "The top of a phone screen.",
       "use": [
-        "Root on a destination the menu drawer lists (Home, Generate, Create templates, Brand Studio, Insights, Settings): Title/Page.",
+        "Root on a destination the menu drawer lists (Library, Generate, Create templates, Brand Studio, Insights, Settings): Title/Page.",
         "Pushed on a screen opened from one (a template, a chat, a Settings section): Back, then Title/Group.",
         "At most two icon actions, 12 apart so each keeps a 44 target, then the menu button (D46)."
       ],
@@ -2801,25 +2800,24 @@
       },
       "purpose": "The app navigation.",
       "use": [
-        "Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).",
-        "Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Home, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row."
+        "Open at 252 or closed at 72, on every app page from 1024 up; below that the Phone header's menu opens the same parts as a drawer (D46).",
+        "Order: header (logo, Collapse), Workspace switcher, Content group (Library, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row. It has no search (D60)."
       ],
       "avoid": [
         "The editor and focused flows: they have no Sidebar.",
         "New nav items without a decision."
       ],
       "api": "Layout Expanded | Collapsed.",
-      "states": "surface/shell with a border/subtle hairline on the right; 16 above and below, 12 at the sides, 24 between the header, switcher, nav and foot; groups 24 apart, items 8 apart. The header actions (theme toggle, Collapse) sit in one border/subtle outline at radius/lg. Collapsed to 68: the mark over Expand, the workspace as its square 30 mark (never a round avatar, which means a person), icons on the rail axis with Tooltips, and the theme toggle above Settings.",
-      "accessibility": "<nav> with aria-label. The current item has aria-current=page.",
-      "tokens": "surface/shell, border/subtle, layout/sidebar-width.",
+      "states": "Straight on surface/page beside the page's panel and as tall as it, with no fill, edge or shadow of its own (D54). 12 in at the top and 16 at the sides and foot; 24 between the header, the switcher, the nav and each group, and rows 2 apart. Closed: the mark at 20, the workspace's initials, the icons with Tooltips and the person's picture, all on one axis. Collapse sits at the end of the header and Expand at the start of the top bar.",
+      "accessibility": "An aside that holds the Primary nav. The current item has aria-current=page. Collapse and Expand take the focus from each other, from the keyboard too. In a short window the nav scrolls and the Account row stays.",
+      "tokens": "surface/page, layout/sidebar-width, layout/sidebar-width-collapsed, space/12, space/16, space/24.",
       "code": {
         "component": "Sidebar",
         "file": "src/app/components/Sidebar.tsx",
-        "notes": "AppShell.tsx composes it. Search (R5) is not built. Below 1024 the Tab bar and Phone header replace it (L13)."
+        "notes": "AppShell.tsx composes it, and ChromeContext holds open or closed. The editor borrows it closed while it is open."
       },
       "composedOf": [
         "Workspace switcher",
-        "Search field",
         "Nav group label",
         "Nav item",
         "Account row",
@@ -2835,26 +2833,29 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "10:190"
       },
-      "purpose": "The top of every app page.",
+      "purpose": "A page's name, its status and its buttons, in the top bar.",
       "use": [
-        "Optional Breadcrumb, Title/Page, a meta line, up to two actions with one Primary."
+        "The parent as a link, the page's name, a Badge, then the Save status and the page's buttons with the one Primary last (D58)."
       ],
       "avoid": [
         "The area icon in the header; it lives in the Sidebar.",
-        "A subtitle that explains the page."
+        "A big title in the page, or a line that explains it (D55)."
       ],
-      "api": "Title, Meta (text). Show breadcrumb (off on an area root), Show meta, Show secondary action (boolean).",
-      "states": "Breadcrumb, title and meta 12 apart; meta Body/S on text/secondary built from real counts; actions 8 apart, the Primary last.",
-      "accessibility": "The title is the page h1.",
-      "tokens": "Title/Page, Body/S, text/secondary.",
+      "api": "title or crumbs (the parent, then the name; pending while the name loads). badge, status, actions.",
+      "states": "One row in the 56 top bar: the parent in Body/L on text/secondary, a 16 chevron, the name in Body/L on text/primary, and a Badge 12 after it. At the end the Save status, then the buttons 8 apart and 36 tall. Short of room, the name shortens first, down to 96, then the parent, down to 64, and a button never does. A name still loading is a 112 by 10 bar.",
+      "accessibility": "The name is the page h1 (Generate's is a paragraph, because its greeting is the h1). A shortened name keeps its whole text in title.",
+      "tokens": "Body/L, text/primary, text/secondary, size/control-bar, layout/top-bar.",
       "code": {
         "component": "PageHeader",
         "file": "src/app/components/primitives/PageHeader.tsx",
-        "notes": ""
+        "notes": "layout/TopBar.tsx puts it in the bar, between Expand and the theme switch (layout/ThemeSwitch.tsx, D59), and names a page that passes none (J81). Below 1024 the Phone header names the screen and this keeps the buttons."
       },
       "composedOf": [
         "Breadcrumb",
-        "Button"
+        "Badge",
+        "Save status",
+        "Button",
+        "Icon button"
       ]
     },
     {
@@ -3267,23 +3268,23 @@
       },
       "purpose": "How organisms combine into each kind of page.",
       "use": [
-        "Sidebar: Home, Generate, Create templates, Insights.",
+        "Sidebar: Library, Generate, Create templates, Insights.",
         "Sidebar and sub nav: Brand Studio Roadmap and Settings.",
-        "Editor: the template editor (no Sidebar).",
+        "Editor: the template editor, which fills the window (no Sidebar, no panel; D64).",
         "Focused: one-task flows such as a public link (no Sidebar).",
-        "Main is padded 32 top and 40 sides; content 1120 wide at 1440; sections 32 apart; the page scrolls, the Sidebar stays."
+        "The page sits in one panel, layout/shell-inset from the window's top, right and foot. Its top bar never scrolls; under it the page does. Content starts 40 under the bar, 64 in at the sides (48 under 1440, 40 under 1280; J79), with sections 32 apart."
       ],
       "avoid": [
-        "Gray page backgrounds: the app sits on surface/shell; only the editor stage is gray."
+        "Gray inside the panel: a page is surface/shell, and only the canvas round the panel is surface/page."
       ],
       "api": "Layout Sidebar | Sidebar and sub nav | Editor | Focused.",
-      "states": "White shell (surface/shell) for Sidebar and Main with a border/subtle hairline between them; Main padded 32 top and 40 at the sides.",
+      "states": "A surface/page canvas that holds the Sidebar, and one surface/shell panel at radius/shell. Its stroke/shell-edge on border/strong is drawn over the content, so it takes no room. In Dark the canvas is the darkest surface and the panel is lighter.",
       "accessibility": "A labelled region (aria-labelledby its title).",
-      "tokens": "surface/shell, border/subtle, space/32, space/40.",
+      "tokens": "surface/page, surface/shell, border/strong, radius/shell, stroke/shell-edge, layout/shell-inset, layout/top-bar.",
       "code": {
         "component": "AppShell",
         "file": "src/app/components/AppShell.tsx",
-        "notes": "layout/Page.tsx for the main column."
+        "notes": "layout/Page.tsx for the panel, its top bar and its scroller."
       },
       "composedOf": [
         "Sidebar",
@@ -3334,7 +3335,7 @@
         "file": "8K6iN4Sdy9B7CeXeyPFm73",
         "node": "37:1825"
       },
-      "purpose": "One size group on Home.",
+      "purpose": "One size group in the Library.",
       "use": [
         "Section heading with the format name and count, View all, up to four cards in a row."
       ],
@@ -4407,7 +4408,7 @@
       },
       "purpose": "Header for a Brand Studio section page.",
       "use": [
-        "Breadcrumb, title, Save status, the Primary add action; Logos and Images add a filter row."
+        "In the top bar: Brand Studio as the parent, the page's name and the Save status; Logos and Images add a filter row under it. A collection adds through its Add slot, so the header has no Primary."
       ],
       "avoid": [],
       "api": "Filter No | Yes.",
@@ -4420,7 +4421,7 @@
         "notes": ""
       },
       "composedOf": [
-        "Breadcrumb",
+        "Page header",
         "Save status",
         "Button",
         "Segmented control"
@@ -5426,7 +5427,7 @@
       },
       "purpose": "How a phone screen is put together on the member side (D37).",
       "use": [
-        "Tab root for Home, Generate and More and the screens pushed from them.",
+        "Tab root for Library, Generate and More and the screens pushed from them.",
         "Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar."
       ],
       "avoid": [
@@ -5460,7 +5461,7 @@
       },
       "purpose": "Make the editor's changes live for members, then offer a public link.",
       "use": [
-        "Publish changes from the editor top bar; Published says the template is live on Home, with Create a public link and Done."
+        "Publish changes from the editor top bar; Published says the template is live in the Library, with Create a public link and Done."
       ],
       "avoid": [
         "Publishing without the dialog when checks have issues; the checks show first."
@@ -6044,7 +6045,7 @@
         "Layout controls; members never drag on a canvas."
       ],
       "api": "No properties.",
-      "states": "340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Home.",
+      "states": "340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Library.",
       "accessibility": "A labelled region (aria-labelledby its title).",
       "tokens": "surface/raised, border/raised, radius/card, Title/Card.",
       "code": {

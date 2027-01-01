@@ -807,18 +807,24 @@ function NavigationGroup() {
   return (
     <>
       <div className="dev-ui-sheet__panel">
-        <div className="dev-ui-w-285 dev-ui-sheet__stack">
-          {NAV.map((n) => (
-            <NavItem
-              key={n.id}
-              icon={n.icon}
-              selected={page === n.id}
-              onClick={() => setPage(n.id)}
-            >
-              {n.label}
-            </NavItem>
-          ))}
-        </div>
+        {[true, false].map((showLabel) => (
+          <div
+            key={String(showLabel)}
+            className={showLabel ? "dev-ui-w-200 dev-ui-sheet__rows" : "dev-ui-sheet__rows"}
+          >
+            {NAV.map((n) => (
+              <NavItem
+                key={n.id}
+                icon={n.icon}
+                selected={page === n.id}
+                showLabel={showLabel}
+                onClick={() => setPage(n.id)}
+              >
+                {n.label}
+              </NavItem>
+            ))}
+          </div>
+        ))}
         <div className="dev-ui-sheet__stack">
           <Avatar initials="AS" size="lg" label="Acme Studios" />
           <Avatar initials="AS" />
@@ -875,8 +881,25 @@ function NavigationGroup() {
         />
         <Toast message="Link copied" />
       </div>
-      <div className="dev-ui-sheet__stack" style={{ width: 640 }}>
+      <div className="sp-bar dev-ui-sheet__stack" style={{ width: 640 }}>
         <PageHeader title="Insights" actions={<Button kind="neutral">Export CSV</Button>} />
+        <PageHeader
+          crumbs={[{ label: "Create templates", onClick: () => {} }, { label: "Event promo" }]}
+          badge={<Badge tone="positive">Published</Badge>}
+          actions={
+            <>
+              <IconButton icon={MoreIcon} label="More actions" />
+              <Button kind="neutral">Preview as member</Button>
+              <Button kind="primary">Edit design</Button>
+            </>
+          }
+        />
+        <PageHeader
+          crumbs={[
+            { label: "Create templates", onClick: () => {} },
+            { label: "", pending: true },
+          ]}
+        />
         <PageHeader
           crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
           status={
@@ -1004,17 +1027,17 @@ function IconsGroup() {
   );
 }
 
-/** Each logo placement at the size it ships: the lockup (sidebar, mobile
- * bar, sign-in, onboarding), the collapsed rail's mark, the mark at
- * Generate's byline (20), the public footer (16) and the link page
+/** Each logo placement at the size it ships: the lockup (the sidebar at
+ * 22.18, sign-in and onboarding at 24), the closed sidebar's mark (20), the
+ * mark at Generate's byline (20), the public footer (16) and the link page
  * preview (12), and the favicon. */
 function LogoGroup() {
   return (
     <>
       <div className="dev-ui-sheet__line">
-        <BrandLockup />
+        <BrandLockup height={22.18} />
         <BrandLockup height={24} />
-        <BrandLockupMark />
+        <BrandLockupMark size={20} />
       </div>
       <div className="dev-ui-sheet__line">
         <BrandMark width={20} />

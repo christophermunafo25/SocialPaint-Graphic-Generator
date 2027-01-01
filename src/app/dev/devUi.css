@@ -173,13 +173,16 @@
   flex-direction: column;
   gap: var(--space-16);
 }
+/* Nav rows, 2 apart as the sidebar draws them. */
+.dev-ui-sheet__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 
 /* Fixed widths for specimens that fill their container. */
 .dev-ui-w-200 {
   width: 200px;
-}
-.dev-ui-w-285 {
-  width: 285px;
 }
 .dev-ui-w-288 {
   width: 288px;

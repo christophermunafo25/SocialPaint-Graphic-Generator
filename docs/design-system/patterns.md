@@ -8,20 +8,20 @@ Every route uses one of the App shell's four layouts ([App shell](components/pat
 
 | Layout | Regions | Used by |
 |---|---|---|
-| Sidebar | Sidebar (240, or 68 collapsed) and the main column (padded 32 top and 40 sides, content 1120 at 1440) | Home, Generate, Create templates (library, New template, template page), Insights |
-| Sidebar and sub nav | Sidebar, a second-column nav, the main column | Settings (Settings nav); Brand Studio's Roadmap navigation |
-| Editor | The Editor top bar (48), a left panel (264), the stage, the Inspector (300). No Sidebar | The template editor |
+| Sidebar | Sidebar (252, or 72 closed) on the canvas, and the page in one panel under its top bar (content 1052 at 1440) | Library, Generate, Create templates (library, New template, template page), Insights |
+| Sidebar and sub nav | Sidebar, and in the panel a second-column nav beside the page | Settings (Settings nav); Brand Studio's Roadmap navigation |
+| Editor | The Editor top bar (48), a left panel (264), the stage, the Inspector (300). It fills the window, with no Sidebar and no panel (D64) | The template editor |
 | Focused | The Focused top bar (48) with Close and one Primary; the content. No Sidebar | The public link page editor and other one-task flows |
 
-Everything sits on `surface/shell`; only the editor stage and the member preview sit on `surface/stage`. Regions are separated by `border/subtle` hairlines, never by shadows or gray page backgrounds.
+The Sidebar sits on the `surface/page` canvas and every page on its `surface/shell` panel (D54); only the editor stage and the member preview sit on `surface/stage`. Regions inside the panel are separated by hairlines, never by shadows or gray page backgrounds.
 
-**Page rules that hold everywhere.** One Page header per page, with at most two actions and one Primary. Sections are `space/32` apart with no dividers, each led by a Section heading `space/16` above its content. A Page footer with Terms of Service and Privacy Policy ends every Sidebar page. Lists, grids and previews load as skeletons of their own shape; an empty list is an Empty state with one action; a failed load is an Error state with Retry.
+**Page rules that hold everywhere.** One top bar per page, its loading, empty and error states included (J81): the page's name, under its parent where it has one, and its buttons with one Primary last. No page has a big title of its own (D55). Sections are `space/32` apart with no dividers, each led by a Section heading `space/16` above its content. A Page footer with Terms of Service and Privacy Policy ends every Sidebar page. Lists, grids and previews load as skeletons of their own shape; an empty list is an Empty state with one action; a failed load is an Error state with Retry.
 
 ## 2. Routes
 
 | Route | Area | Layout | Built from | Roadmap here | Phase |
 |---|---|---|---|---|---|
-| `/templates` | Home library | Sidebar | Page header, Platform chip filters, [Template shelf](components/patterns.md#template-shelf) of [Template card](components/patterns.md#template-card)s (member details), Search field | Community starters | L5 |
+| `/templates` | Library | Sidebar | Page header, Platform chip filters, [Template shelf](components/patterns.md#template-shelf) of [Template card](components/patterns.md#template-card)s (member details), Search field | Community starters | L5 |
 | `/templates/:id` | Template page (member fill) | Sidebar | Page header with Bulk fill and Public link as Secondary, [Fill layout](components/patterns.md#fill-layout) with the [Fill panel](components/patterns.md#fill-panel) (Field, Upload field, Select, Caption box) | | L5 |
 | `/templates/:id/bulk` | Bulk fill | Sidebar | Page header, [Bulk fill drop zone](components/patterns.md#bulk-fill-drop-zone), Table row, Progress bar | | L5 |
 | `/templates/:id/chat` and `/chat/:threadId` | Template chat | Sidebar | [Composer](components/patterns.md#composer), [Variation tile](components/patterns.md#variation-tile)s, [Result card](components/patterns.md#result-card) | | L6 |
@@ -45,7 +45,7 @@ The `/dev/*` routes are internal tools and follow the system without a pattern o
 
 ## 3. Area rules
 
-**Home.** Members see pixel size and variation count on a card; admins see use case, sizes, variation dots and exports. The template page leads with size and variation, then fields in Form order, then the caption with Copy, with Download pinned to the bottom. Switching size or variation keeps everything typed. The graphic is tenant content and renders at its true aspect.
+**Library.** Members see pixel size and variation count on a card; admins see use case, sizes, variation dots and exports. The template page leads with size and variation, then fields in Form order, then the caption with Copy, with Download pinned to the bottom. Switching size or variation keeps everything typed. The graphic is tenant content and renders at its true aspect.
 
 **Generate.** One question in Title/Display, the Composer about a third down the viewport, then Recent (hidden when empty). Enter sends, Shift Enter adds a line. The Stepper sets 1 to 4 variations (default 2). Details added from the plus menu show as Detail tags in the Composer and as Default Tags once sent.
 

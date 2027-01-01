@@ -32,7 +32,8 @@ Start from the role, never from the color you see.
 
 | You need | Use |
 |---|---|
-| The app ground: Sidebar, main column, top bars, rails | `surface/shell` |
+| The canvas: under the Sidebar and round the page's panel | `surface/page` |
+| The page in its panel, its top bar and rails | `surface/shell` |
 | A card | `surface/card` with `Elevation/Card` and a `border/raised` edge, 0.5 at the top and bottom and 1 at the sides; `Elevation/Card hover` on hover when the whole card is a link (J49, J54) |
 | A card that shows a graphic | A framed card: `surface/card` with `Elevation/Card`, 8 padding, the graphic inside at `radius/xl` with no shadow and the copy under it (J50) |
 | A panel | `surface/raised` with `border/raised` |
@@ -50,7 +51,8 @@ Start from the role, never from the color you see.
 | A destructive action | `action/danger` under `action/on-danger`; inside a menu, `menu/danger-text` |
 | A selected row, nav item, chip or option | `state/selected` under `text/primary` |
 | Supporting text, meta | `text/secondary` |
-| A nav, menu or layer row at rest | `text/item` |
+| A nav row at rest | `text/secondary`, and `text/primary` once it is hovered or selected |
+| A menu or layer row at rest | `text/item` |
 | The 8px label above a rail control | `text/field-label` |
 | An icon | `icon/default`, `icon/active` when its control is hovered, pressed, focused or selected, `icon/disabled` |
 | A divider | `border/subtle` (`menu/border` inside menus) |
@@ -202,6 +204,19 @@ No existing color changed. The two new ones are made from the white, black and i
 | `alpha/white-72` | Added: white at 72% | `text/inverse-secondary` in Light |
 | `control/soft` | Added: Light `alpha/black-5`, Dark `alpha/white-5` | The soft fill of a round control. The library reads it first (D61, D62) |
 | `text/inverse-secondary` | Added: Light `alpha/white-72`, Dark `alpha/ink-72` | Quiet text on `surface/inverse`, such as a count in the chosen filter name (D61) |
+
+### 2027-01-01 · the portfolio's shell (D54)
+
+No color changed: the canvas, the panel and its edge are `surface/page`, `surface/shell` and `border/strong`. Every value is the same in Light and Dark.
+
+| Token | Change | Reason |
+|---|---|---|
+| `layout/sidebar-width` | 240 to 252 | The open Sidebar |
+| `layout/sidebar-width-collapsed` | Added, 72 | The closed Sidebar, 40 rows with 16 at each side |
+| `layout/shell-inset` | 0 to 8 | The canvas over the page's panel, at its right and under it |
+| `layout/top-bar` | Added, 56 | The bar along the top of the panel |
+| `radius/shell` | 0 to 28 | The panel's corner |
+| `stroke/shell-edge` | 0 to 1 | The panel's edge, on `border/strong` |
 
 The Studio file's history (2026-12-10, the Inter switch and the tracking and heading changes made on main on 2026-12-11) is in git history of this file and in `decisions.md` D5 to D19 and D40 to D42.
 
