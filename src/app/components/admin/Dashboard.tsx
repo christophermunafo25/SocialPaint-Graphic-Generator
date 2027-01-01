@@ -313,7 +313,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
             href={routeToUrl({ name: "portal" })}
             onClick={linkTo({ name: "portal" })}
           >
-            <span className="t-label-m">Open Home</span>
+            <span className="t-label-m">Open Library</span>
           </a>
         </section>
       </Page>

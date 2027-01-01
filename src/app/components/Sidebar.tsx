@@ -13,7 +13,7 @@ import { Avatar, IconButton, Menu, MenuDivider, MenuItem, NavItem, Tooltip } fro
 
 interface NavDef {
   label: string;
-  /** Content (Home, Generate) or Studio (the admin areas), each under its
+  /** Content (Library, Generate) or Studio (the admin areas), each under its
    * group label (10:189). */
   group: "content" | "studio";
   route: Route;
@@ -24,13 +24,13 @@ interface NavDef {
 }
 
 /** The nav items of the Sidebar (10:189), in its order: the Content group
- * (Home, J45; Generate), then the Studio group (Create templates, D26;
+ * (Library, D55; Generate), then the Studio group (Create templates, D26;
  * Brand Studio, Insights). Routes keep their paths (J5). Settings opens
  * from the account row. A member sees the Content group alone, with no
  * label over it. */
 const NAV: NavDef[] = [
   {
-    label: "Home",
+    label: "Library",
     group: "content",
     route: { name: "portal" },
     Icon: AREA_ICON.brandTemplates,

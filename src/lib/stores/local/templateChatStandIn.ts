@@ -9,7 +9,7 @@
 // Generate message asks for new designs, and with no model to compose one
 // the stand-in hands back a published template's own layout as the design,
 // so the freestyle path (designToSchema, the fit pass, the editor and Save
-// to library) runs end to end locally.
+// to Library) runs end to end locally.
 //
 // Development builds only: LocalGenerateProvider imports this module behind
 // import.meta.env.DEV, so a production bundle never contains it.

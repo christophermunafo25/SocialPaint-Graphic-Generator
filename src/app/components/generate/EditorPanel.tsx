@@ -36,7 +36,7 @@ import { SchemaRenderer, type SchemaRendererHandle } from "../SchemaRenderer";
 import { TagPlusGlyph } from "./icons";
 import type { SegmentOption } from "../primitives";
 
-/** Save to library, for a freestyle draft and an admin viewer (PROMPT
+/** Save to Library, for a freestyle draft and an admin viewer (PROMPT
  * §8.5, §15 item 10). The page owns the store call and its state; the
  * panel draws it with the one-shot page's copy. */
 export interface EditorSaveToLibrary {
@@ -143,7 +143,7 @@ function tabbables(root: HTMLElement): HTMLElement[] {
  *     group, then the image slots the photo does not fill; Missing and Too
  *     long on each field's error line, Edited on its label row. The
  *     template chat adds Look and Caption.
- *  5. The footer: Save to library above it when the page offers it
+ *  5. The footer: Save to Library above it when the page offers it
  *     (freestyle, admin), then Discard and Download PNG, which exports the
  *     stage's own canvas through exportPng(), the fill page's path. Until
  *     every required field of the draft is filled, and nothing is too long,
@@ -737,9 +737,9 @@ function MissingMarker({
   );
 }
 
-/** Save to library in the footer (PROMPT §8.5; the one-shot page's copy).
+/** Save to Library in the footer (PROMPT §8.5; the one-shot page's copy).
  * Busy keeps the button (and focus on it) but refuses clicks; once saved,
- * the button gives way to "Saved to Home." and Open in the
+ * the button gives way to "Saved to Library." and Open in the
  * builder, and focus follows to it when it was on Save. A failed save shows
  * its message over the button, which stays to try again. */
 export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSaveToLibrary) {
@@ -759,7 +759,7 @@ export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSav
     return (
       <>
         <p className="t-caption-m sp-details__note" role="status">
-          Saved to Home.
+          Saved to Library.
         </p>
         <Button ref={builderRef} kind="neutral" size="lg" onClick={onOpenBuilder}>
           Open in the builder
@@ -788,7 +788,7 @@ export function SaveToLibrary({ state, error, onSave, onOpenBuilder }: EditorSav
           onSave();
         }}
       >
-        {busy ? "Saving…" : "Save to library"}
+        {busy ? "Saving…" : "Save to Library"}
       </Button>
     </>
   );

@@ -789,7 +789,7 @@ function ChipsGroup() {
 }
 
 const NAV = [
-  { id: "templates", label: "Home", icon: BrandTemplatesIcon },
+  { id: "templates", label: "Library", icon: BrandTemplatesIcon },
   { id: "generate", label: "Generate", icon: GenerateIcon },
   { id: "insights", label: "Insights", icon: InsightsIcon },
 ];

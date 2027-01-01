@@ -1103,7 +1103,7 @@
     color: CanvasText;
   }
 }
-/* Generate's footer: Save to library (and its saved state or error) full
+/* Generate's footer: Save to Library (and its saved state or error) full
    width above Discard and Download PNG (PHASE-5 §9 D8). The public link
    page's status line sits there too. */
 .sp-details__footer {

@@ -85,7 +85,7 @@ describe("PageHeader", () => {
     render(
       <PageHeader
         crumbs={[
-          { label: "Home", onClick: () => {} },
+          { label: "Library", onClick: () => {} },
           { label: "Creator", onClick: onParent },
           { label: "Hiring post" },
         ]}

@@ -28,7 +28,7 @@ describe("SaveToLibrary (Generate's editor, PHASE-5 §9 D8)", () => {
   it("saves once, then offers the builder; a failure says so and keeps the button", async () => {
     const openBuilder = vi.fn();
     render(<Harness onOpenBuilder={openBuilder} />);
-    const save = screen.getByRole("button", { name: "Save to library" });
+    const save = screen.getByRole("button", { name: "Save to Library" });
     await userEvent.click(save);
     const busy = screen.getByRole("button", { name: "Saving…" });
     expect(busy.getAttribute("aria-busy")).toBe("true");
@@ -36,10 +36,10 @@ describe("SaveToLibrary (Generate's editor, PHASE-5 §9 D8)", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "fail" }));
     expect(screen.getByRole("alert").textContent).toBe("We couldn't save this design.");
-    expect(screen.getByRole("button", { name: "Save to library" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save to Library" })).toBeTruthy();
 
     await userEvent.click(screen.getByRole("button", { name: "land" }));
-    expect(screen.getByRole("status").textContent).toBe("Saved to Home.");
+    expect(screen.getByRole("status").textContent).toBe("Saved to Library.");
     await userEvent.click(screen.getByRole("button", { name: "Open in the builder" }));
     expect(openBuilder).toHaveBeenCalledOnce();
   });

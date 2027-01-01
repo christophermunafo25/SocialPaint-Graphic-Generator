@@ -138,7 +138,7 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   const header = narrow ? undefined : (
     <PageHeader
       crumbs={[
-        { label: "Home", onClick: () => navigate({ name: "portal" }) },
+        { label: "Library", onClick: () => navigate({ name: "portal" }) },
         { label: template.name },
       ]}
       actions={

@@ -41,7 +41,7 @@ export function Page({
   footer?: boolean;
   /** Mobile gutter model (2026-09): below 768 the page drops its horizontal
    *  padding so rails bleed to the screen edge, and the 16px gutter moves
-   *  onto the children (see .sp-page--bleed). Home only. */
+   *  onto the children (see .sp-page--bleed). Library only. */
   bleed?: boolean;
   /** The page's own column class and state, set on the content. */
   layout?: { className: string; state?: string };

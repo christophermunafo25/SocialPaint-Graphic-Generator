@@ -116,7 +116,7 @@ describe("Sidebar", () => {
   });
 
   it("keeps every area in the nav, open and collapsed", () => {
-    const names = ["Home", "Generate", "Create templates", "Brand Studio", "Insights"];
+    const names = ["Library", "Generate", "Create templates", "Brand Studio", "Insights"];
     const { unmount } = render(<Sidebar />);
     for (const name of names) expect(screen.getByRole("button", { name })).toBeTruthy();
     unmount();
@@ -125,13 +125,13 @@ describe("Sidebar", () => {
     for (const name of names) expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 
-  it("groups Home and Generate under Content, and the admin areas under Studio", () => {
+  it("groups Library and Generate under Content, and the admin areas under Studio", () => {
     render(<Sidebar />);
     const nav = screen.getByRole("navigation", { name: "Primary" });
     const names = within(nav)
       .getAllByRole("button")
       .map((el) => el.textContent);
-    expect(names).toEqual(["Home", "Generate", "Create templates", "Brand Studio", "Insights"]);
+    expect(names).toEqual(["Library", "Generate", "Create templates", "Brand Studio", "Insights"]);
     const group = within(nav).getByRole("group", { name: "Studio" });
     expect(
       within(group)
@@ -143,7 +143,7 @@ describe("Sidebar", () => {
       within(content)
         .getAllByRole("button")
         .map((el) => el.textContent),
-    ).toEqual(["Home", "Generate"]);
+    ).toEqual(["Library", "Generate"]);
   });
 
   it("gives a member the Content items with no group label", () => {
@@ -155,7 +155,7 @@ describe("Sidebar", () => {
       within(nav)
         .getAllByRole("button")
         .map((el) => el.textContent),
-    ).toEqual(["Home", "Generate"]);
+    ).toEqual(["Library", "Generate"]);
   });
 
   it("shows the workspace name alone on the switcher", () => {

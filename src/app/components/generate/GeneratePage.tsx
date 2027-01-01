@@ -142,7 +142,7 @@ interface EditorState {
   snapshot: ChatDraft[];
 }
 
-/** Save to library's progress for one freestyle draft (PROMPT §8.5). */
+/** Save to Library's progress for one freestyle draft (PROMPT §8.5). */
 type SaveState =
   { state: "busy" } | { state: "saved"; templateId: string } | { state: "error"; error: string };
 
@@ -191,7 +191,7 @@ type SaveState =
  * (the run pipeline, stop, retry, follow-ups) and its pure reducer; this
  * page owns only what outlives no run: the composer's text, photo,
  * document, details, platform and count, which draft each turn's card
- * shows, the editor (which draft, what opened it), Save to library's
+ * shows, the editor (which draft, what opened it), Save to Library's
  * progress per draft, and the card downloads.
  *
  * The member's photo never leaves the browser: the composer hands it here
@@ -587,7 +587,7 @@ export function GenerateChat({
     navigate(template ? { name: "templateChat", templateId: template.id } : { name: "generate" });
   }, [clearChat, navigate, template]);
 
-  /** Home, from the breadcrumb and "Change template": the chat
+  /** The Library, from the breadcrumb and "Change template": the chat
    * stays saved in History (§12.4). */
   const openBrandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
 
@@ -866,9 +866,9 @@ export function GenerateChat({
     [editValues, editorTurnId],
   );
 
-  // ── Save to library (freestyle drafts, admins; §8.5, §15 item 10) ──────
+  // ── Save to Library (freestyle drafts, admins; §8.5, §15 item 10) ──────
   // The one-shot page's behaviour: the design publishes through the
-  // ordinary template store (Home for everyone, the Template
+  // ordinary template store (the Library for everyone, the Template
   // Builder for the marketing team), provenance stamped; the store mints
   // the real identity and the ephemeral one is stripped. Once per draft.
   const [saves, setSaves] = useState<Record<string, SaveState>>({});
@@ -1177,11 +1177,11 @@ export function GenerateChat({
       crumbs={
         editView
           ? [
-              { label: "Home", onClick: openBrandTemplates },
+              { label: "Library", onClick: openBrandTemplates },
               { label: template.name, onClick: closeEditor },
               { label: "Edit details" },
             ]
-          : [{ label: "Home", onClick: openBrandTemplates }, { label: template.name }]
+          : [{ label: "Library", onClick: openBrandTemplates }, { label: template.name }]
       }
       actions={
         editView ? (

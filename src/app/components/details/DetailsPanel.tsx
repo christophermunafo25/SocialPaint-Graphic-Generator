@@ -80,7 +80,7 @@ export interface DetailsPanelProps {
   caption?: DetailsCaption | null;
   /** The footer's buttons. */
   footer?: React.ReactNode;
-  /** Above the footer's row, full width (Generate's Save to library). */
+  /** Above the footer's row, full width (Generate's Save to Library). */
   footerLead?: React.ReactNode;
   /** The form the fields sit in, for focusFirstInvalid; it is also the
    * fields' scroller. */

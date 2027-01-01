@@ -228,7 +228,7 @@ describe("ConnectAppPage", () => {
   it.each([
     ["it declines", async () => "https://claude.ai.example.com/cb?error=access_denied"],
     ["it can't decline", () => Promise.reject(new Error("offline"))],
-  ])("goes Home from a refused host and never follows it: %s", async (_case, decline) => {
+  ])("goes to the Library from a refused host and never follows it: %s", async (_case, decline) => {
     h.connectedApps.request.mockResolvedValue(from("https://claude.ai.example.com/cb"));
     h.connectedApps.decline.mockImplementation(decline);
     open();

@@ -717,10 +717,10 @@
             "h": 84,
             "keys": ["State"],
             "items": [
-              ["Selected", 24, 24, 240, 36, "Home"],
-              ["Default", 288, 24, 240, 36, "Home"],
-              ["Hover", 552, 24, 240, 36, "Home"],
-              ["Disabled", 816, 24, 240, 36, "Home"]
+              ["Selected", 24, 24, 240, 36, "Library"],
+              ["Default", 288, 24, 240, 36, "Library"],
+              ["Hover", 552, 24, 240, 36, "Library"],
+              ["Disabled", 816, 24, 240, 36, "Library"]
             ]
           }
         ]
@@ -890,7 +890,7 @@
                 24,
                 480,
                 179,
-                "Publish template ¦ Now hiring is live on Home for your team. ¦ Cancel ¦ Publish"
+                "Publish template ¦ Now hiring is live in the Library for your team. ¦ Cancel ¦ Publish"
               ],
               [
                 "Destructive",

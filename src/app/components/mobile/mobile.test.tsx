@@ -67,7 +67,7 @@ describe("Sheet", () => {
 });
 
 describe("phoneChromeFor", () => {
-  it("makes Home and Generate roots and a chat a pushed screen", () => {
+  it("makes Library and Generate roots and a chat a pushed screen", () => {
     expect(phoneChromeFor({ name: "portal" }, "portal")).toMatchObject({ kind: "root" });
     expect(phoneChromeFor({ name: "generate" }, "generate")).toMatchObject({ kind: "root" });
     expect(phoneChromeFor({ name: "generate", threadId: "t1" } as never, "generate")).toMatchObject(

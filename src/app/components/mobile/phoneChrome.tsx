@@ -11,7 +11,7 @@ import { SETTINGS_SECTION_LABEL } from "../admin/settings/settingsSections";
 
 /** How the Phone header draws a route below 1024 (Phone shell 2127:3301). */
 export interface PhoneChromeSpec {
-  /** Root on a destination the menu drawer lists (Home, Generate, Create
+  /** Root on a destination the menu drawer lists (Library, Generate, Create
    * templates, Brand Studio, Insights, Settings), Pushed on a screen opened
    * from one. */
   kind: "root" | "pushed";
@@ -31,9 +31,9 @@ const BRAND_CATEGORY_LABEL: Record<string, string> = {
 
 /** The Phone header for a route, as the member or admin sees it. `screen`
  * is the screen the route shows (screenFor): a member on an admin route
- * sees Home. */
+ * sees the Library. */
 export function phoneChromeFor(route: Route, screen: Route["name"]): PhoneChromeSpec | null {
-  if (screen === "portal") return { kind: "root", title: "Home" };
+  if (screen === "portal") return { kind: "root", title: "Library" };
   switch (route.name) {
     case "generate":
       return route.threadId
