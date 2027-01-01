@@ -417,7 +417,7 @@ export function QuickEdit({
       <ConfirmDialog
         open={confirmingPublish}
         title="Publish this template?"
-        description="It goes live on Home for your team."
+        description="It goes live in the Library for your team."
         confirmLabel="Publish"
         tone="primary"
         onCancel={() => setConfirmingPublish(false)}

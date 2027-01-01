@@ -3,6 +3,7 @@ import { CheckIcon, ChevronDownIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr } from "./cx";
 import { fieldTextClass, type FieldDensity } from "./Field";
 import { trackInputModality } from "./inputModality";
+import { useUiContextAttr } from "./UiContext";
 import { useSheetMenus } from "@/lib/viewport";
 import { Sheet } from "../mobile/Sheet";
 import { TouchRow } from "../mobile/TouchRow";
@@ -108,6 +109,7 @@ export function Select<T extends string>({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   useEffect(trackInputModality, []);
+  const uiContext = useUiContextAttr();
 
   const close = useCallback(() => {
     setOpen(false);
@@ -232,7 +234,7 @@ export function Select<T extends string>({
           {options.map((o, i) => (
             <React.Fragment key={o.value}>
               {o.group && o.group !== options[i - 1]?.group && (
-                <div className="ui-menu-label t-label-xs">{o.group}</div>
+                <div className="ui-menu-label t-label-eyebrow">{o.group}</div>
               )}
               <TouchRow
                 data-dimmed={o.dimmed || undefined}
@@ -296,6 +298,7 @@ export function Select<T extends string>({
       </button>
       {open && rect && (
         <div
+          {...uiContext}
           ref={surfaceRef}
           id={`${id}-list`}
           role="listbox"
@@ -316,7 +319,7 @@ export function Select<T extends string>({
             lastGroup = group;
             return (
               <React.Fragment key={o.value}>
-                {header && <div className="ui-menu-label t-label-xs">{group}</div>}
+                {header && <div className="ui-menu-label t-label-eyebrow">{group}</div>}
                 <div
                   id={`${id}-opt-${i}`}
                   role="option"

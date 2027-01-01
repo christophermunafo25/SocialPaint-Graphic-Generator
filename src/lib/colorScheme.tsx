@@ -84,6 +84,10 @@ export function useColorScheme(): ColorSchemeState {
   return ctx;
 }
 
+/** The same outside a provider, where it is null: the top bar's switch
+ * draws nothing on a page rendered alone. */
+export const useOptionalColorScheme = (): ColorSchemeState | null => useContext(Ctx);
+
 /** Holds the chrome to `theme` while the caller is mounted, without storing
  * it: the person's own choice is untouched, and comes back when the caller
  * unmounts or passes null. The public link page holds the theme its page

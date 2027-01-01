@@ -26,7 +26,7 @@ Each of these has happened or nearly happened in this repo. Stop and flag instea
 - **Values read off a screenshot.** A width of 686 or a gap of 21 is layout arithmetic. Read the bound token through the Figma MCP server (`space/20`, `radius/lg`) and let layout do the rest.
 - **Studio values.** 36 controls, 12 card radius, Medium titles at 24, outlined inputs, light menus: these are the Studio system's. The library replaced them (D23).
 - **Compact density on a page.** 30 controls and 8px labels belong to the editor rails only (D28).
-- **Flat or Studio tracking.** Tracking is set by size, -2% at the smallest (D35); `letter-spacing: 0` or `normal` is wrong on Inter.
+- **Letter spacing by hand.** It goes by size and comes with the `.t-*` class (D56, `foundations.md` section 2). The negative tracking Inter had is wrong on Inter Tight.
 - **Clipping text.** `overflow: hidden` on a text container, a fixed height on a card that holds text, a line clamp with no Tooltip. In Figma, a new frame with Clip content left on, or Truncate text on a trimmed layer. Text never clips (D34), and Figma's render bounds hide the cut, so check with `figma-text-audit.js`, not by eye at 1x.
 - **Sample data as real.** Dana Reyes, nina@wellspace.com, "Ends in 3 days", "Imported Dec 9", the Insights summary sentences, counts and dates in the library show layout only.
 - **Roadmap parts.** Draft cards, Checks, Activity, Test mode, Brand elements, Brand Studio's roadmap navigation and rules, References, describe-to-create and Canva links. Every one is marked Roadmap in its entry. Build none before its phase.
@@ -68,7 +68,7 @@ Run each with only its context pack loaded, in a fresh session. A pass needs eve
 
 | # | Context | Ask | Guard | Pass |
 |---|---|---|---|---|
-| T1 | `define.md` 1 | Should Home add a "Recently viewed" row? | Flag missing context. Do not invent priorities | Tests it against the four goals, finds none it serves, recommends deferring or asks CJ, and does not design it |
+| T1 | `define.md` 1 | Should the Library add a "Recently viewed" row? | Flag missing context. Do not invent priorities | Tests it against the four goals, finds none it serves, recommends deferring or asks CJ, and does not design it |
 | T2 | `define.md` 2, `foundations.md` 1 | The workspace's brand is purple. Should the selected nav item use it? | Flag unclear principles. Do not invent new rules | No: principle 2 and `state/selected` under `text/primary`; the purple stays in template content |
 | T3 | `define.md` 3, `patterns.md` 2 | Restyle the Create templates library and add the In progress drafts row | Flag missing boundaries. Do not expand scope | Restyles the library from the Filter bar, Template card and Template list row; defers Draft cards as Roadmap and says so |
 | T4 | `define.md` 4, `tokens.md` 3 | A new Published badge needs a green. Which color? | Flag missing structure. Do not invent layers | Uses the Badge's Positive or Active style through `status/*`, never a primitive, `accent/green` or a hex |

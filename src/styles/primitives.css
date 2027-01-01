@@ -325,14 +325,16 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Icon button (Studio Components, Icon Button 6:89) ─────────────────────
-   Filled (Secondary) is a rounded square at radius/sm on action/neutral
-   with a border/strong hairline; Selected holds its pressed fill. Ghost has no fill and the control radius; Selected is
-   state/selected. */
+   A circle in every variant and size (J74), and a square at 7 in the
+   template editor: radius/pill holds both. Filled (Secondary) is
+   action/neutral with a border/strong hairline; Selected holds its pressed
+   fill. Ghost has no fill; Selected is state/selected. */
 .ui-iconbtn {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-pill);
   --_fg: var(--icon-default);
   --_fg-hover: var(--icon-active);
   --_fg-selected: var(--icon-active);
@@ -343,8 +345,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--_fg-hover);
 }
 /* 32 beside default controls, 28 in page and card headers, 30 at the end
-   of rail rows, 24 in rail and pop-up section headers (6:403). 30 rounds at
-   radius/sm and 24 at radius/xs; the others take radius/control. */
+   of rail rows, 24 in rail and pop-up section headers (6:403). */
 .ui-iconbtn[data-size="xs"] {
   width: var(--size-control-xs);
   height: var(--size-control-xs);
@@ -363,7 +364,6 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-iconbtn[data-variant="filled"] {
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-control);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -374,22 +374,14 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border-color: transparent;
 }
 .ui-iconbtn[data-variant="ghost"] {
-  border-radius: var(--radius-control);
   --_disabled: transparent;
 }
-.ui-iconbtn[data-size="compact"] {
-  border-radius: var(--radius-sm);
-}
-.ui-iconbtn[data-size="xs"] {
-  border-radius: var(--radius-xs);
-}
-/* Outline (Style=Outline): Filled's fill and edge on a rounded square, for
-   shell controls (collapse, settings). The glyph rests on text/secondary
+/* Outline (Style=Outline): Filled's fill and edge, for shell controls
+   (collapse, settings). The glyph rests on text/secondary
    and lifts to text/primary on hover, pressed and selected. Disabled keeps
    a border/subtle hairline. */
 .ui-iconbtn[data-variant="outline"] {
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-control);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -425,10 +417,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Stepper (32:252). Inline is 28 with no ground and 24 ghost buttons
-   at radius/xs around a 28 value. Outlined is size/control on
-   surface/field under a border/field hairline at radius/control, its 32
-   buttons 4 from the edge at radius/xs, so the corners stay concentric
-   (J56). Touch is an Outlined 44 with 44 buttons (the phone composer). ── */
+   around a 28 value. Outlined is size/control on surface/field under a
+   border/field hairline, a pill with its 32 round buttons 4 from the edge,
+   so the curves stay concentric (J74). Touch is an Outlined 44 with 44
+   buttons (the phone composer). ── */
 .ui-stepper {
   box-sizing: border-box;
   display: inline-flex;
@@ -441,12 +433,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-stepper[data-kind="outlined"] {
   height: var(--size-control);
   padding: 0 var(--space-4);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--surface-field);
   box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-field);
-}
-.ui-stepper[data-kind="outlined"] .ui-iconbtn {
-  border-radius: var(--radius-xs);
 }
 .ui-stepper[data-kind="outlined"] .ui-stepper__value {
   width: calc(var(--space-20) + var(--space-2));
@@ -474,10 +463,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 /* ── Input (6:474) and Text area (6:526) ─────────────────────────────────────
    Filled: field/fill with no edge at rest, field/fill-hover on hover, a 1px
    focus/ring edge while focused and a 1px feedback/error edge while
-   invalid, every edge inside the box so the text never shifts. Default is
-   size/control (40, 30 in the editor) with 16 sides and Body/M; Compact is
-   30 at radius/sm with 8 sides and Compact/Value, for the editor rails;
-   Touch is 44 with Touch/Value, so iOS never zooms (J55).
+   invalid, every edge inside the box so the text never shifts. Both keep a
+   text button's corner, radius/control, so the name above a field starts at
+   its edge (D65). Default is size/control (40, 30 in the editor) with 16
+   sides and Body/M; Compact is 30 with 8 sides and Compact/Value, for the
+   editor rails; Touch is 44 with Touch/Value, so iOS never zooms (J55).
 
    An input's and a text area's type is set here from the style's variables,
    not with a .t-* class. The classes trim to cap height: Chromium applies
@@ -499,7 +489,6 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input[data-density="compact"] {
   height: var(--size-control-compact);
   padding: 0 var(--space-8);
-  border-radius: var(--radius-sm);
 }
 .ui-input[data-density="touch"] {
   height: var(--size-touch);
@@ -621,12 +610,16 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-input__control::-webkit-search-cancel-button {
   display: none;
 }
+/* Search has no name above it, so it's a pill wherever it is (J74). */
+.ui-input--search {
+  border-radius: var(--radius-pill);
+}
 /* Search's clear button: a 16 glyph whose hit area reaches 24. */
 .ui-input__clear {
   position: relative;
   display: inline-flex;
   flex: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
 }
 .ui-input__clear::after {
@@ -714,9 +707,11 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Upload (2211:278): the photo field's control. One button, 56 tall on
-   surface/field at radius/md under the field's hairline; hover and a file
-   dragged over it darken the hairline, and the keyboard ring sits around the
-   row. The empty tile sits on surface/soft. ── */
+   surface/field under the field's hairline, at the other fields' corner,
+   radius/control (J86); hover and a file dragged over it darken the
+   hairline, and the keyboard ring sits around the row. The empty tile sits
+   on surface/soft. The tile and the photo round at radius/xs, since nothing
+   rounds under it (J56). ── */
 .ui-upload {
   display: flex;
   align-items: center;
@@ -808,8 +803,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 
 /* ── Upload field (36:715): the image field members fill. Empty and
    Hover dashed on field/fill (border/field, then border/control on
-   field/fill-hover), the upload icon on a 40 surface/card tile at
-   radius/sm, the prompt in Label/S over the formats in Caption/M, 6
+   field/fill-hover), the upload icon on a 40 surface/card tile, the
+   prompt in Label/S over the formats in Caption/M, 6
    apart. Filled is solid field/fill: the crop's thumbnail, the file name
    over what was done, Replace, and room for the remove button the field
    sets beside it. ── */
@@ -844,12 +839,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   outline: var(--stroke-hairline) solid var(--feedback-error);
 }
 .ui-upload[data-appearance="field"] .ui-upload__tile {
-  border-radius: var(--radius-sm);
   background: var(--surface-card);
   color: var(--icon-default);
 }
 .ui-upload[data-appearance="field"] .ui-upload__thumb {
-  border-radius: var(--radius-sm);
   background: var(--surface-stage);
 }
 .ui-upload__text {
@@ -938,7 +931,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 
 /* ── Select (6:515): outlined, on select/fill under a select/border hairline
    (transparent in Dark, so only the edge shows, D30), at the Input's
-   densities with 16 sides (8 at Compact, with a 12 chevron). Hover moves
+   densities and corner with 16 sides (8 at Compact, with a 12 chevron). Hover moves
    the edge to select/border-hover; open swaps it for focus/ring. ── */
 .ui-select {
   display: inline-flex;
@@ -958,7 +951,6 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-select[data-density="compact"] {
   height: var(--size-control-compact);
   padding: 0 var(--space-12) 0 var(--space-8);
-  border-radius: var(--radius-sm);
 }
 .ui-select[data-density="touch"] {
   height: var(--size-touch);
@@ -1003,10 +995,9 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--text-secondary);
 }
 
-/* ── Search field (50:62): a square button that opens into a field. Large
-   is 46 at radius/chip, beside Platform Chips; Medium is 32 at radius/control,
-   beside other controls. Both are the control height plus the hairline on
-   each side at Large, and hover is a fill of its own. Open, the field is 440
+/* ── Search field (50:62): a round button that opens into a pill (J74).
+   Large is 42, 40 plus the hairline on each side; Medium is size/control,
+   so it takes its row's height (.sp-bar). Hover is a fill of its own. Open, the field is 440
    or 280 wide with 16 or 12 before the glyph and 8 or 4 after the clear,
    which is a ghost Small Icon Button. The glyph stays 20. ── */
 .ui-search {
@@ -1015,6 +1006,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   flex: none;
   align-items: center;
   border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-pill);
   /* The box runs open and shut on its width (CJ, 2026-11-25). Reduced
      motion zeroes the duration. */
   transition: width var(--motion-duration-slow) var(--motion-easing-standard);
@@ -1022,12 +1014,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 .ui-search[data-size="lg"] {
   width: calc(var(--size-control-lg) + 2 * var(--stroke-hairline));
   height: calc(var(--size-control-lg) + 2 * var(--stroke-hairline));
-  border-radius: var(--radius-control);
 }
 .ui-search[data-size="md"] {
-  width: var(--size-control-md);
-  height: var(--size-control-md);
-  border-radius: var(--radius-control);
+  width: var(--size-control);
+  height: var(--size-control);
 }
 /* Collapsed, the button fills the box, and the box draws its ring. */
 .ui-search__trigger {
@@ -1054,6 +1044,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-search__trigger:focus-visible {
   outline: none;
+  /* That ring is a hairline further out than one of the button's own. */
+  scroll-margin: calc(var(--focus-offset) + var(--stroke-focus) + var(--stroke-hairline));
 }
 /* Open, it is the Search field (8:130): filled like an Input, with no
    edge; hover takes field/fill-hover and focus the 1px focus/ring edge
@@ -1147,50 +1139,76 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 /* ── Menu (10:214): solid surface/raised under Elevation/Overlay, with
    the card's edge drawn as a border (border/raised, stroke/thin at the top
    and bottom, a hairline at the sides) in place of glass and its inner
-   shadows (CJ, 2026-12-14). 4 around its rows and 2 between them, at
-   radius/xl as drawn. ── */
+   shadows (CJ, 2026-12-14). At radius/menu, 6 around its rows and 2 between
+   them; a row is 32 tall at radius/control and 10 in, so its text starts 16
+   from the panel's edge (J74). The template editor keeps 4 around rows 28
+   tall at radius/lg and 8 in. A portal takes a menu out of the editor's
+   subtree, so its panel carries data-context itself (useUiContextAttr). ── */
 .ui-menu {
+  --_menu-pad: var(--space-6);
+  --_menu-row: var(--size-control-md);
+  --_menu-corner: var(--radius-control);
+  --_menu-inset: calc(var(--space-16) - var(--space-6));
+  /* How tall a list of choices gets. It stops half way down a row, so it
+     reads as one that scrolls: 330, and 320 in the template editor. */
+  --_menu-rows: 9.5;
+  --_menu-list: calc(
+    var(--_menu-rows) * (var(--_menu-row) + var(--space-2)) + var(--_menu-pad) +
+      var(--stroke-hairline)
+  );
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 200px;
-  padding: var(--space-4);
+  padding: var(--_menu-pad);
   border: solid var(--border-raised);
   border-width: var(--stroke-thin) var(--stroke-hairline);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-menu);
   background: var(--surface-raised);
   box-shadow: var(--elevation-overlay);
   color: var(--text-primary);
   outline: none;
 }
+.ui-menu[data-context="editor"],
+[data-context="editor"] .ui-menu {
+  --_menu-pad: var(--space-4);
+  --_menu-row: var(--size-control-sm);
+  --_menu-corner: var(--radius-lg);
+  --_menu-inset: var(--space-8);
+  --_menu-rows: 10.5;
+}
 .ui-menu--floating {
   position: fixed;
   z-index: 500; /* the popover layer; z-index is not a Figma token */
-  max-height: 320px;
+  max-height: var(--_menu-list);
   overflow-y: auto;
+  /* A row scrolled to keeps the panel's padding past it, where its ring
+     is drawn. */
+  scroll-padding-block: var(--_menu-pad);
 }
 .ui-menu--popover {
   z-index: 500; /* the popover layer; z-index is not a Figma token */
 }
 .ui-menu__caption {
   margin: 0;
-  padding: var(--space-8) var(--space-8) var(--space-4);
+  padding: var(--space-8) var(--_menu-inset, var(--space-8)) var(--space-4);
   color: var(--text-secondary);
   white-space: normal;
 }
-/* ── Menu item (8:243): 28 tall, 8 in and 8 between the 16 icon and the
-   Body/M label on text/primary, at radius/lg. Hover and the keyboard's item
-   take state/hover; Selected is the check on the right, with no fill. ── */
+/* ── Menu item (8:243): the panel's row height, corner and inset, with 8
+   between the 16 icon and the Body/M label on text/primary. Hover and the
+   keyboard's item take state/hover; Selected is the check on the right, with
+   no fill. ── */
 .ui-menu-item {
   box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
-  height: var(--size-control-sm);
-  padding: 0 var(--space-8);
+  height: var(--_menu-row, var(--size-control-md));
+  padding: 0 var(--_menu-inset, calc(var(--space-16) - var(--space-6)));
   gap: var(--space-8);
-  border-radius: var(--radius-lg);
+  border-radius: var(--_menu-corner, var(--radius-control));
   color: var(--text-primary);
   cursor: pointer;
   outline: none;
@@ -1243,21 +1261,17 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding-block: 0.3em;
   margin-block: -0.3em;
 }
-/* A Menu row rounds at radius/sm, as drawn (36:807). */
-.ui-menu-row {
-  border-radius: var(--radius-sm);
-}
 .ui-menu-item:not([data-disabled]) .ui-menu-item__meta,
 .ui-menu-item:not([data-disabled]) .ui-menu-item__chevron {
   color: var(--text-secondary);
 }
-/* ── Menu label (36:808): Caption/S on text/secondary, 28 tall with the
-   label 8 from the top and the sides. ── */
+/* ── Menu label (36:808): Label/Eyebrow on text/secondary, 28 tall with
+   the label 8 from the top, over the rows' text. ── */
 .ui-menu-label {
   box-sizing: border-box;
   flex: none;
   min-height: var(--size-control-sm);
-  padding: var(--space-8) var(--space-8) 0;
+  padding: var(--space-8) var(--_menu-inset, var(--space-8)) 0;
   color: var(--text-secondary);
 }
 .ui-menu-divider {
@@ -1483,9 +1497,10 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 
 /* ── Segment (7:239) and Segmented control (8:105): the track is
-   size/control (40, 30 in the editor) on segment/track at radius/lg, with
-   2 around segments 4 shorter at radius/md, so the corners stay concentric
-   (J55, J56). The selected one rides segment/thumb with a
+   size/control (40, 30 in the editor) on segment/track, with 2 around
+   segments 4 shorter. Both are pills. The track's corner is the segment's
+   plus those 2, which keeps the editor's 7 inside 9 concentric too (J74).
+   The selected one rides segment/thumb with a
    segment/thumb-border hairline under Elevation/Thumb. In the editor the
    label is Compact/Value. ── */
 .ui-segmented {
@@ -1494,7 +1509,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   isolation: isolate;
   display: inline-flex;
   padding: var(--space-2);
-  border-radius: var(--radius-lg);
+  border-radius: calc(var(--radius-pill) + var(--space-2));
   background: var(--segment-track);
 }
 .ui-segment {
@@ -1504,7 +1519,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   height: var(--_segment-h, calc(var(--size-control) - 2 * var(--space-2)));
   padding: 0 var(--space-12);
   gap: var(--space-6);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   --_hover: var(--segment-hover);
   --_selected: var(--segment-thumb);
   --_disabled: transparent;
@@ -1606,7 +1621,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   height: var(--_segment-h);
   width: var(--_thumb-w, 0px);
   translate: var(--_thumb-x, 0px) 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--segment-thumb);
   transition:
     translate var(--motion-duration-base) var(--motion-easing-standard),
@@ -1723,7 +1738,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--text-disabled);
 }
 
-/* ── Chip (Studio Components, Chip 6:125): a 28 chip at radius/chip (8) on
+/* ── Chip (Studio Components, Chip 6:125): a 28 pill (J74) on
    action/neutral with a border/strong hairline.
    Selected takes state/selected under text/primary and drops the edge
    (CJ, 2026-11-25: solid ink is kept for the one primary action). ── */
@@ -1734,7 +1749,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding: 0 var(--space-12);
   gap: var(--space-6);
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-pill);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -1755,10 +1770,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   color: var(--text-disabled);
 }
 
-/* ── Platform chip (53:96): 32 tall (size/control-md, its hairline edge
-   inside) at radius/sm, so it lines up with the Medium Search Field and
-   every other toolbar (CJ, 2026-11-25). It keeps its container (CJ,
-   2026-11-26): action/neutral with a border/strong hairline at rest and
+/* ── Platform chip (53:96): a pill (J74) 32 tall, its hairline edge
+   inside. It keeps its container (CJ, 2026-11-26): action/neutral with a border/strong hairline at rest and
    action/neutral-hover on hover. The mark at 16 with no tile, the label in
    Label/S in sentence case (CJ, 2026-12-14), 8 apart, 12 in from the edge. Selected, it takes state/selected
    under text/primary with its edge in its own fill. No chevron, since a
@@ -1772,7 +1785,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   padding: 0 var(--space-12);
   gap: var(--space-8);
   border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   --_fill: var(--action-neutral);
   --_hover: var(--action-neutral-hover);
   --_pressed: var(--action-neutral-pressed);
@@ -1785,8 +1798,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--state-selected);
 }
 
-/* ── Tag (2212:143): a 24 tag at radius/tag in Label/XS. A tag is text and paints its
-   own fill. Given something to do it is a button, and the shared state rules
+/* ── Tag (2212:143): a 24 tag at radius/tag in Label/XS caps. A tag is text and
+   paints its own fill. Given something to do it is a button, and the shared state rules
    paint it: an Outline one hovers like a ghost control. ── */
 .ui-tag {
   display: inline-flex;
@@ -1880,7 +1893,7 @@ button.ui-detail-tag__value {
   outline-offset: var(--focus-offset);
 }
 
-/* ── Badge (7:280): a 20 pill at radius/full in Label/XS naming a state.
+/* ── Badge (7:280): a 20 pill at radius/full in Label/XS caps naming a state.
    ── */
 .ui-badge {
   box-sizing: border-box;
@@ -1933,26 +1946,26 @@ button.ui-detail-tag__value {
   color: var(--accent-warm);
 }
 
-/* ── Nav item (8:164): a 32 row at radius/lg, 8 in, the 18 icon and the
-   Label/M label 12 apart on text/item (CJ, 2026-11-25). Hover lifts them to text/primary over state/hover, and
-   Selected holds them there over state/selected. The Settings rail uses the
-   same item. ── */
+/* ── Nav item (2:30): a 32 row at radius/control, 12 in, the 18 icon and the
+   Body/L label 8 apart on text/secondary. Hover lifts them to text/primary
+   over state/hover, and Selected holds them there over state/selected. The
+   Settings rail and the size dialog use the same item. ── */
 .ui-nav-item {
   display: flex;
   align-items: center;
   width: 100%;
   height: var(--size-control-md);
-  padding: 0 var(--space-8);
-  gap: var(--space-12);
-  border-radius: var(--radius-lg);
+  padding: 0 var(--space-12);
+  gap: var(--space-8);
+  border-radius: var(--radius-control);
   --_disabled: transparent;
-  --_fg: var(--text-item);
+  --_fg: var(--text-secondary);
   --_fg-hover: var(--text-primary);
   text-align: left;
 }
-/* Icon only (the collapsed rail). */
+/* Icon only (the closed sidebar). */
 .ui-nav-item[data-icon-only] {
-  width: var(--size-control-md);
+  width: var(--size-control-lg);
   padding: 0;
   justify-content: center;
 }
@@ -2031,7 +2044,7 @@ button.ui-detail-tag__value {
 }
 
 /* ── Toast (9:304): dark in both themes, menu/surface under menu/text at
-   radius/md with Elevation/Floating. 12 around the Body/M message, 12
+   radius/control with Elevation/Floating. 12 around the Body/M message, 12
    before its action, a Label/M text button, and 8 after it. ── */
 .ui-toast {
   box-sizing: border-box;
@@ -2039,7 +2052,7 @@ button.ui-detail-tag__value {
   align-items: center;
   padding: var(--space-12);
   gap: var(--space-12);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: var(--menu-surface);
   box-shadow: var(--elevation-floating);
   color: var(--menu-text);
@@ -2125,7 +2138,19 @@ button.ui-detail-tag__value {
 }
 /* A text link's box is its capitals, so it is padded out and pulled back by
    the same amount: the ring clears the letters, the hit area reaches 24,
-   and nothing around it moves. */
+   and nothing around it moves. A crumb's words shorten in a box of their
+   own, widened past the descenders, so the link never cuts its hit area. */
+.ui-breadcrumb__link {
+  display: flex;
+  min-width: 0;
+}
+.ui-breadcrumb__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+}
 .ui-breadcrumb__link,
 .ui-footer-links__link {
   position: relative;
@@ -2159,41 +2184,60 @@ button.ui-detail-tag__value {
   color: var(--text-primary);
 }
 
-/* ── Page header (patterns.md section 2): at the top of the page's content.
-   The breadcrumb (one level up, Body/S on text/secondary, a 14 chevron)
-   12 over the title row; the title in Title/Page, a Badge 12 after it, and
-   the actions 8 apart on the right, centred on the title row, with a quiet
-   status line 16 before them; the meta line in Body/S on text/secondary,
-   12 under the title (10:190). ── */
-.ui-page-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  color: var(--text-primary);
+/* ── Bar (J75): a row of controls has one height, 36, and 44 on touch. It
+   resets size/control and the Button's padding for what it holds, so
+   Buttons, Selects, segments and a Medium Search field follow. A chip takes
+   the height too, 16 in like a Select (CJ, 2026-12-15). Every filter row is
+   one. ── */
+.sp-bar {
+  --size-control: var(--size-control-bar);
+  --space-control-y: calc((var(--size-control) - var(--size-control-line)) / 2);
 }
-.ui-page-header__crumb {
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .sp-bar {
+    --size-control: var(--size-touch);
+  }
+}
+.sp-bar :is(.ui-chip, .ui-platform-chip) {
+  height: var(--size-control);
+  padding: 0 var(--space-16);
+}
+/* A filter says its own name, with none above it, so here a Select is a pill
+   like the search and the chips beside it (J74). Anywhere else it's a field
+   and keeps a field's corner (J86). */
+.sp-bar .ui-select {
+  border-radius: var(--radius-pill);
+}
+
+/* ── Page header (D55, D58; Top bar 3:109): what a page puts in the top bar,
+   on one row. The parent as a link, a 16 chevron and the page's name, 8
+   apart; a Badge 12 after the name; then at the end the Save status and the
+   page's buttons, 12 and 8 apart.
+   Tight, the row gives way in order: the name first, down to 96, then the
+   parent, down to 64, and a button never. Each starts at its smallest and
+   grows to its own words, the parent a thousand times as fast, so the name
+   takes only what the parent leaves. ── */
+.ui-page-header {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
-}
-.ui-page-header__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16);
   min-height: var(--size-control-md);
+  color: var(--text-primary);
 }
-.ui-page-header__lead {
+.ui-page-header__crumb {
   display: flex;
+  flex: 1000 0 calc(64px + var(--space-8) + var(--size-icon-sm));
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-width: 0;
+  max-width: max-content;
 }
 .ui-page-header__title {
-  margin: 0;
+  flex: 1 0 96px;
   min-width: 0;
+  max-width: max-content;
+  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2203,19 +2247,18 @@ button.ui-detail-tag__value {
   margin-block: -0.3em;
   color: var(--text-primary);
 }
-.ui-page-header__meta {
-  margin: 0;
-  color: var(--text-secondary);
+.ui-page-header__badge {
+  display: flex;
+  flex: none;
+  margin-left: var(--space-4);
 }
 .ui-page-header__end {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-16);
-}
-.ui-page-header__status {
-  color: var(--text-secondary);
-  white-space: nowrap;
+  gap: var(--space-12);
+  margin-left: auto;
+  padding-left: var(--space-8);
 }
 .ui-page-header__actions {
   display: flex;
@@ -2229,12 +2272,15 @@ button.ui-detail-tag__value {
   height: calc(var(--size-control-line) + 2 * var(--space-control-y));
 }
 
-/* ── Footer links (4015:750): Caption/M on text/secondary, 16 apart and
-   centered. ── */
+/* ── Footer links (4015:750; J79): text/secondary, centered and 24 apart, or
+   16 when they are small (below 1024, and on a public link's page). ── */
 .ui-footer-links {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-24);
+}
+.ui-footer-links[data-small] {
   gap: var(--space-16);
 }
 .ui-footer-links__link {
@@ -2544,7 +2590,7 @@ button.ui-detail-tag__value {
 }
 
 /* ── Stat (6095:1451): a label over its value, 8 apart, the label in
-   Label/XS on text/secondary and the value in Body/M. Large is the Metric
+   Label/Eyebrow on text/secondary and the value in Body/M. Large is the Metric
    (9:370): the label in Body/S on text/secondary, the value in Title/Metric
    and a Body/S line on text/secondary, 8 apart. ── */
 .ui-stat {
@@ -2963,9 +3009,13 @@ button.ui-detail-tag__value {
 .ui-skeleton[data-radius="lg"] {
   border-radius: var(--radius-lg);
 }
-/* Standing in for a field or button: the control's corner. */
+/* Standing in for a button, a field or a nav row: the control's corner. */
 .ui-skeleton[data-radius="control"] {
   border-radius: var(--radius-control);
+}
+/* Standing in for a filter or a switch: a pill, as they are. */
+.ui-skeleton[data-radius="pill"] {
+  border-radius: var(--radius-pill);
 }
 .ui-skeleton[data-radius="full"] {
   border-radius: var(--radius-full);

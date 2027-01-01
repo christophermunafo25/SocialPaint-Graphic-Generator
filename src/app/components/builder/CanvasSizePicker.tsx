@@ -135,7 +135,17 @@ export function CanvasSizePicker({
       )}
 
       {tab === "presets" ? (
-        <div className="space-y-3" style={{ maxHeight: 360, overflowY: "auto", paddingRight: 2 }}>
+        // 360 of the list, with 4 more on every side inside the scroller for the
+        // rows' focus ring, pulled back so nothing moves.
+        <div
+          className="space-y-3"
+          style={{
+            maxHeight: 368,
+            overflowY: "auto",
+            margin: "calc(-1 * var(--space-4))",
+            padding: "var(--space-4) var(--space-6) var(--space-4) var(--space-4)",
+          }}
+        >
           {groups.map(({ platform, sizes: groupSizes }) => (
             <div key={platform.id}>
               <p

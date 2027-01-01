@@ -36,7 +36,7 @@ Each principle names the decision it changes, the trade-off it settles and an ex
 
 | Status | What |
 |---|---|
-| **Covered now** | The whole app: the shell (Sidebar, page header, and the Tab bar on phones), Home (library, template page, fill, bulk fill), Generate (home, chat, history), Create templates (library, New template, template page, the editor in Design and Form, the public link page), Brand Studio (overview and every manager), Insights, Settings, sign in and onboarding. Tokens, text and effect styles, 215 components (13 of them for phones), the three page templates, a worked screen for every route with its loading, empty and error states, Dark copies, tablets and phone layouts for the admin areas, the icon set and the logo |
+| **Covered now** | The whole app: the shell (Sidebar, the page's panel and top bar, and the Phone header), Library (the library, template page, fill, bulk fill), Generate (home, chat, history), Create templates (library, New template, template page, the editor in Design and Form, the public link page), Brand Studio (overview and every manager), Insights, Settings, sign in and onboarding. Tokens, text and effect styles, 215 components (13 of them for phones), the three page templates, a worked screen for every route with its loading, empty and error states, Dark copies, tablets and phone layouts for the admin areas, the icon set and the logo |
 | **Roadmap** (built in later phases, each with CJ's go-ahead) | Test mode and its panels, Checks and Activity on the template page, drafts, Canva links and describe-to-create on New template, Community starters, command search (R5), Brand Studio's roadmap navigation, palette families, color roles, pairings, schemes, type roles, element rules, proposed rules and References. Every one is marked Roadmap in `components.json` |
 | **Exploration** | The coverage card in Brand Studio. A direction only |
 | **Excluded** | Template artwork and tenant brand content, which are content and never chrome. The marketing site. Native mobile apps |
@@ -51,9 +51,9 @@ Each principle names the decision it changes, the trade-off it settles and an ex
 
 | Layer | Holds | Depends on | Count | Source |
 |---|---|---|---|---|
-| 1 Primitives | Raw colors: the gray ramp, the five brand families, functional reds, ambers and the selection blue, black and white alphas. Hidden from every picker and never read by a component | nothing | 68 | Figma collection Primitives |
-| 2 Tokens | Color tokens by role in Light and Dark; the Scale (space, radius, size, stroke, focus, layout, type sizes and weights, the sans family, motion); the Context radii that the editor overrides | Primitives | 113 color, 64 scale, 2 context | Figma collections Color, Scale and Context |
-| 3 Styles | Text styles bound to `type/size/*`, `type/weight/*` and `font/sans`; effect styles bound to shadow and glass tokens | Tokens | 21 text, 5 effect | Figma local styles |
+| 1 Primitives | Raw colors: the gray ramp, the five brand families, functional reds, ambers and the selection blue, black and white alphas. Hidden from every picker and never read by a component | nothing | 73 | Figma collection Primitives |
+| 2 Tokens | Color tokens by role in Light and Dark; the Scale (space, radius, size, stroke, focus, layout, type sizes and weights, the two type families, motion); the Context values that the editor overrides | Primitives | 116 color, 69 scale, 4 context | Figma collections Color, Scale and Context |
+| 3 Styles | Text styles bound to `type/size/*`, `type/weight/*` and `font/sans` or `font/label`; effect styles bound to shadow and glass tokens | Tokens | 23 text, 7 effect | Figma local styles |
 | 4 Atoms | Controls and display parts bound straight to tokens (Button, Input, Badge, Tag) | Styles and tokens | 29 | Figma page Atoms |
 | 5 Molecules | Rows, fields and items built only from atoms (Field, Nav item, Menu item, Layer row, Asset card) | Atoms | 66 | Figma page Molecules |
 | 6 Organisms | Shared structures built from molecules (Sidebar, Page header, Menu, Modal, Card, the editor rails) | Molecules | 13 | Figma page Organisms |

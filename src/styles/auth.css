@@ -290,15 +290,15 @@ a.sp-auth-strong {
   gap: var(--space-8);
 }
 /* The cards share one row with the add tile, as drawn. A card is never
-   narrower than its hex, though: the widest, #CCCCCC, sets just under 8ch
-   of Caption/M with tabular figures (the row takes that type, so its ch
-   is the hex's). The 480 row gives that to five items at most, so from a
-   sixth item on, and on a phone, the cards wrap into a grid of equal
-   cells at least that wide, every row as tall as a card, with the add
-   tile in the next cell. */
+   narrower than its hex, though: the widest, #CCCCCC, sets just under
+   8.25ch of Caption/M with tabular figures and its letter spacing (the row
+   takes that type, so its ch is the hex's). The 480 row gives that to six
+   items at most, so from a sixth item on, and on a phone, the cards sit in
+   a grid of equal cells at least that wide, every row as tall as a card,
+   with the add tile in the next cell. */
 .sp-onb-colors[data-cards] {
   flex-wrap: nowrap;
-  grid-template-columns: repeat(auto-fill, minmax(calc(8ch + 2 * var(--space-8)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(8.25ch + 2 * var(--space-8)), 1fr));
   grid-auto-rows: 1fr;
   gap: var(--space-12);
   font: var(--type-caption-m);

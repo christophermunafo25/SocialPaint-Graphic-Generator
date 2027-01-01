@@ -124,7 +124,7 @@ export function ShortcutsPanel({ isMac, onClose }: { isMac: boolean; onClose(): 
       <div className="sp-shortcuts">
         {sections(isMac).map((section) => (
           <section key={section.title} className="sp-shortcuts__group">
-            <h3 className="t-label-xs sp-shortcuts__title">{section.title}</h3>
+            <h3 className="t-label-eyebrow sp-shortcuts__title">{section.title}</h3>
             <dl className="sp-shortcuts__rows">
               {section.rows.map((row) => (
                 <div key={row.keys + row.what} className="sp-shortcuts__row">

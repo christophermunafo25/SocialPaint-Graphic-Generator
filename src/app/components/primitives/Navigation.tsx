@@ -5,7 +5,7 @@ export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
   icon: IconComponent;
   /** The page showing; sets aria-current="page". */
   selected?: boolean;
-  /** Off in the collapsed rail (the component's Show label boolean): the
+  /** Off in the closed sidebar (the component's Show label boolean): the
    * row is the icon alone, and the label becomes its accessible name. The
    * caller adds the tooltip. */
   showLabel?: boolean;
@@ -13,7 +13,7 @@ export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 /** The icon and label a nav item draws: an 18 icon at the navigation
- * stroke, then Label/M. */
+ * stroke, then Body/L. */
 function NavContent({
   icon: Icon,
   showLabel = true,
@@ -26,14 +26,14 @@ function NavContent({
   return (
     <>
       <Icon size={18} strokeWidth={1.5} className="ui-icon" aria-hidden />
-      {showLabel && <span className="t-label-m">{children}</span>}
+      {showLabel && <span className="t-body-l">{children}</span>}
     </>
   );
 }
 
-/** Nav item (Figma 2213:109): a 32 row with an icon and a label on
- * text/secondary. Hover lifts both to text/primary over state/hover;
- * Selected holds text/primary over state/selected. */
+/** Nav item (2:30 in the shell file, 2213:109 in the library): a 32 row with
+ * an icon and a label on text/secondary. Hover lifts both to text/primary
+ * over state/hover; Selected holds text/primary over state/selected. */
 export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(function NavItem(
   { icon, selected = false, showLabel = true, className, children, type = "button", ...rest },
   ref,
@@ -103,9 +103,9 @@ export interface AvatarProps {
   /** A fetchable photo URL (sign storage references first, as
    * PersonAvatar does). It fills the circle over the initials. */
   photo?: string | null;
-  /** Small 24, Medium 30, Large 36, Extra large 64. Every avatar the
-   * screens place is Medium, but member rows (Large) and the photo in
-   * Settings, Account (Extra large). */
+  /** Small 24, Medium 30, Large 36, Extra large 64. The sidebar's person and
+   * the member rows are Large, the photo in Settings, Account is Extra
+   * large, and the rest are Medium. */
   size?: "sm" | "md" | "lg" | "xl";
   /** Square is the workspace tile. */
   shape?: "circle" | "square";
@@ -116,16 +116,15 @@ export interface AvatarProps {
 }
 
 const AVATAR_TEXT = {
-  sm: "t-label-xs",
-  md: "t-label-xs",
-  lg: "t-label-m",
+  sm: "t-label-xs-caps",
+  md: "t-label-xs-caps",
+  lg: "t-label-xs-caps",
   xl: "t-title-section",
 } as const;
 
 /** Avatar (Figma 7:287): initials on surface/sunken with a hairline edge,
- * in Label/XS at 24 and 30, Label/M at 36 and Title/Section at 64. A photo
- * fills the circle inside the edge; until it loads, or if it fails, the
- * initials show. */
+ * in Label/XS caps, and Title/Section at 64. A photo fills the circle inside
+ * the edge; until it loads, or if it fails, the initials show. */
 export function Avatar({
   initials,
   photo,

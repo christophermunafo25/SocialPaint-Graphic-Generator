@@ -21,13 +21,13 @@
 .dev-board p {
   margin: 0;
 }
-/* The file rounds a trimmed line to whole pixels (Label/XS 9 at 12,
+/* The file rounds a trimmed line to whole pixels (Label/XS caps 9,
    Title/Section 17, Title/Card 13, a line of Body/M 10). The browser keeps
    the fraction, which would push every set off the file's pixel grid, so
    the board's own text takes the file's heights. The specimens are left
    alone. */
-.dev-board__inner > .dev-board__header > .t-label-xs,
-.dev-board__block > .t-label-xs {
+.dev-board__inner > .dev-board__header > .t-label-xs-caps,
+.dev-board__block > .t-label-xs-caps {
   height: 9px;
 }
 .dev-board__header > .t-title-section {
@@ -173,13 +173,16 @@
   flex-direction: column;
   gap: var(--space-16);
 }
+/* Nav rows, 2 apart as the sidebar draws them. */
+.dev-ui-sheet__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 
 /* Fixed widths for specimens that fill their container. */
 .dev-ui-w-200 {
   width: 200px;
-}
-.dev-ui-w-285 {
-  width: 285px;
 }
 .dev-ui-w-288 {
   width: 288px;

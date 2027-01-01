@@ -37,14 +37,17 @@ export async function loadLibraryTokens() {
   return JSON.parse(await readFile(LIBRARY_JSON, "utf8"));
 }
 
-// The app registers its chrome face under a private name so a tenant's font
-// can never collide with it (docs/design-system/foundations.md, Typography;
-// J14). Figma holds the public family name. A family that is not here fails
-// the build.
+// The app registers its chrome faces under private names so a tenant's font
+// can never collide with them (docs/design-system/foundations.md, Typography;
+// D56). Figma holds the public family names. Buvera falls back to Inter Tight,
+// so a label still reads as one where its file is missing. A family that is
+// not here fails the build.
 export const FAMILY_STACK = {
-  Inter: '"Inter Platform", system-ui, -apple-system, sans-serif',
+  "Inter Tight": '"Inter Tight Platform", system-ui, -apple-system, sans-serif',
+  Buvera: '"Buvera Platform", "Inter Tight Platform", system-ui, -apple-system, sans-serif',
 };
-export const WEIGHT = { Regular: 400, Medium: 500, "Semi Bold": 600 };
+// Inter spells the style "Semi Bold" and Inter Tight "SemiBold".
+export const WEIGHT = { Regular: 400, Medium: 500, "Semi Bold": 600, SemiBold: 600 };
 
 const color = (hex) => {
   const h = hex.replace("#", "").toLowerCase();
@@ -61,10 +64,11 @@ export const slug = (name) =>
     .replace(/\//g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
+// Rounded to a ten-thousandth of an em, so -0.25% stays -0.0025em.
 const tracking = (v) => {
   const n = parseFloat(v);
   if (!n) return "0";
-  return v.endsWith("%") ? `${Math.round(n * 10) / 1000}em` : v;
+  return v.endsWith("%") ? `${Math.round(n * 100) / 10000}em` : v;
 };
 
 /** The CSS body (everything after the header comment), unformatted. */

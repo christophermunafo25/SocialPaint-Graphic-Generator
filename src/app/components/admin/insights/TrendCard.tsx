@@ -289,23 +289,27 @@ export function TrendCard({
         </div>
       </div>
 
-      <table className="sr-only">
-        <caption>{`${METRIC_TAB[metric]} by ${range === "12m" ? "month" : "day"}`}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{range === "12m" ? "Month" : "Day"}</th>
-            <th scope="col">{METRIC_TAB[metric]}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {series.map((p) => (
-            <tr key={p.date}>
-              <th scope="row">{pointLabel(p.date, range)}</th>
-              <td>{p.current.toLocaleString("en-US")}</td>
+      {/* The box is what hides: a table keeps its rows' height, which would
+          stretch the page under the cards. */}
+      <div className="sr-only">
+        <table>
+          <caption>{`${METRIC_TAB[metric]} by ${range === "12m" ? "month" : "day"}`}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{range === "12m" ? "Month" : "Day"}</th>
+              <th scope="col">{METRIC_TAB[metric]}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {series.map((p) => (
+              <tr key={p.date}>
+                <th scope="row">{pointLabel(p.date, range)}</th>
+                <td>{p.current.toLocaleString("en-US")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="sr-only" aria-live="polite">
         {active !== null && point ? `${pointText}: ${valueText}` : ""}
       </p>

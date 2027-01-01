@@ -3,6 +3,7 @@ import type { PlatformFacet } from "@/lib/templates/groups";
 import type { PlatformId } from "@/lib/templates/platforms";
 import { PlatformChip } from "../primitives";
 import { cx } from "../primitives/cx";
+import { revealFocused } from "../primitives/revealFocused";
 import { useEdgeFade } from "./useEdgeFade";
 
 /**
@@ -40,11 +41,7 @@ export function PlatformFilter({
 
   const focusAndSelect = (i: number) => {
     onSelect(ids[i]);
-    const chip = chipRefs.current[i];
-    chip?.focus();
-    // focus() leaves a chip that is partly visible where it is, cut off at
-    // the rail's edge; the track's scroll padding keeps its ring clear.
-    chip?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    chipRefs.current[i]?.focus();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -73,6 +70,7 @@ export function PlatformFilter({
       <div
         ref={ref}
         className="sp-lib-rail__track sp-lib-chips__track"
+        onFocus={revealFocused}
         role="radiogroup"
         aria-label="Filter by platform"
       >

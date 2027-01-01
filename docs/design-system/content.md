@@ -13,7 +13,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 
 | Rule | Do | Don't |
 |---|---|---|
-| Sentence case everywhere, including buttons, tabs, badges, table headers and nav | Publish changes, Home, Create templates | Publish Changes, HOME |
+| Sentence case everywhere, including buttons, tabs, badges, table headers and nav | Publish changes, Library, Create templates | Publish Changes, LIBRARY |
 | Buttons are a verb and an object | Create link, Copy caption, Download all, Add variation | OK, Submit, Click here, Yes |
 | A confirm button repeats the verb of the question | Delete template? … Delete | Delete template? … OK |
 | No exclamation points | Link copied | Link copied! |
@@ -22,7 +22,7 @@ How the interface speaks: the voice, the product's words, and the rules every st
 | No "it's not X, it's Y" and no "From X to Y" | Templates for every size | From one size to every size |
 | Never "ship" or "shipped" | Published, Live | Shipped |
 | Numbers carry their unit and use numerals | 1080 × 1350 px, 3 sizes, 12 exports | three sizes |
-| Meta joins facts with a middle dot | 21 templates · 18 published | 21 templates, 18 published |
+| A card's meta joins facts with a middle dot. A page's own facts stand apart (J78) | 1080 × 1350 · 2 variations | 1080 × 1350, 2 variations |
 | Dates are short and relative when recent | Edited 2 days ago, Ends Dec 20 | Last edited on 12/09/2026 at 14:02 |
 | Truncate with an ellipsis and keep the full text in a Tooltip | Holiday open house for… | Holiday open house fo |
 
@@ -32,7 +32,7 @@ The product's words. Use these and only these.
 
 | Word | Means | Not |
 |---|---|---|
-| Home | The member library of published templates: its nav item, page title and tab (`/templates`), and where an unknown address lands (J45) | Brand Templates, Gallery, Portal |
+| Library | The member library of published templates: its nav item, page name and tab (`/templates`), and where an unknown address lands (D55) | Home, Brand Templates, Gallery, Portal |
 | Generate | The chat where a member describes a post and gets finished graphics (`/generate`) | Chat, AI |
 | Create templates | The admin library, New template, the template page and the editor; the nav item and page title (`/template-builder`, D26) | Creator, Template Builder, Builder |
 | Brand Studio | Where admins keep colors, logos, fonts, type styles and images (`/brand-studio`) | Brand, Brand kit |
@@ -61,7 +61,7 @@ The product's words. Use these and only these.
 
 ## 4. Patterns of copy
 
-- **Page meta.** Built from real counts and dates: "21 templates · 18 published", "Edited 2 days ago by CJ Munafo". Never a description of the page.
+- **Page facts.** Built from real counts and dates, in the first line of the page and not in its top bar (J78): "Edited 2 days ago by CJ Munafo", "12 exports". Never a description of the page.
 - **Empty states.** An icon, a short title that names what is missing ("No templates yet"), and one Primary action. No sentence explaining the feature. When a filter empties a grid, the action clears the filter.
 - **Errors.** The Error state's title says what failed ("Couldn't load public links"); its detail says what to do ("Check your connection and try again"); its action is Retry. Field errors sit under the field in Caption/M and say what to fix ("Enter an email address").
 - **Confirmations.** A finished action out of view confirms in a Toast that names the result in two or three words ("Link copied", "Template duplicated") with at most one action (Undo). A finished action in view confirms in place (an icon swaps to a check for 2 seconds).

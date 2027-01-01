@@ -259,7 +259,7 @@ export function PublicFillView({
             <BrandLockup height={17} />
           </a>
         </span>
-        <FooterLinks className="sp-pub__legal" />
+        <FooterLinks small className="sp-pub__legal" />
       </footer>
       {narrow && <ActionBar label={captioning ? "Post" : "Download"}>{actions}</ActionBar>}
     </div>

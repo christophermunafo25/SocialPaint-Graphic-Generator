@@ -335,7 +335,7 @@ export function ResultCardSkeleton({ withSizes = true }: { withSizes?: boolean }
     <div className="ui-result-card" data-state="loading" aria-hidden>
       <div className="ui-result-card__top">
         {withSizes ? (
-          <Skeleton shape="block" width={164} height="var(--size-control-md)" />
+          <Skeleton shape="block" width={164} height="var(--size-control-md)" radius="pill" />
         ) : (
           <span />
         )}

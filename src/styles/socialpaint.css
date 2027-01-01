@@ -18,11 +18,11 @@
    tenant's font upload can never shadow the chrome (@font-face is
    document-global; see the Neuething incident, 2026-08-05). They are
    self-hosted — a CDN @import would register the public family name and
-   break that policy. The rule matters for Inter: it is in the Google
-   Fonts catalogue tenants pick from, and src/lib/render/fonts.ts loads
-   catalogue fonts under their public names, so a chrome face registered
-   as "Inter" would replace a tenant's Inter inside their templates with
-   these subsets at 400 to 600. The chrome registers only "Inter Platform".
+   break that policy. The rule matters for Inter Tight: templates imported
+   from Figma name it, and src/lib/render/fonts.ts loads Google fonts under
+   their public names, so a chrome face registered as "Inter Tight" would
+   replace a tenant's Inter Tight inside their templates with these subsets
+   at 400 to 600. Every chrome face's name ends in " Platform".
 
    History: Plus Jakarta Sans SemiBold was the HEADING face (2026-08-31, at
    Chris's direction), every heading step tracking at −3%. Inter Tight was
@@ -59,10 +59,25 @@
    the same build with fontTools, its optical size pinned to text (14)
    like Google's. The faces still declare 400 to 600, and chrome asks for
    400 and 500 only. The Inter Tight faces and files were removed the
-   same day. */
+   same day.
+
+   Inter Tight is the one chrome face for text again (2026-12-31, at CJ's
+   direction, D56): the type of his portfolio, Regular (400) for reading
+   text, Medium (500) for controls and for titles under 28, SemiBold (600)
+   for titles of 28 and up. The three files are the ones removed on
+   2026-12-11, restored from 76e9379^. The Inter faces and files were
+   removed the same day.
+
+   Buvera, by Yukita Creative, is the face for the labels that name a group
+   or give a count (--font-label). It is a commercial font and this repo is
+   public, so its file is not here and those labels draw in the next family
+   of their stack, Inter Tight. Once the repo is private and CJ has
+   confirmed that his license covers the app's domain, it goes in as
+   "Buvera Platform", weight 400, font-display swap, from
+   src/assets/fonts/buvera/. */
 @font-face {
-  font-family: "Inter Platform";
-  src: url("../assets/fonts/inter/Inter-wght100-900-latin.woff2") format("woff2");
+  font-family: "Inter Tight Platform";
+  src: url("../assets/fonts/inter-tight/InterTight-wght400-600-latin.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
@@ -71,19 +86,19 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Inter Platform";
-  src: url("../assets/fonts/inter/Inter-wght100-900-latin-ext.woff2") format("woff2");
+  font-family: "Inter Tight Platform";
+  src: url("../assets/fonts/inter-tight/InterTight-wght400-600-latin-ext.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
 @font-face {
-  font-family: "Inter Platform";
-  src: url("../assets/fonts/inter/Inter-wght100-900-arrows.woff2") format("woff2");
+  font-family: "Inter Tight Platform";
+  src: url("../assets/fonts/inter-tight/InterTight-wght400-600-arrows.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
@@ -118,10 +133,11 @@ html {
 }
 
 /* The document tracks at 0, and the text styles carry the interface's
-   tracking: Inter at -1.5% at the smallest size (12), tightening as the size
-   grows to -3% at 40 (CJ, 2026-12-11). Graphics never take it: the
-   SchemaRenderer root resets to 0, so a template field with no
-   letter-spacing of its own stays at 0 wherever the graphic sits. */
+   tracking, which goes by size (D56): +1% at 11 and under, 0 from 12 to 14,
+   -0.25% at 16 and 18, -1% at 28 and -1.5% at 32. Label/Eyebrow is the one
+   exception, at +9%. Graphics never take it: the SchemaRenderer root resets
+   to 0, so a template field with no letter-spacing of its own stays at 0
+   wherever the graphic sits. */
 html {
   font-family: var(--font-sans);
   letter-spacing: 0;
@@ -146,10 +162,13 @@ optgroup {
 }
 
 /* Focus: a 2 px ring, 2 px outside the element, on every interactive
-   control in both modes, text fields included. */
+   control in both modes. Text fields show a 1 px edge inside instead
+   (primitives.css). A scroller that brings a control into view brings its
+   ring too, since it would clip it. */
 :focus-visible {
   outline: var(--stroke-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);
+  scroll-margin: calc(var(--focus-offset) + var(--stroke-focus));
 }
 
 /* ── Colour control (ColorControl.tsx): the swatch, its popover and the
@@ -465,10 +484,10 @@ input[type="radio"] {
 }
 
 /* The page's content (layout/Page.tsx) and the public link page's column.
-   In the app frame at desktop width Main's rules in shell.css take over
-   (no cap, 32 gutters, 24 above and below); below --bp-lg the content
-   keeps the earlier column, 24 under the mobile bar (the responsive block)
-   with the --page-pad tiers. */
+   In the app's panel at desktop width the rules in shell.css take over (no
+   cap, 40 under the top bar, the --page-pad sides); below --bp-lg the
+   content keeps the earlier column, 24 under the phone header (the
+   responsive block) with the same --page-pad. */
 .sp-page {
   margin-inline: auto;
   padding: 48px var(--page-pad) 64px;
@@ -555,7 +574,7 @@ input[type="radio"] {
 }
 
 /* Containers and controls that mark their corner role in markup: a card
-   or pop-up takes radius/card, a field or button radius/control (D38).
+   or pop-up takes radius/card, a button radius/control (D38).
    Inside the template editor both resolve to its tighter values. */
 [data-radius-card] {
   border-radius: var(--radius-card);
@@ -718,10 +737,10 @@ input[type="radio"] {
 /* ── Generate chat: the page (Figma "Generate · Chat", frames 01 to 05 and
    07; PROMPT §8.1) ─────────────────────────────────────────────────────────
    Every state is the page's content (.sp-page) laid out as a flex column.
-   At desktop width the app frame holds it (layout/Page.tsx): Start scrolls
-   in the frame and centres its 760 column in the content, and the thread
-   states and History are its "self" pages, as tall as Main, scrolling
-   their own region. The header row and the legal links are the frame's.
+   At desktop width the app's panel holds it (layout/Page.tsx): Start and the
+   thread scroll in it under the top bar, and History is its "self" page, as
+   tall as the panel allows, scrolling its own region. The bar and the legal
+   links are the frame's.
 
    Below --bp-lg Start is the normal document page, at least one viewport
    tall, and the thread states and History take the viewport
@@ -746,17 +765,18 @@ input[type="radio"] {
   height: 100%;
   min-height: 0;
 }
-/* The thread scrolls with the page (CJ, 2026-12-14): the header scrolls
-   away, and the page is at least the window's height so a short thread
-   still sits on the dock. */
+/* The thread scrolls with the page (CJ, 2026-12-14), and the page is at
+   least the height it is given, so a short thread still sits on the dock. */
 .sp-chat-page[data-state="thread"] {
   flex: 1 0 auto;
 }
-/* A turn's head, and a control focus scrolls to, stop 24 under the top,
-   ring and all, and clear of the docked composer at the foot. */
+/* A turn's head, and a control focus scrolls to with its ring, stop 24 under
+   the top, or under a phone's header. That is the gap between messages, so
+   none of the one before shows. Both keep clear of the docked composer at
+   the foot. */
 html:has(.sp-chat-page[data-state="thread"]),
-.sp-frame:has(.sp-chat-page[data-state="thread"]) {
-  scroll-padding-top: calc(var(--space-24) + var(--focus-offset) + var(--stroke-focus));
+.sp-frame:has(.sp-chat-page[data-state="thread"]) > .sp-frame__scroll {
+  scroll-padding-top: calc(var(--pinned-top, 0px) + var(--space-24));
   scroll-padding-bottom: calc(
     200px + var(--dev-banner-h, 0px)
   ); /* the docked composer and its 24 */
@@ -782,10 +802,11 @@ html:has(.sp-chat-page[data-state="thread"]),
 }
 
 /* ── Generate chat: the thread (frames 04 and 05, "Thread") ──────────────
-   The page scrolls as one, with no fades (CJ, 2026-12-14): the header
-   scrolls away with the thread, and the composer docks at the window's foot
-   over it. The 720 column is anchored to the bottom (margin-top: auto), so
-   a short thread sits on the dock, and its messages stand 24 apart.
+   The page scrolls as one, with no fades (CJ, 2026-12-14), under the top bar
+   from 1024 and under the phone header below it, and the composer docks at
+   the foot over it. The 720 column is anchored to the bottom (margin-top:
+   auto), so a short thread sits on the dock, and its messages stand 24
+   apart.
 
    useThreadScroll owns the scroll position, following the latest turn on
    the page's own scroller. */
@@ -814,8 +835,8 @@ html:has(.sp-chat-page[data-state="thread"]),
 }
 
 /* ── Generate chat: the dock (13:2985) ─────────────────────────────────────
-   Sticks to the window's foot, 24 above it, so the glass composer floats
-   over the thread as it scrolls under (D39). 12 over the chat box, which
+   Sticks to the foot of what scrolls, 24 above it, so the glass composer
+   floats over the thread as it scrolls under (D39). 12 over the chat box, which
    with the thread's 12 under its last row makes the frame's 24. A full
    chat's note sits 8 over the chat box, in Caption/M. The dock itself lets
    the pointer through to the thread beside the composer. */
@@ -845,6 +866,16 @@ html:has(.sp-chat-page[data-state="thread"]),
   margin: 0;
   color: var(--text-secondary);
   text-align: center;
+}
+/* In the app's panel the scroller already ends over the banner, and the
+   dock's own 24 is half of the 48 between the composer and the links. */
+@media (min-width: 1024px) {
+  .sp-chat-dock {
+    bottom: 0;
+  }
+  .sp-frame[data-foot] .sp-frame__body > .sp-chat-page[data-state="thread"] {
+    padding-bottom: var(--space-24);
+  }
 }
 
 /* ── Generate chat: the Edit state (frame 06 "Edit", 287:176 light /
@@ -887,15 +918,16 @@ html:has(.sp-chat-page[data-state="thread"]),
 .sp-chat-split[data-editor="inline"] {
   gap: var(--space-24);
 }
-/* The panel stays in view beside the chat as the page scrolls, 24 under
-   the top and 24 over the foot. */
+/* The panel stays in view beside the chat as the page scrolls: 24 under the
+   top bar, where a turn's head stops too, and 32 over the foot, where the
+   page ends (--frame-scroll-h, shell.css). */
 .sp-chat-split[data-editor="inline"] .sp-tchat-details {
   position: sticky;
   top: var(--space-24);
-  max-height: calc(100dvh - 2 * var(--space-24));
+  max-height: calc(var(--frame-scroll-h, 100dvh) - var(--space-24) - var(--space-32));
 }
-/* The links under the chat column, 24 under the composer, as the page's
-   own footer sits. */
+/* The links under the chat column: 24 here and the dock's own 24 make the
+   48 the page's footer keeps. */
 .sp-chat-split__foot {
   flex: none;
   margin-top: var(--space-24);
@@ -911,7 +943,8 @@ html:has(.sp-chat-page[data-state="thread"]),
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* Safe: in a short window it starts at its top, which can be scrolled to. */
+  justify-content: safe center;
   padding: var(--space-24) 0 var(--space-48);
   overflow-y: auto;
 }
@@ -951,6 +984,11 @@ html:has(.sp-chat-page[data-state="thread"]),
   scrollbar-gutter: stable;
   scroll-padding-block: calc(var(--chat-fade-top, 56px) + var(--focus-offset) + var(--stroke-focus))
     calc(var(--chat-fade-bottom, 56px) + var(--focus-offset) + var(--stroke-focus));
+}
+/* It runs from edge to edge of the panel, so its own ring (Firefox stops on
+   a scroller) sits inside it and inside the panel's edge. */
+.sp-chat-history-scroll:focus-visible {
+  outline-offset: calc(-1 * (var(--stroke-focus) + var(--stroke-shell-edge)));
 }
 
 /* Square cards, as many 220px-or-wider columns as fit, 12 apart: four of

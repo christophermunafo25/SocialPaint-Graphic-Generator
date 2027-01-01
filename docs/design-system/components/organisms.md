@@ -135,7 +135,7 @@ Make the editor's changes live for members, then offer a public link.
 
 **Use**
 
-- Publish changes from the editor top bar; Published says the template is live on Home, with Create a public link and Done.
+- Publish changes from the editor top bar; Published says the template is live in the Library, with Create a public link and Done.
 
 **Avoid**
 
@@ -849,8 +849,8 @@ The app navigation.
 
 **Use**
 
-- Expanded 240 on every app page; Collapsed 68 on demand; below 1024 the Tab bar and Phone header replace it (Mobile).
-- Order: header (lockup, theme toggle, collapse), Workspace switcher, Search (Roadmap R5), Content group (Home, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row.
+- Open at 252 or closed at 72, on every app page from 1024 up; below that the Phone header's menu opens the same parts as a drawer (D46).
+- Order: header (logo, Collapse), Workspace switcher, Content group (Library, Generate), Studio group (Create templates, Brand Studio, Insights), spacer, Account row. It has no search (D60).
 
 **Avoid**
 
@@ -859,15 +859,15 @@ The app navigation.
 
 **Properties.** Layout Expanded | Collapsed.
 
-**States and look.** surface/shell with a border/subtle hairline on the right; 16 above and below, 12 at the sides, 24 between the header, switcher, nav and foot; groups 24 apart, items 8 apart. The header actions (theme toggle, Collapse) sit in one border/subtle outline at radius/lg. Collapsed to 68: the mark over Expand, the workspace as its square 30 mark (never a round avatar, which means a person), icons on the rail axis with Tooltips, and the theme toggle above Settings.
+**States and look.** Straight on surface/page beside the page's panel and as tall as it, with no fill, edge or shadow of its own (D54). 12 in at the top and 16 at the sides and foot; 24 between the header, the switcher, the nav and each group, and rows 2 apart. Closed: the mark at 20, the workspace's initials, the icons with Tooltips and the person's picture, all on one axis. Collapse sits at the end of the header and Expand at the start of the top bar.
 
-**Accessibility.** <nav> with aria-label. The current item has aria-current=page.
+**Accessibility.** An aside that holds the Primary nav. The current item has aria-current=page. Collapse and Expand take the focus from each other, from the keyboard too. In a short window the nav scrolls and the Account row stays.
 
-**Tokens.** surface/shell, border/subtle, layout/sidebar-width.
+**Tokens.** surface/page, layout/sidebar-width, layout/sidebar-width-collapsed, space/12, space/16, space/24.
 
-**Built from.** [Workspace switcher](molecules.md#workspace-switcher), [Search field](molecules.md#search-field), [Nav group label](molecules.md#nav-group-label), [Nav item](molecules.md#nav-item), [Account row](molecules.md#account-row), [Icon button](atoms.md#icon-button)
+**Built from.** [Workspace switcher](molecules.md#workspace-switcher), [Nav group label](molecules.md#nav-group-label), [Nav item](molecules.md#nav-item), [Account row](molecules.md#account-row), [Icon button](atoms.md#icon-button)
 
-**Code notes.** AppShell.tsx composes it. Search (R5) is not built. Below 1024 the Tab bar and Phone header replace it (L13).
+**Code notes.** AppShell.tsx composes it, and ChromeContext holds open or closed. The editor borrows it closed while it is open.
 
 <a id="page-header"></a>
 
@@ -875,23 +875,25 @@ The app navigation.
 
 **Spec** · Figma `10:190` · Code `PageHeader` in `src/app/components/primitives/PageHeader.tsx`
 
-The top of every app page.
+A page's name, its status and its buttons, in the top bar.
 
 **Use**
 
-- Optional Breadcrumb, Title/Page, a meta line, up to two actions with one Primary.
+- The parent as a link, the page's name, a Badge, then the Save status and the page's buttons with the one Primary last (D58).
 
 **Avoid**
 
 - The area icon in the header; it lives in the Sidebar.
-- A subtitle that explains the page.
+- A big title in the page, or a line that explains it (D55).
 
-**Properties.** Title, Meta (text). Show breadcrumb (off on an area root), Show meta, Show secondary action (boolean).
+**Properties.** title or crumbs (the parent, then the name; pending while the name loads). badge, status, actions.
 
-**States and look.** Breadcrumb, title and meta 12 apart; meta Body/S on text/secondary built from real counts; actions 8 apart, the Primary last.
+**States and look.** One row in the 56 top bar: the parent in Body/L on text/secondary, a 16 chevron, the name in Body/L on text/primary, and a Badge 12 after it. At the end the Save status, then the buttons 8 apart and 36 tall. Short of room, the name shortens first, down to 96, then the parent, down to 64, and a button never does. A name still loading is a 112 by 10 bar.
 
-**Accessibility.** The title is the page h1.
+**Accessibility.** The name is the page h1 (Generate's is a paragraph, because its greeting is the h1). A shortened name keeps its whole text in title.
 
-**Tokens.** Title/Page, Body/S, text/secondary.
+**Tokens.** Body/L, text/primary, text/secondary, size/control-bar, layout/top-bar.
 
-**Built from.** [Breadcrumb](molecules.md#breadcrumb), [Button](atoms.md#button)
+**Built from.** [Breadcrumb](molecules.md#breadcrumb), [Badge](atoms.md#badge), [Save status](molecules.md#save-status), [Button](atoms.md#button), [Icon button](atoms.md#icon-button)
+
+**Code notes.** layout/TopBar.tsx puts it in the bar, between Expand and the theme switch (layout/ThemeSwitch.tsx, D59), and names a page that passes none (J81). Below 1024 the Phone header names the screen and this keeps the buttons.

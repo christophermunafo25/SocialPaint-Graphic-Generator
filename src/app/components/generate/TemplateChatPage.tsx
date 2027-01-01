@@ -6,9 +6,10 @@ import { fromStoredThread } from "@/lib/generate/threadStorage";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useAsync } from "@/lib/useAsync";
-import { useRouter } from "../../router";
+import { useNarrowViewport } from "@/lib/viewport";
+import { routeToUrl, useRouter } from "../../router";
 import { Page } from "../layout/Page";
-import { Button, EmptyState } from "../primitives";
+import { Button, EmptyState, PageHeader } from "../primitives";
 import { AREA_ICON } from "../areas";
 import { ChatLoading, ChatUnavailable } from "./ChatLoadStates";
 import { requestComposerFocus, requestHistoryFocus } from "./composerFocus";
@@ -35,7 +36,7 @@ const usable = (t: TemplateSchema | null, companyId: string): t is TemplateSchem
  *
  *  - A new chat on a template that is not published, or not this
  *    company's, says "This template isn't available any more." with a way
- *    back to Home.
+ *    back to the Library.
  *  - A saved chat whose template was deleted, or is no longer published,
  *    opens at /generate/c/<id> as an ordinary Generate chat. One saved
  *    under another template goes to that template's address.
@@ -92,7 +93,7 @@ export function TemplateChatPage({
     return { kind: "ready", template, initial };
   }, [companyId, configured, openedId, templateId]);
 
-  // Unavailable: the fill page, as the Home cards fall back.
+  // Unavailable: the fill page, as the Library's cards fall back.
   useEffect(() => {
     if (!configured) navigate({ name: "template", templateId }, { replace: true });
   }, [configured, navigate, templateId]);
@@ -117,27 +118,37 @@ export function TemplateChatPage({
     navigate({ name: "generateHistory" });
   }, [navigate]);
   const brandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
+  const narrow = useNarrowViewport();
+  // The header this chat will have, or has when its template is gone: the
+  // template's name under the Library, or "Template" where the name isn't
+  // known.
+  const header = (pending: boolean) => (
+    <PageHeader
+      crumbs={[
+        { label: "Library", href: routeToUrl({ name: "portal" }), onClick: brandTemplates },
+        { label: "Template", pending },
+      ]}
+    />
+  );
+
+  // A chat that is still opening, or can't, has that header from 1024. Below
+  // it, History and New chat stay under the Phone header.
+  const actions = { onNewChat: newChat, onHistory: history };
+  const bar = (pending: boolean) => (narrow ? undefined : header(pending));
 
   if (!configured) return null;
   if (load.status === "error") {
-    return (
-      <ChatUnavailable
-        reason="error"
-        onRetry={load.retry}
-        onNewChat={newChat}
-        onHistory={history}
-      />
-    );
+    return <ChatUnavailable {...actions} header={bar(false)} reason="error" onRetry={load.retry} />;
   }
   if (!resolved || resolved.kind === "redirect") {
-    return <ChatLoading onNewChat={newChat} onHistory={history} />;
+    return <ChatLoading {...actions} header={bar(true)} />;
   }
   if (resolved.kind === "missingChat") {
-    return <ChatUnavailable reason="missing" onNewChat={newChat} onHistory={history} />;
+    return <ChatUnavailable {...actions} header={bar(false)} reason="missing" />;
   }
   if (resolved.kind === "unavailable") {
     return (
-      <Page layout={{ className: "sp-chat-page", state: "start" }}>
+      <Page layout={{ className: "sp-chat-page", state: "start" }} header={header(false)}>
         <div className="sp-chat-start">
           <div role="status">
             <EmptyState
@@ -145,7 +156,7 @@ export function TemplateChatPage({
               title="This template isn't available any more."
               action={
                 <Button kind="neutral" onClick={brandTemplates}>
-                  Back to Home
+                  Back to Library
                 </Button>
               }
             />

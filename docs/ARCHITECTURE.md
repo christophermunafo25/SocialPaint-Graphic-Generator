@@ -401,28 +401,35 @@ isolation, the lifecycle, the cascades, and cap concurrency.
 
 ## App shell
 
-At 1024 and wider the window is the app frame (Studio, Phase S2; the Sidebar component
-`8:30` of `YrOEt4BJQa1T45FBZ56TWr`): `AppShell` lays the Sidebar flush against the window
-and Main beside it on surface/page, with no inset (`--layout-shell-inset`), stops above the
-local backend's banner, and the document does not scroll. The Sidebar
-(`src/app/components/Sidebar.tsx`) runs on surface/shell with square corners and a
-border/subtle hairline on its right, 240 wide (`layout/sidebar-width`) or a rail of icons.
-Top to bottom it holds CJ's lockup on `--logo-ink` with the theme toggle and Collapse, the
-workspace switcher, Brand Templates and Generate, the "Studio" group (Creator, Brand Studio
-and Insights, which members don't see) and the account row, whose Settings button is the
-avatar when collapsed. Each area's icon comes from `areas.ts`. Below 1024 a sticky mobile
-bar with a drop-down nav takes its place and the document scrolls.
+At 1024 and wider the window is one gray canvas, surface/page (the portfolio shell, D54;
+`docs/design/portfolio-shell/PROMPT.md` section 5). `AppShell` lays the Sidebar straight on
+it and the page beside it, stops above the local backend's banner, and the document does not
+scroll. The Sidebar (`src/app/components/Sidebar.tsx`) is 252 wide, or 72 closed
+(`layout/sidebar-width`, `layout/sidebar-width-collapsed`). Top to bottom it holds the lockup
+and Collapse, the account dropdown, Library and Generate, the "Studio" group (Create
+templates, Brand Studio and Insights, which members don't see), and the person's row, one
+button that opens Settings. Each area's icon comes from `areas.ts`. `ChromeContext` holds
+whether it is open, moves the focus between Collapse and Expand, and lends the sidebar to the
+template editor. Below 1024 the Phone header takes its place, its menu dropping the same
+parts down as a drawer, and the document scrolls.
 
-Main is `layout/Page.tsx`: the page header (the `PageHeader` primitive: a title or a
-breadcrumb, a status badge, a meta line and the actions; `docs/design-system/patterns.md`
-section 2) 32 from the top and 40 in from the sides, the content 32 under it, and Footer
-Links at the foot. Most pages scroll inside Main as one page, header and links included,
-with nothing sticky ("scroll"); the Generate thread and History scroll their own region
-("self"); the builder editor fills Main ("bare"). Page Up and Down from the sidebar or the
-page itself reach the content (`layout/useFrameKeys.ts`), and the content returns to the
-top when the route's path changes. The shell reads tokens and the two measures it
-defines itself in `src/styles/shell.css` (the page gutter `--page-pad` and the mobile
-bar's height `--chrome-top`); tenant brand kits never re-color it.
+The page is `layout/Page.tsx`: one panel on surface/shell, `layout/shell-inset` from the
+window's top, right and foot, with its edge drawn over the content. `layout/TopBar.tsx` runs
+along its top and never scrolls: Expand while the sidebar is closed, the page's own header
+(the `PageHeader` primitive: its parent, its name, a badge, the save status and the buttons)
+and the theme switch (`layout/ThemeSwitch.tsx`). A page that passes no header takes its name
+from its route (`phoneChromeFor` in `mobile/phoneChrome.tsx`), so loading, empty and error
+states have a bar too. Under it `.sp-frame__scroll` holds the content, 40 below the bar, and
+Footer Links at the foot. Most pages scroll there as one page ("scroll"), a Generate chat
+among them. A template a member fills in, History, and a chat that can't open scroll their
+own region ("self"). The template editor ("bare") and a public link's own page fill the
+window: while their bar is on screen the sidebar, the panel's inset and the top bar step
+out. Page Up and Down, Home and End reach the content from the sidebar, the top bar or the
+page itself, and Space does where no control has the focus (`layout/useFrameKeys.ts`). The
+content returns to the top when the route's path changes. The shell reads tokens and the
+three measures it defines itself in `src/styles/shell.css`: the page's sides `--page-pad`,
+the phone header's height `--chrome-top` and the scroller's height `--frame-scroll-h`; tenant
+brand kits never re-color it.
 
 ## Theming
 

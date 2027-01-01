@@ -16,7 +16,11 @@ export function useRovingSelect<T>(
 
   const move = (i: number) => {
     select(items[i]);
-    refs.current[i]?.focus();
+    const item = refs.current[i];
+    item?.focus();
+    // focus() leaves an item that is partly in view where it is, cut off at
+    // the edge of a row that scrolls.
+    item?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {

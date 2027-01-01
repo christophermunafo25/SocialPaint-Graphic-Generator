@@ -61,6 +61,8 @@
     "tuning": "tuning-2",
     "sun": "sun-2",
     "moon": "moon",
+    "theme-light": "local:theme-light",
+    "theme-dark": "local:theme-dark",
     "warning": "danger-triangle",
     "check-circle": "check-circle",
     "checklist": "checklist",

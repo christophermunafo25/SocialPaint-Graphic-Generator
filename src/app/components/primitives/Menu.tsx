@@ -5,6 +5,7 @@ import { CheckIcon, ChevronRightIcon, MoreIcon } from "@/app/components/icons";
 import { cx, type DemoStateAttr, type IconComponent } from "./cx";
 import { IconButton } from "./IconButton";
 import { trackInputModality } from "./inputModality";
+import { useUiContextAttr } from "./UiContext";
 import { useSheetMenus } from "@/lib/viewport";
 import { SheetMenu, useSheetMenu } from "../mobile/SheetMenu";
 import { TouchRow } from "../mobile/TouchRow";
@@ -39,6 +40,8 @@ export function Menu({
   "aria-label": ariaLabel,
 }: MenuProps) {
   useEffect(trackInputModality, []);
+  // The portal takes the panel out of the editor's subtree.
+  const uiContext = useUiContextAttr();
   // On a phone with a coarse pointer the menu rises as a Sheet of Touch
   // rows (PHASE-L13 step 3).
   const sheet = useSheetMenus();
@@ -59,6 +62,7 @@ export function Menu({
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          {...uiContext}
           className="ui-menu ui-menu--popover"
           align={align}
           side={side}
@@ -174,11 +178,13 @@ export function MenuItem({ onSelect, disabled, className, ...content }: MenuItem
   );
 }
 
-/** A group's heading inside a menu, in Label/XS (J58). */
+/** A group's heading inside a menu, in Label/Eyebrow (J85). */
 export function MenuLabel({ children }: { children: React.ReactNode }) {
   if (useSheetMenu())
-    return <div className="ui-menu-label t-label-xs sp-sheet__label">{children}</div>;
-  return <DropdownMenu.Label className="ui-menu-label t-label-xs">{children}</DropdownMenu.Label>;
+    return <div className="ui-menu-label t-label-eyebrow sp-sheet__label">{children}</div>;
+  return (
+    <DropdownMenu.Label className="ui-menu-label t-label-eyebrow">{children}</DropdownMenu.Label>
+  );
 }
 
 /** The hairline between a menu's groups. */
@@ -220,7 +226,7 @@ export function MenuItemStatic({
   );
 }
 export function MenuLabelStatic({ children }: { children: React.ReactNode }) {
-  return <div className="ui-menu-label t-label-xs">{children}</div>;
+  return <div className="ui-menu-label t-label-eyebrow">{children}</div>;
 }
 export function MenuDividerStatic() {
   return <div className="ui-menu-divider" />;
@@ -272,7 +278,7 @@ function RowMenuItems({
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <kit.Separator className="ui-menu-divider" />}
-          {g.label && <kit.Label className="ui-menu-label t-label-xs">{g.label}</kit.Label>}
+          {g.label && <kit.Label className="ui-menu-label t-label-eyebrow">{g.label}</kit.Label>}
           {g.items.map((item) => (
             <kit.Item
               key={item.label}
@@ -309,7 +315,9 @@ function SheetRowMenuItems({ groups }: { groups: RowMenuGroup[] }) {
       {groups.map((g, gi) => (
         <React.Fragment key={gi}>
           {gi > 0 && <div className="ui-menu-divider" role="separator" />}
-          {g.label && <div className="ui-menu-label t-label-xs sp-sheet__label">{g.label}</div>}
+          {g.label && (
+            <div className="ui-menu-label t-label-eyebrow sp-sheet__label">{g.label}</div>
+          )}
           {g.items.map((item) => (
             <TouchRow
               key={item.label}
@@ -356,13 +364,15 @@ export function RowMenu({
   label: string;
   className?: string;
   /** Ghost in a row; Secondary (filled) where it sits over a graphic, as
-   * on the admin Template card (21:45). */
-  variant?: "ghost" | "filled";
+   * on the admin Template card (21:45); Outline among a page's buttons in
+   * the top bar. */
+  variant?: "ghost" | "filled" | "outline";
   /** The trigger disabled, with no menu (the viewer's own row in People). */
   disabled?: boolean;
 }) {
   const chosen = useRef<RowMenuAction | null>(null);
   useEffect(trackInputModality, []);
+  const uiContext = useUiContextAttr();
   const sheet = useSheetMenus();
   if (sheet && !disabled) {
     return (
@@ -396,6 +406,7 @@ export function RowMenu({
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
+          {...uiContext}
           className="ui-menu ui-menu--popover"
           align="end"
           sideOffset={4}
@@ -430,6 +441,7 @@ export function RowContextMenu({
 }) {
   const chosen = useRef<RowMenuAction | null>(null);
   useEffect(trackInputModality, []);
+  const uiContext = useUiContextAttr();
   return (
     <ContextMenu.Root modal={false}>
       <ContextMenu.Trigger asChild disabled={disabled}>
@@ -437,6 +449,7 @@ export function RowContextMenu({
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Content
+          {...uiContext}
           className="ui-menu ui-menu--popover"
           collisionPadding={8}
           aria-label={label}

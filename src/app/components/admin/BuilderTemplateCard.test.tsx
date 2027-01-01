@@ -1,7 +1,9 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { TemplateSchema } from "@/lib/types";
+import { trackInputModality } from "../primitives/inputModality";
 
 vi.mock("../TemplateThumbnail", () => ({
   TemplateThumbnail: () => <span data-testid="thumb" />,
@@ -26,6 +28,8 @@ const schema = (status: TemplateSchema["status"]): TemplateSchema => ({
   createdAt: T0,
   updatedAt: T0,
 });
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("BuilderTemplateCard", () => {
   it("says Draft on a draft, beside its meta line", () => {
@@ -78,6 +82,41 @@ describe("BuilderTemplateCard", () => {
     expect(buttons[0].textContent).toBe("Event promo");
     expect(buttons[1].getAttribute("aria-label")).toBe("More actions for Event promo");
   });
+
+  // Half out of the window, a card that moved while More was held down slid a
+  // row of the menu under the pointer, and letting go chose it.
+  it.each(["grid", "list"] as const)(
+    "comes in whole for the keyboard and stays put while More opens and closes, in the %s",
+    async (view) => {
+      trackInputModality();
+      const seen: Element[] = [];
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+        seen.push(this);
+      });
+      render(
+        <BuilderTemplateCard
+          view={view}
+          template={schema("published")}
+          exports={0}
+          menu={[{ items: [{ label: "Delete", onSelect: () => {} }] }]}
+          onOpen={() => {}}
+        />,
+      );
+      const card = screen.getByRole("article");
+      const more = screen.getByRole("button", { name: "More actions for Event promo" });
+
+      await userEvent.click(more);
+      expect(await screen.findByRole("menuitem", { name: "Delete" })).toBeTruthy();
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(document.activeElement).toBe(more));
+      expect(seen).toEqual([]);
+
+      more.blur();
+      await userEvent.tab();
+      expect(document.activeElement?.textContent).toBe("Event promo");
+      expect(seen).toEqual([card]);
+    },
+  );
 });
 
 describe("TemplateListRow (view=list)", () => {

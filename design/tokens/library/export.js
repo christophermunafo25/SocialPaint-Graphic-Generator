@@ -173,7 +173,8 @@ async function exportSection(section) {
       m.unit === "AUTO"
         ? "AUTO"
         : `${Math.round(m.value * 100) / 100}${m.unit === "PERCENT" ? "%" : "px"}`;
-    const WEIGHT = { Regular: 400, Medium: 500, "Semi Bold": 600 };
+    // Inter spells the style "Semi Bold" and Inter Tight "SemiBold".
+    const WEIGHT = { Regular: 400, Medium: 500, "Semi Bold": 600, SemiBold: 600 };
     const out = {};
     for (const s of await figma.getLocalTextStylesAsync()) {
       const bound = {};

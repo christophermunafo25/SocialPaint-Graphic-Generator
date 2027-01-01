@@ -1,11 +1,11 @@
 import React, { createContext, useContext } from "react";
 
 /** Where a piece of chrome sits: the app, or the template editor, whose
- * Context mode (D38) keeps fields and buttons at 5 and cards and pop-ups at
- * 8. The editor root carries data-context="editor" for everything inside
- * it; content a Radix portal moves to the page body leaves that subtree, so
- * the Modal and the colour popover read this and carry the attribute
- * themselves. */
+ * Context mode (D38, J74) keeps its tighter sizes and corners. The editor
+ * root carries data-context="editor" for everything inside it. A menu or the
+ * colour popover leaves that subtree for the page body, so each reads this
+ * and carries the attribute itself. A Modal opens above the editor and looks
+ * like every other dialog, so it sets the value back to the app. */
 export type UiContextName = "app" | "editor";
 
 const UiContextValue = createContext<UiContextName>("app");

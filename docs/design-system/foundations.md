@@ -10,7 +10,7 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 
 | Role | Tokens | Use |
 |---|---|---|
-| Shell and page | `surface/shell`, `surface/page` | `surface/shell` is the app: the Sidebar, the main column, top bars and rails. `surface/page` is the gray ground the editor's panels and dialogs sit near; it is not a page background (patterns use `surface/shell`) |
+| Shell and page | `surface/shell`, `surface/page` | `surface/page` is the app's canvas: the Sidebar sits straight on it, and it shows round the page's panel (D54). `surface/shell` is that panel: the page, its top bar and its rails. In Dark the canvas is the darkest surface and the panel is lighter. Nothing inside the panel is a gray page background |
 | Raised | `surface/raised`, `surface/card` | Panels and top bars on `surface/raised`; cards on `surface/card`. Pop-ups, dialogs, menus and Sheets are glass (section 5, J48) |
 | Insets | `surface/sunken`, `surface/soft`, `surface/stage` | Type tiles and wells inside a raised surface; icon tiles, tracks and element tiles; the stage behind a template preview and the editor canvas |
 | Fields | `field/fill`, `field/fill-hover`, `surface/field` | Inputs, text areas and search are filled (`field/fill`) with no border at rest. The Public link page's form is the exception, outlined as a Select is (D53). `surface/field` is the outlined Stepper and the Composer |
@@ -49,6 +49,8 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 |---|---|---|
 | `text/primary` on `surface/shell` | 19.2 | 17.9 |
 | `text/secondary` on `surface/shell` | 5.3 | 7.4 |
+| `text/secondary` on `surface/page` | 4.9 | 7.9 |
+| `text/item` on `surface/page` under `state/hover`, `state/selected` or `state/pressed` | 9.5 | 10.2 |
 | `text/secondary` on `field/fill` | 4.9 | 6.5 |
 | `text/field-label` on `surface/shell` | 5.3 | 7.4 |
 | `text/tertiary` on `surface/shell` | 3.3 | 5.6 |
@@ -64,41 +66,47 @@ What each foundation means, the tokens that carry it, how to use them, and the l
 | `status/active-text` on `status/active-surface` | 10.6 | 11.5 |
 | `border/control` on `surface/shell` | 3.2 | 4.5 |
 
+On `surface/page`, `text/secondary` doesn't stay over a state fill, where Light falls to between 4.0 and 4.5. What is hovered, pressed or selected there takes `text/primary`, and a second line under it takes `text/item` (J87).
+
 Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library draws it on the Chart card axes, the Type style row metrics, the Member row, the Form field row and the Form panel count. Until CJ answers Q9, code reads `text/secondary` in those places (principle 1 wins), and the token stays as exported so the answer is one alias change in Figma. `text/disabled` (2.5) and `menu/text-disabled` (4.4) mark disabled controls, which WCAG exempts. `editor/selection` is 3.0 on white and 2.6 on the stage (J4). The logo mark is exempt as a logotype. Fields are told apart from their surface by shape and position, not by fill contrast (1.1 to 1.2), the way Figma draws them; every field has a visible label and a 1px `focus/ring` when focused. The library's Motion & access page draws this table.
 
 ## 2. Typography
 
-**Meaning.** One family, Inter, in Regular, Medium and Semi Bold. Hierarchy comes from weight before size: titles are Semi Bold and small, body text is 13. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
+**Meaning.** Two families (D56). Inter Tight sets everything you read or press, in Regular, Medium and SemiBold. Buvera Regular, in capitals, sets the labels that name a group or give a count. Titles of 28 and up are SemiBold, smaller titles and controls are Medium, and body text is 13 Regular. Every text style is trimmed to cap height, so the gap between two text boxes is the gap you see.
 
 | Style | Size / line | Weight | Tracking | Use | Class |
 |---|---|---|---|---|---|
-| Title/Display | 32 / 38 | Semi Bold | -3.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
-| Title/Metric | 32 / 38 | Semi Bold | -3.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
-| Title/Page | 28 / 34 | Semi Bold | -3.3% | The page title in Page header, Manager header and the phone header on a tab root (28 since D42) | `.t-title-page` |
-| Title/Section | 18 / 24 | Semi Bold | -2.7% | A section title inside a long page | `.t-title-section` |
-| Title/Group | 16 / 22 | Semi Bold | -2.5% | Group titles; Section heading on long pages | `.t-title-group` |
-| Title/Card | 14 / 20 | Semi Bold | -2.3% | Card, Settings card and dialog titles; titles track by size (J57) | `.t-title-card` |
-| Label/L | 14 / 20 | Semi Bold | -2.3% | Section heading titles and emphasized row labels | `.t-label-l` |
-| Body/L | 14 / 22 | Regular | -2.3% | Lead paragraphs: a Modal body, composer text | `.t-body-l` |
-| Body/M | 13 / 20 | Regular | -2.2% | Default body text, field values, menu items | `.t-body-m` |
-| Body/S | 12 / 18 | Regular | -2.1% | Meta lines, breadcrumbs, secondary row text | `.t-body-s` |
-| Label/M | 14 / 18 | Medium | -2.3% | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
-| Label/S | 12 / 16 | Medium | -2.1% | Field labels in Default density, small buttons | `.t-label-s` |
-| Label/XS | 11 / 14 | Medium, uppercase | 0% | Badges, tags, counts, nav and menu group labels, table headers, eyebrows, avatar initials (J58) | `.t-label-xs` |
-| Caption/M | 11 / 16 | Regular | -2% | Captions, comparison text, keyboard hints | `.t-caption-m` |
-| Caption/S | 11 / 14 | Regular | -2% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
-| Compact/Section | 11 / 16 | Semi Bold | -2% | Rail section titles. Rails only | `.t-compact-section` |
-| Compact/Row label | 11 / 16 | Regular | -2% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
-| Compact/Field label | 8 / 12 | Medium | -2% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
-| Compact/Value | 11 / 16 | Regular | -2% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
-| Compact/Value strong | 11 / 16 | Medium | -2% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
+| Title/Display | 32 / 37 | SemiBold | -1.5% | The one hero line on a page (Generate's question) | `.t-title-display` |
+| Title/Metric | 32 / 37 | SemiBold | -1.5% | Headline numbers in Stat cards and Metrics, tabular | `.t-title-metric` |
+| Title/Page | 28 / 32 | SemiBold | -1% | The phone header on a root (28 since D42), and the one title on a page outside the shell: sign in, connecting an app, onboarding, a public link that has ended. No page inside the shell has a big title (D55) | `.t-title-page` |
+| Title/Section | 18 / 22 | Medium | -0.25% | A section title inside a long page | `.t-title-section` |
+| Title/Group | 16 / 20 | Medium | -0.25% | Group titles; Section heading on long pages | `.t-title-group` |
+| Title/Card | 14 / 18 | Medium | 0 | Card, Settings card and dialog titles | `.t-title-card` |
+| Label/L | 14 / 18 | Medium | 0 | Section heading titles and emphasized row labels | `.t-label-l` |
+| Body/L | 14 / 21 | Regular | 0 | Lead paragraphs: a Modal body, composer text | `.t-body-l` |
+| Body/M | 13 / 20 | Regular | 0 | Default body text, field values, menu items | `.t-body-m` |
+| Body/S | 12 / 18 | Regular | 0 | Meta lines, footer links in the panel, secondary row text | `.t-body-s` |
+| Label/M | 14 / 18 | Medium | 0 | Buttons, nav items, chips, tabs, segments, row names | `.t-label-m` |
+| Label/S | 12 / 16 | Medium | 0 | Field labels in Default density, small buttons | `.t-label-s` |
+| Label/XS | 11 / 14 | Medium | +1% | Small labels in sentence case. Nothing in the app reads it today | `.t-label-xs` |
+| Label/XS caps | 11 / 14 | Medium, uppercase | +1% | Labels that state something: badges, tags, delta pills, avatar initials (J85) | `.t-label-xs-caps` |
+| Label/Eyebrow | 11 / 13 | Buvera Regular, uppercase | +9% | Labels that name a group or give a count: nav and menu group labels, table headers, eyebrows, chip counts (J85) | `.t-label-eyebrow` |
+| Caption/M | 11 / 16 | Regular | +1% | Captions, comparison text, keyboard hints | `.t-caption-m` |
+| Caption/S | 11 / 14 | Regular | +1% | Chart axes, timestamps under thumbnails | `.t-caption-s` |
+| Compact/Section | 11 / 16 | Medium | +1% | Rail section titles. Rails only | `.t-compact-section` |
+| Compact/Row label | 11 / 16 | Regular | +1% | Rail row labels beside a toggle or action. Rails only | `.t-compact-row-label` |
+| Compact/Field label | 8 / 12 | Medium | +1% | The label above a rail control, on `text/field-label`. Rails only | `.t-compact-field-label` |
+| Compact/Value | 11 / 16 | Regular | +1% | Values inside rail inputs and selects. Rails only | `.t-compact-value` |
+| Compact/Value strong | 11 / 16 | Medium | +1% | Emphasized rail values and suffixes (Hug, Fixed). Rails only | `.t-compact-value-strong` |
+| Touch/Value | 16 / 24 | Regular | -0.25% | Values in Touch fields, Selects and text areas (section 12) | `.t-touch-value` |
 
 **Rules**
 
-- Tracking is set by size and is never a flat 0% (D35): -2% at 8 and 11, -2.1% at 12, -2.2% at 13, -2.3% at 14, -2.5% at 16, -2.7% at 18, -2.9% at 20. Every Title style is -4% whatever its size (D41). A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
+- Letter spacing goes by size (D56): +1% at 8 and 11, 0 from 12 to 14, -0.25% at 16 and 18, -1% at 28 and -1.5% at 32. Label/Eyebrow is the one exception, at +9%. A new size takes its place on the scale, and graphics never take it: template artwork keeps its own tracking.
+- Buvera is a commercial font and this repo is public, so its file is not in it. Until it goes in, Label/Eyebrow draws in Inter Tight capitals (`src/styles/socialpaint.css`).
 - Body text is 13 (Body/M) and rail field labels are 8 (Compact/Field label); CJ kept both on 2026-12-11 (D22). Outside the rails nothing is smaller than 11.
 - Numbers that line up or change (metrics, counts in tables, the Stepper) use tabular figures.
-- Text is sentence case everywhere, including labels, badges and table headers.
+- Copy is sentence case everywhere, including labels, badges and table headers. Label/XS caps and Label/Eyebrow draw it in capitals.
 - Compact styles are for the editor rails only (Inspector, Layers panel, Form panel, Pop-ups). A page never uses them.
 - Template artwork, font specimens and brand previews use the tenant's fonts and are content, never a text style.
 
@@ -116,11 +124,10 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 | Where | Value |
 |---|---|
-| Main column inset | `space/32` top, `space/40` sides and bottom |
+| The page in its panel | `space/40` under the top bar. `space/64` at the sides, `space/48` under 1440 and `space/40` under 1280 (J79). The footer links `space/24` apart, `space/48` under the content and `space/32` over the panel's foot. Small ones are `space/16` apart: below 1024, and on the public link page |
 | Between page sections | `space/32` |
 | Section heading to its content | `space/16` |
-| Page header: breadcrumb to title, title to meta line | `space/12` |
-| Page header to its actions | `space/16`; actions `space/8` apart |
+| Top bar | `space/12` in at both ends. The parent, its chevron and the name `space/8` apart, a Badge `space/12` after the name, buttons `space/8` apart, and `space/12` on each side of the line before the theme switch |
 | Card padding | `space/20` (Card, Settings card, Chart card); `space/24` in a Modal |
 | Card header to its content | `space/16` |
 | Between blocks inside a card | `space/12` by default, `space/16` between rows that carry their own padding; fields in a form inside a card take the form spacing below |
@@ -131,40 +138,43 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 | Between library shelves and groups | `space/48`, and `space/32` from a result line to its first group (D42) |
 | Rail section | `space/12` top and bottom, `space/16` at the sides, rows `space/12` apart |
 | Controls in a row; icon to label | `space/8` |
-| Sidebar | `space/12` padding, `space/24` between groups, `space/16` inside the nav, rows `space/2` apart |
-| Menu | `space/4` padding, items `space/2` apart, `space/8` inside an item |
+| Sidebar | `space/12` in at the top, `space/16` at the sides and foot. `space/24` between its parts and its groups, `space/12` from a group's label to its rows, rows `space/2` apart and `space/12` in |
+| Menu | `space/6` padding, rows `space/2` apart, text `space/16` in from the menu's edge and `space/8` after its icon. In the editor `space/4` padding, and text `space/12` in |
 | Empty state | `space/32` top and bottom, `space/24` sides, `space/12` between parts |
 | Generate home | `space/96` above the question, `space/32` between blocks |
 
 ## 4. Radius
 
-Corners are crisp and follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
+Outside the template editor a corner says what the part is (J74): search, filters, chips and segments are pills, and an icon button is a circle. A field with a name above it rounds at 10 like a text button, so its name starts at the field's edge and not over a curve (D65, J86). The editor keeps its crisp 7 and 9. Everywhere, corners follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
 
 | Token | Value | Use |
 |---|---|---|
-| `radius/xs` | 7 | 24 icon buttons, checkboxes, Kbd, tags in rails, skeleton lines, Tooltips |
+| `radius/xs` | 7 | Checkboxes, Kbd, tags in rails, skeleton lines, Tooltips |
 | `radius/tag` | 999 (`radius/full`) | Tags |
-| `radius/sm` | 7 | Nav items, menu rows, segmented tracks; the editor's Compact fields and 30 icon buttons |
-| `radius/chip` | 7 (`radius/sm`) | Chips and option tiles |
-| `radius/md` | 7 | Wells, thumbnails and tiles inside a card, alerts, Toasts, the selection toolbar |
+| `radius/sm` | 7 | Swatches, logos and small tiles; in the editor, its Compact fields and its layer and form rows |
+| `radius/chip` | 7 (`radius/sm`) | The Progress segments |
+| `radius/md` | 7 | Wells, thumbnails and tiles inside a card; the editor's selection toolbar |
 | `radius/tile` | 7 (`radius/md`) | Icon tiles inside option tiles and rows |
-| `radius/lg` | 9 | Frames inset inside a card (a result stage, a skeleton body), segmented tracks; in the editor, cards, panels and pop-ups through `radius/card` |
-| `radius/xl` | 12 | Touch rows inside a 16 phone group, the chat bubble |
+| `radius/lg` | 9 | Alerts, option tiles, and frames inset inside a card; in the editor, menu rows, and cards, panels and pop-ups through `radius/card` |
+| `radius/xl` | 12 | The preview inside a card (the card's 20 less its 8 of padding), Touch rows; in the editor, menus through `radius/menu` |
 | `radius/composer` | 12 | The Generate and New template composers |
 | `radius/glass` | 20 | Floating glass bars: the Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
-| `radius/shell` | 0 | The shell, which runs flush to the window |
-| `radius/control` | 9 (7 in the editor) | Fields you type into or choose from (Input, Text area, Select, Search field, the outlined Stepper, the Upload field box, the Caption box), and Buttons and Icon buttons at 28 and up (D38) |
-| `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups and graphic wells (D38) |
+| `radius/shell` | 28 | The panel that holds the page, from 1024 up (D54) |
+| `radius/control` | 10 (7 in the editor) | Buttons at every size, nav rows, the account dropdown, menu rows and Toasts (J74). Every field with a name above it: Input, Text area and the Caption box (D65), and Select and the Upload field (J86). The tile or photo in an Upload field is at `radius/xs` |
+| `radius/pill` | 999 (7 in the editor) | Search, the Selects in a filter row, chips, segments and the outlined Stepper. Icon buttons too, which makes them circles. A segmented track is this plus its `space/2` of padding (J74) |
+| `radius/area` | 20 (7 in the editor) | Nothing. Text areas and upload boxes were to take it (J74), and both take `radius/control` instead (D65, J86) |
+| `radius/menu` | 16 (12 in the editor) | Menus, open Selects and the Add a detail popover, `space/6` around rows at `radius/control` (J74) |
+| `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups, graphic wells and the chat bubble (D38) |
 
-`radius/control` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields stay at 7 and its panels and pop-ups at 9. The dialogs it opens sit above it and round like every dialog, 20 with controls at 9 (J51). In code the editor's root carries `data-context="editor"`. Icon buttons at 24 keep `radius/xs`, because 9 on a 24 button reads as a circle.
+`radius/control`, `radius/pill`, `radius/area`, `radius/menu` and `radius/card` live in the Context collection. The app uses its App values; the template editor (`/template-builder/:id`) sets Editor, so its fields, buttons and chips stay at 7, its menus at 12 around rows at 9, and its panels and pop-ups at 9. The dialogs it opens sit above it and round like every other dialog (J51). In code the editor's root carries `data-context="editor"`. A menu or a pop-up leaves that root for the page body, so it carries the attribute itself (`useUiContextAttr`), and a Modal sets the context back to the app. `/dev/ui` draws the two side by side under Shapes.
 
 ## 5. Borders and elevation
 
 **Meaning.** Surfaces are flat and separated by hairlines. Only things that float cast a shadow.
 
 - Hairlines are `stroke/hairline` (1): `border/raised` around cards, thumbnails and panels, `border/subtle` for dividers, `border/strong` around Secondary buttons and chips.
-- Focus is a `focus/ring` of `stroke/focus` (2), `focus/offset` (2) outside the control, on every interactive element. Fields show a 1px `focus/ring` edge inside instead, since they have no border at rest.
+- Focus is a `focus/ring` of `stroke/focus` (2), `focus/offset` (2) outside the control, on every interactive element, so it reaches 4 out (J84). A scroller, or a row that clips, keeps 4 of room inside its edge for it, and a row that scrolls sideways brings in the control the keyboard lands on (`revealFocused`). Fields show a 1px `focus/ring` edge inside instead, since they have no border at rest.
 - Effect styles, and nothing else casts a shadow:
 
 | Style | Layers | Use |
@@ -201,11 +211,11 @@ The Sidebar, Tooltips, tiles and the New template composer cast no shadow.
 
 ## 6. Layout
 
-- **Shell.** The Sidebar is `layout/sidebar-width` (240) expanded and 68 collapsed, on `surface/shell` with a `border/subtle` hairline on its right, flush to the window. Main sits on `surface/shell` too and scrolls as one page; the Sidebar stays. Below 1024 the Phone header replaces it, its menu opening the Sidebar's nav as a drawer (section 12, D46).
-- **Main column.** 1120 wide at 1440 (1200 minus the `space/40` sides). Grids: four template cards (268) across at 1440, three under 1280; Brand Studio tiles three across (352); asset grids five across; Stat cards four across.
-- **Page header.** Breadcrumb (one level up only), the title in Title/Page, a meta line in Body/S on `text/secondary`, and up to two actions on the right with the Primary last.
+- **Shell** (D54). From 1024 up the window is one gray canvas, `surface/page`. The Sidebar sits straight on it, `layout/sidebar-width` (252) open and `layout/sidebar-width-collapsed` (72) closed. The page is one panel on `surface/shell` at `radius/shell`, `layout/shell-inset` (8) from the window's top, right and foot, with a `border/strong` edge drawn over its content so it takes no room. The page scrolls inside the panel; the Sidebar and the top bar stay. Below 1024 the Phone header replaces both, its menu opening the Sidebar's parts as a drawer (section 12, D46).
+- **Top bar.** `layout/top-bar` (56) tall, along the top of the panel on every page, its loading, empty and error states included (J81). Expand while the Sidebar is closed, the page's parent as a link (one level up only), its name in Body/L, a Badge, then the Save status, the page's buttons with the Primary last, and the theme switch (D58, D59).
+- **Page.** 1052 wide at 1440 with the Sidebar open, 1232 with it closed. Grids with the Sidebar open: four template cards across at 1440, three at 1280 and two at 1024 (closed, four at 1280 and three at 1024); Brand Studio tiles three across; asset grids five across at 1440; Stat cards four across.
 - **Template page (member).** Live preview on `surface/stage` filling the width, the Fill panel 380 on the right, `space/24` apart.
-- **Editor.** No Sidebar. A 48 top bar, a 264 left panel (Add, Layers, Form), the stage on `surface/stage`, a 300 inspector. Pop-ups open 256 wide beside the rail.
+- **Editor.** It fills the window, with no Sidebar, panel or page's top bar (D64). A 48 top bar of its own, a 264 left panel (Add, Layers, Form), the stage on `surface/stage`, a 300 inspector. Pop-ups open 256 wide beside the rail.
 - **Public link page** (`/l/:token`). No shell and no Main column: it is centred, `space/48` in at the sides up to a 1248 wide window, then half the window plus 528 wide, up to 1520, with `space/32` over and under it. Its columns share it as 652 to 556, `space/40` apart (D53). Tablets are `space/32` in and phones `space/16`.
 - **Focused flows** (the public link page editor): a 48 top bar with Close, the breadcrumb and the one Primary; a 480 settings column; a live Device preview (Phone 388, Desktop 880).
 - **Settings.** A 216 Settings nav beside 760 cards; Sharing's table card is 1000.
@@ -221,7 +231,7 @@ Three densities, never mixed in one surface (D28, J29).
 | Compact | `size/control-compact` 30 (segments 26) | Compact/Field label, `space/8` above | The editor's Inspector, Layers panel, Form panel and Pop-ups only |
 | Touch | `size/touch` 44, `space/control-y-touch` 14 around the content line, values in Touch/Value (16) | Label/M, `space/8` above | Phones and tablets below 1024 (section 12) |
 
-Other sizes: `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips, header icon buttons, menu rows), Button L on phones hugs to 44 like the Touch fields (J55), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
+Other sizes: `size/control-bar` 36, 44 on touch (every control in a filter row, through `.sp-bar`, J75), `size/control-md` 32 (nav rows, menu rows, icon buttons), `size/control-sm` 28 (Small buttons in rows, cards and Toasts, chips outside a filter row, the editor's menu rows), Button L on phones hugs to 44 like the Touch fields (J55), `size/control-xs` 24 (icon buttons in rail and pop-up headers, tags), `size/control-lg` 40 (sign in and onboarding only). Icons are `size/icon-md` 18 in default controls and navigation, `size/icon-sm` 16 in compact controls, menus, chips and rows.
 
 ## 8. Motion
 
@@ -240,7 +250,7 @@ Solar, Linear style: a 24 grid drawn at 1.5, which renders about 1.1 at 16 and 1
 ## 10. Logo
 
 - The lockup is the mark beside the wordmark. The mark reads `logo/mark` (Slime, both themes) and the wordmark `logo/ink` (near-black in Light, off-white in Dark).
-- Heights: 18 in the Sidebar, 24 on sign in. The mark alone sits in the collapsed Sidebar, Generate's byline and the public link page's footer (D8).
+- The lockup is 122 wide in the Sidebar and 24 tall on sign in. The mark alone sits in the closed Sidebar (20) and Generate's byline (D8). The public link page's footer shows the whole lockup, 17 tall, after "Made using".
 - On a Slime or Mint ground the mark takes `logo/ink`. On a photo the lockup sits on a plate (`plate/dark` or `plate/light`). The workspace tile is the mark on `plate/dark`.
 - Keep clear space of half the mark's height. Never recolor, stretch or outline it. The lockup's accessible name is SocialPaint.
 - The favicon is the Slime mark at 20 on a 32 black tile (`plate/dark`, 8 corners), with no grain (D17).
@@ -252,7 +262,7 @@ WCAG 2.2 AA on every screen in both themes. Every interactive element has a visi
 
 ## 12. Phones and tablets
 
-The member side (Home, fill, public links, Generate) and the editor's quick edits are designed for phones (D37). Their components and patterns are on the library's Mobile page.
+The member side (Library, fill, public links, Generate) and the editor's quick edits are designed for phones (D37). Their components and patterns are on the library's Mobile page.
 
 - **Breakpoints.** Under 768 the phone layouts, drawn at 390 and working down to 360. From 768 to 1023 the same shell and patterns with grids three across (J33). From 1024 the desktop.
 - **Shell.** The Phone header (56) sits under the top safe area and ends in the menu button, which drops the Sidebar's nav (the workspace switcher, every destination, the account row) down as a drawer over `surface/scrim` (D46; there is no Tab bar). Screens opened from another show Back. Focused flows (fill, public links, quick edit) put their commit action in the Action bar, and the page pads its bottom by it, so nothing sits under it.
@@ -290,4 +300,4 @@ Brand colors mark data and nothing else in the chrome (section 1). The library's
 - **Delta pill.** Change against the previous period with its arrow and sign, so color is never the only signal: Up on `wash/green` with `deep/green`, Down on `feedback/error-surface` with `feedback/error-text`, Flat on `surface/sunken`. Where less is better, pass the opposite tone.
 - **Bar.** (No screen draws one since L10: the Ranked list card shows its counts alone.) A share in a ranked list or a coverage count, in `accent/green`, ink or `feedback/warning` on `surface/soft`. A running job uses the Progress bar.
 - **Numbers** are numerals with their unit and period (42 opens, Last 30 days).
-- **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Home; with a filter on, the cards read zero.
+- **Filters** change every card at once and live in the URL. With nothing recorded and no filter on, the page shows No usage yet with Open Library; with a filter on, the cards read zero.

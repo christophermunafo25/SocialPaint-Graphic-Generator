@@ -1,17 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useNarrowViewport } from "@/lib/viewport";
 import { routeToUrl, screenFor, useRouter, type Route } from "../router";
 import { NavDrawer, Sidebar } from "./Sidebar";
 import { ChromeProvider } from "./layout/ChromeContext";
 import { PhoneHeader } from "./mobile/PhoneHeader";
-import { PhoneChromeProvider, phoneChromeFor, usePhoneHeaderOverride } from "./mobile/phoneChrome";
+import {
+  BarNameProvider,
+  PhoneChromeProvider,
+  barNameFor,
+  phoneChromeFor,
+  usePhoneHeaderOverride,
+} from "./mobile/phoneChrome";
 
-/** The app frame (App shell 24:1943, Layout=Sidebar; Phone shell 2127:3301).
- * At 1024 and wider: the Sidebar and Main on surface/shell, a border/subtle
- * hairline between them, the window the frame, the Sidebar flush against
- * it (--layout-shell-inset) and only Main's content scrolling
- * (layout/Page.tsx). Below 1024 the Phone header sits under the top safe
+/** The app frame (D54; Phone shell 2127:3301). At 1024 and wider the window
+ * is one gray canvas, surface/page: the Sidebar straight on it, and the page
+ * in one panel, its top bar over the content that scrolls (layout/Page.tsx).
+ * Below 1024 the Phone header sits under the top safe
  * area and the document scrolls; its menu button drops the Sidebar's nav
  * down as a drawer over a scrim (CJ took the Tab bar out on 2026-12-15).
  * Screens opened from another (a template, a chat, a Settings section)
@@ -37,7 +42,9 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const { route, navigate } = useRouter();
   const { role } = useAuth();
   const override = usePhoneHeaderOverride();
-  const spec = narrow ? phoneChromeFor(route, screenFor(route, role)) : null;
+  const screen = screenFor(route, role);
+  const spec = narrow ? phoneChromeFor(route, screen) : null;
+  const barName = useMemo(() => barNameFor(route, screen), [route, screen]);
   const back = override?.onBack ?? (spec?.back ? () => navigate(spec.back!) : undefined);
   // A page that asks before it is left (Quick edit with unpublished
   // changes) holds the header to its own Back while that guard is up.
@@ -85,7 +92,9 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
           }
         />
       )}
-      <main className="sp-main">{children}</main>
+      <main className="sp-main">
+        <BarNameProvider value={barName}>{children}</BarNameProvider>
+      </main>
     </div>
   );
 }

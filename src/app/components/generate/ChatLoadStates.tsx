@@ -25,18 +25,26 @@ interface ChatPageActions {
  * A saved chat while it opens (PROMPT §9.8): the record, then the
  * templates its library drafts fill, load before the thread can show. The
  * thread states' own layout stands in, so nothing moves when the chat
- * lands: the header (the breadcrumb is "Generate" until the title is
- * known; History and New chat already work), then a sketch of an exchange
+ * lands: the header (a bar for the title until it is known; History and New
+ * chat already work), then a sketch of an exchange
  * in the thread (the member's bubble, the mark, a status line and the
  * Result card's Loading state, all Skeletons), and the dock with its
  * composer inert. The sketch is decoration; the thread
- * announces itself once as busy.
+ * announces itself once as busy. A template chat brings its own header.
  */
-export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
+export function ChatLoading({
+  onNewChat,
+  onHistory,
+  header,
+}: ChatPageActions & { header?: React.ReactNode }) {
   return (
     <Page
       layout={{ className: "sp-chat-page", state: "thread" }}
-      header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
+      header={
+        header ?? (
+          <GenerateHeader title={null} loading onNewChat={onNewChat} onHistory={onHistory} />
+        )
+      }
     >
       <div className="sp-chat-split">
         <div className="sp-chat-split__chat">
@@ -86,13 +94,17 @@ export function ChatLoading({ onNewChat, onHistory }: ChatPageActions) {
  * that names no chat of the member's in this workspace (deleted, another
  * member's, another workspace's, or not a chat id at all). The header
  * keeps History and New chat, and a focus request meant for the chat's
- * composer is dropped, so it never lands on a later page instead.
+ * composer is dropped, so it never lands on a later page instead. A
+ * template chat brings its own header, as it does while it loads.
  */
 export function ChatUnavailable({
   onNewChat,
   onHistory,
+  header,
   ...failure
-}: ChatPageActions & ({ reason: "error"; onRetry(): void } | { reason: "missing" })) {
+}: ChatPageActions & { header?: React.ReactNode } & (
+    { reason: "error"; onRetry(): void } | { reason: "missing" }
+  )) {
   useFullViewport(true);
   useEffect(() => {
     takeComposerFocus();
@@ -101,7 +113,7 @@ export function ChatUnavailable({
     <Page
       kind="self"
       layout={{ className: "sp-chat-page", state: "thread" }}
-      header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
+      header={header ?? <GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
     >
       <div className="sp-chat-unavailable">
         {failure.reason === "error" ? (

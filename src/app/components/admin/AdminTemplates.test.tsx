@@ -1,10 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthState } from "@/lib/auth/AuthContext";
 import { SIZE_CATALOG } from "@/lib/templates/platforms";
 import type { Company, TemplateSchema } from "@/lib/types";
+import { trackInputModality } from "../primitives/inputModality";
 import { AdminTemplates } from "./AdminTemplates";
 
 vi.mock("../TemplateThumbnail", () => ({
@@ -63,6 +64,8 @@ beforeEach(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
+afterEach(() => vi.restoreAllMocks());
+
 function renderList() {
   render(
     <AuthContext.Provider
@@ -83,7 +86,7 @@ describe("Create templates' library (Studio 01)", () => {
   it("has no New template below the editor's minimum width", async () => {
     wide = false;
     renderList();
-    await screen.findByText(/6 templates|templates/);
+    await screen.findByText(/^\d+ templates?$/);
     expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
   });
 
@@ -96,7 +99,8 @@ describe("Create templates' library (Studio 01)", () => {
       tpl("d4", { status: "draft", updatedAt: "2026-11-01T09:00:00.000Z" }),
     ]);
     renderList();
-    expect(await screen.findByText("5 templates · 1 published")).toBeTruthy();
+    expect(await screen.findByText("5 templates")).toBeTruthy();
+    expect(screen.getByText("1 published")).toBeTruthy();
     const progress = screen.getByRole("region", { name: /In progress/ });
     const names = within(progress)
       .getAllByRole("button")
@@ -130,7 +134,7 @@ describe("Create templates' library (Studio 01)", () => {
   it("hides In progress when nothing is a draft", async () => {
     stores.templates.listAll.mockResolvedValue([tpl("a")]);
     renderList();
-    await screen.findByText("1 template · 1 published");
+    await screen.findByText("1 template");
     expect(screen.queryByRole("region", { name: /In progress/ })).toBeNull();
   });
 
@@ -140,6 +144,21 @@ describe("Create templates' library (Studio 01)", () => {
     await screen.findByRole("button", { name: "c" });
     expect(screen.queryByRole("group", { name: "Filter by use case" })).toBeNull();
     expect(screen.queryByRole("button", { name: /^All / })).toBeNull();
+  });
+
+  it("brings in the filter the keyboard lands on, and none for a press", async () => {
+    trackInputModality();
+    stores.templates.listAll.mockResolvedValue([tpl("a")]);
+    renderList();
+    const status = await screen.findByRole("button", { name: /^Filter by status/ });
+    const seen: Element[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      seen.push(this);
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Search templates" }));
+    expect(seen).toEqual([]);
+    while (document.activeElement !== status) await userEvent.tab();
+    expect(seen[seen.length - 1]).toBe(status);
   });
 
   it("opens a template's hub from its card, with its meta line and exports", async () => {

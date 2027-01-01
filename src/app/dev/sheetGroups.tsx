@@ -71,6 +71,7 @@ import {
   Select,
   SendButton,
   SettingsCard,
+  Skeleton,
   SettingsRailItem,
   Stat,
   Stepper,
@@ -89,9 +90,11 @@ import {
   OptionRadioGroup,
   OptionCheckboxGroup,
   PageHeader,
+  SaveStatus,
   type ButtonKind,
   type ButtonSize,
 } from "@/app/components/primitives";
+import { UiContextProvider } from "@/app/components/primitives/UiContext";
 
 export interface SheetGroup {
   title: string;
@@ -108,6 +111,10 @@ export const SHEET_GROUPS: SheetGroup[] = [
   {
     title: "Focus",
     render: () => <FocusGroup />,
+  },
+  {
+    title: "Shapes",
+    render: () => <ShapesGroup />,
   },
   {
     title: "Buttons",
@@ -254,6 +261,117 @@ function OnboardingGroup() {
             brand: { colors: ["#0F4C5C", "#2EC4B6", "#FFBF69", "#F7F4EC"], font: "Manrope" },
           }}
         />
+      </div>
+    </>
+  );
+}
+
+/** Corners by context (J74): the same parts with the app's values and, under
+ * data-context="editor", with the template editor's. Under them a filter
+ * row, where every control has one height (J75) and a Select is a pill (J74),
+ * and the skeletons a filter, a field and a line of text wait behind. */
+function ShapesGroup() {
+  const [query, setQuery] = React.useState("");
+  const [look, setLook] = React.useState("moss");
+  const [platform, setPlatform] = React.useState("instagram");
+  const [count, setCount] = React.useState(2);
+  const platforms = [
+    { id: "instagram", label: "Instagram" },
+    { id: "linkedin", label: "LinkedIn" },
+  ];
+  return (
+    <>
+      <div className="dev-ui-sheet__panel">
+        {(["app", "editor"] as const).map((context) => (
+          <UiContextProvider key={context} value={context}>
+            <div
+              className="dev-ui-w-288 dev-ui-sheet__stack"
+              data-context={context === "editor" ? "editor" : undefined}
+            >
+              <span className="t-label-m">{context === "editor" ? "Editor" : "App"}</span>
+              <div className="dev-ui-sheet__line">
+                <Button>Button</Button>
+                <Button kind="neutral" size="sm">
+                  Button
+                </Button>
+                <IconButton icon={PlusIcon} label="Add" />
+                <IconButton variant="ghost" size="sm" icon={MoreIcon} label="More actions" />
+              </div>
+              <Input aria-label="Headline" placeholder="Creative Director" />
+              <Select ariaLabel="Variation" value={look} options={LOOKS} onSelect={setLook} />
+              <Search
+                label="Search templates"
+                placeholder="Search templates"
+                value={query}
+                onChange={setQuery}
+              />
+              <Stepper
+                label="Variations"
+                kind="outlined"
+                value={count}
+                min={1}
+                max={3}
+                onChange={setCount}
+              />
+              <TextArea
+                aria-label="Description"
+                placeholder="What the role is and who it is for."
+              />
+              <Upload placeholder="Add a photo" />
+              <SegmentedControl
+                aria-label="Platform"
+                options={platforms}
+                selectedId={platform}
+                onSelect={setPlatform}
+              />
+              <div className="dev-ui-sheet__line">
+                <Chip>Logos</Chip>
+                <PlatformChip platform="instagram">Instagram</PlatformChip>
+              </div>
+              <NavItem icon={GenerateIcon} selected>
+                Generate
+              </NavItem>
+              <MenuPanel>
+                <MenuLabelStatic>Template</MenuLabelStatic>
+                <MenuItemStatic icon={PenIcon} data-demo-state="hover">
+                  Rename
+                </MenuItemStatic>
+                <MenuItemStatic icon={TrashIcon}>Delete</MenuItemStatic>
+              </MenuPanel>
+              <Toast message="Link copied" />
+            </div>
+          </UiContextProvider>
+        ))}
+      </div>
+      <div className="sp-bar dev-ui-sheet__line">
+        <PlatformChip platform="instagram" selected>
+          Instagram
+        </PlatformChip>
+        <Chip>Drafts</Chip>
+        <Select hug ariaLabel="Variation" value={look} options={LOOKS} onSelect={setLook} />
+        <SegmentedControl
+          aria-label="Platform"
+          options={platforms}
+          selectedId={platform}
+          onSelect={setPlatform}
+        />
+        <Button kind="neutral">Export CSV</Button>
+        <SearchField
+          open
+          size="md"
+          onOpenChange={() => {}}
+          value={query}
+          onChange={setQuery}
+          onClear={() => setQuery("")}
+          label="Search templates"
+          placeholder="Search templates"
+          focusOnOpen={false}
+        />
+      </div>
+      <div className="dev-ui-sheet__line">
+        <Skeleton width={96} height={36} radius="pill" />
+        <Skeleton width={200} height={40} radius="control" />
+        <Skeleton width={200} />
       </div>
     </>
   );
@@ -672,7 +790,7 @@ function ChipsGroup() {
 }
 
 const NAV = [
-  { id: "templates", label: "Home", icon: BrandTemplatesIcon },
+  { id: "templates", label: "Library", icon: BrandTemplatesIcon },
   { id: "generate", label: "Generate", icon: GenerateIcon },
   { id: "insights", label: "Insights", icon: InsightsIcon },
 ];
@@ -689,18 +807,24 @@ function NavigationGroup() {
   return (
     <>
       <div className="dev-ui-sheet__panel">
-        <div className="dev-ui-w-285 dev-ui-sheet__stack">
-          {NAV.map((n) => (
-            <NavItem
-              key={n.id}
-              icon={n.icon}
-              selected={page === n.id}
-              onClick={() => setPage(n.id)}
-            >
-              {n.label}
-            </NavItem>
-          ))}
-        </div>
+        {[true, false].map((showLabel) => (
+          <div
+            key={String(showLabel)}
+            className={showLabel ? "dev-ui-w-200 dev-ui-sheet__rows" : "dev-ui-sheet__rows"}
+          >
+            {NAV.map((n) => (
+              <NavItem
+                key={n.id}
+                icon={n.icon}
+                selected={page === n.id}
+                showLabel={showLabel}
+                onClick={() => setPage(n.id)}
+              >
+                {n.label}
+              </NavItem>
+            ))}
+          </div>
+        ))}
         <div className="dev-ui-sheet__stack">
           <Avatar initials="AS" size="lg" label="Acme Studios" />
           <Avatar initials="AS" />
@@ -757,12 +881,38 @@ function NavigationGroup() {
         />
         <Toast message="Link copied" />
       </div>
-      <div className="dev-ui-sheet__stack" style={{ width: 640 }}>
+      <div className="sp-bar dev-ui-sheet__stack" style={{ width: 640 }}>
         <PageHeader title="Insights" actions={<Button kind="neutral">Export CSV</Button>} />
         <PageHeader
+          crumbs={[{ label: "Create templates", onClick: () => {} }, { label: "Event promo" }]}
+          badge={<Badge tone="positive">Published</Badge>}
+          actions={
+            <>
+              <IconButton icon={MoreIcon} label="More actions" />
+              <Button kind="neutral">Preview as member</Button>
+              <Button kind="primary">Edit design</Button>
+            </>
+          }
+        />
+        <PageHeader
+          crumbs={[
+            { label: "Create templates", onClick: () => {} },
+            { label: "", pending: true },
+          ]}
+        />
+        <PageHeader
           crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
-          status="All changes saved"
-          actions={<Button kind="neutral">Undo</Button>}
+          status={
+            <SaveStatus
+              state="saved"
+              message="All changes saved"
+              action={
+                <Button kind="ghost" size="sm">
+                  Undo
+                </Button>
+              }
+            />
+          }
         />
         <FooterLinks />
       </div>
@@ -860,7 +1010,7 @@ function ContainersGroup() {
 }
 
 /** Every icon role (docs/design-system/icons.json): Solar Linear at 18 on
- * the 1.5 stroke, and the five local glyphs, each named by its role. */
+ * the 1.5 stroke, and the local glyphs, each named by its role. */
 function IconsGroup() {
   const roles = Object.entries(IconSet as Record<string, unknown>).filter(([name]) =>
     name.endsWith("Icon"),
@@ -877,17 +1027,17 @@ function IconsGroup() {
   );
 }
 
-/** Each logo placement at the size it ships: the lockup (sidebar, mobile
- * bar, sign-in, onboarding), the collapsed rail's mark, the mark at
- * Generate's byline (20), the public footer (16) and the link page
+/** Each logo placement at the size it ships: the lockup (the sidebar at
+ * 22.18, sign-in and onboarding at 24), the closed sidebar's mark (20), the
+ * mark at Generate's byline (20), the public footer (16) and the link page
  * preview (12), and the favicon. */
 function LogoGroup() {
   return (
     <>
       <div className="dev-ui-sheet__line">
-        <BrandLockup />
+        <BrandLockup height={22.18} />
         <BrandLockup height={24} />
-        <BrandLockupMark />
+        <BrandLockupMark size={20} />
       </div>
       <div className="dev-ui-sheet__line">
         <BrandMark width={20} />

@@ -17,6 +17,7 @@ import { seedStarterTemplates } from "@/lib/templates/starters/seed";
 import { consumeSeedNotice } from "@/lib/templates/starters/seedNotice";
 import { useRouter, type LibrarySort, type Route } from "../../router";
 import { Page } from "../layout/Page";
+import { PageFacts } from "../layout/PageFacts";
 import { usePhoneHeader } from "../mobile/phoneChrome";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { LibrarySearch } from "../templates/LibrarySearch";
@@ -38,6 +39,7 @@ import {
   SegmentedControl,
   Select,
 } from "../primitives";
+import { revealFocused } from "../primitives/revealFocused";
 
 type LibraryRoute = Extract<Route, { name: "adminTemplates" }>;
 type SortKey = "recent" | LibrarySort;
@@ -203,14 +205,6 @@ export function AdminTemplates() {
   const openHub = (t: TemplateSchema) => navigate({ name: "templateHub", templateId: t.id });
 
   const ready = templatesState.status === "ready";
-  const meta = ready
-    ? [
-        plural(templates.length, "template"),
-        templates.length ? `${templates.length - drafts.length} published` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : undefined;
 
   const moreMenu = (
     <Menu
@@ -235,21 +229,20 @@ export function AdminTemplates() {
   const header = (
     <PageHeader
       title="Create templates"
-      meta={meta}
       actions={
-        <>
-          {/* A rare action, in a menu beside the one primary, so the header
-              keeps one short button row (spacing audit finding 5, CJ,
-              2026-12-12). */}
-          {viewportOk && moreMenu}
-          {/* Building stays on the desktop: below 1024 a template opens in
-              Quick edit, and there is no New template (L13). */}
-          {viewportOk && (
+        // Building stays on the desktop: below 1024 a template opens in
+        // Quick edit, and there is no New template (L13).
+        viewportOk && (
+          <>
+            {/* A rare action, in a menu beside the one primary, so the header
+                keeps one short button row (spacing audit finding 5, CJ,
+                2026-12-12). */}
+            {moreMenu}
             <Button ref={newButton} kind="primary" icon={PlusIcon} onClick={openNewTemplate}>
               New template
             </Button>
-          )}
-        </>
+          </>
+        )
       }
     />
   );
@@ -273,6 +266,16 @@ export function AdminTemplates() {
         onConfirm={() => void restoreStarters()}
       />
 
+      {/* The counts move into the filter names in Phase 5 (J78, D63). */}
+      {templatesState.status !== "error" && (
+        <PageFacts
+          loading={!ready}
+          facts={[
+            plural(templates.length, "template"),
+            templates.length ? `${templates.length - drafts.length} published` : null,
+          ]}
+        />
+      )}
       {templatesState.status === "loading" ? (
         <div
           className="sp-tb-grid"
@@ -321,7 +324,7 @@ export function AdminTemplates() {
           )}
 
           <section className="sp-tb-section" aria-label="All templates">
-            <div className="sp-tb-filterbar">
+            <div className="sp-bar sp-tb-filterbar" onFocus={revealFocused}>
               <div className="sp-tb-filterbar__filters">
                 <LibrarySearch
                   value={query}

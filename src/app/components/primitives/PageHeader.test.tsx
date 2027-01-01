@@ -4,6 +4,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
 import { Breadcrumb, FooterLinks, PageHeader } from "./PageHeader";
+import { SaveStatus } from "./SaveStatus";
 
 describe("Breadcrumb", () => {
   it("links the earlier crumbs and makes the last one the page's heading", async () => {
@@ -49,43 +50,42 @@ describe("Breadcrumb", () => {
 
 describe("PageHeader", () => {
   it("Title kind: the title is the heading, with the actions beside it", () => {
-    render(<PageHeader title="Insights & Analytics" actions={<button>Export CSV</button>} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Insights & Analytics" })).toBeTruthy();
+    render(<PageHeader title="Insights" actions={<button>Export CSV</button>} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Insights" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Export CSV" })).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("Breadcrumb kind: the trail takes the title's place, and a status line can sit before the actions", () => {
+  it("Breadcrumb kind: the last crumb is the name, and a save status sits before the actions", () => {
     render(
       <PageHeader
         crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
-        status="All changes saved"
-        actions={<button>Undo</button>}
+        status={<SaveStatus state="saved" message="All changes saved" />}
+        actions={<button>Import</button>}
       />,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Colors" })).toBeTruthy();
-    // The save status is read out as it changes.
+    // The Save status reads its own words out as they change, once.
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("All changes saved");
-    const undo = screen.getByRole("button", { name: "Undo" });
-    // The status comes before the actions.
-    expect(status.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const action = screen.getByRole("button", { name: "Import" });
+    expect(status.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("sets the title in Title/Page, with no area icon before it", () => {
+  it("sets the name small, in Body/L, with no area icon before it (D55)", () => {
     const { container } = render(<PageHeader title="Insights" />);
     const heading = screen.getByRole("heading", { level: 1, name: "Insights" });
-    expect(heading.classList.contains("t-title-page")).toBe(true);
+    expect(heading.classList.contains("t-body-l")).toBe(true);
     expect(container.querySelector("svg")).toBeNull();
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("links one level up above the title, and the title names the page", async () => {
+  it("links one level up before the name, and both keep their full text", async () => {
     const onParent = vi.fn();
     render(
       <PageHeader
         crumbs={[
-          { label: "Home", onClick: () => {} },
+          { label: "Library", onClick: () => {} },
           { label: "Creator", onClick: onParent },
           { label: "Hiring post" },
         ]}
@@ -97,21 +97,46 @@ describe("PageHeader", () => {
     expect(onParent).toHaveBeenCalledTimes(1);
     const heading = screen.getByRole("heading", { level: 1, name: "Hiring post" });
     expect(nav.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Either can be cut short by a narrow bar.
+    expect(screen.getByRole("button", { name: "Creator" }).getAttribute("title")).toBe("Creator");
+    expect(heading.getAttribute("title")).toBe("Hiring post");
   });
 
-  it("puts a badge after the title and the meta line under it", () => {
-    const { container } = render(
-      <PageHeader
-        title="Hiring post"
-        badge={<span>Draft</span>}
-        meta="Hiring · Edited 2 days ago"
-      />,
-    );
+  it("puts a badge after the name", () => {
+    render(<PageHeader title="Hiring post" badge={<span>Draft</span>} />);
     const heading = screen.getByRole("heading", { level: 1, name: "Hiring post" });
     expect(heading.nextElementSibling?.textContent).toBe("Draft");
-    const meta = container.querySelector(".ui-page-header__meta")!;
-    expect(meta.textContent).toBe("Hiring · Edited 2 days ago");
-    expect(meta.classList.contains("t-body-s")).toBe(true);
+  });
+
+  it("holds a name's place while it loads, with no word to swap (J81)", () => {
+    render(
+      <PageHeader
+        crumbs={[
+          { label: "Library", onClick: () => {} },
+          { label: "Template", pending: true },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Library" })).toBeTruthy();
+    expect(screen.queryByText("Template")).toBeNull();
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
+  it("keeps a parent's link, and its name for a screen reader, while its words load", async () => {
+    const onClick = vi.fn();
+    render(
+      <PageHeader
+        crumbs={[
+          { label: "Template", href: "/templates/t1", pending: true, onClick },
+          { label: "Bulk fill" },
+        ]}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Template" });
+    expect(link.textContent).toBe("");
+    await userEvent.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Bulk fill" })).toBeTruthy();
   });
 
   it("leaves the heading to the page when the title is not it", () => {
@@ -147,6 +172,32 @@ describe("FooterLinks", () => {
     for (const link of [terms, privacy]) {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    }
+  });
+
+  it("are Body/S in the panel, and small where a page asks or below 1024", () => {
+    const look = (ui: React.ReactElement) => {
+      const { container, unmount } = render(ui);
+      const row = container.querySelector(".ui-footer-links")!;
+      const type = [...row.querySelectorAll("a")].map((a) => a.className.match(/\bt-[\w-]+/)?.[0]);
+      const small = row.hasAttribute("data-small");
+      unmount();
+      return { small, type };
+    };
+    const small = { small: true, type: ["t-caption-m", "t-caption-m"] };
+    expect(look(<FooterLinks />)).toEqual({ small: false, type: ["t-body-s", "t-body-s"] });
+    expect(look(<FooterLinks small />)).toEqual(small);
+    const wide = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("max-width: 1023.98px"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      expect(look(<FooterLinks />)).toEqual(small);
+    } finally {
+      window.matchMedia = wide;
     }
   });
 });

@@ -25,11 +25,10 @@ function saveStatus({ saving, saveFailed, savedAt, pending }: BrandDraft): {
 }
 
 /** A detail page's header (every Brand Studio detail frame, 13:10088): the
- * breadcrumb "Brand Studio" / the page, whose last crumb is the page's
- * heading, then the Save status (34:375) with its Ghost Small action: Undo,
- * disabled while a save is in flight or with nothing to take back, or
- * Retry once a save failed. "Brand Studio" stays a real link. ⌘Z still
- * works, unhinted. */
+ * page's name under "Brand Studio", then the Save status (34:375) with its
+ * Ghost Small action: Undo, disabled while a save is in flight or with
+ * nothing to take back, or Retry once a save failed. "Brand Studio" stays a
+ * real link. ⌘Z still works, unhinted. */
 export function BrandDetailHeader({ title, brand }: { title: string; brand: BrandDraft }) {
   const { navigate } = useRouter();
   const { canUndo, undo, flush } = brand;
@@ -44,7 +43,7 @@ export function BrandDetailHeader({ title, brand }: { title: string; brand: Bran
         },
         { label: title },
       ]}
-      actions={
+      status={
         <SaveStatus
           state={status.state}
           message={status.message}

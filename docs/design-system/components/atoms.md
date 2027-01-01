@@ -48,7 +48,7 @@ The SocialPaint lockup: the mark and the wordmark.
 
 **Use**
 
-- Sidebar header, sign in, public pages.
+- Sidebar header (122 wide), sign in (24 tall), public pages (17 tall).
 
 **Avoid**
 
@@ -72,7 +72,7 @@ The SocialPaint mark alone.
 
 **Use**
 
-- Collapsed Sidebar, favicon (Slime mark on a black square).
+- The closed Sidebar (20), favicon (Slime mark on a black square).
 
 **Avoid**
 
@@ -483,7 +483,7 @@ A person, shown as a photo or initials.
 
 **Use**
 
-- 30 in the account row, 36 in member rows, 24 in dense lists, 64 for your photo in Settings, Account.
+- 36 in the Sidebar's profile row and in member rows, 30 in onboarding's preview of a workspace, 24 in dense lists, 64 for your photo in Settings, Account.
 
 **Avoid**
 
@@ -491,7 +491,7 @@ A person, shown as a photo or initials.
 
 **Properties.** Size 24 | 30 | 36 | 64. Initials (text). Photo (optional).
 
-**States and look.** Initials Label/XS at 24 and 30, Label/M at 36, Title/Section at 64, on surface/sunken; a photo fills the circle inside the edge and replaces them. The initials show while the photo loads and if it fails.
+**States and look.** Initials Label/XS caps, and Title/Section at 64, on surface/sunken; a photo fills the circle inside the edge and replaces them. The initials show while the photo loads and if it fails. In the Sidebar the circle is surface/field with a border/strong edge.
 
 **Accessibility.** Decorative (aria-hidden) unless it carries meaning, then it has alt text or an aria-label.
 

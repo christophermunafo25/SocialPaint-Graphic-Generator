@@ -10,11 +10,16 @@
  * One set of listeners for the whole app, installed on first use. */
 let installed = false;
 
+/** The keys that take the focus somewhere, across the page or in a group. */
+const MOVES = new Set(["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"]);
+let moving = false;
+
 export function trackInputModality(): void {
   if (installed || typeof window === "undefined") return;
   installed = true;
   const root = document.documentElement;
-  const set = (mode: "keyboard" | "pointer") => {
+  const set = (mode: "keyboard" | "pointer", moves = false) => {
+    moving = moves;
     if (root.dataset.input !== mode) root.dataset.input = mode;
   };
   let x = Number.NaN;
@@ -24,10 +29,12 @@ export function trackInputModality(): void {
     (e) => {
       // A modifier held on its own is not a move through the page.
       if (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta") return;
-      set("keyboard");
+      set("keyboard", MOVES.has(e.key));
     },
     true,
   );
+  // Coming back to the window fires focus again on what already had it.
+  window.addEventListener("blur", () => (moving = false));
   window.addEventListener("pointerdown", () => set("pointer"), true);
   window.addEventListener(
     "pointermove",
@@ -49,4 +56,11 @@ export function inputModality(): "keyboard" | "pointer" | undefined {
   if (typeof document === "undefined") return undefined;
   const mode = document.documentElement.dataset.input;
   return mode === "keyboard" || mode === "pointer" ? mode : undefined;
+}
+
+/** Whether the member's last key is what moved the focus: Tab, or an arrow in
+ * a group. A press never is, and neither is a menu or a dialog that closes
+ * and hands the focus back to the button that opened it. */
+export function movedByKey(): boolean {
+  return moving;
 }

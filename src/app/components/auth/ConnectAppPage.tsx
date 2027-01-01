@@ -76,7 +76,7 @@ export function ConnectAppPage({ authorizationId }: { authorizationId: string })
   };
   const goBack = async () => leaveFor(await stores.connectedApps.decline(authorizationId));
   const openSocialPaint = async () => {
-    // Home either way: a request nobody answers runs out by itself. One that
+    // The Library either way: a request nobody answers runs out by itself. One that
     // names no company of theirs was never tied to them, so it isn't theirs to
     // decline.
     if (asked) await stores.connectedApps.decline(authorizationId).catch(captureError);

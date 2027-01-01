@@ -5,7 +5,7 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
-import { useRouter } from "../router";
+import { routeToUrl, useRouter } from "../router";
 import { ErrorState } from "./ErrorState";
 import { TemplateFill } from "./TemplateFill";
 import { TemplateLinksDialog } from "./admin/TemplateLinksDialog";
@@ -59,6 +59,12 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
       ) : undefined,
   });
 
+  const library = {
+    label: "Library",
+    href: routeToUrl({ name: "portal" }),
+    onClick: () => navigate({ name: "portal" }),
+  };
+
   if (templateState.status === "loading") {
     // The fill page's shape (header, stage, panel), so nothing jumps when
     // the template lands.
@@ -67,16 +73,7 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
         layout={{ className: "sp-fill-page" }}
         kind="self"
         footer={false}
-        header={
-          <div className="ui-page-header" aria-hidden>
-            <div className="ui-page-header__crumb">
-              <Skeleton width={112} height={14} />
-            </div>
-            <div className="ui-page-header__row">
-              <Skeleton width={220} height={24} />
-            </div>
-          </div>
-        }
+        header={<PageHeader crumbs={[library, { label: "Template", pending: true }]} />}
       >
         <div
           className="sp-fill"
@@ -137,10 +134,7 @@ export function TemplateUsePage({ templateId }: { templateId: string }) {
   // template chat from here.
   const header = narrow ? undefined : (
     <PageHeader
-      crumbs={[
-        { label: "Home", onClick: () => navigate({ name: "portal" }) },
-        { label: template.name },
-      ]}
+      crumbs={[library, { label: template.name }]}
       actions={
         (canBulkFill || canShare) && (
           <>

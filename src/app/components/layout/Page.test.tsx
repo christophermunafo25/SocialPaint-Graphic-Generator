@@ -16,7 +16,7 @@ const scroller = (container: HTMLElement) =>
   container.querySelector<HTMLElement>("[data-frame-scroll]")!;
 
 describe("Page", () => {
-  it("scrolls the header row, the content and the footer links as one page", () => {
+  it("holds the header in the top bar, over the content and the footer links that scroll", () => {
     const { container } = render(
       <Page header={<h1>Insights</h1>}>
         <p>Body</p>
@@ -24,13 +24,15 @@ describe("Page", () => {
     );
     const frame = container.querySelector(".sp-frame")!;
     expect(frame.getAttribute("data-kind")).toBe("scroll");
-    expect(frame.hasAttribute("data-head")).toBe(true);
     expect(frame.querySelector(".sp-frame__head h1")?.textContent).toBe("Insights");
     expect(content(container).classList.contains("sp-page")).toBe(true);
     expect(content(container).textContent).toBe("Body");
-    expect(scroller(container)).toBe(frame);
-    expect(frame.querySelector(".sp-frame__foot")).not.toBeNull();
-    expect(frame.querySelector(".sp-frame__fade")).toBeNull();
+    const scroll = scroller(container);
+    expect(scroll.className).toBe("sp-frame__scroll");
+    expect(scroll.parentElement).toBe(frame);
+    expect(scroll.contains(content(container))).toBe(true);
+    expect(scroll.querySelector(".sp-frame__foot")).not.toBeNull();
+    expect(scroll.querySelector(".sp-frame__head")).toBeNull();
   });
 
   it("keeps the page's own class, state and narrow gutters on the content", () => {
@@ -42,10 +44,9 @@ describe("Page", () => {
     const el = content(container);
     expect(el.className).toBe("sp-page sp-page--bleed sp-chat-page");
     expect(el.getAttribute("data-state")).toBe("start");
-    expect(container.querySelector(".sp-frame")?.hasAttribute("data-head")).toBe(false);
   });
 
-  it("keeps the header row on a page that scrolls itself", () => {
+  it("keeps the top bar on a page that scrolls itself", () => {
     const { container } = render(
       <Page kind="self" header={<h1>Generate</h1>}>
         <p>Thread</p>
@@ -55,14 +56,14 @@ describe("Page", () => {
     expect(container.querySelector(".sp-frame__head")).not.toBeNull();
   });
 
-  it("gives a bare page no header row", () => {
+  it("gives a bare page no footer links, and outside the shell no bar", () => {
     const { container } = render(
-      <Page kind="bare" header={<h1>Ignored</h1>}>
+      <Page kind="bare">
         <p>Editor</p>
       </Page>,
     );
+    expect(container.querySelector(".sp-frame__foot")).toBeNull();
     expect(container.querySelector(".sp-frame__head")).toBeNull();
-    expect(container.querySelector(".sp-frame")?.hasAttribute("data-head")).toBe(false);
   });
 
   it("returns to the top for a new path, and keeps the scroll for a filter", () => {

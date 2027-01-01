@@ -18,10 +18,10 @@ export interface IconButtonProps extends Omit<
 > {
   /** The accessible name. Icon-only controls have no visible label. */
   label: string;
-  /** Filled is a circle on action/neutral with an edge. Outline is the same
-   * fill and edge on a rounded square, with the glyph on text/secondary at
-   * rest (the shell's collapse and settings). Ghost has no fill until it is
-   * hovered, and the control radius. */
+  /** Every variant is a circle (J74), and a square at 7 in the template
+   * editor. Filled is action/neutral with an edge. Outline is the same fill
+   * and edge, with the glyph on text/secondary at rest (the shell's collapse
+   * and settings). Ghost has no fill until it is hovered. */
   variant?: "filled" | "outline" | "ghost";
   /** Medium 32 beside default controls (an 18 glyph), Small 28 in page and
    * card headers, Compact 30 at the end of rail rows, XS 24 in rail and
@@ -49,7 +49,7 @@ export interface IconButtonProps extends Omit<
 const isThemed = (icon: IconComponent | ThemedIcon): icon is ThemedIcon =>
   typeof icon === "object" && icon !== null && "light" in icon && "dark" in icon;
 
-/** Icon button (Figma 6:403): 32, 30, 28 or 24 square, the glyph on
+/** Icon button (Figma 6:403): 32, 30, 28 or 24 across, the glyph on
  * icon/default at rest and icon/active on hover, press and focus. One
  * component covers the plain icon button, a row's menu trigger, the theme
  * toggle, a stepper's buttons and the composer's plus. */

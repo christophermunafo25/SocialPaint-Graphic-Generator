@@ -5,9 +5,9 @@ import type { LayoutGroup } from "@/lib/types";
 import { GroupInspector } from "./GroupInspector";
 import { InspectorSection, NumericField, PropertyRow, SwitchRow } from "./InspectorControls";
 
-// One label style for the inspector's fields (D19 a): sections in
-// Label/XS, and every field label under them in Label/XS, a switch's
-// name included.
+// The inspector's label styles (D19 a): sections in Compact/Section, the
+// fields under them in Compact/Field label, and a switch's name in
+// Compact/Row label.
 describe("Inspector labels", () => {
   it("heads a section in Compact/Section and labels its fields in Compact/Field label", () => {
     render(

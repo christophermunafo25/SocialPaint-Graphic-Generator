@@ -72,3 +72,47 @@ describe("BrandStudio close-tab warning", () => {
     expect(closingAsks()).toBe(false);
   });
 });
+
+describe("A color's fields", () => {
+  const box = (top: number, bottom: number) =>
+    ({ top, bottom, left: 0, right: 900, width: 900, height: bottom - top }) as DOMRect;
+
+  /** Opens a new color whose card sits at `card`, in a panel that shows 64 to
+   * 632 under its top bar. Says where the fields open, and whether they were
+   * there already when the name took the focus. */
+  function openAt(card: DOMRect) {
+    const spies = [
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(327),
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.hasAttribute("data-frame-scroll")) return box(64, 632);
+        return this.classList.contains("sp-bs-color-cell") ? card : box(0, 0);
+      }),
+    ];
+    const above = () => document.querySelector(".sp-bs-popover")!.hasAttribute("data-above");
+    let aboveAtFocus: boolean | null = null;
+    const onFocus = (e: FocusEvent) => {
+      if ((e.target as Element).closest(".sp-bs-popover")) aboveAtFocus ??= above();
+    };
+    document.addEventListener("focusin", onFocus);
+    try {
+      render(<BrandStudio category="colors" />);
+      fireEvent.click(screen.getByRole("button", { name: "Add color" }));
+      expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Color name" }));
+      return { above: above(), aboveAtFocus };
+    } finally {
+      document.removeEventListener("focusin", onFocus);
+      spies.forEach((spy) => spy.mockRestore());
+    }
+  }
+
+  it("open above the card only where the panel has the room, not the window", () => {
+    // 356 from the window's top would do. Under the bar that is 292.
+    expect(openAt(box(356, 545))).toEqual({ above: false, aboveAtFocus: false });
+  });
+
+  it("are in place before the name takes the focus, so the page doesn't scroll to where they were", () => {
+    expect(openAt(box(420, 610))).toEqual({ above: true, aboveAtFocus: true });
+  });
+});

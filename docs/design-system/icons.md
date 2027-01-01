@@ -184,7 +184,7 @@ The Auto layout panel in the group inspector (2026-12-17, `docs/design/auto-layo
 
 ## 4. Local glyphs
 
-Solar has no glyph for these ten, so `local.tsx` draws them on the Solar grid: a 24 viewBox, 1.5 stroke, round caps and joins, no fill, `currentColor`, with the same 2 unit margin Solar keeps around its outlines. Each is a path, never rotated primitives. Check them beside their Solar neighbours at 16 and 18 before the pull request.
+`local.tsx` draws twelve glyphs on the Solar grid, each a path (the sun's disc is a circle), never rotated primitives. Solar has none for the first ten: a 24 viewBox, 1.5 stroke, round caps and joins, no fill, `currentColor`, with the same 2 unit margin Solar keeps around its outlines. The last two are the theme switch's sun and moon. They are filled, because the set's own `sun` and `moon` are outlines and the switch shows which half is lit by its fill (their paths are in `docs/design/portfolio-shell/PROMPT.md`, Phase 3). Check them beside their Solar neighbours at 16 and 18 before the pull request.
 
 | Role | Draw | Sits beside |
 |---|---|---|
@@ -195,6 +195,8 @@ Solar has no glyph for these ten, so `local.tsx` draws them on the Solar grid: a
 | `ungroup` | The same two rounded squares without the frame, pulled apart by 2 | `group` |
 | `gap-horizontal` | `paragraph-spacing` laid on its side as paths of its own: two upright bars 18 apart with a double arrow between them | `gap-vertical` in the Auto layout panel |
 | `padding-top`, `padding-right`, `padding-bottom`, `padding-left` | The box of `padding-vertical` (top and bottom) or `padding-horizontal` (left and right) with only the bar on that side | `padding-horizontal`, `padding-vertical` and `padding-sides` |
+| `theme-light` | A filled circle of radius 4.5 with eight rays, 2.25 wide at every size, round caps | `theme-dark` in the theme switch |
+| `theme-dark` | A filled crescent | `theme-light` in the theme switch |
 
 ## 5. In Figma
 

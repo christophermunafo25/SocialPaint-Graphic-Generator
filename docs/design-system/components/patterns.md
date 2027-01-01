@@ -141,13 +141,13 @@ Header for a Brand Studio section page.
 
 **Use**
 
-- Breadcrumb, title, Save status, the Primary add action; Logos and Images add a filter row.
+- In the top bar: Brand Studio as the parent, the page's name and the Save status; Logos and Images add a filter row under it. A collection adds through its Add slot, so the header has no Primary.
 
 **Properties.** Filter No | Yes.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Built from.** [Breadcrumb](molecules.md#breadcrumb), [Save status](molecules.md#save-status), [Button](atoms.md#button), [Segmented control](molecules.md#segmented-control)
+**Built from.** [Page header](organisms.md#page-header), [Save status](molecules.md#save-status), [Button](atoms.md#button), [Segmented control](molecules.md#segmented-control)
 
 <a id="asset-grid"></a>
 
@@ -1177,7 +1177,7 @@ Change a Generate result's details without opening the editor, then save or down
 
 **Properties.** No properties.
 
-**States and look.** 340 wide on surface/raised at radius/card. Save to library confirms with a Toast: Saved to Home.
+**States and look.** 340 wide on surface/raised at radius/card. Save to Library confirms in place, with Saved to Library. and Open in the builder where the button was.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
@@ -1254,7 +1254,7 @@ A template in a card grid.
 
 **Spec** · Figma `37:1825` · Code `PlatformShelf` in `src/app/components/templates/PlatformShelf.tsx` · Route `/templates`
 
-One size group on Home.
+One size group in the Library.
 
 **Use**
 
@@ -1800,27 +1800,27 @@ How organisms combine into each kind of page.
 
 **Use**
 
-- Sidebar: Home, Generate, Create templates, Insights.
+- Sidebar: Library, Generate, Create templates, Insights.
 - Sidebar and sub nav: Brand Studio Roadmap and Settings.
-- Editor: the template editor (no Sidebar).
+- Editor: the template editor, which fills the window (no Sidebar, no panel; D64).
 - Focused: one-task flows such as a public link (no Sidebar).
-- Main is padded 32 top and 40 sides; content 1120 wide at 1440; sections 32 apart; the page scrolls, the Sidebar stays.
+- The page sits in one panel, layout/shell-inset from the window's top, right and foot. Its top bar never scrolls; under it the page does. Content starts 40 under the bar, 64 in at the sides (48 under 1440, 40 under 1280; J79), with sections 32 apart.
 
 **Avoid**
 
-- Gray page backgrounds: the app sits on surface/shell; only the editor stage is gray.
+- Gray inside the panel: a page is surface/shell, and only the canvas round the panel is surface/page.
 
 **Properties.** Layout Sidebar | Sidebar and sub nav | Editor | Focused.
 
-**States and look.** White shell (surface/shell) for Sidebar and Main with a border/subtle hairline between them; Main padded 32 top and 40 at the sides.
+**States and look.** A surface/page canvas that holds the Sidebar, and one surface/shell panel at radius/shell. Its stroke/shell-edge on border/strong is drawn over the content, so it takes no room. In Dark the canvas is the darkest surface and the panel is lighter.
 
 **Accessibility.** A labelled region (aria-labelledby its title).
 
-**Tokens.** surface/shell, border/subtle, space/32, space/40.
+**Tokens.** surface/page, surface/shell, border/strong, radius/shell, stroke/shell-edge, layout/shell-inset, layout/top-bar.
 
 **Built from.** [Sidebar](organisms.md#sidebar), [Page header](organisms.md#page-header)
 
-**Code notes.** layout/Page.tsx for the main column.
+**Code notes.** layout/Page.tsx for the panel, its top bar and its scroller.
 
 <a id="pre-app-shell"></a>
 
@@ -1862,7 +1862,7 @@ How a phone screen is put together on the member side (D37).
 
 **Use**
 
-- Tab root for Home, Generate and More and the screens pushed from them.
+- Tab root for Library, Generate and More and the screens pushed from them.
 - Focused for fill, public links, bulk fill, a Generate thread and quick edit: Back in the header, the Tab bar hidden, the one commit in the Action bar.
 
 **Avoid**

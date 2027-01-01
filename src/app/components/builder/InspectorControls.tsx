@@ -5,16 +5,17 @@ import { parseHexInput } from "./inspectorValues";
 
 // ---------------------------------------------------------------------------
 // The inspector's structure, from the editor's frames (322:380): sections in
-// Label/XS, each field a Label/XS over a 36 control, fields side by side
-// 8 apart, and the scrubbable numeric field on the Input's look. Shared by
-// every inspector (field, group, selection, canvas) and the effects list.
+// Compact/Section, each field a Compact/Field label over its control, fields
+// side by side 8 apart, and the scrubbable numeric field on the Input's look.
+// Shared by every inspector (field, group, selection, canvas) and the
+// effects list.
 // ---------------------------------------------------------------------------
 
 /** The fill picker's own labels (FillPicker), its radial Center and Size
  * included, on text/secondary. Every label in the inspector is the library's
  * rail row label (Compact/Row label) under Compact/Section headings, a
- * switch's name and the canvas gradient's Center and Size included. Label/XS
- * is uppercase since 2026-12-14 and stays for badges and group labels. */
+ * switch's name and the canvas gradient's Center and Size included. Badges
+ * take Label/XS caps and group labels Label/Eyebrow (J85). */
 export const inspectorLabelStyle: React.CSSProperties = {
   font: "var(--type-compact-row-label)",
   letterSpacing: "var(--type-compact-row-label-tracking)",
@@ -38,7 +39,7 @@ export const endInspectorGesture = (): void => {
 };
 export const inspectorGestureActive = (): boolean => gestureDepth > 0;
 
-/** One section (322:380): its name in Label/XS, then its rows, 12
+/** One section (322:380): its name in Compact/Section, then its rows, 12
  * apart. `headerExtra` sits at the end of the name's line (the add and
  * remove of an optional property). */
 export function InspectorSection({
@@ -67,11 +68,11 @@ export function InspectorSection({
   );
 }
 
-/** One field (322:380's "Field · Type style"): a Label/XS over its control,
- * 6 apart. `full` drops the label for a row that names itself (a fill row,
- * a list of effects), and a row whose label would repeat its section's
- * heading takes none (the canvas's Size, a shape's Shape, a group's
- * Position; premium polish D19, CJ, 2026-11-25). */
+/** One field (322:380's "Field · Type style"): a Compact/Field label over its
+ * control, 8 apart. `full` drops the label for a row that names itself (a
+ * fill row, a list of effects), and a row whose label would repeat its
+ * section's heading takes none (the canvas's Size, a shape's Shape, a
+ * group's Position; premium polish D19, CJ, 2026-11-25). */
 export function PropertyRow({
   label,
   full,
@@ -109,10 +110,9 @@ export function PropertyGrid({
 }
 
 /** A setting that is on or off, as the Field tab's Team fills in
- * (2289:4772): its name in Label/XS on text/secondary, as every field label
- * in the inspector (premium polish D19, CJ, 2026-11-25; the frame draws
- * Label/S), then the switch at the row's end. The whole row is the switch's
- * label. */
+ * (2289:4772): its name in Compact/Row label on text/secondary (premium
+ * polish D19, CJ, 2026-11-25; the frame draws Label/S), then the switch at
+ * the row's end. The whole row is the switch's label. */
 export function SwitchRow({
   label,
   checked,

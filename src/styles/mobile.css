@@ -23,6 +23,7 @@
     max(env(safe-area-inset-bottom, 0px), var(--space-12)) + var(--dev-banner-h, 0px)
   );
   --action-bar-h: calc(var(--size-touch) + 2 * var(--space-12));
+  --phone-header-h: 56px; /* as drawn (2052:155) */
 }
 
 /* ── Phone header (2052:155) ──
@@ -42,8 +43,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  height: 56px; /* as drawn (2052:155) */
+  height: var(--phone-header-h);
   padding: 0 var(--space-8) 0 var(--space-16);
+}
+/* A control the keyboard scrolls to stops under the header. A chat adds its
+   own 24 to that (socialpaint.css). */
+html:has(.sp-phone-header) {
+  --pinned-top: calc(var(--phone-header-h) + env(safe-area-inset-top, 0px));
+  scroll-padding-top: var(--pinned-top);
 }
 .sp-phone-header[data-kind="pushed"] .sp-phone-header__row {
   padding-left: var(--space-8);
@@ -86,7 +93,8 @@
   z-index: 201;
   background: var(--surface-scrim);
 }
-/* The menu button, size/control-lg (40), outlined. */
+/* The menu button, size/control-lg (40), outlined and round like every icon
+   button (J74). */
 .sp-mobilebar__toggle {
   position: relative;
   display: flex;
@@ -97,7 +105,7 @@
   height: var(--size-control-lg);
   padding: 0;
   border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
@@ -139,12 +147,9 @@
   padding-top: var(--space-12);
   border-top: var(--stroke-hairline) solid var(--border-subtle);
 }
-/* Touch reaches the drawer, so the nav rows and the account row's Settings
-   hold the menu button's size/control-lg (40); the glyphs keep their size. */
-.sp-mobilebar__account .ui-iconbtn[data-size] {
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-}
+/* Touch reaches the drawer, so the nav rows hold the menu button's
+   size/control-lg (40); the icons keep their size. The profile row is 44 of
+   its own. */
 .sp-mobilebar__nav .ui-nav-item {
   height: var(--size-control-lg);
 }
@@ -425,17 +430,13 @@
 
 /* ── The page below 1024 ──
    The Phone header names the screen, so the page's own header keeps its
-   meta and actions and drops its title and trail; a header left with
+   buttons and its save status and drops its name; a header left with
    nothing goes. */
 @media (max-width: 1023.98px) {
-  .sp-appshell[data-phone] .sp-frame__head .ui-page-header__crumb,
-  .sp-appshell[data-phone] .sp-frame__head .ui-page-header__lead {
+  .sp-appshell[data-phone] .sp-frame__head .ui-page-header > :not(.ui-page-header__end) {
     display: none;
   }
-  .sp-appshell[data-phone]
-    .sp-frame__head:not(
-      :has(.ui-page-header__actions, .ui-page-header__meta, .ui-page-header__status)
-    ) {
+  .sp-appshell[data-phone] .sp-frame__head:not(:has(.ui-page-header__end)) {
     display: none;
   }
   /* The content starts 8 under the Phone header, as every Phone pattern
@@ -588,10 +589,7 @@
   }
 }
 @media (max-width: 1023.98px) {
-  /* The Touch Input (44, value at 16) so iOS never zooms. */
-  .sp-lib-search--row .ui-search--open {
-    height: var(--size-touch);
-  }
+  /* The value at 16, as a Touch Input's, so iOS never zooms. */
   .sp-lib-search--row .ui-search--open input {
     font: var(--type-touch-value);
   }
@@ -728,13 +726,7 @@
   }
 }
 
-/* Insights below 1024: Export CSV is the Phone header's. */
-@media (max-width: 1023.98px) {
-  .sp-in-filters > .sp-in-export {
-    display: none;
-  }
-}
-/* Below 768 the filters are Chips in one row that scrolls sideways, as the
+/* Below 768 Insights' filters are Chips in one row that scrolls sideways, as the
    library's are. */
 @media (max-width: 767.98px) {
   .sp-in-filters {

@@ -18,6 +18,7 @@ import {
   Stat,
 } from "./Containers";
 import { EmptyState } from "./EmptyState";
+import { Select } from "./Select";
 import { Skeleton, SkeletonLines, SkeletonRows } from "./Skeleton";
 import { UiContextProvider } from "./UiContext";
 import { Table, TableCell, TableRow } from "./TableRow";
@@ -439,5 +440,25 @@ describe("Modal context", () => {
       </Modal>,
     );
     expect(screen.getByRole("dialog").hasAttribute("data-context")).toBe(false);
+  });
+
+  it("gives a Select inside it the app's list, though the editor opened it (J74)", async () => {
+    render(
+      <UiContextProvider value="editor">
+        <Modal open onOpenChange={() => {}} title="Publish">
+          <Select
+            ariaLabel="Who can use it"
+            value="all"
+            options={[
+              { value: "all", label: "Everyone" },
+              { value: "admins", label: "Admins" },
+            ]}
+            onSelect={() => {}}
+          />
+        </Modal>
+      </UiContextProvider>,
+    );
+    await userEvent.click(screen.getByRole("combobox", { name: "Who can use it" }));
+    expect(screen.getByRole("listbox").hasAttribute("data-context")).toBe(false);
   });
 });

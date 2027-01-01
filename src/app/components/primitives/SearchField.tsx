@@ -16,8 +16,8 @@ export interface SearchFieldProps {
   /** Moves focus into the field when it opens (on by default). */
   focusOnOpen?: boolean;
   clearLabel?: string;
-  /** Medium 32, in every filter bar (the default, CJ, 2026-11-25), or
-   * Large 46. */
+  /** Medium takes its row's height: 36 in a filter bar and 44 on touch
+   * (the default, J75). Large is 42. */
   size?: "lg" | "md";
   /** ⌘K (Ctrl+K off a Mac) opens and focuses it from anywhere on the page,
    * and the Kbd shows the shortcut while it is open, empty and unfocused
@@ -27,9 +27,9 @@ export interface SearchFieldProps {
   "data-demo-state"?: DemoStateAttr;
 }
 
-/** Search field (Figma 50:62), for a filter bar. Collapsed it is a square
- * button, 32 at Medium (every filter bar's, CJ, 2026-11-25) and 46 at Large; open it is the field (440 or 280),
- * with a ghost Small clear button while it holds a query, and the ring sits
+/** Search field (Figma 50:62), for a filter bar. Collapsed it is a round
+ * button at its row's height (42 at Large); open it is the field (280, or
+ * 440 at Large), with a ghost Small clear button while it holds a query, and the ring sits
  * around the whole field. One box stays mounted in both states, so its
  * width runs open and shut (CJ, 2026-11-25): the query fades in once the
  * box has begun to grow, and the clear button pops in with the first

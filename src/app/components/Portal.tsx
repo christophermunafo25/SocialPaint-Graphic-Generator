@@ -203,7 +203,7 @@ export function Portal() {
 
   if (templatesState.status === "error") {
     return (
-      <Page bleed header={<PageHeader title="Home" />}>
+      <Page bleed header={<PageHeader title="Library" />}>
         <ErrorState
           title="We couldn't load your templates."
           detail="Check your connection and try again."
@@ -214,9 +214,9 @@ export function Portal() {
   }
 
   return (
-    <Page bleed header={<PageHeader title="Home" />}>
+    <Page bleed header={<PageHeader title="Library" />}>
       {!empty && (
-        <div className="sp-lib-filterbar">
+        <div className="sp-bar sp-lib-filterbar">
           {showSearch && (
             <LibrarySearch
               className="sp-lib-search--row"

@@ -11,31 +11,18 @@
    2308:739) ───────────────────────────────────────────────────────────────── */
 
 /* The filter bar scrolls with the page (CJ, 2026-11-16: nothing sticks).
-   The search button, then the chips, 8 apart, in a 40 row, the height of
-   Insights' filters (CJ, 2026-12-15, replacing the 32 row of 2026-11-25). */
+   The search button, then the chips, 8 apart, at the bar's one height
+   (.sp-bar, J75), which it keeps while its chips load. */
 .sp-lib-filterbar {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  min-height: var(--size-control-lg);
+  min-height: var(--size-control);
 }
-/* The chips here match Insights' filter Selects: 40 tall, 16 in from the
-   edge. The mark and its Label/S stay as they are. */
-.sp-lib-filterbar .ui-platform-chip {
-  height: var(--size-control-lg);
-  padding: 0 var(--space-16);
-}
-/* The search (50:62) at Medium, raised to a 40 square to match the chips;
-   open it is still the 280 field. */
+/* The search (50:62) at Medium; open it is the 280 field. */
 .sp-lib-search {
   flex: none;
   display: flex;
-}
-.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"] {
-  height: var(--size-control-lg);
-}
-.sp-lib-filterbar .sp-lib-search .ui-search[data-size="md"]:not(.ui-search--open) {
-  width: var(--size-control-lg);
 }
 
 /* A rail that scrolls sideways. The chips' rail fades out at its right
@@ -131,6 +118,10 @@
   scroll-padding-inline: var(--page-pad);
   scroll-snap-type: x mandatory;
 }
+/* It runs from edge to edge, so its own ring sits inside it. */
+.sp-lib-shelf__track:focus-visible {
+  outline-offset: calc(-1 * var(--stroke-focus));
+}
 /* The row's share (Template shelf 37:1825): up to four cards fill the row
    and the rest scroll in from the side. useCardsPerRow writes --_card-w;
    302 is a phone's card, the next one peeking in (SHELF_CARD_WIDTH). */
@@ -148,7 +139,7 @@
   padding-inline: var(--_lib-gutter);
 }
 
-/* The result line (2308:538): what the page shows in Label/XS, and
+/* The result line (2308:538): what the page shows in Label/S, and
    Clear, 12 apart. */
 .sp-lib-resultline {
   display: flex;
@@ -161,8 +152,8 @@
   color: var(--text-secondary);
 }
 
-/* A result group (6010:2457): its label and its count (Label/XS on
-   text/secondary) at either end, 32 tall and 8 in from the content's sides,
+/* A result group (6010:2457): its label (Title/Group) and its count
+   (Label/M) at either end, 32 tall and 8 in from the content's sides,
    16 above the grid; three columns of cards 16 apart both ways (RULES.md
    section 10; the frame's 17 between rows is off the scale). */
 .sp-lib-group {
@@ -963,15 +954,19 @@
   margin: 0;
 }
 /* The fields scroll; the title and the footer stay put. The ring's room is
-   padded in and stepped back, since a scroller clips. */
+   padded in and stepped back, since a scroller clips: 8, since a label's own
+   action reaches 4 past the field at the top and the side. */
 .sp-details__fields {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  margin: calc(-1 * var(--space-4));
-  padding: var(--space-4);
+  margin: calc(-1 * var(--space-8));
+  padding: var(--space-8);
+  /* A key that reaches a field brings in the line its caret is on, and this
+     brings the field's edge with it. */
+  scroll-padding-block: var(--space-16);
   overflow-y: auto;
 }
 /* Multiline fields hug their text: no resize grip, and no floor above a
@@ -980,6 +975,19 @@
   field-sizing: content;
   min-height: var(--size-control-md);
   resize: none;
+}
+/* One line of text is as tall as the Input beside it, 44 on touch, and sits
+   where an Input's does (J74). The editor's Preview keeps the rule above. */
+.sp-details .ui-input[data-size="multiline"]:not(.sp-details__caption, [data-context="editor"] *) {
+  --_line-box: var(--size-control);
+  min-height: var(--_line-box);
+  padding-block: calc((var(--_line-box) - 1lh) / 2);
+}
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .sp-details
+    .ui-input[data-size="multiline"]:not(.sp-details__caption, [data-context="editor"] *) {
+    --_line-box: var(--size-touch);
+  }
 }
 .sp-details .sp-details__caption.ui-input[data-size="multiline"] {
   min-height: 96px;
@@ -1044,7 +1052,7 @@
 }
 
 /* ── Caption box (2329:46529): at rest no fill and a border/subtle
-   hairline at radius/control, the words from the fields on text/primary
+   hairline at the Text area's corner, the words from the fields on text/primary
    and the template's own on text/secondary (J63), drawn by a copy of the
    text under the Text area's own, which turns clear while it rests.
    Pointing at it gives field/fill-hover; focus gives the field look with
@@ -1095,7 +1103,7 @@
     color: CanvasText;
   }
 }
-/* Generate's footer: Save to library (and its saved state or error) full
+/* Generate's footer: Save to Library (and its saved state or error) full
    width above Discard and Download PNG (PHASE-5 §9 D8). The public link
    page's status line sits there too. */
 .sp-details__footer {
@@ -1408,6 +1416,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+}
+/* The rows to export scroll sideways on a narrow window. The ring's room is
+   padded in and stepped back, since a scroller clips. */
+.sp-bulk-rows {
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow-x: auto;
 }
 /* ── Bulk fill drop zone (37:2112): dashed border/control on surface/card
    at radius/card, 48 above and below and 32 at the sides, its parts 16

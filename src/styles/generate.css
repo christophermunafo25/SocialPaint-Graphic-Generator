@@ -247,7 +247,12 @@
   padding: var(--space-2) var(--space-6) var(--space-6);
   border-radius: var(--radius-glass);
   max-width: calc(100vw - 16px);
+  max-height: var(--_room); /* what it opens into: AttachMenu measures it */
   overflow-y: auto;
+}
+/* The platforms are a list of choices, as tall as a Select's. */
+.sp-attach--list {
+  max-height: min(var(--_room), var(--_menu-list));
 }
 .sp-attach__section {
   display: flex;
@@ -266,7 +271,7 @@
 }
 .sp-attach--detail {
   width: 280px;
-  border-radius: var(--radius-xl); /* a popover, not the Composer menu */
+  border-radius: var(--radius-menu); /* a popover, not the Composer menu */
   gap: var(--space-12);
   padding: var(--space-12);
 }
@@ -358,10 +363,10 @@
   color: var(--icon-default);
 }
 
-/* The page's heading is the trail's last crumb (6023:3648). It is a
-   landing point when a chat's History or View all brings the member here,
-   not a control: no ring. */
-.sp-frame:has(.sp-chat-page[data-state="history"]) .ui-breadcrumb__current:focus {
+/* The page's heading is its name in the top bar (D55). It is a landing
+   point when a chat's History or View all brings the member here, not a
+   control: no ring. */
+.sp-frame:has(.sp-chat-page[data-state="history"]) .ui-page-header__title:focus {
   outline: none;
 }
 /* The library's filter bar, the content's first row, 24 under the header

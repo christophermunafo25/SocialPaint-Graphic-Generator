@@ -1,27 +1,31 @@
-import React from "react";
 import { HistoryIcon, PlusIcon } from "@/app/components/icons";
+import { routeToUrl } from "../../router";
 import { Button, PageHeader } from "../primitives";
 
-/** Generate's page header over a chat (new brand, 13:2985): "Generate" over
- * the chat's title, then History and New chat, both Neutral. "Generate" starts
- * a new chat. With no title (a saved chat still loading, or one that could
- * not be opened) the title reads "Chat", so the header keeps its shape when
- * the chat lands. The ref is the page's,
- * which makes the header inert while the editor's sheet is up. */
-export const GenerateHeader = React.forwardRef<
-  HTMLElement,
-  {
-    title: string | null;
-    titleId?: string;
-    onNewChat(): void;
-    onHistory(): void;
-  }
->(function GenerateHeader({ title, titleId, onNewChat, onHistory }, ref) {
+/** Generate's page header over a chat (new brand, 13:2985): the chat's title
+ * under "Generate", then History and New chat, both Neutral. "Generate"
+ * starts a new chat. A chat with no title, and one that could not be
+ * opened, reads "Chat"; while it loads a bar holds the title's place. */
+export function GenerateHeader({
+  title,
+  loading,
+  titleId,
+  onNewChat,
+  onHistory,
+}: {
+  title: string | null;
+  loading?: boolean;
+  titleId?: string;
+  onNewChat(): void;
+  onHistory(): void;
+}) {
   return (
     <PageHeader
-      ref={ref}
       currentId={titleId}
-      crumbs={[{ label: "Generate", onClick: onNewChat }, { label: title ?? "Chat" }]}
+      crumbs={[
+        { label: "Generate", href: routeToUrl({ name: "generate" }), onClick: onNewChat },
+        { label: title ?? "Chat", pending: loading },
+      ]}
       actions={
         <>
           <Button kind="neutral" icon={HistoryIcon} onClick={onHistory}>
@@ -34,4 +38,4 @@ export const GenerateHeader = React.forwardRef<
       }
     />
   );
-});
+}

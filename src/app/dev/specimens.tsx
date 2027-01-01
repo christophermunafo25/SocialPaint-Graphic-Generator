@@ -35,6 +35,7 @@ import {
   ModalPanel,
   NavItem,
   PageHeader,
+  SaveStatus,
   Progress,
   ProgressBar,
   Radio,
@@ -466,7 +467,7 @@ export const SPECIMENS: Record<string, Specimen> = {
       values.Kind === "Breadcrumb" ? (
         <PageHeader
           crumbs={[{ label: texts[0], onClick: noop }, { label: texts[1] }]}
-          status={texts[2]}
+          status={<SaveStatus state="saved" message={texts[2]} />}
           actions={
             <Button kind="neutral" icon={UndoIcon}>
               {texts[3]}

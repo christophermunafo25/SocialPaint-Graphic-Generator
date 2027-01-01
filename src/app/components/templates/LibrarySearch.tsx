@@ -9,9 +9,8 @@ const DEBOUNCE_MS = 150;
  * field primitive. It types locally and settles into the URL after 150ms,
  * so the address stays shareable without a history entry per keystroke.
  *
- * Collapsed it is a 40 square (the Medium field raised to match the chips and
- * Insights' filters, CJ 2026-12-15), beside the chips in every filter
- * bar (CJ, 2026-11-25); it opens into the 280 field. A field
+ * Collapsed it is a circle at the filter bar's height (J75), beside the
+ * chips (CJ, 2026-11-25); it opens into the 280 field. A field
  * holding a query never collapses (a filter you can't see is one you can't
  * undo); an empty one collapses when focus leaves it, or on Escape.
  *
@@ -38,7 +37,7 @@ export function LibrarySearch({
   /** The field's name; History's is "Search chats". */
   label?: string;
   placeholder?: string;
-  /** Medium in every filter bar; Large is the 46 field. */
+  /** Medium in every filter bar; Large is the 42 field. */
   size?: "lg" | "md";
   /** ⌘K opens it; off for a search inside a dialog, where the page's own
    * search keeps the shortcut. */
