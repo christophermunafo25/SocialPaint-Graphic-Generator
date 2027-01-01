@@ -646,6 +646,7 @@
 .sp-builder-opening > .ui-skeleton {
   width: min(420px, 70%);
   height: auto;
+  max-height: 100%;
   aspect-ratio: 1;
 }
 

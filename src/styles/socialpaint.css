@@ -943,7 +943,8 @@ html:has(.sp-chat-page[data-state="thread"]),
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* Safe: in a short window it starts at its top, which can be scrolled to. */
+  justify-content: safe center;
   padding: var(--space-24) 0 var(--space-48);
   overflow-y: auto;
 }
@@ -983,6 +984,11 @@ html:has(.sp-chat-page[data-state="thread"]),
   scrollbar-gutter: stable;
   scroll-padding-block: calc(var(--chat-fade-top, 56px) + var(--focus-offset) + var(--stroke-focus))
     calc(var(--chat-fade-bottom, 56px) + var(--focus-offset) + var(--stroke-focus));
+}
+/* It runs from edge to edge of the panel, so its own ring (Firefox stops on
+   a scroller) sits inside it and inside the panel's edge. */
+.sp-chat-history-scroll:focus-visible {
+  outline-offset: calc(-1 * (var(--stroke-focus) + var(--stroke-shell-edge)));
 }
 
 /* Square cards, as many 220px-or-wider columns as fit, 12 apart: four of

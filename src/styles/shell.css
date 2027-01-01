@@ -116,12 +116,11 @@
 /* Below 1024 the scroller is no box of its own: the document scrolls, and
    the content and the links lay out in the frame as they always have. What
    is left of the page's header (its buttons; mobile.css) sits in the page's
-   gutters, over the content. The
-   footer links follow the content, and on a short page they sit at the
-   window's foot: the frame is at least the window under the bar (the
-   bar's 56, its inset and its hairline), and a page's own column can fill
-   what the links leave (Generate Start). The footer carries the
-   home-indicator inset, so a page's content above it takes none
+   gutters, over the content. The footer links follow the content, and on a
+   short page they sit at the window's foot: the frame is at least the window
+   under the bar (the bar's 56, its inset and its hairline), and a page's own
+   column can fill what the links leave (Generate Start). The footer carries
+   the home-indicator inset, so a page's content above it takes none
    (--frame-inset-bottom, read by the pages' bottom padding). */
 @media (max-width: 1023.98px) {
   .sp-frame__scroll {
@@ -192,6 +191,14 @@
     border-radius: inherit;
     box-shadow: inset 0 0 0 var(--stroke-shell-edge) var(--border-strong);
     pointer-events: none;
+  }
+  /* Firefox stops on the scroller itself. The panel would clip a ring around
+     it, so the panel's own edge is the ring. */
+  .sp-frame:has(> .sp-frame__scroll:focus-visible)::after {
+    box-shadow: inset 0 0 0 var(--stroke-focus) var(--border-focus);
+  }
+  .sp-frame__scroll:focus-visible {
+    outline: none;
   }
   /* The scroller. The body keeps its content's height, and on a short page
      takes what is left, so the links sit at the panel's foot. */

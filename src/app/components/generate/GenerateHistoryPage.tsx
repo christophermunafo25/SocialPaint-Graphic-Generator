@@ -266,7 +266,7 @@ export function GenerateHistoryPage() {
 
   // Arriving from a chat's History or View all, whose button unmounted with
   // the chat page: focus lands on the page's heading, its name in the top
-  // bar, so the next Tab reaches New chat, the search and the chips in order.
+  // bar, so the next Tab reaches New chat, the theme switch, then the search.
   const titleId = useId();
   useEffect(() => {
     if (!takeHistoryFocus()) return;
