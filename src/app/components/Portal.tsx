@@ -216,7 +216,7 @@ export function Portal() {
   return (
     <Page bleed header={<PageHeader title="Home" />}>
       {!empty && (
-        <div className="sp-lib-filterbar">
+        <div className="sp-bar sp-lib-filterbar">
           {showSearch && (
             <LibrarySearch
               className="sp-lib-search--row"

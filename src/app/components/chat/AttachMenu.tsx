@@ -42,12 +42,12 @@ const PICKER_ACCEPT = "image/png,image/jpeg,image/webp";
 
 /** The panel hangs 8 under Attach, its left edge on Attach's (13:1601),
  * and keeps 8 off the viewport's edges; flipped, it sits 8 above the
- * composer box. It is at most 320 tall, or the room it opens into less 16,
- * and scrolls inside. */
+ * composer box. It is as tall as its rows, or as the room it opens into
+ * less 16, and scrolls inside past that; the platform list stops sooner
+ * (.sp-attach--list). */
 const GAP = 8;
 const VIEWPORT_GAP = 8;
 const EDGE_ROOM = 16;
-const MAX_HEIGHT = 320;
 /** Below Attach unless the room there is shorter than this; then above
  * the box when that has more room (the dock at the bottom of a thread). */
 const MIN_ROOM = 200;
@@ -239,7 +239,7 @@ export const AttachMenu = React.forwardRef<
     const roomAbove = c.top - GAP - EDGE_ROOM;
     const below = roomBelow >= MIN_ROOM || roomBelow >= roomAbove;
     const room = Math.max(120, below ? roomBelow : roomAbove);
-    panel.style.maxHeight = `${Math.min(MAX_HEIGHT, room)}px`;
+    panel.style.setProperty("--_room", `${room}px`);
     const { offsetWidth: w, offsetHeight: h } = panel;
     panel.style.left = `${Math.max(VIEWPORT_GAP, Math.min(b.left, vw - w - VIEWPORT_GAP))}px`;
     panel.style.top = `${below ? b.bottom + GAP : Math.max(VIEWPORT_GAP, c.top - GAP - h)}px`;
@@ -420,7 +420,7 @@ export const AttachMenu = React.forwardRef<
     <React.Fragment key={labelId}>
       {!first && <div role="separator" className="ui-menu-divider" />}
       <div role="group" aria-labelledby={labelId} className="sp-attach__section">
-        <div id={labelId} className="ui-menu-label t-label-xs sp-attach__label">
+        <div id={labelId} className="ui-menu-label t-label-eyebrow sp-attach__label">
           {label}
         </div>
         {rows}

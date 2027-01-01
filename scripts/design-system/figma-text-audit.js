@@ -15,9 +15,10 @@
 //   overflow  text whose glyphs run past the sides of its own parent
 //   stale     auto-width text whose box is narrower than what it renders
 //             (fix: set its characters again)
-//   tracking  Inter text whose letter spacing is off the size scale in
-//             docs/design-system/foundations.md section 2, or a Title style
-//             off -4% (D41). Label/XS caps is uppercase at 0% (J58)
+//   tracking  Inter Tight text whose letter spacing is off the size scale in
+//             docs/design-system/foundations.md section 2, or Buvera text
+//             (Label/Eyebrow) off +9% (D56)
+//   face      text with a face that is neither of those two
 //
 // Why the clones: absoluteRenderBounds is already cut by every clipping
 // ancestor, so comparing it with those ancestors finds nothing. The audit
@@ -30,21 +31,21 @@
 // across 2,031 text layers. docs/design-system/design-code.md section 5 says
 // when to run it.
 
-// Every Title style tracks at -4% whatever its size (D41).
-const TITLE_TRACKING = -4;
-const styleNames = {};
+// Letter spacing in percent, by size. Titles follow it like everything else.
 const TRACKING = {
-  8: -2,
-  11: -2,
-  12: -2.1,
-  13: -2.2,
-  14: -2.3,
-  16: -2.5,
-  18: -2.7,
-  20: -2.9,
-  28: -3.3,
-  32: -3.5,
+  8: 1,
+  11: 1,
+  12: 0,
+  13: 0,
+  14: 0,
+  16: -0.25,
+  18: -0.25,
+  28: -1,
+  32: -1.5,
 };
+// Buvera sets Label/Eyebrow and nothing else.
+const LABEL_TRACKING = 9;
+const FACES = ["Inter Tight", "Buvera"];
 
 // findAllWithCriteria can skip layers inside instances that have not been
 // materialized yet, so the audit walks children by hand, which loads them.
@@ -76,6 +77,7 @@ async function auditText() {
       overflow: 0,
       stale: 0,
       tracking: 0,
+      face: 0,
     };
     for (const t of textsOf(page)) {
       if (!t.visible) continue;
@@ -159,25 +161,23 @@ async function auditText() {
         counts.stale++;
         note(`stale ${label}`);
       }
+      const other = t
+        .getRangeAllFontNames(0, t.characters.length)
+        .find((f) => !FACES.includes(f.family));
+      if (other) {
+        counts.face++;
+        note(`face ${label} has ${other.family}`);
+      }
       const font = t.fontName;
       const size = t.fontSize;
       const ls = t.letterSpacing;
-      if (
-        font !== figma.mixed &&
-        font.family === "Inter" &&
-        size !== figma.mixed &&
-        ls !== figma.mixed
-      ) {
-        const styleName =
-          typeof t.textStyleId === "string" && t.textStyleId
-            ? (styleNames[t.textStyleId] ??=
-                (await figma.getStyleByIdAsync(t.textStyleId))?.name ?? "")
-            : "";
-        const want = styleName.startsWith("Title/")
-          ? TITLE_TRACKING
-          : styleName === "Label/XS caps"
-            ? 0
-            : TRACKING[size];
+      if (font !== figma.mixed && size !== figma.mixed && ls !== figma.mixed) {
+        const want =
+          font.family === "Buvera"
+            ? LABEL_TRACKING
+            : font.family === "Inter Tight"
+              ? TRACKING[size]
+              : undefined;
         const got = ls.unit === "PERCENT" ? ls.value : (ls.value / size) * 100;
         if (want !== undefined && Math.abs(got - want) > 0.05) {
           counts.tracking++;

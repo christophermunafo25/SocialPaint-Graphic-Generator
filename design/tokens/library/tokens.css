@@ -1,5 +1,5 @@
 /* GENERATED FILE. Do not edit.
-   Source: design/tokens/library/library.tokens.json, exported 2026-12-14 from the
+   Source: design/tokens/library/library.tokens.json, exported 2026-12-31 from the
    Figma file "SocialPaint · Component Library (Copy)" (8K6iN4Sdy9B7CeXeyPFm73).
    Rebuild: npm run ds:tokens. ds:tokens:check fails if this file and the JSON disagree. */
 
@@ -78,6 +78,7 @@
   --alpha-white-5: rgb(255 255 255 / 0.05);
   --alpha-gray-900-50: rgb(15 15 15 / 0.5);
   --green-moss-wash: #122a25;
+  --alpha-white-72: rgb(255 255 255 / 0.72);
   /* Scale: spacing, radius, sizes, strokes, type, fonts and motion. */
   --space-2: 2px;
   --space-4: 4px;
@@ -119,7 +120,7 @@
   --stroke-focus: 2px;
   --stroke-icon: 1.1px;
   --stroke-shell-edge: 0;
-  --focus-offset: 1px;
+  --focus-offset: 2px;
   --layout-sidebar-width: 240px;
   --layout-shell-inset: 0;
   --type-size-8: 8px;
@@ -135,7 +136,7 @@
   --type-weight-regular: 400;
   --type-weight-medium: 500;
   --type-weight-semibold: 600;
-  --font-sans: "Inter Platform", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter Tight Platform", system-ui, -apple-system, sans-serif;
   --motion-duration-instant: 0ms;
   --motion-duration-fast: 120ms;
   --motion-duration-base: 200ms;
@@ -147,54 +148,63 @@
   --space-112: 112px;
   --space-control-y-touch: 14px;
   --size-control-line: 16px;
+  --font-label: "Buvera Platform", "Inter Tight Platform", system-ui, -apple-system, sans-serif;
+  --size-control-bar: 36px;
   /* Context: App values. The editor overrides them below. */
-  --radius-control: 9px;
+  --radius-control: 10px;
   --radius-card: 20px;
   --size-control: 40px;
   --space-control-y: var(--space-12);
+  --radius-pill: var(--radius-full);
+  --radius-area: 20px;
+  --radius-menu: 16px;
   /* Text styles (font shorthand + tracking). Apply them with the .t-* classes. */
-  --type-title-display: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
-  --type-title-display-tracking: -0.035em;
-  --type-title-metric: var(--type-weight-semibold) var(--type-size-32)/38px var(--font-sans);
-  --type-title-metric-tracking: -0.035em;
-  --type-title-page: var(--type-weight-semibold) var(--type-size-28)/34px var(--font-sans);
-  --type-title-page-tracking: -0.033em;
-  --type-title-section: var(--type-weight-semibold) var(--type-size-18)/24px var(--font-sans);
-  --type-title-section-tracking: -0.027em;
-  --type-title-group: var(--type-weight-semibold) var(--type-size-16)/22px var(--font-sans);
-  --type-title-group-tracking: -0.025em;
-  --type-title-card: var(--type-weight-semibold) var(--type-size-14)/20px var(--font-sans);
-  --type-title-card-tracking: -0.023em;
-  --type-label-l: var(--type-weight-semibold) var(--type-size-14)/20px var(--font-sans);
-  --type-label-l-tracking: -0.023em;
-  --type-body-l: var(--type-weight-regular) var(--type-size-14)/22px var(--font-sans);
-  --type-body-l-tracking: -0.023em;
+  --type-title-display: var(--type-weight-semibold) var(--type-size-32)/37px var(--font-sans);
+  --type-title-display-tracking: -0.015em;
+  --type-title-metric: var(--type-weight-semibold) var(--type-size-32)/37px var(--font-sans);
+  --type-title-metric-tracking: -0.015em;
+  --type-title-page: var(--type-weight-semibold) var(--type-size-28)/32px var(--font-sans);
+  --type-title-page-tracking: -0.01em;
+  --type-title-section: var(--type-weight-medium) var(--type-size-18)/22px var(--font-sans);
+  --type-title-section-tracking: -0.0025em;
+  --type-title-group: var(--type-weight-medium) var(--type-size-16)/20px var(--font-sans);
+  --type-title-group-tracking: -0.0025em;
+  --type-title-card: var(--type-weight-medium) var(--type-size-14)/18px var(--font-sans);
+  --type-title-card-tracking: 0;
+  --type-label-l: var(--type-weight-medium) var(--type-size-14)/18px var(--font-sans);
+  --type-label-l-tracking: 0;
+  --type-body-l: var(--type-weight-regular) var(--type-size-14)/21px var(--font-sans);
+  --type-body-l-tracking: 0;
   --type-body-m: var(--type-weight-regular) var(--type-size-13)/20px var(--font-sans);
-  --type-body-m-tracking: -0.022em;
+  --type-body-m-tracking: 0;
   --type-body-s: var(--type-weight-regular) var(--type-size-12)/18px var(--font-sans);
-  --type-body-s-tracking: -0.021em;
+  --type-body-s-tracking: 0;
   --type-label-m: var(--type-weight-medium) var(--type-size-14)/18px var(--font-sans);
-  --type-label-m-tracking: -0.023em;
+  --type-label-m-tracking: 0;
   --type-label-s: var(--type-weight-medium) var(--type-size-12)/16px var(--font-sans);
-  --type-label-s-tracking: -0.021em;
+  --type-label-s-tracking: 0;
   --type-label-xs: var(--type-weight-medium) var(--type-size-11)/14px var(--font-sans);
-  --type-label-xs-tracking: 0;
+  --type-label-xs-tracking: 0.01em;
   --type-caption-m: var(--type-weight-regular) var(--type-size-11)/16px var(--font-sans);
-  --type-caption-m-tracking: -0.02em;
+  --type-caption-m-tracking: 0.01em;
   --type-caption-s: var(--type-weight-regular) var(--type-size-11)/14px var(--font-sans);
-  --type-caption-s-tracking: -0.02em;
-  --type-compact-section: var(--type-weight-semibold) var(--type-size-11)/16px var(--font-sans);
-  --type-compact-section-tracking: -0.02em;
+  --type-caption-s-tracking: 0.01em;
+  --type-compact-section: var(--type-weight-medium) var(--type-size-11)/16px var(--font-sans);
+  --type-compact-section-tracking: 0.01em;
   --type-compact-row-label: var(--type-weight-regular) var(--type-size-11)/16px var(--font-sans);
-  --type-compact-row-label-tracking: -0.02em;
+  --type-compact-row-label-tracking: 0.01em;
   --type-compact-field-label: var(--type-weight-medium) var(--type-size-8)/12px var(--font-sans);
-  --type-compact-field-label-tracking: -0.02em;
+  --type-compact-field-label-tracking: 0.01em;
   --type-compact-value: var(--type-weight-regular) var(--type-size-11)/16px var(--font-sans);
-  --type-compact-value-tracking: -0.02em;
+  --type-compact-value-tracking: 0.01em;
   --type-compact-value-strong: var(--type-weight-medium) var(--type-size-11)/16px var(--font-sans);
-  --type-compact-value-strong-tracking: -0.02em;
-  --type-touch-value: var(--type-weight-regular) var(--type-size-16)/22px var(--font-sans);
-  --type-touch-value-tracking: -0.025em;
+  --type-compact-value-strong-tracking: 0.01em;
+  --type-touch-value: var(--type-weight-regular) var(--type-size-16)/24px var(--font-sans);
+  --type-touch-value-tracking: -0.0025em;
+  --type-label-xs-caps: var(--type-weight-medium) var(--type-size-11)/14px var(--font-sans);
+  --type-label-xs-caps-tracking: 0.01em;
+  --type-label-eyebrow: var(--type-weight-regular) var(--type-size-11)/13px var(--font-label);
+  --type-label-eyebrow-tracking: 0.09em;
 }
 
 /* With reduced motion on, durations are zero. */
@@ -213,6 +223,9 @@
   --radius-card: var(--radius-lg); /* radius/card */
   --size-control: 30px; /* size/control */
   --space-control-y: 7px; /* space/control-y */
+  --radius-pill: var(--radius-sm); /* radius/pill */
+  --radius-area: var(--radius-sm); /* radius/area */
+  --radius-menu: var(--radius-xl); /* radius/menu */
 }
 
 [data-theme="light"] {
@@ -332,6 +345,8 @@
   --shadow-composer-near: var(--alpha-black-5); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-black-3); /* shadow/composer-far */
   --surface-wash: var(--green-mint); /* surface/wash */
+  --control-soft: var(--alpha-black-5); /* control/soft */
+  --text-inverse-secondary: var(--alpha-white-72); /* text/inverse-secondary */
 }
 
 [data-theme="dark"] {
@@ -451,6 +466,8 @@
   --shadow-composer-near: var(--alpha-black-30); /* shadow/composer-near */
   --shadow-composer-far: var(--alpha-transparent); /* shadow/composer-far */
   --surface-wash: var(--green-moss-wash); /* surface/wash */
+  --control-soft: var(--alpha-white-5); /* control/soft */
+  --text-inverse-secondary: var(--alpha-ink-72); /* text/inverse-secondary */
 }
 
 [data-theme] {
@@ -548,7 +565,6 @@
 .t-label-xs {
   font: var(--type-label-xs);
   letter-spacing: var(--type-label-xs-tracking);
-  text-transform: uppercase;
   text-box: trim-both cap alphabetic;
 }
 
@@ -597,5 +613,19 @@
 .t-touch-value {
   font: var(--type-touch-value);
   letter-spacing: var(--type-touch-value-tracking);
+  text-box: trim-both cap alphabetic;
+}
+
+.t-label-xs-caps {
+  font: var(--type-label-xs-caps);
+  letter-spacing: var(--type-label-xs-caps-tracking);
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
+}
+
+.t-label-eyebrow {
+  font: var(--type-label-eyebrow);
+  letter-spacing: var(--type-label-eyebrow-tracking);
+  text-transform: uppercase;
   text-box: trim-both cap alphabetic;
 }

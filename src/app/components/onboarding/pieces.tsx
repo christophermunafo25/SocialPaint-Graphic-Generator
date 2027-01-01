@@ -244,7 +244,7 @@ export function WorkspacePreview({ state }: { state: PreviewState }) {
 function PreviewRow({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
   return (
     <div className="sp-onb-preview__row">
-      <p className="t-label-xs sp-onb-muted">{eyebrow}</p>
+      <p className="t-label-eyebrow sp-onb-muted">{eyebrow}</p>
       {children}
     </div>
   );

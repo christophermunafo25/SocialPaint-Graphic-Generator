@@ -151,6 +151,9 @@ export function IconPicker({ anchorRef, side, selected, onPick, onClose }: IconP
             gridTemplateColumns: `repeat(${COLUMNS}, ${CELL}px)`,
             gap: "var(--space-4)",
             overflowY: "auto",
+            // The focus ring's room, inside the scroller that would clip it.
+            margin: "calc(-1 * var(--space-4))",
+            padding: "var(--space-4)",
           }}
         >
           {shown.map((name) => (

@@ -93,7 +93,8 @@ Deprecate with a replacement and a removal condition, never by deleting first. S
 | "Creator" as a label | "Create templates" (D26) | L4 (Sidebar) and L7 (titles, breadcrumbs) | Removed in L4 and L7 |
 | Named variations | Variation 1, Variation 2 (D27) | L8 | Removed in L8 |
 | `stroke/thin` | `stroke/hairline` | Its last reader is gone and the variable is deleted | Kept: the card edge reads it again since #279 (0.5 at the top and bottom, CJ, 2026-12-14), so it is no longer removable (L12) |
-| Inter Tight, Lucide in the interface, Geist Mono's import, the mono styles | Inter, Solar, nothing | Done | Removed in DS 1 (S1 to S7) |
+| Lucide in the interface, Geist Mono's import, the mono styles | Solar, nothing | Done | Removed in DS 1 (S1 to S7) |
+| Inter as the interface's face | Inter Tight, and Buvera for group labels and counts (D56) | Done | Removed in Phase 1 of the portfolio shell. Templates still offer it |
 | `border/card-hover` | `Elevation/Card hover` (J54): a card that is a link lifts, its edge does not change | Deleted in Figma, then by the export | Unread since L12, when the draft cards and size tiles took the card recipe (Figma, CJ) |
 | `shadow/composer-near`, `shadow/composer-far` | Nothing: they went with `Elevation/Composer` in L6 | Deleted in Figma, then by the export | Unread since L6 (Figma, CJ) |
 | `lucide-react` in the builder's icon picker | Nothing yet: the picker puts Lucide glyphs into templates as icon fields | CJ's call | Kept |
