@@ -2150,11 +2150,12 @@
    ========================================================================== */
 
 /* Preview as member, in the top bar: its words while there is room for
-   them, and a round Icon button while the bar is under 880 wide. */
+   them, and a round Icon button while the bar is under 880 wide. The query
+   reads the bar inside its padding, 12 at each end, so it asks for 856. */
 .sp-hub-preview[data-round] {
   display: none;
 }
-@container topbar (max-width: 879.98px) {
+@container topbar (max-width: 855.98px) {
   .sp-hub-preview:not([data-round]) {
     display: none;
   }
