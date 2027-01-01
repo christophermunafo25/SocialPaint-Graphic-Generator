@@ -174,4 +174,30 @@ describe("FooterLinks", () => {
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     }
   });
+
+  it("are Body/S in the panel, and small where a page asks or below 1024", () => {
+    const look = (ui: React.ReactElement) => {
+      const { container, unmount } = render(ui);
+      const row = container.querySelector(".ui-footer-links")!;
+      const type = [...row.querySelectorAll("a")].map((a) => a.className.match(/\bt-[\w-]+/)?.[0]);
+      const small = row.hasAttribute("data-small");
+      unmount();
+      return { small, type };
+    };
+    const small = { small: true, type: ["t-caption-m", "t-caption-m"] };
+    expect(look(<FooterLinks />)).toEqual({ small: false, type: ["t-body-s", "t-body-s"] });
+    expect(look(<FooterLinks small />)).toEqual(small);
+    const wide = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("max-width: 1023.98px"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      expect(look(<FooterLinks />)).toEqual(small);
+    } finally {
+      window.matchMedia = wide;
+    }
+  });
 });

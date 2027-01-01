@@ -1,5 +1,6 @@
 import React from "react";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
+import { useNarrowViewport } from "@/lib/viewport";
 import { ChevronRightIcon } from "@/app/components/icons";
 import { cx } from "./cx";
 import { Skeleton } from "./Skeleton";
@@ -200,26 +201,26 @@ export const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(functio
   );
 });
 
-/** Footer links (Figma 4015:750; J79): Terms of Service and Privacy Policy in
- * Body/S, 24 apart and centered. They leave the app, so they open in a new
+/** Footer links (Figma 4015:750; J79): Terms of Service and Privacy Policy,
+ * centered. In the app's panel they are Body/S, 24 apart. Small is Caption/M,
+ * 16 apart: every width below 1024, and a public link's page, where they
+ * share a line with "Made using". They leave the app, so they open in a new
  * tab with the opener cut. */
-export function FooterLinks({ className }: { className?: string }) {
+export function FooterLinks({
+  small: asked = false,
+  className,
+}: {
+  small?: boolean;
+  className?: string;
+}) {
+  const small = useNarrowViewport() || asked;
+  const link = cx("ui-reset ui-ring ui-footer-links__link", small ? "t-caption-m" : "t-body-s");
   return (
-    <div className={cx("ui-footer-links", className)}>
-      <a
-        className="ui-reset ui-ring t-body-s ui-footer-links__link"
-        href={TERMS_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+    <div className={cx("ui-footer-links", className)} data-small={small || undefined}>
+      <a className={link} href={TERMS_URL} target="_blank" rel="noopener noreferrer">
         Terms of Service
       </a>
-      <a
-        className="ui-reset ui-ring t-body-s ui-footer-links__link"
-        href={PRIVACY_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a className={link} href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
         Privacy Policy
       </a>
     </div>
