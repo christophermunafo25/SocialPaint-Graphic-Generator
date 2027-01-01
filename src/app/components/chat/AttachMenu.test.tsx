@@ -126,7 +126,7 @@ describe("AttachMenu", () => {
   });
 
   // Attach sits in the composer pinned over the thread, where a plain focus
-  // scrolls the thread to its end.
+  // scrolls the thread.
   it("hands focus back to the plus without scrolling the thread", async () => {
     brandStudio.images = ["Team photo"];
     render(<Harness />);

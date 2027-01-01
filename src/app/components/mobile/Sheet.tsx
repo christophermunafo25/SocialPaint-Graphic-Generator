@@ -20,8 +20,8 @@ export interface SheetProps {
   returnFocus?: React.RefObject<HTMLElement | null>;
   closeLabel?: string;
   className?: string;
-  /** The control that opens it. Radix hands it aria-expanded and gives
-   * focus back to it on close. */
+  /** The control that opens it, and gets focus back on close. Radix hands
+   * it aria-expanded. */
   trigger?: React.ReactElement;
   /** Set true before closing when the chosen action moves focus itself
    * (it opens an editor), so the Sheet leaves focus where it lands. */

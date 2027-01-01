@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { RouterProvider, useRouter, type Route } from "@/app/router";
 import { Modal, ModalBody } from "../primitives";
 import { focusBack } from "../primitives/focusBack";
 import { Sheet } from "./Sheet";
@@ -21,9 +22,13 @@ const resize = (width: number, height: number) =>
     }
   ).happyDOM.setViewport({ width, height });
 
-const sheets = ["socialpaint", "shell"].map((name) => {
+/** The two that speak of html and body, in the order index.css loads them:
+ * from 1024 the shell's rule wins because it comes second. */
+const sheets = [
+  ...readFileSync("src/styles/index.css", "utf8").matchAll(/"\.\/((?:socialpaint|shell)\.css)"/g),
+].map(([, file]) => {
   const style = document.createElement("style");
-  style.textContent = readFileSync(`src/styles/${name}.css`, "utf8");
+  style.textContent = readFileSync(`src/styles/${file}`, "utf8");
   return style;
 });
 beforeEach(() => document.head.append(...sheets));
@@ -111,6 +116,57 @@ describe.each(OVERLAYS)("the page behind an open %s", (_, overlay) => {
     rerender(<div className="sp-appshell">{overlay}</div>);
     expect(document.body.hasAttribute("data-scroll-locked")).toBe(true);
     expect(page()).toEqual(rest);
+  });
+});
+
+describe("going somewhere from inside a sheet", () => {
+  /** Every move of the window, with the address it was made at. */
+  const moves: string[] = [];
+  beforeEach(() => {
+    moves.length = 0;
+    window.history.replaceState(null, "", "/template-builder");
+    vi.spyOn(window, "scrollTo").mockImplementation(((x: number, y: number) => {
+      moves.push(`${window.location.pathname} ${x},${y}`);
+    }) as typeof window.scrollTo);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, "", "/");
+  });
+
+  function Go({ to, replace, open = true }: { to: Route; replace?: boolean; open?: boolean }) {
+    const { navigate } = useRouter();
+    const go = (
+      <button type="button" onClick={() => navigate(to, { replace })}>
+        Go
+      </button>
+    );
+    if (!open) return go;
+    return (
+      <Sheet open onOpenChange={() => {}} title="More actions">
+        {go}
+      </Sheet>
+    );
+  }
+  const press = async (go: React.ReactElement) => {
+    render(<RouterProvider>{go}</RouterProvider>);
+    await userEvent.click(screen.getByRole("button", { name: "Go" }));
+  };
+
+  // After the address has changed, so the page left keeps its place for Back.
+  it("opens the next page at its top", async () => {
+    await press(<Go to={{ name: "templateHub", templateId: "t1" }} />);
+    expect(moves).toEqual(["/template-builder/t1/overview 0,0"]);
+  });
+
+  it.each([
+    ["a filter", <Go to={{ name: "adminTemplates", status: "draft" }} />],
+    ["an address put in place", <Go to={{ name: "builder", templateId: "t1" }} replace />],
+    ["a page opened with no sheet", <Go to={{ name: "builder", templateId: "t1" }} open={false} />],
+  ])("%s leaves the window where it is", async (_, go) => {
+    await press(go);
+    expect(window.location.pathname + window.location.search).not.toBe("/template-builder");
+    expect(moves).toEqual([]);
   });
 });
 
