@@ -152,10 +152,8 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
 
   const [valueText, setValueText] = useState(color.hex);
   const [valueError, setValueError] = useState<string | null>(null);
-  const [place, setPlace] = useState<{ end: boolean; above: boolean }>({
-    end: false,
-    above: false,
-  });
+  /** Where it opens; null until it has been measured. */
+  const [place, setPlace] = useState<{ end: boolean; above: boolean } | null>(null);
 
   // The outside-click listener must see the LATEST palette and value text
   // when it finishes the edit, not the render it was registered on.
@@ -168,24 +166,31 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
   const noteForRef = useRef(noteFor);
   noteForRef.current = noteFor;
 
-  // Place the popover inside the grid and the window, then focus the name
-  // with its text selected.
+  // Place the popover inside the grid and the part of the page that shows:
+  // the panel under its top bar or, below 1024, the window.
   useLayoutEffect(() => {
     const el = rootRef.current;
     const grid = el?.closest(".sp-bs-assets");
     const cell = el?.parentElement;
-    if (el && grid && cell) {
-      const g = grid.getBoundingClientRect();
-      const c = cell.getBoundingClientRect();
-      const room = window.innerHeight - c.bottom;
-      setPlace({
-        end: c.left + el.offsetWidth > g.right,
-        above: room < el.offsetHeight + 20 && c.top > el.offsetHeight + 20,
-      });
-    }
+    if (!el || !grid || !cell) return setPlace({ end: false, above: false });
+    const g = grid.getBoundingClientRect();
+    const c = cell.getBoundingClientRect();
+    const panel = el.closest("[data-frame-scroll]")?.getBoundingClientRect();
+    const view = panel?.height ? panel : { top: 0, bottom: window.innerHeight };
+    const needs = el.offsetHeight + 20;
+    setPlace({
+      end: c.left + el.offsetWidth > g.right,
+      above: view.bottom - c.bottom < needs && c.top - view.top > needs,
+    });
+  }, []);
+
+  // Once it sits there, focus the name with its text selected. Any sooner
+  // and the page scrolls to where the popover was first drawn.
+  useLayoutEffect(() => {
+    if (!place) return;
     nameRef.current?.focus();
     nameRef.current?.select();
-  }, []);
+  }, [place]);
 
   // The picker (or an undo) moved the hex under us — mirror it into the
   // value field unless the user is mid-edit there.
@@ -269,8 +274,8 @@ function ColorPopover({ color, colors, edit, setColors, noteFor }: EditingProps)
       role="group"
       aria-label={`Edit ${color.name}`}
       className="sp-bs-popover sp-bs-color-popover"
-      data-end={place.end || undefined}
-      data-above={place.above || undefined}
+      data-end={place?.end || undefined}
+      data-above={place?.above || undefined}
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
         // The picker's own Escape is the picker's.
