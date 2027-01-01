@@ -1044,6 +1044,8 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 }
 .ui-search__trigger:focus-visible {
   outline: none;
+  /* That ring is a hairline further out than one of the button's own. */
+  scroll-margin: calc(var(--focus-offset) + var(--stroke-focus) + var(--stroke-hairline));
 }
 /* Open, it is the Search field (8:130): filled like an Input, with no
    edge; hover takes field/fill-hover and focus the 1px focus/ring edge
