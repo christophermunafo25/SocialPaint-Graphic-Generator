@@ -1,5 +1,5 @@
 import type { FocusEvent } from "react";
-import { inputModality } from "./inputModality";
+import { movedByKey } from "./inputModality";
 
 /** For a row that scrolls sideways, as its onFocus. A browser leaves a
  * control that is already partly in view where it is, so the Tab key can stop
@@ -15,17 +15,13 @@ export function revealCard(e: FocusEvent<HTMLElement>): void {
   if (reached(e)) bringIn(e.currentTarget);
 }
 
-/** Whether the keyboard moved the focus to something inside. A pointer's press
- * never counts: what it is on would slide out from under it before it lets
- * go, and the click would land on something else. `:focus-visible` can't tell
- * on its own, as inputModality.ts says, and React also hands a card the focus
- * of the menu it opened, which is drawn outside it. */
+/** Whether a key moved the focus to something inside. A pointer's press never
+ * counts: what it is on would slide out from under it before it lets go, and
+ * the click would land on something else. Nor does the focus a menu hands
+ * back as it closes, which would move the page for no reason. And React also
+ * gives a card the focus of the menu it opened, which is drawn outside it. */
 function reached(e: FocusEvent<HTMLElement>): boolean {
-  return (
-    e.currentTarget.contains(e.target) &&
-    inputModality() !== "pointer" &&
-    e.target.matches(":focus-visible")
-  );
+  return movedByKey() && e.currentTarget.contains(e.target);
 }
 
 function bringIn(el: Element): void {

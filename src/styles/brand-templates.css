@@ -964,6 +964,9 @@
   gap: var(--space-24);
   margin: calc(-1 * var(--space-8));
   padding: var(--space-8);
+  /* A key that reaches a field brings in the line its caret is on, and this
+     brings the field's edge with it. */
+  scroll-padding-block: var(--space-16);
   overflow-y: auto;
 }
 /* Multiline fields hug their text: no resize grip, and no floor above a

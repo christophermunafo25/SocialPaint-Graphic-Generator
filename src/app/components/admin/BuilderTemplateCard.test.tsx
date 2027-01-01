@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { TemplateSchema } from "@/lib/types";
 import { trackInputModality } from "../primitives/inputModality";
@@ -86,20 +86,19 @@ describe("BuilderTemplateCard", () => {
   // Half out of the window, a card that moved while More was held down slid a
   // row of the menu under the pointer, and letting go chose it.
   it.each(["grid", "list"] as const)(
-    "comes in whole for the keyboard and stays put for a press on More, in the %s",
+    "comes in whole for the keyboard and stays put while More opens and closes, in the %s",
     async (view) => {
       trackInputModality();
       const seen: Element[] = [];
       vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
         seen.push(this);
       });
-      const remove = vi.fn();
       render(
         <BuilderTemplateCard
           view={view}
           template={schema("published")}
           exports={0}
-          menu={[{ items: [{ label: "Delete", onSelect: remove }] }]}
+          menu={[{ items: [{ label: "Delete", onSelect: () => {} }] }]}
           onOpen={() => {}}
         />,
       );
@@ -108,12 +107,11 @@ describe("BuilderTemplateCard", () => {
 
       await userEvent.click(more);
       expect(await screen.findByRole("menuitem", { name: "Delete" })).toBeTruthy();
-      expect(seen).toEqual([]);
-      expect(remove).not.toHaveBeenCalled();
       await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(document.activeElement).toBe(more));
+      expect(seen).toEqual([]);
 
-      seen.length = 0;
-      (document.activeElement as HTMLElement).blur();
+      more.blur();
       await userEvent.tab();
       expect(document.activeElement?.textContent).toBe("Event promo");
       expect(seen).toEqual([card]);

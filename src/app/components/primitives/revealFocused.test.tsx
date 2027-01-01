@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
@@ -19,9 +19,8 @@ function watchScrolls() {
   return seen;
 }
 
-// `:focus-visible` is true of whatever has the focus here, a pointer's press
-// included, as it is in a browser once a menu opens. How the member last
-// acted is what tells the two apart.
+// What the member last did is what tells a key's move from a press, or from a
+// script handing the focus back, so something has to be keeping track.
 beforeEach(() => trackInputModality());
 afterEach(() => vi.restoreAllMocks());
 
@@ -53,8 +52,30 @@ describe("revealFocused", () => {
     row();
     await userEvent.click(screen.getByRole("button", { name: "Last" }));
     expect(document.activeElement?.textContent).toBe("Last");
-    expect(document.activeElement?.matches(":focus-visible")).toBe(true);
     expect(seen).toEqual([]);
+  });
+
+  it.each(["{Escape}", "{Enter}", " "])(
+    "leaves the row still when a menu closes on %j and hands the focus back",
+    async (key) => {
+      const seen = watchScrolls();
+      row();
+      await userEvent.keyboard(key);
+      screen.getByRole("button", { name: "Last" }).focus();
+      expect(document.activeElement?.textContent).toBe("Last");
+      expect(seen).toEqual([]);
+    },
+  );
+
+  it("leaves the row still when the member comes back to the window", async () => {
+    const seen = watchScrolls();
+    row();
+    await userEvent.tab();
+    expect(seen).toHaveLength(1);
+    // The window takes the focus away with it, then gives it back.
+    fireEvent.blur(window);
+    fireEvent.focusIn(screen.getByRole("button", { name: "First" }));
+    expect(seen).toHaveLength(1);
   });
 });
 
@@ -82,7 +103,7 @@ describe("revealCard", () => {
     expect(document.activeElement?.textContent).toBe("Delete");
     expect(seen).toEqual([]);
     screen.getByRole("button", { name: "Delete" }).blur();
-    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{ArrowDown}");
     screen.getByRole("button", { name: "Delete" }).focus();
     expect(document.activeElement?.textContent).toBe("Delete");
     expect(seen).toEqual([]);

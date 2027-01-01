@@ -20,7 +20,7 @@ function Harness() {
 afterEach(() => vi.restoreAllMocks());
 
 describe("PlatformFilter", () => {
-  it("brings in the chip the keyboard lands on", async () => {
+  it("brings in the chip the keyboard lands on, by Tab and by the arrows", async () => {
     trackInputModality();
     render(<Harness />);
     const seen: Element[] = [];
@@ -28,7 +28,11 @@ describe("PlatformFilter", () => {
       seen.push(this);
     });
     await userEvent.tab();
-    expect(seen).toEqual([screen.getByRole("radio", { name: "All" })]);
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard("{End}");
+    expect(seen).toEqual(
+      ["All", "LinkedIn", "Instagram"].map((name) => screen.getByRole("radio", { name })),
+    );
   });
 
   it("is a radio group with one tab stop that arrows select through", async () => {

@@ -37,7 +37,7 @@ export function LibrarySearch({
   /** The field's name; History's is "Search chats". */
   label?: string;
   placeholder?: string;
-  /** Medium in every filter bar; Large is the 46 field. */
+  /** Medium in every filter bar; Large is the 42 field. */
   size?: "lg" | "md";
   /** ⌘K opens it; off for a search inside a dialog, where the page's own
    * search keeps the shortcut. */
