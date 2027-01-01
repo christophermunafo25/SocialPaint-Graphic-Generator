@@ -447,7 +447,7 @@ For CJ: none, or the question with options and your pick
 |---|---|---|
 | 0 Baseline | Done 2026-12-31, read only | None |
 | 1 Type | In review | [#351](https://github.com/christophermunafo25/SocialPaint-Graphic-Generator/pull/351) |
-| 2 Shapes | | |
+| 2 Shapes | In review | [#354](https://github.com/christophermunafo25/SocialPaint-Graphic-Generator/pull/354) |
 | 3 Shell, top bar and sidebar | | |
 | 4 Library | | |
 | 5 The other pages | | |
