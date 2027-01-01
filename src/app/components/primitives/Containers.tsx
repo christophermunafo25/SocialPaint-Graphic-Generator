@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CloseIcon } from "@/app/components/icons";
 import { cx, type IconComponent } from "./cx";
+import { focusBack } from "./focusBack";
 import { IconButton } from "./IconButton";
 import { RollDigits } from "./RollDigits";
 import { Skeleton } from "./Skeleton";
@@ -324,7 +325,7 @@ export function Modal({
             const target = returnFocus?.current ?? returnTo.current;
             if (!target?.isConnected) return;
             e.preventDefault();
-            target.focus();
+            focusBack(target);
           }}
         >
           <ModalInside

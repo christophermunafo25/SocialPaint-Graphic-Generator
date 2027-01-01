@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CloseIcon } from "@/app/components/icons";
 import { cx } from "../primitives/cx";
+import { focusBack } from "../primitives/focusBack";
 import { IconButton } from "../primitives/IconButton";
 
 /** How far a drag down has to travel before the Sheet closes on release. */
@@ -14,8 +15,8 @@ export interface SheetProps {
   children: React.ReactNode;
   /** Options (a list of Touch rows) or Field (a Touch Text area and Done). */
   kind?: "options" | "field";
-  /** Where focus goes when the Sheet closes. Radix hands it back to the
-   * trigger it opened from; a Sheet opened by hand names its own. */
+  /** Where focus goes when the Sheet closes: back to the trigger it opened
+   * from, or, for a Sheet opened by hand, where this names. */
   returnFocus?: React.RefObject<HTMLElement | null>;
   closeLabel?: string;
   className?: string;
@@ -48,6 +49,7 @@ export function Sheet({
 }: SheetProps) {
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
 
   const onPointerDown = (e: React.PointerEvent) => {
     // Only the grabber and header start a drag, so the list still scrolls;
@@ -70,7 +72,11 @@ export function Sheet({
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
+      {trigger && (
+        <Dialog.Trigger asChild ref={opener}>
+          {trigger}
+        </Dialog.Trigger>
+      )}
       <Dialog.Portal>
         <Dialog.Overlay className="sp-sheet-backdrop" />
         <Dialog.Content
@@ -85,10 +91,10 @@ export function Sheet({
               e.preventDefault();
               return;
             }
-            const target = returnFocus?.current;
+            const target = returnFocus?.current ?? opener.current;
             if (!target?.isConnected) return;
             e.preventDefault();
-            target.focus();
+            focusBack(target);
           }}
         >
           <div

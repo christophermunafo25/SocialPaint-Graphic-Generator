@@ -135,6 +135,15 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+/* An open sheet or dialog locks the page by hiding the body's overflow. The
+   window takes its overflow from html, so that alone would cut the body to
+   the window's height and lose the page's place: html holds the lock. */
+html:has(> body[data-scroll-locked]) {
+  overflow: hidden;
+}
+html > body[data-scroll-locked] {
+  overflow: visible !important;
+}
 
 button,
 input,
