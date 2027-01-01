@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { Route } from "../../router";
 import { Menu, MenuItem, Select } from "../primitives";
 import { Sheet } from "./Sheet";
 import { TouchList, TouchRow } from "./TouchRow";
-import { phoneChromeFor } from "./phoneChrome";
+import { barNameFor, phoneChromeFor } from "./phoneChrome";
 
 const realMatchMedia = window.matchMedia;
 
@@ -106,6 +107,38 @@ describe("phoneChromeFor", () => {
     const list = phoneChromeFor({ name: "settings" }, "settings");
     expect(list).toMatchObject({ kind: "root", title: "Settings" });
     expect(list?.back).toBeUndefined();
+  });
+});
+
+describe("barNameFor", () => {
+  const nameOf = (route: Route, screen: Route["name"] = route.name) => {
+    const name = barNameFor(route, screen);
+    return name && [name.parent?.title, name.title];
+  };
+
+  it("names a page under the screen its Back opens (J81)", () => {
+    expect(nameOf({ name: "portal" })).toEqual([undefined, "Library"]);
+    expect(nameOf({ name: "template", templateId: "t1" })).toEqual(["Library", "Template"]);
+    expect(nameOf({ name: "bulk", templateId: "t1" })).toEqual(["Template", "Bulk fill"]);
+    expect(nameOf({ name: "generate", threadId: "c1" })).toEqual(["Generate", "Chat"]);
+    expect(nameOf({ name: "generateHistory" })).toEqual(["Generate", "History"]);
+    expect(nameOf({ name: "newTemplate" })).toEqual(["Create templates", "New template"]);
+    expect(nameOf({ name: "templateHub", templateId: "t1" })).toEqual([
+      "Create templates",
+      "Template",
+    ]);
+    expect(nameOf({ name: "brandStudio", category: "colors" })).toEqual(["Brand Studio", "Colors"]);
+    expect(nameOf({ name: "dashboard" })).toEqual([undefined, "Insights"]);
+  });
+
+  it("calls the editor Create templates until its own bar is up", () => {
+    expect(nameOf({ name: "builder", templateId: "t1" })).toEqual([undefined, "Create templates"]);
+    expect(nameOf({ name: "builder", templateId: null })).toEqual([undefined, "Create templates"]);
+  });
+
+  it("goes by the screen a member is shown, and knows no screen outside the shell", () => {
+    expect(nameOf({ name: "dashboard" }, "portal")).toEqual([undefined, "Library"]);
+    expect(nameOf({ name: "devUi" })).toBeNull();
   });
 });
 

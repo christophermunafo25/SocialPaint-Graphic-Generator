@@ -1,4 +1,13 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 const LS_COLLAPSED = "sp-sidebar-collapsed";
 
@@ -14,6 +23,10 @@ interface ChromeState {
    * mount collapses it; `false` on unmount hands it back to the preference,
    * whatever the admin did with it in between. */
   overrideSidebarCollapsed(on: boolean): void;
+  /** Collapse sits in the sidebar and Expand in the top bar, so each press
+   * takes its own button away. The press leaves word here, and the button
+   * that arrives takes the focus (useSidebarToggleFocus). */
+  toggleFocus: React.MutableRefObject<boolean>;
 }
 
 const ChromeContext = createContext<ChromeState | null>(null);
@@ -56,12 +69,14 @@ export function ChromeProvider({ children }: { children: React.ReactNode }) {
   const overrideSidebarCollapsed = useCallback((on: boolean) => {
     setOverride(on ? true : null);
   }, []);
+  const toggleFocus = useRef(false);
 
   const value = useMemo<ChromeState>(
     () => ({
       sidebarCollapsed: override ?? pref,
       setSidebarCollapsed,
       overrideSidebarCollapsed,
+      toggleFocus,
     }),
     [override, pref, setSidebarCollapsed, overrideSidebarCollapsed],
   );
@@ -72,6 +87,24 @@ export function useChrome(): ChromeState {
   const ctx = useContext(ChromeContext);
   if (!ctx) throw new Error("useChrome must be used inside ChromeProvider");
   return ctx;
+}
+
+/** The same outside the shell, where it is null: a page drawn alone (a
+ * test, the public page) has no sidebar to open. */
+export const useOptionalChrome = (): ChromeState | null => useContext(ChromeContext);
+
+/** Focus follows the control: Collapse or Expand takes the focus when it
+ * arrives because the other was pressed, and only then. A page that loads,
+ * or a surface that borrows the rail, moves nothing. */
+export function useSidebarToggleFocus(
+  ref: React.RefObject<HTMLElement | null>,
+  toggleFocus: React.MutableRefObject<boolean>,
+): void {
+  useLayoutEffect(() => {
+    if (!toggleFocus.current) return;
+    toggleFocus.current = false;
+    ref.current?.focus({ preventScroll: true });
+  }, [ref, toggleFocus]);
 }
 
 /** Take the document out of the scroll business for as long as the calling

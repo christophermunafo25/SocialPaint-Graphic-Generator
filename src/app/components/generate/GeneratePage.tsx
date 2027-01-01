@@ -59,7 +59,7 @@ import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useBrand } from "@/lib/brand/BrandContext";
-import { useRouter } from "../../router";
+import { routeToUrl, useRouter } from "../../router";
 import { Page } from "../layout/Page";
 import { Button, FooterLinks, IconButton, PageHeader, Toast } from "../primitives";
 import { usePhoneHeader } from "../mobile/phoneChrome";
@@ -1101,9 +1101,9 @@ export function GenerateChat({
       <>
         {exportExtras}
         <Page
-          // No page header on Start (Studio S2): the greeting is the page's
-          // title and its one heading, and the sidebar names the area.
           layout={{ className: "sp-chat-page", state: "start" }}
+          // The bar names the area; the greeting is the page's one heading.
+          header={<PageHeader title="Generate" titleIsHeading={false} />}
         >
           <div className="sp-gen-start">
             <div className="sp-gen-start__column" data-pending={startReady ? undefined : true}>
@@ -1170,18 +1170,22 @@ export function GenerateChat({
   const editView = Boolean(template && editorOpen && selectedDraft);
   const lookOptions = template?.variants?.map((v) => ({ id: v.id, label: v.name })) ?? [];
   const threadHeader = template ? (
-    // A template chat's header (13:7138, 13:8222): the breadcrumb and
-    // its actions on the new look's Buttons.
+    // A template chat's header (13:7138, 13:8222): the template under the
+    // Library, or Edit details under the template, which goes back to the
+    // chat.
     <PageHeader
       currentId={titleId}
       crumbs={
         editView
-          ? [
-              { label: "Library", onClick: openBrandTemplates },
-              { label: template.name, onClick: closeEditor },
-              { label: "Edit details" },
+          ? [{ label: template.name, onClick: closeEditor }, { label: "Edit details" }]
+          : [
+              {
+                label: "Library",
+                href: routeToUrl({ name: "portal" }),
+                onClick: openBrandTemplates,
+              },
+              { label: template.name },
             ]
-          : [{ label: "Library", onClick: openBrandTemplates }, { label: template.name }]
       }
       actions={
         editView ? (

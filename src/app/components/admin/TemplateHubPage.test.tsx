@@ -113,8 +113,14 @@ describe("A template's hub (Studio 03)", () => {
     renderHub();
     await userEvent.click(await screen.findByRole("button", { name: "Edit design" }));
     expect(navigate).toHaveBeenCalledWith({ name: "builder", templateId: "t1" });
-    await userEvent.click(screen.getByRole("button", { name: "Preview as member" }));
-    expect(navigate).toHaveBeenCalledWith({ name: "template", templateId: "t1" });
+    // Words, and a round one that stands in for it while the bar is narrow.
+    const previews = screen.getAllByRole("button", { name: "Preview as member" });
+    expect(previews.map((b) => b.hasAttribute("data-round"))).toEqual([false, true]);
+    for (const preview of previews) {
+      navigate.mockClear();
+      await userEvent.click(preview);
+      expect(navigate).toHaveBeenCalledWith({ name: "template", templateId: "t1" });
+    }
   });
 
   it("renders a row per variation, the default first", async () => {

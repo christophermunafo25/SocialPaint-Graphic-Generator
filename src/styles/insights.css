@@ -55,9 +55,8 @@
   gap: var(--space-16);
 }
 
-/* ── Insights filters (41:2657): four Selects 160 wide, 8 apart, then
-   Export CSV at the end of the row. Below 600 the Selects fill the width
-   two across and Export CSV takes its own row (D42). ── */
+/* ── Insights filters (41:2657): four Selects 160 wide, 8 apart. Below 600
+   they fill the width two across (D42). ── */
 .sp-in-filters {
   display: flex;
   flex-wrap: wrap;
@@ -67,9 +66,6 @@
 .sp-in-filter {
   width: 160px; /* as drawn */
 }
-.sp-in-export {
-  margin-left: auto;
-}
 @media (max-width: 599.98px) {
   .sp-in-filters {
     display: grid;
@@ -78,10 +74,6 @@
   .sp-in-filters > * {
     width: auto;
     min-width: 0;
-  }
-  .sp-in-export {
-    grid-column: 1 / -1;
-    margin-left: 0;
   }
 }
 

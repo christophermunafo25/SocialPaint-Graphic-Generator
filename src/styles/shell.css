@@ -114,9 +114,9 @@
   padding: 0;
 }
 /* Below 1024 the scroller is no box of its own: the document scrolls, and
-   the content and the links lay out in the frame as they always have. The
-   header row keeps the earlier page's place, 24 under the phone header in the
-   page's gutters, with the content 24 under it. The
+   the content and the links lay out in the frame as they always have. What
+   is left of the page's header (its buttons; mobile.css) sits in the page's
+   gutters, over the content. The
    footer links follow the content, and on a short page they sit at the
    window's foot: the frame is at least the window under the bar (the
    bar's 56, its inset and its hairline), and a page's own column can fill
@@ -130,40 +130,17 @@
   .sp-frame__head {
     padding: var(--space-24) var(--page-pad) 0;
   }
-  .sp-frame__head > * {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  /* As the earlier header did on a narrow screen, the actions take a line
-     of their own when they don't fit beside the title or the trail, and
-     wrap among themselves when one line can't hold them. */
-  .sp-frame__head .ui-page-header__row {
-    flex-wrap: wrap;
-  }
+  /* The buttons start at the gutter, and wrap among themselves when one
+     line can't hold them. */
   .sp-frame__head .ui-page-header__end {
-    flex-shrink: 1;
+    flex: 0 1 auto;
     min-width: 0;
+    margin-left: 0;
+    padding-left: 0;
   }
   .sp-frame__head .ui-page-header__actions {
     flex-wrap: wrap;
   }
-}
-/* On a phone a header with a meta line gives its actions their own line,
-   so the meta ("6 templates") stays 8 under the title it describes and the
-   actions follow it, instead of the meta landing below the buttons. */
-@media (max-width: 599.98px) {
-  .sp-frame__head .ui-page-header:has(> .ui-page-header__meta) > .ui-page-header__row {
-    display: contents;
-  }
-  .sp-frame__head .ui-page-header__meta {
-    order: 1;
-  }
-  .sp-frame__head .ui-page-header:has(> .ui-page-header__meta) .ui-page-header__end {
-    order: 2;
-    margin-top: var(--space-4);
-  }
-}
-@media (max-width: 1023.98px) {
   .sp-frame[data-foot] {
     --frame-inset-bottom: 0px;
     display: flex;
@@ -230,15 +207,38 @@
   .sp-frame[data-kind="scroll"] .sp-frame__body {
     flex: 1 0 auto;
   }
+  /* The top bar (D58; Top bar 3:109): layout/top-bar tall, 12 in at both
+     ends, over the scroller, with a hairline inside its foot. Expand while
+     the sidebar is closed, the page's header 8 further in, then 12 and the
+     theme switch. A container, so a page's buttons can give way to the
+     bar's own width, whether or not the sidebar is open. */
   .sp-frame__head {
+    container: topbar / inline-size;
     display: flex;
     flex: none;
+    align-items: center;
     box-sizing: border-box;
-    padding: var(--space-32) var(--page-pad) 0;
+    height: var(--layout-top-bar);
+    padding: 0 var(--space-12);
+    box-shadow: inset 0 calc(-1 * var(--stroke-hairline)) 0 var(--border-strong);
   }
-  .sp-frame__head > * {
+  .sp-frame__head > .ui-page-header {
     flex: 1 1 auto;
-    min-width: 0;
+    padding-left: var(--space-8);
+  }
+  /* A 1 by 16 line between the page's own controls and the switch: 12 from
+     each, and none when the page has no controls. */
+  .sp-frame__head .ui-page-header__end::after {
+    content: "";
+    width: var(--stroke-hairline);
+    height: var(--space-16);
+    background: var(--border-strong);
+  }
+  .sp-theme-switch {
+    margin-left: auto;
+  }
+  .sp-frame__head > .ui-page-header + .sp-theme-switch {
+    margin-left: var(--space-12);
   }
   .sp-frame__body {
     position: relative;
@@ -284,6 +284,60 @@
   .sp-frame[data-kind="bare"] .sp-frame__body > .sp-page {
     padding: 0;
   }
+}
+
+/* ── Page facts (J78) ──
+   The first line of a page's content, in Body/S on text/secondary: each
+   fact on its own, 16 apart. Below 1024 they keep the middle dots the phone
+   pages draw, until Phase 6, and start 16 under the page's buttons. */
+.sp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  margin: 0 0 var(--space-24);
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+}
+@media (max-width: 1023.98px) {
+  .sp-facts {
+    column-gap: 0;
+  }
+  .sp-facts > li + li::before {
+    content: " · ";
+    white-space: pre;
+  }
+  .sp-frame__head:has(.ui-page-header__end) + .sp-frame__scroll .sp-facts {
+    margin-top: var(--space-8);
+  }
+}
+
+/* ── The theme switch (D59; Theme toggle 24:445) ──
+   One pill, 68 by 36 and 44 tall on touch, with no fill at rest: a sun and
+   a moon in two round halves 2 apart, 3 in from its edge. The half that
+   shows is lit, control/thumb inside a hairline. It changes at once. */
+.sp-theme-switch {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.sp-theme-switch__half {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--size-control) - 2 * (var(--space-2) + var(--stroke-hairline)));
+  height: calc(var(--size-control) - 2 * (var(--space-2) + var(--stroke-hairline)));
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+}
+.sp-theme-switch__half[data-lit] {
+  background: var(--control-thumb);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--border-strong);
+  color: var(--text-primary);
 }
 
 /* ── Settings › Workspace, Workspaces (6095:1240): rows 60 tall, divided

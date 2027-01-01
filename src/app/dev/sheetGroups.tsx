@@ -90,6 +90,7 @@ import {
   OptionRadioGroup,
   OptionCheckboxGroup,
   PageHeader,
+  SaveStatus,
   type ButtonKind,
   type ButtonSize,
 } from "@/app/components/primitives";
@@ -878,8 +879,17 @@ function NavigationGroup() {
         <PageHeader title="Insights" actions={<Button kind="neutral">Export CSV</Button>} />
         <PageHeader
           crumbs={[{ label: "Brand Studio", onClick: () => {} }, { label: "Colors" }]}
-          status="All changes saved"
-          actions={<Button kind="neutral">Undo</Button>}
+          status={
+            <SaveStatus
+              state="saved"
+              message="All changes saved"
+              action={
+                <Button kind="ghost" size="sm">
+                  Undo
+                </Button>
+              }
+            />
+          }
         />
         <FooterLinks />
       </div>
@@ -977,7 +987,7 @@ function ContainersGroup() {
 }
 
 /** Every icon role (docs/design-system/icons.json): Solar Linear at 18 on
- * the 1.5 stroke, and the five local glyphs, each named by its role. */
+ * the 1.5 stroke, and the local glyphs, each named by its role. */
 function IconsGroup() {
   const roles = Object.entries(IconSet as Record<string, unknown>).filter(([name]) =>
     name.endsWith("Icon"),

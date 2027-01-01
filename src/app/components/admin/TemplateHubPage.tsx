@@ -15,27 +15,21 @@ import { lineName } from "@/lib/templates/entryFields";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useNarrowViewport } from "@/lib/viewport";
 import { publicLinkUrl } from "@/lib/publicLink/route";
 import { aspectRatioOf } from "@/lib/templates/platforms";
 import { editedAgo, exportsLine, sizeName } from "@/lib/templates/builderMeta";
 import { routeToUrl, useRouter } from "../../router";
 import { ErrorState } from "../ErrorState";
 import { Page } from "../layout/Page";
+import { PageFacts } from "../layout/PageFacts";
 import { TemplateThumbnail } from "../TemplateThumbnail";
 import { elementIcon } from "../builder/elementIcons";
 import { linkState } from "./TemplateLinksDialog";
 import { rememberLinkPageReturn } from "./TemplateLinkPage";
 import { openInForm } from "../builder/startHandoff";
 import { useTemplateActions } from "./useTemplateActions";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  RowMenu,
-  Skeleton,
-} from "../primitives";
+import { Badge, Button, EmptyState, IconButton, PageHeader, RowMenu, Tooltip } from "../primitives";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -96,14 +90,16 @@ function CaptionWithTokens({ caption, fields }: { caption: string; fields: Templ
 }
 
 /** A template's hub (Studio 03 `12:378`, PLAN.md P1, patterns.md section
- * 9): the trail back to Creator, the name with its status, what it is and
- * when it was edited; More, Preview as member and Edit design. Its sizes
+ * 9). In the top bar, its name under Create templates with its status, then
+ * More, Preview as member and Edit design. What it is, when it was edited
+ * and how often it was exported is the first line of the page. Its sizes
  * and variations as real renders, what members fill and the caption, and
  * how it is shared: its public links and Bulk fill. Checks and Activity
  * are Roadmap (R1, R2) and left out (P5). */
 export function TemplateHubPage({ templateId }: { templateId: string }) {
   const { company } = useAuth();
   const { navigate } = useRouter();
+  const narrow = useNarrowViewport();
   const [version, setVersion] = useState(0);
   const reload = () => setVersion((v) => v + 1);
   const templateState = useAsync(() => stores.templates.get(templateId), [templateId, version]);
@@ -138,14 +134,8 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
 
   if (templateState.status === "loading") {
     return (
-      <Page
-        header={
-          <header className="ui-page-header" aria-hidden>
-            <Skeleton width={112} height={14} />
-            <Skeleton width={220} height={24} />
-          </header>
-        }
-      >
+      <Page header={<PageHeader crumbs={[creator, { label: "Template", pending: true }]} />}>
+        <PageFacts loading />
         <div className="sp-hub" role="status" aria-busy="true" aria-label="Loading template">
           <div className="sp-hub__main">
             <div className="sp-hub-card sp-hub-card--loading" />
@@ -192,13 +182,11 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
     usageState.status === "ready"
       ? (usageState.data?.rows.find((r) => r.templateId === template.id)?.downloads ?? 0)
       : null;
-  const meta = [
+  const facts = [
     template.category.trim(),
-    ago ? `Edited ${ago}` : "",
-    exports ? exportsLine(exports) : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+    ago ? `Edited ${ago}` : null,
+    exports ? exportsLine(exports) : null,
+  ];
 
   const variants = template.variants ?? [];
   const rows =
@@ -223,21 +211,38 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
       .catch(() => actions.notify("Couldn't copy the link. Try again.", 4000));
   };
 
+  const previewAsMember = () => navigate({ name: "template", templateId: template.id });
   const header = (
     <PageHeader
       crumbs={[creator, { label: name }]}
       badge={<Badge tone="neutral">{published ? "Published" : "Draft"}</Badge>}
-      meta={meta || undefined}
       actions={
         <>
-          <RowMenu groups={actions.menuFor(template)} label={`More actions for ${name}`} />
+          <RowMenu
+            groups={actions.menuFor(template)}
+            label={`More actions for ${name}`}
+            variant={narrow ? "ghost" : "outline"}
+            size={narrow ? "sm" : "md"}
+          />
+          {/* One of the two shows: the round one while the bar is under 880
+              wide (.sp-hub-preview). */}
           <Button
             kind="neutral"
             icon={EyeIcon}
-            onClick={() => navigate({ name: "template", templateId: template.id })}
+            className="sp-hub-preview"
+            onClick={previewAsMember}
           >
             Preview as member
           </Button>
+          <Tooltip label="Preview as member" placement="bottom">
+            <IconButton
+              icon={EyeIcon}
+              label="Preview as member"
+              className="sp-hub-preview"
+              data-round
+              onClick={previewAsMember}
+            />
+          </Tooltip>
           <Button
             ref={editButton}
             kind="primary"
@@ -271,6 +276,7 @@ export function TemplateHubPage({ templateId }: { templateId: string }) {
   return (
     <Page header={header}>
       {actions.elements}
+      <PageFacts facts={facts} />
       <div className="sp-hub">
         <div className="sp-hub__main">
           <section className="sp-hub-card" aria-labelledby="sp-hub-sizes">

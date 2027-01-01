@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import { routeToUrl, useRouter } from "../../router";
 import { FooterLinks } from "../primitives/PageHeader";
 import { cx } from "../primitives/cx";
+import { TopBar } from "./TopBar";
 import { useFrameKeys } from "./useFrameKeys";
 
 /** How a page sits in the panel:
@@ -10,7 +11,7 @@ import { useFrameKeys } from "./useFrameKeys";
  * - "self", a template and History: the content is a column as tall as the
  *   panel allows, and the page scrolls its own region inside it.
  * - "bare", the template editor: it fills the panel with no gutters and no
- *   footer links, and draws its own bar. */
+ *   footer links. Once its own bar is up, the top bar steps out. */
 export type PageKind = "scroll" | "self" | "bare";
 
 /** One page in the app's panel (D54; docs/design-system/patterns.md sections
@@ -32,7 +33,8 @@ export function Page({
   layout,
   children,
 }: {
-  /** The page's header, in the top bar: the PageHeader primitive. */
+  /** The page's header, in the top bar: the PageHeader primitive. Without
+   * one the bar takes the page's name from its address (TopBar). */
   header?: React.ReactNode;
   kind?: PageKind;
   /** Terms of Service and Privacy Policy at the page's foot (4015:750). Off
@@ -51,7 +53,6 @@ export function Page({
   const { route } = useRouter();
   const path = routeToUrl(route).split("?")[0];
   const scrolls = kind === "scroll";
-  const headed = Boolean(header) && kind !== "bare";
   const footed = footer && kind !== "bare";
 
   useLayoutEffect(() => {
@@ -60,13 +61,8 @@ export function Page({
   useFrameKeys(scrollRef, scrolls);
 
   return (
-    <div
-      className="sp-frame"
-      data-kind={kind}
-      data-head={headed || undefined}
-      data-foot={footed || undefined}
-    >
-      {headed && <div className="sp-frame__head">{header}</div>}
+    <div className="sp-frame" data-kind={kind} data-foot={footed || undefined}>
+      <TopBar header={header} />
       <div ref={scrollRef} className="sp-frame__scroll" data-frame-scroll="">
         <div className="sp-frame__body">
           <div

@@ -364,8 +364,9 @@ export function RowMenu({
   label: string;
   className?: string;
   /** Ghost in a row; Secondary (filled) where it sits over a graphic, as
-   * on the admin Template card (21:45). */
-  variant?: "ghost" | "filled";
+   * on the admin Template card (21:45); Outline among a page's buttons in
+   * the top bar. */
+  variant?: "ghost" | "filled" | "outline";
   /** The trigger disabled, with no menu (the viewer's own row in People). */
   disabled?: boolean;
 }) {

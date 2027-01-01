@@ -20,7 +20,7 @@ import { hasVariants } from "@/lib/templates/variants";
 import { checkRows, type RowCheck } from "@/lib/bulk/validate";
 import { MAX_BULK_ROWS, runBulk, slugify, type BulkRunResult } from "@/lib/bulk/run";
 import { overCapLine, readyLine, rowStatus } from "@/lib/bulk/copy";
-import { useRouter } from "../../router";
+import { routeToUrl, useRouter, type Route } from "../../router";
 import { ErrorState } from "../ErrorState";
 import { Page } from "../layout/Page";
 import {
@@ -78,17 +78,17 @@ const card: React.CSSProperties = { padding: "var(--space-20)" };
 
 export function BulkFillPage({ templateId }: { templateId: string }) {
   const { kit } = useBrand();
-  const { navigate } = useRouter();
   const templateState = useAsync(() => stores.templates.get(templateId), [templateId]);
   const template = templateState.status === "ready" ? templateState.data : null;
 
-  // Every state keeps the page's header row, so nothing jumps as the
-  // template loads. The trail goes one level up, to the template's fill
-  // page (patterns.md section 2), and names it once it is known.
+  // Every state keeps the page's header, so nothing jumps as the template
+  // loads. The trail goes one level up, to the template's fill page
+  // (patterns.md section 2), with a bar for its name until it is known.
   const header = (
     <BulkHeader
+      templateId={templateId}
       templateName={template?.name}
-      onBack={() => navigate({ name: "template", templateId })}
+      loading={templateState.status === "loading"}
     />
   );
   if (templateState.status === "loading") {
@@ -135,10 +135,28 @@ export function BulkFillPage({ templateId }: { templateId: string }) {
   return <BulkFill template={template} kit={kit} />;
 }
 
-function BulkHeader({ templateName, onBack }: { templateName?: string; onBack(): void }) {
+function BulkHeader({
+  templateId,
+  templateName,
+  loading,
+}: {
+  templateId: string;
+  templateName?: string;
+  loading?: boolean;
+}) {
+  const { navigate } = useRouter();
+  const fill: Route = { name: "template", templateId };
   return (
     <PageHeader
-      crumbs={[{ label: templateName ?? "Template", onClick: onBack }, { label: "Bulk fill" }]}
+      crumbs={[
+        {
+          label: templateName ?? "Template",
+          pending: loading,
+          href: routeToUrl(fill),
+          onClick: () => navigate(fill),
+        },
+        { label: "Bulk fill" },
+      ]}
     />
   );
 }
@@ -304,14 +322,7 @@ function BulkFill({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   return (
-    <Page
-      header={
-        <BulkHeader
-          templateName={template.name}
-          onBack={() => navigate({ name: "template", templateId: template.id })}
-        />
-      }
-    >
+    <Page header={<BulkHeader templateId={template.id} templateName={template.name} />}>
       {/* The off-screen canvas is mounted for the whole visit, so the
           background and fonts are resolved once, before the first row. */}
       <BulkExportStage ref={stageRef} schema={template} brandKit={kit} />

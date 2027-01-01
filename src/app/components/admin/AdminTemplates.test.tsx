@@ -86,7 +86,7 @@ describe("Create templates' library (Studio 01)", () => {
   it("has no New template below the editor's minimum width", async () => {
     wide = false;
     renderList();
-    await screen.findByText(/6 templates|templates/);
+    await screen.findByText(/^\d+ templates?$/);
     expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
   });
 
@@ -99,7 +99,8 @@ describe("Create templates' library (Studio 01)", () => {
       tpl("d4", { status: "draft", updatedAt: "2026-11-01T09:00:00.000Z" }),
     ]);
     renderList();
-    expect(await screen.findByText("5 templates · 1 published")).toBeTruthy();
+    expect(await screen.findByText("5 templates")).toBeTruthy();
+    expect(screen.getByText("1 published")).toBeTruthy();
     const progress = screen.getByRole("region", { name: /In progress/ });
     const names = within(progress)
       .getAllByRole("button")
@@ -133,7 +134,7 @@ describe("Create templates' library (Studio 01)", () => {
   it("hides In progress when nothing is a draft", async () => {
     stores.templates.listAll.mockResolvedValue([tpl("a")]);
     renderList();
-    await screen.findByText("1 template · 1 published");
+    await screen.findByText("1 template");
     expect(screen.queryByRole("region", { name: /In progress/ })).toBeNull();
   });
 

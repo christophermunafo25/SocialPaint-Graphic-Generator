@@ -2138,7 +2138,19 @@ button.ui-detail-tag__value {
 }
 /* A text link's box is its capitals, so it is padded out and pulled back by
    the same amount: the ring clears the letters, the hit area reaches 24,
-   and nothing around it moves. */
+   and nothing around it moves. A crumb's words shorten in a box of their
+   own, widened past the descenders, so the link never cuts its hit area. */
+.ui-breadcrumb__link {
+  display: flex;
+  min-width: 0;
+}
+.ui-breadcrumb__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.3em;
+  margin-block: -0.3em;
+}
 .ui-breadcrumb__link,
 .ui-footer-links__link {
   position: relative;
@@ -2197,41 +2209,35 @@ button.ui-detail-tag__value {
   border-radius: var(--radius-pill);
 }
 
-/* ── Page header (patterns.md section 2): at the top of the page's content.
-   The breadcrumb (one level up, Body/S on text/secondary, a 14 chevron)
-   12 over the title row; the title in Title/Page, a Badge 12 after it, and
-   the actions 8 apart on the right, centred on the title row, with a quiet
-   status line 16 before them; the meta line in Body/S on text/secondary,
-   12 under the title (10:190). ── */
+/* ── Page header (D55, D58; Top bar 3:109): what a page puts in the top bar,
+   on one row. The parent as a link, a 16 chevron and the page's name, 8
+   apart; a Badge 12 after the name; then at the end the Save status and the
+   page's buttons, 12 and 8 apart.
+   Tight, the row gives way in order: the name first, down to 96, then the
+   parent, down to 64, and a button never. Each starts at its smallest and
+   grows to its own words, the parent a thousand times as fast, so the name
+   takes only what the parent leaves. ── */
 .ui-page-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  color: var(--text-primary);
-}
-.ui-page-header__crumb {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
-}
-.ui-page-header__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16);
   min-height: var(--size-control-md);
+  color: var(--text-primary);
 }
-.ui-page-header__lead {
+.ui-page-header__crumb {
   display: flex;
+  flex: 1000 0 calc(64px + var(--space-8) + var(--size-icon-sm));
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-width: 0;
+  max-width: max-content;
 }
 .ui-page-header__title {
-  margin: 0;
+  flex: 1 0 96px;
   min-width: 0;
+  max-width: max-content;
+  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2241,19 +2247,18 @@ button.ui-detail-tag__value {
   margin-block: -0.3em;
   color: var(--text-primary);
 }
-.ui-page-header__meta {
-  margin: 0;
-  color: var(--text-secondary);
+.ui-page-header__badge {
+  display: flex;
+  flex: none;
+  margin-left: var(--space-4);
 }
 .ui-page-header__end {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-16);
-}
-.ui-page-header__status {
-  color: var(--text-secondary);
-  white-space: nowrap;
+  gap: var(--space-12);
+  margin-left: auto;
+  padding-left: var(--space-8);
 }
 .ui-page-header__actions {
   display: flex;
@@ -2267,13 +2272,13 @@ button.ui-detail-tag__value {
   height: calc(var(--size-control-line) + 2 * var(--space-control-y));
 }
 
-/* ── Footer links (4015:750): Caption/M on text/secondary, 16 apart and
+/* ── Footer links (4015:750; J79): Body/S on text/secondary, 24 apart and
    centered. ── */
 .ui-footer-links {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-16);
+  gap: var(--space-24);
 }
 .ui-footer-links__link {
   color: var(--text-secondary);

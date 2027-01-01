@@ -24,7 +24,6 @@ describe("Page", () => {
     );
     const frame = container.querySelector(".sp-frame")!;
     expect(frame.getAttribute("data-kind")).toBe("scroll");
-    expect(frame.hasAttribute("data-head")).toBe(true);
     expect(frame.querySelector(".sp-frame__head h1")?.textContent).toBe("Insights");
     expect(content(container).classList.contains("sp-page")).toBe(true);
     expect(content(container).textContent).toBe("Body");
@@ -45,7 +44,6 @@ describe("Page", () => {
     const el = content(container);
     expect(el.className).toBe("sp-page sp-page--bleed sp-chat-page");
     expect(el.getAttribute("data-state")).toBe("start");
-    expect(container.querySelector(".sp-frame")?.hasAttribute("data-head")).toBe(false);
   });
 
   it("keeps the top bar on a page that scrolls itself", () => {
@@ -58,14 +56,14 @@ describe("Page", () => {
     expect(container.querySelector(".sp-frame__head")).not.toBeNull();
   });
 
-  it("gives a bare page no header row", () => {
+  it("gives a bare page no footer links, and outside the shell no bar", () => {
     const { container } = render(
-      <Page kind="bare" header={<h1>Ignored</h1>}>
+      <Page kind="bare">
         <p>Editor</p>
       </Page>,
     );
+    expect(container.querySelector(".sp-frame__foot")).toBeNull();
     expect(container.querySelector(".sp-frame__head")).toBeNull();
-    expect(container.querySelector(".sp-frame")?.hasAttribute("data-head")).toBe(false);
   });
 
   it("returns to the top for a new path, and keeps the scroll for a filter", () => {

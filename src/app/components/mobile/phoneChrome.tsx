@@ -98,6 +98,34 @@ export function phoneChromeFor(route: Route, screen: Route["name"]): PhoneChrome
   }
 }
 
+/** What the top bar calls a page that draws no header of its own (J81):
+ * the same name as the Phone header, under the screen its Back opens. */
+export interface BarName {
+  title: string;
+  parent?: { title: string; route: Route };
+}
+
+export function barNameFor(route: Route, screen: Route["name"]): BarName | null {
+  // The editor's own bar names the template. This is for the moment before
+  // it is up, and for a template that could not be opened.
+  if (screen === "builder") return { title: "Create templates" };
+  const spec = phoneChromeFor(route, screen);
+  if (!spec) return null;
+  const parent = spec.back && phoneChromeFor(spec.back, spec.back.name);
+  return {
+    title: spec.title,
+    parent: spec.back && parent ? { title: parent.title, route: spec.back } : undefined,
+  };
+}
+
+const BarNameCtx = createContext<BarName | null>(null);
+
+/** Hands the top bar the current route's name (AppShell). */
+export const BarNameProvider = BarNameCtx.Provider;
+
+/** The current route's name, or null outside the shell. */
+export const useBarName = (): BarName | null => useContext(BarNameCtx);
+
 /** What a page tells the Phone header about itself: its own title (a
  * template's name), up to two Icon buttons, a Back that asks first, or a
  * mark before the title. Anything left out keeps the route's default. */

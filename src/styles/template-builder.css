@@ -2149,6 +2149,19 @@
    1180. Cards stack 16 apart.
    ========================================================================== */
 
+/* Preview as member, in the top bar: its words while there is room for
+   them, and a round Icon button while the bar is under 880 wide. */
+.sp-hub-preview[data-round] {
+  display: none;
+}
+@container topbar (max-width: 879.98px) {
+  .sp-hub-preview:not([data-round]) {
+    display: none;
+  }
+  .sp-hub-preview[data-round] {
+    display: inline-flex;
+  }
+}
 .sp-hub {
   display: grid;
   grid-template-columns: minmax(0, 728fr) minmax(0, 376fr);

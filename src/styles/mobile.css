@@ -433,17 +433,13 @@ html:has(.sp-phone-header) {
 
 /* ── The page below 1024 ──
    The Phone header names the screen, so the page's own header keeps its
-   meta and actions and drops its title and trail; a header left with
+   buttons and its save status and drops its name; a header left with
    nothing goes. */
 @media (max-width: 1023.98px) {
-  .sp-appshell[data-phone] .sp-frame__head .ui-page-header__crumb,
-  .sp-appshell[data-phone] .sp-frame__head .ui-page-header__lead {
+  .sp-appshell[data-phone] .sp-frame__head .ui-page-header > :not(.ui-page-header__end) {
     display: none;
   }
-  .sp-appshell[data-phone]
-    .sp-frame__head:not(
-      :has(.ui-page-header__actions, .ui-page-header__meta, .ui-page-header__status)
-    ) {
+  .sp-appshell[data-phone] .sp-frame__head:not(:has(.ui-page-header__end)) {
     display: none;
   }
   /* The content starts 8 under the Phone header, as every Phone pattern
@@ -733,13 +729,7 @@ html:has(.sp-phone-header) {
   }
 }
 
-/* Insights below 1024: Export CSV is the Phone header's. */
-@media (max-width: 1023.98px) {
-  .sp-in-filters > .sp-in-export {
-    display: none;
-  }
-}
-/* Below 768 the filters are Chips in one row that scrolls sideways, as the
+/* Below 768 Insights' filters are Chips in one row that scrolls sideways, as the
    library's are. */
 @media (max-width: 767.98px) {
   .sp-in-filters {

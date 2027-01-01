@@ -24,6 +24,7 @@ import {
 } from "@/lib/insights/buildInsights";
 import { windowDates } from "@/lib/insights/digest";
 import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
+import { useNarrowViewport } from "@/lib/viewport";
 import { routeToUrl, useRouter, type Route } from "../../router";
 import { Page } from "../layout/Page";
 import { ErrorState } from "../ErrorState";
@@ -54,14 +55,14 @@ const METRIC_NAME: Record<InsightsMetric, string> = {
   posted: "Posts to LinkedIn",
 };
 
-/** Kept as it is (Q3). */
-const TITLE = "Insights & Analytics";
+/** As its nav row says (J77). */
+const TITLE = "Insights";
 
 type DashboardRoute = Extract<Route, { name: "dashboard" }>;
 
-/** Insights & Analytics (library screen 2130:9365; PHASE-L10.md): the
- * filters with Export CSV, the Stat row, the Chart card beside Top
- * templates, and Public links. The 30-day summary is gone (CJ,
+/** Insights (library screen 2130:9365; PHASE-L10.md): Export CSV in the top
+ * bar, the filters, the Stat row, the Chart card beside Top templates, and
+ * Public links. The 30-day summary is gone (CJ,
  * 2026-12-15). The range and the filters live in the URL; every number
  * compares with the previous window of the same length. Events are
  * recorded in SchemaRenderer and the public link functions; this page
@@ -70,6 +71,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   const { company } = useAuth();
   const { navigate } = useRouter();
   const linkTo = useLinkClick();
+  const narrow = useNarrowViewport();
   const activeRange = route.range ?? "30d";
   const activeMetric = route.metric ?? "exports";
 
@@ -227,18 +229,29 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
     ].filter((x): x is string => !!x && !x.startsWith("All "));
     downloadInsightsCsv(insights.templateRows, loaded.range, company.timezone, active);
   };
-  const exportCsv = (
-    <Button
-      kind="neutral"
-      icon={DownloadIcon}
-      className="sp-in-export"
-      disabled={!insights}
-      onClick={runExport}
-    >
-      Export CSV
-    </Button>
+  // Nothing recorded at all in the fetched span: the whole-page empty state
+  // (D12), unless a filter is narrowing it (then the cards read zero).
+  const unused = loaded?.events.length === 0 && !refreshing && !hasFilters(filters);
+  // Export CSV keeps its place in the bar in every state, and works while
+  // the numbers it saves are on the page. Below 1024 it is the Phone
+  // header's action (L13).
+  const header = (
+    <PageHeader
+      title={TITLE}
+      actions={
+        !narrow && (
+          <Button
+            kind="neutral"
+            icon={DownloadIcon}
+            disabled={!insights || unused || eventsState.status === "error"}
+            onClick={runExport}
+          >
+            Export CSV
+          </Button>
+        )
+      }
+    />
   );
-  // On a phone Export CSV is the Phone header's action (L13).
   usePhoneHeader({
     actions: (
       <IconButton
@@ -251,8 +264,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
     ),
   });
 
-  // Insights filters (41:2657): four Selects 160 wide, 8 apart, then Export
-  // CSV at the end of the row.
+  // Insights filters (41:2657): four Selects 160 wide, 8 apart.
   const filterRow = (
     <div className="sp-bar sp-in-filters" onFocus={revealFocused} role="group" aria-label="Filters">
       <FilterMenu
@@ -279,13 +291,12 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
         options={platformOptions}
         onChange={(v) => go({ platform: (v as PlatformId | null) ?? undefined })}
       />
-      {exportCsv}
     </div>
   );
 
   if (eventsState.status === "error") {
     return (
-      <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
+      <Page layout={{ className: "sp-in-page" }} header={header}>
         <ErrorState
           title="We couldn't load your usage data."
           detail="Check your connection and try again."
@@ -295,13 +306,11 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
     );
   }
 
-  if (!loaded) return <InsightsSkeleton />;
+  if (!loaded) return <InsightsSkeleton header={header} />;
 
-  // Nothing recorded at all in the fetched span: the whole-page empty state
-  // (D12), unless a filter is narrowing it (then the cards read zero).
-  if (loaded.events.length === 0 && !refreshing && !hasFilters(filters)) {
+  if (unused) {
     return (
-      <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
+      <Page layout={{ className: "sp-in-page" }} header={header}>
         <section className="sp-in-card sp-in-empty" aria-labelledby="sp-in-empty-title">
           <h2 id="sp-in-empty-title" className="t-title-card">
             No usage yet
@@ -340,7 +349,7 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
   const expiries = linkList ? new Map(linkList.map((l) => [l.id, l.expiresAt])) : null;
 
   return (
-    <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
+    <Page layout={{ className: "sp-in-page" }} header={header}>
       {insights && (
         <div className="sp-in-content" aria-busy={refreshing || undefined}>
           {filterRow}
@@ -398,9 +407,9 @@ export function Dashboard(route: Omit<DashboardRoute, "name">) {
 
 /** The first load (2178:12377): each part's shape, so nothing jumps when
  * data lands. */
-function InsightsSkeleton() {
+function InsightsSkeleton({ header }: { header: React.ReactNode }) {
   return (
-    <Page layout={{ className: "sp-in-page" }} header={<PageHeader title={TITLE} />}>
+    <Page layout={{ className: "sp-in-page" }} header={header}>
       <div className="sp-in-content" role="status" aria-busy="true" aria-label="Loading Insights">
         <div className="sp-bar sp-in-filters">
           {[0, 1, 2, 3].map((i) => (

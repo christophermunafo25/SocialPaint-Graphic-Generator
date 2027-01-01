@@ -1,7 +1,9 @@
-// The ten glyphs Solar does not have, drawn on its grid: a 24 viewBox, a
-// 1.5 stroke, round caps and joins, no fill, currentColor, and the 2 unit
-// margin Solar keeps around its outlines. Each is a path, never rotated
-// primitives (docs/design-system/icons.md section 4).
+// The twelve glyphs drawn here, on Solar's grid. Ten are ones Solar does not
+// have: a 24 viewBox, a 1.5 stroke, round caps and joins, no fill,
+// currentColor, and the 2 unit margin Solar keeps around its outlines. The
+// other two are the theme switch's sun and moon, which are filled, where the
+// set's own are outlines. Each is a path, never rotated primitives
+// (docs/design-system/icons.md section 4).
 import { solarIcon } from "./solarIcon";
 
 const line = {
@@ -95,4 +97,26 @@ export const PaddingLeftIcon = solarIcon("padding-left", (strokeWidth) => (
 /** `padding-right`: the tall box with the bar to its right. */
 export const PaddingRightIcon = solarIcon("padding-right", (strokeWidth) => (
   <path {...line} strokeWidth={strokeWidth} d={`M21 2V22${TALL_BOX}`} />
+));
+
+/** `theme-light`: the theme switch's sun, a filled circle of radius 4.5 with
+ * eight rays. The rays are 2.25 wide at every size, so they hold beside the
+ * filled circle at 16. */
+export const ThemeLightIcon = solarIcon("theme-light", () => (
+  <>
+    <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+    <path
+      {...line}
+      strokeWidth={2.25}
+      d="M12 2.25V4.125M12 19.875V21.75M21.75 12H19.875M4.125 12H2.25M18.9 5.1L17.55 6.45M6.45 17.55L5.1 18.9M18.9 18.9L17.55 17.55M6.45 6.45L5.1 5.1"
+    />
+  </>
+));
+
+/** `theme-dark`: the theme switch's moon, a filled crescent. */
+export const ThemeDarkIcon = solarIcon("theme-dark", () => (
+  <path
+    fill="currentColor"
+    d="M20.4 15.15C19.85 16.5 18.97 17.69 17.84 18.62C16.72 19.54 15.38 20.18 13.95 20.46C12.52 20.75 11.05 20.68 9.65 20.26C8.26 19.83 6.99 19.07 5.96 18.04C4.93 17.01 4.17 15.74 3.74 14.35C3.32 12.95 3.25 11.48 3.54 10.05C3.82 8.62 4.46 7.28 5.38 6.16C6.31 5.03 7.5 4.15 8.85 3.6C7.87 5.21 7.45 7.1 7.67 8.98C7.89 10.85 8.74 12.59 10.07 13.93C11.41 15.26 13.15 16.11 15.03 16.33C16.9 16.55 18.79 16.13 20.4 15.15Z"
+  />
 ));

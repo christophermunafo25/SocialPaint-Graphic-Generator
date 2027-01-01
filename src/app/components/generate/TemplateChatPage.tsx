@@ -6,9 +6,10 @@ import { fromStoredThread } from "@/lib/generate/threadStorage";
 import { stores } from "@/lib/stores";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useAsync } from "@/lib/useAsync";
-import { useRouter } from "../../router";
+import { useNarrowViewport } from "@/lib/viewport";
+import { routeToUrl, useRouter } from "../../router";
 import { Page } from "../layout/Page";
-import { Button, EmptyState } from "../primitives";
+import { Button, EmptyState, PageHeader } from "../primitives";
 import { AREA_ICON } from "../areas";
 import { ChatLoading, ChatUnavailable } from "./ChatLoadStates";
 import { requestComposerFocus, requestHistoryFocus } from "./composerFocus";
@@ -117,6 +118,17 @@ export function TemplateChatPage({
     navigate({ name: "generateHistory" });
   }, [navigate]);
   const brandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
+  const narrow = useNarrowViewport();
+  // The header this chat will have, or has when its template is gone: the
+  // template's name under the Library.
+  const header = (pending: boolean) => (
+    <PageHeader
+      crumbs={[
+        { label: "Library", href: routeToUrl({ name: "portal" }), onClick: brandTemplates },
+        { label: "Template", pending },
+      ]}
+    />
+  );
 
   if (!configured) return null;
   if (load.status === "error") {
@@ -130,14 +142,21 @@ export function TemplateChatPage({
     );
   }
   if (!resolved || resolved.kind === "redirect") {
-    return <ChatLoading onNewChat={newChat} onHistory={history} />;
+    // Below 1024 it keeps History and New chat under the Phone header.
+    return (
+      <ChatLoading
+        onNewChat={newChat}
+        onHistory={history}
+        header={narrow ? undefined : header(true)}
+      />
+    );
   }
   if (resolved.kind === "missingChat") {
     return <ChatUnavailable reason="missing" onNewChat={newChat} onHistory={history} />;
   }
   if (resolved.kind === "unavailable") {
     return (
-      <Page layout={{ className: "sp-chat-page", state: "start" }}>
+      <Page layout={{ className: "sp-chat-page", state: "start" }} header={header(false)}>
         <div className="sp-chat-start">
           <div role="status">
             <EmptyState

@@ -26,7 +26,7 @@ import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { stores } from "@/lib/stores";
 import { useAsync } from "@/lib/useAsync";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useRouter } from "../../router";
+import { routeToUrl, useRouter } from "../../router";
 import { ErrorState } from "../ErrorState";
 import { useFullViewport } from "../layout/ChromeContext";
 import { Page } from "../layout/Page";
@@ -265,9 +265,8 @@ export function GenerateHistoryPage() {
   const [gridRef, columns] = useGridColumns();
 
   // Arriving from a chat's History or View all, whose button unmounted with
-  // the chat page: focus lands on the page's heading, the trail's last
-  // crumb (6023:3648 draws no title under the header row), so the next Tab
-  // reaches the search and the chips in order.
+  // the chat page: focus lands on the page's heading, its name in the top
+  // bar, so the next Tab reaches New chat, the search and the chips in order.
   const titleId = useId();
   useEffect(() => {
     if (!takeHistoryFocus()) return;
@@ -385,11 +384,13 @@ export function GenerateHistoryPage() {
     <Page
       kind="self"
       layout={{ className: "sp-chat-page", state: "history" }}
-      // The trail (6023:3648), "Generate" / "History", with New chat
-      // (Neutral) at the row's end. Its last crumb is the page's heading.
+      // "History" under "Generate", with New chat (Neutral) at the end.
       header={
         <PageHeader
-          crumbs={[{ label: "Generate", onClick: newChat }, { label: "History" }]}
+          crumbs={[
+            { label: "Generate", href: routeToUrl({ name: "generate" }), onClick: newChat },
+            { label: "History" },
+          ]}
           currentId={titleId}
           actions={
             <Button kind="neutral" icon={PlusIcon} onClick={newChat}>

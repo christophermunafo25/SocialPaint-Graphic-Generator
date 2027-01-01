@@ -363,10 +363,10 @@
   color: var(--icon-default);
 }
 
-/* The page's heading is the trail's last crumb (6023:3648). It is a
-   landing point when a chat's History or View all brings the member here,
-   not a control: no ring. */
-.sp-frame:has(.sp-chat-page[data-state="history"]) .ui-breadcrumb__current:focus {
+/* The page's heading is its name in the top bar (D55). It is a landing
+   point when a chat's History or View all brings the member here, not a
+   control: no ring. */
+.sp-frame:has(.sp-chat-page[data-state="history"]) .ui-page-header__title:focus {
   outline: none;
 }
 /* The library's filter bar, the content's first row, 24 under the header
