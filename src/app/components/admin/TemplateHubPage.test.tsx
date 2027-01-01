@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,6 +107,29 @@ describe("A template's hub (Studio 03)", () => {
     expect(screen.getByText("Published")).toBeTruthy();
     await userEvent.click(screen.getByRole("link", { name: "Create templates" }));
     expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
+  });
+
+  it("opens with its facts, each on its own, and leaves out what it doesn't know (J78)", async () => {
+    const facts = () =>
+      [...document.querySelectorAll(".sp-facts > li")].map((li) => li.textContent);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-03T10:00:00.000Z") });
+    try {
+      stores.usage.getUsageSummary.mockResolvedValue({
+        rows: [{ templateId: "t1", downloads: 138 }],
+      });
+      renderHub();
+      await waitFor(() => expect(facts()).toEqual(["Hiring", "Edited 2 days ago", "138 exports"]));
+      const first = document.querySelector(".sp-facts")!;
+      const cards = screen.getByText("Sizes and variations");
+      expect(first.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      cleanup();
+      stores.usage.getUsageSummary.mockRejectedValue(new Error("offline"));
+      stores.templates.get.mockResolvedValue({ ...template, category: " " });
+      renderHub();
+      await waitFor(() => expect(facts()).toEqual(["Edited 2 days ago"]));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("opens the editor and the member's fill page", async () => {

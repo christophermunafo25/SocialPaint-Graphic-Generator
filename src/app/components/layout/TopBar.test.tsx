@@ -96,16 +96,15 @@ describe("TopBar", () => {
   });
 
   it("draws only a page's own header below 1024, where the Phone header names it", () => {
+    // With the sidebar left closed, so Expand would be here on a desktop.
+    kept.set("sp-sidebar-collapsed", "1");
     matching = ["max-width"];
-    const { container, rerender } = inShell(<TopBar />);
+    const { container } = inShell(<TopBar />);
     expect(container.firstChild).toBeNull();
-    rerender(
-      <ChromeProvider>
-        <TopBar header={<PageHeader title="Hiring post" />} />
-      </ChromeProvider>,
-    );
+    inShell(<TopBar header={<PageHeader title="Hiring post" />} />);
     expect(screen.getByRole("heading", { name: "Hiring post" })).toBeTruthy();
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Expand sidebar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Switch to/ })).toBeNull();
   });
 
   it("draws nothing for a page with no header outside the shell", () => {

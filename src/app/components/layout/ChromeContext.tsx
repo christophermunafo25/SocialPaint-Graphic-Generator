@@ -23,9 +23,10 @@ interface ChromeState {
    * on mount collapses it; `false` on unmount hands it back to the
    * preference, whatever the admin did with it in between. */
   overrideSidebarCollapsed(on: boolean): void;
-  /** True from the first press of Collapse or Expand: the sidebar then runs
-   * open and shut on its width. A page that loads with it closed, or the
-   * editor borrowing it, never animates. */
+  /** True from the first press of Collapse or Expand: from then on the
+   * sidebar runs open and shut on its width, for the editor borrowing it
+   * too. Until then it changes at once, so a page that loads with it closed
+   * never shows it closing. */
   sidebarAnimates: boolean;
   /** Collapse sits in the sidebar and Expand in the top bar, so each press
    * takes its own button away. The press leaves word here, and the button
