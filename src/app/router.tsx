@@ -527,7 +527,12 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
     // entries) find the page they left and do not remount it.
     const state = "savedInPlace" in next && next.savedInPlace ? HISTORY_SAVED_IN_PLACE : null;
     if (url !== window.location.pathname + window.location.search) {
+      const from = window.location.pathname;
       window.history[options?.replace ? "replaceState" : "pushState"](state, "", url);
+      // The page behind an open sheet or dialog keeps its place, which below
+      // 1024 is the window's. A page reached from inside one opens at its top.
+      const locked = document.body.hasAttribute("data-scroll-locked");
+      if (locked && !options?.replace && window.location.pathname !== from) window.scrollTo(0, 0);
     } else if (state) {
       window.history.replaceState(state, "", url);
     }

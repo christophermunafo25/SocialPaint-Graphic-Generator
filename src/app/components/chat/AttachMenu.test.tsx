@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { upsertDetail, type DetailTagValue } from "@/lib/generate/details";
@@ -7,10 +7,15 @@ import type { PlatformId } from "@/lib/templates/platforms";
 import { AttachMenu, type AttachMenuHandle } from "./AttachMenu";
 
 vi.mock("@/lib/brand/BrandContext", () => ({ useBrand: () => ({ assets: [] }) }));
+const brandStudio = vi.hoisted(() => ({ images: [] as string[] }));
 vi.mock("../ImageSourceChooser", () => ({
-  ImageSourceDialog: () => null,
-  pickableAssets: () => [],
+  ImageSourceDialog: ({ open, onClose }: { open: boolean; onClose(): void }) =>
+    open ? <button onClick={onClose}>Close picker</button> : null,
+  pickableAssets: () => brandStudio.images,
 }));
+afterEach(() => {
+  brandStudio.images = [];
+});
 
 function Harness({
   withDetails = true,
@@ -118,6 +123,31 @@ describe("AttachMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(plus);
     expect(screen.getByTestId("open").textContent).toBe("false");
+  });
+
+  // Attach sits in the composer pinned over the thread, where a plain focus
+  // scrolls the thread.
+  it("hands focus back to the plus without scrolling the thread", async () => {
+    brandStudio.images = ["Team photo"];
+    render(<Harness />);
+    const plus = screen.getByRole("button", { name: "Add" });
+    plus.getBoundingClientRect = () => new DOMRect(16, 700, 36, 36);
+    const focus = vi.spyOn(plus, "focus");
+    const handedBack = () => {
+      expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
+      focus.mockClear();
+    };
+    await userEvent.click(plus);
+    focus.mockClear();
+    await userEvent.keyboard("{Escape}");
+    handedBack();
+
+    await userEvent.click(plus);
+    focus.mockClear();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Brand Studio" }));
+    handedBack();
+    await userEvent.click(screen.getByRole("button", { name: "Close picker" }));
+    await vi.waitFor(handedBack);
   });
 
   it("leads with Output, and picks a platform from its list", async () => {

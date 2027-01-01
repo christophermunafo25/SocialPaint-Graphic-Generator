@@ -62,13 +62,14 @@
      the body clips at the window as the full-viewport rules did: a page's
      screen-reader text anchored outside its own scroller (the Generate
      thread's) cannot stretch the document. Clip, not hidden, so the body
-     never becomes a scroller a script could move. */
+     never becomes a scroller a script could move, and important so an open
+     dialog's lock on the body (socialpaint.css) leaves it clipped. */
   html:has(.sp-appshell) {
     overflow: hidden;
     scrollbar-gutter: auto;
   }
   html:has(.sp-appshell) body {
-    overflow: clip;
+    overflow: clip !important;
   }
   .sp-appshell {
     flex-direction: row;

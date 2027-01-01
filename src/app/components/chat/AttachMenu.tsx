@@ -33,6 +33,7 @@ import { PLATFORMS, type PlatformId } from "@/lib/templates/platforms";
 import { ImageSourceDialog, pickableAssets } from "../ImageSourceChooser";
 import { BrandStudioGlyph, FileGlyph, PhotoGlyph } from "../generate/icons";
 import { Button, IconButton, Input, MenuRow, Tooltip } from "../primitives";
+import { focusBack } from "../primitives/focusBack";
 
 /** The native picker's list for Photo: the three formats the upload
  * pipeline takes. The composer still checks the type and the size cap on
@@ -201,7 +202,7 @@ export const AttachMenu = React.forwardRef<
 
   const close = useCallback((returnFocus: HTMLElement | null | false) => {
     setView(null);
-    if (returnFocus !== false) (returnFocus ?? buttonRef.current)?.focus();
+    if (returnFocus !== false) focusBack(returnFocus ?? buttonRef.current);
   }, []);
 
   const openDetail = useCallback(
@@ -315,7 +316,7 @@ export const AttachMenu = React.forwardRef<
   // close has committed, the dialog's focus trap would pull it back in.
   const closeBrand = () => {
     setBrandOpen(false);
-    requestAnimationFrame(() => buttonRef.current?.focus());
+    requestAnimationFrame(() => focusBack(buttonRef.current));
   };
 
   const toggle = () => (open ? close(false) : setView({ kind: "menu", focus: "first" }));
