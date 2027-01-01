@@ -146,7 +146,7 @@ Every corner here comes from a token, and the Editor value of each keeps the edi
 | Toast | 7 | 10 | `--radius-control` |
 | Skeleton standing in for a one-line field (`TemplateUsePage.tsx` 95, `TemplateLinksDialog.tsx` 255, `TemplateLinkPage.tsx` 86 and 87, `PublicFillPage.tsx` 61) | 9 | A pill | A `pill` value on `Skeleton`'s `radius`. The ones standing in for a button or a nav row keep `control` |
 
-**CJ changed this table on 2026-12-31 (D65).** A field with a name above it isn't round: Input, Text area, Select and Upload field take `--radius-control`, with 7 for the tile or photo, and so do the Skeletons that stand in for them. A Select in a filter row is still a pill, and so is search.
+**CJ changed this table on 2026-12-31 (D65).** A typed field with a name above it isn't round: Input and Text area take `--radius-control`, and so do the Skeletons that stand in for them. Select and Upload field follow them, with 7 for the tile or photo, which is Claude's call and not CJ's (J86). A Select in a filter row is still a pill, and so is search.
 
 These keep their corners: Card, Settings card, Modal, Sheet, Composer and the Attach panel (20), Badge and Tag (pills), Tooltip, Kbd, Checkbox, Alert, Option tile, swatches, and the icon tiles in rows. The preview inside a card stays at 12, which is the card's 20 less its 8 of padding.
 

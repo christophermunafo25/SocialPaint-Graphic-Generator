@@ -187,15 +187,15 @@ Sizes and colors did not change. Every value is the same in Light and Dark.
 | Label/XS caps | Added to the export: 11/14 Medium +1%, uppercase | Labels that state something (J85) |
 | Label/Eyebrow | Added: Buvera Regular 11/13 +9%, uppercase | Labels that name a group or give a count (J85) |
 
-### 2026-12-31 · the portfolio's shapes (J74, J75, J84, D65)
+### 2026-12-31 · the portfolio's shapes (J74, J75, J84, D65, J86)
 
 No existing color changed. The two new ones are made from the white, black and ink the library already had.
 
 | Token | Change | Reason |
 |---|---|---|
-| `radius/control` | App 9 to 10. Editor stays `radius/sm` (7) | Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74), and fields with a name above them (D65) |
+| `radius/control` | App 9 to 10. Editor stays `radius/sm` (7) | Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74), and fields with a name above them (D65, J86) |
 | `radius/pill` | Added: App `radius/full`, Editor `radius/sm` | Search, the Selects in a filter row, chips, segments, the outlined Stepper and Icon buttons (J74) |
-| `radius/area` | Added: App 20, Editor `radius/sm` | Text areas and upload boxes were to take it (J74). Nothing does since D65 |
+| `radius/area` | Added: App 20, Editor `radius/sm` | Text areas and upload boxes were to take it (J74). Nothing does since D65 and J86 |
 | `radius/menu` | Added: App 16, Editor `radius/xl` (12) | Menus, open Selects and small popovers (J74) |
 | `size/control-bar` | Added, 36 | Every control in a filter row, and in the top bar once it lands (J75) |
 | `focus/offset` | 1 to 2 | A focus ring sits 2 away from its control (J84) |

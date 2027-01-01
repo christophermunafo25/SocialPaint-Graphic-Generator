@@ -2578,7 +2578,7 @@
       "app": 10,
       "editor": "radius/sm",
       "scopes": ["CORNER_RADIUS"],
-      "description": "10 in the app, 7 (radius/sm) in the template editor. Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74), and every field with a name above it: Input, Text area, Select and Upload field (CJ, 2026-12-31, D65)."
+      "description": "10 in the app, 7 (radius/sm) in the template editor. Text buttons, nav rows, the account dropdown, menu rows and Toasts (J74). Also every field with a name above it: Input and Text area (CJ, 2026-12-31, D65), then Select and Upload field to match them (J86)."
     },
     "radius/card": {
       "css": "--radius-card",
@@ -2606,14 +2606,14 @@
       "app": "radius/full",
       "editor": "radius/sm",
       "scopes": ["CORNER_RADIUS"],
-      "description": "A pill in the app (radius/full), 7 (radius/sm) in the template editor. Search, the Selects in a filter row, chips, segments, the outlined Stepper and Icon buttons (J74). A field with a name above it takes radius/control (D65)."
+      "description": "A pill in the app (radius/full), 7 (radius/sm) in the template editor. Search, the Selects in a filter row, chips, segments, the outlined Stepper and Icon buttons (J74). A field with a name above it takes radius/control (D65, J86)."
     },
     "radius/area": {
       "css": "--radius-area",
       "app": 20,
       "editor": "radius/sm",
       "scopes": ["CORNER_RADIUS"],
-      "description": "20 in the app, 7 (radius/sm) in the template editor. Nothing uses it: text areas and upload boxes were to take it (J74), and CJ gave them radius/control on 2026-12-31 (D65)."
+      "description": "20 in the app, 7 (radius/sm) in the template editor. Nothing uses it: text areas and upload boxes were to take it (J74), and both take radius/control instead (D65, J86)."
     },
     "radius/menu": {
       "css": "--radius-menu",

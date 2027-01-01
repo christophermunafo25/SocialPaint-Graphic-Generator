@@ -267,7 +267,7 @@ function OnboardingGroup() {
 
 /** Corners by context (J74): the same parts with the app's values and, under
  * data-context="editor", with the template editor's. Under them a filter
- * row, where every control has one height (J75) and a Select is a pill (D65),
+ * row, where every control has one height (J75) and a Select is a pill (J74),
  * and the skeletons a filter, a field and a line of text wait behind. */
 function ShapesGroup() {
   const [query, setQuery] = React.useState("");

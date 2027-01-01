@@ -142,7 +142,7 @@ Recorded exceptions: `text/tertiary` is 3.3 in Light, below 4.5. The library dra
 
 ## 4. Radius
 
-Outside the template editor a corner says what the part is (J74): search, filters, chips and segments are pills, and an icon button is a circle. A field with a name above it rounds at 10 like a text button, so its name starts at the field's edge and not over a curve (D65). The editor keeps its crisp 7 and 9. Everywhere, corners follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
+Outside the template editor a corner says what the part is (J74): search, filters, chips and segments are pills, and an icon button is a circle. A field with a name above it rounds at 10 like a text button, so its name starts at the field's edge and not over a curve (D65, J86). The editor keeps its crisp 7 and 9. Everywhere, corners follow nesting: an inner corner equals the outer corner minus the padding, so curves stay concentric, and nothing rounds under 7 (J56).
 
 | Token | Value | Use |
 |---|---|---|
@@ -158,9 +158,9 @@ Outside the template editor a corner says what the part is (J74): search, filter
 | `radius/glass` | 20 | Floating glass bars: the Download bar, the phone Action bar and Tab bar, the docked Generate composer (J40) |
 | `radius/full` | 999 | Badges, avatars, toggles, the Send button, dots |
 | `radius/shell` | 0 | The shell, which runs flush to the window |
-| `radius/control` | 10 (7 in the editor) | Buttons at every size, nav rows, the account dropdown, menu rows and Toasts (J74). Every field with a name above it: Input, Text area, Select, the Upload field and the Caption box (D65). The tile or photo in an Upload field is at `radius/xs` |
+| `radius/control` | 10 (7 in the editor) | Buttons at every size, nav rows, the account dropdown, menu rows and Toasts (J74). Every field with a name above it: Input, Text area and the Caption box (D65), and Select and the Upload field (J86). The tile or photo in an Upload field is at `radius/xs` |
 | `radius/pill` | 999 (7 in the editor) | Search, the Selects in a filter row, chips, segments and the outlined Stepper. Icon buttons too, which makes them circles. A segmented track is this plus its `space/2` of padding (J74) |
-| `radius/area` | 20 (7 in the editor) | Nothing. Text areas and upload boxes were to take it (J74), and D65 gave them `radius/control` |
+| `radius/area` | 20 (7 in the editor) | Nothing. Text areas and upload boxes were to take it (J74), and both take `radius/control` instead (D65, J86) |
 | `radius/menu` | 16 (12 in the editor) | Menus, open Selects and the Add a detail popover, `space/6` around rows at `radius/control` (J74) |
 | `radius/card` | 20 (9 in the editor) | Cards and panels, template previews and their skeletons, Modals and pop-ups, Sheets, the phone list groups, graphic wells and the chat bubble (D38) |
 

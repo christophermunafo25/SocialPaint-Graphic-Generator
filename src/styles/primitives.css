@@ -708,7 +708,7 @@ button.ui-reset:not(:disabled, [aria-disabled="true"]) {
 
 /* ── Upload (2211:278): the photo field's control. One button, 56 tall on
    surface/field under the field's hairline, at the other fields' corner,
-   radius/control (D65); hover and a file dragged over it darken the
+   radius/control (J86); hover and a file dragged over it darken the
    hairline, and the keyboard ring sits around the row. The empty tile sits
    on surface/soft. The tile and the photo round at radius/xs, since nothing
    rounds under it (J56). ── */
@@ -2192,7 +2192,7 @@ button.ui-detail-tag__value {
 }
 /* A filter says its own name, with none above it, so here a Select is a pill
    like the search and the chips beside it (J74). Anywhere else it's a field
-   and keeps a field's corner (D65). */
+   and keeps a field's corner (J86). */
 .sp-bar .ui-select {
   border-radius: var(--radius-pill);
 }
