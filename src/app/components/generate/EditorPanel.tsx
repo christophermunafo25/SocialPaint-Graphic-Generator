@@ -134,11 +134,12 @@ function tabbables(root: HTMLElement): HTMLElement[] {
  *     or "Instagram 1" and "Instagram 2" for drafts of one size
  *     (linkedFields' sizeNames): which draft the stage shows and Download
  *     PNG exports. Edits reach every draft whichever is picked.
- *  3. Generate: the preview stage, 290 tall on a sunken well, the picked
- *     draft rendered live by the one renderer (SchemaRenderer) with the
- *     turn's photo in its slot, and its first layout warning under it. The
- *     template chat renders the draft on the page's large stage instead
- *     (`stageTarget`), with a Missing marker over each empty field.
+ *  3. Generate: the preview stage, 290 tall on a sunken well (out of sight
+ *     on a phone held sideways), the picked draft rendered live by the one
+ *     renderer (SchemaRenderer) with the turn's photo in its slot, and its
+ *     first layout warning under it. The template chat renders the draft on
+ *     the page's large stage instead (`stageTarget`), with a Missing marker
+ *     over each empty field.
  *  4. The fields (linkedFields.ts) on DetailField: one input per linked
  *     group, then the image slots the photo does not fill; Missing and Too
  *     long on each field's error line, Edited on its label row. The

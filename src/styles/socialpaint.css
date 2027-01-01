@@ -605,8 +605,8 @@ input[type="radio"] {
    slides in 24 from the right as the scrim fades in, over --motion-duration-base
    (zeroed under reduced motion). No fill mode, so no transform outlives
    the entry: a fixed descendant (the toast) is placed against the
-   viewport again once it lands. z-index 50, the app's modal layer (its
-   dialogs are z-50), so a dialog opened from inside the sheet (the brand
+   viewport again once it lands. z-index 50, under the app's
+   dialogs (400), so a dialog opened from inside the sheet (the brand
    image picker, the cropper, portaled after it) stacks above it. As a card
    inside a dialog it takes the recipe's nested treatment: no drop shadow
    (nothing to cast it on over a scrim), a visible edge. Below --bp-lg
@@ -626,6 +626,18 @@ input[type="radio"] {
   padding: max(var(--space-16), env(safe-area-inset-top, 0px))
     max(var(--space-16), env(safe-area-inset-right, 0px))
     max(var(--space-16), env(safe-area-inset-bottom, 0px)) var(--space-16);
+}
+/* On a phone held sideways the sheet takes the app bar's 56 as well, over the
+   bar (200) and under a dialog opened from it (400). Its height is held to
+   the window's: as the phone turns, Chromium lays it out once at the old
+   height, and the fields would jump back to the top. The panel's own rules
+   for that window are in brand-templates.css. */
+@media (max-width: 1023.98px) and (max-height: 520px) {
+  .sp-chat-editor-sheet {
+    inset: 0;
+    z-index: 300;
+    max-height: 100dvh;
+  }
 }
 .sp-chat-editor-sheet__scrim {
   position: absolute;
@@ -760,6 +772,15 @@ html:has(.sp-chat-page[data-state="thread"]),
   scroll-padding-bottom: calc(
     200px + var(--dev-banner-h, 0px)
   ); /* the docked composer and its 24 */
+}
+/* Behind the editor's sheet the thread holds still: a scroll that runs past
+   the end of the fields, or starts on the title or the scrim, goes no
+   further. The room above goes too, because Safari gives it to a field that
+   takes focus in the sheet, by scrolling the thread. */
+html:has(.sp-tchat-details[data-presentation="sheet"]) {
+  overflow: hidden;
+  scroll-padding-top: 0;
+  scroll-padding-bottom: 0;
 }
 .sp-chat-page[data-state="history"] {
   padding-bottom: calc(

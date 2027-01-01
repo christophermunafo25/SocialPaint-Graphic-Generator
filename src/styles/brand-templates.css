@@ -1159,6 +1159,40 @@
     flex-basis: auto;
   }
 }
+/* A phone held sideways has no room for the preview at all. It goes out of
+   sight there and the panel's parts sit 12 apart, so a whole one-line field
+   always shows between the title and the buttons, and turning the phone
+   brings the preview back. A window too short even for that scrolls the
+   panel. The preview is still laid out, at its full 290 far above the panel:
+   Download PNG exports this canvas, and one with no layout exports its text
+   wrong. A message in its place (the template is gone, or can't be shown)
+   stays. The warning under it waits while a field shows an error. */
+@media (max-width: 1023.98px) and (max-height: 520px) {
+  .sp-tchat-details[data-presentation="sheet"] {
+    gap: var(--space-12);
+    overflow-y: auto;
+  }
+  .sp-tchat-details[data-presentation="sheet"] .sp-details__fields {
+    min-height: calc(var(--size-touch) + var(--space-24));
+  }
+  .sp-tchat-details[data-presentation="sheet"] .sp-details__warning {
+    margin: 0;
+  }
+  /* Under its field a dropdown's list would run off the window, with no way
+     to scroll to the rest, so it opens from the foot of the panel, over the
+     buttons. */
+  .sp-tchat-details[data-presentation="sheet"] .ui-menu--floating {
+    top: auto !important;
+    bottom: calc(var(--space-16) + max(var(--space-16), env(safe-area-inset-bottom, 0px)));
+    max-height: calc(100dvh - var(--space-64));
+  }
+  .sp-tchat-details[data-presentation="sheet"]
+    .sp-details__stage:has(.sp-chat-editor__graphic:not([hidden])),
+  .sp-tchat-details[data-presentation="sheet"]:has(.ui-field__error) .sp-details__warning {
+    position: absolute;
+    inset: -100000px var(--space-20) auto;
+  }
+}
 
 /* ── The template chat (13:7064 to 13:8148) ─────────────────────────────────
    The thread's frame, scroll and dock are still Generate's (Phase 5 moves
