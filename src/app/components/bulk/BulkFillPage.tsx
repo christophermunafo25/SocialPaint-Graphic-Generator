@@ -721,6 +721,10 @@ function PreviewCard({
           {template.canvasWidth}×{template.canvasHeight} · live
         </span>
       </div>
+      {/* The graphic fills the card's width, or stops at what the page's
+          scroller (--frame-scroll-h, shell.css) leaves under the card's head
+          and round it, 180 in all. The width is set, since the card lays out
+          as a column and centring would shrink the box to nothing. */}
       <div
         className="overflow-hidden"
         style={{
@@ -728,7 +732,8 @@ function PreviewCard({
           border: "1px solid var(--border-subtle)",
           borderRadius: "var(--radius-sm)",
           aspectRatio: `${template.canvasWidth} / ${template.canvasHeight}`,
-          maxWidth: `calc((100vh - 180px) * ${template.canvasWidth / template.canvasHeight})`,
+          width: "100%",
+          maxWidth: `calc((var(--frame-scroll-h, 100vh) - 180px) * ${template.canvasWidth / template.canvasHeight})`,
           marginInline: "auto",
         }}
       >
