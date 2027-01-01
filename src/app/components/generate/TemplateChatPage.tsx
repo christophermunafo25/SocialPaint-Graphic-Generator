@@ -120,7 +120,8 @@ export function TemplateChatPage({
   const brandTemplates = useCallback(() => navigate({ name: "portal" }), [navigate]);
   const narrow = useNarrowViewport();
   // The header this chat will have, or has when its template is gone: the
-  // template's name under the Library.
+  // template's name under the Library, or "Template" where the name isn't
+  // known.
   const header = (pending: boolean) => (
     <PageHeader
       crumbs={[
@@ -130,29 +131,20 @@ export function TemplateChatPage({
     />
   );
 
+  // A chat that is still opening, or can't, has that header from 1024. Below
+  // it, History and New chat stay under the Phone header.
+  const actions = { onNewChat: newChat, onHistory: history };
+  const bar = (pending: boolean) => (narrow ? undefined : header(pending));
+
   if (!configured) return null;
   if (load.status === "error") {
-    return (
-      <ChatUnavailable
-        reason="error"
-        onRetry={load.retry}
-        onNewChat={newChat}
-        onHistory={history}
-      />
-    );
+    return <ChatUnavailable {...actions} header={bar(false)} reason="error" onRetry={load.retry} />;
   }
   if (!resolved || resolved.kind === "redirect") {
-    // Below 1024 it keeps History and New chat under the Phone header.
-    return (
-      <ChatLoading
-        onNewChat={newChat}
-        onHistory={history}
-        header={narrow ? undefined : header(true)}
-      />
-    );
+    return <ChatLoading {...actions} header={bar(true)} />;
   }
   if (resolved.kind === "missingChat") {
-    return <ChatUnavailable reason="missing" onNewChat={newChat} onHistory={history} />;
+    return <ChatUnavailable {...actions} header={bar(false)} reason="missing" />;
   }
   if (resolved.kind === "unavailable") {
     return (

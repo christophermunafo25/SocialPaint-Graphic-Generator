@@ -94,13 +94,17 @@ export function ChatLoading({
  * that names no chat of the member's in this workspace (deleted, another
  * member's, another workspace's, or not a chat id at all). The header
  * keeps History and New chat, and a focus request meant for the chat's
- * composer is dropped, so it never lands on a later page instead.
+ * composer is dropped, so it never lands on a later page instead. A
+ * template chat brings its own header, as it does while it loads.
  */
 export function ChatUnavailable({
   onNewChat,
   onHistory,
+  header,
   ...failure
-}: ChatPageActions & ({ reason: "error"; onRetry(): void } | { reason: "missing" })) {
+}: ChatPageActions & { header?: React.ReactNode } & (
+    { reason: "error"; onRetry(): void } | { reason: "missing" }
+  )) {
   useFullViewport(true);
   useEffect(() => {
     takeComposerFocus();
@@ -109,7 +113,7 @@ export function ChatUnavailable({
     <Page
       kind="self"
       layout={{ className: "sp-chat-page", state: "thread" }}
-      header={<GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
+      header={header ?? <GenerateHeader title={null} onNewChat={onNewChat} onHistory={onHistory} />}
     >
       <div className="sp-chat-unavailable">
         {failure.reason === "error" ? (
