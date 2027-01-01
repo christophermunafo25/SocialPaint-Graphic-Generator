@@ -423,15 +423,13 @@
   fill: var(--logo-ink);
 }
 
-/* ── Sidebar (10:189) ──────────────────────────────────────────────────────
-   The frame's first part, flush against the window's top, left and bottom:
-   layout/sidebar-width (240), or the 68 rail, on surface/shell with a
-   border/subtle hairline on its right and no shadow. 16 above and below,
-   12 at the sides, and 24 between the header, the switcher, the nav and
-   the foot. */
+/* ── Sidebar (D54, D60; 3:108) ─────────────────────────────────────────────
+   Straight on the gray canvas and as tall as the page's panel, with no fill,
+   edge or shadow: layout/sidebar-width (252), or
+   layout/sidebar-width-collapsed (72) closed. 12 in at the top and 16 at
+   the sides and foot, with 24 between the header, the account dropdown, the
+   nav and each of its groups. */
 .sp-shell-sidebar {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex: none;
 }
@@ -442,32 +440,17 @@
   gap: var(--space-24);
   width: var(--layout-sidebar-width);
   height: 100%;
-  padding: var(--space-16) var(--space-12);
-  border-radius: 0 var(--radius-shell) var(--radius-shell) 0;
-  background: var(--surface-shell);
-  box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--border-subtle);
+  padding: var(--space-12) var(--space-16) var(--space-16);
   color: var(--text-primary);
 }
-/* The rail: 68, the 44 column (a 30 mark with its 7 either side, under
-   the 32 items) and the 12 sides. */
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel {
-  align-items: center;
-  width: calc(var(--size-touch) + 2 * var(--space-12));
+  width: var(--layout-sidebar-width-collapsed);
 }
-/* Collapse or Expand and the account's Settings are Ghost
-   icon buttons: no fill or edge at rest, the glyph on text/secondary,
-   lifting to text/primary over state/hover. The account's Settings does
-   the same in the mobile drawer. */
-.sp-shell-panel .ui-iconbtn[data-variant="ghost"],
-.sp-shell-account .ui-iconbtn[data-variant="ghost"] {
-  --_fg: var(--text-secondary);
-  --_fg-hover: var(--text-primary);
-}
-/* Once you have used Collapse or Expand, the rail runs open and shut on
+/* Once you have used Collapse or Expand, the sidebar runs open and shut on
    its width (CJ, 2026-11-25), clipping what it holds as it narrows. What
-   arrives with the new state (the lockup, the labels, the account's text,
-   or the mark) fades in once the width is under way. Reduced motion
-   zeroes the durations. */
+   arrives with the new state (the logo, Collapse, the names, or the mark and
+   the initials) fades in once the width is under way. Reduced motion zeroes
+   the durations. */
 .sp-shell-sidebar[data-animate] .sp-shell-panel {
   overflow: hidden;
   transition: width var(--motion-duration-slow) var(--motion-easing-standard);
@@ -479,95 +462,35 @@
 }
 .sp-shell-sidebar[data-animate]
   :is(
-    .sp-shell-logo,
-    .sp-shell-panel__utility,
-    .ui-nav-item > .t-label-m,
+    .sp-shell-logo > *,
+    .sp-shell-panel__header > .ui-iconbtn,
+    .sp-shell-switcher > *,
+    .ui-nav-item > .t-body-l,
+    .sp-shell-nav__group,
     .sp-shell-account__text,
-    .sp-shell-switcher__text,
-    .sp-shell-switcher__chevron,
-    .sp-shell-nav__group
+    .sp-shell-account__gear
   ) {
   animation: sp-shell-arrive var(--motion-duration-base) var(--motion-easing-standard)
     var(--motion-duration-fast) both;
 }
-/* The header (10:189, Header): the lockup 18 tall on the left, and on the
-   right the header action, Collapse, Ghost Small inside a round
-   border/subtle outline. Collapsed: the mark over Expand, 16 apart. */
+/* The header: the logo at the start and Collapse at the end, 32 tall.
+   Closed, the mark alone, centred. */
 .sp-shell-panel__header {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-8);
-  width: 100%;
+  height: var(--size-control-md);
 }
 .sp-shell-sidebar[data-collapsed] .sp-shell-panel__header {
-  flex-direction: column;
-  gap: var(--space-16);
-}
-/* The workspace switcher (8:280): 32 tall under a border/strong hairline,
-   rounded like the nav rows under it (radius/control, J74), 12 in, the name
-   in Body/S and a 16 chevron on text/secondary, 8 apart. Collapsed, the workspace's square 30
-   initials mark on surface/inverse at radius/md. */
-.sp-shell-switcher {
-  box-sizing: border-box;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-8);
-  width: 100%;
-  height: var(--size-control-md);
-  padding: 0 var(--space-12);
-  border: var(--stroke-hairline) solid var(--border-strong);
-  border-radius: var(--radius-control);
-  --_fill: var(--action-neutral);
-  --_hover: var(--action-neutral-hover);
-  --_pressed: var(--action-neutral-pressed);
-  --_selected: var(--action-neutral-pressed);
-  --_fg: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-}
-.sp-shell-switcher--tile {
   justify-content: center;
-  width: auto;
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-}
-.sp-shell-switcher__mark.ui-avatar {
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
-}
-.sp-shell-switcher__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.sp-shell-switcher__text > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-block: 0.3em;
-  margin-block: -0.3em;
-}
-.sp-shell-switcher__chevron {
-  color: var(--text-secondary);
-}
-.sp-shell-panel__utility {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border: var(--stroke-hairline) solid var(--border-subtle);
-  border-radius: var(--radius-pill);
 }
 .sp-shell-logo {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-control-xs);
+  min-height: var(--size-control-xs);
   padding: 0;
   border: 0;
   border-radius: var(--radius-xs);
@@ -575,80 +498,101 @@
   color: inherit;
   cursor: pointer;
 }
-/* Collapsed, the mark (21 square) sits centred over Expand, in a 24 hit
-   area. */
-.sp-shell-logo--mark {
-  align-self: center;
+/* The account dropdown (2:38): 36 tall on surface/field under a
+   border/strong hairline, the workspace's name 12 in and a 16 chevron on
+   text/secondary 8 from the end, both counted from the outer edge. Hover
+   lays its tint over the fill. Closed, a tile as wide as the rows with the
+   workspace's initials. */
+.sp-shell-switcher {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
   align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: var(--size-control-bar);
+  padding: 0 calc(var(--space-8) - var(--stroke-hairline)) 0
+    calc(var(--space-12) - var(--stroke-hairline));
+  border: var(--stroke-hairline) solid var(--border-strong);
+  border-radius: var(--radius-control);
+  --_fill: var(--surface-field);
+  --_hover: linear-gradient(var(--state-hover), var(--state-hover)), var(--surface-field);
+  --_pressed: linear-gradient(var(--state-pressed), var(--state-pressed)), var(--surface-field);
+  --_selected: var(--_pressed);
+  --_fg: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.sp-shell-switcher[data-collapsed] {
   justify-content: center;
-  min-width: var(--size-control-xs);
-  min-height: var(--size-control-xs);
+  padding: 0;
+}
+.sp-shell-switcher__name {
+  flex: 1;
+  min-width: 0;
+}
+.sp-shell-switcher__chevron {
+  color: var(--text-secondary);
 }
 
-/* The nav (10:189): the Content and Studio groups 24 apart, each its label
-   and its Nav items 8 apart. The label is Label/Eyebrow (J85) on
-   text/secondary, 6 above and below and 2 in. The nav takes the free
-   height and scrolls on short viewports, so the account stays reachable;
-   its 4 of padding keeps the rows' 2px-out focus rings inside the scroll
-   box. Collapsed, the items are 32 squares on the rail's axis. */
+/* The nav: the Content and Studio groups, their rows 2 apart. Studio's name
+   is Label/Eyebrow (J85) on text/secondary, in line with the rows' icons and
+   12 above them. The nav takes the free height and scrolls in a short
+   window, so the person's row stays; its 4 of padding, which the margins
+   take back, keeps the rows' focus rings inside the scroll box. */
 .sp-shell-nav {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  /* The column's width plus the 4 either side the margins take back. */
-  width: calc(100% + 2 * var(--space-4));
   margin: calc(-1 * var(--space-4));
   padding: var(--space-4);
   overflow-y: auto;
 }
-.sp-shell-sidebar[data-collapsed] .sp-shell-nav {
-  align-items: center;
-  gap: var(--space-8);
-}
 .sp-shell-nav__groupbox {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-2);
 }
-.sp-shell-sidebar[data-collapsed] .sp-shell-nav__groupbox {
-  align-items: center;
-}
-/* In by the Nav item's own 8, so the label lines up with the icons. */
 .sp-shell-nav__group {
-  padding: var(--space-6) var(--space-8);
+  margin-bottom: calc(var(--space-12) - var(--space-2));
+  padding: 0 var(--space-12);
   color: var(--text-secondary);
 }
 
-/* The foot: on the rail, the theme toggle over Settings, 12 apart. */
-.sp-shell-panel__foot {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-}
-.sp-shell-panel__foot > .sp-shell-account:not([data-collapsed]) {
-  align-self: stretch;
-}
-
-/* ── Account row (8:256) ──
-   42 tall: the 30 avatar, the name (Label/M) over the role (Caption/M) 6
-   apart, and Settings, 12 apart, 6 in (2 on the right). Collapsed, Settings
-   alone. */
+/* ── Profile row (D60; 2:48) ──
+   One button, 44 tall: the 36 picture, 8, the name over the role 6 apart,
+   and the gear at the end. The row is as wide as the nav's; the button
+   reaches 4 past it on each side, so its fill and its focus ring clear the
+   picture all round. */
 .sp-shell-account {
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: var(--space-12);
-  min-width: 0;
-  padding: var(--space-6) var(--space-2) var(--space-6) var(--space-6);
 }
-.sp-shell-account[data-collapsed] {
+.sp-shell-account__open {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: calc(100% + 2 * var(--space-4));
+  height: var(--size-touch);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  --_fg: var(--text-secondary);
+  --_fg-hover: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+/* Closed it has its own width, as the rows do, so the picture holds still
+   while the sidebar runs shut round it. */
+.sp-shell-account[data-collapsed] .sp-shell-account__open {
   justify-content: center;
-  padding: 0;
+  width: calc(var(--size-control-lg) + 2 * var(--space-4));
+}
+.sp-shell-account__open .ui-avatar {
+  border-color: var(--border-strong);
+  background: var(--surface-field);
 }
 .sp-shell-account__text {
   flex: 1;
@@ -657,20 +601,23 @@
   flex-direction: column;
   gap: var(--space-6);
 }
-/* One line each. The text is trimmed to its capitals, so the clip box is
-   widened past the descenders without moving the line. */
+.sp-shell-account__name {
+  color: var(--text-primary);
+}
+.sp-shell-account__detail {
+  color: var(--text-secondary);
+}
+/* A workspace's or a person's name is one line, and a long one ends in an
+   ellipsis with the whole name in its title. The text is trimmed to its
+   capitals, so the clip box is widened past the descenders without moving
+   the line. */
+.sp-shell-switcher__name,
 .sp-shell-account__text > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-block: 0.3em;
   margin-block: -0.3em;
-}
-.sp-shell-account__name {
-  color: var(--text-primary);
-}
-.sp-shell-account__detail {
-  color: var(--text-secondary);
 }
 /* ── Settings: the rail (8:678) and the section column ──
    200 wide, 32 from the section column at desktop width; above it on

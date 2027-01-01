@@ -56,8 +56,9 @@ export function BrandLockup({
   );
 }
 
-/** The lockup's mark alone (the collapsed rail's Logo/Mark, Studio 6:3), the
- * same path at the size the rail draws it (21.16), in logo/mark. */
+/** The lockup's mark alone (Logo/Mark, Studio 6:3), the same path in
+ * logo/mark, at its own size (21.16) unless the caller gives one. The closed
+ * sidebar draws it at 20. */
 export function BrandLockupMark({ size = LOCKUP_MARK_SIZE }: { size?: number } = {}) {
   return (
     <svg

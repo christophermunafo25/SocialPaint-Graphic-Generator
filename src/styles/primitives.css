@@ -1946,26 +1946,26 @@ button.ui-detail-tag__value {
   color: var(--accent-warm);
 }
 
-/* ── Nav item (8:164): a 32 row at radius/control, 8 in, the 18 icon and
-   the Label/M label 12 apart on text/item (CJ, 2026-11-25). Hover lifts them
-   to text/primary over state/hover, and Selected holds them there over
-   state/selected. The Settings rail and the size dialog use the same item. ── */
+/* ── Nav item (2:30): a 32 row at radius/control, 12 in, the 18 icon and the
+   Body/L label 8 apart on text/secondary. Hover lifts them to text/primary
+   over state/hover, and Selected holds them there over state/selected. The
+   Settings rail and the size dialog use the same item. ── */
 .ui-nav-item {
   display: flex;
   align-items: center;
   width: 100%;
   height: var(--size-control-md);
-  padding: 0 var(--space-8);
-  gap: var(--space-12);
+  padding: 0 var(--space-12);
+  gap: var(--space-8);
   border-radius: var(--radius-control);
   --_disabled: transparent;
-  --_fg: var(--text-item);
+  --_fg: var(--text-secondary);
   --_fg-hover: var(--text-primary);
   text-align: left;
 }
-/* Icon only (the collapsed rail). */
+/* Icon only (the closed sidebar). */
 .ui-nav-item[data-icon-only] {
-  width: var(--size-control-md);
+  width: var(--size-control-lg);
   padding: 0;
   justify-content: center;
 }

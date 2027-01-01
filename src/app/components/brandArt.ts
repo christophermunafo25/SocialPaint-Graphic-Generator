@@ -7,7 +7,7 @@
  * in logo/ink in either theme. The file lays the mark under a
  * gradient copy of itself that the solid mark covers, so only the solid
  * paths are kept. The lockup's box is 132 by 24; the mark alone (the
- * collapsed rail's Logo mark, 6112:44073) is the same path in a 21.1636
+ * closed sidebar's Logo mark, 6112:44073) is the same path in a 21.1636
  * square. */
 export const LOCKUP_VIEWBOX = { width: 132, height: 24 } as const;
 export const LOCKUP_MARK_SIZE = 21.1636;

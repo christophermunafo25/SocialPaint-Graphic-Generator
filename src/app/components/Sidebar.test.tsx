@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const navigate = vi.fn();
 let routeName = "dashboard";
 vi.mock("../router", () => ({
   useRouter: () => ({ route: { name: routeName }, navigate }),
+  routeToUrl: () => "/templates",
 }));
 const setCompany = vi.fn(async () => undefined);
 let role: "admin" | "member" = "admin";
@@ -25,14 +26,6 @@ vi.mock("@/lib/auth/AuthContext", () => ({
     setCompany,
   }),
 }));
-vi.mock("@/lib/colorScheme", () => ({
-  useColorScheme: () => ({ resolved: "light", setScheme: () => {} }),
-}));
-let collapsed = false;
-const setSidebarCollapsed = vi.fn();
-vi.mock("./layout/ChromeContext", () => ({
-  useChrome: () => ({ sidebarCollapsed: collapsed, setSidebarCollapsed }),
-}));
 
 const account = vi.hoisted(() => ({
   getProfile: vi.fn(async () => ({
@@ -44,12 +37,28 @@ const account = vi.hoisted(() => ({
 vi.mock("@/lib/stores", () => ({ stores: { account } }));
 
 import { ProfileProvider } from "@/lib/account/ProfileContext";
+import { ChromeProvider, useChrome } from "./layout/ChromeContext";
+import { TopBar } from "./layout/TopBar";
+import { PageHeader } from "./primitives";
 import { Sidebar } from "./Sidebar";
+
+// Node's own localStorage global shadows the DOM's here, so whether the
+// sidebar was left closed is kept in an in-memory one.
+const kept = new Map<string, string>();
+const storage = {
+  getItem: (k: string) => kept.get(k) ?? null,
+  setItem: (k: string, v: string) => void kept.set(k, v),
+  removeItem: (k: string) => void kept.delete(k),
+};
+const leftClosed = () => void kept.set("sp-sidebar-collapsed", "1");
+
+const view = (ui: React.ReactNode = <Sidebar />) => render(<ChromeProvider>{ui}</ChromeProvider>);
 
 describe("Sidebar", () => {
   beforeEach(() => {
     navigate.mockClear();
-    collapsed = false;
+    kept.clear();
+    vi.stubGlobal("localStorage", storage);
     routeName = "dashboard";
     role = "admin";
     companyCount = 2;
@@ -63,18 +72,23 @@ describe("Sidebar", () => {
     })) as unknown as typeof window.matchMedia;
   });
 
-  it("keeps Collapse in the open header, with no theme toggle", () => {
-    render(<Sidebar />);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("holds the logo and Collapse in its header, and no theme switch", async () => {
+    view();
+    const home = screen.getByRole("button", { name: "SocialPaint home" });
     const collapse = screen.getByRole("button", { name: "Collapse sidebar" });
-    // Ghost Small, with no fill or edge at rest (CJ, 2026-11-25).
+    expect(home.compareDocumentPosition(collapse) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(collapse.getAttribute("data-variant")).toBe("ghost");
-    // The theme lives in Settings alone (CJ, 2026-12-15).
+    expect(collapse.getAttribute("aria-expanded")).toBe("true");
+    // The switch sits in the top bar (D59).
     expect(screen.queryByRole("button", { name: /Switch to (dark|light) mode/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "SocialPaint home" })).toBeTruthy();
+    await userEvent.click(home);
+    expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
   });
 
   it("shows the name and photo from the profile once it loads", async () => {
-    const { container } = render(
+    const { container } = view(
       <ProfileProvider>
         <Sidebar />
       </ProfileProvider>,
@@ -85,72 +99,151 @@ describe("Sidebar", () => {
     expect(photo?.getAttribute("src")).toBe("data:image/png;base64,AA==");
   });
 
-  it("shows the account's name and role beside Settings when open", () => {
-    render(<Sidebar />);
+  it("opens Settings from one row that names the person and their role (D60)", async () => {
+    view();
     expect(screen.getByText("Jo Doe")).toBeTruthy();
     expect(screen.getByText("Admin")).toBeTruthy();
-    const settings = screen.getByRole("button", { name: "Settings" });
-    expect(settings.getAttribute("data-variant")).toBe("ghost");
-    fireEvent.click(settings);
+    const row = screen.getByRole("button", { name: "Jo Doe, Admin, Settings" });
+    expect(row.getAttribute("aria-current")).toBeNull();
+    await userEvent.click(row);
     expect(navigate).toHaveBeenCalledWith({ name: "settings" });
   });
 
-  it("collapsed, draws the mark over Expand and no theme toggle", () => {
-    collapsed = true;
+  it("marks that row as the page while Settings shows, open and closed", () => {
     routeName = "settings";
-    render(<Sidebar />);
-    const expand = screen.getByRole("button", { name: "Expand sidebar" });
-    expect(expand.getAttribute("data-variant")).toBe("ghost");
-    const home = screen.getByRole("button", { name: "SocialPaint home" });
-    expect(home.compareDocumentPosition(expand) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(home);
-    expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
-    expect(screen.queryByText("Jo Doe")).toBeNull();
-    const settings = screen.getByRole("button", { name: "Settings" });
-    expect(settings.getAttribute("aria-current")).toBe("page");
-    expect(screen.queryByRole("button", { name: /Switch to (dark|light) mode/ })).toBeNull();
-    const workspace = screen.getByRole("button", { name: "Workspace: Example" });
-    expect(workspace.querySelector('.ui-avatar[data-shape="square"]')?.textContent).toBe("EX");
-    fireEvent.click(settings);
-    expect(navigate).toHaveBeenCalledWith({ name: "settings" });
+    const open = view();
+    const row = () => screen.getByRole("button", { name: "Jo Doe, Admin, Settings" });
+    expect(row().getAttribute("aria-current")).toBe("page");
+    expect(row().hasAttribute("data-selected")).toBe(true);
+    open.unmount();
+    leftClosed();
+    view();
+    expect(row().getAttribute("aria-current")).toBe("page");
   });
 
-  it("keeps every area in the nav, open and collapsed", () => {
+  it("closed, keeps the mark, the workspace's initials and the picture, and no Expand", async () => {
+    leftClosed();
+    view();
+    await userEvent.click(screen.getByRole("button", { name: "SocialPaint home" }));
+    expect(navigate).toHaveBeenCalledWith({ name: "adminTemplates" });
+    expect(screen.getByRole("button", { name: "Workspace: Example" }).textContent).toBe("EX");
+    const person = screen.getByRole("button", { name: "Jo Doe, Admin, Settings" });
+    expect(person.textContent).toBe("JO");
+    expect(screen.queryByText("Jo Doe")).toBeNull();
+    // Expand is the top bar's.
+    expect(screen.queryByRole("button", { name: /(Collapse|Expand) sidebar/ })).toBeNull();
+  });
+
+  it("hands the focus from Collapse to Expand in the top bar, and back", async () => {
+    view(
+      <>
+        <Sidebar />
+        <TopBar header={<PageHeader title="Library" />} />
+      </>,
+    );
+    expect(document.activeElement).toBe(document.body);
+    screen.getByRole("button", { name: "Collapse sidebar" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(kept.get("sp-sidebar-collapsed")).toBe("1");
+    expect(screen.queryByRole("button", { name: "Collapse sidebar" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Expand sidebar" }));
+    await userEvent.keyboard("{Enter}");
+    expect(kept.get("sp-sidebar-collapsed")).toBe("0");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Collapse sidebar" }));
+  });
+
+  it("gives no focus to an Expand that arrives later, on its own", async () => {
+    // A screen with no top bar: the press brings no button to take it.
+    const { rerender } = view();
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    rerender(
+      <ChromeProvider>
+        <TopBar header={<PageHeader title="Library" />} />
+      </ChromeProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("takes no focus when the editor borrows the sidebar and hands it back", async () => {
+    function Borrow() {
+      const { overrideSidebarCollapsed } = useChrome();
+      return (
+        <>
+          <button onClick={() => overrideSidebarCollapsed(true)}>Borrow</button>
+          <button onClick={() => overrideSidebarCollapsed(false)}>Return</button>
+        </>
+      );
+    }
+    view(
+      <>
+        <Sidebar />
+        <TopBar header={<PageHeader title="Library" />} />
+        <Borrow />
+      </>,
+    );
+    for (const name of ["Borrow", "Return"]) {
+      await userEvent.click(screen.getByRole("button", { name }));
+      expect(document.activeElement).toBe(screen.getByRole("button", { name }));
+    }
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toBeTruthy();
+  });
+
+  it("keeps the same picture on screen as it opens and closes", async () => {
+    const { container } = view(
+      <ProfileProvider>
+        <Sidebar />
+        <TopBar header={<PageHeader title="Library" />} />
+      </ProfileProvider>,
+    );
+    await screen.findByText("Jordan Lee");
+    const photo = () => container.querySelector(".sp-shell-account .ui-avatar img");
+    const before = photo();
+    expect(before).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    expect(photo()).toBe(before);
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(photo()).toBe(before);
+  });
+
+  it("keeps every area in the nav, open and closed", () => {
     const names = ["Library", "Generate", "Create templates", "Brand Studio", "Insights"];
-    const { unmount } = render(<Sidebar />);
+    const { unmount } = view();
     for (const name of names) expect(screen.getByRole("button", { name })).toBeTruthy();
     unmount();
-    collapsed = true;
-    render(<Sidebar />);
+    leftClosed();
+    view();
     for (const name of names) expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 
-  it("groups Library and Generate under Content, and the admin areas under Studio", () => {
-    render(<Sidebar />);
+  it("groups Library and Generate as Content, and the admin areas under Studio", () => {
+    const { unmount } = view();
     const nav = screen.getByRole("navigation", { name: "Primary" });
-    const names = within(nav)
-      .getAllByRole("button")
-      .map((el) => el.textContent);
-    expect(names).toEqual(["Library", "Generate", "Create templates", "Brand Studio", "Insights"]);
-    const group = within(nav).getByRole("group", { name: "Studio" });
-    expect(
-      within(group)
+    const inGroup = (name: string) =>
+      within(within(screen.getByRole("navigation")).getByRole("group", { name }))
         .getAllByRole("button")
-        .map((el) => el.textContent),
-    ).toEqual(["Create templates", "Brand Studio", "Insights"]);
-    const content = within(nav).getByRole("group", { name: "Content" });
-    expect(
-      within(content)
-        .getAllByRole("button")
-        .map((el) => el.textContent),
-    ).toEqual(["Library", "Generate"]);
+        .map((el) => el.getAttribute("aria-label") ?? el.textContent);
+    const content = ["Library", "Generate"];
+    const studio = ["Create templates", "Brand Studio", "Insights"];
+    expect(inGroup("Content")).toEqual(content);
+    expect(inGroup("Studio")).toEqual(studio);
+    // Only Studio's name is on screen.
+    expect(within(nav).getByText("Studio")).toBeTruthy();
+    expect(within(nav).queryByText("Content")).toBeNull();
+    unmount();
+    // Closed, neither is, and both groups keep their names.
+    leftClosed();
+    view();
+    expect(screen.queryByText("Studio")).toBeNull();
+    expect(inGroup("Content")).toEqual(content);
+    expect(inGroup("Studio")).toEqual(studio);
   });
 
-  it("gives a member the Content items with no group label", () => {
+  it("gives a member the Content items and no Studio", () => {
     role = "member";
-    render(<Sidebar />);
+    view();
     const nav = screen.getByRole("navigation", { name: "Primary" });
-    expect(within(nav).queryByText("Content")).toBeNull();
+    expect(within(nav).queryByRole("group", { name: "Studio" })).toBeNull();
     expect(
       within(nav)
         .getAllByRole("button")
@@ -159,7 +252,7 @@ describe("Sidebar", () => {
   });
 
   it("shows the workspace name alone on the switcher", () => {
-    render(<Sidebar />);
+    view();
     const switcher = screen.getByRole("button", { name: "Workspace: Example" });
     expect(switcher.textContent).toBe("Example");
     expect(switcher.getAttribute("aria-haspopup")).toBe("menu");
@@ -167,7 +260,7 @@ describe("Sidebar", () => {
   });
 
   it("switches to another workspace from the menu, and leaves the current one alone", async () => {
-    render(<Sidebar />);
+    view();
     await userEvent.click(screen.getByRole("button", { name: "Workspace: Example" }));
     const current = await screen.findByRole("menuitem", { name: /Example/ });
     expect(current.textContent).toContain("Current");
@@ -179,7 +272,7 @@ describe("Sidebar", () => {
   });
 
   it("opens the workspace section of Settings from the menu", async () => {
-    render(<Sidebar />);
+    view();
     await userEvent.click(screen.getByRole("button", { name: "Workspace: Example" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Workspace settings" }));
     expect(navigate).toHaveBeenCalledWith({ name: "settings", section: "workspace" });
@@ -188,7 +281,7 @@ describe("Sidebar", () => {
   it("offers no Workspace settings to a member who could not open that section", async () => {
     role = "member";
     companyCount = 1;
-    render(<Sidebar />);
+    view();
     await userEvent.click(screen.getByRole("button", { name: "Workspace: Example" }));
     await screen.findByRole("menuitem", { name: /Example/ });
     expect(screen.queryByRole("menuitem", { name: "Workspace settings" })).toBeNull();

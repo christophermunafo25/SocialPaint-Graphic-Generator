@@ -61,10 +61,7 @@ function ExpandSidebar() {
       icon={SidebarIcon}
       label="Expand sidebar"
       aria-expanded={false}
-      onClick={() => {
-        chrome.toggleFocus.current = true;
-        chrome.setSidebarCollapsed(false);
-      }}
+      onClick={() => chrome.setSidebarCollapsed(false)}
     />
   );
 }
